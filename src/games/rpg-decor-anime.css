@@ -22,32 +22,6 @@
 .rpg-decor-anime--aurore { color: #80efce; }
 .rpg-decor-anime--cristal { color: #affff1; }
 
-/* Tipaza : une lumière rasante parcourt les dalles en 100 secondes.
-   Les ombres suivent en sens inverse, comme celles des colonnes autour de l'arène. */
-.rpg-decor-anime--soleil::before,
-.rpg-decor-anime--soleil::after {
-  content: "";
-  position: absolute;
-  inset: -38%;
-  z-index: 1;
-  pointer-events: none;
-}
-.rpg-decor-anime--soleil::before {
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(255, 235, 174, .02) 0 23%, transparent 66%),
-    conic-gradient(from 0deg at 50% 50%, transparent 0deg 18deg, rgba(255, 220, 145, .13) 48deg, rgba(255, 240, 198, .2) 68deg, transparent 104deg 360deg);
-  mix-blend-mode: screen;
-  animation: rpg-tipaza-soleil 100s linear infinite;
-}
-.rpg-decor-anime--soleil::after {
-  background:
-    conic-gradient(from 0deg at 50% 50%, transparent 0deg 34deg, rgba(55, 39, 25, .13) 48deg, rgba(55, 39, 25, .2) 66deg, transparent 90deg 184deg, rgba(55, 39, 25, .1) 202deg, transparent 230deg 360deg);
-  mix-blend-mode: multiply;
-  animation: rpg-tipaza-ombres 100s linear infinite;
-}
-@keyframes rpg-tipaza-soleil { to { transform: rotate(360deg); } }
-@keyframes rpg-tipaza-ombres { to { transform: rotate(-360deg); } }
-
 .rpg-decor-halo {
   animation: rpg-decor-lueur calc(2.7s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
   animation-delay: var(--decor-delai, 0s);
@@ -156,3 +130,20 @@
   0% { opacity: .82; } 11% { opacity: 1; } 19% { opacity: .76; } 33% { opacity: .95; }
   41% { opacity: .86; } 56% { opacity: 1; } 63% { opacity: .74; } 78% { opacity: .93; } 89% { opacity: .8; } 100% { opacity: .82; }
 }
+
+/* Plateaux peints bordés par la mer : feux, éclats d'or et ombre mobile. */
+.rpg-peint-lueur {
+  mix-blend-mode: screen;
+  animation: rpg-peint-lueur calc(var(--decor-duree, 3.4s) * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: var(--decor-delai, 0s);
+}
+.rpg-peint-eclat {
+  fill: #fff3c4;
+  opacity: 0;
+  animation: rpg-peint-eclat calc(var(--decor-duree, 7s) * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: var(--decor-delai, 0s);
+}
+.rpg-peint-ombre { animation: rpg-peint-ombre calc(26s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate; }
+@keyframes rpg-peint-lueur { 0%, 100% { opacity: .5; } 18% { opacity: .78; } 31% { opacity: .58; } 52% { opacity: .9; } 67% { opacity: .62; } 84% { opacity: .8; } }
+@keyframes rpg-peint-eclat { 0%, 80%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 90% { opacity: .95; transform: scale(1) rotate(35deg); } }
+@keyframes rpg-peint-ombre { from { transform: translate(-30px, -190px) rotate(-3deg); } to { transform: translate(30px, 210px) rotate(3deg); } }

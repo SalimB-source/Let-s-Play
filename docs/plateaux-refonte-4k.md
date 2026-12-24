@@ -14,9 +14,9 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Place du Souk | `plateau-place-du-souk-4k-v2.jpg` — poussière dorée |
 | Village Viking | `plateau-village-viking-4k-v3.jpg` — neige et deux petits braseros |
 | Champ de bataille viking | `plateau-champ-de-bataille-viking-4k-v2.jpg` — neige, plumes et braises existantes, sans flammes |
-| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v3.webp` — dalles romaines, pavage 3D fin et mer en bordure |
+| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v4.jpg` — promontoire vu de dessus, mer animée à gauche et à droite, relief modelé (`plateau-ruines-de-tipaza-relief.png`), quatre braseros |
 | Palais du Pharaon | `plateau-palais-du-pharaon-2d-v1.svg` — illustration vectorielle 2D neuve, sphinx peints, centre dégagé |
-| Navire Pirate | `plateau-navire-pirate-4k-v2.jpg` — eau en haut et en bas, pont fixe |
+| Navire Pirate | `plateau-navire-pirate-4k-v3.jpg` — bateau à la verticale, mer animée à gauche et à droite, relief modelé (`plateau-navire-pirate-relief.png`), six fanaux, éclats d’or et ombre des voiles |
 | Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
 | Sablier renversé | `plateau-sablier-renverse-4k-v2.jpg` — sable magique périphérique |
 | Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v2.jpg` — brume violette, centre dallé sans ouverture |
@@ -26,7 +26,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v2.jpg` — caustiques et bulles |
 | Îles Célestes | `plateau-iles-celestes-4k-v2.jpg` — voiles d’aurore aux bords |
 
-Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-8`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
+Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
 
 ## Village Viking : correction du cadrage
 

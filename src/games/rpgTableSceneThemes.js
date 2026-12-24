@@ -136,16 +136,19 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 52, color: '#ffd7a2', size: 0.026, opacity: 0.45, vx: 0.08, vy: 0.03, sway: 0.12, swayHz: 0.28, z: 0.8, zSpread: 0.55 }),
     overlay: null,
   }),
-  // Tipasa : brise marine, pierre claire, nuages rapides.
+  // Tipasa, vue de dessus : un promontoire en relief modelé (rochers, colonnes
+  // brisées, blocs, braseros ; place plate, mer en creux) entre deux mers. La
+  // lumière vient de la droite, comme dans la peinture. Caméra fixe : la houle
+  // (calque SVG) reste calée sur l'eau peinte.
   'ruines-de-tipaza': theme({
-    key: '#fff6e4', keyIntensity: 0.56, keyDirection: [-0.6, 0.7, 1], relief: 1.9, roughness: 0.88,
-    // Le soleil fait un tour lent autour des ruines, avec une ombre qui suit.
-    sunOrbit: Object.freeze({ radius: 10, height: 10, speed: 0.0065, phase: 2.279 }),
-    // Angle rasant pour rendre le volume des colonnes et l'épaisseur du plateau lisibles.
-    cameraTilt: -3.8, boardThickness: true,
-    particles: motes({ count: 52, color: '#f1ead8', size: 0.026, opacity: 0.48, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
-    // Ombres nuageuses larges et diffuses qui traversent lentement les dalles.
-    overlay: { kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2 },
+    ambient: '#fff4e4', key: '#ffeccb', keyIntensity: 0.55, ambientIntensity: 0.59,
+    keyDirection: [0.8, 0.42, 1], relief: 0.4, roughness: 0.88,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-ruines-de-tipaza-relief.png', bas: -0.036, haut: 0.085 }),
+    lights: [[0.4, 0.82], [-0.56, 0.13], [-0.42, -0.7], [0.41, -0.7]].map(([x, y]) => (
+      light({ color: '#ff9f45', intensity: 0.8, distance: 2.4, x, y, z: 0.6, flicker: 0.34, jitter: 0.016 }))),
+    particles: motes({ count: 40, color: '#f1ead8', size: 0.024, opacity: 0.42, vx: 0.1, vy: 0.03, sway: 0.12, swayHz: 0.3 }),
+    overlay: null,
   }),
   // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
@@ -227,20 +230,20 @@ const TABLE_SCENE_THEMES = {
     ],
     particles: null, overlay: null,
   }),
-  // Le Navire Pirate : grand air marin et soleil éclatant sur le pont supérieur
-  // de chêne, quatre fanaux de laiton qui vacillent aux angles exacts de la
-  // peinture, embruns salés soufflés par l'alizé et ombre légère des haubans.
+  // Le Navire Pirate, à la verticale : la peinture est posée sur un relief modelé
+  // (bastingages, canons, tonneaux, coffre, cordages ; pont plat, mer en creux).
+  // Caméra fixe : la mer animée (calque SVG) reste calée sur l'eau peinte. Les
+  // fanaux des angles éclairent le relief ; ceux du milieu ont leur halo SVG
+  // (quatre lampes au plus, pour le coût du shader).
   'navire-pirate': theme({
-    ambient: '#fdf7ec', key: '#ffe8be', keyIntensity: 0.52, ambientIntensity: 0.58,
-    keyDirection: [0.65, 0.72, 1], relief: 1.4, roughness: 0.76,
-    lights: [
-      light({ color: '#ffbe66', intensity: 1.85, distance: 3.8, x: -0.75, y: 0.80, z: 0.85, flicker: 0.24 }),
-      light({ color: '#ffbe66', intensity: 1.85, distance: 3.8, x: 0.95, y: 0.70, z: 0.85, flicker: 0.24 }),
-      light({ color: '#ffbe66', intensity: 1.85, distance: 3.8, x: -0.95, y: -0.38, z: 0.85, flicker: 0.24 }),
-      light({ color: '#ffbe66', intensity: 1.85, distance: 3.8, x: 0.86, y: -0.84, z: 0.85, flicker: 0.24 }),
-    ],
-    particles: motes({ count: 60, color: '#f2fcff', size: 0.032, opacity: 0.56, vx: 0.22, vy: 0.05, sway: 0.14, swayHz: 0.32, z: 0.9, zSpread: 0.55 }),
-    overlay: { kind: 'ombre', color: '#1b3a4b', opacity: 0.11, speed: 0.014, scale: 2.0 },
+    ambient: '#f2f6ff', key: '#ffeed2', keyIntensity: 0.62, ambientIntensity: 0.5,
+    keyDirection: [-0.75, 0.8, 1], relief: 0.4, roughness: 0.78,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-navire-pirate-relief.png', bas: -0.036, haut: 0.09 }),
+    lights: [[-0.56, 0.67], [-0.57, -0.55], [0.56, 0.67], [0.56, -0.55]].map(([x, y]) => (
+      light({ color: '#ffb050', intensity: 1, distance: 2.6, x, y, z: 0.6, flicker: 0.3, jitter: 0.012 }))),
+    particles: motes({ count: 36, color: '#eaf8ff', size: 0.024, opacity: 0.4, vx: 0.05, vy: -0.14, sway: 0.16, swayHz: 0.3, z: 0.9, zSpread: 0.5 }),
+    overlay: null,
   }),
   // Le sable vitrifié : éclats de verre, deux lumières qui glissent.
   'desert-de-verre': theme({
@@ -377,26 +380,14 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'rocher',u:0.935,v:0.66,size:0.075,angle:12},
   ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
-  'ruines-de-tipaza': [
-    // Six ensembles de pierre, plus grands et mieux répartis sur les bordures.
-    // Les deux côtés du champ restent dégagés pour les cartes et les créatures.
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.29,angle:0},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.29,angle:180},
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.27,angle:12},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.27,angle:348},
-    {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
-    {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
-  ],
+  // Relief modelé : plus de colonnes grises ni de pavage par-dessus la peinture.
+  'ruines-de-tipaza': [],
   // Le relief vient du terrain modelé : plus de dunes ni de colonnes posées
   // par-dessus la peinture (elles flottaient sur les pyramides et dans le Nil).
   'necropole-des-dalles': [],
   'palais-du-pharaon': [],
-  'navire-pirate': [
-    {kind:'navire-pirate-3d',u:0.08,v:0.5,size:0.22,angle:0},
-    {kind:'navire-pirate-3d',u:0.92,v:0.5,size:0.22,angle:180},
-    {kind:'remparts-relief',u:0.5,v:0.035,size:0.19,angle:0},
-    {kind:'remparts-relief',u:0.5,v:0.965,size:0.19,angle:180},
-  ],
+  // Le relief vient du terrain modelé : plus de blocs posés sur les canons peints.
+  'navire-pirate': [],
   'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
   'sablier-renverse': [{kind:'cristaux-relief',u:0.14,v:0.08,size:0.16,angle:0},{kind:'cristaux-relief',u:0.86,v:0.08,size:0.16,angle:0}],
   'fosse-de-l-oubliee': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.17,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.16,angle:0}],

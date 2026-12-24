@@ -113,10 +113,9 @@ test('la Terre de Damnation est retirée du jeu et la Braise rejoint la table d�
 test('les ruines de Tipaza sont livrées comme plateau de plein droit', () => {
   const tipaza = plateauParId('ruines-de-tipaza');
   assert.ok(tipaza, 'les Ruines de Tipaza font partie des plateaux');
-  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
+  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v4.jpg');
   const imageTipaza = readFileSync(new URL(`../public/${tipaza.fichier}`, import.meta.url));
-  assert.equal(imageTipaza.toString('ascii', 0, 4), 'RIFF', 'le nouveau fond est bien un fichier WebP');
-  assert.equal(imageTipaza.toString('ascii', 8, 12), 'WEBP', 'le nouveau fond est bien un fichier WebP');
+  assert.equal(imageTipaza.readUInt16BE(0), 0xffd8, 'le fond est bien un fichier JPEG');
   assert.match(tipaza.nom, /Tipaza/);
   assert.match(tipaza.lieu, /Tipasa/);
   assert.match(tipaza.resume, /arène|dalles|mosaïque|romaine|colonne/i,
@@ -139,7 +138,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-8/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-9/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -351,10 +350,10 @@ test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', ()
 test('le navire pirate est livré en 4K 3:2 et sert de terrain aux Lettres de Marque', () => {
   const navire = plateauParId('navire-pirate');
   assert.ok(navire, 'Le Navire Pirate fait partie des plateaux');
-  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v2.jpg');
+  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v3.jpg');
   assert.match(navire.nom, /Navire Pirate/i);
   assert.match(navire.lieu, /mer|pont|galion/i);
-  for (const motif of ['90°', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
+  for (const motif of ['90°', 'proue vers le haut', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
     assert.match(navire.resume, new RegExp(motif, 'i'), `le résumé du navire pirate mentionne ${motif}`);
   }
   const taille = tailleJpeg(new URL(`../public/${navire.fichier}`, import.meta.url));

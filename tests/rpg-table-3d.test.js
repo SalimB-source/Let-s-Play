@@ -57,14 +57,10 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   geometry.dispose();
 });
 
-test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
+test('Tipaza sans WebGL montre simplement sa peinture, qui contient déjà la mer', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.ok(css.includes('data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]'),
-    'le repli cible le plateau Tipaza');
-  assert.ok(css.includes('mask-image: radial-gradient(ellipse 25% 31%'),
-    'le repli garde le centre dégagé');
-  assert.ok(css.includes('radial-gradient(ellipse 34% 5%'),
-    'le repli ajoute des reflets à la surface de l’eau');
+  assert.ok(!css.includes('data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]'),
+    'aucun faux bandeau d’eau par-dessus la peinture');
 });
 
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
@@ -123,7 +119,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -247,20 +243,19 @@ test('le terrain modelé suit le cadrage cover de la peinture', () => {
   geometry.dispose();
 });
 
-test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
+test('le navire pirate vertical a son relief modelé, ses fanaux et une caméra calée sur la mer animée', () => {
   const plateau = plateauParId('navire-pirate');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
-  assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v2.jpg');
-  assert.equal(theme.reliefs.filter((relief) => relief.kind === 'navire-pirate-3d').length, 2, 'les bastingages 3D encadrent le pont');
-  assert.ok(RPG_TABLE_OBJECT_KINDS.includes('navire-pirate-3d'));
-  const rail = createTableObject('navire-pirate-3d');
-  assert.ok(rail.children.length >= 35, 'le bastingage comprend lisses, montants, canons et ferrures');
-  disposeTableObject(rail);
-  assert.equal(theme.lights.length, 4, 'les quatre fanaux peints aux angles scintillent en 3D');
-  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque fanal vacille légèrement');
-  assert.ok(theme.particles.vx > 0, 'la brise du large pousse les embruns le long du pont');
+  assert.deepEqual(theme.reliefs, [], 'aucun bloc posé sur les canons peints');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v3.jpg');
+  assert.equal(theme.terrainModele.fichier, 'plateau-navire-pirate-relief.png');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0.05, 'mer en creux, bastingages en relief');
+  assert.equal(theme.cameraFixe, true, 'la mer animée reste calée sur la peinture');
+  assert.equal(theme.lights.length, 4, 'les fanaux des angles éclairent le pont');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && Math.abs(lamp.x) > 0.5), 'ils vacillent, sur les bords');
+  assert.ok(theme.particles.vy < 0, 'les embruns filent vers la poupe');
 });
 
 test('chaque plateau du catalogue a son décor 3D, et seulement eux', () => {
@@ -812,24 +807,24 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
 });
 
 
-test('Tipaza active les ombres 3D et un voile de nuages animé sur les dalles', () => {
+test('Tipaza a son relief modelé, quatre braseros et une caméra calée sur la mer animée', () => {
   const theme = tableSceneTheme('ruines-de-tipaza');
-  assert.deepEqual(theme.overlay, {
-    kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2,
-  });
+  assert.equal(theme.terrainModele.fichier, 'plateau-ruines-de-tipaza-relief.png');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0.05, 'mer en creux, ruines en relief');
+  assert.deepEqual(theme.reliefs, [], 'plus de colonnes grises posées sur la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(theme.sunOrbit, undefined, 'la lumière suit les ombres peintes');
+  assert.equal(theme.lights.length, 4);
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'les braseros vacillent');
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /hasTerrainRelief \|\| hasVikingTerrain \|\| hasTipazaPaving\) \{/,
-    'le shadow map Three.js est actif sur Tipaza');
-  assert.match(scene, /noise\.offset\.x = \(t \* theme\.overlay\.speed\) % 1/,
-    'les ombres nuageuses se déplacent au fil du temps');
-  assert.match(scene, /overlay\.position\.z = RIM_HEIGHT \+ 0\.05/,
-    'le voile passe au-dessus des dalles sans modifier leur géométrie');
+  assert.match(scene, /hasTipazaPaving = plateauId === 'ruines-de-tipaza' && !hasModeledTerrain/, 'plus de pavage qui découpe la peinture');
 });
 
 test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () => {
   const plateau = plateauParId('ruines-de-tipaza');
   const theme = tableSceneTheme(plateau.id);
-  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
+  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v4.jpg');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.deepEqual(theme.objets, [], 'aucun objet de l’ancienne peinture ne flotte sur la nouvelle');
   assert.equal(theme.plaque, null);
@@ -920,11 +915,7 @@ test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux 
 });
 
 
-test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', () => {
-  const theme = tableSceneTheme('ruines-de-tipaza');
-  assert.equal(theme.reliefs.length, 6);
-  assert.ok(theme.reliefs.every((item) => item.kind === 'tipaza-ruines-romaines-3d'));
-  assert.ok(theme.reliefs.every((item) => item.u < 0.1 || item.u > 0.9), 'les ruines restent sur les côtés');
+test('les ruines romaines 3D restent un objet détaillé du catalogue', () => {
   const ruin = createTableObject('tipaza-ruines-romaines-3d');
   assert.ok(ruin);
   assert.equal(ruin.userData.kind, 'tipaza-ruines-romaines-3d');
@@ -935,20 +926,6 @@ test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', 
   }
   assert.ok(names.length > 45, 'les éléments architecturaux sont détaillés');
   disposeTableObject(ruin);
-});
-
-
-test('Tipaza reçoit une lumière solaire qui fait lentement le tour du plateau', () => {
-  const orbit = RPG_TABLE_SCENE_THEMES['ruines-de-tipaza'].sunOrbit;
-  assert.ok(orbit, 'le thème de Tipaza définit son orbite solaire');
-  assert.equal(orbit.radius, 10);
-  assert.equal(orbit.height, 10);
-  assert.ok(orbit.speed > 0 && orbit.speed < 0.01, 'le déplacement reste lent');
-  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /if \(theme\.sunOrbit\)[\s\S]*?Math\.cos\(angle\) \* orbit\.radius[\s\S]*?Math\.sin\(angle\) \* orbit\.radius/,
-    'la position du soleil suit une orbite circulaire');
-  assert.match(scene, /key\.castShadow = current\.shadows &&[\s\S]*?theme\.reliefs/,
-    'les ruines continuent de projeter leurs ombres');
 });
 
 
