@@ -54,7 +54,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 's
       assert.equal(gainsEffet(d, side).length, 0);
     }
   });
-  test(`${mode} ${side} : pioche une seule carte, puis recharge normale de deux tours`, () => {
+  test(`${mode} ${side} : pioche une seule carte, puis recharge normale de trois tours`, () => {
     const d = partie(mode, side), source = d[side].creatures[0];
     assert.equal(rpgPeutActiverCapacite(d, side, source.id), false, 'pas au tour d’arrivée');
     suivant(d, mode); suivant(d, mode);
@@ -67,10 +67,12 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 's
     assert.equal(d[side].main.length, avant + 1);
     assert.equal(d[side].deck.length, deckAvant - 1);
     assert.equal(d[side].or, orAvant);
-    assert.equal(source.activationRechargeToursRestants, 2);
+    assert.equal(source.activationRechargeToursRestants, 3);
     assert.equal(rpgPeutActiverCapacite(d, side, source.id), false);
-    suivant(d, mode); suivant(d, mode);
-    assert.equal(rpgPeutActiverCapacite(d, side, source.id), false);
+    for (let tour = 0; tour < 2; tour += 1) {
+      suivant(d, mode); suivant(d, mode);
+      assert.equal(rpgPeutActiverCapacite(d, side, source.id), false);
+    }
     suivant(d, mode); suivant(d, mode);
     assert.equal(rpgPeutActiverCapacite(d, side, source.id), true);
   });

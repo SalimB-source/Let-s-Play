@@ -6,7 +6,7 @@ import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 
-const recharge = /recharge pendant deux tours de son camp/i;
+const recharge = /recharge pendant trois tours de son camp/i;
 const bonusConditionnel = /Avec .+? en jeu\s*:/u;
 
 test('aucune carte jouable ni aucun sort archivé ne porte encore de Lien', () => {

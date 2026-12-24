@@ -47,7 +47,7 @@ test('la Momie garde ses stats, Défenseur et Shabti ; Étreinte de lin devient 
   const c = cardById(momie);
   assert.deepEqual([c.cost, c.atk, c.def, c.defenseur], [3, 2, 4, true]);
   assert.equal(c.destruction.jeton, 'shabti');
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
   assert.equal(c.activation.cible, 'aucune'); assert.equal(c.activation.effet.zoneAttaqueSource, true);
   assert.equal(c.activation.effet.type, 'etourdissement');
   assert.equal(c.activation.prixPv, undefined); assert.equal(c.activation.effet.amount, undefined);

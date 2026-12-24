@@ -84,7 +84,7 @@ export const TEXTES_COURTS = Object.freeze({
   'hibou-archer-des-ramures': { activation: '1 dégât à une rangée adverse (16 % : étourdit).' },
   'loup-briseur-de-banquise': { activation: 'Détruit l’arme d’une créature, puis lui inflige 4 dégâts.' },
   'ours-du-tonnerre': { activation: '2 dégâts aux créatures de mêlée dans sa zone d’attaque.' },
-  'scarabee-cuirasse-de-sel': { activation: 'Gagne +1 ATQ et Poison, puis frappe une créature adverse.' },
+  'scarabee-cuirasse-de-sel': { activation: 'Gagne +1 ATQ et Poison jusqu’à la fin du tour, puis frappe une créature adverse.' },
   'chacal-de-la-garde-d-amayas': { activation: 'Inflige son ATQ à une créature adverse À distance.' },
   'dragon-des-profondeurs': { activation: 'Contrez un sort ou un effet qui cible cette créature.' },
   'ureus-du-seuil': { activation: 'Empoisonne toutes les créatures adverses.' },

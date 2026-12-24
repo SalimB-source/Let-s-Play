@@ -83,7 +83,7 @@ for(const mode of ['classique','pvp','moba'])for(const side of ['joueur','sorcie
     } else if(mode==='pvp') r=rpgPvpAppliquer(d,side,{type:'activer',capacite:true,entiteId:source.id,cibleId:choix.cibleId,options:choix,championId:choix.championId,armeCarteId:choix.armeCarteId});
     else r=rpgActiverCapacite(d,side,source.id,choix.cibleId,choix);
     assert.ok(r.ok,JSON.stringify(r));
-    assert.equal(source.activationRechargeToursRestants,2);
+    assert.equal(source.activationRechargeToursRestants,3);
     assert.equal(source.ready,false);
   });
 }

@@ -34,7 +34,7 @@ function frapper(d, side, a, c) {
 }
 for (const moba of [false,true]) {
  const mode=moba?'Conquête':'Duel';
- test(`${mode} : le marteau recharge deux tours et conserve son flash`,()=>{
+ test(`${mode} : le marteau recharge trois tours et conserve son flash`,()=>{
   const d=partie(moba), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   cible.pv=cible.pvMax=cible.def=20; cible.esquive=false; cible.bouclier=0;
   equiper(d,'joueur',p,'marteau-du-tonnerre');
@@ -46,7 +46,9 @@ for (const moba of [false,true]) {
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false,'reste en recharge au premier tour revenu');
   rpgFinDeTour(d); rpgFinDeTour(d);
-  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),true,'disponible au deuxième tour revenu');
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false,'reste en recharge au deuxième tour revenu');
+  rpgFinDeTour(d); rpgFinDeTour(d);
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),true,'disponible au troisième tour revenu');
   assert.ok(activer().ok); assert.equal(cible.pv,14);
  });
  test(`${mode} : lance de lune protège et ne rate pas même sur un porteur à distance`,()=>{
@@ -119,7 +121,7 @@ test('destruction alliée et mort sans source ne distribuent pas la prime hostil
 test('les descriptions et la vue PvP conservent la recharge et le flash', async ()=>{
  const { texteActivation } = await import('../src/games/rpgActivationTexte.js');
  const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
- assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Recharge pendant deux tours de son camp/);
+ assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Recharge pendant trois tours de son camp/);
  const d=partie(), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
  cible.pv=cible.pvMax=cible.def=20; cible.bouclier=0;cible.esquive=false;
  equiper(d,'joueur',p,'marteau-du-tonnerre');
@@ -127,8 +129,8 @@ test('les descriptions et la vue PvP conservent la recharge et le flash', async 
  const vue=rpgPvpVue(d,'joueur');
  const vuePorteur=vue.joueur.creatures.find(e=>e.id===p.id);
  assert.equal(vuePorteur.activationArmeUtilisee,true);
- assert.equal(vuePorteur.activationArmeRechargeToursRestants,2);
- assert.equal(vuePorteur.arme.activationRechargeToursRestants,2);
+ assert.equal(vuePorteur.activationArmeRechargeToursRestants,3);
+ assert.equal(vuePorteur.arme.activationRechargeToursRestants,3);
  assert.ok(vue.flashCartes.some(e=>e.carteId==='marteau-du-tonnerre'&&e.type==='activation'));
 });
 

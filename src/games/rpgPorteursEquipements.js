@@ -138,7 +138,7 @@ export const RPG_PORTEURS_EQUIPEMENTS = [
     bouclierInitial: true, text: 'Bouclier.',
     activation: { nom: 'Piqûre du natron', cible: 'creature-adverse',
       effet: { type: 'degats', cible: 'creature', adversaireSeulement: true, selonAttaque: true,
-        bonusAvantCombat: { atk: 1, def: 0, poison: { degats: 1, tours: 2 } } } },
+        bonusAvantCombat: { atk: 1, def: 0, poison: { degats: 1, tours: 2 }, jusquaFinDuTour: true } } },
     flavor: 'Un éclat de saumure suffit à détourner le premier coup.',
     equipementInspiration: 'cuirasse-de-sel',
   },

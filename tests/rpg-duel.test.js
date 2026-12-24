@@ -263,7 +263,7 @@ test('le set de permanents comporte 138 fiches façon TCG', () => {
   assert.equal(creatureById('djinn-du-souk'), null, 'le Djinn du souk n’existe plus');
 });
 
-test('Eirik du Premier Serment est une créature viking mythique : 1/1 pour 1 mana, Compagnie et Contre-attaque', () => {
+test('Eirik du Premier Serment est une créature viking mythique : 2/2 pour 1 mana, Compagnie et Contre-attaque', () => {
   const carte = cardById('eirik-du-premier-serment');
   assert.deepEqual(
     {
@@ -273,7 +273,7 @@ test('Eirik du Premier Serment est une créature viking mythique : 1/1 pour 1 ma
     },
     {
       kind: 'creature', element: 'neige', cost: 1,
-      atk: 1, def: 1, rarity: 'mythique', contreAttaque: true,
+      atk: 2, def: 2, rarity: 'mythique', contreAttaque: true,
       compagnie: { tribu: 'viking', atk: 1, def: 1 },
     },
   );
@@ -292,8 +292,8 @@ test('Eirik du Premier Serment est une créature viking mythique : 1/1 pour 1 ma
   assert.equal(resultat.entite.contreAttaque, true, 'l’entité posée porte bien la riposte');
   assert.deepEqual(
     [resultat.entite.atk, resultat.entite.def, resultat.entite.pv, duel.joueur.mana.neige],
-    [1, 1, 1, 0],
-    'seul sur la table, un mana Neige donne le 1/1 imprimé : Eirik ne se compte pas lui-même',
+    [2, 2, 2, 0],
+    'seul sur la table, un mana Neige donne le 2/2 imprimé : Eirik ne se compte pas lui-même',
   );
 });
 
@@ -304,19 +304,19 @@ test('la Compagnie d’Eirik : +1/+1 par autre créature viking de son camp', ()
     donner(duel, 'joueur', id);
   }
   const eirik = rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment').entite;
-  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [1, 1, 1], 'seul sur la table, il reste le 1/1 imprimé');
+  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [2, 2, 2], 'seul sur la table, il reste le 2/2 imprimé');
 
   quotaLibre(duel, 'joueur'); const berserk = rpgJouerCreature(duel, 'joueur', 'berserk-des-trois-hivers').entite;
-  assert.deepEqual([eirik.atk, eirik.def, eirik.pv, eirik.pvMax], [2, 2, 2, 2],
-    'un frère d’armes : 2/2, PV compris');
+  assert.deepEqual([eirik.atk, eirik.def, eirik.pv, eirik.pvMax], [3, 3, 3, 3],
+    'un frère d’armes : 3/3, PV compris');
   quotaLibre(duel, 'joueur'); rpgJouerCreature(duel, 'joueur', 'berserk-des-trois-hivers');
-  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [3, 3, 3], 'deux frères : 3/3');
+  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [4, 4, 4], 'deux frères : 4/4');
   assert.ok(duel.log.some((ligne) => ligne.startsWith('Compagnie : Eirik du Premier Serment grandit')),
     'le journal raconte la montée en compagnie');
 
   // Perdre un frère d'armes fait redescendre Eirik — sans jamais le tuer.
   rpgBlesserCreature(duel, 'joueur', berserk.id, 99);
-  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [2, 2, 2], 'un seul frère restant : retour à 2/2');
+  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [3, 3, 3], 'un seul frère restant : retour à 3/3');
   assert.equal(duel.joueur.creatures.some((entite) => entite.id === eirik.id), true, 'Eirik est toujours en jeu');
 });
 
@@ -361,7 +361,7 @@ test('un viking adverse ne nourrit pas la Compagnie d’Eirik', () => {
   donner(duel, 'sorcier', 'berserk-des-trois-hivers');
   const eirik = rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment').entite;
   rpgJouerCreature(duel, 'sorcier', 'berserk-des-trois-hivers');
-  assert.deepEqual([eirik.atk, eirik.def], [1, 1],
+  assert.deepEqual([eirik.atk, eirik.def], [2, 2],
     'un Viking du sorcier ne compte pas : la Compagnie ne franchit pas la ligne du camp');
 });
 
@@ -372,7 +372,7 @@ test('la Compagnie retombe sans tuer : Eirik blessé garde 1 PV quand son dernie
   donner(duel, 'joueur', 'berserk-des-trois-hivers');
   const eirik = rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment').entite;
   quotaLibre(duel, 'joueur'); const berserk = rpgJouerCreature(duel, 'joueur', 'berserk-des-trois-hivers').entite;
-  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [2, 2, 2], 'avec un frère : 2/2');
+  assert.deepEqual([eirik.atk, eirik.def, eirik.pv], [3, 3, 3], 'avec un frère : 3/3');
 
   eirik.pv = 1; // blessé sous son plafond
   rpgBlesserCreature(duel, 'joueur', berserk.id, 99);

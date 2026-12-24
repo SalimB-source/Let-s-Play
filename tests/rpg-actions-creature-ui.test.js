@@ -276,7 +276,7 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
       await render({ ...entite, [key]: true });
       assert.match(document.querySelector('.rpg-card .rpg-card__effet-badge').className, /is-recharge/);
       assert.match(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge').className, /is-recharge/);
-      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /En recharge — Disponible dans 2 tours de son camp/);
+      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /En recharge — Disponible dans 3 tours de son camp/);
       assert.equal(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'), null, 'une nouvelle carte en main n’a pas encore atteint le niveau d’activation');
     }
     await render(entite, ['activation']);

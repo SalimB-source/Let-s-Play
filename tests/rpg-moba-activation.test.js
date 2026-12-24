@@ -117,7 +117,7 @@ test('le Guetteur du beffroi pioche une seule carte', () => {
   const avant = d.joueur.deck.length;
   assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
   assert.equal(d.joueur.deck.length, avant - 1); assert.equal(d.joueur.main.length, 1);
-  assert.equal(source.activationRechargeToursRestants, 2);
+  assert.equal(source.activationRechargeToursRestants, 3);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 

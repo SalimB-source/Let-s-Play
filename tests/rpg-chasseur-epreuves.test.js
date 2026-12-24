@@ -48,11 +48,11 @@ function resoudreEffet(p) {
   return p.moba ? m.rpgMobaPasserEffetCreature(p.d, p.adv) : e.rpgResoudreEffetCreatureEnAttente(p.d, p.adv);
 }
 
-test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de deux tours', () => {
+test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de trois tours', () => {
   const c = cardById(ID);
   assert.deepEqual([c.element, c.cost, c.atk, c.def], ['sable', 4, 3, 4]);
   assert.ok(cardHasPrintedType(c, 'Chasseur'));
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
 });
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
@@ -76,7 +76,9 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
     assert.equal(activer(p).ok, false, 'reste en recharge au premier tour revenu');
     e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
-    assert.ok(activer(p).ok, 'redevient disponible au début du deuxième tour revenu');
+    assert.equal(activer(p).ok, false, 'reste en recharge au deuxième tour revenu');
+    e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
+    assert.ok(activer(p).ok, 'redevient disponible au début du troisième tour revenu');
   });
   test(`${mode} : un combat fatal ne sauve pas le Chasseur`, () => {
     const p = partie(moba, side); p.cible.atk = 4;
