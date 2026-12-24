@@ -543,7 +543,7 @@ test('Infiltration et Attaque ciblée contournent la priorité sans ignorer les 
 test('Infiltration temporaire ne contourne plus Défenseur après sa disparition', () => {
   const d = partie(), a = poser(d, 'joueur'), garde = poser(d, 'sorcier', 'gardien-de-la-porte-ardente');
   a.infiltration = true; a.infiltrationTour = true;
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).directe, false);
+  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).directe, true);
   rpgFinDeTour(d);
   assert.equal(a.infiltration, false);
   assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', a.id), { cibles: [garde.id], directe: false });
@@ -555,7 +555,7 @@ test('une arme donnant Infiltration ouvre la route puis la priorité revient qua
   d.joueur.main.push('takouba-des-pistes');
   assert.ok(rpgJouerArme(d, 'joueur', 'takouba-des-pistes', a.id).ok);
   assert.equal(a.infiltration, true);
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).directe, false);
+  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).directe, true);
   d.joueur.main.push('cuirasse-de-sel');
   assert.ok(rpgJouerArme(d, 'joueur', 'cuirasse-de-sel', a.id).ok);
   assert.equal(a.infiltration, false);

@@ -1072,9 +1072,7 @@
    ligne à l'autre.
 
    Deux hauteurs de carte doivent tenir là où une seule tenait : les cartes
-   du champ passent à ~70 % de leur largeur d'origine, et la rangée du fond
-   porte un voile doré tant que le front tient (`data-front-tient`). Front
-   tombé, le voile s'éteint et le fond redevient une cible ordinaire.
+   du champ passent à ~70 % de leur largeur d'origine.
    ══════════════════════════════════════════════════════════════════════════ */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] {
   /* Deux rangées dans la bande d'une seule : ~70 % de la largeur d'une carte

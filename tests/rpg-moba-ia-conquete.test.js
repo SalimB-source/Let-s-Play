@@ -56,6 +56,11 @@ for (const side of ['joueur', 'sorcier']) {
     attacker.atk = 1;
     defender.atk = 10;
     defender.pv = defender.pvMax = defender.def = 10;
+    // Sans Défenseur en face, frapper la voie ne coûte rien : elle est préférée à l'échange perdant.
+    assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side)?.cibleId, null);
+    assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side)?.attaquantId, attacker.id);
+    // Un Défenseur ferme la voie : il ne reste que la perte sèche.
+    defender.defenseurAccorde = true;
     assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side), null);
   });
 }

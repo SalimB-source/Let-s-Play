@@ -446,17 +446,15 @@ Sur le plateau, sélectionner une cible ou choisir la frappe directe annonce aus
 
 Règles décidées pour l'intégration : chaque créature peut attaquer une fois par
 tour ; après l'annonce, une fenêtre Magie Rapide/Embuscade précède les dégâts.
-L'attaque normale vise une créature accessible de la même voie avec échange
-simultané, ou directement la voie si aucune n'est accessible. Sans Envol on ne
-vise pas une créature volante ; avec Envol, si aucun ennemi volant accessible
-n'existe, on peut choisir une créature au sol ou la voie. Infiltration protège
+L'attaque normale vise une créature accessible avec échange simultané, ou
+directement la voie. Une mêlée sans Envol ne vise pas une créature volante. Infiltration protège
 contre les attaques normales. L'Attaque ciblée peut viser une créature sur tout
 le plateau, y compris Envol et Infiltration, ou directement la voie ; elle ne
 reçoit pas de riposte sauf Contre-attaque. Les protections et échecs existants
 restent applicables.
 
-Parmi les cibles accessibles, Défenseur ne s’impose qu’aux attaques venant de
-sa propre voie de combat. Une priorité applicable interdit la frappe directe.
+Les règles de cible sont celles de [« Qui peut attaquer quoi »](rpg/03-combat.md#qui-peut-attaquer-quoi) :
+seul un Défenseur, quelle que soit sa voie, empêche la frappe directe.
 Une cible est fixée à l'annonce : si elle
 disparaît ou devient illégale, la frappe est annulée sans redirection ; un
 nouveau Défenseur n'est pas rétroactif. Overkill inflige à la voie les dégâts

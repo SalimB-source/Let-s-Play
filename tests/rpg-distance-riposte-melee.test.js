@@ -306,6 +306,7 @@ test('l’IA MOBA simule les attaques avec la réduction et laisse le duel réel
   const s = scene('Conquête', 'joueur');
   equiperCuirasse(s.d, 'Conquête', 'sorcier', s.c);
   Object.assign(s.c, { atk: 1, pv: 3, pvMax: 3, def: 3, esquiveChance: 0, esquiveSansBase: true });
+  s.c.defenseurAccorde = true; // sinon l’IA peut préférer la voie
   const avant = JSON.stringify(s.d);
   const choix = rpgMobaChoisirAttaqueIndividuelleIA(s.d, 'joueur');
   assert.ok(choix);

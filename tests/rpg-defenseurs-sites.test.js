@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { cibleAttaquePermiseDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.js';
+import { cibleAttaquePermiseDefenseur, choixAttaque } from '../src/games/rpgDefenseur.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgPeutAttaquer } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
@@ -43,7 +43,7 @@ test('tous les sites légendaires sont admis par le filtre Défenseur, pas les c
     for (const carte of RPG_SITES_LEGENDAIRES) assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: carte.id, siteEveille: true }), true, carte.id);
     assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: 'chien-du-guet' }), true);
     assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: 'archere-viking-du-givre', distance: true }), false);
-    assert.equal(attaqueDirectePermise(marqueur, []), false);
+    assert.equal(choixAttaque(marqueur, []).directe, false);
   }
 });
 
@@ -51,7 +51,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 's
   for (const id of ['gardien-viking-du-fjord', 'archere-des-remparts-d-ocre']) test(`${mode} ${side} ${id} : attaque un site éveillé sans riposte ni dégâts au sorcier`, () => {
     const { d, a, site, choix, declarer, resoudre } = scene(mode, side, id);
     assert.ok(choix().cibles.includes(site.id));
-    assert.equal(choix().directe, false);
+    assert.equal(choix().directe, true, 'un site ne protège pas le sorcier');
     const pv = a.pv;
     const lanes = d.moba ? d.moba.lanes.map(l => ({ ...l.hp })) : null;
     assert.ok(declarer(site.id).ok);

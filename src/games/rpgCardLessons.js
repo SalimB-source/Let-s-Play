@@ -155,7 +155,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['anqa-des-braises', 'valkyrie-au-corbeau'],
     title: 'Envol survole les créatures',
-    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne bloque son passage. En duel classique, un Défenseur accessible impose sa priorité, y compris sur la diagonale d’une mêlée ; une créature impossible à viser ne bloque pas la frappe directe. En Conquête, elles concernent la voie attaquée.',
+    text: 'Une créature avec Envol passe au-dessus des Défenseurs pour attaquer le sorcier ou une créature À distance. Un Défenseur qui a aussi Envol l’arrête : elle doit alors attaquer un Défenseur. Seules les créatures avec Envol, À distance ou Attaque ciblée peuvent viser une créature avec Envol.',
   },
   {
     id: 'infiltration',
@@ -169,14 +169,14 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tiziri-du-djurdjura', 'guetteur-du-beffroi', 'scalde-des-runes', 'archere-viking-du-givre'],
     title: '« À distance » tient le fond et frappe de loin',
-    text: 'Le champ se lit en deux lignes et quatre colonnes. En duel classique, une mêlée attaque les trois cases de la rangée qui lui fait face : sa colonne et les deux diagonales qui l’encadrent. Depuis son front, elle peut aussi attaquer une créature À distance au fond de la colonne voisine si les deux cases de front, devant elle et devant sa cible, sont libres de créatures. Une créature À distance attaque de loin. Si sa cible de mêlée survit au tir, elle riposte ensuite, sauf frappe sans réponse ou neutralisation. Une cible tuée ne riposte pas. Sans cible à portée, elle peut attaquer directement le sorcier, sauf Défenseur prioritaire. Un Défenseur accessible attire les attaques, y compris sur la diagonale d’une mêlée. Un Défenseur À distance perd cette priorité tant qu’une mêlée se trouve devant lui dans sa colonne (sa voie en Conquête) ; Infiltration ignore cette priorité. Une Attaque ciblée peut viser une créature adverse sur tout le plateau, sans limite de colonne ni de distance et sans être bloquée par le front. Dans une colonne, une créature visible au front protège le fond — en diagonale aussi. Envol, Infiltration, les protections et la priorité Défenseur continuent de s’appliquer ; ces règles de portée ne concernent pas les sorts, mais Infiltration empêche toujours leur ciblage jusqu’à sa consommation. En Conquête, les attaques suivent les règles des voies.',
+    text: 'Les créatures À distance se placent derrière, les créatures de mêlée devant. Une créature À distance peut viser une créature avec Envol. Si sa cible de mêlée survit au tir, elle riposte. Être placée derrière ne protège pas : seul un Défenseur empêche d’attaquer vos autres créatures ou votre sorcier.',
   },
   {
     id: 'infiltration-tin-hinan',
     section: 'Capacités des créatures',
     cardIds: ['tin-hinan'],
     title: 'Infiltration contourne la priorité',
-    text: 'Quand Tin Hinan arrive, vos autres créatures gagnent Infiltration jusqu’à la fin du tour : elles peuvent choisir une autre créature même si l’adversaire a des Défenseurs, mais restent soumises aux règles d’attaque directe. Elle disparaît dès leur première attaque ou à la fin du tour.',
+    text: 'Quand Tin Hinan arrive, vos autres créatures gagnent Infiltration jusqu’à la fin du tour : elles peuvent choisir une autre créature même si l’adversaire a des Défenseurs, ou frapper directement le sorcier. Elle disparaît dès leur première attaque ou à la fin du tour.',
   },
   {
     id: 'capacite-active',
@@ -239,7 +239,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['feriel', 'djinn-de-foudre'],
     title: 'Attaque ciblée vise avant les blessures de combat',
-    text: 'Une créature avec Attaque ciblée peut viser une créature adverse sur tout le plateau. Elle ne peut viser directement le sorcier que sans créature adverse dans sa colonne (sa voie en Conquête), sous réserve des priorités. Contre une créature, elle inflige sa valeur d’attaque sans riposte ordinaire ; seule une capacité explicite de Contre-attaque peut encore frapper l’attaquante. La cible est choisie à l’annonce.',
+    text: 'Une créature avec Attaque ciblée frappe une créature sans subir sa riposte ordinaire ; seule une Contre-attaque peut encore la toucher. Elle peut aussi attaquer le sorcier. Comme les autres attaques, elle doit viser un Défenseur en premier. La cible est choisie à l’annonce.',
   },
   {
     id: 'capacite-de-combat',

@@ -93,11 +93,11 @@ import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
-import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
+import { choixAttaque, estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
-import { champMax, ligneDeCase, caseChoisissable, ligneChoisissable, ligneDePose, frontTient, lignesActives,
+import { champMax, ligneDeCase, caseChoisissable, ligneChoisissable, ligneDePose, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { casesDeZone, libelleZone, zoneDepuisAncre } from './rpgZones.js';
@@ -1100,8 +1100,6 @@ export function CreatureSlots({
     ? ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, campDuDuel, ligne)).map((c) => c.occupant)
     : rpgEmplacementsChamp(camp, maximum, campDuDuel);
   const occupees = cases.filter(Boolean).length;
-  // Le fond n'est hors de portée que tant qu'une créature tient le front.
-  const fondProtege = deuxLignes && frontTient(camp?.creatures ?? []);
   const colonnes = deuxLignes ? RPG_LIGNES_CASES : 0;
   const libelleLigne = (ligne) => (ligne === RPG_LIGNE_FOND ? 'de la ligne du fond' : 'de la ligne de front');
   return (
@@ -1110,7 +1108,6 @@ export function CreatureSlots({
       data-creature-slots={maximum}
       data-creature-slots-occupes={occupees}
       data-lignes={deuxLignes ? 'true' : undefined}
-      data-front-tient={deuxLignes ? (fondProtege ? 'true' : 'false') : undefined}
       data-choix-emplacement={choixEmplacement ? 'true' : undefined}
       aria-label={`Champ de créatures ${cote === 'joueur' ? 'de votre camp' : 'du sorcier'} : ${occupees} en jeu`}
       aria-hidden="false"
@@ -10523,7 +10520,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const carte = cardById(attaquant?.carteId);
     if (!attaquant?.coupRapide) return [];
     const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-    return ciblesDefenseur(duel[adv].creatures.filter((entite) => peutViserEnCombat(attaquant, entite) && !rpgEstProtegee(entite, cardColors(carte))), attaquant, duel[adv].creatures, { duel, cote: adv });
+    return choixAttaque(attaquant, duel[adv].creatures.filter((entite) => peutViserEnCombat(attaquant, entite) && !rpgEstProtegee(entite, cardColors(carte)))).cibles;
   };
   // Chaque attaquant ciblé doit désigner une créature adverse légale.
   const prochainCoupRapideSansCible = (ids, selections = ciblesAttaque) => ids.find((id) => {
@@ -10570,11 +10567,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (prioriteDefenseur) return textePrioriteDefenseur(prioriteDefenseur);
     const nom = duel.joueur.creatures.find((e) => e.id === attaquants[0])?.name ?? 'Cette créature';
     const peutFrapper = choixIndividuel.directe || choixIndividuel.cibles.length > 0;
-    if (peutFrapper) return duel.joueur.creatures.find((e) => e.id === attaquants[0])?.coupRapide
-      ? 'Attaque ciblée : choisissez une cible légale, même dans une autre colonne'
-      : duel.joueur.creatures.find((e) => e.id === attaquants[0])?.distance
-        ? 'À distance : choisissez une créature à portée, ou le sorcier si rien ne le protège'
-        : 'Choisissez une créature dans votre colonne ou en diagonale adjacente, ou le sorcier si la colonne est libre';
+    if (peutFrapper) return 'Choisissez une créature adverse ou le sorcier';
     return `${nom} n’a aucune cible à portée ce tour`;
   })();
   const attaqueCibleeSansCibleLegale = combatCollectif && phase && duel.sorcier.creatures.length > 0
@@ -15622,7 +15615,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {rendreSitesLateraux('sorcier', sitesEnnemi)}
         <div className="card-row card-row--ennemi" aria-label="Champ du sorcier"
           data-lignes={lignesActives(duel) ? 'true' : undefined}
-          data-front-tient={lignesActives(duel) ? (frontTient(duel.sorcier.creatures) ? 'true' : 'false') : undefined}
           data-tutorial-target={cibleTutoriel('enemy-field') ? 'enemy-field' : undefined}>
           {duel.modeMana === RPG_MODE_MANA_ESSAI && (
             <CreatureSlots
@@ -15790,7 +15782,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {rendreSitesLateraux('joueur', sitesJoueur)}
         <div className="card-row card-row--equipe" aria-label="Votre champ de bataille"
           data-lignes={lignesActives(duel) ? 'true' : undefined}
-          data-front-tient={lignesActives(duel) ? (frontTient(duel.joueur.creatures) ? 'true' : 'false') : undefined}
           data-tutorial-target={cibleTutoriel('player-field') ? 'player-field' : undefined}>
           {duel.modeMana === RPG_MODE_MANA_ESSAI && (
             <CreatureSlots
