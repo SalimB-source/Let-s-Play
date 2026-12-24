@@ -88,7 +88,7 @@ for (const moba of [false, true]) for (const random of [0, .079, .08]) {
 }
 
 for (const id of ['mousse-des-galiotes', 'ibis-des-comptes']) for (const moba of [false, true]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce, puis recharge deux tours`, () => {
+  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce, puis recharge trois tours`, () => {
     const d = partie(moba); const c = poser(d, 'joueur', id);
     // L'arrivée de l'Ibis peut ouvrir une défausse : elle doit être résolue.
     while (d.defausseEnAttente?.restant && d.joueur.main.length) rpgDefausserCarte(d, 'joueur', 0);

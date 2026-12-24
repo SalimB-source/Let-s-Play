@@ -86,6 +86,8 @@
     /* La colonne de la main, à mi-chemin entre le bord et le champ. */
     --pay-gauche: calc((var(--pay-bord) + var(--pay-bandeau-gauche) - 4px - var(--pay-identite)) / 2);
     --pay-colonne: calc(var(--pay-gauche) - var(--pay-bandeau-gauche));
+    /* Les réserves : à mi-chemin entre le champ et les actions. */
+    --pay-reserve-ecart: min(24px, calc((50vw - var(--pay-droite) - var(--pay-actions) - var(--pay-champ) / 2 - var(--pay-carte)) / 2));
     --rpg-field-card: var(--pay-carte);
     --rpg-field-min: var(--pay-carte);
     /* La découpe des deux peintures suit la ligne médiane du champ. */
@@ -139,7 +141,7 @@
     top: var(--pay-tete);
     bottom: auto;
     right: auto;
-    left: calc(50vw + var(--pay-champ) / 2 + 2px);
+    left: calc(50vw + var(--pay-champ) / 2 + var(--pay-reserve-ecart));
     display: grid;
     grid-template-rows: repeat(2, calc(var(--pay-carte) * 1.25));
     align-content: end;
@@ -312,7 +314,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    width: var(--pay-or);
+    /* Jusqu'au bord de la colonne : le cadre n'a pas de vide à droite. */
+    width: calc(var(--pay-identite) - var(--pay-piles-largeur) - var(--pay-avatar) - 8px);
     min-width: 0;
     padding: 2px 0;
   }
@@ -353,6 +356,31 @@
     top: auto;
     bottom: calc(var(--pay-face) - var(--pay-marge-bas));
   }
+  /* Cimetière, deck, portrait et or dans un seul cadre, comme sur PC. Porté
+     par la plaque : il passe ainsi derrière les quatre. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--pay-face) - var(--pay-marge-haut) - 2px) auto auto calc(var(--pay-colonne) - 3px);
+    box-sizing: border-box;
+    width: calc(var(--pay-identite) + 6px);
+    height: calc(var(--pay-pile) + 4px);
+    border: 1px solid rgba(199, 123, 96, .8);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(30, 23, 17, .94), rgba(9, 9, 10, .96));
+    pointer-events: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur::before {
+    top: auto;
+    bottom: calc(var(--pay-face) - var(--pay-marge-bas) - 2px);
+    border-color: rgba(224, 184, 111, .8);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate :is(.rpg-zones-mobile__zone, .rpg-gold-counter) {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
   /* Ni journal, ni réserve d'Ascension en paysage. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > :is(.rpg-combat-feed, .rpg-ascension-zone, .rpg-ascension-placement),
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-bottombar > .rpg-console-log {
@@ -366,8 +394,10 @@
     left: var(--pay-colonne);
     white-space: nowrap;
   }
-  /* Petits téléphones : l'or garde l'essentiel. */
+  /* Petits téléphones : l'or garde l'essentiel, et les réserves restent contre
+     le champ, où le menu les couvre le moins. */
   @media (max-width: 760px) {
+    .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] { --pay-reserve-ecart: 2px; }
     .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate .rpg-gold-counter__revenu { display: none; }
   }
 

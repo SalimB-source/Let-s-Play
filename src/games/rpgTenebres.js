@@ -162,7 +162,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'celle-qui-pese',
-    // Effet activé : Le Poids se recharge pendant deux tours après utilisation.
+    // Effet activé : Le Poids se recharge pendant trois tours après utilisation.
     activation: { nom: 'Le Poids', cible: 'aucune', effet: { type: 'transfert', amount: 1 } },
     name: 'Celle qui pèse',
     cost: 4,
@@ -235,7 +235,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'lecteur-du-dernier-nom', distance: true, name: 'Lecteur du dernier nom',
-    // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis deux tours de recharge.
+    // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis trois tours de recharge.
     activation: { nom: 'Nom effacé', cible: 'aucune', sortAssocie: 'nom-efface', effet: { type: 'defausse-adverse' } },
     cost: 5, atk: 3, def: 4, rarity: 'rare',
     typeLine: 'Créature — Humain · Scribe',

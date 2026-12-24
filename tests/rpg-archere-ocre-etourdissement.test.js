@@ -36,7 +36,7 @@ test('Tir des remparts conserve ses 2 dégâts et sa cible À distance, et ajout
   assert.deepEqual([c.cost, c.atk, Boolean(c.defenseur), c.distance], [3, 2, false, true]);
   assert.equal(c.activation.effet.amount, 2); assert.equal(c.activation.effet.distanceSeulement, true);
   assert.equal(c.activation.effet.etourdissement, true);
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
   assert.match(texteActivation(c), /2 dégâts.*À distance ciblée.*étourdit.*fin de son prochain tour/);
 });
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {

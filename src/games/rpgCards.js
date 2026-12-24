@@ -829,7 +829,7 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'amani-des-ksour',
-    // Effet activé — Festin des vaillants, sur une seule alliée choisie, puis deux tours de recharge.
+    // Effet activé — Festin des vaillants, sur une seule alliée choisie, puis trois tours de recharge.
     activation: { nom: 'Festin des vaillants', cible: 'creature-amie', effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie' } },
     name: 'Amani, gardienne des ksour',
     element: 'sable',
@@ -915,7 +915,7 @@ const RPG_CREATURE_CARDS_BASE = [
     // devenu l'Ifrit furtif, 5/3, et sa disparition en fin de tour se nomme
     // désormais le mot-clé Furtif (le moteur lit toujours `ephemere`).
     id: 'ifrit-des-ergs', rapidite: true, distance: true,
-    // Effet activé — Brise-lame : l'arme équipée fond, une carte piochée, puis deux tours de recharge.
+    // Effet activé — Brise-lame : l'arme équipée fond, une carte piochée, puis trois tours de recharge.
     activation: { nom: 'Brise-lame', cible: 'creature', effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
     name: 'Ifrit furtif',
     element: 'braise',
@@ -1104,8 +1104,8 @@ const RPG_CREATURE_CARDS_BASE = [
     name: 'Eirik du Premier Serment',
     element: 'neige',
     cost: 1,
-    atk: 1,
-    def: 1,
+    atk: 2,
+    def: 2,
     rarity: 'mythique',
     typeLine: 'Créature légendaire — Guerrier viking',
     art: 'eirik-du-premier-serment',
@@ -1113,7 +1113,7 @@ const RPG_CREATURE_CARDS_BASE = [
     coupCritique: { chance: 0.08, fois: 2 },
     // Compagnie viking — un effet de présence, du même genre que les auras :
     // +1/+1 par créature viking de SON camp en jeu, lui exclu. Seul sur la
-    // table, Eirik reste donc le 1/1 imprimé ; chaque frère d'armes le fait
+    // table, Eirik reste donc le 2/2 imprimé ; chaque frère d'armes le fait
     // grandir (le moteur le tient dans `appliquerCompagnies`, rpgDuel.js).
     // Le type se lit sur la ligne de type imprimée, comme la Résonance — un
     // Viking adverse ne le nourrit pas.
@@ -1395,7 +1395,7 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'sorcier-du-ressac-noir', distance: true, set: 'soldats-de-la-lune', name: 'Sorcier du ressac noir',
-    // Effet activé — Ressac : la créature ciblée retourne dans sa main, puis deux tours de recharge.
+    // Effet activé — Ressac : la créature ciblée retourne dans sa main, puis trois tours de recharge.
     activation: { nom: 'Marée de retour', cible: 'creature', effet: { type: 'retour-main', cible: 'creature' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 2, rarity: 'rare', typeLine: 'Créature — Vampire et Sorcier',

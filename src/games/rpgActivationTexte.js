@@ -62,7 +62,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
           Number(bonus.def) ? `${signe(bonus.def)} DEF` : null,
           bonus.poison ? 'Poison' : null,
         ].filter(Boolean);
-        return `${gains.length ? `Gagne ${gains.join(' et ')}, puis ` : ''}inflige des dégâts égaux à sa nouvelle ATQ à une créature adverse ciblée.`;
+        return `${gains.length ? `Gagne ${gains.join(' et ')}${bonus.jusquaFinDuTour ? ' jusqu’à la fin du tour' : ''}, puis ` : ''}inflige des dégâts égaux à sa nouvelle ATQ à une créature adverse ciblée.`;
       }
       if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
       if (effet.selonAttaque) return `Inflige des dégâts égaux à son attaque à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée.`;

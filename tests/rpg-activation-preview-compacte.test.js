@@ -20,7 +20,7 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
     const { RpgActivationDescription } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
     const { texteActivation } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');
     const { EXPLICATION_RECHARGE_ACTIVATION } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
-    const texteSansRecharge = carte => texteActivation(carte).replace(/\s+Recharge pendant deux tours de son camp(?:, indépendamment de Solde)?\./u, '');
+    const texteSansRecharge = carte => texteActivation(carte).replace(/\s+Recharge pendant trois tours de son camp(?:, indépendamment de Solde)?\./u, '');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const container = document.getElementById('root');
     root = createRoot(container);
@@ -59,8 +59,8 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       assert.doesNotMatch(frappe.querySelector('.rpg-activation-description__explication').textContent, /colonne|diagonale|zone d’attaque/);
     }
     const carte = cardById('garde-du-voile');
-    await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, rechargeToursRestants: 2 })));
-    assert.match(container.textContent, /En recharge — Disponible dans 2 tours de son camp/);
+    await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, rechargeToursRestants: 3 })));
+    assert.match(container.textContent, /En recharge — Disponible dans 3 tours de son camp/);
     await act(async () => container.querySelector('button').click());
     assert.match(container.textContent, /Contrez une créature adverse annoncée/);
     assert.match(container.textContent, /sans préparation/);

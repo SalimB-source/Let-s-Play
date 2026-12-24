@@ -68,7 +68,7 @@
 .rpg-structure-niveaux ul { display: grid; gap: 4px; margin: 2px 0 8px; padding: 0; list-style: none; }
 .rpg-structure-niveaux li { display: flex; align-items: center; gap: 8px; padding: 3px 7px; border-radius: 6px; }
 .rpg-structure-niveaux li[aria-current] { background: rgba(224, 190, 132, .22); box-shadow: inset 0 0 0 1px rgba(224, 190, 132, .6); }
-.rpg-structure-niveaux li b { color: #ffd98a; }
+.rpg-structure-niveaux li b { color: #ffd98a; white-space: nowrap; }
 .rpg-structure-niveaux li em { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: #ffe08a; font-style: normal; font-weight: 700; }
 .rpg-structure-niveaux img { width: 15px; height: 15px; }
 

@@ -83,6 +83,37 @@ test('la Structure renforce les créatures de son élément', () => {
   assert.equal(d.joueur.creatures[0].atk, duelCardById('ashigaru-des-braises').atk + 1);
 });
 
+test('chaque niveau fait grandir le bonus de la Structure, tout de suite et sans cumul', () => {
+  const attendus = {
+    'atelier-des-deniers-ardents': ['atk', [1, 1, 2, 2]],
+    'comptoir-des-marees': ['pvMax', [1, 1, 2, 2]],
+    'echoppe-des-dinars': ['esquiveChanceSite', [0.08, 0.1, 0.12, 0.14]],
+    'mine-des-deniers-givres': ['gelCombatChanceSite', [0.08, 0.1, 0.12, 0.14]],
+    'tribut-des-cryptes': ['coupCritiqueChanceSite', [0.08, 0.1, 0.12, 0.14]],
+  };
+  const creatures = { braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches', sable: 'chien-du-guet', neige: 'loup-des-neiges', tenebres: 'scarabee-du-natron' };
+  for (const carte of RPG_STRUCTURES) {
+    const [champ, bonus] = attendus[carte.id];
+    const d = enJeu(nouveau({ joueurStructure: carte.id }));
+    const id = creatures[carte.element];
+    d.joueur.or = 99;
+    d.joueur.main = [id];
+    assert.ok(rpgJouerCreature(d, 'joueur', id).ok, id);
+    const creature = d.joueur.creatures[0];
+    const base = { atk: duelCardById(id).atk, pvMax: duelCardById(id).def }[champ] ?? 0;
+    for (const niveau of [1, 2, 3, 4]) {
+      if (niveau > 1) {
+        d.joueur.structureAmelioree = false;
+        assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
+      }
+      assert.ok(Math.abs(creature[champ] - base - bonus[niveau - 1]) < 1e-9, `${carte.id} niveau ${niveau} : ${creature[champ]}`);
+      assert.ok(rpgCarteAuNiveau(carte, d.joueur.structure).text.includes(carte.site.bonusParNiveau[niveau - 1]));
+    }
+    tourSuivantDe(d, 'joueur');
+    assert.ok(Math.abs(creature[champ] - base - bonus[3]) < 1e-9, 'un tour complet ne cumule rien');
+  }
+});
+
 test('la Structure ne peut être ni attaquée, ni envoyée au cimetière', () => {
   const d = enJeu(nouveau());
   const attaquant = { id: 'a', carteId: 'fennec-des-decombres', name: 'Fennec', atk: 2, pv: 3, ready: true, emplacement: 2 };
