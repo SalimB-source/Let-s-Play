@@ -155,6 +155,15 @@
   filter: none;
 }
 :is(body, #carte-moderne) .rpg-card--site .rpg-mana-cost__piece { display: none; }
+/* Dans sa réserve, la pièce a la taille de celle d'une créature : elle laisse
+   le bouclier des PV lisible, même sur la petite case d'un téléphone. */
+:is(body, #carte-moderne) .rpg-battle .rpg-sites-lateraux__slot > .rpg-card--site .rpg-mana-cost.rpg-mana-cost--or {
+  top: 1cqw;
+  left: 1cqw;
+  width: max(17px, 20cqw);
+  height: max(17px, 20cqw);
+  font-size: max(11px, 13cqw);
+}
 
 /* ── Attaque et défense : un éclat de braise, un bouclier ─────────────────── */
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) {
@@ -171,7 +180,7 @@
   box-shadow: none;
   transform: none;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) {
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) {
   --medaillon: max(20px, 19.4cqw);
   position: absolute;
   bottom: .6cqw;
@@ -193,12 +202,12 @@
   font-variant-numeric: lining-nums tabular-nums;
   text-shadow: none;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__pt, .rpg-hand__stat--def) {
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__pt, .rpg-hand__stat--def) {
   right: .6cqw;
   left: auto;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%237cc4ff'/%3E%3Cstop offset='1' stop-color='%23174f96'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%2380551d'/%3E%3Cstop offset='1' stop-color='%23e6bb62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 12Q50-8 97 12V60Q92 92 50 111 8 92 3 60Z' fill='%231a0f08'/%3E%3Cpath d='M12 18Q50 2 88 18V58Q84 84 50 100 16 84 12 58Z' fill='url(%23a)' stroke='url(%23o)' stroke-width='7'/%3E%3C/svg%3E");
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
   color: inherit;
   font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
   /* Un contour fin : lisible sur l'éclat sans alourdir le chiffre. */
@@ -208,8 +217,8 @@
 /* Sur la carte, « À distance » et « Attaque ciblée » sont écrits dans le texte.
    Sur la table, un petit emblème posé sur l'éclat signale les seules créatures
    qui frappent à distance ; au corps à corps, rien. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { display: none; }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) { --medaillon: max(24px, 31cqw); }
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { display: none; }
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne[data-cadre='table'], .rpg-site-cube)) > .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) { --medaillon: max(24px, 31cqw); }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > .rpg-card__stat--atk > .rpg-stat-icon[data-stat-arc] {
   position: absolute;
   top: calc(var(--medaillon) * -.24);
@@ -224,7 +233,7 @@
 }
 /* Une valeur modifiée se lit à la couleur du chiffre. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__foot > .is-buffed { color: #7df0a0; }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__foot > :is(.is-debuffed, .is-wounded) { color: #ff8f86; }
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > .rpg-card__foot > :is(.is-debuffed, .is-wounded) { color: #ff8f86; }
 
 /* Dans l'éventail (PC et portrait), la voisine recouvre le bord droit : le
    bouclier se range au-dessus de l'éclat, toujours lisible. */
@@ -233,6 +242,8 @@
   bottom: calc(var(--medaillon) * 1.1);
   left: .6cqw;
 }
+/* Un Site ou une Structure n'a pas d'attaque : son bouclier prend le coin libre. */
+:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats--site > .rpg-hand__stat--def { bottom: .6cqw; }
 /* Le duel tactile en paysage range la main en grille : `--pay-vue` y donne la
    largeur visible d'une carte, et la défense s'arrête avant sa voisine. */
 @media (orientation: landscape) {
