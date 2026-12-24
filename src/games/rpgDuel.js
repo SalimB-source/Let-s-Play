@@ -722,12 +722,12 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   if (structuresEvolutives(duel)) {
     for (const [cote, deck, choix, couleurs] of [['joueur', joueurDeck, joueurStructure, joueurCouleurs], ['sorcier', sorcierDeck, sorcierStructure, sorcierCouleurs]]) {
       duel[cote].structure = creerEntiteCreature(duelCardById(rpgStructureDuDeck(deck, choix, couleurs)), duel);
-      Object.assign(duel[cote].structure, { emplacement: null, ready: true });
+      Object.assign(duel[cote].structure, { emplacement: null, ready: true, niveauStructure: 1 });
       // Une Structure n'est jamais une carte du paquet.
       duel[cote].deck = duel[cote].deck.filter((id) => !duelCardById(id)?.structure);
     }
   }
-  // Le premier tour reçoit son revenu, Structure de départ comprise.
+  // Le premier tour reçoit son revenu.
   crediterRevenuDebutTour(duel);
   crediterProductionSites(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,

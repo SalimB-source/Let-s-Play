@@ -15,8 +15,8 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
   kind: 'site', structure: true, rarity: 'inhabituelle',
   typeLine: 'Structure', art: id,
   site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [{ type: 'buff', element, ...bonus }], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
-  text: `Au début de votre tour : gagnez 1 or. Vos créatures ${couleur} : ${bonusTexte}.`,
-  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au début de chacun de vos tours, gagnez 1 or par niveau. Une fois par tour, améliorez-la : niveau 2 pour 3 or, niveau 3 pour 5 or.',
+  text: `Vos créatures ${couleur} : ${bonusTexte}.`,
+  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 2 or pour le niveau 2, 4 pour le niveau 3, 6 pour le niveau 4. Elle rapporte alors 1, 2 puis 3 or au début de chacun de vos tours.',
 }));
 
 /** Deux communes par Structure : elles prennent sa place dans les listes d'avant,

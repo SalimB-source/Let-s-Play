@@ -23,7 +23,7 @@ function tourSuivantDe(d, cote) {
   do { rpgFinDeTour(d); Object.assign(d, { phase: 'principale' }); d[d.tour].manaChoixEnAttente = false; } while (d.tour !== cote);
 }
 
-test('chaque camp commence avec la Structure de son deck, hors de ses créatures, et 2 or', () => {
+test('chaque camp commence avec la Structure de son deck, hors de ses créatures, et 1 or', () => {
   const d = nouveau({ joueurStructure: 'tribut-des-cryptes' });
   assert.equal(d.joueur.structure.carteId, 'tribut-des-cryptes', 'la Structure choisie');
   assert.equal(d.sorcier.structure.carteId, 'echoppe-des-dinars', 'sans choix, l’élément principal');
@@ -31,7 +31,8 @@ test('chaque camp commence avec la Structure de son deck, hors de ses créatures
     assert.equal(rpgNiveauStructure(d[cote].structure), 1);
     assert.equal(d[cote].creatures.length, 0);
   }
-  assert.equal(d.joueur.or, 2);
+  assert.equal(d.joueur.or, 1, 'le niveau 1 ne rapporte rien');
+  assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1);
   assert.equal(d.sorcier.or, 0);
   assert.ok(rpgPeutMulligan(d, 'joueur'));
 });
@@ -47,19 +48,19 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et la Structure en rapporte autant que son niveau', () => {
+test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 2, 4 puis 6 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 3], [3, 5]]) {
+  for (const [niveau, prix] of [[2, 2], [3, 4], [4, 6]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
     assert.equal(rpgPrixAmelioration(d.joueur.structure), prix);
     assert.deepEqual(rpgAmeliorerStructure(d, 'joueur'), { ok: true, niveau, prix });
     assert.equal(d.joueur.or, 6);
-    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1 + niveau);
-    if (niveau < 3) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
+    assert.equal(rpgProchainRevenuOr(d, 'joueur'), niveau);
+    if (niveau < 4) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
     tourSuivantDe(d, 'joueur');
-    assert.equal(d.joueur.or, 6 + 1 + niveau);
+    assert.equal(d.joueur.or, 6 + niveau);
   }
   d.joueur.or = 50;
   assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'niveau-max');
@@ -97,7 +98,7 @@ test('en ligne : l’arbitre lit la Structure de chaque deck et arbitre l’amé
   assert.equal(d.joueur.structure.carteId, 'tribut-des-cryptes');
   assert.equal(d.sorcier.structure.carteId, 'echoppe-des-dinars');
   assert.equal(d.joueur.deck.length + d.joueur.main.length, 20);
-  d.joueur.or = 3;
+  d.joueur.or = 2;
   assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok);
   assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok, false);
   // La Structure et son niveau sont publics.
@@ -120,6 +121,7 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.equal(rpgStructureDuDeck([carte.id, carte.id]), carte.id);
     assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
-    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 3 }).text, /gagnez 3 or/);
+    assert.doesNotMatch(carte.text, /\bor\b/);
+    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 3 or\. Vos créatures/);
   }
 });

@@ -35,7 +35,7 @@ test('cinq structures, une par couleur, illustrées, hors des cartes de deck', (
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
     assert.match(c.detailsRegles, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
     assert.equal(carteJouableSansTerrain(c), false); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
-    assert.match(c.text, /^Au début de votre tour : gagnez 1 or\. Vos créatures \S+ : \+.+\.$/);
+    assert.match(c.text, /^Vos créatures \S+ : \+.+\.$/);
     assert.equal(c.site.effets.length, 1); assert.equal(c.site.effets[0].element, c.element);
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));

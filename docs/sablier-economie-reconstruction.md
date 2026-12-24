@@ -3,15 +3,15 @@
 ## Règles
 
 - Le revenu versé au début de chaque tour est **fixe : 1 or**. Les Structures l’augmentent.
-- Chaque camp **commence avec la Structure de son deck, au niveau 1** : 2 or par tour dès le premier tour. Elle se choisit dans l’éditeur (`deck.structureId`), parmi les cinq, offertes à tous. Sans choix, c’est celle de l’élément le plus présent dans le deck.
-- Une Structure produit **autant d’or que son niveau**. Niveau 2 : **3 or**. Niveau 3 (maximum) : **5 or**. **Une amélioration par tour**, en phase principale.
+- Chaque camp **commence avec la Structure de son deck, au niveau 1** : grisée, elle ne produit pas encore d’or. Elle se choisit dans l’éditeur (`deck.structureId`), parmi les cinq, offertes à tous. Sans choix, c’est celle de l’élément le plus présent dans le deck.
+- Une Structure produit **0, 1, 2 puis 3 or par tour** aux niveaux 1 à 4. Les améliorations coûtent **2, 4 puis 6 or**. **Une amélioration par tour**, en phase principale.
 - La Structure **ne peut être ni attaquée, ni ciblée, ni détruite**, ni envoyée au cimetière. Elle n’est plus une carte : ni dans les 20 cartes, ni à l’étal, ni au Souk. Dans les anciens decks, deux communes par Structure prennent sa place et rejoignent la collection (`RPG_STRUCTURE_REMPLACANTES`).
 - Les leçons et les parties commencées avant cette règle gardent l’ancien revenu par paliers (`RPG_PALIERS_REVENU_OR`), sans Structure de départ.
 - Le revenu est **le même que le plateau soit vide ou non** : l’or de reconstruction (1 or sans créature combattante) a été retiré.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
 - L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
 
-Le premier joueur commence donc avec **2 or**. L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
+Le premier joueur commence donc avec **1 or**. L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
 
 Une créature **ne se sacrifie plus contre de l’or** ; seul un Site ou une Structure peut être envoyé volontairement au cimetière, pour 2 or (`RPG_OR_SACRIFICE_SITE`).
 

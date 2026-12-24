@@ -38,7 +38,7 @@ test('structures : règle courte et peinture visibles, sans prix, PV, attaque ni
         assert.match(face.querySelector('img').src, new RegExp(`${carte.id}\\.jpg`));
         const ficheVisible = doc.querySelector('#preview');
         assert.equal(ficheVisible.querySelector('.rpg-hover-card-preview__type')?.textContent, 'Structure');
-        assert.match(ficheVisible.textContent, /Au début de votre tour : gagnez 1 or/);
+        assert.match(ficheVisible.textContent, /Vos créatures \S+ : \+/);
         assert.doesNotMatch(ficheVisible.textContent, /5 PV/);
         assert.doesNotMatch(ficheVisible.textContent, /prochain tour|réserve commune|sans compteurs/);
         assert.ok(ficheVisible.querySelector('.rpg-regle-details button[aria-expanded="false"]'));

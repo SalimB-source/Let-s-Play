@@ -7,20 +7,24 @@
   left: .6cqw;
   display: grid;
   place-items: center;
-  width: max(20px, 27cqw);
-  aspect-ratio: 1;
+  min-width: max(30px, 46cqw);
+  padding: max(3px, 4cqw) max(3px, 4cqw);
+  white-space: nowrap;
   border: max(1.5px, 1.6cqw) solid #e6bb62;
-  border-radius: 24%;
+  border-radius: max(5px, 6cqw);
   background: linear-gradient(160deg, #5b3a1c, #22130a);
   box-shadow: 0 0 0 1px #1a0f08, 0 2px 5px #000a;
   color: #ffe9b0;
-  font: 800 max(12px, 17cqw)/1 'Cinzel Sablier', Georgia, serif;
-  font-variant-numeric: lining-nums;
+  font: 800 max(11px, 14cqw)/1 system-ui, sans-serif;
   pointer-events: none;
   animation: rpgStructureNiveau .5s ease-out;
 }
 .rpg-structure-niveau[data-niveau='2'] { background: linear-gradient(160deg, #94733a, #3b2611); color: #fff3cf; }
-.rpg-structure-niveau[data-niveau='3'] { background: linear-gradient(160deg, #ffe08a, #a8690f); color: #2b1705; }
+.rpg-structure-niveau[data-niveau='3'] { background: linear-gradient(160deg, #c9992f, #6b430d); color: #fff8dc; }
+.rpg-structure-niveau[data-niveau='4'] { background: linear-gradient(160deg, #ffe08a, #a8690f); color: #2b1705; }
+/* Au niveau 1, la Structure ne produit rien : elle reste grise. */
+.rpg-card--site:has(> .rpg-structure-niveau[data-niveau='1']) .rpg-site-cube { filter: grayscale(1) brightness(.72); }
+.rpg-card--site .rpg-site-cube { transition: filter .6s ease; }
 /* Assez d'or : une petite flèche invite à toucher la carte. */
 .rpg-structure-niveau i {
   position: absolute;
@@ -39,7 +43,7 @@
 @keyframes rpgStructureFleche { 50% { transform: translateY(-3px); } }
 /* Case minuscule du téléphone debout : la flèche se met à côté du niveau. */
 @media (orientation: portrait) {
-  .rpg-battle--touch .rpg-structure-niveau { top: 1px; bottom: auto; left: 1px; width: 19px; font-size: 12px; }
+  .rpg-battle--touch .rpg-structure-niveau { top: 1px; bottom: auto; left: 1px; min-width: 0; padding: 2px 3px; font-size: 11px; }
   .rpg-battle--touch .rpg-structure-niveau i { bottom: 2px; left: calc(100% + 2px); translate: none; }
 }
 @media (prefers-reduced-motion: reduce) {

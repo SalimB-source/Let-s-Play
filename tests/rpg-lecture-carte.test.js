@@ -7,9 +7,9 @@ import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 
-for (const c of RPG_STRUCTURES) test(`${c.id} : revenu et bonus continu en deux phrases`, () => {
+for (const c of RPG_STRUCTURES) test(`${c.id} : bonus continu en une phrase`, () => {
   const r = lectureCarte(c);
-  assert.match(r.texte, /^Au début de votre tour : gagnez 1 or\. Vos créatures \S+ : \+.+\.$/);
+  assert.match(r.texte, /^Vos créatures \S+ : \+.+\.$/);
   assert.ok(r.texte.length < 90);
   assert.match(r.details, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
 });

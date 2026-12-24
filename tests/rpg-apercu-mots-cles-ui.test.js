@@ -35,9 +35,9 @@ test('carte agrandie en partie : la carte, ses mots-clés définis, et aucune au
         assert.equal(Boolean(doc.querySelector('.rpg-card__foot > .rpg-card__stat--atk')), false, carte.id);
       }
     }
-    // Une Structure explique ses trois niveaux, avec le prix des suivants.
+    // Une Structure explique ses quatre niveaux, avec le prix des suivants.
     const niveaux = [...rendre({ carte: cardById('tribut-des-cryptes') }).querySelectorAll('.rpg-structure-niveaux li')];
-    assert.deepEqual(niveaux.map((li) => li.querySelector('em')?.textContent ?? ''), ['', '3', '5']);
+    assert.deepEqual(niveaux.map((li) => li.querySelector('em')?.textContent ?? ''), ['', '2', '4', '6']);
     // Une carte sans mot-clé reste seule, sans colonne vide.
     const muette = RPG_DUEL_CARDS.find((c) => c.kind === 'creature' && !rendre({ carte: c }).querySelector('.rpg-mots-cles__encadre'));
     if (muette) assert.equal(rendre({ carte: muette }).querySelector('.rpg-mots-cles'), null);

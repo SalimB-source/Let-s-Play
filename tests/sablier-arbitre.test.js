@@ -788,7 +788,7 @@ for (const deck of RPG_DECKS_PRECONSTRUITS) test(`Conquête PvP : préconstruit 
   assert.equal(jointure.etat.sorcier.main.length, 0);
   assert.equal(jointure.etat.sorcier.mainCount, 4);
   assert.equal(jointure.etat.joueur.or, 0);
-  assert.equal(jointure.etat.sorcier.or, 2);
+  assert.equal(jointure.etat.sorcier.or, 1);
 });
 
 test('Conquête PvP : les copies du deck personnel sont contrôlées depuis la bourse du compte', async () => {

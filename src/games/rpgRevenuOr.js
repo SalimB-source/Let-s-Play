@@ -1,6 +1,6 @@
 import { duelCardById } from './rpgCards.js';
 import { rpgNumeroTour } from './rpgInvocation.js';
-import { rpgNiveauStructure, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { rpgNiveauStructure, rpgOrDuNiveau, structuresEvolutives } from './rpgStructuresNiveaux.js';
 
 /** Revenu de base quand les Structures montent de niveau : il ne grandit pas. */
 export const RPG_REVENU_FIXE_OR = 1;
@@ -42,7 +42,9 @@ export function rpgProchainRevenuSiteOr(entite) {
   const config = duelCardById(entite.carteId)?.site;
   if (!entite.siteEveille || entite.pv <= 0 || !config?.orParTour) return 0;
   const prochain = (entite.toursProductionOr ?? 0) + 1;
-  return prochain % (config.intervalleOr ?? 1) === 0 ? config.orParTour + Math.max(0, rpgNiveauStructure(entite) - 1) : 0;
+  if (prochain % (config.intervalleOr ?? 1) !== 0) return 0;
+  // Seule la Structure d'un deck porte un niveau ; elle produit selon lui.
+  return entite.niveauStructure ? rpgOrDuNiveau(rpgNiveauStructure(entite)) : config.orParTour;
 }
 
 /** Prime d’Heures déjà programmée pour le prochain tour.

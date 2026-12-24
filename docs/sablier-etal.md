@@ -17,7 +17,7 @@
 
 ## Structures et aperçu des cartes
 
-- Chaque Structure rapporte 1 or par niveau et par tour (voir `sablier-economie-reconstruction.md`) et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
+- Chaque Structure rapporte de 0 à 3 or par tour selon son niveau (voir `sablier-economie-reconstruction.md`) et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
 - Les PV des Sites se lisent dans le bouclier bleu des créatures, à l’étal, sur la carte agrandie et sur la table (`RpgPvSite.jsx`). Un Site encore protégé montre ses PV à l’éveil ; ses Heures disent qu’il dort encore.
 - En partie, la carte agrandie (appui long ou clic droit) est centrée sur le plateau flouté. Seuls ses mots-clés sont expliqués, répartis à gauche et à droite de la carte (dessous, en deux colonnes, sur un téléphone debout) pour ne pas avoir à défiler.
 - En main et dans l’aperçu, la carte est en 2:3 (`data-format="long"`, dessin `longue` de `rpgCadreSablier.js`). Le catalogue suit l’aperçu. Sur la table et dans les petites vignettes, elle reste en 4:5.

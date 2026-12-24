@@ -1,8 +1,8 @@
 /** Les Structures évolutives : le cœur de l'économie du duel.
  *
  * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
- * Structure de son deck au niveau 1, et paie pour la faire monter : elle produit
- * autant d'or par tour que son niveau.
+ * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
+ * la faire monter, et chaque niveau gagné ajoute 1 or par tour.
  *
  * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
  * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
@@ -11,9 +11,9 @@
 import { duelCardById } from './rpgCards.js';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 
-export const RPG_STRUCTURE_NIVEAU_MAX = 3;
+export const RPG_STRUCTURE_NIVEAU_MAX = 4;
 /** Prix du passage au niveau indiqué. */
-export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 3, 3: 5 });
+export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 2, 3: 4, 4: 6 });
 
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 
@@ -22,6 +22,9 @@ export function rpgNiveauStructure(entite) {
   if (!duelCardById(entite?.carteId)?.structure) return 0;
   return Math.max(1, Math.min(RPG_STRUCTURE_NIVEAU_MAX, Math.trunc(Number(entite.niveauStructure) || 1)));
 }
+
+/** Or produit chaque tour à un niveau donné. */
+export const rpgOrDuNiveau = (niveau) => Math.max(0, niveau - 1);
 
 /** Prix de la prochaine amélioration, ou null au niveau maximal. */
 export function rpgPrixAmelioration(entite) {
@@ -51,8 +54,8 @@ export function rpgSeparerStructure(liste = []) {
   return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };
 }
 
-/** La carte telle qu'elle se lit à son niveau : seul l'or produit change. */
+/** La carte telle qu'elle se lit à son niveau : l'or produit s'y ajoute. */
 export function rpgCarteAuNiveau(carte, entite) {
   const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
-  return niveau > 1 ? { ...carte, text: carte.text.replace('gagnez 1 or', `gagnez ${niveau} or`) } : carte;
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrDuNiveau(niveau)} or. ${carte.text}` } : carte;
 }

@@ -49,7 +49,7 @@ export const RPG_CONSEILS_ETAGE = Object.freeze([
   'Votre main peut contenir six cartes au maximum. Gardez de la place pour vos prochaines pioches.',
   'Les armes se commandent depuis le menu d’action de la créature qui les porte.',
   'Une créature étourdie ne peut effectuer aucune action tant que l’étourdissement est actif.',
-  'Les Structures ne combattent pas. Elles vous rapportent de l’or à partir de votre prochain début de tour.',
+  'Les Structures ne combattent pas. Améliorez la vôtre pour gagner plus d’or à chaque tour.',
   'Avant d’attaquer, comparez l’attaque, la défense et les capacités des créatures en présence.',
   'Vous pouvez consulter les détails d’une carte pour relire ses capacités avant de prendre votre décision.',
 ]);
