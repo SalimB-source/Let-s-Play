@@ -276,10 +276,13 @@
   padding: 0;
   font-size: 19cqw;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge > svg { width: min(21cqw, 11px + 10cqw); height: min(21cqw, 11px + 10cqw); }
+/* Pendant la recharge, l'icône est dans deux calques (gris et couleur) : elle
+   garde la taille et la place qu'elle a sur une carte prête. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge.is-recharge > span { inset: 0; align-items: center; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge svg { width: min(21cqw, 11px + 10cqw); height: min(21cqw, 11px + 10cqw); }
 /* L'aperçu remplit la hauteur du téléphone : un éclair plus petit y tient en entier. */
 :is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) { width: 13cqw; height: 13cqw; font-size: 12cqw; transform: translate(-50%, 32%); }
-:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) > svg { width: 13cqw; height: 13cqw; }
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) svg { width: 13cqw; height: 13cqw; }
 
 /* Aucune pierre d'effet sur une carte : elles couvraient la défense. Les effets
    se lisent dans le texte, et sur la table dans l'aperçu. */
