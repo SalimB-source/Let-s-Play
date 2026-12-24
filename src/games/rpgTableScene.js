@@ -23,6 +23,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { particleAt, particleLayout, tableSceneBudget, tableSceneTheme } from './rpgTableSceneThemes.js';
+import { RPG_DECORS_ANIMES } from './rpgDecorsAnimes.js';
+import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
 const CAMERA_Z = 10;
@@ -1090,7 +1092,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
   const lights = [];
-  let key, ambient;
+  let key, ambient, mer = null;
 
   const stop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; previousTime = 0; };
   const dispose = () => {
@@ -1102,6 +1104,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
       part?.geometry.dispose();
       part?.material.dispose();
     }
+    mer?.dispose();
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
@@ -1212,6 +1215,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     if (disposed || failed || !renderer) return false;
     try {
       animate(elapsed);
+      mer?.animer(elapsed);
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
@@ -1460,6 +1464,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         tableMaterial = new THREE.MeshStandardMaterial({
           map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.105 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
+        const mers = RPG_DECORS_ANIMES[plateauId]?.mers;
+        if (mers) mer = installerMerPeinte(tableMaterial, mers);
         finishTable();
       }).catch(unavailable);
     }
