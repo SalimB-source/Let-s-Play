@@ -1188,9 +1188,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     // Caméra fixe : pas de marge de respiration, la peinture 3D se cale pile
     // sur le fond CSS et sur les calques animés qui le recouvrent.
     const height = visibleHeight() * (theme.cameraFixe ? 1 : OVERSCAN), width = height * size.aspect;
+    const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
+    vivant?.mesurer?.(width / cover.repeatX, width);
     table.geometry.dispose();
     table.geometry = hasModeledTerrain
-      ? buildModeledTerrainGeometry(width, height, modeledHeightMap, coverTransform(size.aspect, imageAspect, theme.paintZoom), theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
+      ? buildModeledTerrainGeometry(width, height, modeledHeightMap, cover, theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
       : hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
         : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
           : buildTableGeometry(width, height);
@@ -1217,7 +1219,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
       abyssFormations = createAbyssFormations(width, height);
       scene.add(abyssFormations);
     }
-    const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
     key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasTipazaPaving || hasModeledTerrain);
     if (key.castShadow) {
@@ -1393,8 +1394,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         tableMaterial = new THREE.MeshStandardMaterial({
           map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, erg, gourara, fosse, cimetiere, fleau, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
-        if (mers) vivant = installerMerPeinte(tableMaterial, mers);
+        const { mers, navire, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, erg, gourara, fosse, cimetiere, fleau, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        if (mers) vivant = installerMerPeinte(tableMaterial, mers, navire);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
         else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
         else if (aurore) vivant = installerAuroreVivante(tableMaterial, aurore);

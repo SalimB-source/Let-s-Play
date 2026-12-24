@@ -154,6 +154,8 @@ export const RPG_DECORS_ANIMES = {
   // Les contours longent la coque et évitent les canons, qui restent immobiles.
   'navire-pirate': {
     type: 'navire', peintureAnimee: true,
+    // La coque navigue (`rpgMerPeinte.js`) : ces fanaux la suivent.
+    navire: { feux: [[263, 131], [260, 344], [259, 620], [937, 133], [938, 344], [938, 621]] },
     mers: [
       {
         contour: 'M0 0 H210 Q205 70 203 142 H170 V157 L141 152 V187 L170 183 V204 H202 L200 342 H168 V359 L129 355 V391 L168 388 V409 H199 L200 556 H170 V570 L134 566 V602 L170 599 V616 H201 Q203 710 207 800 H0Z',
