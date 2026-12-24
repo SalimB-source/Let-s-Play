@@ -17,5 +17,5 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
   typeLine: 'Structure', art: id,
   site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [{ type: 'buff', element, ...bonus }], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
   text: `Au début de votre tour : gagnez 1 or. Vos créatures ${couleur} : ${bonusTexte}.`,
-  detailsRegles: 'Au début de chacun de vos tours, gagnez 1 or. Structure — Occupe une case et possède 5 PV. Ciblable et destructible dès son arrivée, sans compteurs d’Heures. Ne peut ni attaquer, ni bloquer, ni riposter. Le premier revenu est gagné au début de votre prochain tour. Le bonus dure tant que la Structure reste en jeu. En Conquête, cet or rejoint votre réserve commune et le bonus agit dans sa voie.',
+  detailsRegles: 'Au début de chacun de vos tours, gagnez 1 or par niveau. Une fois par tour, améliorez-la : niveau 2 pour 3 or, niveau 3 pour 5 or. Détruite, elle perd ses niveaux ; remplacée par une autre Structure, elle les transmet. Structure — Occupe une case et possède 5 PV. Ciblable et destructible dès son arrivée, sans compteurs d’Heures. Ne peut ni attaquer, ni bloquer, ni riposter. Le premier revenu est gagné au début de votre prochain tour. Le bonus dure tant que la Structure reste en jeu. En Conquête, cet or rejoint votre réserve commune et le bonus agit dans sa voie.',
 }));

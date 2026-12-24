@@ -501,7 +501,8 @@ test('une carte jouée par le protocole arrive sur la table, et l’adversaire l
   assert.ok(pose, 'une carte devait finir par être jouable');
   assert.equal(pose.vue.etat.joueur.main.includes(pose.carteId), false, 'la carte a quitté la main');
   assert.equal(pose.vue.etat.joueur.main.length, pose.main.length - 1);
-  if (pose.carte.kind === 'creature') assert.equal(pose.vue.etat.joueur.creatures.length, 1);
+  // La Structure de départ est déjà en jeu : la carte posée s'y ajoute.
+  if (pose.carte.kind === 'creature') assert.deepEqual(pose.vue.etat.joueur.creatures.map((e) => Boolean(cardById(e.carteId).structure)), [true, false]);
 
   // L'adversaire voit la carte posée (information publique) mais pas la main.
   const vueAdverse = await api(monde, INVITE, { action: 'etat', code });

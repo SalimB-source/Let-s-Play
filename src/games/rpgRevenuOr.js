@@ -1,7 +1,12 @@
 import { duelCardById } from './rpgCards.js';
 import { rpgNumeroTour } from './rpgInvocation.js';
+import { rpgNiveauStructure, structuresEvolutives } from './rpgStructuresNiveaux.js';
 
-/** Revenu de base selon le tour personnel du camp : 1 or au premier, puis
+/** Revenu de base quand les Structures montent de niveau : il ne grandit pas. */
+export const RPG_REVENU_FIXE_OR = 1;
+
+/** Parties sans Structures évolutives (leçons, anciennes sauvegardes, trois
+ * voies) : revenu de base selon le tour personnel du camp : 1 or au premier, puis
  * 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième. */
 export const RPG_PALIERS_REVENU_OR = Object.freeze([
   Object.freeze({ tour: 1, or: 1 }),
@@ -27,7 +32,7 @@ export function rpgToursRevenuOr(duel, cote = 'joueur') {
 
 /** Revenu garanti au tour personnel indiqué, hors sources et effets de cartes. */
 export function rpgRevenuDebutTourOr(duel, cote = 'joueur', tourPersonnel = rpgToursRevenuOr(duel, cote)) {
-  return rpgRevenuBaseOr(tourPersonnel);
+  return structuresEvolutives(duel) ? RPG_REVENU_FIXE_OR : rpgRevenuBaseOr(tourPersonnel);
 }
 
 /** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.
@@ -37,7 +42,7 @@ export function rpgProchainRevenuSiteOr(entite) {
   const config = duelCardById(entite.carteId)?.site;
   if (!entite.siteEveille || entite.pv <= 0 || !config?.orParTour) return 0;
   const prochain = (entite.toursProductionOr ?? 0) + 1;
-  return prochain % (config.intervalleOr ?? 1) === 0 ? config.orParTour : 0;
+  return prochain % (config.intervalleOr ?? 1) === 0 ? config.orParTour + Math.max(0, rpgNiveauStructure(entite) - 1) : 0;
 }
 
 /** Prime d’Heures déjà programmée pour le prochain tour.

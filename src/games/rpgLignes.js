@@ -167,6 +167,10 @@ export function champMax(duel) {
   return lignesActives(duel) ? RPG_LIGNES_CHAMP_MAX : RPG_LIGNES_CASES;
 }
 
+/** Les corps d'un camp : hors des trois voies, un Site ou une Structure vit
+ * dans sa réserve latérale et ne prend aucune place de créature. */
+export const nombreCorps = (duel, camp) => (duel?.moba ? camp.creatures : camp.creatures.filter((e) => !e.site)).length;
+
 /** L'ordonnée d'une case pour les règles de **voisinage** (auras de Tarek,
  *  liens, adjacence) : les deux lignes sont deux rangées séparées, donc la
  *  case 3 (bout du front) et la case 4 (début du fond) ne sont pas voisines,

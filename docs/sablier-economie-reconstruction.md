@@ -2,16 +2,22 @@
 
 ## Règles
 
-- Le revenu versé au début de chaque tour **grandit avec les tours personnels du camp** : **1 or** au 1er, **2** dès le 2e, **3** dès le 4e, **4** à partir du 7e. Les paliers sont dans `RPG_PALIERS_REVENU_OR` (`rpgRevenuOr.js`).
+- Le revenu versé au début de chaque tour est **fixe : 1 or**. Les Structures l’augmentent.
+- Chaque camp **commence avec une Structure de niveau 1**, de l’élément le plus présent dans son deck : 2 or par tour dès le premier tour.
+- Une Structure produit **autant d’or que son niveau**. Niveau 2 : **3 or**. Niveau 3 (maximum) : **5 or**. **Une amélioration par tour**, en phase principale.
+- Détruite, une Structure **perd ses niveaux**. La remplacer par une autre Structure les conserve.
+- Les leçons et les parties commencées avant cette règle gardent l’ancien revenu par paliers (`RPG_PALIERS_REVENU_OR`), sans Structure de départ.
 - Le revenu est **le même que le plateau soit vide ou non** : l’or de reconstruction (1 or sans créature combattante) a été retiré.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
 - L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
 
-Le premier joueur commence donc avec **1 or**. L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
+Le premier joueur commence donc avec **2 or**. L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
 
 Une créature **ne se sacrifie plus contre de l’or** ; seul un Site ou une Structure peut être envoyé volontairement au cimetière, pour 2 or (`RPG_OR_SACRIFICE_SITE`).
 
 ## Implémentation
+
+`rpgStructuresNiveaux.js` porte les niveaux et les prix. Le drapeau `duel.structuresEvolutives` est posé par la page et par l’arbitre en ligne ; l’état tient dans `entite.niveauStructure` et `camp.structureAmelioree`. En ligne, l’amélioration est l’intention `ameliorer-structure`. L’IA améliore avant d’acheter, sauf si elle est menacée. Les Structures et les Sites ne comptent pas comme des créatures (`nombreCorps`, `rpgLignes.js`) : mulligan, place libre et décisions de l’IA ignorent la Structure de départ.
 
 `rpgRevenuOr.js` partage le calcul entre le moteur et la prévision du coffre, sans mutation. `rpgDuel.js` crédite le premier tour et les tours suivants avec ce même calcul, dans un événement unique au coffre. Les sources de cartes conservent leurs événements propres. Les trois modes utilisent le moteur commun, y compris les vues inversées PvP et les parties rechargées. Aucune migration de collection/deck ni modification de version de sauvegarde.
 
