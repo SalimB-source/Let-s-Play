@@ -59,8 +59,7 @@
   pointer-events: none;
 }
 .rpg-etal__prix img,
-.rpg-etal__renouveler img,
-.rpg-etal__reserve img { width: 1.25em; height: 1.25em; }
+.rpg-etal__renouveler img { width: 1.25em; height: 1.25em; }
 .rpg-etal__prix small { font-size: .62em; font-weight: 700; }
 .rpg-etal__prix.is-trop-cher { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #e0a98c; }
 .rpg-etal__prix.is-trop-cher img { filter: grayscale(.9); }
@@ -97,39 +96,11 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.rpg-etal__renouveler b,
-.rpg-etal__valider { display: inline-flex; align-items: center; gap: .25em; }
+.rpg-etal__renouveler b { display: inline-flex; align-items: center; gap: .25em; }
 .rpg-etal__renouveler:hover:not([aria-disabled]) { filter: brightness(1.15); }
-.rpg-etal__renouveler:focus-visible,
-.rpg-etal__reserve button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.rpg-etal__renouveler[aria-expanded="true"] { border-color: #ffe6a8; box-shadow: 0 0 0 2px #ffdf7e; }
+.rpg-etal__renouveler:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rpg-etal__renouveler[aria-disabled] { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #c9b49b; cursor: default; }
 .rpg-etal__renouveler[aria-disabled] img { filter: grayscale(.9); }
-
-/* Le choix de la carte gardée, au-dessus de l'auvent. */
-.rpg-etal__reserve {
-  position: absolute;
-  z-index: 40;
-  inset: auto 0 calc(100% + 6px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid #c89a4e;
-  border-radius: 8px;
-  background: #21150cf5;
-  box-shadow: 0 8px 24px #000c;
-  color: #f7e6c6;
-  font: 600 14px/1.3 Inter, system-ui, sans-serif;
-  pointer-events: auto;
-}
-.rpg-etal__reserve p { flex: 1 0 100%; margin: 0; }
-.rpg-etal__reserve button { flex: 1 1 auto; justify-content: center; min-height: 40px; padding: 4px 10px; border: 1px solid #c89a4e; border-radius: 6px; font: inherit; cursor: pointer; }
-.rpg-etal__valider { background: linear-gradient(#f3dca4, #cfa45a); color: #2b1705; }
-.rpg-etal .rpg-hand__card.is-reservee { outline: 3px solid #ffe08a; outline-offset: 1px; }
-.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix { background: #ffe08a; font-size: 0; }
-.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix > * { display: none; }
-.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix::after { content: "Gardée"; font-size: min(var(--etal-texte), 13px); }
 
 /* Au-delà de quatre cartes, elles se serrent sur la même rangée. */
 .card-table[class]:has(> .rpg-etal[data-etal-cartes="5"]) { --etal-cartes: 5; }
@@ -196,7 +167,6 @@
   /* Le bas de la rangée du fond déborde sur la main : l'auvent commence dessous. */
   .rpg-battle--touch .rpg-etal .rpg-etal__auvent { top: 9px; }
   .rpg-battle--touch .rpg-etal .rpg-etal__meuble { top: 12px; }
-  .rpg-battle--touch .rpg-etal .rpg-etal__reserve { bottom: calc(100% - 4px); }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
     --rpg-main-largeur: clamp(56px, 18.6vw, 108px);
     --rpg-hand-card-mobile: var(--rpg-main-largeur);

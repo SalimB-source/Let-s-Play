@@ -365,9 +365,9 @@ test('la leçon du shop se joue avec la vraie économie, à la pièce près', ()
   assert.equal(duel.joueur.main.length, 4, 'aucune carte n’arrive au début du tour');
   assert.equal(rpgJouerCreature(duel, 'joueur', 'tislit-des-aures').ok, true);
   assert.equal(duel.joueur.main.length, 3, 'la place achetée reste vide');
-  assert.equal(rpgRenouvelerEtal(duel, 'joueur', duel.joueur.main.indexOf('lion-des-salines')).ok, true);
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, true);
   assert.equal(duel.joueur.main.length, 4);
-  assert.ok(duel.joueur.main.includes('lion-des-salines'), 'la carte gardée reste en vente');
+  assert.ok(!duel.joueur.main.includes('lion-des-salines'), 'aucune carte n’est gardée');
   assert.equal(duel.joueur.or, 0);
   assert.equal(rpgRenouvelerEtal(duel, 'joueur').raison, 'etal-renouvele');
   assert.match(tutoriel.steps.find((etape) => etape.id === 'niveaux').text, /niveaux 2 à 6 coûtent 1, 3, 5, 8 puis 12 or/u);

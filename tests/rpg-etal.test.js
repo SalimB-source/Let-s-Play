@@ -39,14 +39,13 @@ test('aucune carte ni fatigue au début du tour : les places vides le restent', 
   assert.equal(duel.joueur.pv, pv);
 });
 
-test('renouveler ramène l’étal à quatre cartes, même vide ou avec une seule carte gardée', () => {
-  for (const [main, reserve] of [[[], null], [['chien-du-guet'], 0], [['chien-du-guet', 'tislit-des-aures'], 1]]) {
+test('renouveler ramène l’étal à quatre cartes, même vide ou entamé', () => {
+  for (const main of [[], ['chien-du-guet'], ['chien-du-guet', 'tislit-des-aures']]) {
     const duel = partie();
     duel.joueur.or = 1;
     duel.joueur.main = [...main];
-    assert.equal(rpgRenouvelerEtal(duel, 'joueur', reserve).ok, true);
+    assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, true);
     assert.equal(duel.joueur.main.length, 4);
-    if (reserve != null) assert.equal(duel.joueur.main[0], main[reserve]);
     assert.equal(duel.joueur.or, 0);
   }
 });
@@ -72,15 +71,15 @@ test('une créature ne se sacrifie plus contre de l’or', () => {
   assert.equal(duel.joueur.creatures.length, 1);
 });
 
-test('renouveler coûte 1 pièce, garde la carte réservée et range les autres sous le paquet', () => {
+test('renouveler coûte 1 pièce, ne garde aucune carte et les range sous le paquet', () => {
   const duel = partie();
   duel.joueur.or = 3;
   duel.joueur.main = ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres', 'convoi-des-dunes'];
-  const dessus = duel.joueur.deck.slice(-3).reverse();
-  assert.deepEqual(rpgRenouvelerEtal(duel, 'joueur', 2), { ok: true, sortantes: 3 });
+  const dessus = duel.joueur.deck.slice(-4).reverse();
+  assert.deepEqual(rpgRenouvelerEtal(duel, 'joueur', 2), { ok: true, sortantes: 4 });
   assert.equal(duel.joueur.or, 2);
-  assert.deepEqual(duel.joueur.main, ['fennec-des-decombres', ...dessus]);
-  assert.deepEqual(duel.joueur.deck.slice(0, 3), ['tislit-des-aures', 'chien-du-guet', 'convoi-des-dunes']);
+  assert.deepEqual(duel.joueur.main, dessus);
+  assert.deepEqual(duel.joueur.deck.slice(0, 4), ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres', 'convoi-des-dunes']);
   assert.equal(duel.joueur.main.length + duel.joueur.deck.length, 20);
 });
 
@@ -96,19 +95,18 @@ test('une seule fois par tour, et de nouveau au tour suivant', () => {
 });
 
 test('un renouvellement refusé ne change rien', () => {
-  const refus = (preparer, raison, reserve = null) => {
+  const refus = (preparer, raison) => {
     const duel = partie();
     duel.joueur.or = 3;
     preparer(duel);
     const avant = JSON.stringify(duel);
-    assert.equal(rpgRenouvelerEtal(duel, 'joueur', reserve).raison, raison);
+    assert.equal(rpgRenouvelerEtal(duel, 'joueur').raison, raison);
     assert.equal(JSON.stringify(duel), avant);
   };
   refus((d) => { d.joueur.or = 0; }, 'or');
   refus((d) => { d.joueur.deck = []; }, 'paquet-vide');
   refus((d) => { d.tour = 'sorcier'; }, 'moment-invalide');
   refus((d) => { delete d.etal; }, 'sans-etal');
-  refus(() => {}, 'hors-main', 4);
 });
 
 test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six cartes', () => {
@@ -118,14 +116,14 @@ test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six car
   assert.equal(rpgTailleEtal({ sorcier: { atouts: { main: 9 } } }, 'sorcier'), 6);
 });
 
-test('l’IA renouvelle un étal dégarni, réserve sa carte, et garde sa dernière pièce si l’étal est plein', () => {
+test('l’IA renouvelle un étal dégarni et garde sa dernière pièce si l’étal est plein', () => {
   const duel = partie();
   duel.tour = 'sorcier';
   duel.sorcier.or = 5;
   duel.sorcier.main = ['cavalier-amazigh-du-desert', 'cavalier-amazigh-du-desert'];
   assert.equal(rpgRenouvelerEtalIA(duel).ok, true);
   assert.equal(duel.sorcier.or, 4);
-  assert.equal(duel.sorcier.main[0], 'cavalier-amazigh-du-desert', 'la carte bientôt abordable est réservée');
+  assert.equal(duel.sorcier.main.length, 4);
   const riche = partie();
   riche.tour = 'sorcier';
   riche.sorcier.or = 1;
@@ -144,8 +142,11 @@ test('en ligne, l’arbitre donne un étal et applique le renouvellement sans mo
   etat.joueur.or = 3;
   const vue = rpgPvpVue(etat, 'joueur');
   assert.equal(rpgRefusRenouvelerEtal(vue, 'joueur'), null, 'la vue suffit à activer le bouton');
+  const anciennes = [...etat.joueur.main];
+  // Une page pas encore rechargée peut demander à garder une carte : l'arbitre l'ignore.
   const reponse = rpgPvpAppliquer(etat, 'joueur', { type: 'renouveler-etal', reserve: 0 });
   assert.equal(reponse.ok, true, reponse.raison);
+  assert.deepEqual((reponse.etat ?? etat).joueur.deck.slice(0, 4), anciennes);
 });
 
 test('chaque leçon commence avec un étal plein', () => {
@@ -157,10 +158,10 @@ test('chaque leçon commence avec un étal plein', () => {
   }
 });
 
-test('l’interface branche l’étal : prix, réserve, envoi en ligne et adversaire', () => {
+test('l’interface branche l’étal : prix, envoi en ligne et adversaire', () => {
   const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
   assert.match(page, /<RpgEtalPrix carte=\{carte\}/);
-  assert.match(page, /type: 'renouveler-etal', reserve/);
+  assert.match(page, /type: 'renouveler-etal' \}/);
   assert.match(page, /rpgRenouvelerEtalIA\(duel, 'sorcier'\)/);
   assert.match(page, /etalVisible && \(!tutorielActif \|\| tutorielCourant\?\.economie\) && <RpgEtalRenouveler/, 'dans les leçons, seule celle du shop montre le bouton');
 });

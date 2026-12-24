@@ -115,9 +115,6 @@ export default function RpgTutorialOverlay({
       }
       const rects = [rect];
       if (menuVisible) rects.push(r);
-      // Le choix de la carte gardée s'ouvre au-dessus de l'étal, hors de son cadre.
-      const reserve = target.querySelector?.('.rpg-etal__reserve')?.getBoundingClientRect();
-      if (reserve?.width && reserve.height) rects.push(reserve);
       const toMeasured = (items) => {
         const left = Math.max(0, Math.min(...items.map((rr) => rr.left)) - SPOTLIGHT_GUTTER);
         const top = Math.max(0, Math.min(...items.map((rr) => rr.top)) - SPOTLIGHT_GUTTER);
