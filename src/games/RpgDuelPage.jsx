@@ -8769,7 +8769,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       joueurDeck: cartesDeckJoueur,
       sorcierDeck: cartesDeckSorcier,
       // La Structure du deck joué ; sans choix, celle de son élément principal.
-      joueurStructure: joueurDeck || deckEssai ? null : deckJoueurSelectionne?.structureId ?? null,
+      joueurStructure: modeTutoriel ? tutoriel.structureId ?? null : joueurDeck || deckEssai ? null : deckJoueurSelectionne?.structureId ?? null,
       sorcierPuissance: modeTutoriel ? 0 : etageCourant ? etageCourant.puissance : sorcierPuissance,
       // En duel libre, le sorcier joue désormais au niveau Veilleur : il
       // anticipe plusieurs coups au lieu de s'arrêter au meilleur score local.
@@ -8784,8 +8784,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // front et une ligne du fond, dessinées l'une devant l'autre.
       lignes: true,
       etal: true,
-      // Les leçons règlent elles-mêmes leur or et leur table.
-      structuresEvolutives: !modeTutoriel,
+      // Les leçons règlent elles-mêmes leur or et leur table, sauf celle qui
+      // enseigne justement cette économie.
+      structuresEvolutives: !modeTutoriel || Boolean(tutoriel.economie),
       joueurCouleurs: deckEssai?.elements,
       sorcierCouleurs: adversaireEssai?.elements,
       rng,
@@ -12842,9 +12843,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return true;
   };
 
-  // La leçon place elle-même ses cartes : on n'y renouvelle pas l'étal.
+  // Les leçons placent elles-mêmes leurs cartes : seule celle du shop montre le
+  // bouton, et il n'y répond qu'aux étapes qui le demandent.
   const etalVisible = etalActif(duel);
-  const refusEtal = !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
+  const renouvellementGuide = !tutorielActif || ['etal-ouvert', 'etal-renouvele'].includes(
+    etapesTutoriel.find((step) => step.id === etapeTutorielId)?.on);
+  const refusEtal = !renouvellementGuide || !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
     || poseEnCours || zoneSortEnCours || sacrificeEnCours || retourDeckEnCours || activationEnCours || mulliganOuvert || defausseOuverte
     ? 'moment-invalide' : rpgRefusRenouvelerEtal(duel, 'joueur');
   // Lié à la main qui l'a ouvert : une carte jouée ou reçue le referme.
@@ -12857,6 +12861,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!duel.joueur.main.length) { renouvelerEtal(null); return; }
     setRenouvellementEtal(reserveEtal ? null : { reserve: null, main: duel.joueur.main.join('|') });
     jouerSfx('select');
+    if (!reserveEtal) signalerTutoriel('etal-ouvert');
   };
   const renouvelerEtal = (reserve) => {
     setRenouvellementEtal(null);
@@ -12866,6 +12871,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Les nouvelles cartes sont vues : plus de retour en arrière.
     invaliderAnnulation();
     jouerSfx('select');
+    signalerTutoriel('etal-renouvele');
     force();
   };
 
@@ -13086,6 +13092,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       if (modePvp) void envoyerIntentionPvp({ type: 'ameliorer-structure' });
       setMenuEffetEntiteId(null);
       invaliderAnnulation();
+      signalerTutoriel('structure-amelioree');
     } else jouerSfx('erreur');
     force();
   };
@@ -16842,7 +16849,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </Fragment>
               );
             })}
-            {etalVisible && !tutorielActif && <RpgEtalRenouveler refus={refusEtal} ouvert={Boolean(reserveEtal)} onClick={ouvrirRenouvellementEtal} />}
+            {etalVisible && (!tutorielActif || tutorielCourant?.economie) && <RpgEtalRenouveler refus={refusEtal} ouvert={Boolean(reserveEtal)} onClick={ouvrirRenouvellementEtal} />}
           </div>
         </div>
 
