@@ -173,7 +173,7 @@ try {
         const remaining = latest.listing.filter((item) => item.to !== latest.story.to).slice(0, 3);
         assert.deepEqual(cards, remaining.map((item) => `${base}${item.to.slice(1)}`), 'trois autres actus au maximum, sans doublon');
         assert.equal(cards.length + 1, Math.min(4, latest.listing.length), 'quatre actus au maximum, bandeau compris');
-        assert.equal(await page.locator('.news-hub-card').count(), 3, 'les trois univers restent accessibles');
+        assert.equal(await page.locator('.news-hub-card').count(), 4, 'les quatre univers restent accessibles');
         assert.equal(await page.locator('.news-headlines-all').getAttribute('href'), `${base}news/articles`);
         if (width === 1440 && lang === 'fr') {
           for (const nextLang of ['en', 'ar', 'fr']) {

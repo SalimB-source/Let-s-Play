@@ -14,8 +14,8 @@ import { Arrow } from '../components/ReleasesCalendar';
 const noStories = [];
 
 // Page intermédiaire : elle ouvre sur les actus du jour, puis laisse choisir
-// son univers — les trois grandes cartes mènent aux hubs GAMING, CINÉMA /
-// SÉRIES et TECH.
+// son univers — les quatre grandes cartes mènent aux hubs GAMING, CINÉMA /
+// SÉRIES, TECH et ESPORTS.
 export default function News() {
   const { lang } = useLanguage();
   const latestNews = latestPublishedNews;
@@ -109,6 +109,16 @@ export default function News() {
         badge: '💻 TECH',
         meta: 'AI · HARDWARE · SPACE',
       },
+      esports: {
+        num: '04',
+        kicker: 'ESPORTS ZONE',
+        title: 'ESPORTS',
+        titleAccent: 'NEWS.',
+        desc: 'Tournaments, finals, teams and the competitive scene — from the world championships to the Algerian scene, with the official source every time.',
+        btn: 'ENTER ESPORTS NEWS',
+        badge: '🏆 ESPORTS',
+        meta: 'TOURNAMENTS · TEAMS · FINALS',
+      },
     },
     fr: {
       eyebrow: 'Choisis ton univers',
@@ -144,6 +154,16 @@ export default function News() {
         btn: 'ENTRER DANS LES ACTUS TECH',
         badge: '💻 TECH',
         meta: 'IA · MATÉRIEL · ESPACE',
+      },
+      esports: {
+        num: '04',
+        kicker: 'ZONE ESPORTS',
+        title: 'ACTUS',
+        titleAccent: 'ESPORTS.',
+        desc: 'Tournois, finales, équipes et scène compétitive — des championnats du monde à la scène algérienne, avec la source officielle à chaque fois.',
+        btn: 'ENTRER DANS LES ACTUS ESPORTS',
+        badge: '🏆 ESPORTS',
+        meta: 'TOURNOIS · ÉQUIPES · FINALES',
       },
     },
     ar: {
@@ -181,6 +201,16 @@ export default function News() {
         badge: '💻 تقنية',
         meta: 'ذكاء اصطناعي · عتاد · فضاء',
       },
+      esports: {
+        num: '04',
+        kicker: 'منطقة الرياضات الإلكترونية',
+        title: 'أخبار',
+        titleAccent: 'الرياضات الإلكترونية.',
+        desc: 'البطولات والنهائيات والفرق والمنافسات — من بطولات العالم إلى الساحة الجزائرية، مع المصدر الرسمي في كل مرة.',
+        btn: 'دخول أخبار الرياضات الإلكترونية',
+        badge: '🏆 رياضات إلكترونية',
+        meta: 'بطولات · فرق · نهائيات',
+      },
     },
   }[lang] || {
     eyebrow: 'Choisis ton univers',
@@ -190,6 +220,7 @@ export default function News() {
     gaming: { num: '01', kicker: 'ZONE GAMING', title: 'ACTUS', titleAccent: 'GAMING.', desc: 'Les actus gaming.', btn: 'ENTRER', badge: '🎮 GAMING', meta: 'PC · PS5 · XBOX · SWITCH 2' },
     cinema: { num: '02', kicker: 'CINÉMA & SÉRIES', title: 'ACTUS', titleAccent: 'CINÉMA.', desc: 'Les actus cinéma.', btn: 'ENTRER', badge: '🎬 CINÉMA', meta: 'FILMS · SÉRIES' },
     tech: { num: '03', kicker: 'ZONE TECH', title: 'ACTUS', titleAccent: 'TECH.', desc: 'Les actus tech.', btn: 'ENTRER', badge: '💻 TECH', meta: 'IA · MATÉRIEL · ESPACE' },
+    esports: { num: '04', kicker: 'ZONE ESPORTS', title: 'ACTUS', titleAccent: 'ESPORTS.', desc: 'Les actus esports.', btn: 'ENTRER', badge: '🏆 ESPORTS', meta: 'TOURNOIS · ÉQUIPES · FINALES' },
   };
 
   return (
@@ -285,6 +316,25 @@ export default function News() {
             <div className="news-hub-card-meta">
               <span>{copy.tech.meta}</span>
               <span className="read-link">{copy.tech.btn} <Arrow /></span>
+            </div>
+          </div>
+        </Link>
+
+        {/* Carte ESPORTS */}
+        <Link to="/news/esports" className="news-hub-card news-hub-card--esports">
+          <div className="news-hub-card-image">
+            <img src={`${base}category-esports-thumb.svg`} alt="Actus Esports — scène de tournoi sous les projecteurs, trophée et écrans géants" />
+            <div className="news-hub-card-overlay" />
+            <span className="news-feature-badge">{copy.esports.badge}</span>
+            <span className="news-hub-card-num">{copy.esports.num}</span>
+          </div>
+          <div className="news-hub-card-copy">
+            <span className="news-kicker">{copy.esports.kicker}</span>
+            <h2>{copy.esports.title} <em>{copy.esports.titleAccent}</em></h2>
+            <p>{copy.esports.desc}</p>
+            <div className="news-hub-card-meta">
+              <span>{copy.esports.meta}</span>
+              <span className="read-link">{copy.esports.btn} <Arrow /></span>
             </div>
           </div>
         </Link>

@@ -62,6 +62,7 @@ import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026
 import { Arrow } from '../components/Arrow';
 import NewsCard from '../components/NewsCard';
 import { archiveFallbackImages } from '../lib/archiveFallbackImages';
+import { isEsportsRoute } from '../news/esports';
 
 // Catalogues existants de la rédaction, sans doublons de routes.
 export const allNewsArticles = [...new Map(
@@ -75,9 +76,9 @@ const newsListingByRoute = new Map(
 );
 
 const COPY = {
-  fr: { back: 'Retour aux actus', label: 'ACTUALITÉS · ARCHIVES', title: 'TOUS LES', accent: 'ARTICLES.', count: 'articles', read: 'Lire l’article', gaming: 'Gaming', cinema: 'Cinéma & séries', tech: 'Tech' },
-  en: { back: 'Back to news', label: 'NEWS · ARCHIVE', title: 'ALL THE', accent: 'ARTICLES.', count: 'articles', read: 'Read article', gaming: 'Gaming', cinema: 'Cinema & series', tech: 'Tech' },
-  ar: { back: 'العودة إلى الأخبار', label: 'الأخبار · الأرشيف', title: 'جميع', accent: 'المقالات.', count: 'مقالات', read: 'اقرأ المقال', gaming: 'الألعاب', cinema: 'السينما والمسلسلات', tech: 'التقنية' },
+  fr: { back: 'Retour aux actus', label: 'ACTUALITÉS · ARCHIVES', title: 'TOUS LES', accent: 'ARTICLES.', count: 'articles', read: 'Lire l’article', gaming: 'Gaming', cinema: 'Cinéma & séries', tech: 'Tech', esports: 'Esports' },
+  en: { back: 'Back to news', label: 'NEWS · ARCHIVE', title: 'ALL THE', accent: 'ARTICLES.', count: 'articles', read: 'Read article', gaming: 'Gaming', cinema: 'Cinema & series', tech: 'Tech', esports: 'Esports' },
+  ar: { back: 'العودة إلى الأخبار', label: 'الأخبار · الأرشيف', title: 'جميع', accent: 'المقالات.', count: 'مقالات', read: 'اقرأ المقال', gaming: 'الألعاب', cinema: 'السينما والمسلسلات', tech: 'التقنية', esports: 'الرياضات الإلكترونية' },
 };
 
 export default function AllNews() {
@@ -112,7 +113,7 @@ export default function AllNews() {
       <div className="news-carousel is-grid" data-reveal>
         {localizedArticles.map((story, index) => {
           const route = allNewsArticles[index].route;
-          const category = route.startsWith('/news/cinema/') ? copy.cinema : route.startsWith('/news/tech/') ? copy.tech : copy.gaming;
+          const category = route.startsWith('/news/cinema/') ? copy.cinema : route.startsWith('/news/tech/') ? copy.tech : isEsportsRoute(route) ? copy.esports : copy.gaming;
           return <NewsCard key={route} story={{ ...story, badge: story.badge || category, kicker: story.kicker || category }} readLabel={copy.read} />;
         })}
       </div>

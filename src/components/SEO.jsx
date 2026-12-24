@@ -37,6 +37,11 @@ export const pageMeta = {
     description: 'Les actus tech de la rédaction Let’s Play : intelligence artificielle, matériel, smartphones, espace et cybersécurité, avec la source d’origine citée à chaque fois.',
     type: 'website',
   },
+  '/news/esports': {
+    title: 'Actualités esports — tournois, équipes et compétitions — Let’s Play',
+    description: 'Les actus esports de la rédaction Let’s Play : tournois, finales, équipes, transferts et scène compétitive, avec la source officielle citée à chaque fois.',
+    type: 'website',
+  },
   '/mentions-legales': {
     title: 'Mentions légales — Let’s Play',
     description: 'Éditeur, hébergeur et contact du site Let’s Play.',

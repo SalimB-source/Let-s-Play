@@ -1,4 +1,4 @@
-const section = (key) => (/^(cinema|tech)\//.exec(key)?.[1] || 'gaming');
+const section = (key) => (/^(cinema|tech|esports)\//.exec(key)?.[1] || 'gaming');
 
 /** « 22.12.2026 » → « 20261222 », comparable comme du texte. */
 const sortableDate = (date) => String(date || '').split('.').reverse().join('');

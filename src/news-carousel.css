@@ -27,12 +27,13 @@
 .news-hub-back{padding:110px 0 0}
 .news-hub-back + .news-carousel-section{padding-top:30px}
 .news-hub-head .section-label{margin-bottom:34px}
-.news-hub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.news-hub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:40px}
 .news-hub-card{position:relative;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(145deg,rgba(14,17,38,.96),rgba(11,13,30,.78));border:1px solid var(--line-strong);text-decoration:none;color:#fff;transition:transform .25s,border-color .25s,box-shadow .25s}
 .news-hub-card:hover{transform:translateY(-6px);box-shadow:0 22px 50px rgba(0,0,0,.4)}
 .news-hub-card--gaming:hover{border-color:#22d3ee}
 .news-hub-card--cinema:hover{border-color:#f59e0b}
 .news-hub-card--tech:hover{border-color:#a855f7}
+.news-hub-card--esports:hover{border-color:#f43f5e}
 .news-hub-card-image{position:relative;aspect-ratio:16/9;overflow:hidden}
 .news-hub-card-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .6s}
 .news-hub-card:hover .news-hub-card-image img{transform:scale(1.06)}
@@ -46,12 +47,14 @@
 .news-hub-card--gaming h2 em{color:#22d3ee;text-shadow:0 0 22px rgba(34,211,238,.45)}
 .news-hub-card--cinema h2 em{color:#f59e0b;text-shadow:0 0 22px rgba(245,158,11,.4)}
 .news-hub-card--tech h2 em{color:#a855f7;text-shadow:0 0 22px rgba(168,85,247,.45)}
+.news-hub-card--esports h2 em{color:#f43f5e;text-shadow:0 0 22px rgba(244,63,94,.45)}
 .news-hub-card-copy p{color:var(--muted);font-size:14px;line-height:1.6;margin:0;max-width:520px}
 .news-hub-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .news-hub-card-meta>span:first-child{font:600 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .news-hub-card--gaming .read-link{color:#22d3ee}
 .news-hub-card--cinema .read-link{color:#f59e0b}
 .news-hub-card--tech .read-link{color:#a855f7}
+.news-hub-card--esports .read-link{color:#f43f5e}
 /* Les actus du jour ouvrent le hub : leur section est la première de la page,
    tout en haut (d'où l'espacement haut à zéro) et c'est elle qui laisse
    respirer le bandeau du hub — puis les trois univers — qui suivent. */
@@ -88,9 +91,8 @@
   .news-hub-section .news-hub-headlines .news-headlines-all{grid-column:2;grid-row:1;justify-self:end}
   .news-hub-section .news-hub-headlines .news-carousel.is-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* Trois univers sur desktop ; sous 1100 px la grille repasse à deux colonnes
-   (la troisième carte ouvre la ligne suivante) et les titres remontent d’un
-   cran, avant le passage en une seule colonne sur mobile. */
+/* Quatre univers en deux rangées de deux ; sous 1100 px les titres remontent
+   d’un cran, avant le passage en une seule colonne sur mobile. */
 @media(max-width:1100px){
   .news-hub-grid{grid-template-columns:repeat(2,1fr)}
   .news-hub-card-copy h2{font-size:clamp(26px,3.2vw,40px)}

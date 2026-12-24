@@ -54,6 +54,7 @@ import AllNews from '../src/pages/AllNews';
 import GamingNews from '../src/pages/GamingNews';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import CurrentNews from '../src/pages/CurrentNews';
 import ArticleTrailer from '../src/components/ArticleTrailer';
 import { dailyStories as cultureTechStories20261029 } from '../src/news/daily/2026-10-29-cinema-tech';
@@ -154,8 +155,9 @@ const pages = [
   ['/news/gaming', GamingNews],
   ['/news/cinema', CinemaNews],
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ...Object.values(editionKeys).flat().map((key) => {
-    const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
+    const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : key.startsWith('esports/') ? 'esports/' : '';
     return [`/news/${key}`, CurrentNews, `/news/${prefix}:slug`, { slug: key, ...(prefix ? { slugPrefix: prefix } : {}) }];
   }),
 ];

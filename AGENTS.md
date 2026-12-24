@@ -33,3 +33,7 @@ L'adresse officielle est `https://www.letsplay-dz.com`. Dans `public/sitemap.xml
 ## Mentions à ne jamais afficher
 
 Quand un article ou une review n'a pas de vidéo officielle, n'afficher aucun bloc vidéo ni aucun texte d'absence (« PAS DE VIDÉO », « aucune vidéo n'est intégrée », etc.) : la mention `pending` de `src/articleTrailers.js` reste une note interne, jamais rendue. Ne jamais afficher non plus le bandeau « RÉÉCRIT POUR LET’S PLAY » (ni ses traductions) en tête des articles.
+
+## Rubrique Esports et actus du jour
+
+Le hub `/news` compte quatre rubriques : Gaming, Cinéma, Tech et Esports (`/news/esports`, page `src/pages/EsportsNews.jsx`). Une nouvelle actu esport a une clé préfixée `esports/` (route `/news/esports/<slug>`, section SEO « Actualités esports ») et s'ajoute à `EsportsNews.jsx` ; les actus esport publiées avant la rubrique gardent leur route d'origine et sont listées dans `src/news/esports.js`. L'édition quotidienne compte toujours quatre actus : une gaming (un jeu mobile est accepté), une esports, une cinéma et une tech.

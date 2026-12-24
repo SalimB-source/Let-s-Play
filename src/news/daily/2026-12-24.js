@@ -118,11 +118,11 @@ export const dailyNewsListing = Object.entries(dailyStories).map(([key, story]) 
   read: 'LIRE L’ARTICLE', sentiment: story.sentiment, keywords: story.keywords,
 }));
 export const gamingNews = dailyNewsListing.filter((story) =>
-  !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
+  !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/') && !story.to.startsWith('/news/esports/'));
 export const dailySeoEntries = Object.fromEntries(Object.entries(dailyStories).map(([key, story]) => [
   `/news/${key}`, {
     title: `${story.title} ${story.accent} — Let’s Play`, description: story.dek,
     image: story.thumbnail, type: 'article', published: editionIsoDate,
-    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : 'Actualités gaming',
+    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : key.startsWith('esports/') ? 'Actualités esports' : 'Actualités gaming',
   },
 ]));

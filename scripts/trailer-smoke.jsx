@@ -108,7 +108,7 @@ export function renderAlbumTrailer(lang) {
 }
 
 export function renderArticle(key) {
-  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
+  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : key.startsWith('esports/') ? 'esports/' : '';
   const slug = key.slice(prefix.length);
   const blizzard = ['starcraft-fps', 'diablo-v', 'diablo-switch-2', 'diablo-netflix'].includes(key);
   const html = render(

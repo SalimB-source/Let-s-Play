@@ -29,6 +29,7 @@ import MonsterHunterWilds from '../src/pages/MonsterHunterWilds';
 import BlizzardNews from '../src/pages/BlizzardNews';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import CurrentNews from '../src/pages/CurrentNews';
 import Reviews from '../src/pages/Reviews';
 import TestArticle from '../src/pages/TestArticle';
@@ -69,6 +70,7 @@ export const ROUTES = [
   ['/news/cinema', CinemaNews],
   // Hub tech : dernière zone du hub Actus, même gabarit de cartes que le cinéma.
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ['/calendrier', Calendar],
   ['/news/physint', Physint],
   ['/news/metroid-ravenous', MetroidRavenous],
@@ -119,7 +121,7 @@ export const ROUTES = [
     ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
   ].map((key) => [
     `/news/${key}`, CurrentNews,
-    key.startsWith('cinema/') ? '/news/cinema/:slug' : key.startsWith('tech/') ? '/news/tech/:slug' : '/news/:slug',
+    key.startsWith('cinema/') ? '/news/cinema/:slug' : key.startsWith('tech/') ? '/news/tech/:slug' : key.startsWith('esports/') ? '/news/esports/:slug' : '/news/:slug',
     { slug: key },
   ]),
   ['/reviews', Reviews],

@@ -65,7 +65,7 @@ const newsImageUrl = (image) => /^https?:\/\//i.test(image) ? image : `${base}${
 
 // La une ouvre sur le premier sujet gaming de l’édition du jour (le
 // 24.12.2026 : PlatinumGames, Project G.G. en pause).
-const featuredStory = dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
+const featuredStory = dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/') && !story.to.startsWith('/news/esports/'));
 
 // Les autres sujets de l’édition, en cartes sous la une.
 const moreStories = dailyNewsListing.filter((story) => story.to !== featuredStory.to).slice(0, 6);
