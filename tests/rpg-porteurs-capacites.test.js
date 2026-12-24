@@ -68,7 +68,7 @@ function equiper(d, side, e, id = 'hache-du-faucheur') {
 test('profils demandés et textes activés complets', () => {
   const orc = cardById('orc-des-cendres'), chacal = cardById(CHACAL), loup = cardById(LOUP), lionne = cardById('lionne-des-pistes-royales'), corbeau = cardById('guetteur-corbeau'), reptile = cardById(REPTILE), girafe = cardById(GIRAFE), chat = cardById(CHAT);
   assert.deepEqual([orc.cost, orc.defenseur, orc.contreAttaque], [4, true, true]);
-  assert.deepEqual([chacal.atk, chacal.def, Boolean(chacal.contreAttaque), chacal.infiltration, chacal.bouclierInitial], [3, 2, false, true, true]);
+  assert.deepEqual([chacal.atk, chacal.def, Boolean(chacal.contreAttaque), chacal.infiltration, chacal.bouclierInitial], [2, 1, false, true, true]);
   assert.deepEqual([loup.cost, loup.atk, loup.def], [4, 3, 3]);
   assert.deepEqual([lionne.cost, lionne.rapidite, corbeau.cost, corbeau.envol], [5, true, 4, true]);
   assert.deepEqual([reptile.cost, reptile.atk, reptile.def, reptile.defenseur], [4, 4, 4, true]);
