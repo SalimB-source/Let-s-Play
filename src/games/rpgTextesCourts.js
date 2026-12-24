@@ -35,7 +35,7 @@ export const TEXTES_COURTS = Object.freeze({
   'girafe-cuirasse-de-sel': { regles: [[null, '−1 dégât des attaques À distance. Quand elle est blessée : +1 ATQ.']], activation: 'Récupère 2 PV. Au prochain tour, échange Défenseur contre Vol de vie.' },
   'lion-des-salines': { activation: 'Récupère 2 PV. Au prochain tour, échange Défenseur contre Fauchage.' },
   'chevalier-reptile-du-sel': { activation: 'Récupère 2 PV et perd Défenseur au prochain tour.' },
-  'chevalier-dragon-des-salines': { activation: 'Au prochain tour, échange Défenseur contre Envol, Vol de vie et +2 DEF.' },
+  'chevalier-dragon-des-salines': { activation: 'Au prochain tour, échange Défenseur contre Envol et Vol de vie.' },
   'chevalier-chien-des-salines': { regles: [[null, '−1 dégât des attaques À distance.']], activation: 'Créez un Chien zombie 1/1 avec Poison.' },
   'le-chasseur-d-ocracoke': { regles: [['Prime', 'Piochez 1 carte s’il détruit une créature avec Abordage ou Butin.']], activation: 'Votre prochaine créature gagne Abordage. Piochez 1 carte.' },
   'professeure-du-temps': { regles: [['Arrivée', 'Réduisez au Silence une créature adverse.']] },
