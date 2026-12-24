@@ -154,6 +154,8 @@ export const RPG_DECORS_ANIMES = {
   // Les contours longent la coque et évitent les canons, qui restent immobiles.
   'navire-pirate': {
     type: 'navire', peintureAnimee: true,
+    // La coque navigue (`rpgMerPeinte.js`) : ces fanaux la suivent.
+    navire: { feux: [[263, 131], [260, 344], [259, 620], [937, 133], [938, 344], [938, 621]] },
     mers: [
       {
         contour: 'M0 0 H210 Q205 70 203 142 H170 V157 L141 152 V187 L170 183 V204 H202 L200 342 H168 V359 L129 355 V391 L168 388 V409 H199 L200 556 H170 V570 L134 566 V602 L170 599 V616 H201 Q203 710 207 800 H0Z',
@@ -226,7 +228,20 @@ export const RPG_DECORS_ANIMES = {
       follets: [[270, 250, 0], [930, 210, 0.37], [215, 560, 0.71], [935, 690, 0.18], [330, 690, 0.53]],
     },
   },
-  'cour-du-fleau': { type: 'brume', couleur: '#a45f69' },
+  'cour-du-fleau': {
+    type: 'fleau',
+    fleau: {
+      // Centre, rayon du disque noir.
+      eclipse: [600, 401, 58],
+      // Bords gauche et droit de chaque coulée de lave.
+      tranchees: [[42, 95], [1105, 1158]],
+      // Milieu de la hampe, portée signée de la toile, pente.
+      bannieres: [[162, 156, 142, 55], [1038, 645, -140, -55]],
+      braseros: [[193, 261, 25], [1006, 521, 25]],
+      // Dans l'ordre du tour : centre, rayon.
+      grenats: [[600, 213, 12], [734, 267, 12], [790, 401, 12], [734, 534, 12], [600, 589, 12], [466, 534, 12], [410, 401, 12], [466, 267, 12]],
+    },
+  },
   // Désert vu de dessus : la coulée de verre, les reflets de la dalle et la
   // décharge de la rose vivent dans la scène 3D (`rpgVerreVivant.js`).
   'desert-de-verre': {

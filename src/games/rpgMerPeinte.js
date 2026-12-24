@@ -6,6 +6,9 @@
  * la traversent et l'écume enfle à leur passage. Les contours viennent de
  * `rpgDecorsAnimes.js` : coque, rochers et canons ne bougent pas. Le calque SVG
  * équivalent ne sert plus que de repli, quand la 3D n'est pas disponible.
+ *
+ * Le Navire Pirate, lui, navigue : toute la coque glisse de gauche à droite et
+ * prend du roulis, l'eau s'étire entre elle et le bord de la table.
  */
 import * as THREE from 'three';
 
@@ -13,6 +16,23 @@ const LARGEUR = 1200, HAUTEUR = 800;
 /** Distance parcourue par l'eau pendant un cycle (repère 1200×800) et sa durée. */
 export const MER_COURSE = 58;
 export const MER_CYCLE = 5.2;
+
+/** Débattement latéral maximal du navire, dans le repère 1200×800. */
+export const NAVIRE_ECART = 20;
+
+/**
+ * La route du navire : écart latéral (repère 1200×800), lacet (écart de plus
+ * par unité de hauteur) et roulis (pente du pont). Les périodes ne tombent
+ * jamais ensemble : le balancement ne se répète pas à l'identique.
+ */
+export function balancementNavire(t) {
+  return {
+    ecart: 15 * Math.sin(t * 0.62) + 5 * Math.sin(t * 1.07 + 1.1),
+    lacet: 0.009 * Math.sin(t * 0.47 + 0.6),
+    // La coque penche en retard sur sa glissade.
+    roulis: 0.05 * Math.sin(t * 0.62 - 0.9) + 0.018 * Math.sin(t * 1.33),
+  };
+}
 
 /** Direction de la houle (unitaire, repère image, y vers le bas). */
 export function directionMer({ dx = 0, dy = 130 }) {
@@ -84,8 +104,52 @@ if (merForce > 0.004) {
 diffuseColor *= merFixe;
 `;
 
-/** Branche la mer sur la matière de la table ; renvoie de quoi la faire vivre. */
-export function installerMerPeinte(material, mers) {
+const NAVIRE_COMMUN = /* glsl */`
+uniform vec3 navireRoute;
+uniform vec2 navireEchelle;
+// Entier sur la coque et les canons, nul au bord de la table.
+float navireTenue(float x) { return 1.0 - smoothstep(472.0, 600.0, abs(x - 600.0)); }
+`;
+
+// Les sommets glissent avec la coque : peinture, relief et ombrage bougent
+// ensemble. Près du bord de la vue (téléphone), le maillage reste en place et
+// c'est la peinture qui glisse, sinon un vide s'ouvrirait.
+const NAVIRE_UV = /* glsl */`
+#include <uv_vertex>
+vec2 navirePos = vec2(vMapUv.x * ${LARGEUR}.0, (1.0 - vMapUv.y) * ${HAUTEUR}.0);
+float navirePoids = navireTenue(navirePos.x);
+float navireEcart = navirePoids * (navireRoute.x + navireRoute.y * (400.0 - navirePos.y));
+float navireMaille = smoothstep(0.0, 0.16, 1.0 - abs(position.x) / navireEchelle.y);
+vMapUv.x -= navireEcart * (1.0 - navireMaille) / ${LARGEUR}.0;
+#ifdef USE_BUMPMAP
+  vBumpMapUv.x -= navireEcart * (1.0 - navireMaille) / ${LARGEUR}.0;
+#endif
+`;
+
+const navireCouleur = (feux) => /* glsl */`
+{
+  vec2 pos = vec2(vMapUv.x * ${LARGEUR}.0, (1.0 - vMapUv.y) * ${HAUTEUR}.0);
+  // L'écume gonfle du côté où la coque pousse l'eau.
+  float cote = sign(pos.x - 600.0);
+  float pousse = max(0.0, cote * navireElan) * smoothstep(90.0, 0.0, abs(abs(pos.x - 600.0) - 440.0));
+  merFixe.rgb += merFixe.rgb * merForce * pousse * smoothstep(0.08, 0.4, merFixe.g) * 0.7;
+  // Le pont prend et perd la lumière avec le roulis.
+  merFixe.rgb *= 1.0 - (1.0 - smoothstep(0.0, 0.2, merForce)) * navireRoute.z * (pos.x - 600.0) / 400.0 * 2.2;
+  // Le halo des fanaux suit la coque.
+  for (int n = 0; n < ${feux}; n++) {
+    float portee = distance(pos, navireFeux[n]) / 62.0;
+    float vacille = 0.55 + 0.7 * merBruit(vec2(merTemps * 2.6 + float(n) * 7.3, float(n) * 5.0));
+    navireLueur += vec3(1.0, 0.42, 0.1) * exp(-portee * portee * 3.6) * vacille * 0.13;
+  }
+}
+diffuseColor *= merFixe;
+`;
+
+/**
+ * Branche la mer sur la matière de la table ; renvoie de quoi la faire vivre.
+ * Avec `navire`, la coque bouge aussi ; ses `feux` la suivent.
+ */
+export function installerMerPeinte(material, mers, navire = null) {
   const masque = masqueMer(mers);
   // Repère texture : v monte, alors que l'image descend.
   const sens = mers.map(directionMer).map(({ x, y }) => new THREE.Vector2(x, -y));
@@ -93,6 +157,13 @@ export function installerMerPeinte(material, mers) {
     merMasque: { value: masque }, merTemps: { value: 0 },
     merGauche: { value: sens[0] }, merDroite: { value: sens[1] ?? sens[0] },
   };
+  if (navire) Object.assign(uniforms, {
+    navireRoute: { value: new THREE.Vector3() },
+    // Largeur de la peinture et demi-largeur du maillage, en unités de scène.
+    navireEchelle: { value: new THREE.Vector2(1, 1) },
+    navireElan: { value: 0 },
+    navireFeux: { value: navire.feux.map(([x, y]) => new THREE.Vector2(x, y)) },
+  });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader
@@ -100,10 +171,36 @@ export function installerMerPeinte(material, mers) {
       .replace('#include <map_fragment>', COULEUR)
       // Le grain gravé dans la peinture ne doit pas rester figé sous les vagues.
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, merForce));');
+    if (!navire) return;
+    const { length } = navire.feux;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('uniform vec2 merDroite;', `uniform vec2 merDroite;\nuniform vec3 navireRoute;\nuniform float navireElan;\nuniform vec2 navireFeux[${length}];\nvec3 navireLueur = vec3(0.0);`)
+      .replace('diffuseColor *= merFixe;', navireCouleur(length))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += navireLueur;');
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${NAVIRE_COMMUN}`)
+      .replace('#include <uv_vertex>', NAVIRE_UV)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+transformed.x += navireEcart * navireMaille * navireEchelle.x / ${LARGEUR}.0;
+// Ce qui dépasse du pont penche avec le roulis ; le pont, lui, reste dans le cadre.
+transformed.x += position.z * navirePoids * navireRoute.z * 0.8;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+objectNormal = normalize(objectNormal + vec3(navirePoids * navireRoute.z * 1.6, 0.0, 0.0));`);
   };
-  material.customProgramCacheKey = () => 'mer-peinte';
+  material.customProgramCacheKey = () => (navire ? `mer-navire-${navire.feux.length}` : 'mer-peinte');
   return {
-    animer(temps) { uniforms.merTemps.value = temps; },
+    animer(temps) {
+      uniforms.merTemps.value = temps;
+      if (!navire) return;
+      const { ecart, lacet, roulis } = balancementNavire(temps);
+      uniforms.navireRoute.value.set(ecart, lacet, roulis);
+      // Vitesse latérale, ramenée à peu près entre -1 et 1.
+      uniforms.navireElan.value = (balancementNavire(temps + 0.05).ecart - ecart) / 0.05 / 13;
+    },
+    /** Taille de la peinture et du maillage dans la scène, à chaque mise en page. */
+    mesurer(largeurPeinture, largeurMaillage) {
+      uniforms.navireEchelle?.value.set(largeurPeinture, largeurMaillage / 2);
+    },
     dispose() { masque.dispose(); },
   };
 }

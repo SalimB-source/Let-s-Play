@@ -101,11 +101,20 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 44, color: '#cfdcff', size: 0.02, opacity: 0.45, vx: 0.015, vy: 0.03, sway: 0.12, swayHz: 0.12, z: 0.9, zSpread: 0.7 }),
     overlay: null,
   }),
+  // La Cour du Fléau, vue strictement de dessus : colonnes, blocs, murs et
+  // marches sont modelés dans le terrain, la lave est en creux, le dallage du
+  // centre reste plat pour les cartes. L'éclipse, la lave et les bannières :
+  // `rpgFleauVivant.js`.
   'cour-du-fleau': theme({
-    ambient: '#e2d6d4', ambientIntensity: 0.57, key: '#e8c7b2', keyIntensity: 0.46,
-    relief: 1.15, roughness: 0.92,
-    lights: [light({ color: '#a73936', intensity: 1.1, distance: 5, x: 0.65, y: 0.6, z: 1, pulse: 0.12, pulseHz: 0.08 })],
-    particles: motes({ count: 32, color: '#a66b57', size: 0.025, opacity: 0.25, vx: 0.03, vy: 0.02 }),
+    ambient: '#ece8ee', ambientIntensity: 0.56, key: '#e8ecff', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.84, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-cour-du-fleau-relief.png', bas: -0.03, haut: 0.09 },
+    lights: [
+      // Les deux braseros.
+      light({ color: '#ff5a2c', intensity: 0.5, distance: 1.2, x: -0.68, y: 0.35, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ff5a2c', intensity: 0.5, distance: 1.2, x: 0.68, y: -0.3, z: 0.3, flicker: 0.3 }),
+    ],
+    // Les escarbilles montent de la lave.
+    particles: motes({ count: 56, color: '#ff8a4c', size: 0.018, opacity: 0.55, additive: true, vx: 0.03, vy: 0.1, sway: 0.16, swayHz: 0.3, z: 0.6, zSpread: 0.5 }),
     overlay: null,
   }),
   // La salle haute de la Chambre : bois sombre, astrolabe, quatre bougies.
@@ -410,7 +419,7 @@ const TABLE_RELIEFS = Object.freeze({
   'sablier-renverse': [],
   'fosse-de-l-oubliee': [],
   'cimetiere-des-noms-effaces': [],
-  'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
+  'cour-du-fleau': [],
   'desert-de-verre': [],
   'abysses-phosphorescentes': [],
   'plaines-de-yotei': [],

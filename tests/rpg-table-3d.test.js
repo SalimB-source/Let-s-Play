@@ -19,7 +19,7 @@ import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTa
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js';
-import { directionMer } from '../src/games/rpgMerPeinte.js';
+import { directionMer, balancementNavire, NAVIRE_ECART } from '../src/games/rpgMerPeinte.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
   const geometry = buildTipazaPavingGeometry(10, 6);
@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -310,6 +310,21 @@ test('le Cimetière des noms effacés a son relief modelé et anime la lune, la 
   const { phaseLune, CIMETIERE_LUNAISON } = await import('../src/games/rpgCimetiereVivant.js');
   assert.equal(phaseLune(0), -1, 'le croissant seul au départ');
   assert.ok(Math.abs(phaseLune(CIMETIERE_LUNAISON / 2) - 1) < 1e-9, 'pleine lune à mi-cycle');
+});
+
+test('la Cour du Fléau a son relief modelé et anime la lave, l’éclipse, les bannières et les braises', () => {
+  const plateau = plateauParId('cour-du-fleau');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { fleau } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(fleau.braseros.length, theme.lights.length, 'une lumière par brasero');
+  assert.equal(fleau.grenats.length, 8);
+  assert.ok(fleau.tranchees.every(([gauche, droite]) => droite < 200 || gauche > 1000), 'la lave reste au bord');
+  assert.ok(fleau.bannieres.every(([x, , portee]) => (portee > 0 ? x + portee < 400 : x + portee > 800)), 'les bannières laissent la place aux cartes');
+  assert.ok(theme.particles.vy > 0, 'les escarbilles montent');
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
@@ -1062,7 +1077,7 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
 
 test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que de repli', () => {
   const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
-  assert.match(lire('rpgTableScene.js'), /if \(mers\) vivant = installerMerPeinte\(tableMaterial, mers\)/);
+  assert.match(lire('rpgTableScene.js'), /if \(mers\) vivant = installerMerPeinte\(tableMaterial, mers, navire\)/);
   assert.match(lire('rpgTableScene.js'), /vivant\?\.animer\(elapsed\)/, 'la mer avance avec l’horloge de la scène');
   for (const cote of ['joueur', 'adverse', 'entier']) {
     assert.ok(lire('rpg-decor-anime.css').includes(`.rpg-table-3d--${cote}.is-ready ~ .rpg-decor-anime--${cote} [data-peint-animation="mer"]`));
@@ -1073,6 +1088,21 @@ test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que 
   assert.match(THREE.ShaderChunk.normal_fragment_begin, /nonPerturbedNormal/);
   assert.deepEqual(directionMer({ dx: 90, dy: 0 }), { x: 1, y: 0 });
   assert.deepEqual(directionMer({}), { x: 0, y: 1 }, 'par défaut l’eau descend le long du bateau');
+});
+
+test('le Navire Pirate se balance de gauche à droite, Tipaza reste à terre', () => {
+  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].navire, undefined);
+  const { navire, feux } = RPG_DECORS_ANIMES['navire-pirate'];
+  assert.deepEqual(navire.feux, feux, 'les halos suivent les fanaux peints');
+  let gauche = 0, droite = 0;
+  for (let t = 0; t < 120; t += 0.1) {
+    const { ecart, lacet, roulis } = balancementNavire(t);
+    gauche = Math.min(gauche, ecart); droite = Math.max(droite, ecart);
+    assert.ok(Math.abs(ecart) <= NAVIRE_ECART && Math.abs(lacet) < 0.01 && Math.abs(roulis) < 0.07);
+    assert.ok(Math.abs(balancementNavire(t + 0.1).ecart - ecart) < 1.6, 'aucun à-coup');
+  }
+  assert.ok(gauche < -14 && droite > 14, 'le mouvement va franchement des deux côtés');
+  for (const morceau of ['common', 'uv_vertex', 'beginnormal_vertex', 'begin_vertex']) assert.ok(THREE.ShaderLib.standard.vertexShader.includes(`#include <${morceau}>`), morceau);
 });
 
 test('la Table des Heures a son relief modelé et un astrolabe dont les anneaux tournent', () => {
