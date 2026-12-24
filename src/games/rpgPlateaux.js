@@ -149,8 +149,9 @@ export const RPG_PLATEAUX = [
     fichier: 'plateau-cour-de-l-empereur-v3.jpg',
     resume: 'Une cour japonaise sans bâtiment, vue de dessus : de grandes dalles de pierre patinées, riches en fissures, en grains et en aspérités, alternent avec du gravier ratissé. Quelques pierres moussues, des branches de pins, des pétales de cerisier et une lanterne de pierre bordent le terrain. Le centre reste plat et dégagé pour poser les cartes.',
   },
-  // Le double de la Cour : les grandes plaines du Nord. Il sort au second
-  // tirage des decks de l'Est, ou se choisit dans le profil.
+  // Le double de la Cour : les grandes plaines du Nord. Il tient la Tour
+  // du Soleil rouge, sort au second tirage des decks de l'Est, ou se choisit
+  // dans le profil.
   {
     id: 'plaines-de-yotei',
     nom: 'Les Plaines de Yōtei',
@@ -334,14 +335,17 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'flotte-du-rais': 'navire-pirate',
   'amiral-des-deux-mers': 'navire-pirate',
   'valkyrie-du-fjord': 'village-viking',
-  'kenshi-du-torii': 'cour-de-l-empereur',
   'peseuse-des-ames': 'necropole-des-dalles',
   'gardes-du-fjord': 'village-viking',
   'meute-des-neiges': 'village-viking',
   'maitre-des-neuf-hivers': 'village-viking',
-  'gardes-du-soleil': 'cour-de-l-empereur',
-  'lames-du-soleil': 'cour-de-l-empereur',
-  'maitre-du-soleil-rouge': 'cour-de-l-empereur',
+  // La Tour du Soleil rouge : ses quatre étages se battent dans les Plaines de
+  // Yōtei. La Cour de l'Empereur reste la table du deck « Serment du Soleil
+  // rouge » en duel libre.
+  'gardes-du-soleil': 'plaines-de-yotei',
+  'lames-du-soleil': 'plaines-de-yotei',
+  'kenshi-du-torii': 'plaines-de-yotei',
+  'maitre-du-soleil-rouge': 'plaines-de-yotei',
   // La Tour de la Nécropole : les trois premières cryptes s'ouvrent sur les
   // dalles du Nil, en plein jour ; le tribunal du sommet siège dans la salle du
   // trône du Pharaon, le seuil où se rend la sentence.
