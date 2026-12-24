@@ -3,16 +3,16 @@
  * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
  * Chacune renforce aussi en continu les créatures alliées de son élément. */
 const pourcent = (champ, libelle) => ({
-  effets: [0.08, 0.10, 0.12, 0.14].map((chance) => ({ [champ]: chance })),
-  textes: [8, 10, 12, 14].map((chance) => `+${chance} % ${libelle}`),
+  effets: [0.08, 0.10, 0.12, 0.14, 0.16].map((chance) => ({ [champ]: chance })),
+  textes: [8, 10, 12, 14, 16].map((chance) => `+${chance} % ${libelle}`),
 });
-/** Bonus aux niveaux 1 à 4. Un point d'ATQ ou de DEF pèse bien plus que 2 % :
- * ces deux bonus ne grandissent qu'au niveau 3. */
+/** Bonus aux niveaux 1 à 5. Un point d'ATQ ou de DEF pèse bien plus que 2 % :
+ * ces deux bonus ne grandissent qu'aux niveaux 3 et 5. */
 const definitions = [
   ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise', 'Braise',
-    { effets: [1, 1, 2, 2].map((atk) => ({ atk })), textes: ['+1 ATQ', '+1 ATQ', '+2 ATQ', '+2 ATQ'] }],
+    { effets: [1, 1, 2, 2, 3].map((atk) => ({ atk })), textes: ['+1 ATQ', '+1 ATQ', '+2 ATQ', '+2 ATQ', '+3 ATQ'] }],
   ['comptoir-des-marees', 'Comptoir des marées', 'eau', 'Eau',
-    { effets: [1, 1, 2, 2].map((def) => ({ def })), textes: ['+0/+1', '+0/+1', '+0/+2', '+0/+2'] }],
+    { effets: [1, 1, 2, 2, 3].map((def) => ({ def })), textes: ['+0/+1', '+0/+1', '+0/+2', '+0/+2', '+0/+3'] }],
   ['echoppe-des-dinars', 'Échoppe des dinars', 'sable', 'Sable', pourcent('esquiveChance', 'd’Esquive')],
   ['mine-des-deniers-givres', 'Mine des deniers givrés', 'neige', 'Neige', pourcent('gelCombatChance', 'de geler au combat')],
   ['tribut-des-cryptes', 'Tribut des cryptes', 'tenebres', 'Ténèbres', pourcent('coupCritiqueChance', 'de Coup critique')],
@@ -27,8 +27,8 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
     site: { compteurs: 0, pv: 5, recompense: 'effets', effets: effetsParNiveau[0], effetsParNiveau, bonusParNiveau: bonus.textes, orParTour: 1, intervalleOr: 1, arts: { 0: id } },
     text: `Vos créatures ${couleur} : ${bonus.textes[0]}.`,
     textesParNiveau: bonus.textes.map((texte) => `Vos créatures ${couleur} : ${texte}.`),
-    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 2 or pour le niveau 2, 4 pour le niveau 3, 6 pour le niveau 4. Elle rapporte alors 1, 2 puis 3 or au début de chacun de vos tours. '
-      + `Bonus de vos créatures ${couleur} aux niveaux 1 à 4 : ${bonus.textes.join(', ')}.`,
+    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 1 or pour le niveau 2, 2 pour le niveau 3, 3 pour le niveau 4, 4 pour le niveau 5. Elle rapporte alors 1, 2, 3 puis 4 or au début de chacun de vos tours. '
+      + `Bonus de vos créatures ${couleur} aux niveaux 1 à 5 : ${bonus.textes.join(', ')}.`,
   };
 });
 
