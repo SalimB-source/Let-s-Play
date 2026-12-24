@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -293,6 +293,23 @@ test('la Fosse de l’Oubliée a son relief modelé et anime l’œil, la chaîn
   assert.ok(ouvert > 0 && ouvert / pas < 0.4, 'l’éveil reste rare');
   assert.equal(ouvertureOeil(0), 0);
   assert.ok(Math.abs(regardOeil(FOSSE_EVEIL - 0.01)) < 1e-9);
+});
+
+test('le Cimetière des noms effacés a son relief modelé et anime la lune, la brume, les lampes et les feux follets', async () => {
+  const plateau = plateauParId('cimetiere-des-noms-effaces');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { cimetiere } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(cimetiere.lampes.length, theme.lights.length, 'une lumière par lampe à huile');
+  assert.equal(cimetiere.perles.length, 8);
+  // L'errance d'un feu follet couvre moins de 60 unités autour de son centre.
+  assert.ok(cimetiere.follets.every(([x]) => x + 60 < 400 || x - 60 > 800), 'les feux follets laissent la place aux cartes');
+  const { phaseLune, CIMETIERE_LUNAISON } = await import('../src/games/rpgCimetiereVivant.js');
+  assert.equal(phaseLune(0), -1, 'le croissant seul au départ');
+  assert.ok(Math.abs(phaseLune(CIMETIERE_LUNAISON / 2) - 1) < 1e-9, 'pleine lune à mi-cycle');
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {

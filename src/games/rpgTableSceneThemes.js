@@ -355,22 +355,22 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 60, color: '#c9b6ff', size: 0.02, opacity: 0.45, vx: 0.02, vy: 0.08, sway: 0.2, swayHz: 0.22, z: 0.6, zSpread: 0.5 }),
     overlay: null,
   }),
-  // Le Cimetière des noms effacés : la même tour, mais dehors. Aucun objet 3D —
-  // les tombes, les cyprès, la grille et la lampe sont peints aux bords, et
-  // l'aire de terre battue du centre reste libre pour les cartes. La lune
-  // éclaire en biais, la lampe à huile vacille en bas à droite, et la brume
-  // rampe le long du muret.
+  // Le Cimetière des noms effacés : la même tour, mais dehors, vu strictement
+  // de dessus. Coupoles, stèles, murets et cyprès sont modelés dans le terrain,
+  // les fossés sont en creux, le centre reste plat pour les cartes. La lune
+  // gravée, la brume et les feux follets : `rpgCimetiereVivant.js`.
   'cimetiere-des-noms-effaces': theme({
-    ambient: '#c8d2e8', ambientIntensity: 0.55, key: '#e9eeff', keyIntensity: 0.47,
-    keyDirection: [-0.72, 0.5, 0.9], relief: 1.35, roughness: 0.9,
+    ambient: '#e4eaf8', ambientIntensity: 0.56, key: '#e9eeff', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-cimetiere-des-noms-effaces-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      // La lampe à huile posée contre le muret, qui respire comme une flamme.
-      light({ color: '#ffb45e', intensity: 2.1, distance: 3.6, x: 0.42, y: -0.6, z: 0.55, flicker: 0.3 }),
-      // La lune, froide et lente, qui prend la moitié haute du cimetière.
-      light({ color: '#cfdcff', intensity: 1.7, distance: 5, x: -0.35, y: 0.72, z: 1.25, pulse: 0.14, pulseHz: 0.04 }),
+      // Les quatre lampes à huile.
+      light({ color: '#ffb45e', intensity: 0.5, distance: 1.2, x: -0.47, y: 0.46, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ffb45e', intensity: 0.5, distance: 1.2, x: 0.46, y: 0.48, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ffb45e', intensity: 0.5, distance: 1.2, x: -0.43, y: -0.64, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ffb45e', intensity: 0.5, distance: 1.2, x: 0.47, y: -0.55, z: 0.3, flicker: 0.3 }),
     ],
-    particles: motes({ count: 68, color: '#d6dcff', size: 0.026, opacity: 0.46, vx: 0.14, vy: -0.06, sway: 0.24, swayHz: 0.2, z: 0.9, zSpread: 0.75 }),
-    overlay: { kind: 'ombre', color: '#121a2c', opacity: 0.17, speed: 0.009, scale: 2.2 },
+    particles: motes({ count: 56, color: '#d6dcff', size: 0.02, opacity: 0.4, vx: 0.1, vy: -0.04, sway: 0.24, swayHz: 0.2, z: 0.6, zSpread: 0.5 }),
+    overlay: null,
   }),
   // Le lac gelé de l'île du ciel, vu de dessus : neige, rochers et sapins sont
   // modelés dans le terrain, l'aurore ondule dans la matière de la table.
@@ -409,7 +409,7 @@ const TABLE_RELIEFS = Object.freeze({
   'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
   'sablier-renverse': [],
   'fosse-de-l-oubliee': [],
-  'cimetiere-des-noms-effaces': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.17,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.17,angle:0}],
+  'cimetiere-des-noms-effaces': [],
   'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
   'desert-de-verre': [],
   'abysses-phosphorescentes': [],

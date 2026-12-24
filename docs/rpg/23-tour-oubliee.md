@@ -281,11 +281,11 @@ mythiques uniques, une couleur).
   rompues, cloche fêlée, encre du registre) et thème de pierre unique.
 - **`src/games/rpgPlateaux.js`** — la tour a **deux tables**, dans cet ordre :
 
-  1. **Le Cimetière des noms effacés** (`plateau-cimetiere-des-noms-effaces.jpg`,
-     3840×2560 en 3:2) est la **table attitrée** des six paquets. L'aire
-     circulaire de terre battue reste nue au centre ; les tombes blanchies, les
-     stèles sans inscription, les cyprès, la grille rouillée, la lampe à huile
-     et la brume sont aux bords. C'est la nécropole que la tour a effacée du
+  1. **Le Cimetière des noms effacés** (`plateau-cimetiere-des-noms-effaces-4k-v3.jpg`,
+     3840×2560 en 3:2) est la **table attitrée** des six paquets. Un sceau
+     de calcaire où s'éclaire une lune gravée occupe le centre, nu pour les
+     cartes ; les tombes blanchies, les stèles sans inscription, les cyprès, la
+     grille rouillée, les lampes à huile et la brume sont aux bords. C'est la nécropole que la tour a effacée du
      registre — le dehors de la tour.
   2. **La Fosse de l'Oubliée** (`plateau-fosse-de-l-oubliee-4k-v3.jpg`) est son
      **double merveilleux** : quand la partie autorise les variantes

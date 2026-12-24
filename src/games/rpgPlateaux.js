@@ -228,8 +228,8 @@ export const RPG_PLATEAUX = [
     id: 'cimetiere-des-noms-effaces',
     nom: 'Le Cimetière des noms effacés',
     lieu: 'Autour de la Tour Oubliée, le cimetière des morts sans registre',
-    fichier: 'plateau-cimetiere-des-noms-effaces-4k-v2.jpg',
-    resume: 'Un cimetière de nuit, vu de dessus à 90° : une grande aire circulaire de terre battue et de dalles brisées, entièrement nue au centre pour poser les cartes, qu’entoure un muret de pierres sèches. Autour du muret seulement : les tombes blanchies à coupole, les stèles nues penchées, deux cyprès noirs dont l’ombre s’allonge, la grille de fer rouillée, les palmes sèches, quelques lambeaux de parchemin vierge et une lampe à huile restée allumée. La lune éclaire le sol en biais ; une brume violette rampe le long du mur. Les pierres sont parfaitement lisses et sans inscription. Le milieu du cimetière reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-cimetiere-des-noms-effaces-4k-v3.jpg',
+    resume: 'Un cimetière de nuit, vu de dessus à 90° : au milieu de la terre battue, un sceau de calcaire où un croissant de lune enserre une pierre nue, qui s’éclaire et s’éteint. De chaque côté : tombes blanchies à coupole, stèles sans inscription, murets de pierres sèches, cyprès noirs, grille de fer rouillée, palmes sèches et lampes à huile. La brume violette coule dans deux fossés et des feux follets errent entre les tombes. Le centre reste vide pour les cartes.',
   },
   {
     id: 'cour-du-fleau',
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-20';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-21';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
