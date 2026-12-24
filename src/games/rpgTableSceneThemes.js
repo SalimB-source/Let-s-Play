@@ -135,19 +135,21 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 56, color: '#e8b98a', size: 0.03, opacity: 0.45, vx: 0.24, vy: 0.01, sway: 0.05, swayHz: 0.5, z: 0.5, zSpread: 0.4 }),
     overlay: { kind: 'ombre', color: '#3b1d10', opacity: 0.15, speed: 0.009, scale: 1.4 },
   }),
-  // La place du Souk : les étals et les objets restent peints aux bords, afin
-  // de laisser le dallage central libre. Quatre lanternes vacillent aux angles
-  // et quelques grains de poussière dorée traversent la lumière chaude.
+  // La place du Souk, la nuit, vue de dessus : toiles, jarres et caisses sont
+  // modelées dans le terrain, la place reste plate, les rigoles sont en creux.
+  // La brise, l'eau et les lanternes : `rpgSoukVivant.js`.
   'place-du-souk': theme({
-    ambient: '#fff3df', ambientIntensity: 0.58, key: '#ffd4a4', keyIntensity: 0.48,
-    keyDirection: [-0.5, 0.65, 1], relief: 1.25, roughness: 0.88,
+    ambient: '#eaeaff', ambientIntensity: 0.56, key: '#eef0ff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-place-du-souk-relief.png', bas: -0.025, haut: 0.085 },
     lights: [
-      light({ color: '#ffb85e', intensity: 1.8, distance: 3.4, x: -0.84, y: 0.76, z: 0.65, flicker: 0.23 }),
-      light({ color: '#ffb85e', intensity: 1.8, distance: 3.4, x: 0.84, y: 0.76, z: 0.65, flicker: 0.23 }),
-      light({ color: '#ffb85e', intensity: 1.8, distance: 3.4, x: -0.84, y: -0.76, z: 0.65, flicker: 0.23 }),
-      light({ color: '#ffb85e', intensity: 1.8, distance: 3.4, x: 0.84, y: -0.76, z: 0.65, flicker: 0.23 }),
+      // Une lampe 3D pour quatre des six lanternes peintes.
+      light({ color: '#ffb052', intensity: 0.5, distance: 1.3, x: -0.45, y: 0.68, z: 0.3, flicker: 0.23 }),
+      light({ color: '#ffb052', intensity: 0.5, distance: 1.3, x: 0.447, y: 0.69, z: 0.3, flicker: 0.23 }),
+      light({ color: '#ffb052', intensity: 0.5, distance: 1.3, x: -0.523, y: -0.26, z: 0.3, flicker: 0.23 }),
+      light({ color: '#ffb052', intensity: 0.5, distance: 1.3, x: 0.517, y: -0.28, z: 0.3, flicker: 0.23 }),
     ],
-    particles: motes({ count: 52, color: '#ffd7a2', size: 0.026, opacity: 0.45, vx: 0.08, vy: 0.03, sway: 0.12, swayHz: 0.28, z: 0.8, zSpread: 0.55 }),
+    particles: motes({ count: 48, color: '#ffd7a2', size: 0.022, opacity: 0.42, vx: 0.06, vy: 0.03, sway: 0.12, swayHz: 0.28, z: 0.8, zSpread: 0.55 }),
     overlay: null,
   }),
   // Tipasa, vue de dessus : un promontoire en relief modelé (rochers, colonnes
@@ -389,7 +391,7 @@ const TABLE_RELIEFS = Object.freeze({
   'table-des-heures': [],
   'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
-  'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
+  'place-du-souk': [],
   'village-viking': [
     // Les bâtiments encadrent la place, sans empiéter sur les cartes.
     {kind:'halle-jarl-3d',u:0.5,v:0.055,size:0.165,angle:90},

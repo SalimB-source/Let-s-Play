@@ -11,7 +11,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Table des Heures | `plateau-table-des-heures-4k-v3.jpg` — astrolabe vu de dessus dont les anneaux tournent, relief modelé (`plateau-table-des-heures-relief.png`), bougies vacillantes |
 | Erg du Sahara | `plateau-erg-du-sahara-4k-v2.jpg` — grains et filets de sable |
 | Caravane de Gourara | `plateau-caravane-de-gourara-4k-v2.jpg` — grains et filets de sable |
-| Place du Souk | `plateau-place-du-souk-4k-v2.jpg` — poussière dorée |
+| Place du Souk | `plateau-place-du-souk-4k-v3.jpg` — souk de nuit vu de dessus, relief modelé (`plateau-place-du-souk-relief.png`), toiles gonflées par la brise, rigoles d’eau, lanternes, fumée et reflet sur le médaillon |
 | Village Viking | `plateau-village-viking-4k-v3.jpg` — neige et deux petits braseros |
 | Champ de bataille viking | `plateau-champ-de-bataille-viking-4k-v2.jpg` — neige, plumes et braises existantes, sans flammes |
 | Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v4.jpg` — promontoire vu de dessus, mer animée à gauche et à droite, relief modelé (`plateau-ruines-de-tipaza-relief.png`), quatre braseros |

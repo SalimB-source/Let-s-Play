@@ -29,6 +29,7 @@ import { installerPlaineVivante } from './rpgPlaineVivante.js';
 import { installerAstrolabeVivant } from './rpgAstrolabeVivant.js';
 import { installerAuroreVivante } from './rpgAuroreVivante.js';
 import { installerVerreVivant } from './rpgVerreVivant.js';
+import { installerSoukVivant } from './rpgSoukVivant.js';
 import { installerCosmosVivant } from './rpgCosmosVivant.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
@@ -1471,12 +1472,13 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         tableMaterial = new THREE.MeshStandardMaterial({
           map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.105 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse, astrolabe, aurore, verre, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        const { mers, abysse, astrolabe, aurore, verre, souk, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
         if (mers) vivant = installerMerPeinte(tableMaterial, mers);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
         else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
         else if (aurore) vivant = installerAuroreVivante(tableMaterial, aurore);
         else if (verre) vivant = installerVerreVivant(tableMaterial, verre);
+        else if (souk) vivant = installerSoukVivant(tableMaterial, souk);
         else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
         finishTable();

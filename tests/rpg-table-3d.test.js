@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -219,13 +219,21 @@ test('le village viking garde sa peinture à vol d’oiseau : deux braseros vaci
   assert.ok(theme.particles.count >= 120, 'la neige profite du profil graphique renforcé');
 });
 
-test('la Place du Souk garde sa peinture et anime les lanternes et la poussière', () => {
+test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
   const plateau = plateauParId('place-du-souk');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, [], 'les étals restent peints aux bords');
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk-4k-v2.jpg');
-  assert.equal(theme.lights.length, 4, 'une lumière par lanterne d’angle');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk-4k-v3.jpg');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { souk } = RPG_DECORS_ANIMES['place-du-souk'];
+  assert.deepEqual(souk.medaillon.slice(0, 2), [600, 400], 'le médaillon est centré sur la table');
+  assert.equal(souk.toiles.length, 4, 'une toile par étal');
+  assert.equal(souk.rigoles.length, 2, 'une rigole par bord');
+  assert.ok(souk.toiles.flat().every(([x]) => x < 270 || x > 930), 'les toiles restent hors du centre');
+  assert.match(readFileSync(new URL('../src/games/rpgSoukVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.equal(theme.lights.length, 4, 'quatre lumières au plus, posées sur des lanternes peintes');
   assert.ok(theme.lights.every((lampe) => lampe.flicker > 0), 'les lanternes vacillent');
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
 });
