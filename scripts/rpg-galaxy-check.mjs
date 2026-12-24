@@ -106,12 +106,14 @@ try {
     console.log('✓ Sans WebGL2 : fond galaxie fixe, duel utilisable');
     await context.close();
   }
-  // Le profil ne choisit pas la galaxie : chaque étage de la nouvelle tour
-  // doit néanmoins la poser automatiquement sur les deux camps.
+  // Le profil ne choisit pas la galaxie : chaque étage de la nouvelle tour doit
+  // néanmoins poser sa table sur les deux camps — la galaxie, ou la Cour du
+  // Fléau chez le Souverain de l'Éclipse totale.
   const souverains = RPG_STORY_TOURS.find(tour => tour.id === 'tour-des-souverains');
   const precedents = RPG_STORY_TOURS.slice(0, RPG_STORY_TOURS.indexOf(souverains))
     .flatMap(tour => tour.etages.map(etage => etage.id));
   for (const [index, etage] of souverains.etages.entries()) {
+    const table = etage.id === 'souverains-3' ? 'cour-du-fleau' : 'galaxie-des-heures';
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await context.addInitScript(({ vaincus, plateau }) => {
       Math.random = () => .425;
@@ -131,14 +133,14 @@ try {
     if (!await page.locator('.rpg-mulligan__valider').count()) await page.locator('.rpg-etage-fiche__jouer').click();
     await page.locator('.rpg-mulligan__valider').click();
     if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
-    const host = page.locator('[data-table-3d="galaxie-des-heures"]');
+    const host = page.locator(`[data-table-3d="${table}"]`);
     await host.locator('canvas[data-motion="animated"]').waitFor({ timeout: 20000 });
     assert.equal(await page.locator('[data-table-3d]').count(), 1);
     assert.equal(await page.locator('.card-table--decoupee, .rpg-plateau-moitie').count(), 0);
     assert.equal(await host.evaluate(el => getComputedStyle(el).clipPath), 'none');
-    assert.match(await page.locator('.card-table').evaluate(el => el.style.backgroundImage), /plateau-galaxie-des-heures/);
+    assert.match(await page.locator('.card-table').evaluate(el => el.style.backgroundImage), new RegExp(`plateau-${table}`));
     await page.screenshot({ path: `visuels/plateaux/galaxie-${etage.id}.png` });
-    console.log(`✓ ${etage.id} : galaxie automatique sur toute la table, sans choix galaxie dans le profil`);
+    console.log(`✓ ${etage.id} : ${table} automatique sur toute la table, sans choix de galaxie dans le profil`);
     await context.close();
   }
   assert.deepEqual(errors, []);
