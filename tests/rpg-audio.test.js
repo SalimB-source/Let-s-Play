@@ -30,7 +30,7 @@ import { creerToucheMachineAEcrireWav } from '../tools/make-typewriter-key.mjs';
 test('le catalogue se résume au survol et aux échantillons audio', () => {
   assert.deepEqual([...RPG_SFX_NAMES].sort(), [
     'abordage', 'attackers_confirm', 'block_impact', 'card_countered', 'card_draw',
-    'cold_wind', 'creature_return', 'defaite', 'degats', 'degats_sorcier', 'destruction_hit', 'flame_gust', 'fleche', 'fleche_ratee', 'freeze_impact', 'furie_loup_neige', 'furie_viking', 'furie_viking_femelle', 'hover', 'soin_vie', 'soin_vie_adverse',
+    'cold_wind', 'creature_return', 'defaite', 'degats', 'degats_sorcier', 'destruction_hit', 'flame_gust', 'fleche', 'fleche_ratee', 'freeze_impact', 'furie_dragon_givre', 'furie_loup_neige', 'furie_viking', 'furie_viking_femelle', 'hover', 'soin_vie', 'soin_vie_adverse',
     'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'piece_or', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'typewriter_key', 'victoire', 'weapon_break',
     'foudre_marteau', 'montee_niveau', 'montee_niveau_creature', 'montee_niveau_joueur',
   ].sort(), 'le son du duel = les échantillons de la table, survol compris');
@@ -99,6 +99,20 @@ test('le Loup des neiges joue son grognement dédié quand sa Furie s’active',
   assert.deepEqual(rpgSonsFurie(rpgActivationsFurieDepuisJournal([
     'Loup des neiges entre en furie : +1/+0.',
   ])), ['furie_loup_neige']);
+});
+
+test('le Dragon du givre rugit sa propre Furie, sans cri viking', () => {
+  assert.deepEqual(rpgSfx('furie_dragon_givre'), [{ kind: 'sample', at: 0, dur: 1.36, g: 1 }]);
+  assert.ok(existsSync(new URL('../src/games/assets/furie-dragon-givre.mp3', import.meta.url)));
+  assert.deepEqual(rpgSonsFurie([{ carteId: 'dragon-du-givre' }]), ['furie_dragon_givre']);
+  assert.deepEqual(rpgSonsFurie([{ name: 'Dragon du givre' }]), ['furie_dragon_givre']);
+  assert.deepEqual(rpgSonsFurie([
+    { carteId: 'dragon-du-givre' },
+    { carteId: 'berserk-des-trois-hivers' },
+  ]), ['furie_dragon_givre', 'furie_viking']);
+  assert.deepEqual(rpgSonsFurie(rpgActivationsFurieDepuisJournal([
+    'Dragon du givre entre en furie : +1/+0.',
+  ])), ['furie_dragon_givre']);
 });
 
 test('la voix sacrée fournie joue pour le soin des deux camps', () => {

@@ -97,7 +97,7 @@ function donner(duel, cote, carteId) {
 }
 
 test('chaque voix appartient à une créature ou à un héros du jeu', () => {
-  assert.equal(RPG_ARRIVAL_VOICE_CARD_IDS.length, 104, 'les lots comptent 104 cartes');
+  assert.equal(RPG_ARRIVAL_VOICE_CARD_IDS.length, 222, 'les lots comptent 222 cartes');
   for (const carteId of RPG_ARRIVAL_VOICE_CARD_IDS) {
     const carte = cardById(carteId);
     assert.ok(carte, `${carteId} est une carte du jeu`);
@@ -220,7 +220,9 @@ test('chaque voix est un fichier court livré dans public/, une seule fois', () 
     assert.equal(vus.has(fichier), false, `${fichier} n'est attribué qu'à une carte (${carteId})`);
     vus.add(fichier);
     const octets = readFileSync(new URL(fichier, PUBLIC)).byteLength;
-    assert.ok(octets > 30_000, `${fichier} n'est pas un fichier vide`);
+    // Les cris de petites bêtes (gerboise, scarabée) tiennent en moins d'une
+    // seconde : 10 Ko suffisent à écarter un fichier vide.
+    assert.ok(octets > 10_000, `${fichier} n'est pas un fichier vide`);
     assert.ok(octets < 200_000,
       `${fichier} est une voix d'arrivée (${octets} octets), pas une piste de musique`);
   }
@@ -229,7 +231,7 @@ test('chaque voix est un fichier court livré dans public/, une seule fois', () 
 test('aucune voix du lot ne reste orpheline — et aucune musique ne s’y invite', () => {
   // Les pistes T01–T12 et les bruitages connus sont exclus du comptage ;
   // toutes les autres petites voix sont associées à une carte.
-  assert.equal(fichiersVoix.length, 104, 'le dépôt livre exactement 104 voix de créature utilisées');
+  assert.equal(fichiersVoix.length, 222, 'le dépôt livre exactement 222 voix de créature utilisées');
   const attribues = new Set(Object.values(RPG_ARRIVAL_VOICE_FILES));
   for (const nom of fichiersVoix) {
     assert.ok(attribues.has(nom), `${nom} est attribué à une carte`);
@@ -244,7 +246,7 @@ test('l’adresse publique encode le nom du fichier sans toucher à la base', ()
   assert.ok(url.endsWith("dame%20aux%20ailes%20d'or.mp3"), url);
   assert.ok(url.startsWith('/'), 'base publique de repli hors Vite');
   assert.equal(rpgArrivalVoiceUrl(cardById('salem')), '/Salem.mp3?v=674f8c1', 'une fiche de carte suffit et le cache est renouvelé');
-  assert.equal(rpgArrivalVoiceUrl('fennec-des-decombres'), null, 'les cartes sans voix se taisent');
+  assert.equal(rpgArrivalVoiceUrl('tour-de-braise'), null, 'les tours se taisent');
   assert.equal(rpgArrivalVoiceUrl('corsaire'), null, 'un jeton n’a pas de voix');
   assert.equal(rpgArrivalVoiceUrl(null), null);
   assert.equal(rpgArrivalVoiceUrl('toString'), null, 'aucune clé héritée ne fait parler une carte');

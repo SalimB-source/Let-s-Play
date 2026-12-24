@@ -109,6 +109,7 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['furie_viking', new URL('./assets/furie-viking.mp3', import.meta.url), 'furieVikingAudio'],
   ['furie_viking_femelle', new URL('./assets/furie-viking-femelle.mp3', import.meta.url), 'furieVikingFemelleAudio'],
   ['furie_loup_neige', new URL('./assets/furie-loup-neige.mp3', import.meta.url), 'furieLoupNeigeAudio'],
+  ['furie_dragon_givre', new URL('./assets/furie-dragon-givre.mp3', import.meta.url), 'furieDragonGivreAudio'],
   ['soin_vie', new URL('./assets/healing-sacred-voice.mp3', import.meta.url), 'healingSacredVoiceAudio'],
   ['soin_vie_adverse', new URL('./assets/healing-sacred-voice.mp3', import.meta.url), 'healingSacredVoiceAudio'],
   ['defaite', new URL('./assets/game-lost.mp3', import.meta.url), 'gameLostAudio'],
@@ -252,6 +253,8 @@ const RPG_SFX_TABLE = {
   furie_viking_femelle: [{ kind: 'sample', at: 0, dur: 1.512, g: 1 }],
   // Grognement du Loup des neiges fourni par le joueur (environ 1,5 s).
   furie_loup_neige: [{ kind: 'sample', at: 0, dur: 1.48, g: 1 }],
+  // Rugissement glacé du Dragon du givre, généré avec ElevenLabs (1,36 s).
+  furie_dragon_givre: [{ kind: 'sample', at: 0, dur: 1.36, g: 1 }],
   // Même voix sacrée pour le soin de chaque camp ; les deux noms gardent le routage.
   soin_vie: [{ kind: 'sample', at: 0, dur: 2.0, g: 1 }],
   soin_vie_adverse: [{ kind: 'sample', at: 0, dur: 2.0, g: 1 }],
@@ -311,6 +314,8 @@ const RPG_NOMS_VIKINGS_FEMININES_FURIE = new Set([
 ]);
 const RPG_LOUPS_DES_NEIGES_FURIE = new Set(['loup-des-neiges']);
 const RPG_NOMS_LOUPS_DES_NEIGES_FURIE = new Set(['Loup des neiges']);
+const RPG_DRAGONS_GIVRE_FURIE = new Set(['dragon-du-givre']);
+const RPG_NOMS_DRAGONS_GIVRE_FURIE = new Set(['Dragon du givre']);
 
 /** Les groupes de cris distincts à jouer pour les créatures qui viennent
  *  réellement d’entrer en Furie durant une même résolution de combat. */
@@ -322,6 +327,9 @@ export function rpgSonsFurie(activations = []) {
   const estFurieLoupDesNeiges = ({ carteId, name }) => (
     RPG_LOUPS_DES_NEIGES_FURIE.has(carteId) || RPG_NOMS_LOUPS_DES_NEIGES_FURIE.has(name)
   );
+  const estFurieDragonGivre = ({ carteId, name }) => (
+    RPG_DRAGONS_GIVRE_FURIE.has(carteId) || RPG_NOMS_DRAGONS_GIVRE_FURIE.has(name)
+  );
   const sons = [];
   if (furies.some(estFurieVikingFeminine)) {
     sons.push('furie_viking_femelle');
@@ -329,7 +337,11 @@ export function rpgSonsFurie(activations = []) {
   if (furies.some(estFurieLoupDesNeiges)) {
     sons.push('furie_loup_neige');
   }
-  if (furies.some((activation) => !estFurieVikingFeminine(activation) && !estFurieLoupDesNeiges(activation))) {
+  if (furies.some(estFurieDragonGivre)) {
+    sons.push('furie_dragon_givre');
+  }
+  if (furies.some((activation) => !estFurieVikingFeminine(activation)
+    && !estFurieLoupDesNeiges(activation) && !estFurieDragonGivre(activation))) {
     sons.push('furie_viking');
   }
   return sons;
