@@ -118,6 +118,7 @@
   .written-review-copy{padding:11px 12px 12px}
   .written-review-copy h2{margin:0;line-height:1.15}
   .written-review-meta{margin-top:auto;padding-top:8px}
+  .video-review-card .written-review-meta > span:first-child{display:inline}
   .video-review-card-play{top:56%;left:78%;width:36px;height:36px;font-size:13px}
   [dir='rtl'] .video-review-card-play{left:22%}
   /* Le bouton de lecture, sans libellé visible, couvre le texte de la carte. */

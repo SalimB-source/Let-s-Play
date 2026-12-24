@@ -10,6 +10,8 @@ export default function VideoReviewCard({ review, onPlay }) {
   const { lang, t } = useLanguage();
   const copy = reviewCopy(lang);
   const score = scoreLabel(review.score, lang);
+  // Sur téléphone, la carte compacte garde le nom et masque la fonction.
+  const [author, role] = (review.byline[lang] || review.byline.fr).split(' · ');
   const playLabel = `${copy.videoPlay} — ${review.name}`;
 
   return (
@@ -30,7 +32,7 @@ export default function VideoReviewCard({ review, onPlay }) {
         <h2><bdi dir="ltr">{review.name}</bdi></h2>
         <p>{review.description[lang] || review.description.fr}</p>
         <div className="written-review-meta">
-          <span><bdi dir="ltr">{review.video.channel}</bdi></span>
+          <span>{author}{role && <span className="written-review-detail"> · {role}</span>}</span>
           <span><bdi dir="ltr">{review.platform} · {review.duration}</bdi></span>
         </div>
         <button className="written-review-read video-review-card-action" type="button" onClick={onPlay} aria-label={playLabel} aria-haspopup="dialog">

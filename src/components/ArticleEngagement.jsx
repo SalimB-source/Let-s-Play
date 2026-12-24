@@ -99,7 +99,6 @@ export default function ArticleEngagement({ articleId, title }) {
         <div>
           <span className="article-engagement-kicker"><span className="live-dot" /> {text('kicker', 'À VOUS DE JOUER')}</span>
           <h2 id="article-engagement-title">{text('titleA', 'ET VOUS,')} <em>{text('titleB', 'VOUS EN PENSEZ QUOI ?')}</em></h2>
-          <p>{text('intro', 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui te fait vibrer — ou douter.')}</p>
         </div>
         <span className="article-engagement-count">{state ? `${fill(total > 1 ? text('reactionMany', '{n} réactions') : text('reactionOne', '{n} réaction'), { n: total })} · ${text('allReaders', 'tous les lecteurs')}` : error ? text('unavailable', 'Tendance indisponible') : text('loading', 'Chargement de la tendance…')}</span>
       </div>

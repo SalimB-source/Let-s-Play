@@ -53,6 +53,11 @@ const blackFlagReview = {
   score: 8.5,
   platform: 'PS5',
   duration: '9:39',
+  byline: {
+    fr: 'PAR CHAFT · RÉDACTEUR EN CHEF',
+    en: 'BY CHAFT · EDITOR-IN-CHIEF',
+    ar: 'بقلم شافت · رئيس التحرير',
+  },
   description: {
     fr: 'Graphismes, combats navals et exploration : retrouve le test complet en vidéo.',
     en: 'Graphics, naval combat and exploration: watch the full video review.',

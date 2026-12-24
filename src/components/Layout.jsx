@@ -6,6 +6,7 @@ import { getListingTranslation, searchTextFor } from '../news/localized/index.js
 import ThemeToggle, { PalmIcon } from './ThemeToggle';
 import { useTheme } from '../theme/ThemeContext';
 import LanguageSwitcher from './LanguageSwitcher';
+import SocialLinks from './SocialLinks';
 import { useAuth } from '../auth/AuthContext';
 import { estRouteConnexionSablier } from '../games/rpgConnexionRoute';
 import { PAGE_JEUX_ACTIVEE } from '../featureFlags';
@@ -916,6 +917,7 @@ export default function Layout({ children }) {
           <img className="brand-logo" src={logoSrc} alt="Let’s Play" width="1248" height="905" decoding="async" />
         </Link>
         <p>{t.footer.tagline}</p>
+        <SocialLinks className="footer-socials" />
         <div className="footer-links">
           <Link to="/">{t.nav.home}</Link>
           <Link to="/news">{t.nav.news}</Link>
@@ -924,8 +926,6 @@ export default function Layout({ children }) {
           <Link to="/communaute">{t.nav.community || 'Communauté'}</Link>
           <Link to="/quizz">{t.nav.quiz}</Link>
           {PAGE_JEUX_ACTIVEE && <Link to="/jeu">{t.nav.games || t.nav.videoGames || t.nav.game}</Link>}
-          <a href="https://www.instagram.com/letsplay.officiel/" target="_blank" rel="noreferrer">Instagram</a>
-          <a href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">YouTube</a>
           <Link to="/mentions-legales">{legal.notice.link}</Link>
           <Link to="/confidentialite">{legal.privacy.link}</Link>
           <a href={`mailto:${LEGAL_CONTACT}`}>{legal.contact}</a>
