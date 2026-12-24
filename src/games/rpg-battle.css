@@ -12664,29 +12664,29 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle.is-reduced .rpg-card__resonance:not(.rpg-card__resonance--malediction) .rpg-card__resonance-onde--2 { opacity: .14; transform: scale(1); }
 .rpg-battle.is-reduced .rpg-card__resonance:not(.rpg-card__resonance--malediction) .rpg-card__resonance-onde--3 { opacity: .08; transform: scale(1.12); }
 
-/* ── Infiltration : la carte brumeuse et transparente ────────────────────────
-   Une créature qui ne peut pas être bloquée se fond dans le décor : la face
-   devient translucide (la table transparaît), l'illustration pâlit et se
-   trouble légèrement, et deux nappes de nuages gris défilent sur la face, à
-   des vitesses et en sens différents. La transparence ne passe PAS par l'opacité de la
-   carte — elle rendrait aussi ses repères translucides : seuls le fond, le
-   cadre et l'illustration s'effacent. La pastille de couleur, les icônes
-   d'effets et ATQ/DEF restent opaques, au-dessus de la brume. Pas de
-   `box-shadow` non plus : la carte porte déjà les anneaux d'état (attaquante,
-   sélectionnée, ciblée…). Le mouvement réduit garde la brume, immobile. */
+/* ── Infiltration : la carte hologramme qui « glitch » ──────────────────────
+   Une créature infiltrée devient une projection numérique instable : la face
+   est translucide (la table transparaît), l'illustration pâlit et vire au
+   froid, des lignes de balayage la parcourent et, par salves irrégulières,
+   elle se décale en tranches avec une aberration chromatique cyan/magenta
+   (calque `.rpg-card__glitch`, plus bas). La transparence ne passe PAS par
+   l'opacité de la carte — elle rendrait aussi ses repères translucides :
+   seuls le fond, le cadre et l'illustration s'effacent. La pastille, les
+   icônes et ATQ/DEF restent opaques, au-dessus. Pas de `box-shadow` sur la
+   carte : elle porte déjà les anneaux d'état. */
 .rpg-card.has-infiltration {
   /* Le fond sous l'illustration s'efface, et le cadre devient un liseré
      voilé de sa propre couleur. */
   --rpg-frame-fill: transparent;
   --rpg-frame-gradient: linear-gradient(
-    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 45%, transparent),
-    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 45%, transparent)
+    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 40%, rgba(90, 235, 255, .35)),
+    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 40%, rgba(170, 90, 255, .35))
   );
   background-color: transparent;
 }
 .rpg-card.has-infiltration .rpg-card__img {
-  opacity: .55;
-  filter: saturate(.7) brightness(1.1) blur(.4px);
+  opacity: .74;
+  filter: saturate(.65) brightness(1.22) contrast(1.05) hue-rotate(-12deg);
 }
 
 /* L'arme se lit dans un médaillon cerclé d'acier, au coin supérieur droit de
@@ -12768,58 +12768,137 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card__arme-compteurs .rpg-card__compteur:is(.is-perte--a, .is-perte--b) > span { animation: none; }
 .rpg-card__arme-compteurs .rpg-card__compteur.is-derniere::after { inset: 0; border-radius: inherit; }
 
-.rpg-card__brume {
+/* Le calque d'hologramme : au-dessus de l'illustration, sous ATQ/DEF, la
+   pastille et les icônes (même niveau 2, mais avant eux dans la carte). Un
+   voile cyan-violet très léger donne la teinte « numérique ». */
+.rpg-card__glitch {
   position: absolute;
   inset: 0;
-  /* Même niveau que ATQ/DEF (z-index 2) mais avant eux dans la carte : la
-     brume passe sous les statistiques, la pastille et les icônes. */
   z-index: 2;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  /* Un voile laiteux plus dense sur les bords, plus clair au centre. */
-  background: radial-gradient(ellipse at 50% 50%, rgba(235, 242, 248, 0) 35%, rgba(225, 235, 244, .38) 100%);
-  box-shadow: inset 0 0 18px rgba(230, 238, 246, .45);
+  background:
+    linear-gradient(180deg, rgba(60, 230, 255, .12), rgba(150, 80, 255, .10) 60%, rgba(60, 230, 255, .14));
+  box-shadow: inset 0 0 0 1px rgba(110, 240, 255, .35), inset 0 0 14px rgba(70, 210, 255, .28);
+  --glitch-cycle: 3.4s;
 }
-/* Les nuages gris : chaque nappe fait deux largeurs de carte et répète deux
-   fois le même motif de nuages (`background-size: 50%`) ; elle glisse d'une
-   demi-largeur en boucle, donc sans à-coup au raccord. Deux nappes à des
-   hauteurs, des vitesses et des sens différents donnent du relief. */
-.rpg-card__brume-nappe {
+/* Copies de l'illustration : même cadrage que `.rpg-card__img`. */
+.rpg-card__glitch img {
   position: absolute;
-  top: -10%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* Aberration chromatique : deux copies réduites à un canal (cyan, magenta),
+   posées en `screen`. Un léger décalage permanent, qui s'écarte pendant les
+   salves. */
+.rpg-card__glitch-rgb {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  opacity: .32;
+}
+.rpg-card__glitch-rgb > img { mix-blend-mode: multiply; }
+.rpg-card__glitch-rgb--cyan { background: #00f0ff; translate: -1px 0; animation: rpg-glitch-rgb-cyan var(--glitch-cycle) steps(1, end) infinite; }
+.rpg-card__glitch-rgb--magenta { background: #ff2bd6; translate: 1px 0; animation: rpg-glitch-rgb-magenta var(--glitch-cycle) steps(1, end) infinite; }
+@keyframes rpg-glitch-rgb-cyan {
+  0%, 61%, 66%, 71%, 100% { translate: -1px 0; opacity: .32; }
+  62% { translate: -5px 1px; opacity: .7; }
+  64% { translate: 3px 0; opacity: .55; }
+  69% { translate: -3px -1px; opacity: .65; }
+}
+@keyframes rpg-glitch-rgb-magenta {
+  0%, 61%, 66%, 71%, 100% { translate: 1px 0; opacity: .32; }
+  62% { translate: 5px -1px; opacity: .7; }
+  64% { translate: -3px 0; opacity: .55; }
+  69% { translate: 3px 1px; opacity: .65; }
+}
+
+/* Les tranches : une bande horizontale de l'illustration, invisible au repos,
+   qui saute de côté pendant une salve. Chaque tranche a sa hauteur et son
+   propre cycle : les salves ne se répètent jamais à l'identique. */
+.rpg-card__glitch-tranche {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: saturate(1.4) brightness(1.15);
+  animation: rpg-glitch-tranche var(--glitch-cycle) steps(1, end) infinite;
+}
+.rpg-card__glitch-tranche--1 { clip-path: inset(18% 0 74% 0); --decalage: 9%; }
+.rpg-card__glitch-tranche--2 { clip-path: inset(41% 0 52% 0); --decalage: -12%; animation-duration: 4.3s; animation-delay: -1.1s; }
+.rpg-card__glitch-tranche--3 { clip-path: inset(63% 0 30% 0); --decalage: 6%; animation-duration: 5.1s; animation-delay: -2.6s; }
+.rpg-card__glitch-tranche--4 { clip-path: inset(8% 0 88% 0); --decalage: -7%; animation-duration: 2.9s; animation-delay: -.7s; }
+@keyframes rpg-glitch-tranche {
+  0%, 61%, 71%, 100% { opacity: 0; translate: 0 0; }
+  62% { opacity: .95; translate: var(--decalage) 0; }
+  64% { opacity: .9; translate: calc(var(--decalage) * -.6) 0; }
+  67% { opacity: .85; translate: calc(var(--decalage) * .35) 0; }
+  69% { opacity: .9; translate: calc(var(--decalage) * -1) 0; }
+}
+
+/* Lignes de balayage fines qui dérivent lentement vers le bas. */
+.rpg-card__glitch-lignes {
+  position: absolute;
+  inset: -4px 0 0;
+  background: repeating-linear-gradient(180deg, rgba(150, 245, 255, .16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+  animation: rpg-glitch-lignes .6s linear infinite;
+}
+@keyframes rpg-glitch-lignes { to { translate: 0 3px; } }
+
+/* Une bande lumineuse parcourt la carte de haut en bas. */
+.rpg-card__glitch-balayage {
+  position: absolute;
   left: 0;
-  width: 200%;
-  height: 120%;
-  background-image:
-    radial-gradient(ellipse 13% 10% at 12% 22%, rgba(140, 147, 156, .95), transparent 72%),
-    radial-gradient(ellipse 10% 8% at 20% 18%, rgba(170, 176, 184, .8), transparent 72%),
-    radial-gradient(ellipse 15% 9% at 38% 52%, rgba(125, 132, 142, .9), transparent 72%),
-    radial-gradient(ellipse 9% 7% at 46% 47%, rgba(165, 171, 179, .75), transparent 72%),
-    radial-gradient(ellipse 14% 10% at 70% 30%, rgba(135, 142, 151, .9), transparent 72%),
-    radial-gradient(ellipse 11% 8% at 78% 26%, rgba(172, 178, 186, .75), transparent 72%),
-    radial-gradient(ellipse 16% 9% at 88% 78%, rgba(138, 145, 155, .75), transparent 72%),
-    radial-gradient(ellipse 12% 8% at 24% 84%, rgba(155, 162, 170, .7), transparent 72%);
-  background-size: 50% 100%;
-  background-repeat: repeat-x;
-  filter: blur(1.6px);
-  opacity: .95;
-  animation: rpg-nuages-defilent 16s linear infinite;
+  right: 0;
+  top: 0;
+  height: 14%;
+  background: linear-gradient(180deg, transparent, rgba(120, 245, 255, .32) 55%, rgba(220, 255, 255, .55) 62%, transparent);
+  mix-blend-mode: screen;
+  animation: rpg-glitch-balayage 2.8s cubic-bezier(.45, 0, .55, 1) infinite;
 }
-.rpg-card__brume-nappe--b {
-  top: 5%;
-  opacity: .7;
-  transform: scale(1.3) scaleY(-1);
-  animation-duration: 24s;
-  animation-direction: reverse;
+@keyframes rpg-glitch-balayage {
+  0% { translate: 0 -120%; opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { translate: 0 720%; opacity: 0; }
 }
-@keyframes rpg-nuages-defilent {
-  from { translate: 0 0; }
-  to { translate: -50% 0; }
+
+/* Pixels morts : quelques blocs qui clignotent pendant les salves. */
+.rpg-card__glitch-pixels {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    linear-gradient(#7ff6ff, #7ff6ff) 14% 27% / 9% 2.5% no-repeat,
+    linear-gradient(#ff4fe0, #ff4fe0) 72% 44% / 13% 2% no-repeat,
+    linear-gradient(#ffffff, #ffffff) 38% 66% / 6% 1.6% no-repeat,
+    linear-gradient(#3fe7ff, #3fe7ff) 83% 15% / 5% 3% no-repeat,
+    linear-gradient(#c26bff, #c26bff) 22% 81% / 11% 1.8% no-repeat;
+  mix-blend-mode: screen;
+  animation: rpg-glitch-pixels var(--glitch-cycle) steps(1, end) infinite;
 }
+@keyframes rpg-glitch-pixels {
+  0%, 61%, 71%, 100% { opacity: 0; translate: 0 0; }
+  62% { opacity: .9; }
+  65% { opacity: .5; translate: 4% -3%; }
+  68% { opacity: .85; translate: -3% 5%; }
+}
+
+/* Mouvement réduit : l'hologramme reste (teinte, lignes, léger décalage des
+   couleurs), sans salves ni balayage. */
 @media (prefers-reduced-motion: reduce) {
-  .rpg-card__brume-nappe { animation: none; }
+  .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche, .rpg-card__glitch-lignes, .rpg-card__glitch-pixels) { animation: none; }
+  .rpg-card__glitch-balayage { display: none; }
 }
+.rpg-battle.is-reduced .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche, .rpg-card__glitch-lignes, .rpg-card__glitch-pixels) { animation: none; }
+.rpg-battle.is-reduced .rpg-card__glitch-balayage { display: none; }
 
 /* Les créatures équipées restent des cartes ordinaires de la rangée :
    l'équipement est lisible dans leurs effets et leur aperçu, sans cadre

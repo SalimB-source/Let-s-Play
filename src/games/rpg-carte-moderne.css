@@ -324,7 +324,7 @@
   border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
   corner-shape: round round bevel bevel;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne, .rpg-card__resonance, .rpg-card__frost, .rpg-card__blood, .rpg-card__brume, .rpg-card__envol, .rpg-bouclier-egide, .rpg-relief-ombre) {
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne, .rpg-card__resonance, .rpg-card__frost, .rpg-card__blood, .rpg-card__glitch, .rpg-card__envol, .rpg-bouclier-egide, .rpg-relief-ombre) {
   border-radius: inherit;
   corner-shape: inherit;
 }

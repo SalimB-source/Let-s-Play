@@ -57,6 +57,7 @@ import { ticsPourPile } from './rpgTicsAfflictions.js';
 import { useRpgDefenseVisuelle } from './useRpgDefenseVisuelle.js';
 import { defenseVisuellePourPile, signalMissCarte } from './rpgDefenseVisuelle.js';
 import { RpgEnvolTransition, useEnvolTransitions } from './RpgEnvolTransition.jsx';
+import RpgInfiltrationGlitch from './RpgInfiltrationGlitch.jsx';
 import RpgDegelVisuel from './RpgDegelVisuel.jsx';
 import RpgDegagementVisuel from './RpgDegagementVisuel.jsx';
 import RpgFinPoisonVisuel from './RpgFinPoisonVisuel.jsx';
@@ -3685,14 +3686,9 @@ export function TableCard({
           <span className="rpg-card__envol-souffle" />
         </span>
       )}
-      {/* Infiltration : la carte devient une silhouette de brume — à demi
-          transparente, traversée de nuages gris qui défilent. */}
-      {entite.infiltration && (
-        <span className="rpg-card__brume" aria-hidden="true">
-          <span className="rpg-card__brume-nappe rpg-card__brume-nappe--a" />
-          <span className="rpg-card__brume-nappe rpg-card__brume-nappe--b" />
-        </span>
-      )}
+      {/* Infiltration : la carte devient un hologramme translucide qui
+          « glitch » par salves (tranches décalées, aberration chromatique). */}
+      {entite.infiltration && <RpgInfiltrationGlitch src={siteCube ? null : artTable} />}
       {blessee && <span className="rpg-card__blood" aria-hidden="true" />}
       {!estSite && <RpgAfflictionsVisuelles entite={entite} />}
       {!estSite && <RpgTicsAfflictions effets={ticsAfflictionsFx} />}
@@ -4241,7 +4237,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {entite && carte?.malediction && <AuraOndes variante="malediction" phase={phaseAura(entite)} />}
       {entite && estDefenseur(entite) && <AuraOndes variante="garde" phase={phaseAura(entite)} />}
       {entite?.envol && <span className="rpg-card__envol" aria-hidden="true"><span className="rpg-card__envol-souffle" /></span>}
-      {entite?.infiltration && <span className="rpg-card__brume" aria-hidden="true"><span className="rpg-card__brume-nappe rpg-card__brume-nappe--a" /><span className="rpg-card__brume-nappe rpg-card__brume-nappe--b" /></span>}
+      {entite?.infiltration && <RpgInfiltrationGlitch src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} />}
       {entite?.blessee && <span className="rpg-card__blood" aria-hidden="true" />}
       {entite && <RpgAfflictionsVisuelles entite={entite} />}
       {entite?.gelToursRestants > 0 && <span className="rpg-card__frost" aria-hidden="true">
