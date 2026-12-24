@@ -514,7 +514,7 @@ export function effetsEpuisesPourEntite(carte, entite) {
   const epuises = [];
   if (carte.infiltration && entite.infiltrationImprimeeConsommee && !entite.infiltration) epuises.push('infiltration');
   if (carte.tenacite && entite.tenaciteDisponible === false) epuises.push('tenacite');
-  // L'icône d'activation reste grisée pendant toute la recharge de deux tours.
+  // L'icône d'activation reste grisée pendant toute la recharge de trois tours.
   if (carte.activation && rpgActivationRechargeRestante(entite) > 0) epuises.push('activation');
   if (carte.protection && !entite.protection) epuises.push('protection');
   const bouclierImprime = [carte.arrivee?.type, carte.effet?.type]

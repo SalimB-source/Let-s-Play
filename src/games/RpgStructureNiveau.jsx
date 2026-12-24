@@ -1,4 +1,5 @@
 import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOrDuNiveau } from './rpgStructuresNiveaux.js';
+import { duelCardById } from './rpgCards.js';
 import { ElementEmblem } from './rpgEmblemes.jsx';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 import './rpg-structures-niveaux.css';
@@ -8,6 +9,13 @@ const Piece = () => <img src={piece} alt="" aria-hidden="true" draggable="false"
 const niveaux = Array.from({ length: RPG_STRUCTURE_NIVEAU_MAX }, (_, index) => index + 1);
 
 const production = (niveau) => (rpgOrDuNiveau(niveau) ? `${rpgOrDuNiveau(niveau)} or par tour` : 'pas d’or');
+
+/** Le bonus des créatures puis l'or du niveau. La carte nomme déjà le bonus :
+ * un pourcentage s'écrit donc seul. */
+const gains = (carte, niveau) => {
+  const bonus = carte?.site?.bonusParNiveau?.[niveau - 1];
+  return [bonus?.match(/^\+\d+ %/)?.[0] ?? bonus, production(niveau)].filter(Boolean).join(' · ');
+};
 
 const REFUS = {
   or: 'Pas assez d’or.',
@@ -20,24 +28,24 @@ export function RpgNiveauStructure({ entite, ameliorable = false }) {
   const niveau = rpgNiveauStructure(entite);
   if (!niveau) return null;
   return <span key={niveau} className={`rpg-structure-niveau${ameliorable ? ' is-ameliorable' : ''}`} data-niveau={niveau}
-    title={`Niveau ${niveau} : ${production(niveau)}`} aria-hidden="true">
+    title={`Niveau ${niveau} : ${gains(duelCardById(entite.carteId), niveau)}`} aria-hidden="true">
     lvl {niveau}{ameliorable && <i />}
   </span>;
 }
 
-/** La commande du menu d'une Structure. `amelioration` : { niveau, prix, refus, onAmeliorer }. */
+/** La commande du menu d'une Structure. `amelioration` : { carte, niveau, prix, refus, onAmeliorer }. */
 export function RpgBoutonAmeliorer({ amelioration }) {
-  const { niveau, prix, refus, onAmeliorer } = amelioration;
+  const { carte, niveau, prix, refus, onAmeliorer } = amelioration;
   const suivant = niveau + 1;
   return <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--ameliorer" disabled={Boolean(refus)}
     aria-label={`Améliorer au niveau ${suivant} pour ${prix} pièces d’or${refus ? `. ${REFUS[refus] ?? 'Impossible pour le moment.'}` : ''}`}
-    title={refus ? REFUS[refus] ?? 'Impossible pour le moment.' : `Niveau ${suivant} : ${production(suivant)}`}
+    title={refus ? REFUS[refus] ?? 'Impossible pour le moment.' : `Niveau ${suivant} : ${gains(carte, suivant)}`}
     onClick={(event) => { event.stopPropagation(); onAmeliorer(); }}>
     <span>lvl {suivant}</span><b><Piece />{prix}</b>
   </button>;
 }
 
-/** Sur la carte agrandie : ce que rapporte chaque niveau, et son prix. */
+/** Sur la carte agrandie : ce que donne chaque niveau, et son prix. */
 export function RpgNiveauxStructure({ entite = null, carte }) {
   if (!carte?.structure) return null;
   const actuel = entite ? rpgNiveauStructure(entite) : 1;
@@ -46,9 +54,9 @@ export function RpgNiveauxStructure({ entite = null, carte }) {
       <dt>Niveaux</dt>
       <dd>
         <ul>{niveaux.map((niveau) => <li key={niveau} aria-current={niveau === actuel ? 'true' : undefined}>
-          <b>lvl {niveau}</b><span>{production(niveau)}</span>{niveau > actuel && <em><Piece />{RPG_STRUCTURE_PRIX[niveau]}</em>}
+          <b>lvl {niveau}</b><span>{gains(carte, niveau).replace(' par tour', '')}</span>{niveau > actuel && <em><Piece />{RPG_STRUCTURE_PRIX[niveau]}</em>}
         </li>)}</ul>
-        Une amélioration par tour.
+        L’or arrive à chaque tour. Une amélioration par tour.
       </dd>
     </div>
   </dl>;

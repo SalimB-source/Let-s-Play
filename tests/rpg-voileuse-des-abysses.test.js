@@ -27,7 +27,7 @@ test('Voileuse : Eau 0/3, coût 2, Infiltration et recharge de sa réponse', () 
   const c = cardById(ID);
   assert.equal(c.element, 'eau'); assert.equal(c.cost, 2); assert.equal(c.atk, 0); assert.equal(c.def, 3);
   assert.ok(c.infiltration);
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
   const { d, e } = partie();
   assert.equal(e.atk, 0); assert.equal(e.pv, 3); assert.equal(e.infiltration, true); assert.equal(e.malInvocation, true);
   assert.equal(d.joueur.or, 98);

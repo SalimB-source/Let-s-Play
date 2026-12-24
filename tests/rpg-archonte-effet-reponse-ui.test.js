@@ -24,7 +24,7 @@ test('les piles ne signalent pas d’attente de l’effet-réponse à l’arriv�
     const entite = entiteDe(cardById(id));
     assert.match(rpgSignaturePile(entite), /:prete$/);
     entite.activationUtiliseeMatch = true;
-    assert.match(rpgSignaturePile(entite), /:recharge-2$/);
+    assert.match(rpgSignaturePile(entite), /:recharge-3$/);
   }
   assert.match(rpgSignaturePile(entiteDe(cardById('scalde-des-runes'))), /:attente$/);
 });
@@ -71,7 +71,7 @@ test('fiche, aperçu et plateau : spirale de réponse, jamais éclair ni attente
         assert.doesNotMatch(cartePosee.getAttribute('aria-label') ?? '', /effet activé/i);
       }
       const epuisee = doc(React.createElement(HoverCardPreview, { carte, entite: { ...entite, activationUtiliseeMatch: true } }));
-      assert.match(epuisee.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /Effet-réponse en recharge — Disponible dans 2 tours de son camp/);
+      assert.match(epuisee.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /Effet-réponse en recharge — Disponible dans 3 tours de son camp/);
       assert.doesNotMatch(epuisee.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /effet activé/i);
       assert.doesNotMatch(epuisee.body.textContent, /Effet activé/);
     }

@@ -50,7 +50,7 @@ test('Salem : coût 2, trois formes, trois peintures et capacités conservées',
   if (niveauEvolution < 3) assert.equal(fiche.activation,null);
   else {
    assert.equal(fiche.activation,c.activation);assert.equal(fiche.activation.niveauMinimum,3);
-   assert.match(texteActivation(fiche), /Recharge pendant deux tours de son camp\./);
+   assert.match(texteActivation(fiche), /Recharge pendant trois tours de son camp\./);
    assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'creature',amount:3,adversaireSeulement:true,etourdissement:true});
   }
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));urls.push(cardArtEntite(e));

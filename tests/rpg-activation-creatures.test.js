@@ -87,7 +87,7 @@ test('l’attaque et l’effet sont le même geste : ni l’un après l’autre'
 
 // ── Demande 2 : les sorts confiés à des créatures ───────────────────────────
 
-test('chaque effet activé annonce une recharge de deux tours et décrit son effet', () => {
+test('chaque effet activé annonce une recharge de trois tours et décrit son effet', () => {
   assert.ok(hotes.length >= 19, `${hotes.length} créatures portent un effet activé`);
   for (const carte of hotes) {
     const { activation } = carte;
@@ -99,7 +99,7 @@ test('chaque effet activé annonce une recharge de deux tours et décrit son eff
       ? { ...carte, niveauEvolution: activation.niveauMinimum }
       : carte;
     const phrase = texteActivation(ficheActivation);
-    assert.match(phrase, /Recharge pendant deux tours de son camp\./u, `${carte.id} annonce sa recharge`);
+    assert.match(phrase, /Recharge pendant trois tours de son camp\./u, `${carte.id} annonce sa recharge`);
     assert.ok(activation.nom?.trim(), `${carte.id} possède un nom de capacité`);
     assert.ok(phrase.startsWith(`${activation.nom} — `), `${carte.id} : « ${phrase} »`);
     assert.doesNotMatch(phrase, /1\s*\/\s*(?:tour|présence)/u);
@@ -259,7 +259,7 @@ test('Salem débloque Le Sondeur au niveau 3 : 3 dégâts, étourdissement et re
   assert.equal(res.ok, true); assert.equal(adverse.pv, 5);
   assert.ok(adverse.etourdissementToursRestants > 0);
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', salem.id), false, 'l’effet est en recharge');
-  assert.match(texteActivation({ ...cardById('salem'), niveauEvolution: 3 }), /3 dégâts.*étourdit.*Recharge pendant deux tours de son camp/u);
+  assert.match(texteActivation({ ...cardById('salem'), niveauEvolution: 3 }), /3 dégâts.*étourdit.*Recharge pendant trois tours de son camp/u);
 });
 
 test('l’aperçu au survol s’efface devant la fenêtre d’effet ouverte', () => {
@@ -283,7 +283,7 @@ test('une association reprend l’effet de base du sort, sans Lien ni contresort
     const activation = cardById(id).activation;
     assert.equal(activation.sortAssocie, sort);
     assert.deepEqual(activation.effet, magieById(sort).effet);
-    assert.match(texteActivation(cardById(id)), /Recharge pendant deux tours de son camp\./u);
+    assert.match(texteActivation(cardById(id)), /Recharge pendant trois tours de son camp\./u);
     assert.notEqual(activation.effet.type, 'contresort');
   }
 });

@@ -113,7 +113,7 @@ function prochainTourDuJoueurMoba(d) {
   assert.equal(d.tour, 'joueur');
 }
 
-test('une activation redevient disponible au début du deuxième prochain tour de son camp', () => {
+test('une activation redevient disponible au début du troisième prochain tour de son camp', () => {
   const d = duel();
   const source = poser(d, 'joueur', 'scribe-de-la-liste');
   d.tour = 'joueur';
@@ -123,15 +123,17 @@ test('une activation redevient disponible au début du deuxième prochain tour d
   assert.equal(rpgActivationRechargeRestante(source), RPG_ACTIVATION_RECHARGE_TOURS);
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), false);
 
-  prochainTourDuJoueur(d);
-  assert.equal(rpgActivationRechargeRestante(source), 1);
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), false,
-    'la capacité reste indisponible pendant le premier tour revenu');
+  for (const restants of [2, 1]) {
+    prochainTourDuJoueur(d);
+    assert.equal(rpgActivationRechargeRestante(source), restants);
+    assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), false,
+      'la capacité reste indisponible pendant les deux premiers tours revenus');
+  }
 
   prochainTourDuJoueur(d);
   assert.equal(rpgActivationRechargeRestante(source), 0);
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), true,
-    'elle est prête dès le début du deuxième tour revenu');
+    'elle est prête dès le début du troisième tour revenu');
 });
 
 test('les recharges de créature et d’arme avancent indépendamment', () => {
@@ -143,28 +145,28 @@ test('les recharges de créature et d’arme avancent indépendamment', () => {
   d.joueur.main.push('marteau-du-tonnerre');
   assert.ok(rpgJouerArme(d, 'joueur', 'marteau-du-tonnerre', porteur.id).ok);
 
+  const recharges = () => [rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)];
   assert.ok(rpgActiverCapacite(d, 'joueur', porteur.id).ok);
-  assert.equal(rpgActivationRechargeRestante(porteur), 2);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 0);
+  assert.deepEqual(recharges(), [3, 0]);
 
   prochainTourDuJoueur(d);
-  assert.equal(rpgActivationRechargeRestante(porteur), 1);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 0);
-  assert.ok(rpgPeutActiverArme(d, 'joueur', porteur.id));
+  assert.deepEqual(recharges(), [2, 0]);
   assert.ok(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: cible.id }).ok);
-  assert.equal(rpgActivationRechargeRestante(porteur), 1);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 2);
+  assert.deepEqual(recharges(), [2, 3]);
 
   prochainTourDuJoueur(d);
-  assert.equal(rpgActivationRechargeRestante(porteur), 0);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 1);
+  assert.deepEqual(recharges(), [1, 2]);
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', porteur.id), false);
+  assert.equal(rpgPeutActiverArme(d, 'joueur', porteur.id), false);
+
+  prochainTourDuJoueur(d);
+  assert.deepEqual(recharges(), [0, 1]);
   assert.ok(rpgPeutActiverCapacite(d, 'joueur', porteur.id));
   assert.equal(rpgPeutActiverArme(d, 'joueur', porteur.id), false);
 
   assert.ok(rpgActiverCapacite(d, 'joueur', porteur.id).ok);
   prochainTourDuJoueur(d);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 0);
-  assert.equal(rpgActivationRechargeRestante(porteur), 1);
+  assert.deepEqual(recharges(), [2, 0]);
   assert.ok(rpgPeutActiverArme(d, 'joueur', porteur.id));
 });
 
@@ -177,14 +179,14 @@ test('remplacer une arme n’hérite pas de la recharge de sa source précédent
   d.joueur.main.push('marteau-du-tonnerre');
   assert.ok(rpgJouerArme(d, 'joueur', 'marteau-du-tonnerre', porteur.id).ok);
   assert.ok(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: cible.id }).ok);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 2);
+  assert.equal(rpgActivationArmeRechargeRestante(porteur), 3);
 
   d.joueur.main.push('cape-de-soin');
   assert.ok(rpgJouerArme(d, 'joueur', 'cape-de-soin', porteur.id).ok);
   assert.equal(rpgActivationArmeRechargeRestante(porteur), 0);
   assert.ok(rpgPeutActiverArme(d, 'joueur', porteur.id));
   assert.ok(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: porteur.id }).ok);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 2);
+  assert.equal(rpgActivationArmeRechargeRestante(porteur), 3);
   assert.equal(rpgActivationRechargeRestante(porteur), 0);
 });
 
@@ -207,22 +209,24 @@ test('Conquête fait avancer séparément la capacité et l’arme aux débuts d
     assert.ok(r.ok, JSON.stringify(r));
   }
 
+  const recharges = () => [rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)];
   activerCapacite();
-  assert.deepEqual([rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)], [2, 0]);
+  assert.deepEqual(recharges(), [3, 0]);
   prochainTourDuJoueurMoba(d);
-  assert.deepEqual([rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)], [1, 0]);
+  assert.deepEqual(recharges(), [2, 0]);
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', porteur.id), false);
-  assert.ok(rpgPeutActiverArme(d, 'joueur', porteur.id));
   activerMarteau();
 
   prochainTourDuJoueurMoba(d);
-  assert.deepEqual([rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)], [0, 1]);
+  assert.deepEqual(recharges(), [1, 2]);
+  prochainTourDuJoueurMoba(d);
+  assert.deepEqual(recharges(), [0, 1]);
   assert.ok(rpgPeutActiverCapacite(d, 'joueur', porteur.id));
   assert.equal(rpgPeutActiverArme(d, 'joueur', porteur.id), false);
   activerCapacite();
 
   prochainTourDuJoueurMoba(d);
-  assert.deepEqual([rpgActivationRechargeRestante(porteur), rpgActivationArmeRechargeRestante(porteur)], [1, 0]);
+  assert.deepEqual(recharges(), [2, 0]);
   assert.ok(rpgPeutActiverArme(d, 'joueur', porteur.id));
   activerMarteau();
   assert.equal(cible.pv, 14);
@@ -241,15 +245,17 @@ test('la recharge de l’arme équipée persiste après sérialisation et ne blo
 
   const sauvegarde = JSON.parse(JSON.stringify(d));
   const restaure = sauvegarde.joueur.creatures.find((e) => e.id === porteur.id);
-  assert.equal(rpgActivationArmeRechargeRestante(restaure), 2);
-  assert.equal(restaure.arme.activationRechargeToursRestants, 2);
+  assert.equal(rpgActivationArmeRechargeRestante(restaure), 3);
+  assert.equal(restaure.arme.activationRechargeToursRestants, 3);
   assert.equal(rpgActivationRechargeRestante(restaure), 0);
   assert.equal(rpgPeutActiverArme(sauvegarde, 'joueur', restaure.id), false);
   assert.equal(rpgPeutActiverCapacite(sauvegarde, 'joueur', restaure.id), true);
 
-  prochainTourDuJoueur(sauvegarde);
-  assert.equal(rpgActivationArmeRechargeRestante(restaure), 1);
-  assert.equal(rpgPeutActiverArme(sauvegarde, 'joueur', restaure.id), false);
+  for (const restants of [2, 1]) {
+    prochainTourDuJoueur(sauvegarde);
+    assert.equal(rpgActivationArmeRechargeRestante(restaure), restants);
+    assert.equal(rpgPeutActiverArme(sauvegarde, 'joueur', restaure.id), false);
+  }
   prochainTourDuJoueur(sauvegarde);
   assert.equal(rpgActivationArmeRechargeRestante(restaure), 0);
   assert.equal(rpgPeutActiverArme(sauvegarde, 'joueur', restaure.id), true);
@@ -258,7 +264,8 @@ test('la recharge de l’arme équipée persiste après sérialisation et ne blo
 
 test('les sauvegardes historiques migrent sans qu’un marqueur vrai masque un compteur à zéro', () => {
   const ancien = { activationUtiliseeMatch: true, activationUtiliseeCeTour: true };
-  assert.equal(rpgActivationRechargeRestante(ancien), 2);
+  assert.equal(rpgActivationRechargeRestante(ancien), 3);
+  assert.equal(rpgAvancerRechargeActivation(ancien), false);
   assert.equal(rpgAvancerRechargeActivation(ancien), false);
   assert.equal(rpgActivationRechargeRestante(JSON.parse(JSON.stringify(ancien))), 1);
   assert.equal(rpgAvancerRechargeActivation(ancien), true);
@@ -271,13 +278,13 @@ test('les sauvegardes historiques migrent sans qu’un marqueur vrai masque un c
 
 test('la recharge historique migre sur l’arme sans contaminer la capacité', () => {
   const porteur = { arme: { carteId: 'marteau-du-tonnerre' }, activationUtiliseeMatch: true, activationArmeUtilisee: true };
-  assert.equal(rpgActivationRechargeRestante(porteur), 2);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 2);
+  assert.equal(rpgActivationRechargeRestante(porteur), 3);
+  assert.equal(rpgActivationArmeRechargeRestante(porteur), 3);
   assert.equal(rpgAvancerRechargeActivation(porteur), false);
   assert.equal(rpgAvancerRechargeArme(porteur), false);
-  assert.equal(rpgActivationRechargeRestante(porteur), 1);
-  assert.equal(rpgActivationArmeRechargeRestante(porteur), 1);
-  assert.equal(porteur.arme.activationRechargeToursRestants, 1);
+  assert.equal(rpgActivationRechargeRestante(porteur), 2);
+  assert.equal(rpgActivationArmeRechargeRestante(porteur), 2);
+  assert.equal(porteur.arme.activationRechargeToursRestants, 2);
 });
 
 test('une capacité consommée pendant le tour adverse ne compte qu’au début du tour de son contrôleur', () => {
@@ -285,13 +292,15 @@ test('une capacité consommée pendant le tour adverse ne compte qu’au début 
   const source = poser(d, 'joueur', 'scribe-de-la-liste');
   d.tour = 'sorcier';
   rpgMarquerActivationUtilisee(source);
-  assert.equal(rpgActivationRechargeRestante(source), 2);
+  assert.equal(rpgActivationRechargeRestante(source), 3);
 
   rpgFinDeTour(d);
   assert.equal(d.tour, 'joueur');
-  assert.equal(rpgActivationRechargeRestante(source), 1);
+  assert.equal(rpgActivationRechargeRestante(source), 2);
   rpgFinDeTour(d);
   rpgFinDeTour(d);
   assert.equal(d.tour, 'joueur');
+  assert.equal(rpgActivationRechargeRestante(source), 1);
+  prochainTourDuJoueur(d);
   assert.equal(rpgActivationRechargeRestante(source), 0);
 });

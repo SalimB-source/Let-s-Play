@@ -34,7 +34,7 @@ test('catalogue, texte complet, illustration et Conquête', () => {
   const c = cardById(ID);
   assert.deepEqual([c.element, c.atk, c.def, c.cost, c.envol], ['eau', 5, 5, 6, true]);
   assert.match(c.typeLine, /Dragon/);
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
   assert.ok(carteAuVivier(ID)); assert.ok(MOBA_CARTES_AUTORISEES.includes(ID));
   assert.match(cardArt(ID), /dragon-des-profondeurs\.jpg/);
   const file = new URL(`../public/cards/${ID}.jpg`, import.meta.url);

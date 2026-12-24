@@ -55,7 +55,7 @@ for (const mode of ['classique', 'moba']) for (const side of ['joueur', 'sorcier
       assert.equal(e.atk, avant[i].atk + 2);
       assert.equal(e.pvMax, avant[i].pvMax + 1);
     }
-    assert.equal(f.source.activationRechargeToursRestants, 2, 'cadence inchangée');
+    assert.equal(f.source.activationRechargeToursRestants, 3, 'cadence commune');
   });
   for (const camp of ['allie', 'adverse']) test(`${mode}/${side} : Kagutsuchi inflige 3 dégâts dans la rangée ${camp}`, () => {
     const f = partieTransfert(mode, side, 'kagutsuchi-flamme-originelle');

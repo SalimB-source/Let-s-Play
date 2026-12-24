@@ -71,7 +71,7 @@ test('Ounès : Ténèbres, coût 2, trois niveaux exacts et trois scènes distin
  }
  assert.equal(new Set(images).size,3);
  const c=rpgCarteEvolution(carte,{niveauEvolution:3});
- for(const text of [texteActivation(c),texteActivationCourte(c)]) assert.match(text,/Exilez une créature adverse de coût 5 ou plus\..*Recharge pendant deux tours de son camp/);
+ for(const text of [texteActivation(c),texteActivationCourte(c)]) assert.match(text,/Exilez une créature adverse de coût 5 ou plus\..*Recharge pendant trois tours de son camp/);
  assert.equal(texteActivation(rpgCarteEvolution(carte,{niveauEvolution:2})),null);
 });
 for(const moba of [false,true])for(const side of ['joueur','sorcier']){

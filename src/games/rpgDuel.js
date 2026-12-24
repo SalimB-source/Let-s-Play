@@ -9,7 +9,7 @@ import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
 import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal, rpgTailleEtal } from './rpgEtal.js';
-import { rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { rpgEffetsSite, rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
@@ -1277,7 +1277,7 @@ function resoudreFailleSpatiale(duel, cote, source, cibleId) {
 }
 
 /** La capacité activée d'une créature en jeu : un sort confié à la créature,
- *  qui se joue à son tour — puis se recharge pendant deux tours de son camp. */
+ *  qui se joue à son tour — puis se recharge pendant trois tours de son camp. */
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? rpgCarteEvolution(ficheCapacitesEntite(entite), entite)?.activation : null;
@@ -1314,7 +1314,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
       : Math.max(0, Math.floor(Number(effet.nombre) || 1));
     if (Math.min(places, nombre) < 1) return false;
   }
-  // Une activation consommée se recharge au début des deux prochains tours
+  // Une activation consommée se recharge au début des trois prochains tours
   // de son camp ; les marqueurs historiques sont migrés par le helper.
   if (rpgActivationRechargeRestante(entite) > 0) return false;
   if (activation.effet?.type === 'degats' && activation.cible !== 'aucune' && !activation.effet?.choixDegats && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
@@ -1816,7 +1816,8 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   // Contre-attaque et le journal — exactement comme le sort dont il vient.
   // Une zone (`toutes-creatures`, `toutes-autres`…) n'a pas de cible unique :
   // elle passe par là aussi, y compris en dégâts.
-  // La Sentinelle grandit d'abord, définitivement pour cette présence.
+  // La Sentinelle grandit d'abord, définitivement pour cette présence ; le
+  // Scarabée cuirassé (`jusquaFinDuTour`) rend son bonus à la fin du tour.
   // Ce bonus sur soi ne se rejoue pas quand Boualem redirige le combat.
   if (activation.effet?.bonusAvantCombat && entite) {
     const bonus = activation.effet.bonusAvantCombat;
@@ -1825,10 +1826,14 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     entite.def += bonus.def ?? 0;
     entite.pv += bonus.def ?? 0;
     if (bonus.poison) entite.poisonAccorde = { ...bonus.poison };
+    if (bonus.jusquaFinDuTour) (duel[cote].bonusTemporaires ??= []).push({
+      entiteId: entite.id, atk: bonus.atk ?? 0, def: bonus.def ?? 0, pvDelta: bonus.def ?? 0,
+      ...(bonus.poison ? { poison: 1 } : {}), tour: duel.tour,
+    });
     const gains = [`+${bonus.atk ?? 0}/+${bonus.def ?? 0}`];
     if (bonus.poison) gains.push('Poison');
     const avant = activation.effet.type === 'combat' ? 'avant le combat' : 'avant sa frappe';
-    duel.log.push(`${entite.name} gagne ${gains.join(' et ')} ${avant}.`);
+    duel.log.push(`${entite.name} gagne ${gains.join(' et ')} ${avant}${bonus.jusquaFinDuTour ? ', jusqu’à la fin du tour' : ''}.`);
   }
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
@@ -2265,7 +2270,7 @@ function appliquerAurasBuffAutres(duel) {
  * retombe quand il tombe, sans jamais toucher les autres créatures.
  *
  * Trois règles, arrêtées avec le joueur :
- *   - **Eirik ne se compte pas** : seul sur la table, il reste le 1/1 imprimé ;
+ *   - **Eirik ne se compte pas** : seul sur la table, il reste le 2/2 imprimé ;
  *   - **son camp seulement** : un Viking adverse ne le nourrit jamais, comme
  *     l'aura Sable de Tarek ne renforce que son propre camp ;
  *   - **le type imprimé**, jamais le nom ni la couleur (même lecture que la
@@ -2482,7 +2487,7 @@ function appliquerAurasSites(duel) {
       let atk = 0, def = 0, minimum = 0, gelCombatChance = 0, esquiveChance = 0, coupCritiqueChance = 0;
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
-        for (const effet of source.carte.site.effets ?? []) {
+        for (const effet of rpgEffetsSite(source.carte, source.entite)) {
           if (effet.type !== 'buff' || Number(effet.tours) > 0 || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
             || (effet.element && !cardColors(ficheCapacitesEntite(entite)).includes(effet.element))) continue;
           atk += effet.atk ?? 0;
@@ -4694,6 +4699,7 @@ function annulerBonusTemporaires(duel, tourFerme) {
         entite.envol = entite.envolTemporaire > 0 || Boolean(ficheCapacitesEntite(entite)?.envol || rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.envol)
           || Boolean(armeCarteDe(entite)?.donne?.envol) || Boolean(gainsFurieActifs(duel, entite)?.envol);
       }
+      if (entry.poison) delete entite.poisonAccorde;
       if (entry.volDeVie) {
         entite.volDeVieTemporaire = Math.max(0, (entite.volDeVieTemporaire ?? 0) - entry.volDeVie);
         recalculerVolDeVie(entite);
@@ -7886,6 +7892,8 @@ export function rpgAmeliorerStructure(duel, cote) {
   camp.or -= prix;
   camp.structureAmelioree = true;
   structure.niveauStructure = rpgNiveauStructure(structure) + 1;
+  // Le bonus du nouveau niveau s'applique tout de suite.
+  rafraichirAuras(duel);
   duel.log.push(`${cote === 'joueur' ? 'Vous améliorez' : 'Le sorcier améliore'} ${structure.name} au niveau ${structure.niveauStructure} pour ${prix} pièces d’or.`);
   return { ok: true, niveau: structure.niveauStructure, prix };
 }
@@ -10301,7 +10309,7 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
  * Capacité activée d'une arme portée (le Bâton des citernes : 3 manas pour
  * un serpent ; la Jitte d’Amayas : un compteur de sable pour l'un de ses
  * trois modes). Ce n'est pas une carte : rien à annoncer, rien à contrer —
- * une décision de son tour, puis deux tours de recharge indépendants de la
+ * une décision de son tour, puis trois tours de recharge indépendants de la
  * capacité propre du porteur.
  *
  * `options.mode` choisit un mode quand l'arme en propose plusieurs

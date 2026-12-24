@@ -2,22 +2,35 @@
  * cartes. Elle commence en jeu dans sa réserve (`camp.structure`), loin des
  * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
  * Chacune renforce aussi en continu les créatures alliées de son élément. */
+const pourcent = (champ, libelle) => ({
+  effets: [0.08, 0.10, 0.12, 0.14].map((chance) => ({ [champ]: chance })),
+  textes: [8, 10, 12, 14].map((chance) => `+${chance} % ${libelle}`),
+});
+/** Bonus aux niveaux 1 à 4. Un point d'ATQ ou de DEF pèse bien plus que 2 % :
+ * ces deux bonus ne grandissent qu'au niveau 3. */
 const definitions = [
-  ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise', 'Braise', { atk: 1 }, '+1 ATQ'],
-  ['comptoir-des-marees', 'Comptoir des marées', 'eau', 'Eau', { def: 1 }, '+0/+1'],
-  ['echoppe-des-dinars', 'Échoppe des dinars', 'sable', 'Sable', { esquiveChance: 0.08 }, '+8 % d’Esquive'],
-  ['mine-des-deniers-givres', 'Mine des deniers givrés', 'neige', 'Neige', { gelCombatChance: 0.08 }, '+8 % de geler au combat'],
-  ['tribut-des-cryptes', 'Tribut des cryptes', 'tenebres', 'Ténèbres', { coupCritiqueChance: 0.08 }, '+8 % de Coup critique'],
+  ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise', 'Braise',
+    { effets: [1, 1, 2, 2].map((atk) => ({ atk })), textes: ['+1 ATQ', '+1 ATQ', '+2 ATQ', '+2 ATQ'] }],
+  ['comptoir-des-marees', 'Comptoir des marées', 'eau', 'Eau',
+    { effets: [1, 1, 2, 2].map((def) => ({ def })), textes: ['+0/+1', '+0/+1', '+0/+2', '+0/+2'] }],
+  ['echoppe-des-dinars', 'Échoppe des dinars', 'sable', 'Sable', pourcent('esquiveChance', 'd’Esquive')],
+  ['mine-des-deniers-givres', 'Mine des deniers givrés', 'neige', 'Neige', pourcent('gelCombatChance', 'de geler au combat')],
+  ['tribut-des-cryptes', 'Tribut des cryptes', 'tenebres', 'Ténèbres', pourcent('coupCritiqueChance', 'de Coup critique')],
 ];
 
-export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonus, bonusTexte]) => ({
-  id, name, element, cost: 2, atk: 0, def: 5,
-  kind: 'site', structure: true, rarity: 'inhabituelle',
-  typeLine: 'Structure', art: id,
-  site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [{ type: 'buff', element, ...bonus }], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
-  text: `Vos créatures ${couleur} : ${bonusTexte}.`,
-  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 2 or pour le niveau 2, 4 pour le niveau 3, 6 pour le niveau 4. Elle rapporte alors 1, 2 puis 3 or au début de chacun de vos tours.',
-}));
+export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonus]) => {
+  const effetsParNiveau = bonus.effets.map((effet) => [{ type: 'buff', element, ...effet }]);
+  return {
+    id, name, element, cost: 2, atk: 0, def: 5,
+    kind: 'site', structure: true, rarity: 'inhabituelle',
+    typeLine: 'Structure', art: id,
+    site: { compteurs: 0, pv: 5, recompense: 'effets', effets: effetsParNiveau[0], effetsParNiveau, bonusParNiveau: bonus.textes, orParTour: 1, intervalleOr: 1, arts: { 0: id } },
+    text: `Vos créatures ${couleur} : ${bonus.textes[0]}.`,
+    textesParNiveau: bonus.textes.map((texte) => `Vos créatures ${couleur} : ${texte}.`),
+    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 2 or pour le niveau 2, 4 pour le niveau 3, 6 pour le niveau 4. Elle rapporte alors 1, 2 puis 3 or au début de chacun de vos tours. '
+      + `Bonus de vos créatures ${couleur} aux niveaux 1 à 4 : ${bonus.textes.join(', ')}.`,
+  };
+});
 
 /** Deux communes par Structure : elles prennent sa place dans les listes d'avant,
  * et rejoignent la collection de qui possédait la Structure. */

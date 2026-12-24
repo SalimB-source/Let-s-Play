@@ -38,7 +38,7 @@ import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './Rp
 import { RpgEffetNefaste, useEffetsNefastes } from './RpgEffetNefaste.jsx';
 import { creerMinuteriesPause } from './rpgMinuteriesPause.js';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
-import { rpgActivationArmeRechargeRestante, rpgActivationRechargeRestante, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
+import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationArmeRechargeRestante, rpgActivationRechargeRestante, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
@@ -4084,7 +4084,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   const activationRechargeToursRestants = rpgActivationRechargeRestante(entite);
   const activationApercuEpuisee = effetsEpuisesActifs.includes('activation') || activationRechargeToursRestants > 0;
   const activationApercuEnAttente = Boolean(carte?.activation && !rpgEstEffetReponse(carte) && rpgActivationAttendProchainTour(entite));
-  const toursRechargeApercu = activationRechargeToursRestants || (activationApercuEpuisee ? 2 : 0);
+  const toursRechargeApercu = activationRechargeToursRestants || (activationApercuEpuisee ? RPG_ACTIVATION_RECHARGE_TOURS : 0);
   const activationApercuEtat = activationApercuEpuisee
     ? `${rpgEstEffetReponse(carte) ? 'Effet-réponse' : 'Effet activé'} en recharge — ${rpgTexteRechargeActivation(toursRechargeApercu)}`
     : null;
@@ -13081,7 +13081,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!entite) return null;
     const prix = rpgPrixAmelioration(entite);
     const libre = cote === 'joueur' && prix != null && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive;
-    return { niveau: rpgNiveauStructure(entite), prix, refus: libre ? rpgRefusAmeliorerStructure(duel, 'joueur') : null,
+    return { carte: cardById(entite.carteId), niveau: rpgNiveauStructure(entite), prix, refus: libre ? rpgRefusAmeliorerStructure(duel, 'joueur') : null,
       onAmeliorer: libre ? ameliorerStructure : null };
   };
   const ameliorerStructure = () => {
