@@ -191,8 +191,8 @@ export const RPG_PLATEAUX = [
     id: 'cercle-des-corbeaux',
     nom: 'Le Cercle des corbeaux',
     lieu: 'La clairière des neuf nuits, au-dessus du village du fjord',
-    fichier: 'plateau-cercle-des-corbeaux-4k-v2.jpg',
-    resume: 'Une clairière sous la neige, vue de dessus par une nuit sans lune : le sol de givre bleui et la neige fraîche, et, au centre, le grand cercle de pierres levées, vide, que borde une couronne de plumes noires. Tout autour, les bouleaux noirs chargés de givre et leurs branches nues, le corbeau perché sur la souche, les neuf pierres levées aux runes gravées, une lanterne de fer au verre cassé, la corde lovée et un brasero éteint. Le milieu de la clairière reste nu : c’est là que les cartes se posent.',
+    fichier: 'plateau-cercle-des-corbeaux-4k-v3.jpg',
+    resume: 'Une clairière enneigée sous la lune, vue de dessus à 90° : au centre, un grand disque d’ardoise où une tête de corbeau veille dans une couronne de plumes, entre des entrelacs nordiques et huit pierres de lune qui s’éveillent tour à tour. De chaque côté : pierres levées, bouleaux nus, souches, lanterne brisée, corde lovée, brasero éteint et plumes noires, entre deux ruisseaux à demi gelés. Parfois, l’ombre d’un corbeau traverse la neige.',
   },
   // Le terrain de la Tour du Sablier renversé : l'intérieur du grand sablier
   // retourné, vu de dessus. Ses sept étages s'y battent tous — la tour est
@@ -448,7 +448,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-22';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-23';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

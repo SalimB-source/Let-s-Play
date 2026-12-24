@@ -17,7 +17,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v4.jpg` — promontoire vu de dessus, mer animée à gauche et à droite, relief modelé (`plateau-ruines-de-tipaza-relief.png`), quatre braseros |
 | Palais du Pharaon | `plateau-palais-du-pharaon-2d-v1.svg` — illustration vectorielle 2D neuve, sphinx peints, centre dégagé |
 | Navire Pirate | `plateau-navire-pirate-4k-v3.jpg` — bateau à la verticale, mer animée à gauche et à droite, relief modelé (`plateau-navire-pirate-relief.png`), six fanaux, éclats d’or et ombre des voiles |
-| Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
+| Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v3.jpg` — ruisseaux, pierres de lune, plumes, arbres et ombre de corbeau animés, brasero éteint |
 | Sablier renversé | `plateau-sablier-renverse-4k-v3.jpg` — rivières de sable, engrenages, emblème et lampes animés |
 | Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v3.jpg` — œil du sceau qui s’entrouvre, chaîne, eau noire, brume, cristaux et bougies animés, centre dallé sans ouverture |
 | Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v3.jpg` — lune gravée, brume des fossés, feux follets, lampes, herbe et cyprès animés |
