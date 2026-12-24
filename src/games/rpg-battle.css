@@ -3146,7 +3146,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #9d9179;
 }
 .card-table--plateau-village-viking {
-  background-color: #b5b0ad;
+  background-color: #7d7f83;
 }
 .card-table--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .card-table--plateau-cour-de-l-empereur {
@@ -3238,7 +3238,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-caravane-de-gourara { background-color: #a8764f; }
 .rpg-plateau-moitie--plateau-place-du-souk { background-color: #45434a; }
 .rpg-plateau-moitie--plateau-ruines-de-tipaza { background-color: #9d9179; }
-.rpg-plateau-moitie--plateau-village-viking { background-color: #b5b0ad; }
+.rpg-plateau-moitie--plateau-village-viking { background-color: #7d7f83; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #363d45; }
 .rpg-plateau-moitie--plateau-plaines-de-yotei { background-color: #5b4a30; }

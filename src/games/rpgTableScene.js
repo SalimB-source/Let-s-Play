@@ -32,6 +32,7 @@ import { installerVerreVivant } from './rpgVerreVivant.js';
 import { installerSoukVivant } from './rpgSoukVivant.js';
 import { installerCourVivante } from './rpgCourVivante.js';
 import { installerSablierVivant } from './rpgSablierVivant.js';
+import { installerVillageVivant } from './rpgVillageVivant.js';
 import { installerCosmosVivant } from './rpgCosmosVivant.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
@@ -207,10 +208,6 @@ function createTipazaPavingBumpTexture() {
   return texture;
 }
 
-/**
- * Relief du village viking : la peinture reste visible, mais sa bordure devient
- * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
- */
 /**
  * Socle périphérique du plateau. L'arête supérieure suit le rebord relevé,
  * puis descend en pierre avec un léger chanfrein.
@@ -615,31 +612,6 @@ export function buildTableBaseGeometry(width, height) {
   geometry.computeBoundingSphere();
   return geometry;
 }
-export function buildVikingTerrainGeometry(width, height, heightMap = null) {
-  const segmentsX = 220, segmentsY = 150;
-  const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
-  const positions = geometry.attributes.position;
-  const sample = (u, v) => {
-    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.52;
-    const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
-    const y = Math.min(heightMap.height - 1, Math.max(0, Math.round((1 - v) * (heightMap.height - 1))));
-    return heightMap.data[(y * heightMap.width + x) * 4] / 255;
-  };
-  for (let i = 0; i < positions.count; i += 1) {
-    const x = positions.getX(i), y = positions.getY(i);
-    const u = x / width + 0.5, v = y / height + 0.5;
-    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
-    const border = smoothstep(0.43, 0.66, edge);
-    const tone = sample(u, v);
-    const broad = Math.sin(u * 17 + Math.cos(v * 11) * 1.8) * Math.cos(v * 15 - u * 8);
-    const ridge = Math.max(0, 1 - Math.abs(broad));
-    const heightValue = border * (0.035 + Math.max(0, tone - 0.43) * 0.72 + Math.max(0, ridge - 0.56) * 0.32);
-    positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
-  }
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
-}
 
 /**
  * Relief modelé d'un plateau à partir de sa carte de hauteurs (niveaux de gris,
@@ -937,7 +909,7 @@ function preparePaintings(image, budget, maxTextureSize) {
     data[i + 3] = 255;
   }
   context.putImageData(pixels, 0, 0);
-  return { paint, relief, reliefPixels: { data, width: relief.width, height: relief.height }, aspect: width / height };
+  return { paint, relief, aspect: width / height };
 }
 
 /**
@@ -1029,13 +1001,14 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   let modeledHeightMap = null;
   // Ancien terrain généré des Abysses : il cachait la peinture, le relief modelé le remplace.
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes' && !hasModeledTerrain;
-  const hasVikingTerrain = plateauId === 'village-viking';
+  // Le village profite du profil graphique renforcé : textures 4K et ombres fines sur PC.
+  const profilUltra = plateauId === 'village-viking';
   // Ancien pavage 3D de Tipaza : il ne sert plus dès que le plateau a son relief modelé.
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza' && !hasModeledTerrain;
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, tipazaPavingBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -1178,7 +1151,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
   };
 
-  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, ultra: hasVikingTerrain });
+  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, ultra: profilUltra });
 
   const buildParticles = () => {
     if (particles) { scene.remove(particles); particles.geometry.dispose(); particles.material.dispose(); particles = null; }
@@ -1214,7 +1187,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     table.geometry = hasModeledTerrain
       ? buildModeledTerrainGeometry(width, height, modeledHeightMap, coverTransform(size.aspect, imageAspect, theme.paintZoom), theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
       : hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
-      : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
         : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
           : buildTableGeometry(width, height);
     if (tableBase) {
@@ -1242,7 +1214,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasTipazaPaving || hasModeledTerrain);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -1308,7 +1280,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   try {
     renderer = new THREE.WebGLRenderer({
       canvas, alpha: false, antialias: !coarse,
-      powerPreference: hasVikingTerrain ? 'high-performance' : 'low-power',
+      powerPreference: profilUltra ? 'high-performance' : 'low-power',
       precision: 'highp', stencil: false, depth: true,
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1316,7 +1288,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (hasModeledTerrain || theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving) {
+    if (hasModeledTerrain || theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasTipazaPaving) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
@@ -1381,7 +1353,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain;
+      table.castShadow = hasTerrainRelief || hasTipazaPaving || hasModeledTerrain;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
@@ -1408,16 +1380,15 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         if (terrainImage) modeledHeightMap = readHeightMap(terrainImage);
         const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
         imageAspect = paintings.aspect;
-        terrainHeightMap = paintings.reliefPixels;
-        const anisotropy = Math.min(hasVikingTerrain ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
+        const anisotropy = Math.min(profilUltra ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse, astrolabe, aurore, verre, souk, cour, sablier, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        const { mers, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
         if (mers) vivant = installerMerPeinte(tableMaterial, mers);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
         else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
@@ -1426,6 +1397,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         else if (souk) vivant = installerSoukVivant(tableMaterial, souk);
         else if (cour) vivant = installerCourVivante(tableMaterial, cour);
         else if (sablier) vivant = installerSablierVivant(tableMaterial, sablier);
+        else if (village) vivant = installerVillageVivant(tableMaterial, village);
         else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
         finishTable();

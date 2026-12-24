@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -209,16 +209,25 @@ test('le Sablier renversé a son relief modelé et anime sable, engrenages, gemm
   assert.ok(theme.particles.vy > 0, 'le sable remonte');
 });
 
-test('le village viking garde sa peinture à vol d’oiseau : deux braseros vacillants et de la neige qui tombe', () => {
+test('le village viking a son relief modelé et anime eau, glaçons, braseros, fumée et drakkar', () => {
   const plateau = plateauParId('village-viking');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-village-viking-4k-v3.jpg');
-  assert.equal(theme.lights.length, 2, 'les deux braseros peints en bas à droite scintillent en 3D');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.lights.length, 4, 'une lumière par brasero');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque brasero vacille');
   assert.ok(theme.particles.vy < 0, 'la neige tombe sur la place du village');
   assert.ok(theme.particles.count >= 120, 'la neige profite du profil graphique renforcé');
+  const { village } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(village.bras.length, 2, 'un bras de fjord par bord');
+  assert.ok(village.axes.every((axe) => axe.length === 17 && axe.every((x) => x < 170 || x > 1030)), 'l’eau reste aux bords');
+  assert.equal(village.braseros.length, 4);
+  assert.equal(village.foyers.length, 2, 'un trou à fumée par toit');
+  assert.match(readFileSync(new URL('../src/games/rpgVillageVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
@@ -464,50 +473,9 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
   } finally { geometry.dispose(); }
 });
 
-test('le village viking possède un vrai terrain 3D avec une place centrale plane', () => {
-  const width = 10, height = 6, mapWidth = 64, mapHeight = 40;
-  const data = new Uint8Array(mapWidth * mapHeight * 4);
-  for (let i = 0; i < mapWidth * mapHeight; i += 1) data.set([220, 220, 220, 255], i * 4);
-  const geometry = buildVikingTerrainGeometry(width, height, { data, width: mapWidth, height: mapHeight });
-  try {
-    const positions = geometry.attributes.position;
-    let centreMax = 0, borderMax = 0;
-    for (let i = 0; i < positions.count; i += 1) {
-      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
-      const edge = Math.max(Math.abs(x) / (width / 2), Math.abs(y) / (height / 2));
-      if (edge < 0.4) centreMax = Math.max(centreMax, z);
-      if (edge > 0.75) borderMax = Math.max(borderMax, z);
-      assert.ok(Number.isFinite(z) && z >= 0);
-    }
-    assert.equal(centreMax, 0, 'la zone des cartes reste plane');
-    assert.ok(borderMax > 0.25, 'les bordures prennent du volume');
-    assert.ok(geometry.attributes.normal, 'le terrain possède des normales pour la lumière');
-  } finally { geometry.dispose(); }
-});
-
-
-test('le village viking possède une halle et trois maisons longues en vraie géométrie 3D', () => {
-  const reliefs = RPG_TABLE_SCENE_THEMES['village-viking'].reliefs;
-  const houses = reliefs.filter((item) => ['maison-longue-viking-3d', 'halle-jarl-3d'].includes(item.kind));
-  assert.equal(houses.filter((item) => item.kind === 'halle-jarl-3d').length, 1);
-  assert.equal(houses.filter((item) => item.kind === 'maison-longue-viking-3d').length, 3);
-  const forests = reliefs.filter((item) => item.kind === 'foret-sapins-3d');
-  const rocks = reliefs.filter((item) => item.kind === 'rocher');
-  assert.equal(forests.length, 4, 'quatre bosquets ferment les bords nord et sud');
-  assert.equal(rocks.length, 4, 'quatre rochers enneigés ponctuent les flancs');
-  for (const forest of forests) {
-    assert.ok(forest.u < 0.2 || forest.u > 0.8, 'les bosquets restent sur les côtés');
-    assert.ok(forest.size <= 0.15, 'les bosquets du sud restent discrets');
-  }
-  for (const rock of rocks) {
-    assert.ok(rock.u < 0.1 || rock.u > 0.9, 'les rochers restent en bordure');
-    assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
-  }
-  for (const house of houses) {
-    assert.ok(house.v < 0.16 || house.v > 0.9, 'les maisons restent collées aux bordures');
-    assert.ok(house.size <= 0.165, 'les bâtiments restent petits et discrets');
-    if (house.u < 0.2 || house.u > 0.8) assert.ok(house.u < 0.1 || house.u > 0.9, 'les maisons latérales sont repoussées vers les côtés');
-    const group = createTableObject(house.kind);
+test('la halle et la maison longue viking restent de vraies géométries 3D', () => {
+  for (const kind of ['halle-jarl-3d', 'maison-longue-viking-3d']) {
+    const group = createTableObject(kind);
     try {
       assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
       assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
@@ -545,7 +513,7 @@ test('le budget graphique du village viking privilégie la haute définition sur
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
-  assert.ok(viking.overlay.opacity >= 0.35 && viking.overlay.opacity <= 0.4, 'ombres de nuages assez contrastées pour être visibles');
+  assert.ok(viking.overlay.opacity >= 0.2 && viking.overlay.opacity <= 0.3, 'ombres de nuages visibles sans éteindre la neige');
   const cloudTexture = tileableNoise('nuages');
   try {
     const { data } = cloudTexture.image;

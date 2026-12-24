@@ -76,14 +76,14 @@ test('le désert du Sahara est livré comme plateau de plein droit', () => {
 test('le Village Viking remplace le Fjord des Neuf Hivers comme plateau de la Neige', () => {
   const village = plateauParId('village-viking');
   assert.ok(village, 'Le Village Viking fait partie des plateaux');
-  assert.equal(village.fichier, 'plateau-village-viking-4k-v3.jpg');
+  assert.equal(village.fichier, 'plateau-village-viking-4k-v4.jpg');
   assert.match(village.nom, /Village Viking/i);
   assert.match(village.lieu, /village|Nord|fjord/i);
   assert.match(village.resume, /vol d’oiseau|vol d.oiseau/i, 'le résumé annonce la vue à vol d’oiseau');
   assert.match(village.resume, /place|nue|cartes/i, 'le centre de la place est dégagé pour les cartes');
-  // Le décor du village du Nord : la halle du Jarl, les maisons longues, les
-  // boucliers ronds, les stèles runiques, les tonneaux, la corde et les braseros.
-  for (const accessoire of ['halle', 'maisons', 'boucliers', 'runes', 'tonneaux', 'corde', 'braseros']) {
+  // Le décor du village du Nord : les maisons longues, le drakkar gravé et ses
+  // boucliers, les tonneaux, les bûches, les braseros et les glaçons du fjord.
+  for (const accessoire of ['maisons', 'drakkar', 'boucliers', 'tonneaux', 'bûches', 'braseros', 'glaçons']) {
     assert.match(village.resume, new RegExp(accessoire, 'i'),
       `le résumé nomme ${accessoire} autour de la place`);
   }
@@ -138,7 +138,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-16/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-17/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
