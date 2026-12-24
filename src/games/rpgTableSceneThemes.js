@@ -272,15 +272,18 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 36, color: '#eaf8ff', size: 0.024, opacity: 0.4, vx: 0.05, vy: -0.14, sway: 0.16, swayHz: 0.3, z: 0.9, zSpread: 0.5 }),
     overlay: null,
   }),
-  // Le sable vitrifié : éclats de verre, deux lumières qui glissent.
+  // Le sable vitrifié, vu de dessus : dunes, cristaux et ruines modelés dans le
+  // terrain, dalle plate, coulées en creux. L'animation : `rpgVerreVivant.js`.
   'desert-de-verre': theme({
-    key: '#fff0cf', keyIntensity: 0.46, relief: 1.2, roughness: 0.3,
+    ambient: '#e4eeff', ambientIntensity: 0.56, key: '#eef4ff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.84, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-desert-de-verre-relief.png', bas: -0.03, haut: 0.085 },
     lights: [
-      light({ color: '#7de6d8', intensity: 2.4, x: -0.5, y: 0.3, orbit: 0.5, orbitHz: 0.035, pulse: 0.2 }),
-      light({ color: '#ffc874', intensity: 2.4, x: 0.5, y: -0.3, orbit: 0.5, orbitHz: -0.028, pulse: 0.2 }),
+      // La lueur du verre en fusion sur chaque rive.
+      light({ color: '#ff9a3c', intensity: 0.8, distance: 1.8, x: -0.92, y: 0.05, z: 0.35, flicker: 0.1, pulse: 0.2, pulseHz: 0.09 }),
+      light({ color: '#ff9a3c', intensity: 0.8, distance: 1.8, x: 0.94, y: -0.05, z: 0.35, flicker: 0.1, pulse: 0.2, pulseHz: 0.11 }),
     ],
-    particles: motes({ count: 64, color: '#c9fff4', size: 0.028, opacity: 0.7, additive: true, vx: 0.05, vy: 0.02, sway: 0.2, swayHz: 0.5, z: 0.7 }),
-    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
+    particles: motes({ count: 56, color: '#ffc98a', size: 0.022, opacity: 0.55, additive: true, vx: 0.05, vy: 0.05, sway: 0.2, swayHz: 0.4, z: 0.8 }),
     overlay: null,
   }),
   // Sous la mer : terrain procédural indépendant, caustiques et bulles.
@@ -420,7 +423,7 @@ const TABLE_RELIEFS = Object.freeze({
   'fosse-de-l-oubliee': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.17,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.16,angle:0}],
   'cimetiere-des-noms-effaces': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.17,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.17,angle:0}],
   'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
-  'desert-de-verre': [{kind:'cristaux-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.19,angle:0}],
+  'desert-de-verre': [],
   'abysses-phosphorescentes': [],
   'plaines-de-yotei': [],
   'iles-celestes': [],

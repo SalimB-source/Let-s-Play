@@ -3165,7 +3165,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .card-table--plateau-plaines-de-yotei { background-color: #5b4a30; }
 .card-table--plateau-desert-de-verre {
-  background-color: #9aa48a;
+  background-color: #2c4a44;
 }
 .card-table--plateau-abysses-phosphorescentes {
   background-color: #2c4a50;
@@ -3243,7 +3243,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #5c594f; }
 .rpg-plateau-moitie--plateau-plaines-de-yotei { background-color: #5b4a30; }
-.rpg-plateau-moitie--plateau-desert-de-verre { background-color: #9aa48a; }
+.rpg-plateau-moitie--plateau-desert-de-verre { background-color: #2c4a44; }
 .rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #2c4a50; }
 .rpg-plateau-moitie--plateau-iles-celestes { background-color: #24404c; }
 .rpg-plateau-moitie--plateau-necropole-des-dalles { background-color: #cbb389; }
