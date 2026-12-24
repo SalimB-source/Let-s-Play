@@ -12,7 +12,7 @@ export const RPG_PORTEURS_EQUIPEMENTS = [
   },
   {
     id: 'chacal-de-la-garde-d-amayas', name: 'Chacal de la garde d’Amayas', element: 'sable',
-    cost: 3, atk: 3, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Chacal · Guerrier',
+    cost: 3, atk: 2, def: 1, rarity: 'inhabituelle', typeLine: 'Créature — Chacal · Guerrier',
     infiltration: true, bouclierInitial: true, text: 'Infiltration. Bouclier.',
     activation: { nom: 'Crochet du guetteur', cible: 'creature-adverse',
       effet: { type: 'degats', selonAttaque: true, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, atteintFond: true } },
