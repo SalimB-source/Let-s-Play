@@ -66,6 +66,7 @@ const AllNews = lazy(() => import('./pages/AllNews'));
 const GamingNews = lazy(() => import('./pages/GamingNews'));
 const CinemaNews = lazy(() => import('./pages/CinemaNews'));
 const TechNews = lazy(() => import('./pages/TechNews'));
+const EsportsNews = lazy(() => import('./pages/EsportsNews'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Physint = lazy(() => import('./pages/Physint'));
 const MetroidRavenous = lazy(() => import('./pages/MetroidRavenous'));
@@ -162,6 +163,12 @@ function App() {
                 tech/starship-flight-14-premier-vol-orbital). */}
             <Route path="/news/tech" element={<TechNews />} />
             <Route path="/news/tech/:slug" element={<CurrentNews slugPrefix="tech/" />} />
+            {/* Actus esports : quatrième zone du hub `/news`, même mécanique —
+                clés d'article préfixées « esports/ » dans CurrentNews. Les
+                actus esport antérieures gardent leur route d'origine (voir
+                src/news/esports.js). */}
+            <Route path="/news/esports" element={<EsportsNews />} />
+            <Route path="/news/esports/:slug" element={<CurrentNews slugPrefix="esports/" />} />
             <Route path="/calendrier" element={<Calendar />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/news/physint" element={<Physint />} />

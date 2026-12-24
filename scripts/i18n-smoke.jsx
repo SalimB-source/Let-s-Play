@@ -15,6 +15,7 @@ import News from '../src/pages/News';
 import Actus from '../src/pages/Actus';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import Calendar from '../src/pages/Calendar';
 import Physint from '../src/pages/Physint';
 import MetroidRavenous from '../src/pages/MetroidRavenous';
@@ -45,6 +46,7 @@ export const ROUTES = [
   ['/news', News],
   ['/news/cinema', CinemaNews],
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ['/calendrier', Calendar],
   ['/news/physint', Physint],
   ['/news/metroid-ravenous', MetroidRavenous],

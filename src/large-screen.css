@@ -30,7 +30,7 @@
      `npm run check:phone-css` échoue (voir « Mise en page téléphone » du
      README). C'est le cas de tous les paliers ci-dessous.
    - **N'ajouter une colonne qu'aux grilles alimentées par des données.** Une
-     grille à nombre d'éléments fixe — les 4 reels (`.reels-grid`), les 3 cartes
+     grille à nombre d'éléments fixe — les 4 reels (`.reels-grid`), les 4 cartes
      du hub (`.news-hub-grid`), les 3 formats, les 3 statistiques — laisserait
      un trou béant dans sa dernière rangée. Celles-là grandissent avec le
      conteneur, ce qui est voulu. Les 3 actus du jour du hub suivent la même

@@ -17,6 +17,7 @@ import AllNews from '../src/pages/AllNews';
 import GamingNews from '../src/pages/GamingNews';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 
 export { TRANSLATED_LANGS, loadArticleListings, loadArticleBody, loadDossierBody } from '../src/news/localized/load.js';
 export { countLocalized, localizeListing, localizeStory, searchTextFor } from '../src/news/localized/index.js';
@@ -31,7 +32,7 @@ export { getDossier } from '../src/dossiersData.js';
 export async function renderArticle(lang, key) {
   await loadArticleListings(lang);
   await loadArticleBody(`/news/${key}`, lang);
-  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
+  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : key.startsWith('esports/') ? 'esports/' : '';
   return renderToString(
     <LanguageProvider lang={lang}>
       <AuthProvider>
@@ -80,6 +81,7 @@ const PAGES = {
   '/news/gaming': GamingNews,
   '/news/cinema': CinemaNews,
   '/news/tech': TechNews,
+  '/news/esports': EsportsNews,
 };
 export const PAGE_ROUTES = Object.keys(PAGES);
 
