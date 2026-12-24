@@ -197,14 +197,14 @@ export const RPG_PLATEAUX = [
   // Le terrain de la Tour du Sablier renversé : l'intérieur du grand sablier
   // retourné, vu de dessus. Ses sept étages s'y battent tous — la tour est
   // elle-même le plateau, comme la clairière l'est pour la Tour du Corbeau.
-  // Le dallage d'albâtre reste nu au centre, et les trois sables — safran,
-  // braise, nuit — remontent du sol vers la taille de verre.
+  // Le dallage d'ardoise reste nu au centre, et deux rivières de sable d'or
+  // remontent le long des bords.
   {
     id: 'sablier-renverse',
     nom: 'Le Sablier renversé',
     lieu: 'Les Tours de Bab El, la chambre de verre de la tour terminale',
-    fichier: 'plateau-sablier-renverse-4k-v2.jpg',
-    resume: 'L’intérieur du grand sablier retourné, vu de dessus à 90° : le dallage circulaire d’albâtre et de sable poli, entièrement nu au centre pour poser les cartes, que borde un anneau de laiton lisse où sont sertis des cabochons de verre coloré — crème, ambre, rouge, turquoise, glace et violet. Autour de la bague, des arcs d’orrery de laiton s’ouvrent vers les bords ; des éclats de verre, du sable d’or renversé et des traces de pas de pierre se sont répandus sur les dalles, et trois sables — safran, braise et nuit — remontent du sol vers la taille de l’heure, en spirales près de la gauche et de la droite. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-sablier-renverse-4k-v3.jpg',
+    resume: 'L’intérieur du grand sablier retourné, vu de dessus à 90° : un dallage d’ardoise fendue et, au centre, un sablier de laiton gravé dans une bague où sont sertis six cabochons — crème, ambre, rouge, turquoise, glace et violet. Sur les côtés, des engrenages, des colonnes brisées, des éclats de verre et des lampes à huile ; tout au bord, deux rivières de sable d’or remontent leur lit. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
   },
   // Le second visage de la Tour Oubliée : la Fosse, le fond du puits sous la
   // tour, vu de dessus. Le cimetière (`cimetiere-des-noms-effaces`) est la
@@ -339,13 +339,13 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'gardes-du-fjord': 'village-viking',
   'meute-des-neiges': 'village-viking',
   'maitre-des-neuf-hivers': 'village-viking',
-  // La Tour du Soleil rouge : ses quatre étages se battent dans les Plaines de
-  // Yōtei. La Cour de l'Empereur reste la table du deck « Serment du Soleil
-  // rouge » en duel libre.
+  // La Tour du Soleil rouge : trois étages dans les Plaines de Yōtei, puis le
+  // Daimyō reçoit au sommet dans la Cour de l'Empereur, table du deck
+  // « Serment du Soleil rouge » en duel libre.
   'gardes-du-soleil': 'plaines-de-yotei',
   'lames-du-soleil': 'plaines-de-yotei',
   'kenshi-du-torii': 'plaines-de-yotei',
-  'maitre-du-soleil-rouge': 'plaines-de-yotei',
+  'maitre-du-soleil-rouge': 'cour-de-l-empereur',
   // La Tour de la Nécropole : les trois premières cryptes s'ouvrent sur les
   // dalles du Nil, en plein jour ; le tribunal du sommet siège dans la salle du
   // trône du Pharaon, le seuil où se rend la sentence.
@@ -417,6 +417,17 @@ export const RPG_PLATEAUX_VARIANTES_FANTAISISTES = {
   'cimetiere-des-noms-effaces': 'fosse-de-l-oubliee',
 };
 
+/** Les paquets dont le terrain est fixe : jamais de tirage vers le double merveilleux. */
+const RPG_DECKS_SANS_VARIANTE = new Set([
+  // Le sommet de la Tour du Soleil rouge : toujours la Cour, jamais Yōtei.
+  'maitre-du-soleil-rouge',
+]);
+
+function varianteTirableDe(deck, plateau) {
+  const identifiant = typeof deck === 'string' ? deck : deck?.id;
+  return RPG_DECKS_SANS_VARIANTE.has(identifiant) ? null : varianteFantaisisteDe(plateau);
+}
+
 /** Le motif d'une moitié de table imposée par la carte de profil. */
 export const RPG_PLATEAU_MOTIF_CHOIX = 'choix-du-joueur';
 
@@ -436,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-15';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-16';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
@@ -581,7 +592,7 @@ export function tirerPlateauDuDuel({ deckJoueur = null, deckAdverse = null, rng 
     if (autre.motif !== 'repli') tirage = { ...autre, camp: second.camp };
   }
   if (variantesFantaisistes) {
-    const merveilleux = varianteFantaisisteDe(tirage.plateau);
+    const merveilleux = varianteTirableDe(tirage.camp === 'joueur' ? deckJoueur : deckAdverse, tirage.plateau);
     if (merveilleux && borneDeTirage(rng) >= 0.5) {
       return { ...tirage, plateau: merveilleux, variante: true };
     }
@@ -615,7 +626,7 @@ export function resoudrePlateauxDuDuel({ deckJoueur = null, deckAdverse = null, 
   const resoudre = (deck) => {
     const resolu = plateauDeDeck(deck);
     if (variantesFantaisistes) {
-      const merveilleux = varianteFantaisisteDe(resolu.plateau);
+      const merveilleux = varianteTirableDe(deck, resolu.plateau);
       if (merveilleux && borneDeTirage(rng) >= 0.5) {
         return { ...resolu, plateau: merveilleux, variante: true };
       }

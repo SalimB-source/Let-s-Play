@@ -18,14 +18,14 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Palais du Pharaon | `plateau-palais-du-pharaon-2d-v1.svg` — illustration vectorielle 2D neuve, sphinx peints, centre dégagé |
 | Navire Pirate | `plateau-navire-pirate-4k-v3.jpg` — bateau à la verticale, mer animée à gauche et à droite, relief modelé (`plateau-navire-pirate-relief.png`), six fanaux, éclats d’or et ombre des voiles |
 | Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
-| Sablier renversé | `plateau-sablier-renverse-4k-v2.jpg` — sable magique périphérique |
+| Sablier renversé | `plateau-sablier-renverse-4k-v3.jpg` — rivières de sable, engrenages, emblème et lampes animés |
 | Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v2.jpg` — brume violette, centre dallé sans ouverture |
 | Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v2.jpg` — brume périphérique |
 | Cour du Fléau | `plateau-cour-du-fleau-4k-v2.jpg` — brume rouge sombre |
 | Désert de Verre | `plateau-desert-de-verre-4k-v3.jpg` — dalle de verre vue de dessus, relief modelé (`plateau-desert-de-verre-relief.png`), coulées de verre en fusion, reflets irisés, cristaux et décharge dans la rose gravée |
 | Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
 | Cour de l’Empereur | `plateau-cour-de-l-empereur-4k-v4.jpg` — cour impériale de nuit vue de dessus, relief modelé (`plateau-cour-de-l-empereur-relief.png`), ruisseaux, carpes koï, feuillages, lanternes et lueur sur le chrysanthème |
-| Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur et terrain des quatre étages de la Tour du Soleil rouge, relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
+| Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur et terrain des trois premiers étages de la Tour du Soleil rouge (le sommet se joue dans la Cour de l’Empereur), relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
 | Galaxie des Heures | `plateau-galaxie-des-heures-4k-v3.jpg` — puits d’étoiles dans un observatoire en ruine, relief modelé (`plateau-galaxie-des-heures-relief.png`), galaxie qui tourne, rayon d’heure, cristaux et étoiles filantes |
 | Îles Célestes | `plateau-iles-celestes-4k-v3.jpg` — lac gelé d’une île flottante vu de dessus, relief modelé (`plateau-iles-celestes-relief.png`), aurore qui ondule sur la glace, nuages, sapins et lanternes animés |
 

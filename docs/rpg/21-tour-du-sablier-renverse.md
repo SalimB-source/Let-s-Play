@@ -53,16 +53,16 @@ identités : Erg pour la Dame aux ailes d'or, Cour de l'Empereur pour
 Kagutsuchi, etc. Elle a désormais **son propre plateau**, et ses sept étages
 s'y battent tous :
 
-- **Le Sablier renversé** (`sablier-renverse`, `public/plateau-sablier-renverse.jpg`,
-  4K 3:2) — l'intérieur du grand sablier retourné, vu de dessus à 90° : le
-  dallage circulaire d'albâtre et de sable poli, **nu au centre** pour y poser
-  les cartes, bordé d'un anneau de laiton lisse où sont sertis des cabochons de
-  verre coloré (crème, ambre, rouge, turquoise, glace, violet), et d'arcs
-  d'orrery de laiton ouverts vers les bords ; sur les dalles, les éclats de
-  verre et le sable d'or du sablier renversé ;
-- trois sables — safran, braise, nuit — **remontent** du sol vers la taille de
-  l'heure, en spirales près des bords : le sablier est retourné, et les trois
-  couleurs du gardien du sommet traversent tous les étages ;
+- **Le Sablier renversé** (`sablier-renverse`, `public/plateau-sablier-renverse-4k-v3.jpg`,
+  4K 3:2) — l'intérieur du grand sablier retourné, vu de dessus à 90° : un
+  dallage d'ardoise fendue, **nu au centre** pour y poser les cartes, avec un
+  sablier de laiton gravé dans une bague à six cabochons (crème, ambre, rouge,
+  turquoise, glace, violet) ; sur les côtés, engrenages, colonnes brisées,
+  éclats de verre et lampes à huile ;
+- deux rivières de sable d'or **remontent** leur lit le long des bords : le
+  sablier est retourné. Le relief vient de `plateau-sablier-renverse-relief.png`
+  et l'animation (sable, engrenages, emblème, gemmes, lampes) de
+  `src/games/rpgSablierVivant.js` ;
 - même traitement que les autres terrains : couleur de repli dans
   `rpg-battle.css`, décor 3D (`rpgTableSceneThemes.js`), vignette de la carte
   de profil (`public/profil/plateaux/sablier-renverse.webp`), et aucune
@@ -179,7 +179,7 @@ pas fermé.
 - `src/games/rpgAI.js` — le niveau `sablier`.
 - `src/games/rpgPlateaux.js` — le plateau de la tour (`sablier-renverse`),
   terrain attitré de ses sept étages.
-- `public/plateau-sablier-renverse.jpg` — la peinture 4K du plateau (et sa
+- `public/plateau-sablier-renverse-4k-v3.jpg` — la peinture 4K du plateau (et sa
   vignette `public/profil/plateaux/sablier-renverse.webp`).
 - `src/games/rpgTableSceneThemes.js` — l'éclairage 3D de la chambre de verre.
 - `src/games/rpgStoryTowerModels.js` — la maquette 3D (et le grand mât qui
