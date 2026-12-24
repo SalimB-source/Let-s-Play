@@ -138,7 +138,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-13/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-14/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -311,7 +311,7 @@ test('chaque deck du catalogue impose un plateau connu', () => {
 test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', () => {
   const souk = plateauParId('place-du-souk');
   assert.ok(souk, 'la place figure au catalogue');
-  assert.equal(souk.fichier, 'plateau-place-du-souk-4k-v2.jpg');
+  assert.equal(souk.fichier, 'plateau-place-du-souk-4k-v3.jpg');
   assert.match(souk.nom, /Souk/);
   assert.match(souk.resume, /dégagé pour les cartes/i);
   assert.deepEqual(tailleJpeg(new URL(`../public/${souk.fichier}`, import.meta.url)),

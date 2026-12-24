@@ -19,7 +19,25 @@ export const RPG_DECORS_ANIMES = {
   },
   'erg-du-sahara': { type: 'sable' },
   'caravane-de-gourara': { type: 'sable' },
-  'place-du-souk': { type: 'sable', couleur: '#e9bc75' },
+  // Souk vu de dessus, la nuit : toiles, eau, lanternes et fumée vivent dans la
+  // scène 3D (`rpgSoukVivant.js`), rien n'est dessiné par-dessus.
+  'place-du-souk': {
+    type: 'souk',
+    souk: {
+      medaillon: [600, 400, 191],
+      // Coins de chaque toile, dans l'ordre du contour.
+      toiles: [
+        [[134, 80], [264, 86], [258, 294], [124, 284]],
+        [[126, 516], [251, 516], [259, 728], [130, 732]],
+        [[936, 82], [1064, 74], [1078, 278], [948, 292]],
+        [[946, 512], [1072, 512], [1070, 724], [938, 722]],
+      ],
+      rigoles: [[62, 98], [1102, 1138]],
+      lanternes: [[330, 128, 60], [287, 326, 60], [286, 504, 60], [868, 124, 60], [922, 326, 60], [910, 512, 60]],
+      // Départ (brûle-parfum) et bout de chaque fumée peinte.
+      fumees: [[272, 412, 206, 366], [928, 412, 1000, 322]],
+    },
+  },
   'village-viking': { type: 'neige', foyers: [[1069, 641], [1008, 716]] },
   // Les plumes et les braises dédiées restent en place ; aucune flamme ajoutée.
   'champ-de-bataille-viking': { type: 'neige' },

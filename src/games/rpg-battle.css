@@ -3140,7 +3140,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #a8764f;
 }
 .card-table--plateau-place-du-souk {
-  background-color: #bd8059;
+  background-color: #45434a;
 }
 .card-table--plateau-ruines-de-tipaza {
   background-color: #9d9179;
@@ -3237,7 +3237,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-table-des-heures { background-color: #1c1006; }
 .rpg-plateau-moitie--plateau-erg-du-sahara { background-color: #a8804f; }
 .rpg-plateau-moitie--plateau-caravane-de-gourara { background-color: #a8764f; }
-.rpg-plateau-moitie--plateau-place-du-souk { background-color: #bd8059; }
+.rpg-plateau-moitie--plateau-place-du-souk { background-color: #45434a; }
 .rpg-plateau-moitie--plateau-ruines-de-tipaza { background-color: #9d9179; }
 .rpg-plateau-moitie--plateau-village-viking { background-color: #b5b0ad; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }

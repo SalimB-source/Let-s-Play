@@ -115,8 +115,8 @@ export const RPG_PLATEAUX = [
     id: 'place-du-souk',
     nom: 'La Place du Souk',
     lieu: 'Bab El, la place des étals de la Tour du Souk',
-    fichier: 'plateau-place-du-souk-4k-v2.jpg',
-    resume: 'Une place de grès ensoleillée vue de dessus : une mosaïque de laiton et de bleu repose à plat au centre, et le dallage reste dégagé pour les cartes. Tout autour, les étals sous leurs auvents rayés rassemblent épices, tapis, verrerie turquoise, poteries de cuivre, balances et lanternes de laiton.',
+    fichier: 'plateau-place-du-souk-4k-v3.jpg',
+    resume: 'Le souk endormi, vu de dessus : un médaillon de laiton et de zelliges bleus repose à plat au centre, et le dallage reste dégagé pour les cartes. De chaque côté, les étals sous leurs toiles rayées rassemblent épices, tapis, jarres et caisses, à la lueur des lanternes, entre deux rigoles d’eau sombre.',
   },
   {
     id: 'village-viking',
@@ -436,7 +436,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-13';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-14';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
