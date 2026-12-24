@@ -323,7 +323,7 @@ export default function News() {
         {/* Carte ESPORTS */}
         <Link to="/news/esports" className="news-hub-card news-hub-card--esports">
           <div className="news-hub-card-image">
-            <img src={`${base}category-esports-thumb.svg`} alt="Actus Esports — scène de tournoi sous les projecteurs, trophée et écrans géants" />
+            <img src={`${base}category-esports-thumb.jpg`} alt="Actus Esports — scène de tournoi sous les projecteurs, trophée et écrans géants" />
             <div className="news-hub-card-overlay" />
             <span className="news-feature-badge">{copy.esports.badge}</span>
             <span className="news-hub-card-num">{copy.esports.num}</span>
