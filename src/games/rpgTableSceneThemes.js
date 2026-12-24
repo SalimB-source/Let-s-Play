@@ -121,12 +121,18 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 48, color: '#ffd89a', size: 0.026, opacity: 0.45, vy: 0.035, sway: 0.1 }),
     overlay: null,
   }),
-  // Le grand désert : soleil rasant, sable soufflé, ombres de nuages.
+  // Le grand désert, vu strictement de dessus : dunes, tentes, palmiers et
+  // colonnes viennent du terrain modelé, les dalles restent plates pour les
+  // cartes. Le vent, les feux et le soleil gravé : `rpgErgVivant.js`.
   'erg-du-sahara': theme({
-    key: '#fff0c8', keyIntensity: 0.55, keyDirection: [-0.85, 0.5, 0.9], relief: 1.5, roughness: 0.96,
-    // La peinture 4K contient ses accessoires : ne pas réafficher la vieille plaque ni doubler les objets.
-    particles: motes({ count: 80, color: '#f6d9a0', size: 0.03, opacity: 0.5, vx: 0.32, vy: 0.012, sway: 0.05, swayHz: 0.6, z: 0.5, zSpread: 0.4 }),
-    overlay: { kind: 'ombre', color: '#3a2410', opacity: 0.16, speed: 0.011, scale: 1.6 },
+    ambient: '#fff3e0', ambientIntensity: 0.56, key: '#ffe6bd', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-erg-du-sahara-relief.png', bas: -0.03, haut: 0.09 },
+    lights: [
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: -0.45, y: -0.40, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: 0.44, y: -0.40, z: 0.3, flicker: 0.3 }),
+    ],
+    particles: motes({ count: 80, color: '#f6d9a0', size: 0.022, opacity: 0.5, vx: 0.32, vy: -0.05, sway: 0.05, swayHz: 0.6, z: 0.5, zSpread: 0.4 }),
+    overlay: null,
   }),
   // Le lit d'oued : même vent, poussière plus rouge, moins dense.
   'caravane-de-gourara': theme({
@@ -382,7 +388,7 @@ const TABLE_SCENE_THEMES = {
 const TABLE_RELIEFS = Object.freeze({
   'galaxie-des-heures': [],
   'table-des-heures': [],
-  'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
+  'erg-du-sahara': [],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
   'place-du-souk': [],
   'village-viking': [],

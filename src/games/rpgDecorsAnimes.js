@@ -17,7 +17,25 @@ export const RPG_DECORS_ANIMES = {
       flammes: [[62, 12, 22], [27, 73, 18], [1138, 96, 18], [1193, 47, 20], [1171, 712, 21], [1137, 779, 18]],
     },
   },
-  'erg-du-sahara': { type: 'sable' },
+  'erg-du-sahara': {
+    type: 'erg',
+    erg: {
+      dunes: [
+        'M0 0L180 0L166 36L138 66L99 84L79 110L78 148L66 186L31 217L0 245Z',
+        'M1200 0L976 0L987 23L1026 46L1077 56L1117 87L1135 122L1140 163L1168 199L1200 217Z',
+        'M0 582L31 592L56 620L66 663L77 709L110 740L145 760L168 800L0 800Z',
+        'M1200 582L1168 599L1140 638L1117 699L1077 724L1020 740L995 765L982 800L1200 800Z',
+      ],
+      tentes: [
+        'M158 204L220 223L282 253L250 301L228 337L217 388L209 453L190 434L128 411L74 380L106 286Z',
+        'M924 254L980 224L1043 203L1066 240L1091 286L1129 378L1115 401L1071 411L1009 434L992 453L980 393L972 337L944 301Z',
+      ],
+      // Quatre palmiers, puis deux ombres : centre, rayon, phase du balancement.
+      palmes: [[308, 124, 69, 0], [910, 124, 69, 1.9], [159, 606, 74, 3.4], [1046, 599, 74, 5.1], [1130, 714, 97, 5.1], [306, 750, 82, 3.4]],
+      feux: [[332, 560, 32], [866, 560, 32]],
+      gemmes: [[600, 282, 11], [685, 317, 11], [719, 402, 11], [685, 485, 11], [600, 521, 11], [515, 485, 11], [480, 402, 11], [515, 317, 11]],
+    },
+  },
   'caravane-de-gourara': { type: 'sable' },
   // Souk vu de dessus, la nuit : toiles, eau, lanternes et fumée vivent dans la
   // scène 3D (`rpgSoukVivant.js`), rien n'est dessiné par-dessus.
