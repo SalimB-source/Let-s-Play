@@ -2,7 +2,21 @@
  * Les calques suivent donc le même cadrage cover que le fond, même en portrait.
  * Japon/Nil ont déjà leurs animations dédiées et ne sont pas doublés ici. */
 export const RPG_DECORS_ANIMES = {
-  'table-des-heures': { type: 'flammes', foyers: [[104, 62], [1106, 76], [48, 658], [1152, 668]] },
+  // La Table vue de dessus (peinture v3) : l'astrolabe et les bougies vivent
+  // dans la scène 3D, voir `rpgAstrolabeVivant.js`. Vitesses en radians/s ;
+  // l'anneau des lunes avance par crans. Le SVG n'ajoute que les halos.
+  'table-des-heures': {
+    type: 'flammes', foyers: [[62, 14], [1138, 96], [1171, 712]],
+    astrolabe: {
+      centre: [600, 400],
+      anneaux: [
+        { r0: 102, r1: 205, vitesse: 0.036 },
+        { r0: 205, r1: 257, cran: -Math.PI / 90 },
+        { r0: 257, r1: 324.7, vitesse: 0.017 },
+      ],
+      flammes: [[62, 12, 22], [27, 73, 18], [1138, 96, 18], [1193, 47, 20], [1171, 712, 21], [1137, 779, 18]],
+    },
+  },
   'erg-du-sahara': { type: 'sable' },
   'caravane-de-gourara': { type: 'sable' },
   'place-du-souk': { type: 'sable', couleur: '#e9bc75' },

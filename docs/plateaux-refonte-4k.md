@@ -8,7 +8,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 
 | Plateau | Fichier et animation |
 | --- | --- |
-| Table des Heures | `plateau-table-des-heures-4k-v2.jpg` — flammes et halos aux quatre bougies |
+| Table des Heures | `plateau-table-des-heures-4k-v3.jpg` — astrolabe vu de dessus dont les anneaux tournent, relief modelé (`plateau-table-des-heures-relief.png`), bougies vacillantes |
 | Erg du Sahara | `plateau-erg-du-sahara-4k-v2.jpg` — grains et filets de sable |
 | Caravane de Gourara | `plateau-caravane-de-gourara-4k-v2.jpg` — grains et filets de sable |
 | Place du Souk | `plateau-place-du-souk-4k-v2.jpg` — poussière dorée |

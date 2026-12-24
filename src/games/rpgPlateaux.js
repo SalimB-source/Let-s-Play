@@ -92,8 +92,8 @@ export const RPG_PLATEAUX = [
     id: 'table-des-heures',
     nom: 'La Table des Heures',
     lieu: 'Bab El, salle haute de la Chambre',
-    fichier: 'plateau-table-des-heures-4k-v2.jpg',
-    resume: 'Le bois des Veilleurs, l’astrolabe doré gravé au centre et quatre bougies : la table d’origine du duel.',
+    fichier: 'plateau-table-des-heures-4k-v3.jpg',
+    resume: 'Le bois sombre des Veilleurs et son grand astrolabe : étoiles, lunes et planètes tournent autour du sablier gravé, parmi les bougies, les livres et les instruments.',
   },
   {
     id: 'erg-du-sahara',
@@ -436,7 +436,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-10';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-11';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

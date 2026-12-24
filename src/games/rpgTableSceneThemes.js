@@ -109,15 +109,16 @@ const TABLE_SCENE_THEMES = {
     overlay: null,
   }),
   // La salle haute de la Chambre : bois sombre, astrolabe, quatre bougies.
+  // Vue de dessus : astrolabe en gradins et objets du bord en relief modelé.
+  // Les anneaux tournent dans `rpgAstrolabeVivant.js`, la caméra reste fixe.
   'table-des-heures': theme({
-    key: '#ffd9a6', keyIntensity: 0.4, ambientIntensity: 0.6, relief: 1.15, roughness: 0.62,
-    lights: [
-      light({ color: '#ffb95e', intensity: 2.4, x: -0.86, y: 0.8, flicker: 0.28 }),
-      light({ color: '#ffb95e', intensity: 2.4, x: 0.86, y: 0.8, flicker: 0.28 }),
-      light({ color: '#ffb95e', intensity: 2.4, x: -0.86, y: -0.8, flicker: 0.28 }),
-      light({ color: '#ffb95e', intensity: 2.4, x: 0.86, y: -0.8, flicker: 0.28 }),
-    ],
-    particles: motes({ count: 56, color: '#ffd89a', size: 0.032, opacity: 0.55, vy: 0.035, sway: 0.1 }),
+    ambient: '#fff1dc', key: '#ffe2ba', keyIntensity: 0.5, ambientIntensity: 0.62,
+    keyDirection: [-0.6, 0.7, 1], relief: 0.4, roughness: 0.8,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-table-des-heures-relief.png', bas: -0.014, haut: 0.085 }),
+    lights: [[-0.92, 0.88], [0.94, 0.8], [0.92, -0.84]].map(([x, y]) => (
+      light({ color: '#ffb35a', intensity: 1, distance: 3, x, y, z: 0.7, flicker: 0.32, jitter: 0.02 }))),
+    particles: motes({ count: 48, color: '#ffd89a', size: 0.026, opacity: 0.45, vy: 0.035, sway: 0.1 }),
     overlay: null,
   }),
   // Le grand désert : soleil rasant, sable soufflé, ombres de nuages.
@@ -385,7 +386,7 @@ const TABLE_SCENE_THEMES = {
 // La peinture 4K reste intacte et le centre reste libre pour les cartes.
 const TABLE_RELIEFS = Object.freeze({
   'galaxie-des-heures': [],
-  'table-des-heures': [{kind:'colonnes-relief',u:0.12,v:0.1,size:0.17,angle:0},{kind:'colonnes-relief',u:0.88,v:0.1,size:0.17,angle:0}],
+  'table-des-heures': [],
   'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
   'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
