@@ -23,7 +23,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v2.jpg` — brume périphérique |
 | Cour du Fléau | `plateau-cour-du-fleau-4k-v2.jpg` — brume rouge sombre |
 | Désert de Verre | `plateau-desert-de-verre-4k-v2.jpg` — reflets et scintillements |
-| Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v2.jpg` — caustiques et bulles |
+| Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
 | Îles Célestes | `plateau-iles-celestes-4k-v2.jpg` — voiles d’aurore aux bords |
 
 Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.

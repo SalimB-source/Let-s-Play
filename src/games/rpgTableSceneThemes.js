@@ -257,14 +257,17 @@ const TABLE_SCENE_THEMES = {
     overlay: null,
   }),
   // Sous la mer : terrain procédural indépendant, caustiques et bulles.
+  // Le parvis englouti, vu de dessus : ruines et récifs en relief modelé, place
+  // plate, fosses en creux. Lueurs, algues et reflets : `rpgAbysseVivant.js`.
   'abysses-phosphorescentes': theme({
-    ambient: '#e6fff8', key: '#dffff5', keyIntensity: 0.46, relief: 1.5, roughness: 0.55,
-    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
-    lights: [
-      light({ color: '#74fff0', intensity: 2.2, x: 0, y: 0, orbit: 0.65, orbitHz: 0.04, pulse: 0.25 }),
-    ],
-    particles: motes({ count: 56, color: '#e2fffb', size: 0.042, opacity: 0.55, vx: 0.01, vy: 0.12, sway: 0.16, swayHz: 0.5, z: 1, zSpread: 0.7 }),
-    overlay: { kind: 'caustiques', color: '#8fffe8', opacity: 0.17, speed: 0.035, scale: 2.4 },
+    ambient: '#e6fbff', key: '#dff6ff', keyIntensity: 0.55, ambientIntensity: 0.62,
+    keyDirection: [-0.6, 0.7, 1], relief: 0.4, roughness: 0.86,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-abysses-phosphorescentes-relief.png', bas: -0.036, haut: 0.085 }),
+    lights: [[-0.8, 0.42], [0.73, 0.69], [-0.51, -0.2], [0.75, -0.78]].map(([x, y]) => (
+      light({ color: '#5ff0ee', intensity: 0.8, distance: 2.2, x, y, z: 0.5, pulse: 0.3 }))),
+    particles: motes({ count: 56, color: '#c9fff8', size: 0.03, opacity: 0.5, vx: 0.01, vy: 0.12, sway: 0.16, swayHz: 0.5, z: 1, zSpread: 0.7 }),
+    overlay: null,
   }),
   // Le Cercle des corbeaux : la clairière des neuf nuits, vue de dessus. Aucun
   // objet 3D — les pierres levées, les plumes, la souche et le corbeau de garde
@@ -394,7 +397,7 @@ const TABLE_RELIEFS = Object.freeze({
   'cimetiere-des-noms-effaces': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.17,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.17,angle:0}],
   'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
   'desert-de-verre': [{kind:'cristaux-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.19,angle:0}],
-  'abysses-phosphorescentes': [{kind:'coraux-relief',u:0.14,v:0.08,size:0.19,angle:0},{kind:'coraux-relief',u:0.86,v:0.08,size:0.19,angle:0}],
+  'abysses-phosphorescentes': [],
   'iles-celestes': TABLE_SCENE_THEMES['iles-celestes'].reliefs,
 });
 export const RPG_TABLE_SCENE_THEMES = Object.freeze(Object.fromEntries(

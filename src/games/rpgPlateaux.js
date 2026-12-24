@@ -241,8 +241,8 @@ export const RPG_PLATEAUX = [
     id: 'abysses-phosphorescentes',
     nom: 'Les Abysses Phosphorescentes',
     lieu: 'Sous la mer de Tipasa, la faille luminescente',
-    fichier: 'plateau-abysses-phosphorescentes-4k-v2.jpg',
-    resume: 'Le sable pâle vu à travers l’eau claire ; l’anneau de coquillages au centre, les coraux, les colonnes tombées, les amphores et la raie manta aux bords.',
+    fichier: 'plateau-abysses-phosphorescentes-4k-v3.jpg',
+    resume: 'Le parvis d’un temple englouti ; le sceau du Léviathan au centre, puis les colonnes tombées, une tête de statue, les coraux et les anémones qui luisent au bord de deux fosses.',
   },
   {
     id: 'iles-celestes',
@@ -419,7 +419,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-9';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-10';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

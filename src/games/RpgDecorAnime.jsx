@@ -71,7 +71,7 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
           <ellipse className="rpg-decor-brume" rx="220" ry="85" fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * 3}s` }} />
         </g>)}
       </g>}
-      {['caustiques', 'aurore', 'cristal'].includes(decor.type) && <g className="rpg-decor-reflets">
+      {['aurore', 'cristal'].includes(decor.type) && <g className="rpg-decor-reflets">
         {[100, 1100].map((x, i) => <g key={x} transform={`translate(${x} 400)`}>
           <path className="rpg-decor-reflet" d="M0 -400 C100 -240 -110 -120 0 0 S100 220 0 400" style={{ '--decor-delai': `${-i * 4}s` }} />
         </g>)}
