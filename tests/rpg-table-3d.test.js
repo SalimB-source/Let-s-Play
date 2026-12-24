@@ -18,6 +18,7 @@ import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeo
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
+import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js';
 import { directionMer } from '../src/games/rpgMerPeinte.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
@@ -121,7 +122,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -993,4 +994,20 @@ test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que 
   assert.match(THREE.ShaderChunk.normal_fragment_begin, /nonPerturbedNormal/);
   assert.deepEqual(directionMer({ dx: 90, dy: 0 }), { x: 1, y: 0 });
   assert.deepEqual(directionMer({}), { x: 0, y: 1 }, 'par défaut l’eau descend le long du bateau');
+});
+
+test('la Table des Heures a son relief modelé et un astrolabe dont les anneaux tournent', () => {
+  const theme = tableSceneTheme('table-des-heures');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  assert.deepEqual(theme.reliefs, [], 'plus de colonnes grises posées sur la peinture');
+  const { astrolabe } = RPG_DECORS_ANIMES['table-des-heures'];
+  assert.deepEqual(astrolabe.centre, [600, 400], 'au centre : les deux moitiés de table se rejoignent');
+  astrolabe.anneaux.slice(1).forEach((anneau, i) => assert.equal(anneau.r0, astrolabe.anneaux[i].r1, 'les anneaux se touchent sans se chevaucher'));
+  for (const [x] of astrolabe.flammes) assert.ok(x < 200 || x > 1000, 'les bougies restent aux bords');
+  // L'anneau d'horlogerie avance, puis attend le cran suivant.
+  const lunes = astrolabe.anneaux.find((anneau) => anneau.cran);
+  assert.equal(angleAnneau(lunes, ASTROLABE_CRAN * 0.5), angleAnneau(lunes, ASTROLABE_CRAN * 0.9));
+  assert.ok(Math.abs(angleAnneau(lunes, ASTROLABE_CRAN) - angleAnneau(lunes, ASTROLABE_CRAN * 0.9)) < 1e-9, 'aucun saut entre deux crans');
+  assert.match(readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8'), /installerAstrolabeVivant\(tableMaterial, astrolabe\)/);
 });
