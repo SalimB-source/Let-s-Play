@@ -21,6 +21,7 @@ import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js';
 import { directionMer, balancementNavire, NAVIRE_ECART } from '../src/games/rpgMerPeinte.js';
 import { CORBEAUX_PASSAGE, CORBEAUX_TOUR, CORBEAUX_VOL } from '../src/games/rpgCorbeauxVivants.js';
+import { LICE_CYCLE, LICE_TOUR } from '../src/games/rpgLiceVivante.js';
 import { CREATURES_DEBATTEMENT, decalageCreatures, porterCreatures } from '../src/games/rpgCreaturesNavire.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
@@ -143,7 +144,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -349,6 +350,24 @@ test('le Cercle des corbeaux a son relief modelé et anime l’eau, les pierres 
   assert.ok(CORBEAUX_TOUR > 0.6 + 0.95 * 8 && CORBEAUX_PASSAGE + 6 < CORBEAUX_VOL, 'chaque cycle a le temps de finir');
   assert.ok(theme.lights.every(({ flicker }) => !flicker), 'aucune flamme : le brasero reste éteint');
   assert.ok(theme.particles.vy < 0, 'la neige tombe');
+});
+
+test('le Champ de bataille viking a son relief modelé et anime les herbes, les bannières et le Valknut', () => {
+  const plateau = plateauParId('champ-de-bataille-viking');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { lice } = RPG_DECORS_ANIMES[plateau.id];
+  const [cx, cy] = lice.sceau;
+  assert.equal(lice.ombons.length, 8);
+  assert.ok(lice.ombons.every(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - 193) < 6), 'les ombons font le tour du sceau');
+  assert.equal(lice.herbes.length, 4);
+  for (const contour of lice.herbes) {
+    const xs = [...contour.matchAll(/(\d+) \d+/g)].map(([, x]) => Number(x));
+    assert.ok(xs.every((x) => x <= 270) || xs.every((x) => x >= 870), 'l’herbe laisse la place aux cartes');
+  }
+  assert.ok(LICE_TOUR + 5 < LICE_CYCLE, 'le Valknut a le temps de s’éteindre');
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {

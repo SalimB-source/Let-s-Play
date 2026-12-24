@@ -132,8 +132,8 @@ export const RPG_PLATEAUX = [
     choixSeulement: true,
     nom: 'Le Champ de bataille viking',
     lieu: 'Au nord du fjord, la lice des clans sous le ciel de cendre',
-    fichier: 'plateau-champ-de-bataille-viking-4k-v2.jpg',
-    resume: 'Une lice viking vue parfaitement de dessus, sous un ciel froid : une vaste arène de pierre bleutée, sobre et dégagée pour lire les cartes, cerclée d’entrelacs nordiques. Au milieu, un Valknut — trois triangles entrelacés — est discrètement gravé dans la pierre. Sur les bords, des palissades, des boucliers ronds, des haches, des lances brisées, des bannières au corbeau et des plaques de neige. Des plumes claires et noires flottent doucement dans le vent, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
+    fichier: 'plateau-champ-de-bataille-viking-4k-v3.jpg',
+    resume: 'Une lice viking au matin, vue de dessus à 90°, une fois la bataille finie : au milieu, un Valknut — trois triangles entrelacés — d’argent terni, serti dans un disque de granit cerclé d’entrelacs et de huit ombons de fer. De chaque côté, boucliers fendus, haches croisées, lance, épée, casque, corne, tambour et bannières déchirées, entre deux bandes de hautes herbes couchées par le vent. Des plumes claires et noires flottent doucement, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
   },
   {
     id: 'ruines-de-tipaza',
@@ -448,7 +448,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-23';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-24';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

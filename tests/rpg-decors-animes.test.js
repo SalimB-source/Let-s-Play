@@ -21,11 +21,11 @@ function tailleJpeg(data) {
 test('les dix-sept illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
   for (const id of REFAITS) {
     const p = plateauParId(id);
-    assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v4', 'erg-du-sahara': 'v3', 'caravane-de-gourara': 'v3', 'fosse-de-l-oubliee': 'v3', 'cimetiere-des-noms-effaces': 'v3', 'cour-du-fleau': 'v3', 'cercle-des-corbeaux': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3', 'desert-de-verre': 'v3', 'place-du-souk': 'v3', 'sablier-renverse': 'v3' }[id] ?? 'v2'}.jpg`);
+    assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v4', 'erg-du-sahara': 'v3', 'caravane-de-gourara': 'v3', 'fosse-de-l-oubliee': 'v3', 'cimetiere-des-noms-effaces': 'v3', 'cour-du-fleau': 'v3', 'cercle-des-corbeaux': 'v3', 'champ-de-bataille-viking': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3', 'desert-de-verre': 'v3', 'place-du-souk': 'v3', 'sablier-renverse': 'v3' }[id] ?? 'v2'}.jpg`);
     const data = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
     assert.deepEqual(tailleJpeg(data), [3840, 2560], id);
     assert.ok(data.length < 2_500_000, `${id} : JPEG sous 2,5 Mo`);
-    assert.match(vignettePlateau(id), /profil-plateaux-23/);
+    assert.match(vignettePlateau(id), /profil-plateaux-24/);
     const thumb = readFileSync(new URL(`../public/profil/plateaux/${id}.webp`, import.meta.url));
     assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);

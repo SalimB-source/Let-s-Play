@@ -203,14 +203,16 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 125, color: '#ffffff', size: 0.032, opacity: 0.86, vx: 0.055, vy: -0.19, sway: 0.22, swayHz: 0.34, z: 1.25, zSpread: 0.95 }),
     overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.24, speed: 0.06, scale: 1.5 },
   }),
-  // La lice des clans : pierre froide, lumière de ciel couvert et givre au vent.
-  // Sans braseros ni flammes ; plumes et étincelles restent animées par leurs
-  // calques 2D, même sur les tables partagées et sans WebGL.
+  // La lice des clans, vue strictement de dessus dans le matin froid : sceau,
+  // boucliers, armes, pieux et rochers sont modelés dans le terrain. Le vent, les
+  // bannières et le Valknut : `rpgLiceVivante.js`. Sans braseros ni flammes ;
+  // plumes et étincelles gardent leurs calques 2D, même sans WebGL.
   'champ-de-bataille-viking': theme({
-    ambient: '#dce9f5', ambientIntensity: 0.57, key: '#d2e5f7', keyIntensity: 0.47,
-    keyDirection: [-0.7, 0.5, 1], relief: 1.5, roughness: 0.92,
-    particles: motes({ count: 38, color: '#e4f1fa', size: 0.022, opacity: 0.36, vx: 0.13, vy: -0.06, sway: 0.18, swayHz: 0.24, z: 0.85, zSpread: 0.65 }),
-    overlay: { kind: 'ombre', color: '#182e42', opacity: 0.12, speed: 0.008, scale: 1.7 },
+    ambient: '#f0f4fa', ambientIntensity: 0.58, key: '#eef3fa', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-champ-de-bataille-viking-relief.png', bas: -0.03, haut: 0.09 },
+    particles: motes({ count: 38, color: '#e4f1fa', size: 0.018, opacity: 0.36, vx: 0.13, vy: -0.06, sway: 0.18, swayHz: 0.24, z: 0.7, zSpread: 0.6 }),
+    overlay: null,
   }),
   // La cour de l'Empereur, la nuit, vue de dessus : cerisiers, pins, rochers et
   // lanternes sont modelés dans le terrain, les dalles restent plates et les
@@ -408,7 +410,7 @@ const TABLE_RELIEFS = Object.freeze({
   'caravane-de-gourara': [],
   'place-du-souk': [],
   'village-viking': [],
-  'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
+  'champ-de-bataille-viking': [],
   // Relief modelé : plus de colonnes grises ni de pavage par-dessus la peinture.
   'ruines-de-tipaza': [],
   // Le relief vient du terrain modelé : plus de dunes ni de colonnes posées

@@ -89,8 +89,34 @@ export const RPG_DECORS_ANIMES = {
       foyers: [[206, 398], [994, 398]],
     },
   },
-  // Les plumes et les braises dédiées restent en place ; aucune flamme ajoutée.
-  'champ-de-bataille-viking': { type: 'neige' },
+  // Lice vue de dessus : herbes, bannières, sceau et tambour vivent dans la
+  // scène 3D (`rpgLiceVivante.js`). Les plumes et les braises dédiées restent en
+  // place ; aucune flamme ajoutée.
+  'champ-de-bataille-viking': {
+    type: 'lice',
+    lice: {
+      // Centre, rayon.
+      sceau: [600, 401, 212],
+      tambour: [1070, 354, 55],
+      // Dans l'ordre du tour : centre, rayon.
+      ombons: [[600, 209, 16], [737, 264, 16], [792, 399, 16], [736, 538, 16], [600, 594, 16], [464, 537, 16], [407, 399, 16], [464, 264, 16]],
+      // Milieu de la hampe, bout des lambeaux, demi-largeur, part tenue en haut
+      // (la hache est posée sur la troisième).
+      bannieres: [[258, 592, 352, 750, 72, 0.04], [987, 543, 913, 719, 72, 0.04], [936, 71, 811, 219, 62, 0.62]],
+      // Milieu de la plume, puis bout de sa hampe.
+      plumes: [[492, 64, 461, 88], [166, 569, 146, 615], [395, 620, 434, 644], [1008, 472, 1032, 510]],
+      herbes: [
+        'M0 0L265 0L260 61L204 97L168 133L148 214L138 255L82 306L66 367L77 408L31 434L0 449Z',
+        'M0 551L71 551L107 602L168 643L168 679L224 724L265 800L0 800Z',
+        'M878 0L1200 0L1200 449L1143 388L1133 327L1077 276L1051 240L1051 163L1000 102L969 77L878 20Z',
+        'M1200 500L1173 531L1087 571L1051 582L1020 663L959 724L918 800L1200 800Z',
+      ],
+      // Pied, pointe.
+      pieux: [[189, 94, 145, 32], [153, 134, 99, 69], [130, 176, 51, 107], [94, 219, 26, 181], [1026, 107, 1061, 41], [1064, 148, 1137, 71], [1097, 185, 1163, 130], [1105, 242, 1176, 205], [99, 633, 23, 651], [135, 673, 61, 707], [181, 712, 135, 755], [1077, 669, 1163, 704], [1043, 704, 1117, 745]],
+      // Boucliers, tambour et rochers au bord de l'herbe : centre, rayon.
+      obstacles: [[237, 187, 74], [146, 345, 75], [975, 203, 74], [1059, 363, 70], [77, 477, 54], [1118, 510, 62], [324, 48, 60]],
+    },
+  },
   // Cour japonaise vue de dessus : eau, carpes, feuillages et lanternes vivent
   // dans la scène 3D (`rpgCourVivante.js`) ; les pétales sont ses particules.
   'cour-de-l-empereur': {
