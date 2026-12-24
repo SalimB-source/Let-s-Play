@@ -337,14 +337,13 @@ test('Overkill ne traverse pas une esquive', () => {
   assert.equal(c.pv, c.pvMax); assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp);
 });
 
-test('une Attaque ciblée peut rater et ne provoque aucun Overkill', () => {
+test('une Attaque ciblée esquivée ne provoque aucun Overkill', () => {
   const { d, a, c } = partie();
-  a.coupRapide = true; a.overkill = true; a.atk = 5;
+  a.coupRapide = true; a.overkill = true; a.atk = 5; c.esquiveChance = 1;
   const hp = mobaVoie(d.moba, 'left').hp.sorcier;
   rpgReglerHasard(d, () => 0);
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, c.id).ok);
   const result = rpgMobaResoudreAttaqueIndividuelle(d, 'joueur');
-  assert.equal(result.resume.coupsRapides[0].rate, true);
   assert.deepEqual(result.resume.blessures, []);
   assert.equal(c.pv, c.pvMax); assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp);
 });

@@ -22,15 +22,15 @@ function poser(d, id) {
 }
 const pres = (valeur, attendu) => assert.ok(Math.abs(valeur - attendu) < 1e-9, `${valeur} != ${attendu}`);
 
-test('Esquive de base pour chaque créature ; les sources imprimées et les armes se cumulent', () => {
+test('aucune Esquive innée ; les sources imprimées et les armes se cumulent', () => {
   const d = partie();
   const simple = poser(d, 'ashigaru-des-braises');
   const special = poser(d, 'onna-musha-des-cendres');
-  pres(rpgChanceEsquive(simple), .08); pres(simple.esquiveChance, .08);
-  pres(rpgChanceEsquive(special), .16); pres(special.esquiveChance, .16);
+  pres(rpgChanceEsquive(simple), 0); pres(simple.esquiveChance, 0); assert.equal(simple.esquive, false);
+  pres(rpgChanceEsquive(special), .08); pres(special.esquiveChance, .08);
   d.joueur.main.push('cuirasse-de-sel');
   assert.ok(rpgJouerArme(d, 'joueur', 'cuirasse-de-sel', special.id).ok);
-  pres(rpgChanceEsquive(special), .24);
+  pres(rpgChanceEsquive(special), .16);
   assert.equal(pastillesPourCarte(cardById('ashigaru-des-braises')).some(p => p.cle === 'esquive'), false);
   assert.ok(pastillesPourCarte(cardById('onna-musha-des-cendres')).some(p => p.cle === 'esquive'));
   assert.equal(pastillesPourCarte(cardById('cuirasse-de-sel')).some(p => p.cle === 'esquive'), false);
@@ -39,8 +39,8 @@ test('Esquive de base pour chaque créature ; les sources imprimées et les arme
   pres(rpgChanceEsquive({ carteId: site.id, esquiveChance: 0 }), 0);
 });
 
-test('l’effet Esquive cumule avec la base : seuil de 16 %', () => {
-  for (const [jet, attendu] of [[.159, true], [.16, false]]) {
+test('l’effet Esquive imprimé : seuil de 8 %', () => {
+  for (const [jet, attendu] of [[.079, true], [.08, false]]) {
     const d = partie(); const e = poser(d, 'onna-musha-des-cendres');
     rpgReglerHasard(d, () => jet);
     const r = rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier');
@@ -48,27 +48,27 @@ test('l’effet Esquive cumule avec la base : seuil de 16 %', () => {
   }
 });
 
-test('une présence restaurée garde ses sources et reçoit la nouvelle base une seule fois', () => {
+test('une présence restaurée garde ses sources et perd l’ancienne base innée', () => {
   const ordinaire = { carteId: 'ashigaru-des-braises', esquive: false, esquiveChance: 0 };
   const ancienne = { carteId: 'onna-musha-des-cendres', esquive: true, esquiveChance: .25 };
-  pres(rpgChanceEsquive(ordinaire), .08);
-  pres(rpgChanceEsquive(ancienne), .16);
-  pres(rpgChanceEsquive({ ...ancienne, esquiveChance: .08 }), .16);
-  pres(rpgChanceEsquive({ ...ancienne, esquiveChance: .16, esquiveBaseIncluse: true }), .16);
+  pres(rpgChanceEsquive(ordinaire), 0);
+  pres(rpgChanceEsquive({ ...ordinaire, esquive: true, esquiveChance: .08, esquiveBaseIncluse: true }), 0);
+  pres(rpgChanceEsquive(ancienne), .08);
+  pres(rpgChanceEsquive({ ...ancienne, esquiveChance: .16, esquiveBaseIncluse: true }), .08);
   const d = partie(); const e = poser(d, 'ashigaru-des-braises');
-  e.esquive = false; e.esquiveChance = 0; delete e.esquiveBaseIncluse;
-  rpgReglerHasard(d, () => .079);
-  assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
+  e.esquive = true; e.esquiveChance = .08; delete e.esquiveSansBase; e.esquiveBaseIncluse = true;
+  rpgReglerHasard(d, () => 0);
+  assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, false);
 });
 
-test('Esquive de base : seuil 8 %, effets alliés et sites exclus', () => {
-  for (const [jet, attendu] of [[.079, true], [.08, false]]) {
+test('sans Esquive, aucun jet ne fait rater ; les effets alliés ne sont pas esquivés', () => {
+  for (const jet of [0, .079, .08]) {
     const d = partie(); const e = poser(d, 'ashigaru-des-braises');
     rpgReglerHasard(d, () => jet);
     const r = rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier');
-    assert.equal(r.esquive, attendu);
+    assert.equal(r.esquive, false);
   }
-  const d = partie(); const e = poser(d, 'ashigaru-des-braises'); rpgReglerHasard(d, () => 0);
+  const d = partie(); const e = poser(d, 'onna-musha-des-cendres'); rpgReglerHasard(d, () => 0);
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'capacite', null, null, 'joueur').esquive, false);
 });
 
@@ -104,7 +104,7 @@ test('Conquête applique les mêmes règles', () => {
   const pose = rpgMobaJouerCreature(d, 'joueur', 'ashigaru-des-braises', 'right', 0);
   assert.ok(pose.ok, JSON.stringify(pose));
   pose.entite.malInvocation = false;
-  pres(rpgChanceEsquive(pose.entite), .08);
+  pres(rpgChanceEsquive(pose.entite), 0);
   assert.ok(rpgDefendre(d, 'joueur', pose.entite.id).ok);
   pres(rpgChanceBlocage(pose.entite), .16);
   assert.match(effetsDetailles({ ...cardById('ashigaru-des-braises'), defensePreparee: true }).pastilles.find(p => p.cle === 'blocage').description, /Défendre/);

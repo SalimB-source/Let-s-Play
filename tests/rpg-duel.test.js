@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import {
   RPG_MAIN_DEPART,
   RPG_ESQUIVE_CHANCE,
-  RPG_COUP_RAPIDE_ECHEC_CHANCE,
   RPG_PV_JOUEUR,
   RPG_PV_SORCIER_BASE,
   RPG_PV_SORCIER_PAR_PUISSANCE,
@@ -2348,62 +2347,8 @@ test('l’Attaque ciblée frappe la créature désignée, et l’attaque s’arr
   ]);
 });
 
-test('l’Attaque ciblée a 15 % de chances de rater une créature, mais touche toujours l’adversaire à 100 %', () => {
-  assert.equal(RPG_COUP_RAPIDE_ECHEC_CHANCE, 0.15);
-  const cartesCoupRapide = RPG_DUEL_CARDS.filter((carte) => carte.coupRapide || carte.donne?.coupRapide || carte.effet?.coupRapide);
-  assert.ok(cartesCoupRapide.length >= 9);
-  for (const carte of cartesCoupRapide) {
-    if (carteEstArme(carte)) {
-      // Les armes gardent un texte compact : les règles détaillées du mot-clé
-      // sont communes aux cartes et n'ont pas à être répétées sur chaque arme.
-      assert.match(carte.text, /Attaque ciblée/, `${carte.id} nomme son mot-clé`);
-      continue;
-    }
-    if (!carte.coupRapideImmanquable) assert.match(carte.text, /15\s*%/, `${carte.id} précise les 15 % de chances de rater`);
-    assert.match(carte.text, /100\s*%/, `${carte.id} précise les 100 % contre l’adversaire`);
-  }
-
-  // Jet < 0.15 : la frappe rapide contre une créature rate, l’attaque s’arrête là.
-  const duelRate = duelDeBase({ rng: () => 0.14 });
-  donnerMana(duelRate, 'joueur', 20);
-  donnerMana(duelRate, 'sorcier', 20);
-  donner(duelRate, 'joueur', 'feriel');
-  const ferielRate = rpgJouerCreature(duelRate, 'joueur', 'feriel').entite;
-  donner(duelRate, 'sorcier', 'fennec-des-decombres');
-  const fennecRate = rpgJouerCreature(duelRate, 'sorcier', 'fennec-des-decombres').entite;
-  const pvSorcierAvant = duelRate.sorcier.pv;
-  const resRate = rpgLancerAttaque(duelRate, 'joueur', [ferielRate.id], {}, null, null, { [ferielRate.id]: fennecRate.id });
-  assert.equal(resRate.ok, true);
-  assert.equal(resRate.resume.coupsRapides[0].rate, true, 'le jet sous 0.15 marque l’attaque ciblée comme ratée');
-  assert.equal(resRate.resume.coupsRapides[0].degats, 0, 'aucun dégât infligé en cas d’échec');
-  assert.equal(fennecRate.pv, fennecRate.pvMax, 'la créature ciblée reste indemne');
-  assert.equal(duelRate.sorcier.pv, pvSorcierAvant, 'l’attaque s’arrête quand même : le sorcier ne prend rien');
-  assert.equal(ferielRate.attaquee, true, 'l’attaquant est engagé malgré le raté');
-  assert.ok(duelRate.log.some((ligne) => ligne.includes('rate son Attaque ciblée contre Fennec des décombres')));
-
-  // Jet >= 0.15 : la frappe rapide touche sa cible.
-  const duelTouche = duelDeBase({ rng: () => 0.15 });
-  donnerMana(duelTouche, 'joueur', 20);
-  donnerMana(duelTouche, 'sorcier', 20);
-  donner(duelTouche, 'joueur', 'feriel');
-  const ferielTouche = rpgJouerCreature(duelTouche, 'joueur', 'feriel').entite;
-  donner(duelTouche, 'sorcier', 'dune-marchante');
-  const duneTouche = rpgJouerCreature(duelTouche, 'sorcier', 'dune-marchante').entite;
-  const resTouche = rpgLancerAttaque(duelTouche, 'joueur', [ferielTouche.id], {}, null, null, { [ferielTouche.id]: duneTouche.id });
-  assert.equal(resTouche.ok, true);
-  assert.equal(resTouche.resume.coupsRapides[0].rate, undefined);
-  assert.equal(resTouche.resume.coupsRapides[0].degats, 3);
-  assert.equal(duneTouche.pv, duneTouche.pvMax - 3);
-
-  // Sans créature désignée (attaque contre l’adversaire) : 100 % de réussite même avec rng = 0.
-  const duelSorcier = duelDeBase({ rng: () => 0 });
-  donnerMana(duelSorcier, 'joueur', 20);
-  donner(duelSorcier, 'joueur', 'feriel');
-  const ferielSorcier = rpgJouerCreature(duelSorcier, 'joueur', 'feriel').entite;
-  const pvAdvAvant = duelSorcier.sorcier.pv;
-  const resSorcier = rpgLancerAttaque(duelSorcier, 'joueur', [ferielSorcier.id], {});
-  assert.equal(resSorcier.ok, true);
-  assert.equal(duelSorcier.sorcier.pv, pvAdvAvant - 3, 'l’attaque sur l’adversaire touche toujours à 100 %');
+test('aucune carte n’annonce de chance de rater : seule l’Esquive protège', () => {
+  for (const carte of RPG_DUEL_CARDS) assert.doesNotMatch(carte.text ?? '', /chances de rater/, carte.id);
 });
 
 test('une attaque ciblée exige une créature adverse et ne consomme rien en cas de refus', () => {

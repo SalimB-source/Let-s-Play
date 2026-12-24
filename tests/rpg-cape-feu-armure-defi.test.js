@@ -99,7 +99,7 @@ for (const cote of ['joueur', 'sorcier']) {
 test('cape : dégâts ordinaires, esquive, mort et absence de porteur', () => {
   const d = partie(), source = poser(d, 'joueur'); equiper(d, 'joueur', source, 'cape-de-feu');
   const mort = poser(d, 'sorcier', 0), protege = poser(d, 'sorcier', 1);
-  mort.pv = mort.def = 1; protege.esquiveChance = 1; protege.esquiveBaseIncluse = true;
+  mort.pv = mort.def = 1; protege.esquiveChance = 1; protege.esquiveSansBase = true;
   debut(d, 'joueur');
   assert.ok(!d.sorcier.creatures.includes(mort)); assert.ok(d.sorcier.cimetiere.includes(mort.carteId));
   assert.equal(protege.pv, 20);

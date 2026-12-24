@@ -61,9 +61,11 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.ok(carte().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.equal(sons.filter(nom => nom === 'block_impact').length, 2);
     assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'un second déclenchement redémarre le clignotement');
+    pose.entite.esquiveChanceSite = 1;
     assert.equal(moteur.rpgBlesserCreature(d, 'joueur', pose.entite.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
+    pose.entite.esquiveChanceSite = 0; pose.entite.esquiveChance = 0;
     await render();
-    assert.equal(carte().querySelector('[data-effet="esquive"]'), null, 'l’esquive innée ne crée pas d’icône');
+    assert.equal(carte().querySelector('[data-effet="esquive"]'), null, 'sans source d’Esquive, pas d’icône');
     const doc = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById(pose.entite.carteId), entite: pose.entite })));
     assert.ok(doc.window.document.querySelector('[data-pastille="blocage"]'));
     doc.window.close();
@@ -126,7 +128,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false, 'mouvement réduit : pas de clignotement');
     dom.window.localStorage.removeItem('letsplay_sablier_anim_reduite_v1');
     props.rendu = RPG_RENDU_MOBA; await render();
-    // La statistique innée ne crée pas d'icône, mais une source imprimée ou
+    // Sans source, pas d'Esquive ni d'icône ; une source imprimée ou
     // un équipement doit la faire apparaître sur la table et dans l'aperçu.
     const { actualiserStatsApercu } = await vite.ssrLoadModule('/src/games/rpgApercuStatistiques.js');
     const duel = moteur.rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, rng: () => .99 });
@@ -147,20 +149,22 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
       assert.equal(Boolean(preview.window.document.querySelector('[data-pastille="esquive"]')), attendu);
       table.window.close(); preview.window.close();
     };
-    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, false);
-    assert.equal(moteur.rpgChanceEsquive(imprime), .16); verifier(imprime, true);
+    assert.equal(moteur.rpgChanceEsquive(simple), 0); verifier(simple, false);
+    assert.equal(moteur.rpgChanceEsquive(imprime), .08); verifier(imprime, true);
     // Ancienne sauvegarde : pas de confusion entre le drapeau et l'effet.
-    verifier({ ...simple, esquive: false, esquiveChance: 0, esquiveBaseIncluse: undefined }, false);
-    verifier({ ...imprime, esquiveChance: .08, esquiveBaseIncluse: undefined }, true);
+    verifier({ ...simple, esquive: true, esquiveChance: .08, esquiveSansBase: undefined }, false);
+    // L'aura d'une Structure de Sable affiche aussi l'Esquive.
+    verifier({ ...simple, esquive: true, esquiveChanceSite: .08, esquiveChance: .08 }, true);
+    verifier({ ...imprime, esquiveChance: .16, esquiveSansBase: undefined }, true);
     duel.joueur.main.push('cuirasse-de-sel');
     assert.ok(moteur.rpgJouerArme(duel, 'joueur', 'cuirasse-de-sel', simple.id).ok);
-    assert.equal(moteur.rpgChanceEsquive(simple), .16); verifier(simple, true, [cardById('cuirasse-de-sel')]);
+    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, true, [cardById('cuirasse-de-sel')]);
     const visuel = { id: simple.id, carteId: simple.carteId };
     verifier(actualiserStatsApercu(visuel, duel), true);
     duel.joueur.main.push('javelot-du-beffroi');
     const remplacement = moteur.rpgJouerArme(duel, 'joueur', 'javelot-du-beffroi', simple.id);
     assert.ok(remplacement.ok, JSON.stringify(remplacement));
-    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, false);
+    assert.equal(moteur.rpgChanceEsquive(simple), 0); verifier(simple, false);
     verifier(actualiserStatsApercu(visuel, duel), false, [cardById('cuirasse-de-sel')]);
   } finally {
     if (root) await act(async () => root.unmount());

@@ -144,5 +144,5 @@ export const TEXTES_COURTS = Object.freeze({
   'armure-d-epines': { regles: [[null, 'Inflige 2 dégâts à la créature qui attaque le porteur.']] },
   'casque-d-epines': { regles: [[null, 'Inflige 1 dégât à la créature qui attaque le porteur.']] },
   'hache-de-la-banquise': { regles: [['Pose', 'Inflige 1 dégât au porteur.']] },
-  'arbalete-de-precision': { regles: [[null, 'Ses attaques ne peuvent pas rater.']] },
+  'arbalete-de-precision': { regles: [[null, 'Ses attaques ne peuvent pas être esquivées.']] },
 });

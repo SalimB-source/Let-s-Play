@@ -117,18 +117,16 @@ export const RPG_PV_SORCIER_PAR_PUISSANCE = 0;
 export const RPG_PV_PLAFOND = null;
 export const RPG_MAIN_DEPART = 3;
 /**
- * Esquive : chaque créature a 8 % de base, plus 8 % par source imprimée
- * ou accordée, contre les attaques et capacités hostiles de créatures :
- * leur effet sur elle est annulé, pas diminué. Le tirage vient
+ * Esquive : 8 % par source imprimée ou accordée (carte, arme, Structure),
+ * contre les attaques et capacités hostiles de créatures : leur effet sur
+ * elle est annulé, pas diminué. Sans source, aucune chance : c'est la seule
+ * façon pour une attaque de rater. Le tirage vient
  * du hasard du duel (`hasardParDuel`), donc une même partie reste reproductible.
  */
 // L'Esquive a 8 % de réussite par source ; les sources s'additionnent
 // (deux Esquives valent 16 %, voir `recalculerEsquive`).
 export const RPG_ESQUIVE_CHANCE = 0.08;
 export const RPG_COULEURS = RPG_ELEMENTS;
-// L'Attaque ciblée ne rate plus ; les créatures À distance ratent 8 % de leurs tirs contre une créature.
-export const RPG_COUP_RAPIDE_ECHEC_CHANCE = 0;
-export const RPG_DISTANCE_ECHEC_CHANCE = 0.08;
 // Coup critique : 8 % de chances par frappe, et GARANTI contre une créature
 // déjà blessée (voir `frappeUneCreatureBlessee`). ×2 pour presque toutes les
 // cartes, ×4 pour Kagutsuchi et le plafond de repli de ce moteur.
@@ -2638,9 +2636,9 @@ function creerEntiteCreature(carte, duel) {
     auraSableBonus: 0,
     auraAmaniBonus: 0,
     boualemContresortDisponible: carte.id === 'boualem',
-    esquive: carte.kind !== 'site' || Boolean(carte.esquive),
-    esquiveChance: (carte.kind !== 'site' ? RPG_ESQUIVE_CHANCE : 0) + (carte.esquive ? RPG_ESQUIVE_CHANCE : 0),
-    esquiveBaseIncluse: true,
+    esquive: Boolean(carte.esquive),
+    esquiveChance: carte.esquive ? RPG_ESQUIVE_CHANCE : 0,
+    esquiveSansBase: true,
     // Contre-attaque (Tojiro, Eirik) : la créature rend chaque coup porté
     // CONTRE elle — Attaque ciblée, capacité qui la cible, sort qui la désigne —
     // même quand une Esquive a annulé les blessures.
@@ -3058,16 +3056,16 @@ function recalculerCoupCritique(entite) {
  * L'ESQUIVE SE CUMULE — chaque source ajoute ses 8 %.
  *
  * Une créature qui imprime Esquive ET porte une arme qui la donne (la
- * Cuirasse de sel) cumule ces sources avec les 8 % de base : les protections valent deux
- * protections, comme deux coups critiques valent deux coups critiques. Le
- * plafond reste 100 %.
+ * Cuirasse de sel) cumule ces sources : deux protections valent deux
+ * protections, comme deux coups critiques valent deux coups critiques. Une
+ * créature sans source n'esquive jamais. Le plafond reste 100 %.
  *
  * `entite.esquive` demeure le drapeau lu par l'IA et les aperçus ; c'est
  * `entite.esquiveChance` que `tenterEsquive` jette réellement.
  */
 function calculerEsquive(entite) {
   if (!entite) return 0;
-  let chance = estSite(entite) ? 0 : RPG_ESQUIVE_CHANCE;
+  let chance = 0;
   const fiche = ficheCapacitesEntite(entite);
   if (!entite.silence && fiche?.esquive) chance += RPG_ESQUIVE_CHANCE;
   // Les armes-sorts attachées vivent dans `entite.armes` ; leur Lien peut
@@ -3085,16 +3083,10 @@ function calculerEsquive(entite) {
 /** Taux utilisable aussi par les aperçus et l'IA sur une partie restaurée. */
 export function rpgChanceEsquive(entite) {
   if (!entite || estEtourdie(entite)) return 0;
-  const actuel = calculerEsquive(entite);
-  if (!Number.isFinite(entite.esquiveChance)) return actuel;
-  if (entite.esquiveBaseIncluse) return Math.min(1, Math.max(0, entite.esquiveChance));
-  // Parties sauvegardées avant la règle : leurs taux ne comprennent pas la
-  // base. Ramener aussi les anciens 15/25 % par source à 8 % avant de l'ajouter.
-  const base = estSite(entite) ? 0 : RPG_ESQUIVE_CHANCE;
-  const sources = Math.max(0, (actuel - base) / RPG_ESQUIVE_CHANCE);
-  const ancien = [0.15, 0.25].some((taux) => sources > 0 && Math.abs(entite.esquiveChance - Math.min(1, sources * taux)) < 1e-9)
-    ? sources * RPG_ESQUIVE_CHANCE : entite.esquiveChance;
-  return Math.min(1, Math.max(0, ancien + base));
+  // Parties sauvegardées avant la règle : leur taux peut contenir l'ancienne
+  // base de 8 % ou d'anciens barèmes. Seules les sources réelles comptent.
+  if (!entite.esquiveSansBase || !Number.isFinite(entite.esquiveChance)) return calculerEsquive(entite);
+  return Math.min(1, Math.max(0, entite.esquiveChance));
 }
 
 function recalculerEsquive(entite) {
@@ -3102,7 +3094,7 @@ function recalculerEsquive(entite) {
   const chance = calculerEsquive(entite);
   entite.esquive = chance > 0;
   entite.esquiveChance = chance;
-  entite.esquiveBaseIncluse = true;
+  entite.esquiveSansBase = true;
 }
 
 /** Bouclier à usage unique : le premier sort ou effet de créature adverse
@@ -4020,7 +4012,7 @@ function etourdirEntite(duel, camp, cible) {
 }
 
 /** Piège de l’équipement, pas une Contre-attaque du porteur : il fonctionne
- * aussi à distance, sur un tir raté et lorsque le porteur est neutralisé.
+ * aussi à distance et lorsque le porteur est neutralisé.
  * Le bris est consommé AVANT les dégâts, sans soigner ni toucher le sorcier. */
 function declencherArmureAttaque(duel, coteAttaquant, attaquant, porteur) {
   const cotePorteur = autre(coteAttaquant);
@@ -4190,7 +4182,10 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     }
     if ((coup.rapide || coup.contreDistance) && degatsBruts > 0) coup.contreAttaqueAtteinte = true;
     if (degats <= 0 && degatsBruts > 0) continue;
-    if (tenterEsquive(duel, entite, coup.sourceType)) {
+    // « Ne peut pas être esquivée » : l'attaque du porteur, jamais sa riposte.
+    const imparable = coup.sourceType === 'attaque' && (coup.attaqueDeclaree || coup.rapide)
+      && Boolean(armeCarteDe(source)?.immanquable);
+    if (!imparable && tenterEsquive(duel, entite, coup.sourceType)) {
       // Une attaque esquivée reste une attaque portée : Contre-attaque se
       // déclenche. Les attaques ciblées et les tirs à distance sont traités par
       // l’appelant, pour ne pas riposter deux fois.
@@ -11508,8 +11503,6 @@ export function rpgLancerAttaque(
     const cibleRapideId = ciblesRapides[attaquant.id];
     if (!cibleRapideId) continue;
     const cible = duel[adv].creatures.find((entite) => entite.id === cibleRapideId);
-    const immanquable = Boolean(armeCarteDe(attaquant)?.coupRapideImmanquable);
-    const rate = Boolean(cible) && !estNeutraliseeEnCombat(attaquant) && !immanquable && rngCombat() < RPG_COUP_RAPIDE_ECHEC_CHANCE;
     // La Traque du Chasseur : sa frappe rapide contre une proie de la course
     // porte le +N/+0 — un attaquant gelé, lui, ne frappe de toute façon pas.
     const traque = cible && !estNeutraliseeEnCombat(attaquant) ? bonusTraquePirates(attaquant, cible) : 0;
@@ -11517,7 +11510,7 @@ export function rpgLancerAttaque(
     let critiqueRapide = false;
     let critiqueRapideFois = 1;
     let critiqueRapideGaranti = false;
-    if (!rate && cible && !estNeutraliseeEnCombat(attaquant) && (attaquant.coupCritique
+    if (cible && !estNeutraliseeEnCombat(attaquant) && (attaquant.coupCritique
       || (attaquant.infiltration && ficheCapacitesEntite(attaquant)?.critiqueEnInfiltration))) {
       const tirage = tirerCoupCritique(duel, attaquant, degatsRapide, rngCombat, cible);
       degatsRapide = tirage.force;
@@ -11527,20 +11520,18 @@ export function rpgLancerAttaque(
     }
     frappesRapides.push(!cible
       ? { attaquantId: attaquant.id, attaquant: attaquant.name, cibleId: cibleRapideId, cible: null, degats: 0, annule: true }
-      : rate
-        ? { attaquantId: attaquant.id, attaquant: attaquant.name, cibleId: cible.id, cible: cible.name, degats: 0, rate: true }
-        : {
-          attaquantId: attaquant.id,
-          attaquant: attaquant.name,
-          cibleId: cible.id,
-          cible: cible.name,
-          degats: rpgDegatsApresReductionDistance(cible, attaquant, degatsRapide),
-          traque,
-          critique: critiqueRapide,
-          critiqueFois: critiqueRapideFois,
-          critiqueGaranti: critiqueRapideGaranti,
-        });
-    if (!cible || rate) continue;
+      : {
+        attaquantId: attaquant.id,
+        attaquant: attaquant.name,
+        cibleId: cible.id,
+        cible: cible.name,
+        degats: rpgDegatsApresReductionDistance(cible, attaquant, degatsRapide),
+        traque,
+        critique: critiqueRapide,
+        critiqueFois: critiqueRapideFois,
+        critiqueGaranti: critiqueRapideGaranti,
+      });
+    if (!cible) continue;
     degatsAvantCombat.push({
       cote: adv,
       entiteId: cible.id,
@@ -11821,16 +11812,10 @@ export function rpgLancerAttaque(
     const annules = new Set(frappesRapides.filter((frappe) => frappe.annule).map((frappe) => frappe.attaquantId));
     resume.critiques = resume.critiques.filter((critique) => !annules.has(critique.entiteId));
   }
-  // Le signal suit le résultat réel, après les éventuelles annulations par la Sphère.
-  for (const frappe of frappesRapides) {
-    if (frappe.rate && !frappe.annule) journaliserAnimationCombat(duel, {
-      type: 'attaque-ratee', cote, entiteId: frappe.attaquantId,
-    });
-  }
   // Les jets de gel sont résolus seulement après validation de la répartition,
   // pour qu'une déclaration invalide ne modifie jamais le duel.
   for (const frappe of frappesRapides) {
-    if (frappe.annule || frappe.rate) continue;
+    if (frappe.annule) continue;
     gelerAdversaireDePorteur(duel,
       duel[cote].creatures.find((e) => e.id === frappe.attaquantId),
       duel[adv].creatures.find((e) => e.id === frappe.cibleId));
@@ -12163,7 +12148,7 @@ export function rpgLancerAttaque(
   // bloqueurs et Attaques ciblées, mais jamais une frappe ratée, annulée ou
   // de force nulle. Le journal survit à la mort de la carte et au réseau PvP.
   const impacts = new Set([
-    ...frappesRapides.filter((frappe) => !frappe.annule && !frappe.rate && frappe.degats > 0)
+    ...frappesRapides.filter((frappe) => !frappe.annule && frappe.degats > 0)
       .map((frappe) => frappe.cibleId),
     ...coupsNormaux.filter((coup) => coup.cote === adv && coup.sourceCote === cote && coup.amount > 0)
       .map((coup) => coup.entiteId),
@@ -12204,9 +12189,7 @@ export function rpgLancerAttaque(
   for (const coup of resume.coupsRapides) {
     duel.log.push(coup.annule
       ? `${coup.attaquant} ne trouve plus sa cible : son Attaque ciblée est annulée.`
-      : coup.rate
-        ? `${coup.attaquant} rate son Attaque ciblée contre ${coup.cible}.`
-        : `${coup.attaquant} inflige ${coup.degats} dégâts à ${coup.cible} avec Attaque ciblée${coup.traque ? ` (Traque +${coup.traque}/+0)` : ''}${coup.critique ? ` — Coup critique${coup.critiqueGaranti ? ' garanti' : ''} ×${coup.critiqueFois} !` : ''}.`);
+      : `${coup.attaquant} inflige ${coup.degats} dégâts à ${coup.cible} avec Attaque ciblée${coup.traque ? ` (Traque +${coup.traque}/+0)` : ''}${coup.critique ? ` — Coup critique${coup.critiqueGaranti ? ' garanti' : ''} ×${coup.critiqueFois} !` : ''}.`);
   }
   for (const frappe of frappesRapides) {
     if (!frappe.reponse) continue;
@@ -12215,15 +12198,12 @@ export function rpgLancerAttaque(
   for (const traque of traquesCombat) {
     duel.log.push(`Traque : ${traque.attaquant} gagne +${traque.bonus}/+0 contre ${traque.cible} pour ce combat.`);
   }
-  // Les frappes ratées n'ont pas de paquet de blessures : la réplique
-  // imprimée doit être ajoutée ici. La Contre-attaque ordinaire, elle,
-  // exige un coup réellement porté (ou esquivé).
+  // La Contre-attaque exige un coup réellement porté (ou esquivé).
   for (const frappe of frappesRapides) {
     if (frappe.annule) continue;
     const defenseur = duel[adv].creatures.find((entite) => entite.id === frappe.cibleId)
       ?? (ciblesRapidesDetruites.has(frappe.cibleId) ? etatsCiblesRapides.get(frappe.cibleId) : null);
     if (!defenseur) continue;
-    if (frappe.rate) continue; // Pas de riposte ordinaire après une Attaque ciblée ratée.
     const coup = degatsAvantCombat.find((candidate) => candidate.rapide
       && candidate.sourceId === frappe.attaquantId && candidate.entiteId === frappe.cibleId);
     const sourceAttaquant = duel[cote].creatures.find((entite) => entite.id === frappe.attaquantId);
@@ -12245,7 +12225,7 @@ export function rpgLancerAttaque(
   const ajouterBlessure = (carnet, id, montant) => carnet.set(id, (carnet.get(id) ?? 0) + Math.max(0, Number(montant) || 0));
   const blessuresCreatures = new Map();
   for (const frappe of frappesRapides) {
-    if (!frappe.annule && !frappe.rate) ajouterBlessure(blessuresCreatures, frappe.attaquantId, frappe.degats);
+    if (!frappe.annule) ajouterBlessure(blessuresCreatures, frappe.attaquantId, frappe.degats);
   }
   for (const coup of coupsNormaux) {
     if (coup.cote !== adv) continue;
@@ -12387,10 +12367,6 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     }
     const cibleAvant = { ...cible };
     const sansReponse = estSite(cible) || frappeSansReponse(rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee), cible);
-    const rate = (
-      (ciblee && !estNeutraliseeEnCombat(attaquant) && !armeCarteDe(attaquant)?.coupRapideImmanquable && rng() < RPG_COUP_RAPIDE_ECHEC_CHANCE)
-      || (attaquant.distance && !armeCarteDe(attaquant)?.immanquable && !estNeutraliseeEnCombat(attaquant) && rng() < RPG_DISTANCE_ECHEC_CHANCE)
-    );
     // **Le contact.** Une attaque de mêlée est un duel : les deux créatures
     // frappent ensemble, la cible déclenche ses capacités « au blocage », et
     // son porteur peut geler ou renvoyer l'attaquant. Un tir n'a pas de
@@ -12452,18 +12428,12 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     } else {
       cible = duel[adv].creatures.find((e) => e.id === cibleId);
       combatEntreCreatures = true;
-      if (rate) {
-        resume.attaquesRatees = [{ attaquantId, attaquant: attaquant.name, ciblee: Boolean(ciblee) }];
-        journaliserAnimationCombat(duel, { type: 'attaque-ratee', cote, entiteId: attaquantId });
-      }
-      if (!rate) {
-        gelerAdversaireDePorteur(duel, attaquant, cible);
-        if (auContact && !sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
-        if (ciblee && cardColors(ficheCapacitesEntite(attaquant)).includes('sable') && !attaquant.bouclier && rng() < RPG_PROC_ELEMENT_CHANCE) {
-          attaquant.bouclier = true;
-          attaquant.bouclierEpuise = false;
-          duel.log.push(`${attaquant.name} s’équipe d’un bouclier suite à son attaque à distance de sable !`);
-        }
+      gelerAdversaireDePorteur(duel, attaquant, cible);
+      if (auContact && !sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
+      if (ciblee && cardColors(ficheCapacitesEntite(attaquant)).includes('sable') && !attaquant.bouclier && rng() < RPG_PROC_ELEMENT_CHANCE) {
+        attaquant.bouclier = true;
+        attaquant.bouclierEpuise = false;
+        duel.log.push(`${attaquant.name} s’équipe d’un bouclier suite à son attaque à distance de sable !`);
       }
       // Le gel se résout avant les blessures des deux côtés, sans favoriser
       // l'attaquant ; les deux forces sont ensuite déterminées avant l'échange.
@@ -12473,104 +12443,98 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         return carteCible && cardColors(carteCible).includes(regle.element) ? (regle.amount ?? 1) : 0;
       })();
       const traque = (estNeutraliseeEnCombat(attaquant) ? 0 : bonusTraquePirates(attaquant, cible)) + bonusElement;
-      const force = rate ? 0 : calculForce(attaquant, traque, cible);
+      const force = calculForce(attaquant, traque, cible);
       if (ciblee) resume.coupsRapides.push({ attaquantId, attaquant: attaquant.name, cibleId, cible: cible.name,
-        degats: rpgDegatsApresReductionDistance(cible, attaquant, force), ...(rate ? { rate: true } : {}) });
+        degats: rpgDegatsApresReductionDistance(cible, attaquant, force) });
       else resume.paires.push([attaquant.name, cible.name]);
-      if (!rate) {
-        const defense = Math.max(0, Number(cible.def) || 0);
-        const exces = attaquant.overkill ? Math.max(0, force - defense) : 0;
-        const coup = { cote: adv, entiteId: cible.id, amount: force - exces,
-          sourceElement: cardColors(ficheCapacitesEntite(attaquant)), sourceType: 'attaque', sourceCote: cote, sourceId: attaquant.id, voieCombat: lane, infiltrationAnnoncee: Boolean(infiltrationAnnoncee), attaqueDeclaree: true, rapide: ciblee, contreDistance: !ciblee && Boolean(attaquant.distance) };
-        const coups = [coup];
-        // La riposte de la créature visée : le duel de mêlée, ou la volée
-        // rendue par un autre tireur.
-        const coupRiposte = riposte ? { cote, entiteId: attaquant.id, amount: calculForce(cible, 0, attaquant),
-          sourceElement: cardColors(ficheCapacitesEntite(cible)), sourceType: 'attaque', sourceCote: adv, sourceId: cible.id, voieCombat: lane } : null;
-        if (coupRiposte) coups.push(coupRiposte);
-        let touche = false;
-        const esquives = appliquerDegatsDeCombatSimultanes(duel, coups, {
-          onBlessure: (hit, amount) => {
-            resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant: amount });
-            if (hit === coup) { touche = true; degatsCreature += amount; }
-            // Les coups secondaires sont ajoutés avant le bilan simultané :
-            // les morts de la cible ou du Jarl n'annulent pas les blessures.
-            if (!duel.moba && (hit === coup || hit === coupRiposte)) {
-              const source = hit === coup ? attaquant : cible;
-              const victime = hit === coup ? cible : attaquant;
-              const campVictime = hit === coup ? adv : cote;
-              const campSource = hit === coup ? cote : adv;
-              const forceInitiale = hit === coup ? force : hit.amount;
-              const ajouter = (entite, montant, type) => coups.push({
-                cote: campVictime, entiteId: entite.id, amount: montant,
-                sourceElement: hit.sourceElement, sourceType: 'attaque', sourceCote: campSource,
-                sourceId: source.id, voieCombat: lane, typeSecondaire: type,
-              });
-              const excedent = hit === coup ? exces
-                : source.overkill ? Math.max(0, forceInitiale - Math.max(0, Number(victime.def) || 0)) : 0;
-              if (excedent > 0) {
-                for (const derriere of ciblesDerriereOverkill(duel, campVictime, victime)) ajouter(derriere, excedent, 'overkill');
-              }
-              if (source.fauchage || ficheCapacitesEntite(source)?.fauchage || armeCarteDe(source)?.donne?.fauchage) {
-                const montant = Math.floor(forceInitiale / 2);
-                if (montant > 0 && duel.lignes) {
-                  journaliserAnimationCombat(duel, {
-                    type: 'fauchage',
-                    source: { type: 'creature', cote: campSource, entiteId: source.id },
-                    cible: { type: 'creature', cote: campVictime, entiteId: victime.id,
-                      emplacement: victime.emplacement, campPose: victime.campPose ?? campVictime,
-                      largeurCases: largeurEntite(victime) },
-                  });
-                  for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
-                }
+      const defense = Math.max(0, Number(cible.def) || 0);
+      const exces = attaquant.overkill ? Math.max(0, force - defense) : 0;
+      const coup = { cote: adv, entiteId: cible.id, amount: force - exces,
+        sourceElement: cardColors(ficheCapacitesEntite(attaquant)), sourceType: 'attaque', sourceCote: cote, sourceId: attaquant.id, voieCombat: lane, infiltrationAnnoncee: Boolean(infiltrationAnnoncee), attaqueDeclaree: true, rapide: ciblee, contreDistance: !ciblee && Boolean(attaquant.distance) };
+      const coups = [coup];
+      // La riposte de la créature visée : le duel de mêlée, ou la volée
+      // rendue par un autre tireur.
+      const coupRiposte = riposte ? { cote, entiteId: attaquant.id, amount: calculForce(cible, 0, attaquant),
+        sourceElement: cardColors(ficheCapacitesEntite(cible)), sourceType: 'attaque', sourceCote: adv, sourceId: cible.id, voieCombat: lane } : null;
+      if (coupRiposte) coups.push(coupRiposte);
+      let touche = false;
+      const esquives = appliquerDegatsDeCombatSimultanes(duel, coups, {
+        onBlessure: (hit, amount) => {
+          resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant: amount });
+          if (hit === coup) { touche = true; degatsCreature += amount; }
+          // Les coups secondaires sont ajoutés avant le bilan simultané :
+          // les morts de la cible ou du Jarl n'annulent pas les blessures.
+          if (!duel.moba && (hit === coup || hit === coupRiposte)) {
+            const source = hit === coup ? attaquant : cible;
+            const victime = hit === coup ? cible : attaquant;
+            const campVictime = hit === coup ? adv : cote;
+            const campSource = hit === coup ? cote : adv;
+            const forceInitiale = hit === coup ? force : hit.amount;
+            const ajouter = (entite, montant, type) => coups.push({
+              cote: campVictime, entiteId: entite.id, amount: montant,
+              sourceElement: hit.sourceElement, sourceType: 'attaque', sourceCote: campSource,
+              sourceId: source.id, voieCombat: lane, typeSecondaire: type,
+            });
+            const excedent = hit === coup ? exces
+              : source.overkill ? Math.max(0, forceInitiale - Math.max(0, Number(victime.def) || 0)) : 0;
+            if (excedent > 0) {
+              for (const derriere of ciblesDerriereOverkill(duel, campVictime, victime)) ajouter(derriere, excedent, 'overkill');
+            }
+            if (source.fauchage || ficheCapacitesEntite(source)?.fauchage || armeCarteDe(source)?.donne?.fauchage) {
+              const montant = Math.floor(forceInitiale / 2);
+              if (montant > 0 && duel.lignes) {
+                journaliserAnimationCombat(duel, {
+                  type: 'fauchage',
+                  source: { type: 'creature', cote: campSource, entiteId: source.id },
+                  cible: { type: 'creature', cote: campVictime, entiteId: victime.id,
+                    emplacement: victime.emplacement, campPose: victime.campPose ?? campVictime,
+                    largeurCases: largeurEntite(victime) },
+                });
+                for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
               }
             }
-          },
-          onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
-        });
-        // Un choc de créatures réellement résolu, transmis aussi au PvP :
-        // ni cible disparue, ni tir raté, esquive ou dégâts nuls ne secouent
-        // l'arène. Une seule entrée suffit pour les blessures simultanées.
-        if (resume.blessures.some((blessure) => blessure.montant > 0)) {
-          journaliserAnimationCombat(duel, { type: 'choc-creatures' });
-        }
-        for (const esquive of esquives ?? []) {
-          const defenseur = duel[esquive.cote]?.creatures.find((e) => e.id === esquive.entiteId);
-          if (defenseur && !(defenseur.id === cibleId && sansReponse)) riposteDeContreAttaque(duel, defenseur, esquive.source);
-        }
-        if (ciblee || attaquant.distance) {
-          const defenseur = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
-          if (!sansReponse && coup.contreAttaqueAtteinte) riposteDeContreAttaque(duel, defenseur, { type: 'creature', cote, entiteId: attaquantId });
-        }
-        // Les épines répondent aussi à une attaque de mêlée, en plus de la
-        // riposte ordinaire. L'instantané garde l'armure si le porteur meurt.
-        const defenseurEpines = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
-        if (!sansReponse && !ciblee && defenseurEpines && attaquantId) {
-          const totalEpines = armesPortees(defenseurEpines).reduce((acc, armeId) => acc + (Number(armeById(armeId)?.epines) || 0), 0);
-          const assaillant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
-          if (totalEpines > 0 && assaillant && assaillant.pv > 0) {
-            const blessure = appliquerDegatsDirectsAvecArmure(assaillant, totalEpines);
-            declencherBonusBlessureReelle(duel, assaillant, blessure.degatsReels);
-            duel.log.push(`Épines : ${defenseurEpines.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${assaillant.name}.`);
-            if (assaillant.pv <= 0) enterrer(duel, cote, assaillant, cardColors(duelCardById(defenseurEpines.carteId)), null, { cote: adv, id: defenseurEpines.id }, adv);
           }
-        }
-        if (exces > 0 && touche && !duel.moba?.winner) {
-          const frappe = resoudreDegatsDirects(exces);
-          degatsVoie = frappe?.recus ?? 0;
-          if (classique && frappe?.absorbes > 0) resume.frappeSorcierAbsorbee = frappe.absorbes;
-          sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
-          resume.frappeSorcier = degatsVoie;
-          if (attaquant.volDeVie && degatsVoie > 0 && !duel.moba?.winner) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(degatsVoie / 2));
-        }
-        // Les renvois « après les blessures » suivent l'échange ordinaire en
-        // Duel comme en MOBA, même si le bloqueur a été détruit par ce coup.
-        if (auContact && !sansReponse && !duel.moba?.winner) resoudreCapaciteBlocage(duel, adv, cibleId, attaquantId, true, cibleAvant);
-      } else if (!sansReponse && !ciblee) {
-        const repliques = [];
-        ajouterRiposteAttaque(duel, repliques, cote, attaquant, cibleAvant);
-        appliquerDegatsDeCombatSimultanes(duel, repliques);
+        },
+        onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
+      });
+      // Un choc de créatures réellement résolu, transmis aussi au PvP :
+      // ni cible disparue, ni esquive ou dégâts nuls ne secouent
+      // l'arène. Une seule entrée suffit pour les blessures simultanées.
+      if (resume.blessures.some((blessure) => blessure.montant > 0)) {
+        journaliserAnimationCombat(duel, { type: 'choc-creatures' });
       }
+      for (const esquive of esquives ?? []) {
+        const defenseur = duel[esquive.cote]?.creatures.find((e) => e.id === esquive.entiteId);
+        if (defenseur && !(defenseur.id === cibleId && sansReponse)) riposteDeContreAttaque(duel, defenseur, esquive.source);
+      }
+      if (ciblee || attaquant.distance) {
+        const defenseur = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
+        if (!sansReponse && coup.contreAttaqueAtteinte) riposteDeContreAttaque(duel, defenseur, { type: 'creature', cote, entiteId: attaquantId });
+      }
+      // Les épines répondent aussi à une attaque de mêlée, en plus de la
+      // riposte ordinaire. L'instantané garde l'armure si le porteur meurt.
+      const defenseurEpines = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
+      if (!sansReponse && !ciblee && defenseurEpines && attaquantId) {
+        const totalEpines = armesPortees(defenseurEpines).reduce((acc, armeId) => acc + (Number(armeById(armeId)?.epines) || 0), 0);
+        const assaillant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
+        if (totalEpines > 0 && assaillant && assaillant.pv > 0) {
+          const blessure = appliquerDegatsDirectsAvecArmure(assaillant, totalEpines);
+          declencherBonusBlessureReelle(duel, assaillant, blessure.degatsReels);
+          duel.log.push(`Épines : ${defenseurEpines.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${assaillant.name}.`);
+          if (assaillant.pv <= 0) enterrer(duel, cote, assaillant, cardColors(duelCardById(defenseurEpines.carteId)), null, { cote: adv, id: defenseurEpines.id }, adv);
+        }
+      }
+      if (exces > 0 && touche && !duel.moba?.winner) {
+        const frappe = resoudreDegatsDirects(exces);
+        degatsVoie = frappe?.recus ?? 0;
+        if (classique && frappe?.absorbes > 0) resume.frappeSorcierAbsorbee = frappe.absorbes;
+        sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
+        resume.frappeSorcier = degatsVoie;
+        if (attaquant.volDeVie && degatsVoie > 0 && !duel.moba?.winner) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(degatsVoie / 2));
+      }
+      // Les renvois « après les blessures » suivent l'échange ordinaire en
+      // Duel comme en MOBA, même si le bloqueur a été détruit par ce coup.
+      if (auContact && !sansReponse && !duel.moba?.winner) resoudreCapaciteBlocage(duel, adv, cibleId, attaquantId, true, cibleAvant);
       const esquivesRiposte = riposteMeleeApresTir(duel, cote, attaquant, cible, {
         sansReponse: sansReponse || ciblee, voieCombat: lane, calculForce, secondaires: !duel.moba,
         onBlessure: (hit, montant) => resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant }),
@@ -12596,7 +12560,6 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   }
   if (annule) duel.log.push(`${attaquant.name} ne trouve plus sa cible : son attaque est annulée.`);
   else if (cibleId === null) duel.log.push(`${attaquant.name} frappe ${classique ? 'le sorcier adverse' : 'sa voie adverse'} (${degatsVoie} dégâts).`);
-  else if (resume.attaquesRatees?.length) duel.log.push(`${attaquant.name} rate son ${ciblee ? 'Attaque ciblée' : 'attaque à distance'} contre ${cible?.name ?? 'sa cible'}.`);
   else duel.log.push(`${attaquant.name} attaque ${cible?.name ?? 'sa cible'} (${degatsCreature} dégâts).`);
   if (!duel.moba?.winner && !annule) {
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, mobaLane: lane, creature: degatsCreature, sorcier: degatsVoie, cibles: [] }], { inclureAttaque: !classique });

@@ -82,7 +82,7 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   for (const defense of ['parade', 'esquive', 'protection']) test(`${mode} : ${defense} protège sa créature de la vague`, () => {
     const d = partie(moba), a = poser(d, cote, momie), b = poser(d, autre(cote), 'chien-du-guet');
     if (defense === 'parade') b.bouclier = 1;
-    if (defense === 'esquive') { b.esquiveChance = 1; b.esquiveBaseIncluse = true; }
+    if (defense === 'esquive') { b.esquiveChance = 1; b.esquiveSansBase = true; }
     if (defense === 'protection') b.protectionSortsContre = ['tenebres'];
     activer(d, cote, a);
     assert.equal(b.etourdissementToursRestants, 0); assert.equal(b.pv, 2);
@@ -172,8 +172,8 @@ test('Boualem n’a pas de redirection contre cette zone sans cible', () => {
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une Contre-attaque ayant esquivé répond après la vague`, () => {
   const d = partie(moba), a = poser(d, 'joueur', momie), b = poser(d, 'sorcier', 'chien-du-guet');
-  Object.assign(a, { esquiveChance: 0, esquiveBaseIncluse: true });
-  Object.assign(b, { contreAttaque: true, atk: 1, esquiveChance: 1, esquiveBaseIncluse: true });
+  Object.assign(a, { esquiveChance: 0, esquiveSansBase: true });
+  Object.assign(b, { contreAttaque: true, atk: 1, esquiveChance: 1, esquiveSansBase: true });
   activer(d, 'joueur', a);
   assert.equal(b.etourdissementToursRestants, 0); assert.equal(a.pv, 3);
 });

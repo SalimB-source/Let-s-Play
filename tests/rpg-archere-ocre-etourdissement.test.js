@@ -58,7 +58,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   for (const defense of ['bouclier', 'esquive']) test(`${nom} : ${defense} bloque aussi l’étourdissement`, () => {
     const { b, jouer } = scene(mode, side);
     if (defense === 'bouclier') b.bouclier = 1;
-    else Object.assign(b, { esquiveChance: 1, esquiveBaseIncluse: true });
+    else Object.assign(b, { esquiveChance: 1, esquiveSansBase: true });
     assert.ok(jouer().ok); assert.equal(b.pv, 8); assert.equal(b.etourdissementToursRestants, 0);
   });
   test(`${nom} : un tir fatal retire la cible normalement`, () => {

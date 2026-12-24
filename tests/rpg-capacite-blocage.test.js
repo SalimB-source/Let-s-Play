@@ -110,10 +110,10 @@ test('refus et attaque directe ne tirent pas Blocage ; une attaque annulée apr�
 
 test('Blocage et Esquive restent des jets indépendants', () => {
   const t = table('classique', 'joueur', 'onna-musha-des-cendres'); t.defendre(); t.a.coupRapide = true;
-  const base = t.cible.pv; const sequence = [0, .5, 0]; let n = 0;
+  const base = t.cible.pv; const sequence = [0, 0]; let n = 0;
   rpgReglerHasard(t.d, () => sequence[n++] ?? .99);
   assert.ok(t.declarer(t.cible.id).ok); assert.ok(t.resoudre().ok);
-  assert.equal(n, 3); assert.equal(t.cible.pv, base + 2);
+  assert.equal(n, 2); assert.equal(t.cible.pv, base + 2);
 });
 
 test('une magie ciblée ne déclenche pas Blocage', () => {

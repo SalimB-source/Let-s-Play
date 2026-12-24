@@ -60,7 +60,7 @@ test('un coup esquivé ou arrêté par la lumière ne provoque pas les dégâts 
     const cible = creature('cible', 'chien-du-guet', 1, 0, 2);
     const derriere = creature('derriere', 'chien-du-guet', 5, 0, 10);
     a.overkill = true;
-    if (variante === 'esquive') { cible.esquive = true; cible.esquiveChance = 1; }
+    if (variante === 'esquive') { cible.esquive = true; cible.esquiveChance = 1; cible.esquiveSansBase = true; }
     else cible.bouclierLumiere = true;
     d.joueur.creatures = [a]; d.sorcier.creatures = [cible, derriere];
     const pv = d.sorcier.pv;
