@@ -188,30 +188,22 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 38, color: '#e4f1fa', size: 0.022, opacity: 0.36, vx: 0.13, vy: -0.06, sway: 0.18, swayHz: 0.24, z: 0.85, zSpread: 0.65 }),
     overlay: { kind: 'ombre', color: '#182e42', opacity: 0.12, speed: 0.008, scale: 1.7 },
   }),
-  // La cour de l'Empereur : l'encre, les aplats et l'or d'une peinture
-  // japonaise. Le grand parvis de gravier clair occupe le milieu du cadre, que
-  // gardent la véranda du trône et ses tuiles turquoise ; les deux lanternes de
-  // pierre veillent aux bords, et les pétales de cerisier dérivent vers le bas.
-  // La Cour reçoit maintenant ses volumes architecturaux sur les bordures :
-  // galerie impériale au nord, lanternes tōrō sur les flancs et pins sculptés.
-  // Le parvis central reste libre, plat et lisible pour les cartes.
+  // La cour de l'Empereur, la nuit, vue de dessus : cerisiers, pins, rochers et
+  // lanternes sont modelés dans le terrain, les dalles restent plates et les
+  // ruisseaux sont en creux. L'eau et les carpes : `rpgCourVivante.js`.
   'cour-de-l-empereur': theme({
-    ambient: '#fdf3e6', ambientIntensity: 0.56, key: '#ffe1c5', keyIntensity: 0.58,
-    keyDirection: [0.72, 0.55, 1], relief: 1.48, roughness: 0.94,
-    paintZoom: 1, boardThickness: true,
-    reliefs: [
-      { kind: 'japanese-palace-gallery-3d', u: 0.5, v: 0.075, size: 0.3, angle: 0 },
-      { kind: 'japanese-stone-lantern-3d', u: 0.075, v: 0.48, size: 0.105, angle: 0 },
-      { kind: 'japanese-stone-lantern-3d', u: 0.925, v: 0.48, size: 0.105, angle: 0 },
-      { kind: 'japanese-pine-3d', u: 0.12, v: 0.13, size: 0.13, angle: 0 },
-      { kind: 'japanese-pine-3d', u: 0.88, v: 0.13, size: 0.13, angle: 0 },
-    ],
+    ambient: '#eef0ff', ambientIntensity: 0.56, key: '#eef2ff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-cour-de-l-empereur-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: -0.74, y: -0.72, z: 0.7, flicker: 0.22 }),
-      light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: 0.72, y: -0.72, z: 0.7, flicker: 0.22 }),
+      // Une lampe 3D pour quatre des six lanternes peintes.
+      light({ color: '#ffb45e', intensity: 0.45, distance: 1.2, x: -0.43, y: 0.66, z: 0.3, flicker: 0.22 }),
+      light({ color: '#ffb45e', intensity: 0.45, distance: 1.2, x: 0.43, y: 0.66, z: 0.3, flicker: 0.22 }),
+      light({ color: '#ffb45e', intensity: 0.45, distance: 1.2, x: -0.43, y: -0.65, z: 0.3, flicker: 0.22 }),
+      light({ color: '#ffb45e', intensity: 0.45, distance: 1.2, x: 0.43, y: -0.65, z: 0.3, flicker: 0.22 }),
     ],
-    particles: motes({ count: 64, color: '#f7cfd8', size: 0.05, opacity: 0.72, vx: 0.16, vy: -0.1, sway: 0.24, swayHz: 0.22, z: 1.1, zSpread: 0.7 }),
-    overlay: { kind: 'ombre', color: '#4a3550', opacity: 0.12, speed: 0.012, scale: 2.2 },
+    particles: motes({ count: 64, color: '#f7cfd8', size: 0.055, opacity: 0.8, vx: 0.16, vy: -0.1, sway: 0.24, swayHz: 0.22, z: 1.1, zSpread: 0.7 }),
+    overlay: null,
   }),
   // Les Plaines de Yōtei : lumière dorée venue d'en haut à gauche, comme dans la
   // peinture, relief modelé (rochers, lanternes, arbres, herbes ; clairière

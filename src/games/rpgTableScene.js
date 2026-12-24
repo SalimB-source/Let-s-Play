@@ -30,6 +30,7 @@ import { installerAstrolabeVivant } from './rpgAstrolabeVivant.js';
 import { installerAuroreVivante } from './rpgAuroreVivante.js';
 import { installerVerreVivant } from './rpgVerreVivant.js';
 import { installerSoukVivant } from './rpgSoukVivant.js';
+import { installerCourVivante } from './rpgCourVivante.js';
 import { installerCosmosVivant } from './rpgCosmosVivant.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
@@ -197,63 +198,6 @@ function createTipazaPavingBumpTexture() {
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/**
- * Micro-relief de la Cour de l’Empereur : grain de pierre, stries de gravier
- * ratissé et petites irrégularités organiques. La peinture conserve ses couleurs.
- */
-function createJapaneseCourtBumpTexture(size = 1024) {
-  const data = new Uint8Array(size * size * 4);
-  const hash = (x, y) => {
-    const n = Math.sin(x * 127.1 + y * 311.7 + 53.17) * 43758.5453;
-    return n - Math.floor(n);
-  };
-  const noise = (x, y, scale) => {
-    const px = x * scale, py = y * scale;
-    const ix = Math.floor(px), iy = Math.floor(py);
-    const fx = px - ix, fy = py - iy;
-    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const a = hash(ix, iy), b = hash(ix + 1, iy);
-    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
-    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
-  };
-  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const u = x / size, v = y / size;
-    const broad = noise(u, v, 12);
-    const medium = noise(u + broad * 0.018, v - broad * 0.014, 68);
-    const grain = noise(u, v, 260);
-    const grit = hash(x, y);
-    const warp = Math.sin(u * 17 + Math.sin(v * 9) * 1.8) * 0.006
-      + (noise(u, v, 23) - 0.5) * 0.009;
-    const rakePhase = (v + warp) * 2 * Math.PI * (88 + broad * 24)
-      + Math.sin(u * 10 + medium * 4) * 1.15;
-    const rake = Math.sin(rakePhase);
-    const rakeGroove = Math.pow(Math.max(0, 1 - Math.abs(rake)), 12)
-      * smoothstep(0.18, 0.62, noise(u + 0.13, v, 17));
-    const veinPhase = u * 91 + Math.sin(v * 29 + broad * 5) * 2.8
-      + (noise(u, v, 31) - 0.5) * 5;
-    const stoneVein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(veinPhase)) * 22), 13);
-    const crackNoise = noise(u + broad * 0.02, v - medium * 0.02, 145);
-    const hairline = Math.pow(Math.max(0, 1 - Math.abs(crackNoise - 0.5) * 34), 8)
-      * smoothstep(0.56, 0.78, noise(u, v, 19));
-    const pits = grit > 0.996 ? -34 : grit > 0.982 ? -15 : grit > 0.94 ? -3 : 0;
-    const chips = hash(Math.floor(x / 3), Math.floor(y / 3)) > 0.985 ? -12 : 0;
-    const value = 142 + (broad - 0.5) * 27 + (medium - 0.5) * 38
-      + (grain - 0.5) * 27 + (grit - 0.5) * 7
-      - rakeGroove * 22 + stoneVein * 13 - hairline * 18 + pits + chips;
-    const tone = Math.max(12, Math.min(244, Math.round(value)));
-    const i = (y * size + x) * 4;
-    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
@@ -1090,7 +1034,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, tipazaPavingBumpTexture, japaneseCourtBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -1118,7 +1062,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
-    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, japaneseCourtBumpTexture, sprite, noise, envTexture]) texture?.dispose();
+    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
       const alreadyLost = renderer.getContext().isContextLost();
@@ -1436,7 +1380,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain || plateauId === 'cour-de-l-empereur';
+      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
@@ -1470,15 +1414,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.105 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse, astrolabe, aurore, verre, souk, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        const { mers, abysse, astrolabe, aurore, verre, souk, cour, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
         if (mers) vivant = installerMerPeinte(tableMaterial, mers);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
         else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
         else if (aurore) vivant = installerAuroreVivante(tableMaterial, aurore);
         else if (verre) vivant = installerVerreVivant(tableMaterial, verre);
         else if (souk) vivant = installerSoukVivant(tableMaterial, souk);
+        else if (cour) vivant = installerCourVivante(tableMaterial, cour);
         else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
         finishTable();
