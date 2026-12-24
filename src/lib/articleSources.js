@@ -147,6 +147,10 @@ const officialDomains = [
   // science.nasa.gov le site scientifique de la NASA, qui héberge les blogs
   // officiels de ses missions (dont Voyager, tenu par le JPL).
   'thewaltdisneycompany.com', 'science.nasa.gov',
+  // 24 décembre 2026 : platinumgames.com est le site du studio PlatinumGames
+  // (blog officiel édité par le studio, sans contenu utilisateur), et
+  // spacex.com le site de SpaceX (pages de mission publiées par l'entreprise).
+  'platinumgames.com', 'spacex.com',
 ];
 
 export function officialSourceUrl(value) {

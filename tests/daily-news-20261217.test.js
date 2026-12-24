@@ -64,7 +64,7 @@ test('édition du 17 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-23'"), `${file}: Dec 23 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2026-12-24'"), `${file}: Dec 24 edition wired`);
   assert.ok(read('src/articleTrailers.js').includes('Muse_Header.mp4'));
   assert.ok(read('src/components/ArticleTrailer.jsx').includes('<video'));
 });

@@ -119,6 +119,37 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 24 décembre 2026 -----------------------------------------
+  // Aucune des quatre pages officielles (blog de PlatinumGames, billet de
+  // Nintendo, annonce de The Walt Disney Company, page de mission de SpaceX)
+  // n'intègre de vidéo YouTube, et le contrôle des chaînes (oEmbed) n'a pas pu
+  // être effectué le 24.12.2026 pendant l'édition automatique. SpaceX diffuse
+  // ses vols sur sa propre plateforme. Chaque entrée dit l'absence plutôt
+  // qu'un identifiant non vérifié.
+  "platinumgames-project-gg-en-pause-23-decembre": {
+    label: "PLATINUMGAMES · PROJECT G.G.",
+    meta: "PLATINUMGAMES · BLOG OFFICIEL",
+    pending: "Le billet de PlatinumGames du 23 décembre est une table ronde écrite, illustrée de photos, sans vidéo officielle. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Photo officielle de la table ronde publiée sur le blog de PlatinumGames. Aucun lecteur vidéo n’est intégré.",
+  },
+  "nintendo-switch-2-demos-gratuites-fetes-2026": {
+    label: "SWITCH 2 · DÉMOS GRATUITES",
+    meta: "NINTENDO · ESHOP",
+    pending: "Le billet de Nintendo du 21 décembre est une liste écrite et illustrée, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel de Nintendo issu du billet sur les démos et jeux gratuits. Aucun lecteur vidéo n’est intégré.",
+  },
+  "cinema/avengers-doomsday-un-milliard-six-jours": {
+    label: "AVENGERS · DOOMSDAY",
+    meta: "THE WALT DISNEY COMPANY · UN MILLIARD",
+    pending: "L’annonce de The Walt Disney Company du 22 décembre est un texte illustré, sans vidéo intégrée, et le contrôle des chaînes YouTube n’a pas pu être fait pour cette édition. Aucune bande-annonce non vérifiée n’est présentée comme officielle.",
+    credit: "Image officielle de l’annonce de The Walt Disney Company. Aucun lecteur vidéo n’est intégré.",
+  },
+  "tech/spacex-starship-flight-16-recuperation-complete": {
+    label: "STARSHIP · VOL 16",
+    meta: "SPACEX · STARBASE",
+    pending: "SpaceX a retransmis le vol 16 sur sa propre plateforme de diffusion en direct, et aucune chaîne YouTube officielle n’a pu être contrôlée pour cette édition. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Image officielle de SpaceX issue de la page de la mission. Aucun lecteur vidéo n’est intégré.",
+  },
   // ---- Édition du 23 décembre 2026 -----------------------------------------
   // Trois pages officielles (Capcom et Gameplay Group International sur le
   // PlayStation Blog, The Walt Disney Company) mentionnent ou intègrent une

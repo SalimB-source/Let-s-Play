@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G.",
+    "accent": "PUT ON HOLD.",
+    "dek": "PlatinumGames confirms on its official blog that development of Project G.G. is on hold. The Bayonetta studio says it gave priority to another major project and is rethinking the way it makes its games.",
+    "imageAlt": "Photo of the PlatinumGames leadership roundtable, published on the studio’s official blog.",
+    "category": "GAMING · PLATINUMGAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2",
+    "accent": "THE HOLIDAY DEMOS.",
+    "dek": "Nintendo gathers the free demos and free-to-play games on the eShop for Switch 2 and Switch: Donkey Kong Bananza, Resident Evil Requiem, Monster Hunter Wilds or Fortnite can be tried at no cost over the holidays.",
+    "imageAlt": "Official Nintendo visual about free demos and free-to-play games on Nintendo Switch 2 and Nintendo Switch.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS",
+    "accent": "A BILLION IN 6 DAYS.",
+    "dek": "According to Disney, Avengers: Doomsday has passed one billion dollars at the global box office in just six days. It is the sixth film of 2026 to cross that mark and the 40th billion-dollar film from the group’s studios.",
+    "imageAlt": "Official image from Avengers: Doomsday published by The Walt Disney Company to announce the billion-dollar milestone.",
+    "category": "CINEMA · MARVEL STUDIOS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP",
+    "accent": "ALL OF IT RECOVERED.",
+    "dek": "On its 16th flight, Starship was caught in full: the Super Heavy V3 booster, then the ship, returned into the arms of the Starbase tower. SpaceX calls it the first orbital rocket ever recovered in its entirety.",
+    "imageAlt": "Official image of Starship Flight 16 published by SpaceX.",
+    "category": "TECH · SPACEX",
+    "readTime": "3 MIN READ"
+  },
   "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
     "title": "RESIDENT EVIL",
     "accent": "THE DLC IN MARCH.",

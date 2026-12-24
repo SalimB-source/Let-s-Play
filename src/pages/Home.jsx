@@ -14,7 +14,7 @@ import '../home-live.css';
 import ScrollAutoplayVideo from '../components/ScrollAutoplayVideo';
 import { Arrow } from '../components/Arrow';
 import { AwaitedBand, clockOffset } from '../components/ReleasesCalendar';
-import { dailyNewsListing, editionDate } from '../news/daily/2026-12-23';
+import { dailyNewsListing, editionDate } from '../news/daily/2026-12-24';
 import { HERO_SLIDE_MS, heroFallbackImage, heroSlides } from '../theme/homeHero';
 
 // Le seul morceau de l'accueil qui a besoin du catalogue des quizz (226 ko) :
@@ -86,7 +86,7 @@ const homeSocials = [
 ];
 
 // La une ouvre sur le premier sujet gaming de l’édition du jour (le
-// 23.12.2026 : Resident Evil Requiem, Echoes of Spencer).
+// 24.12.2026 : PlatinumGames, Project G.G. en pause).
 const featuredStory = dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
 
 // Les autres sujets de l’édition, en cartes sous la une.

@@ -1575,5 +1575,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-23",
     "section": "Actualités tech"
+  },
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G. MIS EN PAUSE. — Let’s Play",
+    "description": "PlatinumGames confirme sur son blog officiel que le développement de Project G.G. est en pause. Le studio de Bayonetta dit avoir donné la priorité à un autre grand projet et revoir sa façon de créer ses jeux.",
+    "image": "https://www.platinumgames.com/official-blog/wp-content/uploads/sites/2/2026/12/DSC7484_s.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités gaming"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2 LES DÉMOS DES FÊTES. — Let’s Play",
+    "description": "Nintendo rassemble les démos et jeux gratuits de l’eShop sur Switch 2 et Switch : Donkey Kong Bananza, Resident Evil Requiem, Monster Hunter Wilds ou Fortnite peuvent s’essayer sans rien payer pendant les fêtes.",
+    "image": "https://www.nintendo.com/eu/media/images/news_12/2026/december_59/try_for_free_2026/16x9_Other_TryForFree2026_UK_en_image1280w.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS UN MILLIARD EN 6 JOURS. — Let’s Play",
+    "description": "Selon Disney, Avengers: Doomsday a dépassé le milliard de dollars au box-office mondial en six jours seulement. C’est le sixième film de 2026 à franchir ce cap et le 40e milliardaire issu des studios du groupe.",
+    "image": "https://thewaltdisneycompany.com/app/uploads/2026/12/XEC1440_comp_WTA_v0650.1048-scaled.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP TOUT EST RÉCUPÉRÉ. — Let’s Play",
+    "description": "Pour son 16e vol, Starship a été rattrapé en entier : le booster Super Heavy V3 puis le vaisseau sont revenus dans les bras de la tour de Starbase. SpaceX parle du premier lanceur orbital récupéré dans sa totalité.",
+    "image": "https://content.spacex.com/cms-assets/assets/Flight_16_Website_Desktop_2_f2ce835ffe.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités tech"
   }
 };

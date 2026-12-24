@@ -74,7 +74,7 @@ test('édition du 21 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-23'"), `${file}: Dec 23 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2026-12-24'"), `${file}: Dec 24 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre"'));
   assert.ok(read('src/main.jsx').includes('path="/news/raft-the-deep-expansion-2027"'));
   assert.ok(read('src/articleTrailers.js').includes('Anthropic') || read('src/articleTrailers.js').includes('ANTHROPIC'));

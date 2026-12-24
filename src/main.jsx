@@ -208,6 +208,12 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actus gaming du 24.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/avengers-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/spacex-… »). */}
+            <Route path="/news/platinumgames-project-gg-en-pause-23-decembre" element={<CurrentNews slug="platinumgames-project-gg-en-pause-23-decembre" />} />
+            <Route path="/news/nintendo-switch-2-demos-gratuites-fetes-2026" element={<CurrentNews slug="nintendo-switch-2-demos-gratuites-fetes-2026" />} />
             {/* Actus gaming du 23.12.2026 : les deux clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/avengers-… »)

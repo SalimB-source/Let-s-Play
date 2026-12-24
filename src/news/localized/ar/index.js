@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G.",
+    "accent": "متوقف مؤقتًا.",
+    "dek": "تؤكد PlatinumGames في مدونتها الرسمية أن تطوير Project G.G. متوقف مؤقتًا. ويقول استوديو Bayonetta إنه منح الأولوية لمشروع كبير آخر ويعيد النظر في طريقة صنع ألعابه.",
+    "imageAlt": "صورة للمائدة المستديرة لإدارة PlatinumGames، منشورة على المدونة الرسمية للاستوديو.",
+    "category": "ألعاب · PLATINUMGAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2",
+    "accent": "عروض الأعياد التجريبية.",
+    "dek": "تجمع Nintendo العروض التجريبية والألعاب المجانية على متجر eShop لجهازي Switch 2 وSwitch: يمكن تجربة Donkey Kong Bananza وResident Evil Requiem وMonster Hunter Wilds أو Fortnite مجانًا خلال الأعياد.",
+    "imageAlt": "صورة رسمية من Nintendo عن العروض التجريبية والألعاب المجانية على Nintendo Switch 2 وNintendo Switch.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS",
+    "accent": "مليار في 6 أيام.",
+    "dek": "بحسب Disney، تجاوز فيلم Avengers: Doomsday عتبة المليار دولار في شباك التذاكر العالمي خلال ستة أيام فقط. وهو سادس فيلم في 2026 يبلغ هذا الرقم، والفيلم الأربعون الذي يحقق المليار من استوديوهات المجموعة.",
+    "imageAlt": "صورة رسمية من Avengers: Doomsday نشرتها The Walt Disney Company للإعلان عن بلوغ المليار دولار.",
+    "category": "سينما · MARVEL STUDIOS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP",
+    "accent": "استعادة كاملة.",
+    "dek": "في رحلته السادسة عشرة، استُعيد Starship بالكامل: عاد معزز Super Heavy V3 ثم المركبة إلى ذراعَي برج Starbase. وتصف SpaceX ذلك بأنه أول صاروخ مداري يُستعاد بأكمله.",
+    "imageAlt": "صورة رسمية للرحلة 16 لـ Starship نشرتها SpaceX.",
+    "category": "تقنية · SPACEX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
     "title": "RESIDENT EVIL",
     "accent": "المحتوى الإضافي في مارس.",
