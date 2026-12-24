@@ -194,7 +194,23 @@ export const RPG_DECORS_ANIMES = {
       eclats: [[344, 82, 34], [371, 163, 26], [292, 196, 20], [349, 217, 15], [349, 612, 30], [348, 719, 40], [431, 707, 18], [852, 87, 40], [801, 134, 24], [857, 196, 22], [913, 202, 22], [857, 630, 20], [855, 732, 34], [774, 709, 18], [296, 554, 32], [964, 509, 34]],
     },
   },
-  'fosse-de-l-oubliee': { type: 'brume', couleur: '#a68fc9' },
+  'fosse-de-l-oubliee': {
+    type: 'fosse',
+    fosse: {
+      sceau: [600, 401],
+      // Coins de l'œil : centre, demi-largeur.
+      oeil: [601.5, 405, 64.6],
+      canaux: [
+        'M157 53L172 64L172 759L162 763L112 701L127 694L134 694L134 111L117 104Z',
+        'M1043 53L1028 64L1028 759L1038 763L1088 701L1073 694L1066 694L1066 111L1083 104Z',
+      ],
+      // Dans l'ordre du tour : centre, rayon.
+      cristaux: [[600, 222, 13], [726, 275, 13], [779, 401, 13], [726, 527, 13], [600, 580, 13], [474, 527, 13], [421, 401, 13], [474, 275, 13]],
+      bougies: [[403, 566, 13], [436, 576, 11], [415, 595, 11]],
+      // Point de chute, décalage dans le cycle.
+      gouttes: [[150, 250, 0], [1050, 560, 0.35], [153, 610, 0.62], [1047, 210, 0.8]],
+    },
+  },
   'cimetiere-des-noms-effaces': { type: 'brume', couleur: '#9684b5' },
   'cour-du-fleau': { type: 'brume', couleur: '#a45f69' },
   // Désert vu de dessus : la coulée de verre, les reflets de la dalle et la

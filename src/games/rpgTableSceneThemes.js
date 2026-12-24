@@ -339,23 +339,21 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 60, color: '#ffdca4', size: 0.02, opacity: 0.55, vx: 0.02, vy: 0.14, sway: 0.2, swayHz: 0.25, z: 0.9, zSpread: 0.7 }),
     overlay: null,
   }),
-  // La Fosse de l'Oubliée : le fond du puits sous la tour, vu de dessus. Aucun
-  // objet 3D — la chaîne, la cloche fêlée, les parchemins et la tache d'encre
-  // sont peints aux bords, et le dallage du centre reste libre pour les cartes.
-  // Deux lumières froides seulement : la blancheur qui tombe du haut du puits
-  // et les braises violettes qui couvent dans la tache d'encre, en bas à
-  // droite. La brume remonte lentement du sol au lieu de retomber.
+  // La Fosse de l'Oubliée : le fond du puits, vu strictement de dessus. Le mur
+  // rond, les colonnes, la cloche et la cage sont modelés dans le terrain, le
+  // dallage du centre reste plat pour les cartes. L'œil du sceau, la chaîne,
+  // l'eau noire et la brume : `rpgFosseVivante.js`.
   'fosse-de-l-oubliee': theme({
-    ambient: '#cfd6ea', ambientIntensity: 0.56, key: '#e6ecff', keyIntensity: 0.46,
-    keyDirection: [-0.4, -0.75, 0.85], relief: 1.55, roughness: 0.72,
+    ambient: '#e6eaf8', ambientIntensity: 0.56, key: '#e6ecff', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.8, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-fosse-de-l-oubliee-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      // La clarté du puits, très haute, presque immobile.
-      light({ color: '#dfe8ff', intensity: 1.9, distance: 4.8, x: 0.05, y: 0.86, z: 1.4, pulse: 0.12, pulseHz: 0.05 }),
-      // Les braises violettes de l'encre, en bas à droite : elles respirent.
-      light({ color: '#9d6bff', intensity: 1.6, distance: 3.4, x: 0.72, y: -0.74, z: 0.5, flicker: 0.22, pulse: 0.2, pulseHz: 0.11 }),
+      // La clarté qui tombe du haut du puits, presque immobile.
+      light({ color: '#dfe8ff', intensity: 0.5, distance: 1.6, x: -0.5, y: 0.8, z: 0.5, pulse: 0.12, pulseHz: 0.05 }),
+      // Les trois bougies à flamme violette.
+      light({ color: '#c58bff', intensity: 0.5, distance: 1.2, x: -0.31, y: -0.44, z: 0.3, flicker: 0.3 }),
     ],
-    particles: motes({ count: 72, color: '#c9b6ff', size: 0.028, opacity: 0.5, vx: 0.02, vy: -0.14, sway: 0.28, swayHz: 0.22, z: 0.85, zSpread: 0.8 }),
-    overlay: { kind: 'ombre', color: '#150f24', opacity: 0.2, speed: 0.006, scale: 2.4 },
+    particles: motes({ count: 60, color: '#c9b6ff', size: 0.02, opacity: 0.45, vx: 0.02, vy: 0.08, sway: 0.2, swayHz: 0.22, z: 0.6, zSpread: 0.5 }),
+    overlay: null,
   }),
   // Le Cimetière des noms effacés : la même tour, mais dehors. Aucun objet 3D —
   // les tombes, les cyprès, la grille et la lampe sont peints aux bords, et
@@ -410,7 +408,7 @@ const TABLE_RELIEFS = Object.freeze({
   'navire-pirate': [],
   'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
   'sablier-renverse': [],
-  'fosse-de-l-oubliee': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.17,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.16,angle:0}],
+  'fosse-de-l-oubliee': [],
   'cimetiere-des-noms-effaces': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.17,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.17,angle:0}],
   'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
   'desert-de-verre': [],

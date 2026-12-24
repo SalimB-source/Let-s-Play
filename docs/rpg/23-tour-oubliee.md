@@ -287,12 +287,12 @@ mythiques uniques, une couleur).
      stèles sans inscription, les cyprès, la grille rouillée, la lampe à huile
      et la brume sont aux bords. C'est la nécropole que la tour a effacée du
      registre — le dehors de la tour.
-  2. **La Fosse de l'Oubliée** (`plateau-fosse-de-l-oubliee.jpg`) est son
+  2. **La Fosse de l'Oubliée** (`plateau-fosse-de-l-oubliee-4k-v3.jpg`) est son
      **double merveilleux** : quand la partie autorise les variantes
      (`variantesPlateaux`, actif sur la route du jeu), le second tirage peut
-     faire descendre les duellistes au fond du puits — dallage de basalte nu,
-     chaîne rouillée, cloche fêlée, parchemins vierges, tache d'encre et pitons
-     de fer aux bords.
+     faire descendre les duellistes au fond du puits — dallage de basalte et
+     sceau dont l'œil s'entrouvre au centre ; colonnes, cloche fêlée, cage,
+     parchemins vierges, bougies et canaux d'eau noire aux bords.
 
   Dans les deux cas la table ne change plus de camp, comme dans la chambre du
   Sablier. Vignettes de profil livrées

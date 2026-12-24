@@ -217,8 +217,8 @@ export const RPG_PLATEAUX = [
     id: 'fosse-de-l-oubliee',
     nom: 'La Fosse de l’Oubliée',
     lieu: 'Sous la Tour Oubliée, le fond du puits comblé de dalles',
-    fichier: 'plateau-fosse-de-l-oubliee-4k-v2.jpg',
-    resume: 'Le fond d’un puits de pierre, vu de dessus à 90° par une nuit froide : un dallage circulaire de basalte noir et de calcaire pâle, fendu, suintant d’humidité, entièrement nu au centre pour poser les cartes, que cerclent des anneaux de pierre et quatre pitons de fer scellés dans les dalles. Aux bords seulement : la chaîne rouillée lovée dans l’angle haut gauche, la cloche de bronze fêlée couchée sur le flanc à droite, des lambeaux de parchemin vierge éparpillés, une tache d’encre séchée, et les parois du puits qui remontent en courbe sur le pourtour du cadre. Une brume violette rampe depuis les deux angles bas ; la lumière tombe de très haut, froide et blafarde. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-fosse-de-l-oubliee-4k-v3.jpg',
+    resume: 'Le fond d’un puits de pierre noire, vu de dessus : au milieu des dalles humides, un sceau de fer et de basalte, sa chaîne et ses huit cristaux violets, et un œil de pierre qui dort — parfois il s’entrouvre. Aux bords : colonnes brisées, cloche fêlée, cage rouillée, parchemins vierges, encre renversée, trois bougies à flamme violette, et deux canaux d’eau noire où rampe la brume. Le centre reste nu pour les cartes.',
   },
   // Le terrain de la Tour Oubliée : le cimetière où la tour a été effacée du
   // registre. Ses six étages s'y battent — le cercle de terre battue au milieu
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-19';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-20';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
