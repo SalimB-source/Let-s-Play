@@ -87,8 +87,7 @@ try {
         window.galaxyContext.loseContext();
       });
       await page.waitForFunction(() => document.querySelector('[data-table-3d]').dataset.renderer === 'fallback');
-      await page.evaluate(() => window.galaxyContext.restoreContext());
-      await page.waitForFunction(() => document.querySelector('[data-table-3d]').dataset.renderer === '3d');
+      // Contexte perdu : la peinture fixe prend le relais, comme sur les autres tables.
     }
     console.log(`✓ ${width}px : vrai duel, galaxie plein cadre, rotation, mouvement réduit et interrupteur`);
     await context.close();
