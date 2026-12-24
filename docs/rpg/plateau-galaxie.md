@@ -2,7 +2,7 @@
 
 ## Utilisation
 
-Les **six étages de la Tour des Souverains** imposent automatiquement ce plateau sur les deux camps, sans choix dans le profil.
+La **Tour des Souverains** impose automatiquement ce plateau sur les deux camps, sans choix dans le profil, sauf à son troisième étage : le Souverain de l’Éclipse totale reçoit à la Cour du Fléau.
 
 Pour les autres duels, dans le profil, ouvrir le choix du plateau et sélectionner **La Galaxie des Heures**. En duel classique, activer **Paramètres → Option 3D**. Le choix reste une préférence cosmétique : il ne modifie ni les decks, ni les cartes, ni les sauvegardes de campagne.
 

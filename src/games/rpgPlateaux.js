@@ -233,7 +233,6 @@ export const RPG_PLATEAUX = [
   },
   {
     id: 'cour-du-fleau',
-    choixSeulement: true,
     nom: 'La Cour du Fléau',
     lieu: 'La cité de la lune noire, dans la forteresse du Fléau',
     fichier: 'plateau-cour-du-fleau-4k-v3.jpg',
@@ -272,10 +271,12 @@ export const RPG_PLATEAU_DE_REPLI = 'table-des-heures';
  * (`rpgCards.js`) et les clés des decks de campagne (`rpgStoryTours.js`).
  */
 export const RPG_PLATEAUX_PAR_DECK = {
-  // Toute la Tour des Souverains se joue dans la galaxie, sans choix de profil.
+  // La Tour des Souverains se joue dans la galaxie, sans choix de profil, sauf
+  // son troisième étage : le Souverain de l'Éclipse totale reçoit à la Cour du
+  // Fléau, autour de son éclipse cerclée de rouge.
   'souverains-braises': 'galaxie-des-heures',
   'souverains-tempetes': 'galaxie-des-heures',
-  'souverains-eclipses': 'galaxie-des-heures',
+  'souverains-eclipses': 'cour-du-fleau',
   'souverains-conquetes': 'galaxie-des-heures',
   'souverains-jugements': 'galaxie-des-heures',
   'souverains-couronne': 'galaxie-des-heures',

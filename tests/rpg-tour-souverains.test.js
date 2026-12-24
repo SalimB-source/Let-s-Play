@@ -70,18 +70,21 @@ test('les primes déclarées sont lues par le système existant', () => {
 });
 
 
-test('les six étages imposent la galaxie sans sélection de plateau dans le profil', () => {
+test('les Souverains imposent la galaxie, et la Cour du Fléau au troisième étage, sans sélection dans le profil', () => {
   for (const etage of tour.etages) {
+    const attendu = etage.id === 'souverains-3' ? 'cour-du-fleau' : 'galaxie-des-heures';
     const terrain = plateauDeDeck(etage.deck);
     assert.equal(terrain.motif, 'deck', etage.id);
-    assert.equal(terrain.plateau.id, 'galaxie-des-heures', etage.id);
+    assert.equal(terrain.plateau.id, attendu, etage.id);
     for (const plateauChoisi of [null, 'table-des-heures', 'cour-de-l-empereur', 'galaxie-des-heures']) {
       const resolution = resoudrePlateauxDuDuel({
         deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
         plateauChoisi, variantesFantaisistes: true, rng: () => .9,
       });
       // En Conquête, le lancement pose le terrain adverse sur les deux camps.
-      assert.equal(resolution.adversaire.plateau.id, 'galaxie-des-heures', `${etage.id}/${plateauChoisi}`);
+      // La galaxie choisie au profil est panoramique : elle couvre aussi l'adversaire.
+      const pose = plateauChoisi === 'galaxie-des-heures' ? plateauChoisi : attendu;
+      assert.equal(resolution.adversaire.plateau.id, pose, `${etage.id}/${plateauChoisi}`);
       assert.equal(resolution.adversaire.variante, false);
     }
   }
