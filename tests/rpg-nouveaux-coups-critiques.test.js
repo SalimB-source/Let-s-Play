@@ -48,8 +48,8 @@ for (const id of ids) {
   if (id !== 'ureus-du-seuil') test(`${id} : attaque ciblée touche puis applique le critique à une créature`, () => {
     const { duel, a } = classique(id);
     duel.sorcier.creatures.push({ id: 'cible', carteId: 'chien-du-guet', name: 'Chien', atk: 2, def: 20, pv: 20, pvMax: 20, ready: true });
-    // Attaque ciblée : réussite, puis critique.
-    const jets = [.9, .1];
+    // Attaque ciblée : réussite, gel (Archère uniquement), puis critique.
+    const jets = id === 'archere-viking-du-givre' ? [.9, .9, .1] : [.9, .1];
     rpgReglerHasard(duel, () => jets.shift() ?? .9);
     assert.ok(rpgDeclarerAttaqueIndividuelleClassique(duel, 'joueur', a.id, 'cible').ok);
     const r = rpgResoudreAttaqueIndividuelleClassique(duel, 'joueur');

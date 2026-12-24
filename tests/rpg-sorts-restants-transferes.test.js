@@ -38,7 +38,6 @@ test('aucun sort jouable ; les 42 fiches, associations et illustrations restent 
     else if (id === 'effacement-des-faibles') assert.equal(c.activation.effet.type,'poison');
     else if (id === 'les-feuillets') assert.deepEqual(c.activation.effet,{type:'reanimation',coutMax:2,mortesCeTour:true,toutes:true,automatique:true});
     else if (id === 'la-grande-pesee') assert.deepEqual(c.activation.effet,{type:'reanimation'});
-    else if (id === 'brume-du-fjord') { const { gelChance, ...effet } = magieById(id).effet; assert.ok(gelChance); assert.deepEqual(c.activation.effet,effet, 'Vigie à distance : sans chance de geler'); }
     else assert.deepEqual(c.activation.effet,magieById(id).effet, `${id} : effet, durées et valeurs d’origine`);
     assert.equal(c.activation.prixPv ?? 0,id === 'la-grande-pesee' ? 0 : magieById(id).prixPv ?? 0);
     const path=cardArt(id).split('?')[0].replace(/^\//,'');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { cardById, RPG_CREATURE_CARDS, RPG_ELEMENTS } from '../src/games/rpgCards.js';
+import { cardById, RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { effetsEpuisesPourEntite } from '../src/games/effetIcons.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import {
@@ -16,7 +16,7 @@ import {
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 
 /** Une créature À distance porte toujours l'arc et n'a aucune chance cachée de
- *  brûler, geler, étourdir, prendre un butin ou transférer la vie. */
+ *  brûler, geler, prendre un butin ou transférer la vie. Seul l'écrit compte. */
 
 function quotaLibre(duel, cote) {
   if (duel?.moba) duel.moba.creaturesJouees[cote] = false;
@@ -51,15 +51,13 @@ function poser(d, cote, id) {
   return resultat.entite;
 }
 
-test('aucune fiche À distance ne garde de chance de geler ou d’étourdir', () => {
-  const tireurs = RPG_CREATURE_CARDS.filter((carte) => carte.distance);
-  assert.ok(tireurs.length > 30);
-  for (const carte of tireurs) {
-    assert.equal(carte.gelCombatChance, undefined, carte.id);
-    assert.equal(carte.activation?.effet?.gelChance, undefined, carte.id);
-    assert.equal(carte.activation?.effet?.etourdissementChance, undefined, carte.id);
-    assert.doesNotMatch(carte.text, /chances (?:de geler|d’être (?:gelée|étourdie))/u, carte.id);
-  }
+test('les chances écrites sur une carte À distance restent actives', () => {
+  const archere = cardById('archere-viking-du-givre');
+  assert.equal(archere.gelCombatChance, 0.16);
+  assert.match(archere.text, /16 % de chances de geler/u);
+  assert.equal(archere.activation.effet.gelChance, 0.16);
+  assert.equal(cardById('hibou-archer-des-ramures').activation.effet.etourdissementChance, 0.16);
+  assert.equal(cardById('vigie-des-glaces').activation.effet.gelChance, 0.08);
 });
 
 /** Une partie jouable : or, tour et mulligan réglés, tous les jets réussis. */
@@ -71,7 +69,7 @@ function partieEnOr() {
 }
 
 test('un jet favorable ne brûle, ne gèle et n’étourdit plus la cible d’un tir', () => {
-  for (const id of ['tengu-du-mont-ardent', 'scalde-des-runes', 'archere-viking-du-givre']) {
+  for (const id of ['tengu-du-mont-ardent', 'scalde-des-runes']) {
     const d = partieEnOr();
     const cible = poser(d, 'sorcier', 'dune-marchante');
     Object.assign(cible, { atk: 0, pv: 20, pvMax: 20, def: 20 });

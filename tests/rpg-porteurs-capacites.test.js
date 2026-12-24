@@ -251,19 +251,18 @@ test('le Chevalier serpent est un soigneur À distance au bâton de pierre bleue
   assert.match(texteActivation(rpgMobaCartePourApercu(serpent)), /1 PV chaque créature de votre rangée/i);
 });
 
-test('le Hibou archer est une créature nocturne volante à salve de zone', () => {
+test('le Hibou archer est une créature nocturne volante à salve étourdissante', () => {
   const hibou = cardById(HIBOU);
   assert.deepEqual([hibou.element, hibou.rarity, hibou.cost, hibou.atk, hibou.def,
     hibou.distance, hibou.envol, hibou.typeLine, hibou.equipementInspiration,
     hibou.activation.nom, hibou.activation.cible, hibou.activation.effet.type,
     hibou.activation.effet.amount, hibou.activation.effet.cible,
     hibou.activation.zoneCarteId, hibou.activation.effet.exclutSites,
-    hibou.activation.effet.toutesVoies],
+    hibou.activation.effet.toutesVoies, hibou.activation.effet.etourdissementChance],
   ['tenebres', 'rare', 4, 3, 2, true, true, 'Créature — Hibou · Archer', 'arc-long-des-dunes',
-    'Salve de lune noire', 'aucune', 'degats', 1, 'toutes-creatures', HIBOU, true, true]);
-  assert.match(hibou.text, /À distance.*Envol.*1 dégât.*créature d’une rangée adverse au choix/i);
-  assert.doesNotMatch(texteActivation(hibou), /étourdi/i);
-  assert.match(texteActivation(hibou), /1 dégât.*créature d’une rangée adverse au choix.*Recharge pendant trois tours/i);
+    'Salve de lune noire', 'aucune', 'degats', 1, 'toutes-creatures', HIBOU, true, true, 0.16]);
+  assert.match(hibou.text, /À distance.*Envol.*1 dégât.*créature d’une rangée adverse au choix.*16 %/i);
+  assert.match(texteActivation(hibou), /1 dégât.*créature d’une rangée adverse au choix.*16 % de chances.*étourdie.*Recharge pendant trois tours/i);
   assert.match(texteActivation(rpgMobaCartePourApercu(hibou)), /chaque créature de la rangée adverse/i);
   assert.match(rpgMobaNotesCarte(hibou).join(' '), /une rangée.*toutes les voies actives/i);
   assert.doesNotMatch(rpgMobaNotesCarte(hibou).join(' '), /soigne/);
@@ -285,7 +284,7 @@ test('le Chevalier-dragon mythique a son profil et son éveil différé', () => 
   assert.match(texteActivation(c), /Perd Défenseur et gagne Envol et Vol de vie pendant son prochain tour.*fin de ce tour.*Recharge pendant trois tours/i);
 });
 
-test('Duel : la Salve de lune noire ne frappe que la rangée choisie, sans étourdir', () => {
+test('Duel : la Salve de lune noire ne frappe que la rangée choisie et tire un jet par cible', () => {
   const d = partie('Duel');
   const hibou = poser(d, 'joueur', HIBOU, 4);
   const allie = poser(d, 'joueur', LOUP, 0);
@@ -298,15 +297,22 @@ test('Duel : la Salve de lune noire ne frappe que la rangée choisie, sans étou
   premiere.pv = seconde.pv = 3;
   arriere.pv = 2;
   pret(hibou);
-  rpgReglerHasard(d, () => 0);
+  const jetsParCible = new Map([[premiere.id, 0.159], [seconde.id, 0.16]]);
+  const jetsTires = new Set();
+  rpgReglerHasard(d, () => {
+    const cible = [premiere, seconde].find(e => e.pv === 2 && !jetsTires.has(e.id));
+    if (!cible) return 0.99;
+    jetsTires.add(cible.id);
+    return jetsParCible.get(cible.id);
+  });
 
   assert.equal(choisirActivationIA(d, 'joueur', { profil: rpgProfilIA({ niveau: 'recit' }) })?.entiteId, hibou.id);
   const r = rpgActiverCapacite(d, 'joueur', hibou.id, null, { zone: { forme: 'rangee', camp: 'sorcier', ligne: 'front' } });
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(premiere.pv, 2);
-  assert.equal(premiere.etourdissementToursRestants, 0);
+  assert.ok(premiere.etourdissementToursRestants > 0, '0,159 réussit le jet de 16 %');
   assert.equal(seconde.pv, 2);
-  assert.equal(seconde.etourdissementToursRestants, 0);
+  assert.equal(seconde.etourdissementToursRestants, 0, '0,16 échoue au seuil strict');
   assert.equal(arriere.pv, 2, 'le fond adverse est épargné');
   assert.equal(site.pv, 4, 'les Sites ne sont pas des cibles');
   assert.equal(allie.pv, allie.pvMax, 'le camp allié est épargné');
@@ -331,14 +337,23 @@ test('Conquête : la Salve atteint les créatures adverses de toutes les voies a
   const droite = poserVoie(d, 'sorcier', 'guetteur-corbeau', 'right', 0);
   for (const cible of [gauche, centre, droite]) cible.pv = 3;
   pret(hibou);
-  rpgReglerHasard(d, () => 0);
+  const jetsParCible = new Map([[gauche.id, 0.159], [centre.id, 0.16], [droite.id, 0.15]]);
+  const jetsTires = new Set();
+  rpgReglerHasard(d, () => {
+    const cible = [gauche, centre, droite].find(e => e.pv === 2 && !jetsTires.has(e.id));
+    if (!cible) return 0.99;
+    jetsTires.add(cible.id);
+    return jetsParCible.get(cible.id);
+  });
 
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', hibou.id), [{ cibleId: null, zone: { forme: 'rangee-moba', camp: 'sorcier' } }]);
   assert.equal(rpgMobaChoisirActivationIA(d, 'joueur')?.sourceId, hibou.id);
   const r = rpgMobaActiverCapacite(d, 'joueur', hibou.id, rpgMobaChoixActivation(d, 'joueur', hibou.id)[0]);
   assert.ok(r.ok, JSON.stringify(r));
   for (const cible of [gauche, centre, droite]) assert.equal(cible.pv, 2, cible.name);
-  for (const cible of [gauche, centre, droite]) assert.equal(cible.etourdissementToursRestants, 0, cible.name);
+  assert.ok(gauche.etourdissementToursRestants > 0);
+  assert.equal(centre.etourdissementToursRestants, 0);
+  assert.ok(droite.etourdissementToursRestants > 0);
   assert.equal(allie.pv, allie.pvMax, 'les alliées ne sont pas touchées');
 });
 
