@@ -87,6 +87,16 @@ const ACTORS = [
     to: '/dz-dev/rewindscape',
     linkLabel: 'LIRE LE PORTRAIT',
   },
+  {
+    name: 'Anis Laraba',
+    type: 'DÉVELOPPEUR · ALGÉRIE',
+    description:
+      'Chroniques d’Algérie (nom provisoire) : une aventure en vingt chapitres à travers l’histoire du pays, en développement sous Unreal Engine 5.',
+    image: 'https://i.ytimg.com/vi/_SRLUh24MTg/maxres3.jpg',
+    imageAlt: 'Préversion de Chroniques d’Algérie : l’héroïne dans une rue pavée antique, face à des silhouettes bleutées',
+    to: '/dz-dev/anis-laraba',
+    linkLabel: 'LIRE LE PORTRAIT',
+  },
 ];
 
 const actorCount = String(ACTORS.length).padStart(2, '0');

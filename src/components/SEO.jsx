@@ -143,7 +143,7 @@ export const pageMeta = {
   },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
-    description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Last Lion Studio, Xerise, HicoSoft Studio, Dztfix Studio, RewindScape et Micro Club / AGC.',
+    description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Last Lion Studio, Xerise, HicoSoft Studio, Dztfix Studio, RewindScape, Anis Laraba et Micro Club / AGC.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'website',
   },
@@ -153,6 +153,15 @@ export const pageMeta = {
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
     published: '2026-10-18',
+    section: 'Dz Game Dev',
+  },
+  '/dz-dev/anis-laraba': {
+    title: 'Anis Laraba — Chroniques d’Algérie, l’histoire du pays en jeu vidéo — Let’s Play',
+    description: 'Portrait du développeur algérien Anis Laraba : Chroniques d’Algérie (nom provisoire), une aventure en vingt chapitres sous Unreal Engine 5.',
+    image: 'https://i.ytimg.com/vi/_SRLUh24MTg/maxres3.jpg',
+    imageAlt: 'Préversion de Chroniques d’Algérie : l’héroïne dans une rue pavée antique, face à des silhouettes bleutées',
+    type: 'article',
+    published: '2026-12-24',
     section: 'Dz Game Dev',
   },
   '/dz-dev/jana-games': {
