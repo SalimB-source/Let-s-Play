@@ -122,8 +122,8 @@ export const RPG_PLATEAUX = [
     id: 'village-viking',
     nom: 'Le Village Viking',
     lieu: 'Le village du Nord, au bord du fjord enneigé',
-    fichier: 'plateau-village-viking-4k-v3.jpg',
-    resume: 'Un village viking sous la neige, vu strictement d’en haut à 90°, en plan orthographique à vol d’oiseau, sans perspective inclinée : au centre, une vaste place rectangulaire de dalles givrées, entièrement nue pour accueillir les rangées de créatures, bordée d’une fine frise de runes gravées dans la pierre. Aux seuls bords du cadre, les petits toits enneigés de la halle du Jarl et des maisons longues, les sapins, les tas de bûches, les boucliers ronds, les runes, les tonneaux, la corde lovée et deux petits braseros de fer enflammés en bas à droite. Aucun bâtiment ni accessoire n’empiète sur le cœur de la place.',
+    fichier: 'plateau-village-viking-4k-v4.jpg',
+    resume: 'Un village viking sous la neige, vu strictement d’en haut à 90°, en plan orthographique à vol d’oiseau : au centre, une vaste place ronde de dalles givrées, nue pour accueillir les cartes, autour d’un drakkar gravé dans la pierre que cernent des entrelacs et huit boucliers. De chaque côté, les toits de chaume enneigés de deux maisons longues, leurs tonneaux, leurs bûches, leurs enclumes et quatre braseros rougeoyants ; tout au bord, deux bras de fjord charrient leurs glaçons.',
   },
   // Un second terrain nordique, choisi dans le profil : les decks de Neige
   // conservent le Village Viking comme terrain attitré.
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-16';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-17';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

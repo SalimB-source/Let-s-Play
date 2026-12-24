@@ -166,18 +166,20 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 40, color: '#f1ead8', size: 0.024, opacity: 0.42, vx: 0.1, vy: 0.03, sway: 0.12, swayHz: 0.3 }),
     overlay: null,
   }),
-  // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
-  // place dégagée au milieu et les deux braseros enflammés en bas à droite.
-  // Les maisons longues et la halle du Jarl prennent du volume en 3D.
-  // Les autres accessoires restent peints, et la place centrale reste libre.
+  // Le village viking, vu strictement de dessus : deux maisons longues, leurs
+  // tonneaux et leurs braseros viennent du terrain modelé ; la place reste
+  // plate pour les cartes. L'eau, les feux, la fumée : `rpgVillageVivant.js`.
   'village-viking': theme({
-    ambient: '#eaf2ff', ambientIntensity: 0.52, key: '#fff0d8', keyIntensity: 0.66, keyDirection: [-0.62, 0.76, 1], relief: 1.42, roughness: 0.72,
+    ambient: '#eaf2ff', ambientIntensity: 0.56, key: '#fff0d8', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-village-viking-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.78, y: -0.60, z: 0.75, flicker: 0.28 }),
-      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.68, y: -0.79, z: 0.75, flicker: 0.28 }),
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: -0.41, y: 0.70, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: -0.41, y: -0.71, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: 0.41, y: 0.70, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ff9e42', intensity: 0.5, distance: 1.2, x: 0.41, y: -0.71, z: 0.3, flicker: 0.3 }),
     ],
     particles: motes({ count: 125, color: '#ffffff', size: 0.032, opacity: 0.86, vx: 0.055, vy: -0.19, sway: 0.22, swayHz: 0.34, z: 1.25, zSpread: 0.95 }),
-    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.36, speed: 0.06, scale: 1.5 },
+    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.24, speed: 0.06, scale: 1.5 },
   }),
   // La lice des clans : pierre froide, lumière de ciel couvert et givre au vent.
   // Sans braseros ni flammes ; plumes et étincelles restent animées par leurs
@@ -383,25 +385,7 @@ const TABLE_RELIEFS = Object.freeze({
   'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
   'place-du-souk': [],
-  'village-viking': [
-    // Les bâtiments encadrent la place, sans empiéter sur les cartes.
-    {kind:'halle-jarl-3d',u:0.5,v:0.055,size:0.165,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.085,v:0.135,size:0.145,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.915,v:0.135,size:0.145,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.5,v:0.955,size:0.15,angle:270},
-    // Deux bosquets au nord et deux plus petits au sud ferment le village.
-    {kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.15,angle:0},
-    {kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.15,angle:0},
-    {kind:'foret-sapins-3d',u:0.13,v:0.87,size:0.105,angle:0},
-    {kind:'foret-sapins-3d',u:0.87,v:0.87,size:0.105,angle:0},
-    // La crête enneigée ferme l'horizon derrière la halle.
-    {kind:'chaine-montagne',u:0.5,v:0.04,size:0.16,angle:0},
-    // Rochers isolés sur les flancs, en dehors de la zone de jeu.
-    {kind:'rocher',u:0.065,v:0.37,size:0.075,angle:18},
-    {kind:'rocher',u:0.935,v:0.37,size:0.085,angle:42},
-    {kind:'rocher',u:0.065,v:0.66,size:0.085,angle:72},
-    {kind:'rocher',u:0.935,v:0.66,size:0.075,angle:12},
-  ],
+  'village-viking': [],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
   // Relief modelé : plus de colonnes grises ni de pavage par-dessus la peinture.
   'ruines-de-tipaza': [],
