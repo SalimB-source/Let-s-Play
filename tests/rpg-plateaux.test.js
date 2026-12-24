@@ -385,7 +385,8 @@ test('chaque deck de la campagne impose un plateau connu', () => {
   }
   // Le Grand Horloger reçoit dans la salle haute de la Chambre.
   assert.equal(plateauDeDeck('grand-horloger').plateau.id, 'table-des-heures');
-  // Les étages de la Tour du Fjord se battent au village viking.
+  // La Tour du Fjord se bat au village viking, sauf la Valkyrie, sur la lice.
+  assert.equal(plateauDeDeck('valkyrie-du-fjord').plateau.id, 'champ-de-bataille-viking');
   for (const cle of ['gardes-du-fjord', 'meute-des-neiges', 'serment-des-neuf-hivers', 'maitre-des-neuf-hivers']) {
     assert.equal(plateauDeDeck(cle).plateau.id, 'village-viking', `${cle} se bat au village viking`);
   }

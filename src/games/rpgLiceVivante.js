@@ -154,6 +154,8 @@ if (loin < liceSceau.z + 6.0) {
   float angle = fract(atan(bras.x, -bras.y) / 6.2831853);
   float retard = part - angle;
   float traine = smoothstep(0.0, 0.03, retard) * exp(-retard * 7.0) * smoothstep(1.35, 1.0, part) * smoothstep(0.0, 0.05, part);
+  // Elle naît et s'éteint en haut du cercle sans y laisser de coupure.
+  traine *= smoothstep(0.0, 0.07, angle) * smoothstep(1.0, 0.93, angle);
   float entrelacs = smoothstep(106.0, 111.0, loin) * smoothstep(171.0, 166.0, loin);
   liceLueur += vec3(0.42, 0.74, 1.0) * traine * entrelacs * (0.02 + clair * 1.9);
   for (int n = 0; n < ${ombons}; n++) {

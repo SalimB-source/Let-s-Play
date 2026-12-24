@@ -21,7 +21,7 @@ const tailleJpeg = (file) => {
 
 test('la lice viking est un nouveau plateau sélectionnable, avec fond 4K et vignette', () => {
   const plateau = plateauParId('champ-de-bataille-viking');
-  assert.ok(plateau?.choixSeulement);
+  assert.notEqual(plateau.choixSeulement, true, 'également imposée par la Valkyrie du fjord');
   assert.match(plateau.nom, /bataille viking/i);
   assert.match(plateau.resume, /plumes.*flottent/i);
   assert.match(plateau.resume, /au milieu, un Valknut.*triangles entrelacés/i,
