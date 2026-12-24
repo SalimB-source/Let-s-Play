@@ -137,7 +137,7 @@ Quelques tables, pour mémoire :
 | Cour de l'Empereur | `audio/WayOfTheBushidoWithGeishaVocals.mp3`, `CherryBlossomStrings(Extended).mp3` |
 | Plaines de Yōtei | `audio/blades-of-destiny.mp3` |
 | Cimetière des noms effacés / Fosse de l'Oubliée | `Le Sceau de Sang (Instrumental).mp3` et sa variante |
-| Abysses phosphorescentes | `audio/deep-sea-underwater-ambience.mp3` |
+| Abysses phosphorescentes | `audio/coral-sanctuary.mp3` |
 | Sablier renversé | `Desert Solitude with Percussion.mp3` — le thème principal, pour la dernière table du jeu |
 
 Les plateaux d'une même famille partagent parfois un fichier (la route

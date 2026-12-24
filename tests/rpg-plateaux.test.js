@@ -912,3 +912,7 @@ test('la Caravane de Gourara et la Place du Souk jouent « Sands of Fate », san
 test('l’Erg du Sahara joue « Clash of Sands »', () => {
   assert.match(RPG_PLATEAU_MUSIC_FILES['erg-du-sahara'], /audio\/clash-of-sands\.mp3$/);
 });
+
+test('les Abysses phosphorescentes jouent « Coral Sanctuary »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['abysses-phosphorescentes'], /audio\/coral-sanctuary\.mp3$/);
+});
