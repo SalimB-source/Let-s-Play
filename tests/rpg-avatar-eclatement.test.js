@@ -89,7 +89,7 @@ test('le dessin couvre les trois temps sans erreur', () => {
     set: (cible, cle, valeur) => { cible[cle] = valeur; return true; },
   });
   const image = { complete: true, naturalWidth: 10 };
-  for (const u of [0, FISSURE / 2, FISSURE + .01, .5, .8, 1]) dessinerDestruction(ctx, image, 60, u);
+  for (const u of [0, FISSURE / 2, FISSURE + .01, .5, .8, 1]) dessinerDestruction(ctx, image, 50, 62, u);
   assert.ok(appels.includes('drawImage'), 'le portrait est dessiné');
   assert.ok(appels.includes('clip'), 'chaque éclat est découpé');
 });
@@ -105,7 +105,7 @@ test('le composant pose la toile de destruction et reste décoratif', async () =
     assert.match(html, /aria-hidden="true"/, 'purement décoratif');
     assert.match(html, /data-camp="joueur"/);
     assert.match(html, /<canvas class="rpg-avatar-eclatement__toile"/, 'la destruction est dessinée');
-    assert.match(html, /rpg-avatar-eclatement__cratere/, 'la trace calcinée');
+    assert.doesNotMatch(html, /cratere/, 'aucune marque au sol');
     assert.equal(renderToStaticMarkup(React.createElement(Eclatement, { image: null })), '',
       'sans portrait, aucun calque');
     const avecReplique = renderToStaticMarkup(React.createElement(Eclatement, {
@@ -117,7 +117,6 @@ test('le composant pose la toile de destruction et reste décoratif', async () =
     assert.match(avecReplique, /data-phase="replique"/);
     assert.ok(avecReplique.includes(repliqueDefaite('ifrit-ergs')), 'la phrase du personnage est rendue');
     assert.doesNotMatch(avecReplique, /<canvas/, 'rien ne se brise pendant la réplique');
-    assert.doesNotMatch(avecReplique, /__cratere/, 'la trace n’existe pas avant la rupture');
   } finally { await vite.close(); }
 });
 
@@ -161,9 +160,9 @@ test('en cas de double chute les éclats sont nettoyés et peuvent être rejoué
     });
     assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__toile').length, 0, 'la toile est démontée');
     assert.equal(host.querySelectorAll('.rpg-avatar-eclatement').length, 2,
-      'les calques restent : le cratère est la trace du perdant');
-    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__cratere').length, 2);
-    assert.equal(host.querySelectorAll('[data-phase="cratere"]').length, 2);
+      'les calques restent : la place du perdant reste vide');
+    assert.equal(host.querySelectorAll('[class*="cratere"]').length, 0, 'aucune marque au sol');
+    assert.equal(host.querySelectorAll('[data-phase="vide"]').length, 2);
     assert.equal(host.querySelectorAll('.is-eclatant').length, 2, 'les portraits restent masqués');
     assert.equal(host.querySelector('.rpg-overlay button').textContent, 'Rejouer');
     await act(async () => root.render(scene(2)));
@@ -199,7 +198,7 @@ test('la destruction suit l’horloge CSS, l’écran de fin attend, le mouvemen
   assert.match(composant, /setTimeout\(\(\) => setEclate\(true\), dureeAnimation\(attente\)\)/,
     'les éclats prennent le relais à la fin de la réplique');
   assert.match(composant, /setTimeout\(\(\) => setTermine\(true\), dureeAnimation\(attente \+ DUREE_ECLATEMENT_MAX\)\)/,
-    'le cratère reste après le dernier éclat : seul le vol est démonté');
+    'la toile est démontée après la dernière braise');
   assert.match(eclatCss, /prefers-reduced-motion: reduce[\s\S]*?display: none/s);
   assert.match(eclatCss, /prefers-reduced-motion: reduce[\s\S]*?\.rpg-overlay--apres-eclat \{ animation: none; opacity: 1; visibility: visible; \}/);
   assert.match(eclatCss, /\.rpg-battle\.is-reduced \.rpg-avatar-eclatement \{ display: none; \}/);
@@ -241,7 +240,7 @@ test('la table attend la réplique puis l’éclatement avant de s’étendre', 
     'le camp vaincu ne pâlit qu’une fois ses éclats retombés');
 });
 
-test('le perdant dit sa phrase, puis laisse une trace calcinée', () => {
+test('le perdant dit sa phrase, puis ne laisse aucune trace', () => {
   // La réplique : une bulle par camp, du côté libre du plateau.
   assert.match(eclatCss, /\.rpg-avatar-eclatement__replique \{[^}]*max-width: min\(230px, 46vw\)/s,
     'la bulle reste lisible sans envahir la table');
@@ -251,16 +250,14 @@ test('le perdant dit sa phrase, puis laisse une trace calcinée', () => {
     'camp du joueur : la bulle monte');
   assert.match(eclatCss, /animation: rpg-avatar-replique-vie calc\(var\(--rpg-replique-delai, 1600ms\) \* var\(--rpg-anim-scale, 1\)\)/,
     'la bulle vit exactement le temps de la phrase');
-  // La trace : sous l'avatar, sans propriété de mise en page animée.
-  const cratere = corpsDe(eclatCss, '.rpg-avatar-eclatement__cratere {');
-  assert.match(cratere, /left: 50%;[\s\S]*width: 150%;/, 'posée sous le disque, un peu plus large que lui');
-  assert.doesNotMatch(cratere, /(top|right|margin|padding|font-size):\s*[^v]/, 'aucun déplacement de mise en page');
-  assert.match(eclatCss, /@keyframes rpg-avatar-cratere-nait/);
+  // Plus de cratère : la place du perdant reste vide.
+  assert.doesNotMatch(eclatCss, /cratere/);
+  assert.doesNotMatch(composant, /cratere/);
+  // Le calque recouvre le cadre du portrait, quelle que soit sa forme.
+  assert.match(corpsDe(eclatCss, '.rpg-avatar-eclatement {'), /inset: 0;[\s\S]*border-radius: inherit;/);
   assert.match(eclatCss, /@keyframes rpg-avatar-replique-vie/);
-  // Le composant, lui, garde le cratère après le vol des éclats.
-  assert.match(composant, /\{eclate && <span className="rpg-avatar-eclatement__cratere" \/>\}/);
   assert.match(composant, /\{eclate && !termine && <ToileDestruction image=\{image\} \/>\}/);
-  assert.match(composant, /data-phase=\{termine \? 'cratere' : eclate \? 'eclats' : 'replique'\}/);
+  assert.match(composant, /data-phase=\{termine \? 'vide' : eclate \? 'eclats' : 'replique'\}/);
 });
 
 test('chaque avatar du plateau a sa dernière phrase, jamais vide', () => {

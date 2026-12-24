@@ -17,10 +17,9 @@ import { dureeAnimation } from './rpgAnimations.js';
  *  2. **la destruction** (`DUREE_ECLATEMENT_MAX`) : des fissures lumineuses
  *     courent sur le portrait, il se rompt, ses éclats volent en se consumant
  *     et s'effritent en braises dans une fumée sombre (`rpgAvatarEclats.js`,
- *     dessiné sur un canevas qui déborde du médaillon) ;
- *  3. **la trace** : une marque calcinée, encore rougeoyante, reste à
- *     l'endroit exact où le personnage se tenait — jusqu'à la relance, donc
- *     jusqu'au démontage du composant.
+ *     dessiné sur un canevas qui déborde du cadre du portrait) ;
+ *  3. **la place vide** : plus rien ne reste du personnage — ni portrait, ni
+ *     marque au sol — jusqu'à la relance, donc jusqu'au démontage.
  *
  * `image` est l'URL du visage carré déjà utilisé par la plaque : aucune image
  * nouvelle. `replique` est le texte dit par le personnage (voir
@@ -35,11 +34,17 @@ function ToileDestruction({ image }) {
     if (!toile || !disque || typeof requestAnimationFrame === 'undefined') return undefined;
     const ctx = toile.getContext?.('2d');
     if (!ctx) return undefined;
-    const diametre = Math.max(1, disque.offsetWidth);
-    const cote = diametre * (1 + 2 * MARGE_TOILE);
+    const largeur = Math.max(1, disque.offsetWidth);
+    const hauteur = Math.max(1, disque.offsetHeight);
+    // Le rayon des coins du portrait, lu sur l'image du plateau.
+    const imagePlateau = disque.parentElement?.querySelector(':scope > img');
+    const coin = parseFloat(imagePlateau ? getComputedStyle(imagePlateau).borderTopLeftRadius : '') || 6;
+    const cote = Math.max(largeur, hauteur) * (1 + 2 * MARGE_TOILE);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     toile.width = Math.round(cote * dpr);
     toile.height = Math.round(cote * dpr);
+    toile.style.width = `${cote}px`;
+    toile.style.height = `${cote}px`;
     const portrait = new Image();
     portrait.decoding = 'async';
     portrait.src = image;
@@ -55,7 +60,7 @@ function ToileDestruction({ image }) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, toile.width, toile.height);
       ctx.setTransform(dpr, 0, 0, dpr, (cote / 2) * dpr, (cote / 2) * dpr);
-      dessinerDestruction(ctx, portrait, diametre / 2, u, duree / 1000);
+      dessinerDestruction(ctx, portrait, largeur / 2, hauteur / 2, u, { coin, dureeS: duree / 1000 });
       if (u < 1) cadre = requestAnimationFrame(dessiner);
     };
     dessiner();
@@ -87,15 +92,14 @@ export default function RpgAvatarEclatement({ image, camp = 'joueur', replique =
   if (!image) return null;
   return (
     <span
-      className={`rpg-avatar-eclatement${eclate ? ' is-eclate' : ''}${termine ? ' is-cratere' : ''}`}
+      className={`rpg-avatar-eclatement${eclate ? ' is-eclate' : ''}${termine ? ' is-termine' : ''}`}
       data-camp={camp}
-      data-phase={termine ? 'cratere' : eclate ? 'eclats' : 'replique'}
+      data-phase={termine ? 'vide' : eclate ? 'eclats' : 'replique'}
       aria-hidden="true"
     >
       {!eclate && replique && (
         <span className="rpg-avatar-eclatement__replique">{replique}</span>
       )}
-      {eclate && <span className="rpg-avatar-eclatement__cratere" />}
       {eclate && !termine && <ToileDestruction image={image} />}
     </span>
   );

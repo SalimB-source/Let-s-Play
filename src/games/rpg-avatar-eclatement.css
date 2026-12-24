@@ -1,33 +1,27 @@
 /* ── DESTRUCTION DE L'AVATAR ─────────────────────────────────────────────────
-   Le conteneur a exactement la taille du disque doré (`--rpg-eclat-portee`,
-   posé par `rpg-avatars-plateau.css` à partir de la plaque). Le canevas de
-   `RpgAvatarEclatement` déborde de `MARGE_TOILE` diamètres de chaque côté :
-   fissures, éclats, braises et fumée y sont dessinés image par image
-   (`rpgAvatarEclats.js`). La trace calcinée, elle, est un calque CSS qui
-   reste après le dernier éclat. */
+   Le conteneur recouvre exactement le cadre du portrait (rectangle aux coins
+   arrondis, quelle que soit la disposition). Le canevas de
+   `RpgAvatarEclatement` en déborde largement : fissures, éclats, braises et
+   fumée y sont dessinés image par image (`rpgAvatarEclats.js`). Une fois les
+   braises éteintes, la place reste vide : aucune marque au sol. */
 .rpg-avatar-eclatement {
   position: absolute;
-  left: 50%;
-  bottom: 2%;
+  inset: 0;
   z-index: 4;
   display: block;
   box-sizing: border-box;
-  width: var(--rpg-eclat-portee, 84px);
-  height: var(--rpg-eclat-portee, 84px);
-  transform: translateX(-50%);
-  border-radius: 50%;
+  border-radius: inherit;
   pointer-events: none;
   isolation: isolate;
 }
 
-/* Le canevas : centré sur le disque, 1 + 2 × 1,25 diamètres de côté. */
+/* Le canevas : centré sur le portrait, sa taille est posée par le composant
+   (le plus grand côté du cadre, plus `MARGE_TOILE` de chaque côté). */
 .rpg-avatar-eclatement__toile {
   position: absolute;
   left: 50%;
   top: 50%;
   z-index: 2;
-  width: 350%;
-  height: 350%;
   translate: -50% -50%;
   pointer-events: none;
   /* L'horloge du dessin : sa durée suit le réglage de vitesse. */
@@ -96,49 +90,8 @@
   100% { opacity: 0; transform: translateX(-50%) translateY(-4px) scale(.98); }
 }
 
-/* ── LA TRACE, SOUS L'AVATAR ────────────────────────────────────────────────
-   À la rupture, il reste au sol une marque calcinée : un cœur noir, un bord
-   de cendre irrégulier et des braises qui rougeoient encore, lentement. Le
-   calque vit dans le conteneur du disque, donc il occupe exactement la place
-   de l'avatar disparu, et il survit aux éclats jusqu'au démontage. */
-.rpg-avatar-eclatement__cratere {
-  position: absolute;
-  left: 50%;
-  bottom: -8%;
-  z-index: -1;
-  width: 150%;
-  height: 58%;
-  transform: translateX(-50%);
-  border-radius: 48% 52% 46% 54% / 55% 50% 50% 45%;
-  background:
-    radial-gradient(ellipse at 34% 46%, rgba(255, 120, 32, .5) 0 3%, transparent 7%),
-    radial-gradient(ellipse at 66% 58%, rgba(255, 150, 50, .45) 0 2.5%, transparent 6%),
-    radial-gradient(ellipse at 52% 34%, rgba(255, 96, 24, .4) 0 2%, transparent 5%),
-    radial-gradient(ellipse at 50% 48%,
-      rgba(3, 2, 2, .98) 0%,
-      rgba(12, 8, 6, .95) 34%,
-      rgba(36, 22, 14, .82) 58%,
-      rgba(70, 42, 22, .45) 76%,
-      transparent 92%);
-  box-shadow: inset 0 -3px 14px rgba(255, 100, 28, .22), 0 6px 18px rgba(0, 0, 0, .6);
-  /* Elle naît à la rupture (20 % de la destruction), puis ses braises
-     respirent. */
-  animation:
-    rpg-avatar-cratere-nait calc(600ms * var(--rpg-anim-scale, 1)) cubic-bezier(.2, .7, .3, 1) calc(var(--rpg-eclat-maxi, 2200ms) * .2 * var(--rpg-anim-scale, 1)) both,
-    rpg-avatar-braises-respirent calc(2.6s * var(--rpg-anim-scale, 1)) ease-in-out calc(var(--rpg-eclat-maxi, 2200ms) * var(--rpg-anim-scale, 1)) infinite;
-}
-@keyframes rpg-avatar-cratere-nait {
-  0%   { opacity: 0; transform: translateX(-50%) scale(.4); }
-  60%  { opacity: 1; transform: translateX(-50%) scale(1.05); }
-  100% { opacity: 1; transform: translateX(-50%) scale(1); }
-}
-@keyframes rpg-avatar-braises-respirent {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.35); }
-}
-
 /* Un tremblement de la table, bref et retenu, à l'instant de la rupture. */
-.rpg-battle:has(.rpg-avatar-eclatement.is-eclate:not(.is-cratere)) {
+.rpg-battle:has(.rpg-avatar-eclatement.is-eclate:not(.is-termine)) {
   animation: rpg-avatar-screen-shake calc(460ms * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(var(--rpg-eclat-maxi, 2200ms) * .2 * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-avatar-screen-shake, rpg-avatar-screen-shake);
 }
 @keyframes rpg-avatar-screen-shake {
