@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { RPG_STRUCTURES } from '../src/games/rpgStructures.js';
 import { duelCardById } from '../src/games/rpgCards.js';
 import { rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPeutMulligan, rpgRefusAmeliorerStructure } from '../src/games/rpgDuel.js';
+import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDeDepart } from '../src/games/rpgStructuresNiveaux.js';
@@ -122,4 +123,20 @@ test('la carte agrandie annonce l’or de son niveau', () => {
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
     assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 3 }).text, /gagnez 3 or/);
   }
+});
+
+test('la Structure adverse est une cible légale, sauf derrière un Défenseur', () => {
+  const d = enJeu(nouveau());
+  const poser = (cote, carteId) => {
+    const carte = duelCardById(carteId);
+    const entite = { id: `${cote}-${carteId}`, carteId, name: carte.name, atk: 2, pv: 3, ready: true, defenseur: Boolean(carte.defenseur), emplacement: 2 };
+    d[cote].creatures.push(entite);
+    return entite;
+  };
+  const cote = d.tour;
+  const adverse = cote === 'joueur' ? 'sorcier' : 'joueur';
+  const attaquant = poser(cote, 'fennec-des-decombres');
+  assert.ok(rpgCiblesIndividuellesClassique(d, cote, attaquant.id).cibles.includes(structure(d, adverse).id));
+  const defenseur = poser(adverse, 'gardienne-des-portes-de-sable');
+  assert.deepEqual(rpgCiblesIndividuellesClassique(d, cote, attaquant.id).cibles, [defenseur.id]);
 });

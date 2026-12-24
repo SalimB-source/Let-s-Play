@@ -21,9 +21,9 @@ function plateau(cote) {
           data-ligne="${l}" data-creature-slot="${ligne(l)}" data-creature-slot-col="1"
           style="--case-col:1"></span>`).join('');
   return `
-      <div class="card-row card-row--${cote}" data-lignes="true" data-front-tient="true">
+      <div class="card-row card-row--${cote}" data-lignes="true">
         <div class="rpg-creature-slots rpg-creature-slots--${cote === 'equipe' ? 'joueur' : 'ennemi'}"
-          data-lignes="true" data-front-tient="true">${cases}</div>${cartes}
+          data-lignes="true">${cases}</div>${cartes}
       </div>`;
 }
 

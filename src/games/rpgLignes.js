@@ -1,5 +1,4 @@
 import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
-import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 /**
  * Le Sablier — les **deux lignes** du champ de bataille.
  *
@@ -22,31 +21,12 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  *
  * ## La règle
  *
- * **Tant qu'une créature accessible tient le front, le fond est hors de portée**
- * des attaques ordinaires. En duel individuel classique, l’appelant ne fournit
- * que les créatures de la colonne de l’attaquant. Une infiltrée qu'on ne peut pas viser ne protège
- * pas le fond : sinon il serait impossible de dégager la ligne. Avec
- * Clairvoyance ou Infiltration, elle est visible et fait à nouveau écran.
- * **Envol** et l'**Attaque ciblée** (`coupRapide`) passent la ligne. L'Infiltration ignore
- * la priorité des Défenseurs, mais ne donne pas de portée supplémentaire.
+ * Les lignes rangent les créatures, elles ne les protègent pas : une mêlée au
+ * front ne couvre ni une créature du fond, ni son sorcier. Seuls les
+ * **Défenseurs** arrêtent les attaques, où qu'ils se tiennent (voir
+ * `choixAttaque` dans `rpgDefenseur.js`).
  *
- * Le **Défenseur** attire les attaques accessibles depuis sa ligne — les
- * deux règles se composent, le filtre de
- * ligne s'applique **avant** la priorité des Défenseurs (voir
- * `rpgCiblesIndividuellesClassique`).
- *
- * ## Ce que la règle ne fait pas
- *
- * - **Les sorts ne sont pas concernés** : une magie garde toutes ses cibles.
- *   Seules les attaques de créature suivent la ligne, sinon le fond serait
- *   invulnérable.
- * - **Front tombé, plus de protection** : dès qu'aucune créature ne tient le
- *   front, le fond redevient une cible ordinaire. C'est ce qui empêche la
- *   règle de figer une partie — un camp réduit à ses archers reste attaquable.
- * - **Hors duel à lignes** (`duel.lignes !== true`) : aucune créature n'a de
- *   case de fond, `ligneDe` rend toujours `front`, et le filtre ne retire rien.
- *   Les modes historiques, le MOBA et les parties sauvegardées d'avant les
- *   lignes gardent donc exactement leur comportement.
+ * Les sorts et les effets qui désignent une ligne continuent de la lire.
  *
  * ## La géométrie
  *
@@ -56,8 +36,6 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  * ligne change de case, et une sauvegarde relue retrouve sa ligne toute seule.
  */
 
-import { campDeLaCreature } from './rpgChamp.js';
-import { attaqueDirectePermise, estDefenseur } from './rpgDefenseur.js';
 import { duelCardById } from './rpgCards.js';
 
 export const RPG_LIGNE_FRONT = 'front';
@@ -180,80 +158,6 @@ export function casesLibresPour(camp, carte, maximum = RPG_LIGNES_CHAMP_MAX, san
  *  n'entre pas, plutôt que d'aller se cacher derrière la ligne du joueur. */
 export function caseParDefaut(carte, libres = []) {
   return libres.find((index) => caseAutorisee(carte, index)) ?? null;
-}
-
-/** Une créature vivante tient-elle le front de ce camp ? */
-export function frontTient(creatures = []) {
-  return creatures.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT);
-}
-
-/** Cette cible est-elle abritée derrière la ligne de son camp, pour cet
- *  attaquant-là ? Une infiltrée invisible ne fait pas écran : on ne peut
- *  pas la combattre pour dégager le fond. Clairvoyance (ou Infiltration)
- *  la rend visible et rétablit sa protection. Envol et l’Attaque ciblée
- *  passent au-dessus de cette ligne. */
-export function ligneProtege(attaquant, cible, creaturesCible = []) {
-  if (ligneDe(cible) !== RPG_LIGNE_FOND) return false;
-  if (attaquant?.coupRapide || attaquant?.envol) return false;
-  return creaturesCible.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT
-    && peutViserEnCombat(attaquant, entite) && (attaquant?.envol || attaquant?.distance || !entite?.envol));
-}
-
-/** Les cibles que cet attaquant peut réellement désigner, une fois le fond
- *  retiré. En duel individuel, les listes sont déjà limitées à la colonne
- *  et aux créatures accessibles. L'ordre des cibles survivantes est conservé : les appelants
- *  gardent leurs priorités (Défenseur, voie du MOBA, protection d'élément). */
-export function filtreLigne(attaquant, creaturesCible = [], cibles = []) {
-  if (!frontTient(creaturesCible)) return cibles;
-  return cibles.filter((cible) => !ligneProtege(attaquant, cible, creaturesCible));
-}
-
-/**
- * Le **sorcier adverse** se frappe **à portée**, comme une créature.
- *
- * L'attaque directe — celle qui frappe le sorcier lui-même plutôt qu'une
- * créature — garde ses conditions de base (`attaqueDirectePermise` : plus rien
- * à frapper, envol sans Défenseur, infiltration seule). Les lignes y ajoutent
- * une règle de **portée** : le sorcier se tient derrière le fond de son camp,
- * et ce qui le protège dépend de la nature de l'attaquant.
- *
- * - une **mêlée**, même volante, ne le frappe pas tant qu'un **tireur**
- *   adverse est présent, même si ce tireur ne peut pas être ciblé ;
- * - un **tireur** sans Attaque ciblée ne le frappe pas tant que des **mêlées**
- *   au sol font écran en face ;
- * - l'**Attaque ciblée** choisit sa cible : elle passe les lignes, mais une
- *   volante ou un Défenseur adverse attire toujours les coups.
- *
- * « Tireur » se lit comme partout ailleurs (`porteeDe`, `ligneObligee`) :
- * marqué « À distance » **ou** porteur de l'Attaque ciblée — Fériel
- * tire sans le mot-clé « À distance », et couvre son sorcier comme les
- * autres tireurs, dont la Chevalière à l’arbalète.
- *
- * Hors des lignes (`duel.lignes !== true`) ou au MOBA (qui a des voies, pas de
- * front ni de fond), la fonction rend exactement ce que rendait
- * `attaqueDirectePermise`.
- */
-const estTireur = (entite) => Boolean(entite?.distance || entite?.coupRapide);
-
-// `cote` fait partie de la signature des appelants : la couverture se lit sur
-// les créatures adverses reçues, pas sur le camp.
-export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = [], ciblesAtteignables = null, cote = null) {
-  if (estDefenseur(attaquant)) return false;
-  const adverses = (creaturesAdverses ?? []).filter(Boolean);
-  const contexte = { duel, cote: cote === 'joueur' ? 'sorcier' : cote === 'sorcier' ? 'joueur' : null };
-  if (!lignesActives(duel) || duel?.moba) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte);
-  if (attaquant?.envol && adverses.some(possedeClairvoyance)) return false;
-  if (attaquant?.coupRapide) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte);
-  if (!attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte)) return false;
-  // Envol ignore les écrans pour choisir une créature, mais ne permet pas
-  // de tirer directement sur le sorcier lorsqu'une cible reste atteignable.
-  // À distance : les mêlées au sol font écran au sorcier. Une mêlée volante ne
-  // fait pas écran — elle ne couvre pas le sol. Les cibles atteignables
-  // restent soumises aux conditions de frappe directe, plus haut.
-  if (estTireur(attaquant)) return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && !estTireur(entite) && !entite.envol);
-  // La règle commune couvre aussi les tireurs inaccessibles. Conserver le
-  // contrôle historique pour les instantanés incomplets sans PV explicites.
-  return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && estTireur(entite) && (attaquant?.envol || !entite.envol));
 }
 
 /** Le nombre de cases du champ de ce duel : huit quand les lignes sont

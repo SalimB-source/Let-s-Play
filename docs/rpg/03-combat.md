@@ -193,20 +193,23 @@ Trois rounds, cinq décisions, **zéro milliseconde**. C'est la cible du jeu.
 - **Défaite = retour au dernier palier**, objets consommés perdus, rien
   d'autre.
 
-### Couverture du sorcier par les tireurs
+### Qui peut attaquer quoi
 
-Une créature de mêlée ne peut pas attaquer directement le sorcier tant qu’un
-tireur adverse (À distance ou Attaque ciblée) est présent. En duel et PvP,
-cette couverture ne dépend pas de sa colonne ; en Conquête, elle concerne la
-voie attaquée. Envol sur l’attaquant ne contourne pas cette couverture.
+Cette règle vaut pour le duel, le PvP et la Conquête. Elle vit dans
+`choixAttaque` (`src/games/rpgDefenseur.js`).
 
-Le tireur protège son sorcier même s’il est gelé, infiltré ou protégé : la
-possibilité de le cibler et sa présence sont deux conditions distinctes. Seule
-exception : une volante, tireuse ou Défenseur, ne protège pas son sorcier d’une
-mêlée au sol, qui ne peut pas la viser et resterait sinon sans aucune attaque.
-Pour la même raison, une volante placée devant une créature À distance ne la
-couvre pas contre cette mêlée : le tireur reste une cible.
-Les règles pour attaquer les créatures ne changent pas. La couverture est
-relue à la déclaration et à la résolution : un tireur arrivé entre les deux
-empêche les dégâts directs. Le départ du dernier tireur lève cette seule
-restriction, sans supprimer les autres conditions de frappe directe.
+- Une créature attaque une créature adverse au choix ou directement le sorcier
+  (en Conquête, sa voie). Ni la colonne, ni la ligne, ni les autres créatures
+  ne l'en empêchent.
+- **Seul un Défenseur protège son camp** : les attaques doivent le viser en
+  premier, y compris contre le sorcier, une créature À distance ou une autre
+  voie. Une mêlée sans Défenseur ne couvre personne.
+- **Envol** passe au-dessus des Défenseurs au sol pour attaquer le sorcier ou
+  une créature À distance ; les autres créatures restent protégées. Si l'un des
+  Défenseurs a Envol, la volante doit attaquer un Défenseur.
+- **Infiltration** ignore tous les Défenseurs.
+- Un Défenseur que l'attaquant ne peut pas viser n'arrête pas l'attaque : un
+  Défenseur volant ne retient donc pas une mêlée au sol.
+- Le choix est relu à la résolution : un Défenseur arrivé pendant la réponse
+  annule une frappe directe, mais ne détourne pas une attaque contre une
+  créature déjà désignée.

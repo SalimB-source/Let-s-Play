@@ -65,6 +65,20 @@ export const RPG_DECORS_ANIMES = {
   'cimetiere-des-noms-effaces': { type: 'brume', couleur: '#9684b5' },
   'cour-du-fleau': { type: 'brume', couleur: '#a45f69' },
   'desert-de-verre': { type: 'cristal' },
-  'abysses-phosphorescentes': { type: 'caustiques' },
+  // Abysses vues de dessus (peinture v3) : tout vit dans la scène 3D, voir
+  // `rpgAbysseVivant.js`. Le calque SVG n'ajoute que ses bulles.
+  'abysses-phosphorescentes': {
+    type: 'caustiques',
+    abysse: {
+      sceau: [598, 357],
+      algues: [[112, 460, 105, 75], [150, 162, 52, 38], [1112, 88, 90, 75], [1088, 250, 72, 52], [1092, 642, 92, 72]],
+      anemones: [[218, 62, 28], [118, 230, 46], [183, 183, 24], [295, 478, 32], [180, 520, 28], [110, 575, 20], [118, 645, 20],
+        [1038, 125, 46], [1097, 375, 34], [975, 198, 24], [1115, 520, 30], [1050, 712, 38]],
+      fosses: [
+        'M0 0L0 800L40 800L51 759L78 743L80 726L93 710L90 688L98 666L86 633L65 623L43 628L35 619L45 600L78 596L85 581L60 537L37 522L53 468L31 453L29 443L60 408L100 396L113 371L94 348L72 353L57 349L49 322L30 312L29 294L55 278L66 249L63 226L73 207L96 200L109 180L108 165L122 141L121 98L88 81L57 18L61 0Z',
+        'M1050 0L1068 28L1086 31L1098 45L1129 46L1142 63L1159 67L1166 77L1151 102L1153 118L1147 126L1101 130L1082 147L1105 215L1122 238L1120 251L1098 265L1100 275L1131 301L1118 343L1134 359L1163 357L1175 371L1171 444L1163 451L1137 451L1126 461L1125 488L1140 511L1139 543L1114 579L1099 581L1092 589L1105 609L1123 612L1142 603L1159 616L1161 627L1147 643L1156 662L1154 692L1133 712L1099 705L1090 720L1103 744L1122 760L1125 782L1119 800L1200 800L1200 0Z',
+      ],
+    },
+  },
   'iles-celestes': { type: 'aurore' },
 };

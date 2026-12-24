@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
+import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 import { directionMer } from '../src/games/rpgMerPeinte.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
@@ -120,7 +121,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -857,12 +858,21 @@ test('les deux plateaux d’un duel partagé disposent chacun de leur scène 3D'
 });
 
 
-test('les Abysses gardent un relief visible si le rendu WebGL est indisponible', () => {
-  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]\s*\{[^}]*opacity: 1/s);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\] \.rpg-table-3d__canvas\s*\{[^}]*display: none/s);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::before/);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::after/);
+test('les Abysses ont leur relief modelé, leurs lueurs animées, et leur peinture sans WebGL', () => {
+  const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
+  assert.ok(!lire('rpg-battle.css').includes('data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]'),
+    'aucun dégradé ne recouvre la peinture quand la 3D manque');
+  const theme = tableSceneTheme('abysses-phosphorescentes');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  assert.deepEqual(theme.reliefs, []);
+  const scene = lire('rpgTableScene.js');
+  assert.match(scene, /hasTerrainRelief = plateauId === 'abysses-phosphorescentes' && !hasModeledTerrain/, 'l’ancien terrain ne cache plus la peinture');
+  assert.match(scene, /vivant = installerAbysseVivant\(tableMaterial, abysse\)/);
+  assert.ok(THREE.ShaderLib.standard.fragmentShader.includes('#include <emissivemap_fragment>'));
+  const { abysse } = RPG_DECORS_ANIMES['abysses-phosphorescentes'];
+  for (const [x] of [...abysse.algues, ...abysse.anemones]) assert.ok(x < 300 || x > 900, 'rien n’ondule sous les cartes');
+  for (const contour of abysse.fosses) assert.match(contour, /^M[\d ML]+Z$/);
 });
 
 test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repli', () => {
@@ -956,8 +966,8 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
 
 test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que de repli', () => {
   const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
-  assert.match(lire('rpgTableScene.js'), /if \(mers\) mer = installerMerPeinte\(tableMaterial, mers\)/);
-  assert.match(lire('rpgTableScene.js'), /mer\?\.animer\(elapsed\)/, 'la mer avance avec l’horloge de la scène');
+  assert.match(lire('rpgTableScene.js'), /if \(mers\) vivant = installerMerPeinte\(tableMaterial, mers\)/);
+  assert.match(lire('rpgTableScene.js'), /vivant\?\.animer\(elapsed\)/, 'la mer avance avec l’horloge de la scène');
   for (const cote of ['joueur', 'adverse', 'entier']) {
     assert.ok(lire('rpg-decor-anime.css').includes(`.rpg-table-3d--${cote}.is-ready ~ .rpg-decor-anime--${cote} [data-peint-animation="mer"]`));
   }

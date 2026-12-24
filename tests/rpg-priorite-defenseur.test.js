@@ -32,7 +32,7 @@ test('un Défenseur hors de portée ne provoque pas d’avertissement', () => {
 
 test('Conquête : les Défenseurs imposent la priorité à travers les voies, sauf Infiltration', () => {
   const m = mobaNouveau(); m.centerJoined = { side: 'joueur', laneId: null };
-  const a = creature('a', { mobaLane: 'center', coupRapide: true, envol: true });
+  const a = creature('a', { mobaLane: 'center', coupRapide: true });
   const garde = creature('g', { mobaLane: 'left', defenseur: true });
   const cible = creature('c', { mobaLane: 'right' });
   const d = partie(a, [garde, cible], m);
@@ -52,9 +52,9 @@ test('Conquête : les Défenseurs imposent la priorité à travers les voies, sa
   assert.ok(rpgMobaCiblesIndividuelles(d, 'joueur', a.id).cibles.includes('c'), 'Infiltration ignore les Défenseurs et choisit à travers les voies');
 });
 
-test('Défenseur seul avec Infiltration : pas de priorité visible, mais pas de frappe ciblée directe', () => {
+test('Défenseur seul avec Infiltration : ni priorité visible, ni protection du sorcier', () => {
   const a = creature('a', { coupRapide: true }), garde = creature('g', { defenseur: true, infiltration: true });
   const info = prioriteDefenseurVisuelle(partie(a, [garde]), 'joueur', a.id);
   assert.equal(info, null);
-  assert.equal(rpgCiblesIndividuellesClassique(partie(a, [garde]), 'joueur', a.id).directe, false);
+  assert.equal(rpgCiblesIndividuellesClassique(partie(a, [garde]), 'joueur', a.id).directe, true);
 });

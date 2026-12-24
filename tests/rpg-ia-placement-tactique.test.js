@@ -37,14 +37,14 @@ test('le Défenseur couvre une colonne exposée plutôt que se regrouper au cent
   assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', e.id).cibles, [garde.id]);
 });
 
-test('un corps au front protège un soutien arrière attaquable', () => {
+test('seul un Défenseur au front protège un soutien arrière', () => {
   const d = partie();
   const soutien = poser(d, 'sorcier', 'scribe-des-feuillets', 7);
   const e = poser(d, 'joueur', 'chien-du-guet', 3, { atk: 4 });
   assert.ok(rpgCiblesIndividuellesClassique(d, 'joueur', e.id).cibles.includes(soutien.id));
-  const index = placement(d, 'chien-du-guet');
-  assert.equal(index, 3);
-  poser(d, 'sorcier', 'chien-du-guet', index);
+  const corps = poser(d, 'sorcier', 'chien-du-guet', 3);
+  assert.ok(rpgCiblesIndividuellesClassique(d, 'joueur', e.id).cibles.includes(soutien.id));
+  corps.defenseurAccorde = true;
   assert.ok(!rpgCiblesIndividuellesClassique(d, 'joueur', e.id).cibles.includes(soutien.id));
 });
 

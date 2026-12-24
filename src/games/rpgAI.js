@@ -13,7 +13,7 @@ import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
 import { casesLibresPour, ligneDePose, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
-import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
+import { choixAttaque, estDefenseur } from './rpgDefenseur.js';
 import { plafondSoinCreature, defenseSansArmure, defenseMaxSansArmure, armureRestante } from './rpgArmure.js';
 /**
  * Le cerveau du sorcier — décisions tactiques de l’IA du duel.
@@ -828,7 +828,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
   const candidats = attaquants.map((attaquant) => ({
     attaquant,
     cibles: duel.moba
-      ? ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant, duel[autre(cote)].creatures, { duel, cote: autre(cote) })
+      ? choixAttaque(attaquant, ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible))).cibles
       : rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
         .map(id => duel[autre(cote)].creatures.find(cible => cible.id === id)).filter(Boolean),
   }));

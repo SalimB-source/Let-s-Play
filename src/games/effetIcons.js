@@ -696,17 +696,17 @@ export function effetDeLigne(carte, ligne = '') {
 /** La définition de chaque effet, au féminin de « la créature » (ou de la carte). */
 export const EFFET_DEFINITIONS = {
   reactionTourAdverse: 'Si sa condition est remplie, vous pouvez jouer cette carte pendant votre phase principale, sans sacrifice ni invocation normale. Sinon, vous pouvez l’invoquer normalement pendant votre tour.',
-  envol: 'Peut viser une créature au sol ou en vol, partout sur le plateau, et passer l’écran d’une créature À distance. Une attaque normale de mêlée au sol ne peut pas la viser ; À distance, Attaque ciblée et les autres créatures avec Envol le peuvent. Un Défenseur impose sa priorité, sauf à une créature avec Infiltration. Envol ne permet pas de frapper directement le sorcier lorsqu’une cible de créature reste atteignable ; Clairvoyance adverse bloque aussi cette frappe directe.',
+  envol: 'Seuls Envol, À distance et Attaque ciblée peuvent la viser. Elle passe au-dessus des Défenseurs pour attaquer le sorcier ou une créature À distance, sauf si l’adversaire contrôle un Défenseur avec Envol.',
   infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Utiliser un effet activé (y compris celui d’une arme) ou un effet de réponse lui fait aussi perdre Infiltration dès son annonce, même si cet effet est ensuite contré. Une nouvelle Infiltration peut lui être accordée. Ne peut pas être ciblée par des sorts, même alliés, tant qu’elle a Infiltration. Les effets activés ne peuvent pas non plus la cibler. Les zones, arrivées et morts restent possibles.',
-  clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
+  clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
   rapidite: 'Peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Sans Rapidité, elle attend le prochain tour de son camp.',
   furtif: 'Cette créature est détruite à la fin du tour où elle arrive en jeu.',
-  coupRapide: 'Peut viser une créature adverse n’importe où sur le plateau et passer l’écran d’une créature À distance. Un Défenseur attire quand même son attaque, sauf si l’attaquante a Infiltration. Elle ne peut viser directement le sorcier que sans créature adverse dans sa colonne (ou sa voie en Conquête). Contre une créature, inflige ses dégâts sans riposte ordinaire, même si la cible a À distance ou Attaque ciblée ; seule une capacité explicite de Contre-attaque peut encore frapper l’attaquante.',
+  coupRapide: 'Attaque une créature sans subir sa riposte ordinaire ; seule une Contre-attaque peut encore la frapper. Peut viser une créature avec Envol. Un Défenseur adverse doit être attaqué en premier, sauf si l’attaquante a Infiltration.',
   coupCritique: 'En combat, 8 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
   blocage: 'Mode Défendre : à chaque attaque subie, 16 % de chances de gagner +2 DEF jusqu’à la fin du tour. Actif jusqu’au début de votre prochain tour. Les bonus gagnés se cumulent.',
-  defenseur: 'Ne peut pas attaquer. Peut bloquer et riposter normalement. Tant qu’un Défenseur adverse peut être visé, les attaques doivent le choisir, même avec Attaque ciblée ou Envol. Infiltration ignore cette priorité. Si plusieurs Défenseurs peuvent être visés, l’attaquant choisit entre eux. Une créature À distance protégée par une mêlée reste inaccessible aux attaques ordinaires ; Attaque ciblée et Envol passent cet écran.',
+  defenseur: 'Ne peut pas attaquer, mais riposte normalement. Protège le sorcier et les autres créatures : les attaques adverses doivent viser un Défenseur en premier, au choix s’il y en a plusieurs. Infiltration l’ignore. Envol passe au-dessus pour attaquer le sorcier ou une créature À distance, sauf si un Défenseur a aussi Envol.',
   furie: (n) => `Tant qu’elle est blessée, hors armure des armes, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
   fauchage: 'En Duel, quand elle frappe une créature, elle inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible sur la même rangée uniquement, sans toucher les diagonales ni les autres rangées.',
@@ -922,17 +922,17 @@ export function definitionPastille(pastille) {
 // Le sens d'un mot-clé en une ou deux phrases, pour la carte agrandie en partie.
 // Les cas particuliers restent dans la définition complète du catalogue.
 const EFFET_DEFINITIONS_COURTES = {
-  clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter. Empêche l’Envol adverse de frapper directement votre sorcier.',
+  clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter.',
   infiltration: 'Ne peut être visée que par Infiltration ou Clairvoyance, et jamais par un sort ou un effet activé. Sa première attaque ignore les Défenseurs et la riposte, puis elle perd Infiltration.',
   coupCritique: 'Peut multiplier ses dégâts en combat (8 % de chances par source). Toujours réussi contre une créature déjà blessée.',
-  defenseur: 'Ne peut pas attaquer. Les attaques adverses doivent la viser en premier.',
+  defenseur: 'Ne peut pas attaquer. Protège le sorcier et les autres créatures : les attaques adverses doivent la viser en premier.',
   contreAttaque: 'Riposte aussi aux attaques à distance, aux Attaques ciblées et aux effets de créature adverses.',
   esquive: '8 % de chances d’éviter une attaque ou un effet de créature adverse. Les sources se cumulent.',
   overkill: 'Les dégâts en trop sur une créature touchent aussi le sorcier adverse et, en Duel, la créature derrière elle.',
-  envol: 'Peut viser n’importe quelle créature. Seuls Envol, À distance et Attaque ciblée peuvent l’attaquer.',
+  envol: 'Passe au-dessus des Défenseurs pour attaquer le sorcier ou une créature À distance, sauf face à un Défenseur avec Envol. Seuls Envol, À distance et Attaque ciblée peuvent l’attaquer.',
   fauchage: 'Inflige aussi la moitié de ses dégâts aux créatures voisines de sa cible, sur la même rangée.',
   bouclier: 'Bloque le premier effet de créature adverse qui la touche, puis se brise. Les attaques passent.',
-  coupRapide: 'Peut viser une créature adverse n’importe où et la frappe sans subir sa riposte. Les Défenseurs restent prioritaires.',
+  coupRapide: 'Attaque une créature sans subir sa riposte, même si elle a Envol. Les Défenseurs restent prioritaires.',
   abordage: 'Capture une créature adverse, selon la condition écrite sur la carte. Elle revient en jeu si son capteur meurt.',
 };
 

@@ -30,7 +30,7 @@ test('Duel : une attaque ordinaire peut choisir toute créature adverse sans Dé
   assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id).cibles, [premiere.id, autreVoie.id]);
 });
 
-test('Duel : une mêlée protège une créature À distance derrière elle ; Attaque ciblée passe l’écran', () => {
+test('Duel : une mêlée ne protège pas une créature À distance derrière elle', () => {
   const d = partie(); d.lignes = true;
   const attaquant = poser(d, 'joueur');
   const ecran = poser(d, 'sorcier');
@@ -40,13 +40,13 @@ test('Duel : une mêlée protège une créature À distance derrière elle ; Att
   tireur.emplacement = 4; tireur.distance = true;
   let cibles = rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id).cibles;
   assert.ok(cibles.includes(ecran.id));
-  assert.ok(!cibles.includes(tireur.id));
+  assert.ok(cibles.includes(tireur.id));
   attaquant.coupRapide = true;
   cibles = rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id).cibles;
   assert.ok(cibles.includes(tireur.id));
 });
 
-test('Duel : Envol passe l’écran de mêlée et Défenseur attire même une Attaque ciblée distante', () => {
+test('Duel : Défenseur attire une Attaque ciblée distante ; Envol peut le viser ou passer au-dessus', () => {
   const d = partie(); d.lignes = true;
   const attaquant = poser(d, 'joueur');
   const sansInteret = poser(d, 'sorcier');
@@ -57,7 +57,7 @@ test('Duel : Envol passe l’écran de mêlée et Défenseur attire même une At
   attaquant.coupRapide = true;
   assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id).cibles, [garde.id]);
   attaquant.coupRapide = false; attaquant.envol = true;
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id).cibles, [garde.id]);
+  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', attaquant.id), { cibles: [garde.id], directe: true });
 });
 
 test('Duel : Infiltration reste l’exception qui ignore les Défenseurs', () => {
@@ -79,7 +79,7 @@ test('Effet de zone d’attaque : les trois cases en face sont dans le carré de
   assert.equal(cibleDegatsActivationAccessible(duel, 'joueur', source, 'sorcier', { id: 'loin', emplacement: 7 }, { zoneAttaqueSource: true }), false);
 });
 
-test('MOBA : une mêlée couvre une cible À distance dans sa voie, Attaque ciblée passe l’écran', () => {
+test('MOBA : une mêlée ne couvre pas une cible À distance dans sa voie', () => {
   const d = {
     tour: 'joueur', moba: mobaNouveau(),
     joueur: { creatures: [{ id: 'attaquant', carteId: 'ashigaru-des-braises', mobaLane: 'left', atk: 3, pv: 4 }] },
@@ -88,7 +88,7 @@ test('MOBA : une mêlée couvre une cible À distance dans sa voie, Attaque cibl
       { id: 'tireur', carteId: 'ashigaru-des-braises', mobaLane: 'left', distance: true, atk: 3, pv: 4 },
     ] },
   };
-  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', 'attaquant', 'left').cibles, ['ecran']);
+  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', 'attaquant', 'left').cibles, ['ecran', 'tireur']);
   d.joueur.creatures[0].coupRapide = true;
   assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', 'attaquant', 'left').cibles, ['ecran', 'tireur']);
 });

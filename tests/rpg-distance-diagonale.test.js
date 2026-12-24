@@ -83,10 +83,10 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
     const cible = poser(d, adv, 'sonneur-fele', 6);
     Object.assign(cible, { pv: 20, pvMax: 20, def: 20, atk: 0 });
     a.coupRapide = false;
-    assert.ok(!choix(d, cote, a).cibles.includes(cible.id), 'une mêlée protège le fond contre un tir ordinaire');
+    assert.ok(choix(d, cote, a).cibles.includes(cible.id), 'une mêlée ne protège pas le fond');
     assert.ok(choix(d, cote, a).cibles.includes(ecran.id));
     a.coupRapide = true;
-    assert.ok(choix(d, cote, a).cibles.includes(cible.id), 'Attaque ciblée traverse l’écran sans perdre la diagonale');
+    assert.ok(choix(d, cote, a).cibles.includes(cible.id), 'Attaque ciblée garde la diagonale');
     if (pvp) assert.ok(rpgCiblesIndividuellesClassique(rpgPvpVue(d, cote), 'joueur', a.id).cibles.includes(cible.id));
     assert.ok(declare(d, cote, a, cible.id, pvp).ok);
     const pv = cible.pv, pvSource = a.pv;

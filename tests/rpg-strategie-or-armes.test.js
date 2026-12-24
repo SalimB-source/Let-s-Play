@@ -86,25 +86,25 @@ test('Conquête : l’IA choisit une voie menacée à défendre',()=>{
  assert.equal(JSON.stringify(d),before); assert.equal(choix?.lane,'right');
 });
 
-test('Conquête : l’IA accepte un sacrifice pour achever une menace avec une seconde attaque',()=>{
+test('Conquête : l’IA accepte un sacrifice pour achever un Défenseur menaçant avec une seconde attaque',()=>{
  const d=partie(true); const cible=poser(d,'joueur','chien-du-guet','left',0);
  const a=poser(d,'sorcier','chien-du-guet','left',0), b=poser(d,'sorcier','chien-du-guet','left',1);
- cible.atk=8;cible.pv=cible.pvMax=cible.def=5;
+ cible.atk=8;cible.pv=cible.pvMax=cible.def=5;cible.defenseurAccorde=true;
  a.atk=3;a.pv=a.pvMax=a.def=1;b.atk=3;b.pv=b.pvMax=b.def=1;
  d.tour='sorcier'; const avant=JSON.stringify(d); const choix=rpgMobaChoisirAttaqueIndividuelleIA(d,'sorcier');
  assert.equal(JSON.stringify(d),avant); assert.equal(choix?.cibleId,cible.id);
 });
 
 
-test('Duel à lignes : l’IA place son front devant la colonne menacée',()=>{
+test('Duel à lignes : l’IA pose à la case qu’elle a choisie, sans devoir couvrir une colonne',()=>{
  const d=partie(); d.lignes=true; d.modeMana='essai';
  d.joueur.creatures=[{id:'menace',carteId:'chien-du-guet',emplacement:2,atk:8,pv:5}];
  d.sorcier.creatures=[];
  const carte=cardById('chien-du-guet');
- assert.equal(rpgEmplacementSorcierIA(d,carte),2);
+ const prevu=rpgEmplacementSorcierIA(d,carte); assert.ok(Number.isInteger(prevu));
  d.tour='sorcier';d.sorcier.main=['chien-du-guet'];d.sorcier.invocationNormaleJouee=false;
  d.annonce={cote:'sorcier',carteId:'chien-du-guet',cibleId:null}; d.fenetreReponse=true;
- const pose=rpgSorcierResoudreAnnonce(d); assert.ok(pose.ok,JSON.stringify(pose)); assert.equal(pose.entite.emplacement,2);
+ const pose=rpgSorcierResoudreAnnonce(d); assert.ok(pose.ok,JSON.stringify(pose)); assert.equal(pose.entite.emplacement,prevu);
 });
 
 test('destruction alliée et mort sans source ne distribuent pas la prime hostile',()=>{

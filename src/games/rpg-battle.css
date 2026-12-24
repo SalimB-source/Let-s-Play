@@ -2858,24 +2858,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 0 4px rgba(8, 24, 26, .9), 0 0 24px rgba(91, 240, 218, .72), 0 12px 28px rgba(0, 0, 0, .72);
   animation: rpg-target-pulse 1.2s ease-in-out infinite alternate;
 }
-/* La pulsation cyan habituelle éclaire la carte via `filter: brightness(...)`.
-   Au repos, une créature engagée reste grise même si elle est ciblable. Au
-   survol, elle reprend la pulsation colorée comme les autres cartes. */
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable {
-  animation-name: rpg-target-pulse-engage;
-}
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:focus-visible {
-  animation-name: rpg-target-pulse;
-}
-@media (hover: hover) and (pointer: fine) {
-  .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:hover {
-    animation-name: rpg-target-pulse;
-  }
-}
-@keyframes rpg-target-pulse-engage {
-  from { filter: grayscale(1) brightness(.72); }
-  to { filter: grayscale(1) brightness(.84); }
-}
 
 .rpg-card.is-protege::after {
   content: '◇';
@@ -3182,7 +3164,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #9aa48a;
 }
 .card-table--plateau-abysses-phosphorescentes {
-  background-color: #adc1b8;
+  background-color: #2c4a50;
 }
 .card-table--plateau-iles-celestes {
   background-color: #50636b;
@@ -3257,7 +3239,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #5c594f; }
 .rpg-plateau-moitie--plateau-desert-de-verre { background-color: #9aa48a; }
-.rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #adc1b8; }
+.rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #2c4a50; }
 .rpg-plateau-moitie--plateau-iles-celestes { background-color: #50636b; }
 .rpg-plateau-moitie--plateau-necropole-des-dalles { background-color: #cbb389; }
 .rpg-plateau-moitie--plateau-palais-du-pharaon { background-color: #172126; }
@@ -8389,48 +8371,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-table-3d.is-ready { opacity: 1; }
 
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 50% 48%, #061d2a 0 27%, #0a3540 43%, transparent 69%),
-    radial-gradient(ellipse at 12% 16%, #73958b 0 5%, #315b61 13%, transparent 25%),
-    radial-gradient(ellipse at 88% 18%, #8ca99a 0 5%, #315b61 14%, transparent 26%),
-    radial-gradient(ellipse at 10% 84%, #76958b 0 5%, #294f58 15%, transparent 27%),
-    radial-gradient(ellipse at 90% 83%, #8ca99a 0 5%, #315b61 14%, transparent 26%),
-    linear-gradient(145deg, #163e49, #071b29 55%, #24545a);
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] .rpg-table-3d__canvas {
-  display: none;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::before,
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::before {
-  background:
-    radial-gradient(ellipse at 8% 24%, #9cc2ae 0 2%, #547f7d 5%, transparent 13%),
-    radial-gradient(ellipse at 25% 7%, #719b91 0 3%, #315b61 8%, transparent 17%),
-    radial-gradient(ellipse at 75% 8%, #9bbca9 0 3%, #426c6b 9%, transparent 18%),
-    radial-gradient(ellipse at 94% 31%, #9bb9a8 0 2%, #416c6c 8%, transparent 16%),
-    radial-gradient(ellipse at 7% 72%, #8eafa0 0 3%, #315b61 9%, transparent 18%),
-    radial-gradient(ellipse at 27% 95%, #789d91 0 3%, #315b61 9%, transparent 18%),
-    radial-gradient(ellipse at 72% 94%, #a0c1ac 0 3%, #416c6c 9%, transparent 18%),
-    radial-gradient(ellipse at 95% 70%, #91b5a5 0 3%, #315b61 9%, transparent 18%);
-  filter: drop-shadow(0 5px 7px #020b12);
-  opacity: .95;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::after {
-  background:
-    radial-gradient(ellipse at 50% 50%, transparent 0 37%, #50e8c0 38%, transparent 39%),
-    radial-gradient(ellipse at 36% 42%, #35dcb5 0 1px, transparent 3px),
-    radial-gradient(ellipse at 63% 57%, #35dcb5 0 1px, transparent 3px),
-    linear-gradient(110deg, transparent 20%, #49e4c0 21%, transparent 22%, transparent 78%, #49e4c0 79%, transparent 80%);
-  opacity: .24;
-  mix-blend-mode: screen;
-}
 .rpg-table-3d__canvas {
   display: block;
   width: 100%;

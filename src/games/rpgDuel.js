@@ -15,7 +15,7 @@ import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteB
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
-import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
+import { peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { cibleActivationRespecteRestrictions, cibleDegatsActivationAccessible, cibleEffetCreatureAccessible } from './rpgCiblageActivation.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -30,9 +30,9 @@ import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.
 import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
-import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
+import { choixAttaque, estDefenseur, cibleAttaquePermiseDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
-import { nombreCorps, attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, nombreCorps, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPayerPrix, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
@@ -11377,8 +11377,9 @@ export function rpgLancerAttaque(
     || Object.keys(ciblesRapides).some((id) => !ids.includes(id))) {
     return { ok: false, raison: 'cible' };
   }
-  // Une créature à Attaque ciblée doit désigner une proie visible. Les
-  // infiltrées invisibles ne forcent pas une cible qu'elle ne peut pas viser.
+  const ciblesVisibles = (attaquant) => duel[adv].creatures.filter((entite) => !estSite(entite)
+    && (!duel.moba || attaquant.mobaLane === 'center' || entite.mobaLane === attaquant.mobaLane)
+    && peutViserEnCombat(attaquant, entite) && !rpgEstProtegee(entite, cardColors(ficheCapacitesEntite(attaquant))));
   for (const attaquant of attaquants) {
     const cibleId = ciblesRapides[attaquant.id];
     if (!cibleId) {
@@ -11390,10 +11391,10 @@ export function rpgLancerAttaque(
       }
       // La cible est choisie à la déclaration, pas à la résolution d'un
       // combat déjà annoncé (une créature peut arriver entre les deux).
-      if (!attaqueDeclaree && attaquant.coupRapide && duel[adv].creatures.some((entite) => !estSite(entite) && peutViserEnCombat(attaquant, entite) && (!duel.moba || attaquant.mobaLane === 'center' || entite.mobaLane === attaquant.mobaLane))) {
+      // L'Attaque ciblée frappe sans bloqueur : seul un Défenseur l'arrête.
+      if (!attaqueDeclaree && attaquant.coupRapide && !choixAttaque(attaquant, ciblesVisibles(attaquant)).directe) {
         return { ok: false, raison: 'cible-obligatoire' };
       }
-      if (!attaqueDeclaree && attaquant.envol && duel[adv].creatures.some(e => (!duel.moba || e.mobaLane === attaquant.mobaLane) && possedeClairvoyance(e))) return { ok: false, raison: 'clairvoyance' };
       continue;
     }
     // La cible a été choisie légalement à la déclaration : retirer l'arme
@@ -11408,17 +11409,9 @@ export function rpgLancerAttaque(
     if (cible && !cibleAttaquePermiseDefenseur(attaquant, cible)) return { ok: false, raison: 'cible' };
     if (cible && !peutViserEnCombat(attaquant, cible)) return { ok: false, raison: 'infiltration' };
     if (cible && !attaqueDeclaree) {
-      const ciblesLegales = duel[adv].creatures.filter((entite) =>
-        (!duel.moba || attaquant.mobaLane === 'center' || entite.mobaLane === attaquant.mobaLane)
-        && peutViserEnCombat(attaquant, entite) && !rpgEstProtegee(entite, cardColors(ficheCapacitesEntite(attaquant))));
-      // Les deux lignes d'abord : le fond est hors de portée d'une attaque de
-      // mêlée tant que le front adverse tient (`rpgLignes.js`).
-      const atteignables = lignesActives(duel) && !duel.moba
-        ? filtreLigne(attaquant, duel[adv].creatures, ciblesLegales)
-        : ciblesLegales;
       const cibles = !duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
         ? rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
-        : ciblesDefenseur(atteignables, attaquant, duel[adv].creatures, { duel, cote: adv }).map((entite) => entite.id);
+        : choixAttaque(attaquant, ciblesVisibles(attaquant)).cibles.map((entite) => entite.id);
       if (!cibles.includes(cible.id)) return { ok: false, raison: 'defenseur' };
     }
   }
@@ -12685,19 +12678,12 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   } else if (cibleCreatureId) {
     return { ok: false, raison: 'cible' };
   }
-  // Une volante est accessible à Envol et À distance ; une infiltrée ou
-  // une protégée ne peut pas être visée par une attaque normale.
-  // S'il n'en reste aucune, le sorcier est à découvert et la frappe directe
-  // reste légale, même derrière une créature avec Envol.
-  const couleur = cardColors(carte);
-  const ciblee = Boolean(attaquant.coupRapide);
-  const atteignables = duel[autre(cote)].creatures.filter((e) => !estSite(e)
-    && !rpgEstProtegee(e, couleur)
-    && peutViserEnCombat(attaquant, e)
-    && (ciblee || attaquant.envol || attaquant.distance || !e.envol));
+  // Seul un Défenseur que l'attaquant peut viser protège le sorcier.
   const directePermise = !duel.moba
     ? rpgCiblesIndividuellesClassique(duel, cote, entiteId).directe
-    : attaqueDirecteSurLesLignes(duel, attaquant, duel[autre(cote)].creatures.filter((e) => !estSite(e)), atteignables, cote);
+    : choixAttaque(attaquant, duel[autre(cote)].creatures.filter((e) => !estSite(e)
+      && !rpgEstProtegee(e, cardColors(carte)) && peutViserEnCombat(attaquant, e)
+      && !volanteHorsDePortee(attaquant, e))).directe;
   if (!directePermise) {
     return { ok: false, raison: 'cible-obligatoire' };
   }
@@ -13766,7 +13752,7 @@ export function rpgSacrificesAnnonceSorcier(duel) {
   return choisirSacrificesInvocationIA(etatPrepare, 'sorcier', creature, annonce.cibleId);
 }
 
-/** Choisir une colonne légale pour couvrir ses soutiens et répondre aux
+/** Choisir une case légale selon la portée de la créature et répondre aux
  * menaces. Les cartes à arrivée ciblée gardent leur placement vérifié lors
  * de l'annonce : déplacer leur source pourrait rendre la cible illégale. */
 export function rpgEmplacementSorcierIA(duel, carte, sacrifices = [], { cibleId = null } = {}) {

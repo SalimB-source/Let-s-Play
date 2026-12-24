@@ -68,7 +68,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     assert.equal(a.clairvoyance, true);
     assert.equal(Boolean(a.defenseur), false);
     assert.ok(choix().cibles.includes(c.id), 'la mêlée infiltrée est visible grâce à Clairvoyance');
-    assert.equal(choix().directe, false);
+    assert.equal(choix().directe, true);
     c.distance = true;
     assert.ok(choix().cibles.includes(c.id), 'sans Défenseur, la Vigie peut attaquer une créature À distance');
     assert.equal(e.rpgChanceBlocage(a), 0);

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   RPG_LIGNE_FRONT, RPG_LIGNE_FOND, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX,
-  caseAutorisee, caseChoisissable, caseParDefaut, casesDeLigne, casesLibresPour, filtreLigne, frontTient,
-  ligneDe, ligneDeCase, ligneDePose, ligneObligee, ligneProtege, lignesActives,
+  caseAutorisee, caseChoisissable, caseParDefaut, casesDeLigne, casesLibresPour,
+  ligneDe, ligneDeCase, ligneDePose, ligneObligee, lignesActives,
 } from '../src/games/rpgLignes.js';
 
 const creature = (id, emplacement, extra = {}) => ({ id, name: id, emplacement, ...extra });
@@ -129,61 +129,3 @@ test('les cases libres sont celles de la ligne de la carte, moins les occupants'
   assert.deepEqual(casesLibresPour(camp, { id: 'archere', distance: true }, 4), []);
 });
 
-test('le front tient tant qu’une créature vivante le garde', () => {
-  assert.equal(frontTient([]), false);
-  assert.equal(frontTient([creature('a', 4), creature('b', 5)]), false);
-  assert.equal(frontTient([creature('a', 4), creature('b', 2)]), true);
-});
-
-test('le fond est hors de portée d’une attaque de mêlée', () => {
-  const melee = { id: 'berserk' };
-  const archer = creature('archere', 4);
-  const ligne = [creature('garde', 0), archer];
-  assert.equal(ligneProtege(melee, archer, ligne), true);
-});
-
-test('Envol et Attaque ciblée passent la ligne (pas Infiltration)', () => {
-  const archer = creature('archere', 4);
-  const ligne = [creature('garde', 0), archer];
-  assert.equal(ligneProtege({ id: 'tislit', coupRapide: true }, archer, ligne), false);
-  assert.equal(ligneProtege({ id: 'takouba', infiltration: true }, archer, ligne), true);
-  assert.equal(ligneProtege({ id: 'dragon', envol: true }, archer, ligne), false);
-});
-
-test('front tombé, le fond redevient une cible ordinaire', () => {
-  const melee = { id: 'berserk' };
-  const archer = creature('archere', 4);
-  const ligne = [archer, creature('autre', 5)];
-  assert.equal(ligneProtege(melee, archer, ligne), false);
-  assert.deepEqual(filtreLigne(melee, ligne, [archer]), [archer]);
-});
-
-test('le filtre de ligne conserve l’ordre et les autres filtres', () => {
-  const melee = { id: 'berserk' };
-  const devant = creature('devant', 1);
-  const fondA = creature('fondA', 4);
-  const fondB = creature('fondB', 6);
-  const ligne = [devant, fondA, fondB];
-  // Les cibles arrivent déjà filtrées par l'appelant (protection d'élément,
-  // voie du MOBA…) : le filtre de ligne n'en retire que le fond.
-  assert.deepEqual(filtreLigne(melee, ligne, [devant, fondA, fondB]), [devant]);
-  assert.deepEqual(filtreLigne(melee, ligne, [devant]), [devant]);
-  // Un attaquant qui voit le fond garde toute la liste.
-  assert.deepEqual(
-    filtreLigne({ id: 'tislit', coupRapide: true }, ligne, [devant, fondA, fondB]),
-    [devant, fondA, fondB],
-  );
-});
-
-test('une infiltrée invisible ne protège pas le fond, sauf si elle est visible', () => {
-  const furtive = creature('furtive', 0, { infiltration: true });
-  const archer = creature('archer', 4, { distance: true });
-  const ligne = [furtive, archer];
-  assert.equal(frontTient(ligne), true, 'elle occupe toujours le front');
-  assert.equal(ligneProtege({}, archer, ligne), false);
-  assert.deepEqual(filtreLigne({}, ligne, [archer]), [archer]);
-  assert.equal(ligneProtege({ clairvoyance: true }, archer, ligne), true);
-  assert.equal(ligneProtege({ infiltration: true }, archer, ligne), true);
-  assert.equal(ligneProtege({}, archer, [...ligne, creature('mur', 1)]), true);
-  assert.equal(ligneProtege({ coupRapide: true, clairvoyance: true }, archer, ligne), false);
-});

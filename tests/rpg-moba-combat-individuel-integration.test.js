@@ -1,3 +1,4 @@
+import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgConsommerPresentations, rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
@@ -400,8 +401,10 @@ test('Tojiro en réponse ne sacrifie pas la cible en présence du Djinn attaquan
   assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('une créature normale ne frappe pas directement une voie occupée', () => {
+test('seul un Défenseur empêche une créature normale de frapper une voie occupée', () => {
   const { d, a, c } = partie();
+  assert.equal(rpgMobaCiblesIndividuelles(d, 'joueur', a.id).directe, true);
+  c.defenseurAccorde = true;
   assert.ok(c); const hp = mobaVoie(d.moba, 'left').hp.sorcier;
   assert.equal(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, null).raison, 'cible');
   assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp);
