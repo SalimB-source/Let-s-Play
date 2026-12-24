@@ -3196,7 +3196,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #172126;
 }
 .card-table--plateau-navire-pirate {
-  background-color: #9b6c3e;
+  background-color: #5c4028;
 }
 /* La clairière des neuf nuits : la neige bleuie par la nuit, sous les pierres
    levées du Cercle des corbeaux. */
@@ -3261,7 +3261,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-iles-celestes { background-color: #50636b; }
 .rpg-plateau-moitie--plateau-necropole-des-dalles { background-color: #cbb389; }
 .rpg-plateau-moitie--plateau-palais-du-pharaon { background-color: #172126; }
-.rpg-plateau-moitie--plateau-navire-pirate { background-color: #9b6c3e; }
+.rpg-plateau-moitie--plateau-navire-pirate { background-color: #5c4028; }
 
 /* La découpe reste franche : un filet doré, fin et lumineux, suit la frontière
    sans recouvrir les illustrations ni gêner les cartes. */

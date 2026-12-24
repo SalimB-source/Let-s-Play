@@ -170,8 +170,8 @@ export const RPG_PLATEAUX = [
     id: 'navire-pirate',
     nom: 'Le Navire Pirate',
     lieu: 'En pleine mer, sur le pont supérieur du galion corsaire',
-    fichier: 'plateau-navire-pirate-4k-v2.jpg',
-    resume: 'Vue parfaitement verticale à 90° de dessus, serrée à bord du pont supérieur à ciel ouvert d’un navire pirate en plein soleil : le grand plancher de chêne blond patiné et sa rose des vents dorée incrustée à plat au centre occupent presque tout le cadre, entièrement nus et dégagés au milieu pour poser les cartes. Aux bords haut et bas, les bastingages de bois sombre armés de quatre canons cerclés de laiton laissent voir l’eau turquoise et l’écume blanche du large ; dans les quatre angles, quatre fanaux dorés allumés veillent près d’un coffre au trésor débordant de pièces d’or, d’une carte marine déroulée avec longue-vue, boussole et sabre d’abordage, de tonneaux et de cordages lovés.',
+    fichier: 'plateau-navire-pirate-4k-v3.jpg',
+    resume: 'Un galion corsaire vu de dessus à 90°, proue vers le haut, qui fend une mer turquoise sombre au crépuscule : l’eau et l’écume filent de chaque côté de la coque. Le grand pont de chêne patiné, aux planches verticales, reste nu et dégagé pour les cartes, avec sa rose des vents de bronze incrustée à plat au centre. Le long des deux bastingages, six canons pointés vers le large et six fanaux de laiton allumés ; dans les angles, un coffre au trésor débordant de pièces d’or, une carte marine avec longue-vue, boussole et sabre d’abordage, des tonneaux et des cordages lovés.',
   },
   // Le terrain de la Tour du Corbeau : la clairière des neuf nuits, dehors,
   // sous la neige noire. Le cercle de pierres reste vide au centre — c'est
@@ -419,7 +419,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-8';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-9';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

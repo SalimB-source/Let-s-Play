@@ -3,6 +3,7 @@ import { plateauParId } from './rpgPlateaux.js';
 import { RPG_DECORS_ANIMES } from './rpgDecorsAnimes.js';
 import './rpg-decor-anime.css';
 import RpgPalaisPharaonAnime from './RpgPalaisPharaonAnime.jsx';
+import RpgNavirePirateAnime from './RpgNavirePirateAnime.jsx';
 
 // Départs déterministes aux bords : aucun tirage ni minuterie de jeu.
 const PARTICULES = Array.from({ length: 24 }, (_, i) => [
@@ -18,10 +19,11 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
   const particules = ['sable', 'neige', 'sables-magiques', 'cristal', 'caustiques'].includes(decor.type);
+  const Peinture = decor.type === 'navire' ? RpgNavirePirateAnime : RpgPalaisPharaonAnime;
   return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}${decor.soleil ? ' rpg-decor-anime--soleil' : ''}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"
     style={{ '--decor-couleur': decor.couleur }}>
-    {decor.peintureAnimee ? <RpgPalaisPharaonAnime uid={uid} decor={decor} image={`${import.meta.env.BASE_URL}${terrain.fichier}`} /> : <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+    {decor.peintureAnimee ? <Peinture uid={uid} decor={decor} image={`${import.meta.env.BASE_URL}${terrain.fichier}`} /> : <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <radialGradient id={`${uid}-halo`}>
           <stop offset="0" stopColor="currentColor" stopOpacity=".6" />

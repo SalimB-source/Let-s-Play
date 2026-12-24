@@ -139,7 +139,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-8/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-9/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -351,10 +351,10 @@ test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', ()
 test('le navire pirate est livré en 4K 3:2 et sert de terrain aux Lettres de Marque', () => {
   const navire = plateauParId('navire-pirate');
   assert.ok(navire, 'Le Navire Pirate fait partie des plateaux');
-  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v2.jpg');
+  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v3.jpg');
   assert.match(navire.nom, /Navire Pirate/i);
   assert.match(navire.lieu, /mer|pont|galion/i);
-  for (const motif of ['90°', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
+  for (const motif of ['90°', 'proue vers le haut', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
     assert.match(navire.resume, new RegExp(motif, 'i'), `le résumé du navire pirate mentionne ${motif}`);
   }
   const taille = tailleJpeg(new URL(`../public/${navire.fichier}`, import.meta.url));

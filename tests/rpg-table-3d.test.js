@@ -123,7 +123,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -247,20 +247,19 @@ test('le terrain modelé suit le cadrage cover de la peinture', () => {
   geometry.dispose();
 });
 
-test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
+test('le navire pirate vertical a son relief modelé, ses fanaux et une caméra calée sur la mer animée', () => {
   const plateau = plateauParId('navire-pirate');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
-  assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v2.jpg');
-  assert.equal(theme.reliefs.filter((relief) => relief.kind === 'navire-pirate-3d').length, 2, 'les bastingages 3D encadrent le pont');
-  assert.ok(RPG_TABLE_OBJECT_KINDS.includes('navire-pirate-3d'));
-  const rail = createTableObject('navire-pirate-3d');
-  assert.ok(rail.children.length >= 35, 'le bastingage comprend lisses, montants, canons et ferrures');
-  disposeTableObject(rail);
-  assert.equal(theme.lights.length, 4, 'les quatre fanaux peints aux angles scintillent en 3D');
-  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque fanal vacille légèrement');
-  assert.ok(theme.particles.vx > 0, 'la brise du large pousse les embruns le long du pont');
+  assert.deepEqual(theme.reliefs, [], 'aucun bloc posé sur les canons peints');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v3.jpg');
+  assert.equal(theme.terrainModele.fichier, 'plateau-navire-pirate-relief.png');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0.05, 'mer en creux, bastingages en relief');
+  assert.equal(theme.cameraFixe, true, 'la mer animée reste calée sur la peinture');
+  assert.equal(theme.lights.length, 4, 'les fanaux des angles éclairent le pont');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && Math.abs(lamp.x) > 0.5), 'ils vacillent, sur les bords');
+  assert.ok(theme.particles.vy < 0, 'les embruns filent vers la poupe');
 });
 
 test('chaque plateau du catalogue a son décor 3D, et seulement eux', () => {

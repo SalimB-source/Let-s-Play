@@ -21,11 +21,11 @@ function tailleJpeg(data) {
 test('les dix-sept illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
   for (const id of REFAITS) {
     const p = plateauParId(id);
-    assert.equal(p.fichier, `plateau-${id}-4k-${id === 'village-viking' ? 'v3' : 'v2'}.jpg`);
+    assert.equal(p.fichier, `plateau-${id}-4k-${['village-viking', 'navire-pirate'].includes(id) ? 'v3' : 'v2'}.jpg`);
     const data = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
     assert.deepEqual(tailleJpeg(data), [3840, 2560], id);
     assert.ok(data.length < 2_500_000, `${id} : JPEG sous 2,5 Mo`);
-    assert.match(vignettePlateau(id), /profil-plateaux-8/);
+    assert.match(vignettePlateau(id), /profil-plateaux-9/);
     const thumb = readFileSync(new URL(`../public/profil/plateaux/${id}.webp`, import.meta.url));
     assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);
@@ -67,6 +67,7 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
   assert.match(decorCss, /rpg-pharaon-reflets 7s linear infinite/);
   assert.match(decorCss, /rpg-pharaon-courant 11s linear infinite/);
   for (const [id, decor] of Object.entries(RPG_DECORS_ANIMES)) {
+    if (id === 'navire-pirate') continue; // Contours latéraux, vérifiés à part.
     if (id === 'palais-du-pharaon') {
       assert.equal(decor.eau.length, 2);
       assert.ok(decor.eau.every(path => path.startsWith('M') && path.includes('Q')));
@@ -77,6 +78,19 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
       }
     }
   }
+});
+
+test('le navire pirate anime la mer des deux côtés, sans toucher au pont', () => {
+  const navire = RPG_DECORS_ANIMES['navire-pirate'];
+  assert.equal(navire.type, 'navire');
+  assert.equal(navire.mers.length, 2);
+  for (const { contour, zone } of navire.mers) {
+    assert.match(contour, /^M[\d .MHVLQZ]+Z$/, 'un vrai tracé SVG, sinon la mer reste figée');
+    assert.ok(zone.x + zone.width <= 215 || zone.x >= 985, 'la mer reste hors du pont');
+    assert.equal(zone.height, 800, 'elle longe toute la coque');
+  }
+  assert.equal(navire.lanternes.length, 6);
+  assert.ok([...navire.lanternes, ...navire.eclats].every(([x]) => x < 370 || x > 930), 'le centre reste libre pour les cartes');
 });
 
 test('les calques sont décoratifs, découpés par territoire et leurs identifiants sont indépendants', async () => {

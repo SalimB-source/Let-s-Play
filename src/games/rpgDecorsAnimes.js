@@ -25,7 +25,24 @@ export const RPG_DECORS_ANIMES = {
       'M949 407 Q941 390 957 380 L969 370 L979 379 L990 375 Q1009 393 998 410 Q972 420 949 407Z',
     ],
   },
-  'navire-pirate': { type: 'mer', eau: [[0, 0, 1200, 65], [0, 743, 1200, 57]] },
+  // Le bateau à la verticale (peinture v3) : deux bandes de mer pleine hauteur.
+  // Les contours longent la coque et évitent les canons, qui restent immobiles.
+  'navire-pirate': {
+    type: 'navire', peintureAnimee: true,
+    mers: [
+      {
+        contour: 'M0 0 H210 Q205 70 203 142 H170 V157 L141 152 V187 L170 183 V204 H202 L200 342 H168 V359 L129 355 V391 L168 388 V409 H199 L200 556 H170 V570 L134 566 V602 L170 599 V616 H201 Q203 710 207 800 H0Z',
+        zone: { x: 0, y: 0, width: 214, height: 800 },
+      },
+      {
+        contour: 'M1200 0 H988 Q993 70 995 145 H1022 V157 L1060 153 V187 L1022 183 V203 H996 L998 342 H1030 V357 L1072 355 V391 L1030 388 V408 H999 L998 556 H1027 V570 L1065 568 V603 L1027 599 V615 H997 Q994 710 991 800 H1200Z',
+        zone: { x: 986, y: 0, width: 214, height: 800 },
+      },
+    ],
+    pont: 'M254 0 H948 Q957 400 950 800 H248 Q241 400 254 0Z',
+    lanternes: [[263, 131], [260, 344], [259, 620], [937, 133], [938, 344], [938, 621]],
+    eclats: [[322, 62], [345, 88], [300, 98], [338, 130], [360, 60]],
+  },
   'cercle-des-corbeaux': { type: 'neige', couleur: '#b7c5ee' },
   'sablier-renverse': { type: 'sables-magiques' },
   'fosse-de-l-oubliee': { type: 'brume', couleur: '#a68fc9' },
