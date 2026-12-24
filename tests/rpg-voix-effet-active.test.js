@@ -22,5 +22,5 @@ test('le flash d’une activation ou d’une réponse joue la voix de la carte',
 
 test('une carte avec voix donne une adresse, une carte sans voix reste muette', () => {
   assert.ok(rpgArrivalVoiceUrl('kenshi-de-la-forge'));
-  assert.equal(rpgArrivalVoiceUrl('mousse-des-galiotes'), null);
+  assert.equal(rpgArrivalVoiceUrl('tour-de-braise'), null);
 });
