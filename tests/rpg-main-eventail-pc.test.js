@@ -97,6 +97,14 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           assert.ok(blocs.vie.w > blocs.vie.h * 12 && blocs.vie.left > blocs.main.right && height - blocs.vie.bottom < 20, `vie en ligne sous le champ : ${detail}`);
           assert.ok(Math.abs(blocs.vie.left + blocs.vie.right - width) < 2, `champ centré sur l’écran : ${detail}`);
           assert.ok(blocs.piles.right <= blocs.portrait.left && blocs.portrait.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, portrait, or : ${detail}`);
+          // Un seul cadre entoure les quatre éléments, et eux seuls.
+          const cadre = await page.evaluate(() => {
+            const piles = document.querySelector('.rpg-card-piles--player'), r = piles.getBoundingClientRect(), c = getComputedStyle(piles, '::before');
+            const left = r.left + piles.clientLeft + parseFloat(c.left), top = r.top + piles.clientTop + parseFloat(c.top);
+            return { left, top, right: left + parseFloat(c.width), bottom: top + parseFloat(c.height), fonds: [...document.querySelectorAll('.rpg-card-piles--player > .rpg-card-pile, .rpg-wizard-plate--joueur > .rpg-gold-counter')].map(e => getComputedStyle(e).backgroundImage) };
+          });
+          assert.ok(cadre.left >= 0 && cadre.left < blocs.piles.left && cadre.right > blocs.or.right && cadre.right - blocs.or.right < 12 && cadre.top < blocs.piles.top && cadre.top > height / 2 && cadre.bottom > blocs.piles.bottom && cadre.bottom < blocs.main.top, `cadre commun : ${detail} ${JSON.stringify(cadre)}`);
+          assert.ok(cadre.fonds.every(f => f === 'none'), `plus de boîte par élément : ${contexte}`);
           for (const nom of ['portrait', 'or']) assert.ok(Math.abs(blocs[nom].bottom - blocs.piles.bottom) < 1.5 && Math.abs(blocs[nom].h - blocs.piles.h) < 1.5, `même rangée : ${detail}`);
           continue;
         }
