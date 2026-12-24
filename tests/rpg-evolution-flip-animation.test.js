@@ -41,19 +41,28 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       assert.match(fx.textContent, /NIVEAU 2/);
 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -78px 180px/);
+      // La carte monte de niveau sur place : aucune profondeur, une levée de
+      // quelques pixels et un agrandissement à peine visible.
+      const levee = css.match(/@keyframes rpg-evolution-levee \{([\s\S]*?)\n\}/)[1];
+      assert.match(levee, /translate: 0 -5px;/);
+      for (const [, , y, z] of levee.matchAll(/translate: (-?[\d.]+px|0) (-?[\d.]+)(?:px)?( -?[\d.]+px)?;/g)) {
+        assert.equal(z, undefined, 'aucune translation vers l’écran');
+        assert.ok(Math.abs(Number(y)) <= 6, `levée de ${y}px`);
+      }
+      for (const [, echelle] of levee.matchAll(/scale: ([\d.]+);/g)) {
+        assert.ok(Number(echelle) <= 1.06 && Number(echelle) >= .95, `échelle ${echelle}`);
+      }
       assert.match(css, /@keyframes rpg-evolution-face-ancienne[\s\S]*?opacity: 0/);
       assert.match(css, /@keyframes rpg-evolution-face-nouvelle[\s\S]*?opacity: 1/);
-      assert.match(css, /translate: 0 -78px 180px/);
       assert.match(css, /\.rpg-card__evolution-face--verso[\s\S]*?animation: rpg-evolution-face-nouvelle/);
       assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?animation: rpg-evolution-face-ancienne/);
       assert.doesNotMatch(css, /rpg-evolution-rotation|rotateY\(180deg\)/);
-      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
+      assert.doesNotMatch(css, /backdrop-filter: blur\(2\.2px\)/, 'la table reste nette');
       assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);
       assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
       assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
       assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
-      assert.match(css, /scale: 1\.18; filter: none/);
+      assert.match(css, /\.rpg-card\.fx-evolution \{\n  will-change: auto;\n  filter: none !important;/);
       assert.match(css, /will-change: auto/);
       assert.match(css, /image-rendering: auto/);
 

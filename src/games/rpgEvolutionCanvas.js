@@ -4,12 +4,12 @@
  * progression `u`, 0 → 1, lue sur l'horloge CSS du calque).
  *
  * Déroulé, calé sur `rpg-evolution-levee` (2 s) :
- *  - 0 → 22 %   l'énergie converge en spirale vers la carte qui s'élève ;
+ *  - 0 → 22 %   l’énergie converge en spirale vers la carte, qui se charge sur place ;
  *  - 15 → 80 %  halo, rayons tournants et cercle de runes sous la carte ;
  *  - 42 → 58 %  un front de lumière remonte la carte et efface l'ancienne
  *               forme (le masque CSS du recto suit exactement ce front),
  *               en semant des étincelles ;
- *  - 84 → 100 % la carte retombe : onde de choc et gerbe d'éclats au sol.
+ *  - 84 → 100 % l’éclat du niveau, la carte se repose : onde de choc et gerbe d'éclats au sol.
  *
  * Deux couches : `arriere` (sous la carte : halo, rayons, runes, onde) et
  * `avant` (sur la carte : énergie, front, étincelles). Rien n'y trace de
