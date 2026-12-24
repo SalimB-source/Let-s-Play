@@ -31,7 +31,6 @@ import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZon
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { choixAttaque, estDefenseur, cibleAttaquePermiseDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
-import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, nombreCorps, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPayerPrix, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
@@ -4274,21 +4273,6 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
         sourceCarteId: source.carteId, sourceCote: coup.sourceCote,
       };
     }
-    // Effet d'élément d'une créature À distance qui frappe de son emblème au
-    // lieu d'un arc : un seul jet par attaquant et par victime, quand le coup
-    // d'attaque touche. Braise et Neige signent la créature touchée ; Sable et
-    // Ténèbres signent le contact du sorcier (`declencherProcsElement`).
-    const proc = coup.sourceType === 'attaque' && source ? procElementDistance(ficheCapacitesEntite(source)) : null;
-    if (proc === 'brulure' || proc === 'gel') {
-      blessure.procsElement ??= [];
-      if (!blessure.procsElement.some((jet) => jet.sourceId === source.id)) {
-        blessure.procsElement.push({
-          sourceId: source.id, sourceCote: coup.sourceCote,
-          proc,
-          ok: (hasardParDuel.get(duel) ?? Math.random)() < RPG_PROC_ELEMENT_CHANCE,
-        });
-      }
-    }
     if (source && !blessure.sources.some((candidate) => candidate.id === source.id)) {
       blessure.sources.push({ id: source.id, name: source.name, carteId: source.carteId, cote: coup.sourceCote, distance: Boolean(source.distance) });
       if (coup.sourceType === 'attaque') {
@@ -4325,15 +4309,6 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (entite.pv > 0 && blessure.poison) {
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
       inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId, blessure.poison.sourceCote);
-    }
-    if (entite.pv > 0) for (const jet of blessure.procsElement ?? []) {
-      if (!jet.ok) continue;
-      if (jet.proc === 'brulure' && !entite.brulure) {
-        entite.brulure = true;
-        entite.brulureSourceCote = jet.sourceCote;
-        duel.log.push(`Brûlure : ${entite.name} perd 1 PV à chaque début de tour et ne peut plus être soignée.`);
-      }
-      if (jet.proc === 'gel' && (entite.gelToursRestants ?? 0) <= 0) gelerEntite(duel, entite);
     }
     // Les coups ont déjà été cumulés : une créature à 0 PV meurt une seule
     // fois, quels que soient le nombre d'attaquants et de bloqueurs. Tenacité
@@ -4948,45 +4923,6 @@ export function rpgRembourserTributDirect(duel, cote, entite, tributDeclare, voi
   tributDeclare.rembourse = true;
   duel.log?.push(`Tribut : ${entite?.name ?? 'la créature'} récupère ${montant} PV, car ${cause}.`);
   return true;
-}
-
-/** Contacts de sorcier d'une créature À distance à l'emblème d'élément.
- *
- * Le Sable emporte un **butin** : le sorcier adverse touché directement,
- * c'est 1 or, exactement comme le Butin imprimé. Les
- * Ténèbres **transfèrent** : le sorcier adverse perd 1 PV et le sorcier du
- * tireur en gagne 1, par le même chemin que le Tribut. Un jet à 8 % par
- * contact, hors MOBA : sur les voies les coups se comptent en dizaines et un proc permanent fausserait l'économie des lignes.
- */
-function declencherProcsElement(duel, cote, contacts) {
-  if (duel.moba || !contacts?.length) return;
-  let declenche = false;
-  for (const contact of contacts) {
-    if (duel.moba?.winner) break;
-    const entite = duel[cote].creatures.find((c) => c.id === contact.id);
-    if (!entite || !(Number(contact.sorcier) > 0)) continue;
-    const carte = ficheCapacitesEntite(entite);
-    const proc = procElementDistance(carte);
-    if (proc !== 'butin' && proc !== 'transfert') continue;
-    // Un seul jet par contact, comme le Butin et le Tribut imprimés : ce n'est
-    // pas « par point de dégât », sinon un gros tir déclencherait plusieurs
-    // transferts d'affilée.
-    const hasard = hasardParDuel.get(duel) ?? Math.random;
-    if (hasard() < RPG_PROC_ELEMENT_CHANCE) {
-      declenche = true;
-      if (proc === 'butin') {
-        if (contact.direct === false) continue;
-        gagnerOr(duel, cote, 1, `Butin — ${entite.name}`, origineGainOr(duel, cote, entite));
-      } else {
-        const { perdu, gagne } = transfertVie(duel, cote, 1, carte.id);
-        if (perdu > 0) {
-          duel.log.push(`Transfert : ${entite.name} touche le sorcier — le sorcier adverse perd ${perdu} PV, le vôtre en gagne ${gagne}.`);
-        }
-      }
-    }
-  }
-  if (!declenche) return;
-  rpgActionsEtat(duel);
 }
 
 /* ── La cale des corsaires (set Lettres de Marque, doc 18) ────────────────────
@@ -12334,7 +12270,6 @@ export function rpgLancerAttaque(
   }));
   declencherButins(duel, cote, bilansContact.map((bilan) => ({ ...bilan, sorcier: blessuresDirectesButin.get(bilan.id) ?? 0 })));
   declencherTributs(duel, cote, bilansContact, surTransfertMoba);
-  declencherProcsElement(duel, cote, bilansContact);
   if (duel.moba?.winner) return { ok: true, resume };
   // L’attaque est passée : le blocage forcé « lors de votre prochaine attaque »
   // (l’Appât de la meute) a été dépensé par celle-ci.
@@ -12508,11 +12443,6 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       combatEntreCreatures = true;
       gelerAdversaireDePorteur(duel, attaquant, cible);
       if (auContact && !sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
-      if (ciblee && cardColors(ficheCapacitesEntite(attaquant)).includes('sable') && !attaquant.bouclier && rng() < RPG_PROC_ELEMENT_CHANCE) {
-        attaquant.bouclier = true;
-        attaquant.bouclierEpuise = false;
-        duel.log.push(`${attaquant.name} s’équipe d’un bouclier suite à son attaque à distance de sable !`);
-      }
       // Le gel se résout avant les blessures des deux côtés, sans favoriser
       // l'attaquant ; les deux forces sont ensuite déterminées avant l'échange.
       const bonusElement = estNeutraliseeEnCombat(attaquant) ? 0 : (() => {
@@ -12645,7 +12575,6 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       tributDeclare, sourceExileeParConquete }];
     declencherButins(duel, cote, bilans);
     declencherTributs(duel, cote, bilans, surTransfertMoba);
-    declencherProcsElement(duel, cote, bilans);
   }
   rpgActionsEtat(duel);
   if (combatEntreCreatures && !annule) croissanceApresCombat(duel, [[cote, attaquant, cible], [adv, cible, attaquant]]);
@@ -12748,7 +12677,6 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   }]);
   declencherButins(duel, cote, [{ id: attaquant.id, sorcier: contactButin }]);
   declencherTributs(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier, direct: true, tributDeclare }]);
-  declencherProcsElement(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
 
   rpgActionsEtat(duel);
   return { ok: true };

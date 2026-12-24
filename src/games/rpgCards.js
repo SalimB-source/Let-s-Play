@@ -1092,11 +1092,10 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'archere-viking-du-givre', distance: true, name: 'Archère viking du givre', element: 'neige',
-    activation: { nom: 'Salve de givre', cible: 'aucune', zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true, gelChance: 0.16 } },
+    activation: { nom: 'Salve de givre', cible: 'aucune', zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true } },
     cost: 4, atk: 2, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Archère viking',
-    gelCombatChance: 0.16,
-    text: 'Avant les dégâts de combat : 16 % de chances de geler chaque créature adverse qu’elle combat.',
+    text: 'À distance.',
     flavor: 'Ses flèches portent le froid des longs hivers.',
   },
   {
@@ -3157,6 +3156,8 @@ export const RPG_CREATURE_CARDS = RPG_CREATURE_CARDS_BASE.map((carte) => {
   const sort = RPG_MAGIE_CARDS_ARCHIVES.find(c => c.id === sortId);
   if (!sort) throw new Error(`Sort archivé manquant : ${sortId}`);
   const effet = structuredClone(sort.effet);
+  // Une créature à distance n'a aucune chance de geler : seul le sort garde la sienne.
+  if (carte.distance) delete effet.gelChance;
   const cible = ['creature', 'creature-amie'].includes(effet.cible) ? effet.cible : 'aucune';
   return { ...carte, activation: {
     nom: sort.name, cible, effet, ...(sort.prixPv ? { prixPv: sort.prixPv } : {}),

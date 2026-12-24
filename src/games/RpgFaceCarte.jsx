@@ -4,7 +4,6 @@ import CardStatIcon from './RpgCardStatIcon.jsx';
 import { IconesCarte } from './effetIcons.jsx';
 import { ManaCost } from './RpgOr.jsx';
 import { bonusArme, carteEstArme } from './rpgCards.js';
-import { iconeTypeDe } from './rpgCartesIconeType.js';
 
 const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0}`;
 
@@ -24,7 +23,7 @@ export default function RpgFaceCarte({ carte, rechargeToursRestants, activationI
     {carte.kind === 'site' && <RpgPvSite carte={carte} />}
     {(creature || arme) && <span className="rpg-card__foot" aria-hidden="true">
       <span className="rpg-card__stat--atk">
-        <CardStatIcon type="attack" attaqueCiblee={creature && carte.coupRapide} distance={creature && carte.distance} iconeType={creature ? iconeTypeDe(carte) : null} />
+        <CardStatIcon type="attack" attaqueCiblee={creature && carte.coupRapide} distance={creature && carte.distance} />
         <span className="rpg-stat-value">{creature ? carte.atk : signe(bonus?.atk)}</span>
       </span>
       <span className="rpg-card__pt">

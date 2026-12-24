@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { EFFET_DEFINITIONS } from '../src/games/effetIcons.js';
-import { RPG_PROC_ELEMENT_CHANCE } from '../src/games/rpgCartesIconeType.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgReglerHasard, rpgBlesserCreature, rpgDeclencherBlocage, rpgDefendre, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
@@ -44,13 +43,6 @@ for (const moba of [false, true]) {
       const r = attaquer(d, a, cible);
       assert.equal(r.resume.critiques.some(c => c.entiteId === a.id), attendu);
     });
-    test(`${mode} gel en combat : seuil ${jet}`, () => {
-      const d = partie(moba), cible = poser(d, 'sorcier', 'dune-marchante'), a = poser(d, 'joueur', 'archere-viking-du-givre');
-      cible.pv = cible.pvMax = cible.def = 50; cible.atk = 0;
-      let n = 0; rpgReglerHasard(d, () => (++n <= 2 ? .9 : jet));
-      attaquer(d, a, cible);
-      assert.equal((cible.gelToursRestants ?? 0) > 0, attendu);
-    });
   }
   test(`${mode} critique garanti sur blessure malgré un jet défavorable`, () => {
     const d = partie(moba), cible = poser(d, 'sorcier', 'dune-marchante'), a = poser(d, 'joueur', 'eirik-du-premier-serment');
@@ -83,11 +75,9 @@ test('les sauvegardes à 25 % utilisent les nouveaux seuils de blocage, esquive 
   assert.equal(attaquer(d, a, cible).resume.critiques.some(x => x.entiteId === a.id), false);
 });
 
-test('les fiches de gel, renvoi et effets élémentaires reflètent 8 %', () => {
-  assert.equal(RPG_PROC_ELEMENT_CHANCE, .08);
+test('les fiches de gel et de renvoi reflètent 8 %', () => {
   for (const id of ['lance-de-givre', 'arc-de-givre', 'sphere-de-rotation']) assert.equal(cardById(id).porteurAvantDegats.chance, .08, id);
   for (const id of ['brume-du-fjord', 'hurlement-du-blizzard']) assert.equal(cardById(id).effet.gelChance, .08, id);
-  assert.equal(cardById('archere-viking-du-givre').gelCombatChance, .08);
   for (const t of [EFFET_DEFINITIONS.coupCritique, EFFET_DEFINITIONS.blocage, EFFET_DEFINITIONS.esquive()]) assert.match(t, /8 %/);
   assert.match(EFFET_DEFINITIONS.coupCritique, /garanti/);
 });
@@ -116,16 +106,6 @@ test('ancien renfort critique temporaire : taux réduit et expiration correcte',
   assert.equal(a.coupCritiqueTemporaire, 0);
   assert.equal(a.coupCritique.chance, .08);
 });
-
-for (const moba of [false, true]) for (const [jet, attendu] of [[.079, true], [.08, false]]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : effet élémentaire de Neige au seuil ${jet}`, () => {
-    const d = partie(moba), cible = poser(d, 'sorcier', 'dune-marchante'), a = poser(d, 'joueur', 'veilleuse-au-corbeau-noir');
-    cible.pv = cible.pvMax = cible.def = 50; cible.atk = 0;
-    let n = 0; rpgReglerHasard(d, () => (++n === 1 ? .9 : jet));
-    attaquer(d, a, cible);
-    assert.equal((cible.gelToursRestants ?? 0) > 0, attendu);
-  });
-}
 
 test('Duel : le carquois ajoute bien sa source de critique', () => {
   const d = partie(false), cible = poser(d, 'sorcier', 'dune-marchante'), a = poser(d, 'joueur', 'tislit-des-aures');
