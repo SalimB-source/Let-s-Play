@@ -1377,10 +1377,12 @@
 
 @keyframes rpg-glow { 30% { filter: drop-shadow(0 0 16px #ffd619) brightness(1.6); } }
 
-/* Lors d'une évolution, la carte quitte nettement son emplacement. Le recto
-   conserve l'ancienne peinture ; après le demi-tour, le verso révèle l'art du
-   nouveau niveau. Le bouton entier monte et se repose pendant que le plan des
-   deux faces pivote en 3D : stats et repères sont masqués le temps du rituel. */
+/* Lors d'une évolution, la carte reste à sa place sur la table : elle se
+   charge, s'élève de quelques pixels dans un halo d'or, puis se repose. Le
+   recto conserve l'ancienne peinture ; le front de lumière révèle l'art du
+   nouveau niveau, qui éclate avant le retour sur la table. Halo, runes et onde
+   sont dessinés par `rpgEvolutionCanvas.js`. Stats et repères sont masqués le
+   temps du rituel. */
 .rpg-card.fx-evolution {
   z-index: 200 !important;
   overflow: visible !important;
@@ -1498,19 +1500,20 @@
 }
 .rpg-card__evolution-fx > strong::after { background: linear-gradient(270deg, transparent, #ffe3a0); }
 @keyframes rpg-evolution-levee {
-  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
-  8% { translate: 0 4px 0; scale: .97; }
-  20% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
-  72% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
-  82% { translate: 0 -70px 140px; scale: 1.52; }
-  88% { translate: 0 7px 0; scale: .94; filter: drop-shadow(0 0 30px rgba(255, 222, 143, .95)) brightness(1.45); }
-  93% { translate: 0 -5px 24px; scale: 1.035; filter: drop-shadow(0 0 18px rgba(255, 208, 104, .8)); }
+  0%, 100% { translate: 0 0; scale: 1; }
+  /* La carte se ramasse et se charge. */
+  10% { translate: 0 1px; scale: .975; }
+  /* Elle s'élève à peine, dans son halo, sans quitter son emplacement. */
+  24%, 70% { translate: 0 -5px; scale: 1.035; }
+  /* L'éclat du nouveau niveau, puis le retour sur la table. */
+  80% { translate: 0 -3px; scale: 1.05; }
+  88% { translate: 0 1px; scale: .99; }
+  94% { translate: 0 0; scale: 1.008; }
 }
-/* La carte passe au premier plan. Le reste du plateau perd légèrement sa netteté,
-   puis encaisse le choc au moment où la carte revient sur son emplacement. */
+/* La carte reste dans sa rangée. Le reste du plateau s'assombrit à peine, puis
+   frémit quand le nouveau niveau s'installe. */
 .card-table:has(.rpg-card.fx-evolution) {
-  perspective: 1100px;
-  animation: rpg-evolution-plateau-impact calc(360ms * var(--rpg-anim-scale, 1)) ease-out calc(1.76s * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-evolution-plateau-impact calc(300ms * var(--rpg-anim-scale, 1)) ease-out calc(1.6s * var(--rpg-anim-scale, 1)) both;
 }
 .card-table:has(.rpg-card.fx-evolution)::after {
   content: '';
@@ -1518,17 +1521,14 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  background: rgba(5, 8, 14, .12);
-  backdrop-filter: blur(2.2px);
-  -webkit-backdrop-filter: blur(2.2px);
+  background: rgba(5, 8, 14, .1);
 }
 .card-row:has(.rpg-card.fx-evolution) {
   z-index: 101;
   transform-style: preserve-3d;
 }
 .card-row:has(.rpg-card.fx-evolution) > :not(:has(.rpg-card.fx-evolution)) {
-  filter: blur(2px);
-  opacity: .72;
+  filter: brightness(.82);
 }
 .rpg-card.fx-evolution {
   transform-style: preserve-3d;
@@ -1536,10 +1536,10 @@
 }
 @keyframes rpg-evolution-plateau-impact {
   0%, 100% { translate: 0 0; }
-  18% { translate: -3px 1px; }
-  38% { translate: 3px -1px; }
-  58% { translate: -2px 1px; }
-  78% { translate: 1px 0; }
+  18% { translate: -1.5px .5px; }
+  38% { translate: 1.5px -.5px; }
+  58% { translate: -1px .5px; }
+  78% { translate: .5px 0; }
 }
 @keyframes rpg-evolution-face-ancienne {
   0%, 42% { -webkit-mask-position: 0 0%; mask-position: 0 0%; opacity: 1; }
@@ -1549,7 +1549,10 @@
 @keyframes rpg-evolution-face-nouvelle {
   0%, 46% { opacity: 1; filter: brightness(1.15) saturate(.9); }
   58% { opacity: 1; filter: brightness(1.9) saturate(1.3); }
-  72%, 100% { opacity: 1; filter: none; }
+  72% { opacity: 1; filter: none; }
+  /* L'éclat du nouveau niveau, juste avant que la carte se repose. */
+  80% { opacity: 1; filter: brightness(1.4) saturate(1.15); }
+  90%, 100% { opacity: 1; filter: none; }
 }
 @keyframes rpg-evolution-niveau {
   0%, 57% { opacity: 0; transform: translateY(14px) scale(.7); letter-spacing: .5em; }
@@ -17589,9 +17592,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 
-/* Évolution : garder les illustrations nettes pendant l'approche en profondeur.
-   Le zoom excessif et les filtres appliqués à la carte entière forçaient le
-   navigateur à agrandir une texture déjà composée à la taille de la carte. */
+/* Évolution : garder les illustrations nettes. Un filtre appliqué à la carte
+   entière forcerait le navigateur à agrandir une texture déjà composée à la
+   taille de la carte ; le halo vient de l'ombre portée et des canevas. */
 .rpg-card.fx-evolution {
   will-change: auto;
   filter: none !important;
@@ -17603,14 +17606,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card__evolution-face > img {
   image-rendering: auto;
   transform: none;
-}
-@keyframes rpg-evolution-levee {
-  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
-  8% { translate: 0 4px 0; scale: .98; }
-  20%, 72% { translate: 0 -78px 180px; scale: 1.18; filter: none; }
-  82% { translate: 0 -70px 140px; scale: 1.12; }
-  88% { translate: 0 7px 0; scale: .98; }
-  93% { translate: 0 -5px 24px; scale: 1.01; }
 }
 
 
