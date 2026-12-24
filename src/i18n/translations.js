@@ -481,7 +481,6 @@ export const translations = {
     },
     engagement: {
       kicker: 'YOUR TURN', titleA: 'AND YOU,', titleB: 'WHAT DO YOU THINK?',
-      intro: 'A quick reaction, then a real take in the comments. The Let’s Play team wants to follow what excites you — or makes you doubt.',
       hype: 'I’m hyped', watch: 'I’m keeping an eye on it', wait: 'Waiting for reviews',
       reactionOne: '{n} reaction', reactionMany: '{n} reactions', allReaders: 'all readers',
       loading: 'Loading the trend…', unavailable: 'Trend unavailable', saving: 'Saving…',
@@ -964,7 +963,6 @@ export const translations = {
     },
     engagement: {
       kicker: 'À TOI DE JOUER', titleA: 'ET TOI,', titleB: 'T’EN PENSES QUOI ?',
-      intro: 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui te fait vibrer — ou douter.',
       hype: 'Je suis hypé', watch: 'Je garde un œil', wait: 'J’attends les tests',
       reactionOne: '{n} réaction', reactionMany: '{n} réactions', allReaders: 'tous les lecteurs',
       loading: 'Chargement de la tendance…', unavailable: 'Tendance indisponible', saving: 'Enregistrement…',
@@ -1442,7 +1440,6 @@ export const translations = {
     },
     engagement: {
       kicker: 'دورك الآن', titleA: 'وأنت،', titleB: 'ما رأيك؟',
-      intro: 'تفاعل سريع، ثم رأي حقيقي في التعليقات. تريد هيئة تحرير Let’s Play أن تعرف ما يثير حماسك — أو شكوكك.',
       hype: 'أنا متحمّس', watch: 'أتابع الأمر عن قرب', wait: 'أنتظر المراجعات',
       reactionOne: '{n} تفاعل', reactionMany: '{n} تفاعلات', allReaders: 'كل القراء',
       loading: 'جارٍ تحميل المؤشر…', unavailable: 'المؤشر غير متاح', saving: 'جارٍ الحفظ…',

@@ -1533,6 +1533,10 @@ img{max-width:100%}
 .footer-links a{display:inline-flex;align-items:center;min-height:44px}
 .footer-links{align-items:center;flex-wrap:wrap;column-gap:22px;row-gap:0}
 .footer-links a:hover{color:var(--cyan)}
+.footer-links{grid-column:1 / -1;justify-content:flex-start}
+.footer-socials{display:flex;align-items:center;gap:11px}
+.footer-socials .hero-social-link{width:44px;height:44px}
+[data-theme='light'] .footer-socials .hero-social-link{background:rgba(8,17,31,.88)}
 .footer-links span{color:var(--dim)}
 
 /* ============ RTL SUPPORT (Arabic) ============ */
@@ -2413,6 +2417,6 @@ img{max-width:100%}
 }
 /* Les liens du pied de page passent sous la présentation au lieu de l'écraser. */
 @media(min-width:801px) and (hover:hover), (min-width:801px) and (min-device-width:601px){
-  .footer{grid-template-columns:auto 1fr}
+  .footer{grid-template-columns:auto 1fr auto}
   .footer-links{grid-column:1 / -1;justify-content:flex-start}
 }

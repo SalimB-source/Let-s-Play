@@ -1192,7 +1192,6 @@ export const frenchSiteDictionary = {
     "kicker": "À TOI DE JOUER",
     "titleA": "ET TOI,",
     "titleB": "T’EN PENSES QUOI ?",
-    "intro": "Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui te fait vibrer — ou douter.",
     "hype": "Je suis hypé",
     "watch": "Je garde un œil",
     "wait": "J’attends les tests",
