@@ -40,10 +40,10 @@ test('les armes ont un coût visible et réellement prélevé, sans prélèvemen
 
 test('défense en PvP : interdit l’attaque, protège jusqu’au prochain tour puis expire', () => {
  const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false;
- assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,.08);
+ assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,0);
  rpgReglerHasard(d,()=>.079); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
- cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,true); assert.ok(rpgPeutAttaquer(c));
+ cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,false); assert.ok(rpgPeutAttaquer(c));
 });
 
 test('défense ne retire pas un bouclier préexistant', () => {

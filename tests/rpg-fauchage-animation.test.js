@@ -62,7 +62,7 @@ test('la riposte peut lancer son propre arc ; pas de signal récursif pour les c
 test('pas de faux balayage pour esquive, lumière, force insuffisante ou créature sans Fauchage', () => {
   for (const variante of ['esquive', 'lumiere', 'zero', 'un', 'ordinaire']) {
     const { d, a, b, resoudre } = scenario();
-    if (variante === 'esquive') { b.esquive = true; b.esquiveChance = 1; }
+    if (variante === 'esquive') { b.esquive = true; b.esquiveChance = 1; b.esquiveSansBase = true; }
     if (variante === 'lumiere') b.bouclierLumiere = true;
     if (variante === 'zero') a.atk = 0;
     if (variante === 'un') a.atk = 1;

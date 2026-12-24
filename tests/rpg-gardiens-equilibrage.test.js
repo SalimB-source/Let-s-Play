@@ -100,15 +100,6 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     combattre(d, cote, a, b);
     assert.equal(a.pv, 7, '1 de capacité + 2 de Contre-attaque');
   });
-  test(`${mode} : Gardien répond à un tir raté, sans Contre-attaque normale`, () => {
-    const d = partie(moba), a = poser(d, cote, 'chien-du-guet'), b = poser(d, autre(cote), gardien);
-    Object.assign(a, { distance: true, pv: 10, def: 10, pvMax: 10, atk: 1 });
-    let jets = 0;
-    rpgReglerHasard(d, () => ++jets === 1 ? 0 : .9);
-    combattre(d, cote, a, b);
-    assert.equal(b.pv, 4);
-    assert.equal(a.pv, 9, JSON.stringify({ log: d.log, a }));
-  });
   test(`${mode} : le dégât de capacité du Gardien ne répond pas à une magie`, () => {
     const d = partie(moba), a = poser(d, cote, 'chien-du-guet'), b = poser(d, autre(cote), gardien);
     rpgBlesserCreature(d, autre(cote), b.id, 1, ['sable'], null, 'magie', null, null, cote);
@@ -175,6 +166,7 @@ test('Boualem redirige aussi l’étourdissement, pas seulement le dégât', () 
 for (const moba of [false, true]) {
   test(`${moba ? 'Conquête' : 'Duel'} : l’esquive annule tout le Sable étourdissant`, () => {
     const d = partie(moba), a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet');
+    b.esquiveChance = 1;
     rpgReglerHasard(d, () => 0);
     activer(d, 'joueur', a, b);
     assert.equal(b.pv, 2);

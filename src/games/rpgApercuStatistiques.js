@@ -14,7 +14,7 @@ export function actualiserStatsApercu(visuel, duel) {
     infiltration: entite.infiltration, fauchage: entite.fauchage, envol: entite.envol,
     contreAttaque: entite.contreAttaque, overkill: entite.overkill,
     volDeVie: entite.volDeVie, coupCritique: entite.coupCritique,
-    defensePreparee: entite.defensePreparee, arme: entite.arme, armes: entite.armes,
+    defensePreparee: entite.defensePreparee, esquiveChanceSite: entite.esquiveChanceSite, arme: entite.arme, armes: entite.armes,
     defenseur: entite.defenseur, defenseurAccorde: entite.defenseurAccorde, prioriteAttaqueRapide: entite.prioriteAttaqueRapide,
     poison: entite.poison, brulure: entite.brulure, gelToursRestants: entite.gelToursRestants, etourdissementToursRestants: entite.etourdissementToursRestants,
     empecheAttaqueToursRestants: entite.empecheAttaqueToursRestants,

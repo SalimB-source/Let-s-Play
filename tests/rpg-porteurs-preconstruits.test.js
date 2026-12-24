@@ -43,7 +43,7 @@ test('les armes accompagnent des porteurs adaptés sans forcer les identités tr
   }
 });
 
-for (const equipe of [false, true]) test(`Conquête : l’Arbalète est jouable et supprime le raté à distance (${equipe ? 'équipé' : 'témoin sans arme'})`, () => {
+for (const equipe of [false, true]) test(`Conquête : l’Arbalète est jouable et ignore l’Esquive (${equipe ? 'équipé' : 'témoin sans arme'})`, () => {
   const d = rpgMobaNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, modeMana: 'essai',
     joueurCouleurs: ['sable', 'tenebres'], sorcierCouleurs: ['neige'], rng: () => 0 });
   Object.assign(d, { tour: 'joueur', phase: 'principale', numeroTour: 10, premierTour: false,
@@ -59,7 +59,7 @@ for (const equipe of [false, true]) test(`Conquête : l’Arbalète est jouable 
   d.tour = 'joueur';
   a.infiltration = false; a.malInvocation = false; a.ready = true;
   cible.pv = cible.pvMax = cible.def = 100;
-  cible.etourdissementToursRestants = 1; // Isole le raté du tireur, sans Esquive ni Blocage de la cible.
+  cible.esquive = true; cible.esquiveChance = 1;
   if (equipe) {
     const atk = a.atk, def = a.def;
     d.joueur.main.push('arbalete-de-precision');
@@ -71,6 +71,6 @@ for (const equipe of [false, true]) test(`Conquête : l’Arbalète est jouable 
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, cible.id).ok);
   const r = rpgMobaResoudreAttaqueIndividuelle(d, 'joueur');
   assert.ok(r.ok, JSON.stringify(r));
-  if (equipe) assert.ok(cible.pv < 100, 'la frappe touche même avec un tirage qui provoquerait un raté');
-  else assert.equal(cible.pv, 100, 'le témoin confirme le raté avec le même tirage');
+  if (equipe) assert.ok(cible.pv < 100, 'la frappe touche malgré l’Esquive');
+  else assert.equal(cible.pv, 100, 'le témoin est esquivé avec le même tirage');
 });

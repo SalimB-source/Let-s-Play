@@ -15,7 +15,7 @@ import { RPG_SOLEIL_ROUGE_CARDS, RPG_SOLEIL_ROUGE_SET_ID } from '../src/games/rp
 import { RPG_DECKS_ARCHETYPES, RPG_DUEL_CARDS, cardById, cardColors, cardCost, cardArtId, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt } from '../src/games/rpgCardArt.js';
-import { RPG_DISTANCE_ECHEC_CHANCE, rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgLancerAttaque } from '../src/games/rpgDuel.js';
 
 const ID = 'archer-samourai-des-cendres';
 
@@ -111,7 +111,7 @@ test('il frappe le sorcier sans contact', () => {
     'aucun coup en retour : le sorcier ne le touche pas');
 });
 
-test('son tir porte la chance de raté de tous les tireurs', () => {
-  assert.equal(RPG_DISTANCE_ECHEC_CHANCE, 0.08, 'huit tirs sur cent manquent leur cible');
-  assert.equal(cardById(ID).distance, true, 'c’est « À distance » qui déclenche ce risque de raté');
+test('son tir ne rate jamais une cible sans Esquive', () => {
+  assert.equal(cardById(ID).distance, true);
+  assert.doesNotMatch(cardById(ID).text, /rater/u);
 });

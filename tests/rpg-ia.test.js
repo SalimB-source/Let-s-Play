@@ -395,13 +395,13 @@ test('le niveau Veilleur garde son burn pour conclure, la Normale le pousse', ()
     'le Veilleur ménage son burn tant qu’il n’est pas décisif');
 });
 
-test('le résultat de blocage suit l’ordre réel du moteur (capacités d’abord)', () => {
-  // Sahir 2/3 : ses 2 dégâts préalables tuent le Fennec 3/1 avant riposte.
+test('le résultat de blocage suit l’échange simultané du moteur', () => {
+  // Sahir 2/3 n'a plus de dégâts préalables : le Fennec 3/1 l'emporte avec lui.
   const sahir = { id: 'a', carteId: 'sahir-des-braises', atk: 2, def: 3, pv: 3, pvMax: 3, bouclier: 0, esquive: 0 };
   const fennec = { id: 'b', carteId: 'fennec-des-decombres', atk: 3, def: 1, pv: 1, pvMax: 1, bouclier: 0, esquive: 1 };
   assert.deepEqual(resultatBlocage(sahir, fennec),
-    { attaquantMeurt: false, bloqueurMeurt: true, attaquantFurie: 0, bloqueurFurie: 0 },
-    'le Fennec meurt avant d’infliger ses blessures, le Sahir survit');
+    { attaquantMeurt: true, bloqueurMeurt: true, attaquantFurie: 0, bloqueurFurie: 0 },
+    'les deux se tuent, sans Esquive innée pour sauver le Sahir');
 });
 
 // ── Les capacités du Nord dans la tête du sorcier ───────────────────────────

@@ -21,11 +21,12 @@ for (const cote of ['joueur', 'sorcier']) {
       const v = poser(adv, 'guerrier-au-bouclier-rond');
       Object.assign(f, { ready: true, malInvocation: false });
       v.malInvocation = false;
+      f.esquive = true; f.esquiveChance = .08;
       assert.ok(rpgDefendre(d, adv, v.id).ok);
       d.tour = cote;
       assert.deepEqual([f.atk, f.pv, v.atk, v.pv], [3, 1, 2, 3]);
       let jets = 0;
-      const tirages = [blocage ? .01 : .99, .99, esquiveFennec ? .01 : .99];
+      const tirages = [blocage ? .01 : .99, esquiveFennec ? .01 : .99];
       rpgReglerHasard(d, () => tirages[jets++] ?? .99);
       assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, cote, f.id, v.id).ok);
       assert.equal(v.pv, blocage ? 5 : 3);

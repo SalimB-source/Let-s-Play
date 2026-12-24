@@ -248,7 +248,7 @@ function renvoiSansGain(duel, cote, attaquant, cible) {
 }
 
 /** Seule face à un Défenseur intact avec Contre-attaque, Tislit ne doit pas
- * se perdre pour une ou deux blessures. Vérifier le raté et les deux issues
+ * se perdre pour une ou deux blessures. Vérifier les deux issues
  * de son critique imprimé avec le vrai moteur ;
  * conserver le candidat s'il existe d'autres créatures, un équipement ou le
  * moindre effet supplémentaire qui pourrait rendre le sacrifice utile. */
@@ -260,14 +260,13 @@ function sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible) {
     || !estDefenseur(cible) || !cible.contreAttaque
     || cible.pv !== cible.pvMax || cible.pv < 4
     || duel[cote].creatures.length !== 1 || duel[adv].creatures.length !== 1) return false;
-  const vueCamp = (camp, normaliserAttaque, normaliserBlessure, cimetiereBonus = false) => {
+  const vueCamp = (camp, { sansAttaquant = false, sansBlessure = false } = {}) => {
     const { main, deck, creatures, cimetiere, ...visible } = camp;
     return { ...visible, main: main.length, deck: deck.length,
-      cimetiere: cimetiereBonus ? [...cimetiere, attaquant.carteId] : cimetiere,
+      cimetiere: sansAttaquant ? [...cimetiere, attaquant.carteId] : cimetiere,
       creatures: creatures.flatMap((e) => {
-        if (normaliserAttaque === 'retire' && e.id === attaquant.id) return [];
-        if (normaliserAttaque === 'pret' && e.id === attaquant.id) return [{ ...e, attaquee: attaquant.attaquee }];
-        if (normaliserBlessure && e.id === cible.id) return [{ ...e, pv: cible.pv, def: cible.def }];
+        if (sansAttaquant && e.id === attaquant.id) return [];
+        if (sansBlessure && e.id === cible.id) return [{ ...e, pv: cible.pv, def: cible.def }];
         return [e];
       }) };
   };
@@ -277,26 +276,22 @@ function sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible) {
   };
   try {
     const scenarios = [
-      { tirages: [.01], degats: 0 },
-      { tirages: [.5, .5], degats: 1 },
-      ...(attaquant.coupCritique ? [{ tirages: [.5, .01], degats: 2 }] : []),
+      { tirage: .5, degats: 1 },
+      ...(attaquant.coupCritique ? [{ tirage: .01, degats: 2 }] : []),
     ];
-    return rpgAvecCompteurEntitesIsole(() => scenarios.every(({ tirages, degats }) => {
+    return rpgAvecCompteurEntitesIsole(() => scenarios.every(({ tirage, degats }) => {
       const probe = typeof structuredClone === 'function' ? structuredClone(duel) : JSON.parse(JSON.stringify(duel));
       let jets = 0;
-      rpgReglerHasard(probe, () => tirages[jets++] ?? .5);
+      rpgReglerHasard(probe, () => (jets++ === 0 ? tirage : .5));
       if (!rpgDeclarerAttaqueIndividuelleClassique(probe, cote, attaquant.id, cible.id).ok
-        || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (degats && attaquant.coupCritique ? 2 : 1)
+        || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 1 : 0)
         || rpgVainqueur(probe) || vueDuel(probe) !== vueDuel(duel)) return false;
-      const touche = degats > 0;
       const cibleApres = probe[adv].creatures.find((e) => e.id === cible.id);
       if (!cibleApres || cibleApres.pv !== cible.pv - degats
-        || cibleApres.def !== (touche ? Math.min(cible.def, cible.pv - degats) : cible.def)) return false;
-      if (touche === probe[cote].creatures.some((e) => e.id === attaquant.id)) return false;
-      const avant = vueCamp(duel[cote], touche ? 'retire' : null, false, touche);
-      const apres = vueCamp(probe[cote], touche ? null : 'pret', false);
-      return JSON.stringify(avant) === JSON.stringify(apres)
-        && JSON.stringify(vueCamp(duel[adv], null, false)) === JSON.stringify(vueCamp(probe[adv], null, touche));
+        || cibleApres.def !== Math.min(cible.def, cible.pv - degats)) return false;
+      if (probe[cote].creatures.some((e) => e.id === attaquant.id)) return false;
+      return JSON.stringify(vueCamp(duel[cote], { sansAttaquant: true })) === JSON.stringify(vueCamp(probe[cote]))
+        && JSON.stringify(vueCamp(duel[adv])) === JSON.stringify(vueCamp(probe[adv], { sansBlessure: true }));
     }));
   } catch {
     return false;
@@ -623,8 +618,7 @@ function ordreFurtifPlusUtile(duel, cote, cible, furtif, durable) {
  * autre cible si le Ghul permet au joueur de tuer une alliée durable et que le
  * moteur confirme que les tirs touchés, critiques ou non, n'ont pas d'autres effets visibles.
  * Ce n'est pas une preuve d'équivalence stratégique des créatures restantes.
- * La branche de raté est identique pour ces tirs simples ; les simulations ne
- * consomment ni choix réel ni hasard réel. */
+ * Les simulations ne consomment ni choix réel ni hasard réel. */
 function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
   if (!dangereuse || !alternative) return false;
   const adv = autre(cote);
@@ -663,9 +657,9 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
       const essayer = (cible) => {
         const probe = typeof structuredClone === 'function' ? structuredClone(duel) : JSON.parse(JSON.stringify(duel));
         let jets = 0;
-        rpgReglerHasard(probe, () => (++jets === 2 ? jetCritique : .5));
+        rpgReglerHasard(probe, () => (++jets === 1 ? jetCritique : .5));
         if (!rpgDeclarerAttaqueIndividuelleClassique(probe, cote, attaquant.id, cible.id).ok
-          || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 2 : 1)
+          || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 1 : 0)
           || rpgVainqueur(probe) || probe[adv].creatures.some((e) => e.id === cible.id)) return null;
         return probe;
       };

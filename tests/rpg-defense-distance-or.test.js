@@ -40,14 +40,14 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const actuel = d[cote].creatures.find(e => e.id === c.id);
     assert.equal(actuel.malInvocation, false); assert.equal(rpgPeutDefendre(d, cote, c.id), true);
     assert.ok(rpgDefendre(d, cote, c.id).ok); assert.equal(rpgPeutAttaquer(actuel), false);
-    assert.equal(actuel.esquive, true); assert.equal(actuel.esquiveChance, .08);
+    assert.equal(actuel.esquive, false); assert.equal(actuel.esquiveChance, 0);
   });
 }
 
 test('Blocage préparé : 16 % pour toute créature, sans Esquive ajoutée et expiration', () => {
   const d = partie(); const c = poser(d, 'joueur', 'gardien-des-sept-sceaux');
   c.malInvocation = false; c.ready = true;
-  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, true); assert.equal(c.esquiveChance, .08);
+  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, false); assert.equal(c.esquiveChance, 0);
   const def = c.def;
   rpgReglerHasard(d, () => .16); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
   rpgReglerHasard(d, () => .159); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
@@ -61,9 +61,9 @@ test('Blocage préparé : 16 % pour toute créature, sans Esquive ajoutée et ex
 test('défendre ne modifie pas une Esquive imprimée', () => {
   const d = partie(); const c = poser(d, 'joueur', 'onna-musha-des-cendres');
   c.malInvocation = false; c.ready = true;
-  assert.equal(c.esquiveChance, .16); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
-  assert.equal(c.esquiveChance, .16);
-  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .16);
+  assert.equal(c.esquiveChance, .08); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
+  assert.equal(c.esquiveChance, .08);
+  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .08);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque réelle déclenche le Blocage préparé`, () => {
@@ -76,15 +76,14 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une att
   assert.ok(resoudre(d, 'joueur').ok);
 });
 
-for (const moba of [false, true]) for (const [random, rate] of [[.079, true], [.08, false]]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : tir à 8 %, jet ${random}`, () => {
+for (const moba of [false, true]) for (const random of [0, .079, .08]) {
+  test(`${moba ? 'Conquête' : 'Duel'} : un tir sans Esquive en face touche toujours, jet ${random}`, () => {
     const d = partie(moba); const cible = poser(d, 'sorcier', 'chien-du-guet');
     const a = poser(d, 'joueur', 'archere-des-remparts-d-ocre'); a.malInvocation = false; a.ready = true;
     cible.pv = cible.pvMax = cible.def = 50;
     assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => random);
     const r = resoudre(d, 'joueur'); assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(Boolean(r.resume.attaquesRatees?.length), rate);
-    assert.equal(cible.pv === 50, rate);
+    assert.ok(cible.pv < 50);
   });
 }
 
@@ -123,13 +122,13 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’intention d’
   assert.equal(JSON.stringify(d), apres);
 });
 
-for (const jet of [0, .99]) test(`une arme Immanquable annule le raté à distance sans supprimer l’Esquive : ${jet}`, () => {
-  const d = partie(); const cible = poser(d, 'sorcier', 'chien-du-guet');
+for (const jet of [0, .99]) test(`l’Arbalète de précision ignore l’Esquive : ${jet}`, () => {
+  const d = partie(); const cible = poser(d, 'sorcier', 'onna-musha-des-cendres');
   const a = poser(d, 'joueur', 'archere-des-remparts-d-ocre'); a.malInvocation = false; a.ready = true;
   d.joueur.main.push('arbalete-de-precision');
   assert.ok(rpgJouerArme(d, 'joueur', 'arbalete-de-precision', a.id).ok);
   cible.pv = cible.pvMax = cible.def = 50;
   assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => jet);
-  const r = resoudre(d, 'joueur'); assert.ok(r.ok); assert.equal(r.resume.attaquesRatees?.length ?? 0, 0);
-  assert.equal(cible.pv < 50, jet >= .08);
+  const r = resoudre(d, 'joueur'); assert.ok(r.ok);
+  assert.ok(cible.pv < 50);
 });

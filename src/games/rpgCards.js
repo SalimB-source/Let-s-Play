@@ -816,7 +816,7 @@ const RPG_CREATURE_CARDS_BASE = [
     // La mythique bon marché du Sable : 2/1 pour deux manas, et rien pour se
     // couvrir. Elle descend la montagne avant tout le monde — sa chèvre de
     // guerre ne connaît pas le mal d'invocation (Rapidité) — et la pente la
-    // rend insaisissable (Esquive, +8 points en plus des 8 % de base) : ce qu'elle ne pare pas, elle
+    // rend insaisissable (Esquive, 8 %) : ce qu'elle ne pare pas, elle
     // l'évite. Son grand arc la tient **à distance** : deux cases de portée,
     // une place au fond, et pas de coup en retour d'un corps à corps. Perdre
     // l'Attaque ciblée ne l'a pas rapprochée de l'ennemi.
@@ -824,7 +824,7 @@ const RPG_CREATURE_CARDS_BASE = [
     // au premier échange qu'elle ne voit pas venir.
     distance: true,
     esquive: true,
-    text: 'Rapidité. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
+    text: 'Rapidité. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'La chèvre connaît chaque pierre du sentier ; la flèche n’a plus qu’à choisir où frapper.',
   },
   {
@@ -985,7 +985,7 @@ const RPG_CREATURE_CARDS_BASE = [
     element: 'braise', cost: 3, atk: 3, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-fleche-ardente',
     coupRapide: true, coupCritique: { chance: 0.08, fois: 2 }, furtif: true, ephemere: true,
-    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite) ; 8 % de chances de rater à distance. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite). Sinon, il peut attaquer le sorcier. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Une flèche de feu, puis le silence.',
   },
   {
@@ -1560,7 +1560,7 @@ const RPG_CREATURE_CARDS_BASE = [
     cost: 6, atk: 4, def: 7, rarity: 'rare',
     typeLine: 'Créature — Humain · Archer',
     coupRapide: true,
-    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire (sauf Contre-attaque explicite), avec 8 % de chances de rater à distance.',
+    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire (sauf Contre-attaque explicite).',
     flavor: 'Sous ses flèches, le désert avance à pas de géant.',
   },
   {
@@ -1950,12 +1950,12 @@ export const RPG_HERO_CARDS = [
     typeLine: 'Créature légendaire — Roi amazigh',
     art: 'kusayla-roi-des-imazighen',
     // Le roi awraba qui arrêta l’invasion à Tahouda : il rend les coups qu’on
-    // lui porte (Contre-attaque), ajoute 8 points de chance d’Esquive aux 8 % de base, et
+    // lui porte (Contre-attaque), a 8 % de chances d’Esquive, et
     // son guépard entre avec lui (jeton).
     contreAttaque: true,
     esquive: true,
     arrivee: { type: 'jetons', jeton: 'guepard', nombre: 1 },
-    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Il laissa l’envahisseur s’engager dans le défilé, puis referma les dunes sur lui — et son fauve courait déjà devant.',
   },
   {
@@ -3095,7 +3095,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     rarity: 'rare',
     bonus: { atk: 2, def: 1 },
     immanquable: true,
-    text: 'Arme (À distance) — Le porteur gagne +2/+1. Ses attaques ne peuvent pas rater.',
+    text: 'Arme (À distance) — Le porteur gagne +2/+1. Ses attaques ne peuvent pas être esquivées.',
     flavor: 'Un cran d’acier, une mire de laiton : le vent ne compte plus.',
   },
   {
@@ -3133,7 +3133,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'lance-de-la-lune-givree', set: 'soldats-de-la-lune', name: 'Lance de la lune givrée',
     element: 'neige', colors: ['neige', 'tenebres'],
     kind: 'arme', cost: 3, typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
-    bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, bouclier: 1 }, coupRapideImmanquable: true, immanquable: true,
+    bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, bouclier: 1 }, immanquable: true,
     text: 'Arme — Le porteur gagne +1/+1, un bouclier et Attaque ciblée ; ses attaques touchent toujours.',
     flavor: 'Sa pointe attend l’instant où le dernier souffle gèle.',
   },

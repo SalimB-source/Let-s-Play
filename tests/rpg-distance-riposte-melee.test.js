@@ -22,12 +22,11 @@ function scene(mode, side, ciblee = false, cibleCarteId = 'chien-du-guet') {
   Object.assign(a, { distance: true, coupRapide: ciblee, atk: 3, pv: 10, pvMax: 10, def: 10, ready: true, malInvocation: false });
   Object.assign(c, { atk: 4, pv: 8, pvMax: 8, def: 8, distance: false, coupRapide: false });
   rpgReglerHasard(d, () => .99);
-  return { d, a, c, mode, side, jouer({ rater = false, attaquant = a } = {}) {
+  return { d, a, c, mode, side, jouer({ attaquant = a } = {}) {
     const annonce = moba ? rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, c.id)
       : mode === 'PvP' ? rpgPvpAppliquer(d, side, { type: 'attaquer', declarer: true, attaquants: [attaquant.id], cibleId: c.id })
         : rpgDeclarerAttaqueIndividuelleClassique(d, side, attaquant.id, c.id);
     assert.ok(annonce.ok, JSON.stringify(annonce));
-    if (rater) { Object.assign(attaquant, { esquiveChance: 0, esquiveBaseIncluse: true }); rpgReglerHasard(d, () => 0); }
     const r = moba ? rpgMobaResoudreAttaqueIndividuelle(d, side)
       : mode === 'PvP' ? rpgPvpAppliquer(d, autre(side), { type: 'bloquer', blocages: {} })
         : rpgResoudreAttaqueIndividuelleClassique(d, side);
@@ -78,10 +77,6 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
       const { a, c, jouer } = scene(mode, side, ciblee); a.infiltration = true; c.clairvoyance = clairvoyance;
       jouer(); assert.equal(a.pv, ciblee ? 10 : clairvoyance ? 6 : 10);
     }
-  });
-  test(`${titre} : seul un tir ordinaire provoque une réponse quand le tir rate`, () => {
-    const { a, c, jouer } = scene(mode, side, ciblee);
-    jouer({ rater: true }); assert.equal(c.pv, 8); assert.equal(a.pv, ciblee ? 10 : 6);
   });
   test(`${titre} : seule la capacité explicite Contre-attaque répond, même si le coup est mortel`, () => {
     for (const pv of [3, 8]) {
@@ -142,7 +137,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) {
     jouer(); assert.equal(c.pv, 8); assert.equal(a.pv, 6); assert.equal(c.bouclierLumiere, false);
   });
   test(`${mode} : la riposte peut être esquivée par le tireur`, () => {
-    const { a, c, jouer } = scene(mode, 'joueur'); a.esquiveChance = 1; a.esquiveBaseIncluse = true;
+    const { a, c, jouer } = scene(mode, 'joueur'); a.esquiveChance = 1; a.esquiveSansBase = true;
     jouer(); assert.equal(c.pv, 5); assert.equal(a.pv, 10);
   });
   test(`${mode} : un bouclier de lumière du tireur absorbe le retour`, () => {
@@ -239,7 +234,7 @@ test('la réduction de la Cuirasse ne s’applique ni aux coups de mêlée ni au
 for (const mode of ['Duel', 'PvP']) test(`${mode} : l’IA évalue les dégâts réduits contre la Cuirasse`, () => {
   const s = scene(mode, 'joueur');
   equiperCuirasse(s.d, mode, 'sorcier', s.c);
-  Object.assign(s.c, { pv: 3, pvMax: 3, def: 3, esquiveChance: 0, esquiveBaseIncluse: true });
+  Object.assign(s.c, { pv: 3, pvMax: 3, def: 3, esquiveChance: 0, esquiveSansBase: true });
   const avecCuirasse = resultatBlocage(s.a, s.c);
   const sansCuirasse = resultatBlocage(s.a, { ...s.c, arme: null, armes: [], esquive: false });
   assert.equal(avecCuirasse.bloqueurMeurt, false);
@@ -310,7 +305,7 @@ test('un tir ramené à zéro garde le déclenchement de Contre-attaque', () => 
 test('l’IA MOBA simule les attaques avec la réduction et laisse le duel réel intact', () => {
   const s = scene('Conquête', 'joueur');
   equiperCuirasse(s.d, 'Conquête', 'sorcier', s.c);
-  Object.assign(s.c, { atk: 1, pv: 3, pvMax: 3, def: 3, esquiveChance: 0, esquiveBaseIncluse: true });
+  Object.assign(s.c, { atk: 1, pv: 3, pvMax: 3, def: 3, esquiveChance: 0, esquiveSansBase: true });
   const avant = JSON.stringify(s.d);
   const choix = rpgMobaChoisirAttaqueIndividuelleIA(s.d, 'joueur');
   assert.ok(choix);

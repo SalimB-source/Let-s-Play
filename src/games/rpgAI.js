@@ -336,10 +336,10 @@ function excesOverkill(attaquant, bloqueur) {
  *  pleine valeur fait garder au camp des Djinns qui s'éteignent sans avoir
  *  frappé. Deux réserves : une Tenacité disponible le ramène au tour suivant,
  *  et l'équipement qu'il porte se perd avec lui. */
-function perteAttaquant(entite, facteur = 1) {
+function perteAttaquant(entite) {
   const ephemereSansCout = Boolean(entite?.detruireFinDuTour) && !entite.tenaciteDisponible
     && !entite.arme && !entite.armes?.length;
-  return ephemereSansCout ? 0 : valeurEntite(entite) * facteur;
+  return ephemereSansCout ? 0 : valeurEntite(entite);
 }
 
 /** Dégâts « préalables » d’un déclencheur de combat — nuls sans déclencheur
@@ -836,10 +836,9 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
   let meilleurScore = -Infinity;
 
   const chanceDeTouche = (attaquant, cible) => {
-    const arme = armeById(attaquant.arme?.carteId);
-    const immanquable = Boolean(arme?.coupRapideImmanquable);
-    const touche = immanquable ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
-    return touche * (1 - moteur.rpgChanceEsquive(cible));
+    // Seule l'Esquive fait rater une attaque ; une arme imparable l'ignore.
+    if (armeById(attaquant.arme?.carteId)?.immanquable) return 1;
+    return 1 - moteur.rpgChanceEsquive(cible);
   };
 
   const evaluerAttribution = () => {
@@ -1280,19 +1279,16 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       const attaquant = ensemble.find((entite) => entite.id === id);
       const cible = duel[adv].creatures.find((entite) => entite.id === cibleId);
       if (!attaquant || !cible) continue;
-      const chanceTouche = armeById(attaquant.arme?.carteId)?.coupRapideImmanquable
-        ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
       const degats = moteur.rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk);
       if (meurtSousCouleurs(cible, degats, couleursEntite(attaquant), 'attaque')) {
-        leurPerte += valeurEntite(cible) * chanceTouche;
+        leurPerte += valeurEntite(cible);
       } else {
-        leurPerte += menace(cible) * 0.3 * chanceTouche;
+        leurPerte += menace(cible) * 0.3;
       }
-      // La riposte touche l'attaquant même si la proie meurt ou esquive, mais
-      // seulement si la frappe ciblée ne rate pas avant d'atteindre la cible.
+      // La riposte touche l'attaquant même si la proie meurt ou esquive.
       if (cible.contreAttaque && !(attaquant.bouclier > 0)
           && meurtSousCouleurs(attaquant, cible.atk, couleursEntite(cible), 'capacite')) {
-        notrePerte += perteAttaquant(attaquant, chanceTouche);
+        notrePerte += perteAttaquant(attaquant);
       }
     }
     return {
@@ -1439,7 +1435,7 @@ function entiteDeSecours(carte, duel = null) {
     pv: (carte.def ?? 0) + resonanceDefense,
     pvMax: (carte.def ?? 0) + resonanceDefense,
     bouclier: 0,
-    esquive: carte.kind !== 'site' || Boolean(carte.esquive),
+    esquive: Boolean(carte.esquive),
     contreAttaque: Boolean(carte.contreAttaque),
     protection: null,
   };

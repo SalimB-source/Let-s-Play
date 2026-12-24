@@ -100,7 +100,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.equal(cible.etourdissementToursRestants, 0);
   });
   test(`${titre} : une esquive annule aussi l’étourdissement`, () => {
-    const { cible, activer } = scene(mode, cote); cible.esquiveChance = 1; cible.esquiveBaseIncluse = true;
+    const { cible, activer } = scene(mode, cote); cible.esquiveChance = 1; cible.esquiveSansBase = true;
     assert.ok(activer().ok); assert.equal(cible.pv, 8); assert.equal(cible.etourdissementToursRestants, 0);
   });
   test(`${titre} : une cible tuée est retirée du plateau`, () => {
