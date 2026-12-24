@@ -7856,6 +7856,7 @@ export function rpgRenouvelerEtal(duel, cote = 'joueur', reserve = null) {
  * chère payable au tour suivant. */
 export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusRenouvelerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
+  if (rpgEpargneStructureIA(duel, cote)) return { ok: false, raison: 'economie' };
   const camp = duel[cote];
   const prix = camp.main.map((id) => coutOr(cardById(id)));
   const degarni = rpgPlacesLibresEtal(duel, cote) >= 2;
@@ -7898,16 +7899,30 @@ export function rpgAmeliorerStructure(duel, cote) {
   return { ok: true, niveau: structure.niveauStructure, prix };
 }
 
+/** De combien l'attaque visible de l'adversaire dépasse celle du camp. */
+function retardAttaque(duel, cote) {
+  const force = (c) => duel[c].creatures.reduce((n, e) => n + (e.pv > 0 && !estSite(e) ? Math.max(0, e.atk ?? 0) : 0), 0);
+  return force(autre(cote)) - force(cote);
+}
+
 /** L'IA investit avant d'acheter, sauf si l'attaque adverse visible menace de
  * la tuer sous peu : elle garde alors son or pour se défendre. */
 export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
   const refus = rpgRefusAmeliorerStructure(duel, cote);
   if (refus) return { ok: false, raison: refus };
-  const force = (c) => duel[c].creatures.reduce((n, e) => n + (e.pv > 0 && !estSite(e) ? Math.max(0, e.atk ?? 0) : 0), 0);
-  const menace = force(autre(cote)) - force(cote);
-  if (menace * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
+  if (retardAttaque(duel, cote) * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
   return rpgAmeliorerStructure(duel, cote);
+}
+
+/** L'IA garde son or ce tour-ci quand il paiera le niveau suivant dès le
+ * prochain, tant que l'attaque adverse ne dépasse pas la sienne. */
+export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
+  const camp = duel?.[cote];
+  if (!structuresEvolutives(duel) || !camp?.structure) return false;
+  const prix = rpgPrixAmelioration(camp.structure);
+  const or = camp.or ?? 0;
+  return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;
 }
 
 /** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */
@@ -13691,6 +13706,7 @@ export function rpgSorcierPrepareTerrain() {
  *  le sorcier cherche alors autre chose, et sa partie continue. */
 export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
   if (duel.annonce) return duel.annonce;
+  if (rpgEpargneStructureIA(duel, 'sorcier')) return null;
   const refuses = new Set();
   for (let essai = 0; essai < 4; essai += 1) {
     const coup = choisirCarteIA(duel, 'sorcier', { ia: duel.sorcier.ia, rng, exclus: refuses });

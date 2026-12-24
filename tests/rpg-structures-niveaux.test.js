@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STRUCTURES } from '../src/games/rpgStructures.js';
 import { duelCardById } from '../src/games/rpgCards.js';
-import { rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPeutMulligan, rpgRefusAmeliorerStructure } from '../src/games/rpgDuel.js';
+import { rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgEpargneStructureIA, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPeutMulligan, rpgRefusAmeliorerStructure, rpgSorcierAnnonceSuivante } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgProchainRevenuOr } from '../src/games/rpgRevenuOr.js';
@@ -48,9 +48,9 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 2, 3 puis 4 or', () => {
+test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 3, 5, 8 puis 12 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 1], [3, 2], [4, 3], [5, 4]]) {
+  for (const [niveau, prix] of [[2, 3], [3, 5], [4, 8], [5, 12]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
@@ -129,7 +129,7 @@ test('en ligne : l’arbitre lit la Structure de chaque deck et arbitre l’amé
   assert.equal(d.joueur.structure.carteId, 'tribut-des-cryptes');
   assert.equal(d.sorcier.structure.carteId, 'echoppe-des-dinars');
   assert.equal(d.joueur.deck.length + d.joueur.main.length, 20);
-  d.joueur.or = 2;
+  d.joueur.or = 3;
   assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok);
   assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok, false);
   // La Structure et son niveau sont publics.
@@ -155,4 +155,18 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.doesNotMatch(carte.text, /\bor\b/);
     assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 3 or\. Vos créatures/);
   }
+});
+
+test('l’IA épargne quand le niveau suivant est payable au prochain tour, sauf si elle est dominée', () => {
+  const d = enJeu(nouveau());
+  d.tour = 'sorcier';
+  for (const [or, attendu] of [[1, false], [2, true], [3, false]]) {
+    d.sorcier.or = or;
+    assert.equal(rpgEpargneStructureIA(d), attendu, `${or} or`);
+  }
+  d.sorcier.or = 2;
+  assert.equal(rpgSorcierAnnonceSuivante(d), null);
+  assert.equal(d.sorcier.or, 2);
+  d.joueur.creatures.push({ id: 'a', carteId: 'fennec-des-decombres', name: 'Fennec', atk: 2, pv: 2 });
+  assert.equal(rpgEpargneStructureIA(d), false);
 });
