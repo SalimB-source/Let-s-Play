@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -268,6 +268,31 @@ test('la Caravane de Gourara a son relief modelé et anime l’eau, l’aiguille
     const pas = angleAiguille(t + 0.02) - angleAiguille(t);
     assert.ok(Math.abs(Math.atan2(Math.sin(pas), Math.cos(pas))) < 0.08, `saut à ${t.toFixed(2)} s`);
   }
+});
+
+test('la Fosse de l’Oubliée a son relief modelé et anime l’œil, la chaîne, l’eau, la brume et les lueurs', async () => {
+  const plateau = plateauParId('fosse-de-l-oubliee');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { fosse } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(fosse.canaux.length, 2, 'un canal par bord');
+  assert.equal(fosse.cristaux.length, 8);
+  assert.equal(fosse.bougies.length, 3);
+  // L'œil dort la plupart du temps, regard au centre quand il est clos.
+  const { ouvertureOeil, regardOeil, FOSSE_EVEIL } = await import('../src/games/rpgFosseVivante.js');
+  let ouvert = 0, pas = 0;
+  for (let t = 0; t < FOSSE_EVEIL; t += 0.05, pas += 1) {
+    const o = ouvertureOeil(t);
+    assert.ok(o >= 0 && o <= 1);
+    assert.ok(Math.abs(regardOeil(t)) <= 1 + 1e-9);
+    if (o > 0.5) ouvert += 1;
+  }
+  assert.ok(ouvert > 0 && ouvert / pas < 0.4, 'l’éveil reste rare');
+  assert.equal(ouvertureOeil(0), 0);
+  assert.ok(Math.abs(regardOeil(FOSSE_EVEIL - 0.01)) < 1e-9);
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
