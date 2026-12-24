@@ -37,10 +37,8 @@
 .rpg-structure-niveau.is-ameliorable { border-color: #8df0a6; }
 @keyframes rpgStructureNiveau { from { scale: 1.9; filter: brightness(2); } }
 @keyframes rpgStructureFleche { 50% { transform: translateY(-3px); } }
-/* Case minuscule du téléphone debout : le prix d'une Structure déjà posée ne
-   sert plus, son niveau prend la place et la flèche se met à côté. */
+/* Case minuscule du téléphone debout : la flèche se met à côté du niveau. */
 @media (orientation: portrait) {
-  .rpg-battle--touch .rpg-card:has(> .rpg-structure-niveau) .rpg-mana-cost[class][class] { display: none; }
   .rpg-battle--touch .rpg-structure-niveau { top: 1px; bottom: auto; left: 1px; width: 19px; font-size: 12px; }
   .rpg-battle--touch .rpg-structure-niveau i { bottom: 2px; left: calc(100% + 2px); translate: none; }
 }
@@ -69,3 +67,25 @@
 .rpg-structure-niveaux li b { color: #ffd98a; }
 .rpg-structure-niveaux li em { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: #ffe08a; font-style: normal; font-weight: 700; }
 .rpg-structure-niveaux img { width: 15px; height: 15px; }
+
+/* Éditeur et fiche de deck : la Structure choisie. */
+.rpg-choix-structure { margin: 0; padding: 0; border: 0; min-width: 0; color: #e8dcc2; font: 500 12px/1.4 system-ui, sans-serif; }
+.rpg-choix-structure legend { padding: 0 0 4px; color: #ffd98a; font-weight: 700; }
+.rpg-choix-structure__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.rpg-choix-structure__options button { position: relative; height: 48px; padding: 0; overflow: hidden; border: 2px solid #e6c58a45; border-radius: 8px; background: #0b0b12; cursor: pointer; }
+.rpg-choix-structure__options img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.rpg-choix-structure__options button[aria-checked='true'] { border-color: #ffd98a; box-shadow: 0 0 0 2px #ffd98a55; }
+.rpg-choix-structure__options button[aria-checked='true'] img { opacity: 1; }
+.rpg-choix-structure__options button:focus-visible, .rpg-choix-structure__nom:focus-visible, .rpg-structure-ligne:focus-visible { outline: 2px solid #fff3da; outline-offset: 2px; }
+.rpg-choix-structure__options i { position: absolute; top: 1px; right: 3px; color: #ffd98a; font-style: normal; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.rpg-choix-structure__options span { position: absolute; bottom: 2px; left: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #0b0b12d9; }
+.rpg-choix-structure__options span svg { width: 16px; height: 16px; }
+.rpg-choix-structure p { margin: 5px 0 0; }
+.rpg-choix-structure__nom { padding: 0; border: 0; background: none; color: #fff3da; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rpg-structure-ligne { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 8px; border: 1px solid #e6c58a45; border-radius: 10px; background: #0b0b1299; color: #e8dcc2; font: 500 14px/1.4 system-ui, sans-serif; text-align: left; }
+button.rpg-structure-ligne { cursor: pointer; }
+.rpg-structure-ligne img { width: 64px; height: 48px; border-radius: 6px; object-fit: cover; }
+.rpg-structure-ligne span { display: grid; }
+.rpg-structure-ligne small { color: #ffd98a; font-size: 12px; }
+.rpg-structure-ligne strong { color: #fff3da; }
+.rpg-structure-ligne em { font-style: normal; }

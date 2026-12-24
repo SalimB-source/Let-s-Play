@@ -38,6 +38,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
  */
 
 import { RPG_DUEL_CARDS, cardById, cardCopyLimit } from './rpgCards.js';
+import { RPG_STRUCTURE_REMPLACANTES } from './rpgStructures.js';
 import { RPG_GEANTS_ODYSSEE_SET_ID } from './rpgGeantsOdyssee.js';
 import { coffretChoisiDeLAppareil } from './rpgCoffretBienvenue.js';
 import { chargerProgressionHistoire } from './rpgStory.js';
@@ -241,12 +242,16 @@ export function collectionJoueur({ acquis = null, distante = null, souk = null, 
   // mythique ne doit pas l'enlever aux joueurs sans coffret de bienvenue.
   const anciensSortsCommuns = Object.keys({ ...RPG_ASSOCIATIONS_SORTS, ...RPG_SORTS_SANS_PORTEUR }).filter(id => ['commune', 'inhabituelle'].includes(cardById(id)?.rarity));
   const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, ...anciensSortsCommuns, 'sanguinaire-des-dunes'];
-  return fusionnerCollections(
+  const collection = fusionnerCollections(
     base,
     acquisNormalise.cartes,
     distante,
     souk,
   );
+  // Les Structures ne sont plus des cartes de deck : qui en possédait reçoit
+  // les communes qui les remplacent (`rpgStructures.js`).
+  const remplacantes = collection.flatMap((id) => RPG_STRUCTURE_REMPLACANTES[id] ?? []);
+  return remplacantes.length ? fusionnerCollections(collection, remplacantes) : collection;
 }
 
 /** Les acquis d'un joueur neuf : rien de gelé, rien de gagné. */
@@ -318,7 +323,8 @@ export function figerAcquisitions({ acquis = null, progression = null } = {}) {
 
 /** La carte est-elle possédée ? Une collection absente (ou vide) ne dit rien : seule la liste qu'on lui passe parle. */
 export function possedeCarte(collection, cardId) {
-  return normaliserCollection(collection).includes(cardId);
+  // Les Structures sont offertes à tous : elles se choisissent, une par deck.
+  return normaliserCollection(collection).includes(cardId) || Boolean(cardById(cardId)?.structure);
 }
 
 /**

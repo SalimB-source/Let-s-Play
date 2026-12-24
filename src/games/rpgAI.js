@@ -60,7 +60,6 @@ import {
 } from './rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
 import { champMax, nombreCorps } from './rpgLignes.js';
-import { rpgNiveauStructure, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, zonesPossibles } from './rpgZones.js';
 import { candidatsRenfortChoisi, planRenfortAscension, renfortDejaJoue } from './rpgRenforts.js';
@@ -1862,11 +1861,6 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
   }
 
   if (carte.kind === 'site') {
-    // La Structure en jeu s'améliore ; en racheter une ne fait que la réparer.
-    if (carte.structure && structuresEvolutives(duel)) {
-      const enJeu = camp.creatures.find((entite) => rpgNiveauStructure(entite));
-      if (enJeu) return { score: enJeu.pv <= 2 ? 1 + rpgNiveauStructure(enJeu) : 0, cibleId: null };
-    }
     // Un Site paie aujourd'hui une récompense différée. Bimini vaut son soin,
     // son +3/+3 et ses protections ; un trésor vaut les cartes qu'il révélera.
     const attente = Math.max(1, Number(carte.site?.compteurs) || 1);

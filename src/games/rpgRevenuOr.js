@@ -61,6 +61,6 @@ function prochainGainHeuresOr(entite) {
 /** Revenu prévu à plateau inchangé : base, sources actives et primes d’Heures.
  * Les gains conditionnels (combat, sacrifice, mort, activation…) sont exclus. */
 export function rpgProchainRevenuOr(duel, cote = 'joueur') {
-  return rpgRevenuDebutTourOr(duel, cote, rpgToursRevenuOr(duel, cote) + 1) + (duel?.[cote]?.creatures ?? [])
+  return rpgRevenuDebutTourOr(duel, cote, rpgToursRevenuOr(duel, cote) + 1) + [...(duel?.[cote]?.creatures ?? []), duel?.[cote]?.structure].filter(Boolean)
     .reduce((total, entite) => total + rpgProchainRevenuSiteOr(entite) + prochainGainHeuresOr(entite), 0);
 }

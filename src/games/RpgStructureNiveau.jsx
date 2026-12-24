@@ -1,4 +1,6 @@
 import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure } from './rpgStructuresNiveaux.js';
+import { ElementEmblem } from './rpgEmblemes.jsx';
+import { RPG_STRUCTURES } from './rpgStructures.js';
 import './rpg-structures-niveaux.css';
 
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
@@ -11,7 +13,7 @@ const REFUS = {
   'moment-invalide': 'Attendez votre phase principale.',
 };
 
-/** Le niveau d'une Structure posée, dans le coin libre en face de ses PV. */
+/** Le niveau d'une Structure en jeu, dans le coin de sa carte. */
 export function RpgNiveauStructure({ entite, ameliorable = false }) {
   const niveau = rpgNiveauStructure(entite);
   if (!niveau) return null;
@@ -44,8 +46,35 @@ export function RpgNiveauxStructure({ entite = null, carte }) {
         <ul>{niveaux.map((niveau) => <li key={niveau} aria-current={niveau === actuel ? 'true' : undefined}>
           <b>Niv. {niveau}</b><span>{niveau} or par tour</span>{niveau > actuel && <em><Piece />{RPG_STRUCTURE_PRIX[niveau]}</em>}
         </li>)}</ul>
-        Une amélioration par tour. Détruite, elle perd ses niveaux.
+        Une amélioration par tour.
       </dd>
     </div>
   </dl>;
+}
+
+const bonusDe = (carte) => carte.text.replace(/^.*?gagnez 1 or\. /, '');
+
+/** Sur la fiche d'un deck : la Structure avec laquelle il commence. */
+export function RpgStructureLigne({ carte, artUrl, onOpenCard = null }) {
+  if (!carte) return null;
+  const contenu = <><img src={artUrl(carte.id)} alt="" /><span><small>Structure</small><strong>{carte.name}</strong><em>{bonusDe(carte)}</em></span></>;
+  return onOpenCard
+    ? <button type="button" className="rpg-structure-ligne" aria-label={`Voir ${carte.name}`} onClick={() => onOpenCard(carte)}>{contenu}</button>
+    : <div className="rpg-structure-ligne">{contenu}</div>;
+}
+
+/** Dans l'éditeur : une Structure par deck, parmi les cinq. `conseillee` est
+ * celle de l'élément principal, jouée tant qu'aucune autre n'est choisie. */
+export function RpgChoixStructure({ choisie, conseillee, onChoisir, onOpenCard = null, artUrl }) {
+  const carte = RPG_STRUCTURES.find((s) => s.id === choisie);
+  return <fieldset className="rpg-choix-structure">
+    <legend>Structure</legend>
+    <div className="rpg-choix-structure__options" role="radiogroup" aria-label="Structure du deck">
+      {RPG_STRUCTURES.map((s) => <button type="button" key={s.id} role="radio" aria-checked={s.id === choisie} data-structure={s.id}
+        aria-label={`${s.name}. ${bonusDe(s)}${s.id === conseillee ? ' Conseillée pour ce deck.' : ''}`} title={s.name} onClick={() => onChoisir(s.id)}>
+        <img src={artUrl?.(s.id)} alt="" /><span aria-hidden="true"><ElementEmblem element={s.element} /></span>{s.id === conseillee && <i aria-hidden="true">★</i>}
+      </button>)}
+    </div>
+    <p aria-live="polite"><button type="button" className="rpg-choix-structure__nom" onClick={() => onOpenCard?.(carte)}>{carte.name}</button> {bonusDe(carte)}</p>
+  </fieldset>;
 }

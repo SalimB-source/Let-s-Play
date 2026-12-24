@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STRUCTURES } from '../src/games/rpgStructures.js';
 import { duelCardById } from '../src/games/rpgCards.js';
-import { rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPeutMulligan, rpgRefusAmeliorerStructure } from '../src/games/rpgDuel.js';
+import { rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPeutMulligan, rpgRefusAmeliorerStructure } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { choisirCarteIA } from '../src/games/rpgAI.js';
-import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDeDepart } from '../src/games/rpgStructuresNiveaux.js';
+import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
+import { rpgProchainRevenuOr } from '../src/games/rpgRevenuOr.js';
+import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration, rpgSeparerStructure, rpgStructureDuDeck } from '../src/games/rpgStructuresNiveaux.js';
+import { etatInitial } from '../src/server/sablierArbitre.js';
 
 const deck = Array(20).fill('gardienne-des-portes-de-sable');
 const nouveau = (options = {}) => rpgNouveauDuel({
@@ -18,125 +19,107 @@ function enJeu(d) {
   for (const cote of ['joueur', 'sorcier']) d[cote].manaChoixEnAttente = false;
   return d;
 }
-const structure = (d, cote = 'joueur') => d[cote].creatures.find((e) => rpgNiveauStructure(e));
 function tourSuivantDe(d, cote) {
   do { rpgFinDeTour(d); Object.assign(d, { phase: 'principale' }); d[d.tour].manaChoixEnAttente = false; } while (d.tour !== cote);
 }
 
-test('chaque camp commence avec une Structure de niveau 1 et reçoit 2 or', () => {
-  const d = nouveau();
+test('chaque camp commence avec la Structure de son deck, hors de ses créatures, et 2 or', () => {
+  const d = nouveau({ joueurStructure: 'tribut-des-cryptes' });
+  assert.equal(d.joueur.structure.carteId, 'tribut-des-cryptes', 'la Structure choisie');
+  assert.equal(d.sorcier.structure.carteId, 'echoppe-des-dinars', 'sans choix, l’élément principal');
   for (const cote of ['joueur', 'sorcier']) {
-    assert.equal(d[cote].creatures.length, 1);
-    assert.equal(structure(d, cote).carteId, 'echoppe-des-dinars');
-    assert.equal(rpgNiveauStructure(structure(d, cote)), 1);
+    assert.equal(rpgNiveauStructure(d[cote].structure), 1);
+    assert.equal(d[cote].creatures.length, 0);
   }
-  assert.equal(d[d.tour].or, 2);
-  assert.equal(d[d.tour === 'joueur' ? 'sorcier' : 'joueur'].or, 0);
-  assert.ok(rpgPeutMulligan(d, 'joueur'), 'la Structure de départ ne ferme pas l’échange de main');
+  assert.equal(d.joueur.or, 2);
+  assert.equal(d.sorcier.or, 0);
+  assert.ok(rpgPeutMulligan(d, 'joueur'));
 });
 
-test('sans le drapeau (leçons, anciennes parties), rien ne change', () => {
+test('une Structure n’est jamais piochée, même si une ancienne liste en contient', () => {
+  const d = nouveau({ joueurDeck: [...deck.slice(2), 'echoppe-des-dinars', 'echoppe-des-dinars'] });
+  assert.ok([...d.joueur.deck, ...d.joueur.main].every((id) => !duelCardById(id).structure));
+});
+
+test('sans le drapeau (leçons), rien ne change', () => {
   const d = nouveau({ structuresEvolutives: false });
-  assert.equal(d.joueur.creatures.length + d.sorcier.creatures.length, 0);
-  assert.equal(d[d.tour].or, 1);
-});
-
-test('la Structure de départ suit l’élément dominant du deck', () => {
-  for (const s of RPG_STRUCTURES) assert.equal(rpgStructureDeDepart([s.id, s.id], []), s.id);
-  assert.ok(duelCardById(rpgStructureDeDepart([], null)).structure);
+  assert.equal(d.joueur.structure, undefined);
+  assert.equal(d.joueur.or, 1);
 });
 
 test('le revenu reste à 1 or et la Structure en rapporte autant que son niveau', () => {
   const d = enJeu(nouveau());
-  const cote = d.tour;
-  const cible = structure(d, cote);
   for (const [niveau, prix] of [[2, 3], [3, 5]]) {
-    d[cote].or = prix - 1;
-    assert.equal(rpgRefusAmeliorerStructure(d, cote, cible.id), 'or');
-    d[cote].or = prix + 6;
-    assert.equal(rpgPrixAmelioration(cible), prix);
-    assert.deepEqual(rpgAmeliorerStructure(d, cote, cible.id), { ok: true, entiteId: cible.id, niveau, prix });
-    assert.equal(d[cote].or, 6);
-    if (niveau < 3) assert.equal(rpgRefusAmeliorerStructure(d, cote, cible.id), 'structure-amelioree');
-    tourSuivantDe(d, cote);
-    assert.equal(d[cote].or, 6 + 1 + niveau);
+    d.joueur.or = prix - 1;
+    assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
+    d.joueur.or = prix + 6;
+    assert.equal(rpgPrixAmelioration(d.joueur.structure), prix);
+    assert.deepEqual(rpgAmeliorerStructure(d, 'joueur'), { ok: true, niveau, prix });
+    assert.equal(d.joueur.or, 6);
+    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1 + niveau);
+    if (niveau < 3) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
+    tourSuivantDe(d, 'joueur');
+    assert.equal(d.joueur.or, 6 + 1 + niveau);
   }
-  d[cote].or = 50;
-  assert.equal(rpgRefusAmeliorerStructure(d, cote, cible.id), 'niveau-max');
-  for (let i = 0; i < 6; i += 1) tourSuivantDe(d, cote);
-  assert.equal(d[cote].or, 50 + 6 * 4, 'le revenu de base ne grandit plus avec les tours');
+  d.joueur.or = 50;
+  assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'niveau-max');
+  for (let i = 0; i < 6; i += 1) tourSuivantDe(d, 'joueur');
+  assert.equal(d.joueur.or, 50 + 6 * 4, 'le revenu de base ne grandit pas avec les tours');
 });
 
-test('on n’améliore que sa Structure, à son tour', () => {
+test('on n’améliore qu’à son tour', () => {
   const d = enJeu(nouveau());
-  const adverse = d.tour === 'joueur' ? 'sorcier' : 'joueur';
   d.joueur.or = d.sorcier.or = 20;
-  assert.equal(rpgAmeliorerStructure(d, adverse, structure(d, adverse).id).ok, false);
-  assert.equal(rpgAmeliorerStructure(d, d.tour, structure(d, adverse).id).ok, false);
-  assert.equal(rpgAmeliorerStructure(d, d.tour, 'inconnue').ok, false);
+  assert.equal(rpgAmeliorerStructure(d, 'sorcier').ok, false);
+  assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
 });
 
-test('remplacer sa Structure garde le niveau, la reconstruire repart du niveau 1', () => {
-  for (const [detruite, attendu] of [[false, 2], [true, 1]]) {
-    const d = enJeu(nouveau());
-    const cote = d.tour;
-    d[cote].or = 20;
-    const ancienne = structure(d, cote);
-    rpgAmeliorerStructure(d, cote, ancienne.id);
-    if (detruite) d[cote].creatures = d[cote].creatures.filter((e) => e !== ancienne);
-    d[cote].main = ['comptoir-des-marees'];
-    const pose = rpgJouerCreature(d, cote, 'comptoir-des-marees', null, detruite ? {} : { remplacerSiteId: ancienne.id });
-    assert.ok(pose.ok, pose.raison);
-    const nouvelle = structure(d, cote);
-    assert.equal(nouvelle.carteId, 'comptoir-des-marees');
-    assert.equal(rpgNiveauStructure(nouvelle), attendu);
-  }
+test('la Structure renforce les créatures de son élément', () => {
+  const d = enJeu(nouveau({ joueurStructure: 'atelier-des-deniers-ardents' }));
+  d.joueur.or = 9;
+  d.joueur.main = ['ashigaru-des-braises'];
+  assert.ok(rpgJouerCreature(d, 'joueur', 'ashigaru-des-braises').ok);
+  assert.equal(d.joueur.creatures[0].atk, duelCardById('ashigaru-des-braises').atk + 1);
 });
 
-test('en ligne, l’amélioration est une intention arbitrée', () => {
+test('la Structure ne peut être ni attaquée, ni envoyée au cimetière', () => {
   const d = enJeu(nouveau());
-  const cote = d.tour;
-  d[cote].or = 3;
-  const id = structure(d, cote).id;
-  assert.ok(rpgPvpAppliquer(d, cote, { type: 'ameliorer-structure', entiteId: id }).ok);
-  assert.equal(rpgNiveauStructure(structure(d, cote)), 2);
-  assert.equal(rpgPvpAppliquer(d, cote, { type: 'ameliorer-structure', entiteId: id }).ok, false);
+  const attaquant = { id: 'a', carteId: 'fennec-des-decombres', name: 'Fennec', atk: 2, pv: 3, ready: true, emplacement: 2 };
+  d.joueur.creatures.push(attaquant);
+  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', 'a'), { cibles: [], directe: true });
+  assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', d.joueur.structure.id).ok, false);
 });
 
-test('l’IA améliore, sauf menacée, et ne rachète pas une Structure intacte', () => {
+test('en ligne : l’arbitre lit la Structure de chaque deck et arbitre l’amélioration', () => {
+  assert.deepEqual(rpgSeparerStructure([...deck, 'tribut-des-cryptes']), { cardIds: deck, structure: 'tribut-des-cryptes' });
+  assert.deepEqual(rpgSeparerStructure(deck), { cardIds: deck, structure: null });
+  const d = enJeu(etatInitial([...deck, 'tribut-des-cryptes'], deck, 7));
+  assert.equal(d.joueur.structure.carteId, 'tribut-des-cryptes');
+  assert.equal(d.sorcier.structure.carteId, 'echoppe-des-dinars');
+  assert.equal(d.joueur.deck.length + d.joueur.main.length, 20);
+  d.joueur.or = 3;
+  assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok);
+  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'ameliorer-structure' }).ok, false);
+  // La Structure et son niveau sont publics.
+  assert.equal(rpgNiveauStructure(rpgPvpVue(d, 'sorcier').sorcier.structure), 2);
+});
+
+test('l’IA améliore, sauf menacée', () => {
   const d = enJeu(nouveau());
   d.tour = 'sorcier';
   d.sorcier.or = 3;
-  const attaquant = { ...structure(d, 'joueur'), id: 'attaquant', carteId: 'gardienne-des-portes-de-sable', site: undefined, atk: 30, pv: 5 };
-  d.joueur.creatures.push(attaquant);
+  d.joueur.creatures.push({ id: 'a', carteId: 'fennec-des-decombres', name: 'Fennec', atk: 30, pv: 5 });
   assert.equal(rpgAmeliorerStructureIA(d).raison, 'defense');
   d.joueur.creatures.pop();
   assert.ok(rpgAmeliorerStructureIA(d).ok);
-  Object.assign(d.sorcier, { or: 9, main: ['comptoir-des-marees'] });
-  assert.ok(!choisirCarteIA(d, 'sorcier')?.carteId, 'Structure intacte');
-  d.sorcier.creatures = [];
-  assert.equal(choisirCarteIA(d, 'sorcier')?.carteId, 'comptoir-des-marees', 'Structure détruite');
 });
 
-test('la carte agrandie annonce l’or de son niveau', () => {
+test('la Structure par défaut suit l’élément dominant, et la carte annonce l’or de son niveau', () => {
+  assert.ok(duelCardById(rpgStructureDuDeck([])).structure);
   for (const carte of RPG_STRUCTURES) {
+    assert.equal(rpgStructureDuDeck([carte.id, carte.id]), carte.id);
+    assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
     assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 3 }).text, /gagnez 3 or/);
   }
-});
-
-test('la Structure adverse est une cible légale, sauf derrière un Défenseur', () => {
-  const d = enJeu(nouveau());
-  const poser = (cote, carteId) => {
-    const carte = duelCardById(carteId);
-    const entite = { id: `${cote}-${carteId}`, carteId, name: carte.name, atk: 2, pv: 3, ready: true, defenseur: Boolean(carte.defenseur), emplacement: 2 };
-    d[cote].creatures.push(entite);
-    return entite;
-  };
-  const cote = d.tour;
-  const adverse = cote === 'joueur' ? 'sorcier' : 'joueur';
-  const attaquant = poser(cote, 'fennec-des-decombres');
-  assert.ok(rpgCiblesIndividuellesClassique(d, cote, attaquant.id).cibles.includes(structure(d, adverse).id));
-  const defenseur = poser(adverse, 'gardienne-des-portes-de-sable');
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, cote, attaquant.id).cibles, [defenseur.id]);
 });

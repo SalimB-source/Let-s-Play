@@ -16,7 +16,7 @@ import {
   normaliserEtal,
   portefeuilleVide,
 } from '../src/games/rpgCredits.js';
-import { RPG_DUEL_CARDS, cardById, cardRarityInfo } from '../src/games/rpgCards.js';
+import { RPG_DUEL_CARDS, cardById, cardCopyLimit, cardRarityInfo } from '../src/games/rpgCards.js';
 
 const JOUR = '2026-10-24T10:00:00.000Z';
 const LENDEMAIN = '2026-10-25T10:00:00.000Z';
@@ -25,7 +25,8 @@ const bourse = (credits = 1000) => ({ ...portefeuilleVide(), credits });
 const ouvrir = (credits = 1000, horloge = JOUR) => ouvrirEtalDuJour({
   portefeuille: bourse(credits), graine: GRAINE, horloge,
 }).portefeuille;
-const parRarete = (etal, rarete) => etal.cartes.find((id) => cardRarityInfo(cardById(id)).key === rarete);
+const parRarete = (etal, rarete) => etal.cartes.find((id) => cardRarityInfo(cardById(id)).key === rarete
+  && (rarete !== 'rare' || cardCopyLimit(cardById(id)) === 2));
 
 test('les prix et le format de l’étal sont publics', () => {
   assert.deepEqual(PRIX_CARTE_DIRECTE, { inhabituelle: 80, rare: 150, mythique: 300 });

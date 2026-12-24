@@ -19,7 +19,7 @@ for (const d of [...RPG_DECKS_DEBUTANTS, ...RPG_DECKS_THEMATIQUES]) test(`${d.id
   assert.ok(cartes.every(c => c && cardColors(c).every(e => d.elements.includes(e))));
   assert.ok(cartes.filter(c => ['creature', 'hero'].includes(c.kind)).length >= 12);
   assert.ok(cartes.filter(c => ['creature', 'hero'].includes(c.kind) && c.cost <= 3).length >= 6);
-  assert.equal(cartes.filter(c => c.structure).length, 2);
+  assert.equal(cartes.filter(c => c.structure).length, 0);
   assert.equal(cartes.filter(c => c.kind === 'site' && !c.structure).length, RPG_DECKS_DEBUTANTS.includes(d) ? 0 : 2);
   assert.equal(rpgValiderDeck(d.cardIds).ok, true);
   assert.deepEqual(rpgMobaValiderDeck(d), { ok: true });

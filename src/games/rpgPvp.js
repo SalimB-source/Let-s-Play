@@ -587,7 +587,7 @@ function executerIntention(duel, cote, intention) {
     case 'renouveler-etal':
       return rpgRenouvelerEtal(duel, cote, intention.reserve ?? null);
     case 'ameliorer-structure':
-      return rpgAmeliorerStructure(duel, cote, intention.entiteId ?? null);
+      return rpgAmeliorerStructure(duel, cote);
     case 'preparer-defausse-fin-tour': {
       const restant = rpgPreparerDefausseFinDeTour(duel, cote);
       if (!restant) return { ok: false, raison: 'aucun-exces' };

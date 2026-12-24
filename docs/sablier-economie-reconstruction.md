@@ -3,9 +3,9 @@
 ## Règles
 
 - Le revenu versé au début de chaque tour est **fixe : 1 or**. Les Structures l’augmentent.
-- Chaque camp **commence avec une Structure de niveau 1**, de l’élément le plus présent dans son deck : 2 or par tour dès le premier tour.
+- Chaque camp **commence avec la Structure de son deck, au niveau 1** : 2 or par tour dès le premier tour. Elle se choisit dans l’éditeur (`deck.structureId`), parmi les cinq, offertes à tous. Sans choix, c’est celle de l’élément le plus présent dans le deck.
 - Une Structure produit **autant d’or que son niveau**. Niveau 2 : **3 or**. Niveau 3 (maximum) : **5 or**. **Une amélioration par tour**, en phase principale.
-- Détruite, une Structure **perd ses niveaux**. La remplacer par une autre Structure les conserve.
+- La Structure **ne peut être ni attaquée, ni ciblée, ni détruite**, ni envoyée au cimetière. Elle n’est plus une carte : ni dans les 20 cartes, ni à l’étal, ni au Souk. Dans les anciens decks, deux communes par Structure prennent sa place et rejoignent la collection (`RPG_STRUCTURE_REMPLACANTES`).
 - Les leçons et les parties commencées avant cette règle gardent l’ancien revenu par paliers (`RPG_PALIERS_REVENU_OR`), sans Structure de départ.
 - Le revenu est **le même que le plateau soit vide ou non** : l’or de reconstruction (1 or sans créature combattante) a été retiré.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
@@ -17,7 +17,7 @@ Une créature **ne se sacrifie plus contre de l’or** ; seul un Site ou une Str
 
 ## Implémentation
 
-`rpgStructuresNiveaux.js` porte les niveaux et les prix. Le drapeau `duel.structuresEvolutives` est posé par la page et par l’arbitre en ligne ; l’état tient dans `entite.niveauStructure` et `camp.structureAmelioree`. En ligne, l’amélioration est l’intention `ameliorer-structure`. L’IA améliore avant d’acheter, sauf si elle est menacée. Les Structures et les Sites ne comptent pas comme des créatures (`nombreCorps`, `rpgLignes.js`) : mulligan, place libre et décisions de l’IA ignorent la Structure de départ.
+`rpgStructuresNiveaux.js` porte les niveaux et les prix. Le drapeau `duel.structuresEvolutives` est posé par la page et par l’arbitre en ligne ; l’état tient dans `camp.structure` (hors de `camp.creatures`, donc hors d’atteinte de tous les effets), `structure.niveauStructure` et `camp.structureAmelioree`. En ligne, la Structure voyage à côté du deck (`structure`) et l’arbitre la range à la fin de la liste enregistrée. En ligne, l’amélioration est l’intention `ameliorer-structure`. L’IA améliore avant d’acheter, sauf si elle est menacée. Les Sites ne comptent pas comme des créatures (`nombreCorps`, `rpgLignes.js`).
 
 `rpgRevenuOr.js` partage le calcul entre le moteur et la prévision du coffre, sans mutation. `rpgDuel.js` crédite le premier tour et les tours suivants avec ce même calcul, dans un événement unique au coffre. Les sources de cartes conservent leurs événements propres. Les trois modes utilisent le moteur commun, y compris les vues inversées PvP et les parties rechargées. Aucune migration de collection/deck ni modification de version de sauvegarde.
 

@@ -13,7 +13,7 @@ export function rpgCoutCarteAffiche(carte, entite = null) {
 }
 
 export function ManaCost({ carte, compact = false, entite = null }) {
-  if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
+  if (!carte || carte.cost == null || carte.kind === 'terrain' || carte.structure) return null;
   const cout = rpgCoutCarteAffiche(carte, entite);
   return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${cout} pièce${cout > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}` : ''}`}>
     <img className="rpg-mana-cost__piece" src={piece} alt="" aria-hidden="true" draggable="false" />

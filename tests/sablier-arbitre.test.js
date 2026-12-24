@@ -501,14 +501,25 @@ test('une carte jouée par le protocole arrive sur la table, et l’adversaire l
   assert.ok(pose, 'une carte devait finir par être jouable');
   assert.equal(pose.vue.etat.joueur.main.includes(pose.carteId), false, 'la carte a quitté la main');
   assert.equal(pose.vue.etat.joueur.main.length, pose.main.length - 1);
-  // La Structure de départ est déjà en jeu : la carte posée s'y ajoute.
-  if (pose.carte.kind === 'creature') assert.deepEqual(pose.vue.etat.joueur.creatures.map((e) => Boolean(cardById(e.carteId).structure)), [true, false]);
+  // La Structure du deck est déjà en jeu, à part des créatures.
+  if (pose.carte.kind === 'creature') assert.deepEqual(pose.vue.etat.joueur.creatures.map((e) => e.carteId), [pose.carteId]);
+  assert.ok(cardById(pose.vue.etat.joueur.structure.carteId).structure);
 
   // L'adversaire voit la carte posée (information publique) mais pas la main.
   const vueAdverse = await api(monde, INVITE, { action: 'etat', code });
   assert.deepEqual(vueAdverse.etat.sorcier.creatures, pose.vue.etat.joueur.creatures);
   assert.deepEqual(vueAdverse.etat.sorcier.main, []);
   assert.equal(vueAdverse.etat.sorcier.mainCount, pose.vue.etat.joueur.main.length);
+});
+
+test('la Structure choisie voyage avec le deck, et une valeur inconnue est ignorée', async () => {
+  const monde = creerMonde();
+  const lien = await api(monde, HOTE, { action: 'ouvrir', deck: DECK_A, structure: 'tribut-des-cryptes', visibilite: 'lien' });
+  assert.equal(lien.ok, true, JSON.stringify(lien));
+  const vue = await api(monde, INVITE, { action: 'rejoindre', code: lien.code, deck: DECK_A, structure: 'tarek' });
+  assert.equal(vue.ok, true, JSON.stringify(vue));
+  assert.equal(vue.etat.sorcier.structure.carteId, 'tribut-des-cryptes');
+  assert.ok(cardById(vue.etat.joueur.structure.carteId).structure);
 });
 
 test('une invitation (par lien ou nominative) est lisible par le joueur attendu avant de rejoindre', async () => {

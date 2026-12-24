@@ -395,7 +395,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
         title: 'L’étal ne se remplit pas seul',
-        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, « Renouveler » remplit l’étal une fois par tour pour 1 pièce. Vous y commencez aussi avec une Structure : touchez-la pour l’améliorer et gagner plus d’or à chaque tour.',
+        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, « Renouveler » remplit l’étal une fois par tour pour 1 pièce. Vous y commencez aussi avec la Structure de votre deck : touchez-la pour l’améliorer et gagner plus d’or à chaque tour.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },

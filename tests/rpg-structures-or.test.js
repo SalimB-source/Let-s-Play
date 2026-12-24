@@ -25,7 +25,7 @@ function jouer(d, mode, cote, carteId, slot = 0) {
 }
 const revenu = camp => rpgRevenuBaseOr(camp.toursRevenuOr);
 
-test('cinq structures de coût 2, une par couleur, illustrées et disponibles dans les deux modes', () => {
+test('cinq structures, une par couleur, illustrées, hors des cartes de deck', () => {
   assert.equal(RPG_STRUCTURES.length, 5);
   assert.deepEqual(RPG_STRUCTURES.map(c => c.element), RPG_ELEMENTS);
   for (const fiche of RPG_STRUCTURES) {
@@ -33,11 +33,10 @@ test('cinq structures de coût 2, une par couleur, illustrées et disponibles da
     assert.ok(RPG_DUEL_CARDS.includes(c)); assert.ok(c.structure);
     assert.equal(cardTypeLine(c), 'Structure'); assert.equal(c.cost, 2); assert.equal(c.def, 5);
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
-    assert.match(c.detailsRegles, /5 PV/);
-    assert.ok(carteJouableSansTerrain(c)); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
+    assert.match(c.detailsRegles, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
+    assert.equal(carteJouableSansTerrain(c), false); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
     assert.match(c.text, /^Au début de votre tour : gagnez 1 or\. Vos créatures \S+ : \+.+\.$/);
     assert.equal(c.site.effets.length, 1); assert.equal(c.site.effets[0].element, c.element);
-    assert.match(c.detailsRegles, /prochain tour/);
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));
     assert.ok(existsSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url)));

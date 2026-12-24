@@ -50,6 +50,8 @@ import {
   rpgValiderDeckMaison,
 } from './rpgDeckBuilder.js';
 import { ElementEmblem } from './rpgEmblemes.jsx';
+import { rpgStructureDuDeck } from './rpgStructuresNiveaux.js';
+import { RpgChoixStructure } from './RpgStructureNiveau.jsx';
 
 const GLYPHS = { braise: '🔥', eau: '💧', sable: '⏳', neige: '❄️', tenebres: '💀', neutre: '◇' };
 const COULEUR_LABELS = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres' };
@@ -60,13 +62,12 @@ const GROUPES = [
   { id: 'creature', titre: 'Créatures', accepte: (c) => ['creature', 'hero'].includes(familleCarteAtelier(c)) },
   { id: 'magie', titre: 'Magies', accepte: (c) => familleCarteAtelier(c) === 'magie' },
   { id: 'arme', titre: 'Armes', accepte: (c) => familleCarteAtelier(c) === 'arme' },
-  { id: 'structure', titre: 'Structures', accepte: (c) => familleCarteAtelier(c) === 'structure' },
   { id: 'site', titre: 'Sites légendaires', accepte: (c) => familleCarteAtelier(c) === 'site' },
 ];
 
 const TYPES_FILTRE = [
   { id: 'tous', label: 'Tous' },
-  ...[['creature', 'Créat.'], ['hero', 'Héros'], ['structure', 'Structures'],
+  ...[['creature', 'Créat.'], ['hero', 'Héros'], 
     ['site', 'Sites'], ['magie', 'Magies'], ['arme', 'Armes']]
     .map(([id, label]) => ({ id, label, test: (c) => familleCarteAtelier(c) === id })),
 ];
@@ -172,6 +173,7 @@ export function RpgDeckAtelier({
   nomParDefaut = null,
   cardIdsInitiaux = null,
   boxArtInitial = '',
+  structureInitiale = null,
   collection = [],
   exemplaires = null,
   artUrl,
@@ -195,6 +197,9 @@ export function RpgDeckAtelier({
   const [nomTouche, setNomTouche] = useState(() => Boolean(deckInitial?.nom));
   const [cardIds, setCardIds] = useState(idsDepart);
   const [boxArt, setBoxArt] = useState(boxArtDepart);
+  // Sans choix, la Structure suit l'élément principal des cartes du deck.
+  const structureDepart = deckInitial?.structureId ?? structureInitiale;
+  const [structureChoisie, setStructureChoisie] = useState(structureDepart);
 
   // Filtres de la bibliothèque.
   const [couleursActives, setCouleursActives] = useState(() => new Set());
@@ -285,8 +290,9 @@ export function RpgDeckAtelier({
   const sale = useMemo(() => {
     const nomCompare = (nom.trim() || libelleDefaut);
     const nomOrigine = (nomDepart.trim() || libelleDefaut);
-    return nomCompare !== nomOrigine || boxArt !== boxArtDepart || !memeRecette(cardIds, idsDepart);
-  }, [nom, libelleDefaut, nomDepart, boxArt, boxArtDepart, cardIds, idsDepart]);
+    return nomCompare !== nomOrigine || boxArt !== boxArtDepart
+      || structureChoisie !== structureDepart || !memeRecette(cardIds, idsDepart);
+  }, [nom, libelleDefaut, nomDepart, boxArt, boxArtDepart, structureChoisie, structureDepart, cardIds, idsDepart]);
 
   const basculerDansSet = (setter, valeur) => {
     surSfx('menu');
@@ -378,7 +384,6 @@ export function RpgDeckAtelier({
       magies: map.magie ?? 0,
       armes: map.arme ?? 0,
       sites: map.site ?? 0,
-      structures: map.structure ?? 0,
       coutMoyen: courbe.moyenne ? courbe.moyenne.toFixed(1) : '0.0',
     };
   }, [deckParGroupe, courbe.moyenne]);
@@ -471,6 +476,7 @@ export function RpgDeckAtelier({
       nom: retenu,
       cardIds,
       boxArt: boxArt && cardIds.includes(boxArt) ? boxArt : null,
+      structureId: structureChoisie,
     });
     if (resultat?.ok === false) {
       surSfx('erreur');
@@ -891,6 +897,14 @@ export function RpgDeckAtelier({
               </figure>
             </div>
 
+            <RpgChoixStructure
+              choisie={rpgStructureDuDeck(cardIds, structureChoisie)}
+              conseillee={rpgStructureDuDeck(cardIds)}
+              onChoisir={(id) => { surSfx('menu'); setConfirmerAbandon(false); setStructureChoisie(id); }}
+              onOpenCard={onOpenCardPreview}
+              artUrl={artUrl}
+            />
+
             <div className="rpg-atelier__resume-deck">
               <p className="rpg-atelier__mini-stats">
                 <span title="Créatures et héros">⚔ <b>{statsTypes.creatures}</b> créat.</span>
@@ -898,7 +912,6 @@ export function RpgDeckAtelier({
                 <span title="Magies, hors armes magiques">✦ <b>{statsTypes.magies}</b> magies</span>
                 <span aria-hidden="true">·</span>
                 <span title="Armes">🗡 <b>{statsTypes.armes}</b> armes</span>
-                <span title="Structures économiques">▤ <b>{statsTypes.structures}</b> structures</span>
                 <span title="Sites légendaires">⌛ <b>{statsTypes.sites}</b> sites</span>
                 <span aria-hidden="true">·</span>
                 <span title="Coût imprimé moyen des cartes ayant un coût">Ø <b>{statsTypes.coutMoyen}</b></span>
