@@ -1,5 +1,9 @@
 # 30 — Les portées
 
+> **Règle actuelle :** voir [« Qui peut attaquer quoi »](03-combat.md#qui-peut-attaquer-quoi).
+> Seuls les Défenseurs protègent une créature ou le sorcier ; les passages
+> ci-dessous sur les colonnes, les écrans et la frappe directe sont historiques.
+
 > État : **branché (palier 2).** Le moteur (`src/games/rpgPortees.js`) est
 > utilisé par la liste des cibles, la revérification du clic, la frappe directe
 > contre le sorcier et le survol. Les créatures **avancent** désormais — c'est ce

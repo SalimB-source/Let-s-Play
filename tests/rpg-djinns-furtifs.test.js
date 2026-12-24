@@ -144,6 +144,7 @@ test('Furtif : voué à la fin du tour, le Djinn attaque au lieu de s’éteindr
   // déclaration collective.
   const { duel, defense, attaquant } = duelDeuxLignes('djinn-de-la-premiere-etincelle', 'tengu-du-mont-ardent');
   assert.equal(attaquant.detruireFinDuTour, true);
+  defense.defenseurAccorde = true; // sinon il frapperait le joueur
   assert.equal(rpgCiblesIndividuellesClassique(duel, 'sorcier', attaquant.id).directe, false);
   assert.deepEqual(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'),
     { attaquantId: attaquant.id, cibleId: defense.id });

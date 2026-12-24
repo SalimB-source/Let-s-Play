@@ -1,10 +1,9 @@
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
-import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur, meleeBloqueeParTireur, volanteHorsDePortee } from './rpgDefenseur.js';
-import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { choixAttaque, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
+import { champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
@@ -15,53 +14,17 @@ const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
 const creature = (entite) => Boolean(entite && duelCardById(entite.carteId) && duelCardById(entite.carteId).kind !== 'site');
 const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includes(cote));
 
-function accessible(attaquant, cible, ciblee, ecranDistance = false) {
-  if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return false;
+/** Aucune créature n'en couvre une autre : seuls comptent le vol, Infiltration
+ * et les protections. Les Défenseurs sont lus ensuite par `choixAttaque`. */
+function accessible(attaquant, cible, ciblee) {
   if (!(creature(cible) || rpgSiteEveille(cible)) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
-  if (!peutViserEnCombat(attaquant, cible) || !(ciblee || attaquant.envol || attaquant.distance || !cible.envol)) return false;
-  return !ecranDistance || ciblee || attaquant.envol || !cible.distance;
+  return peutViserEnCombat(attaquant, cible) && (ciblee || !volanteHorsDePortee(attaquant, cible));
 }
 
-
 function optionsAttaque(duel, cote, attaquant, ciblee) {
-  const adv = autre(cote);
-  // Toute cible adverse est à portée, quel que soit son emplacement. Une
-  // créature À distance reste toutefois couverte par une mêlée placée devant,
-  // sauf une volante que l'attaquant ne peut pas atteindre.
-  const devantDistance = (cible) => {
-    if (!lignesActives(duel) || !cible.distance) return false;
-    const positionCible = positionDe(cible, adv);
-    if (!positionCible || positionCible.index < RPG_LIGNES_CASES) return false;
-    const colonnesCible = casesEmpreinte(positionCible.index, largeurEntite(cible)) ?? [positionCible.index];
-    return (duel[adv]?.creatures ?? []).some((autreCible) => {
-      if (autreCible.id === cible.id || !creature(autreCible) || autreCible.pv <= 0 || autreCible.distance
-        || volanteHorsDePortee(attaquant, autreCible)) return false;
-      const positionAutre = positionDe(autreCible, adv);
-      if (!positionAutre || positionAutre.camp !== positionCible.camp || positionAutre.index >= RPG_LIGNES_CASES) return false;
-      const colonnesDevant = casesEmpreinte(positionAutre.index, largeurEntite(autreCible)) ?? [positionAutre.index];
-      return colonnesDevant.some(index => colonnesCible.some(cibleIndex => index % RPG_LIGNES_CASES === cibleIndex % RPG_LIGNES_CASES));
-    });
-  };
-  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => creature(e) || rpgSiteEveille(e));
-  const possibles = adversaires.filter((e) => accessible(attaquant, e, ciblee,
-    devantDistance(e) && !ciblee && !attaquant.envol));
-  const colonneSource = positionDe(attaquant, cote)?.colonne;
-  const dansColonne = lignesActives(duel) && colonneSource !== undefined
-    ? adversaires.filter(e => positionDe(e, adv)?.colonne === colonneSource)
-    : adversaires;
-  const atteignablesColonne = possibles.filter(e => dansColonne.includes(e));
-  // Les Défenseurs attirent toute attaque légale, quelle que soit leur rangée
-  // ou leur colonne. Infiltration reste le seul mot-clé qui ignore ce devoir.
-  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) =>
-    defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
-      && accessible(attaquant, e, ciblee, devantDistance(e) && !ciblee && !attaquant.envol));
-  // Les cibles de créature sont ouvertes sur tout le plateau : un tireur
-  // adverse couvre aussi son sorcier face à une mêlée d'une autre colonne.
-  const directe = !estDefenseur(attaquant) && !meleeBloqueeParTireur(attaquant, adversaires)
-    && prioritaires.length === 0 && (ciblee
-    ? !dansColonne.some(creature)
-    : attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, atteignablesColonne, cote));
-  return { possibles, prioritaires, directe };
+  const possibles = estDefenseur(attaquant) ? []
+    : (duel[autre(cote)]?.creatures ?? []).filter((e) => accessible(attaquant, e, ciblee));
+  return { possibles, ...choixAttaque(attaquant, possibles) };
 }
 
 /** Défenseurs qui imposent leur priorité à cet attaquant, pour le moteur et l'interface. */
@@ -73,15 +36,15 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : Attaque ciblée traverse les écrans
- * et atteint toutes les colonnes, sans limite de distance. */
+/** Cibles du duel classique et PvP, sur tout le plateau. `directe` : le sorcier
+ * peut être frappé. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return { cibles: [], directe: false };
   const source = rpgAttaquantPourInfiltration(attaquant, attaquant.repriseInfiltrationAnnoncee);
-  const { possibles, prioritaires, directe } = optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide));
-  return { cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id), directe };
+  const { cibles, directe } = optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide));
+  return { cibles: cibles.map((e) => e.id), directe };
 }
 
 /** La cible annoncée reste fixée : l'arrivée d'un Défenseur ne la redirige pas. */
@@ -702,6 +665,17 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
   }
 }
 
+/** Les créatures adverses visibles peuvent-elles abattre ce camp au prochain
+ * tour ? Un Défenseur retient celles qui n'ont ni Envol ni Infiltration. */
+function mortAnnoncee(duel, cote) {
+  if (duel.brouillardCombat) return false;
+  const garde = duel[cote].creatures.some((e) => e.pv > 0 && estDefenseur(e));
+  const force = duel[autre(cote)].creatures
+    .filter((e) => creature(e) && !estDefenseur(e) && (!garde || e.envol || e.infiltration))
+    .reduce((somme, e) => somme + Math.max(0, Number(e.atk) || 0), 0);
+  return force >= duel[cote].pv + (duel[cote].bouclier ?? 0);
+}
+
 /** Choix déterministe de l'IA : privilégier une victoire directe puis les
  * échanges favorables. La légalité est recalculée avant chaque déclaration. */
 export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier', attaquantImpose = null) {
@@ -710,6 +684,10 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
   const victoire = premiereAttaqueDeVictoire(duel, cote, attaquantImpose);
   if (victoire) return victoire;
   const choix = [];
+  // Rien d'autre qu'un Défenseur n'arrête les coups : quand la prochaine vague
+  // adverse suffirait à gagner, supprimer une attaquante vaut mieux que blesser
+  // le sorcier.
+  const enDanger = mortAnnoncee(duel, cote);
   // **La meute.** Ce que le camp peut réunir sur chaque proie ce tour-ci,
   // toutes créatures prêtes confondues. Une petite créature qui meurt en
   // entamant une proie que ses sœurs achèveront ne sacrifie rien : elle
@@ -733,7 +711,8 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
   for (const attaquant of duel[cote].creatures.filter((e) => rpgPeutAttaquer(e) && (!attaquantImpose || e.id === attaquantImpose))) {
     const cibles = rpgCiblesIndividuellesClassique(duel, cote, attaquant.id);
     if (cibles.directe && (attaquantImpose || !attaqueSansEffetSousVoile(duel, cote, attaquant, null))) {
-      choix.push({ attaquantId: attaquant.id, cibleId: null, score: scoreFrappeDirecteIndividuelle(duel, cote, attaquant) });
+      choix.push({ attaquantId: attaquant.id, cibleId: null,
+        score: scoreFrappeDirecteIndividuelle(duel, cote, attaquant) * (enDanger ? 0.25 : 1) });
     }
     for (const cibleId of cibles.cibles) {
       const cible = duel[adversaire].creatures.find((e) => e.id === cibleId);
@@ -741,7 +720,10 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
         || renvoiSansGain(duel, cote, attaquant, cible)
         || sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible)
         || mortSansGain(duel, cote, attaquant, cibleId))) continue;
-      const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCible.get(cibleId) ?? 0);
+      const force = forceSurCible.get(cibleId) ?? 0;
+      const abattue = Math.max(force, rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk)) >= cible.pv;
+      const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, force)
+        + (enDanger && abattue && !estDefenseur(cible) ? 2 * Math.max(0, Number(cible.atk) || 0) : 0);
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
   }

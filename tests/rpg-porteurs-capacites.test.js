@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.js';
+import { estDefenseur, choixAttaque } from '../src/games/rpgDefenseur.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { cardById, cardColors, RPG_JETON_CARDS } from '../src/games/rpgCards.js';
 import { texteActivation, texteEffetActivation } from '../src/games/rpgActivationTexte.js';
@@ -661,7 +661,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
 for (const id of [REPTILE, GIRAFE]) for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
   test(`${mode} ${side} : Défenseur est perdu uniquement pendant le prochain tour de ${id}`, () => {
     let d = partie(mode, side), s = poser(d, side, id); pret(s); s.pv = s.def = 1;
-    assert.ok(estDefenseur(s)); assert.equal(attaqueDirectePermise(s), false);
+    assert.ok(estDefenseur(s)); assert.equal(choixAttaque(s).directe, false);
     assert.ok(activer(d, mode, side, s).ok);
     assert.equal(s.pv, 3); assert.ok(estDefenseur(s), 'pas de perte immédiate');
     assert.ok(s.defenseurSuspenduProchainTour);
@@ -672,14 +672,14 @@ for (const id of [REPTILE, GIRAFE]) for (const mode of ['Duel', 'PvP', 'Conquêt
     assert.ok(estDefenseur(s), 'Défenseur conservé pendant le tour adverse');
     assert.equal(s.volDeVie, false, 'le Vol de vie attend le prochain tour de son camp');
     finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
-    assert.equal(estDefenseur(s), false); assert.equal(attaqueDirectePermise(s), true);
+    assert.equal(estDefenseur(s), false); assert.equal(choixAttaque(s).directe, true);
     assert.ok(!pastillesPourCarte({ ...cardById(id), ...s }).some(p => p.cle === 'defenseur'));
     assert.ok(s.defenseurSuspendu); assert.ok(!s.defenseurSuspenduProchainTour);
     assert.equal(s.volDeVie, id === GIRAFE, 'la Girafe gagne Vol de vie pour son prochain tour uniquement');
     d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
     finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.ok(estDefenseur(s), 'Défenseur rétabli à la fin du tour');
-    assert.equal(attaqueDirectePermise(s), false);
+    assert.equal(choixAttaque(s).directe, false);
     assert.equal(s.volDeVie, false, 'le Vol de vie temporaire expire à la fin de ce tour');
     finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.ok(estDefenseur(s), 'pas de répétition au tour suivant');

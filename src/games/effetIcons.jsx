@@ -388,7 +388,7 @@ export function PastillesCarte({
  * pastille que là où l'on explique les mots écrits sur la carte. */
 export const PASTILLE_DISTANCE = Object.freeze({
   cle: 'distance', icone: 'i-coup-rapide', label: 'À distance', valeur: null,
-  description: 'Se place à l’arrière et attaque de loin. Une créature de mêlée devant elle la protège des attaques ordinaires.',
+  description: 'Se place à l’arrière et attaque de loin. Peut viser une créature avec Envol. Seul un Défenseur peut la protéger.',
 });
 
 /** Les mots-clés d'une carte agrandie, chacun dans son encadré avec ce qu'il

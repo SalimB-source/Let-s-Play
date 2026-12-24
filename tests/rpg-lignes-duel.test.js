@@ -4,7 +4,7 @@ import { RPG_ELEMENTS, RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { rpgJouerCreature, rpgEmplacementsChamp } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { champMax, ligneDe, ligneDeCase, ligneObligee, frontTient, RPG_LIGNE_FRONT, RPG_LIGNE_FOND, RPG_LIGNES_CASES } from '../src/games/rpgLignes.js';
+import { champMax, ligneDe, ligneDeCase, ligneObligee, RPG_LIGNE_FRONT, RPG_LIGNE_FOND, RPG_LIGNES_CASES } from '../src/games/rpgLignes.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { etatInitial } from '../src/server/sablierArbitre.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
@@ -105,25 +105,6 @@ test('une carte avec Envol entre par l’arrière comme les autres', () => {
   assert.equal(tengu.emplacement, 4);
   assert.equal(ligneDe(tengu), RPG_LIGNE_FOND);
   assert.ok(d);
-});
-
-test('le fond est à deux cases : la mêlée ne l’atteint pas, même front tombé', () => {
-  const { d, poserOk } = table();
-  d.tour = 'sorcier';
-  const mur = poserOk('joueur', MELEE); // devant, chez la cible
-  auFront(mur, 2); // le front se gagne : ici, table de laboratoire
-  const archiere = poserOk('joueur', DISTANCE);
-  const attaquant = poserOk('sorcier', MELEE);
-  auFront(attaquant, 2, 'sorcier');
-  d.tour = 'sorcier';
-  const cibles = () => rpgCiblesIndividuellesClassique(d, 'sorcier', attaquant.id).cibles;
-  assert.ok(cibles().includes(mur.id), 'la mêlée voit le front, à une case');
-  assert.equal(cibles().includes(archiere.id), false, 'le fond est à deux cases : hors de portée');
-  // Le front tombe : la distance, elle, ne change pas. Une mêlée doit avancer.
-  d.joueur.creatures = d.joueur.creatures.filter((e) => e.id !== mur.id);
-  assert.equal(frontTient(d.joueur.creatures), false);
-  assert.equal(cibles().includes(archiere.id), false,
-    'front tombé, le fond reste à deux cases : c’est la portée qui décide, plus la ligne');
 });
 
 test('la portée vaut pour tous : l’Infiltration ne traverse plus la ligne', () => {

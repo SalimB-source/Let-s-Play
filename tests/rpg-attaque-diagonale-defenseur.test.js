@@ -69,7 +69,7 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
   test(`${cote} ${pvp ? 'PvP' : 'classique'} : Infiltration ignore la priorité du Défenseur diagonal`, () => {
     const d = partie(cote, pvp), a = poser(d, cote, 0), normal = poser(d, adverse(cote), 0), garde = poser(d, adverse(cote), 1);
     garde.defenseurAccorde = true; a.infiltration = true;
-    assert.deepEqual(choix(d, cote, a), { cibles: [normal.id, garde.id], directe: false });
+    assert.deepEqual(choix(d, cote, a), { cibles: [normal.id, garde.id], directe: true });
   });
   test(`${cote} ${pvp ? 'PvP' : 'classique'} : une cible déplacée sur la diagonale reste frappable`, () => {
     const d = partie(cote, pvp), a = poser(d, cote, 0), c = poser(d, adverse(cote), 0);

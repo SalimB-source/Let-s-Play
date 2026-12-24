@@ -10,7 +10,8 @@
 
    Aucun clic n'est retiré pour autant : une créature engagée reste une cible
    de sort et d'Attaque ciblée. Le cyan du ciblage et le rouge de la cible
-   continuent de parler par leurs contours et leurs halos ; les règles d'action
+   continuent de parler par leurs contours et leurs halos (voir la fin de cette
+   feuille) ; les règles d'action
    restent inchangées même lorsque le survol révèle les couleurs. */
 .rpg-card.is-summoning-sick > .rpg-card__img,
 .moba__slot.has-creature.is-summoning-sick:not(.rpg-card) > img {
@@ -34,4 +35,22 @@
   .rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):hover {
     filter: none;
   }
+}
+/* Cible légale déjà engagée : un filtre sur la carte entière éteindrait aussi
+   le contour et le halo cyan. Seule l'illustration reste grise, la mise en
+   évidence garde sa couleur. */
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down),
+.moba .moba__real-slot .moba__slot:is(.is-attacked, .is-action-effectuee).is-ciblable,
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: none;
+}
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down, :hover, :focus-visible) > .rpg-card__img,
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot:is(.is-attacked, .is-action-effectuee):not(:hover, :focus-visible) > img {
+  filter: grayscale(1) brightness(.8);
+}
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot {
+  border-color: #72e6d0;
+  outline: 2px solid #72e6d0;
+  outline-offset: 2px;
+  box-shadow: 0 0 20px rgba(91, 240, 218, .72);
 }

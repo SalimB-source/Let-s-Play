@@ -40,17 +40,14 @@ test('la créature engagée est grisée au repos et colorée au survol', () => {
     'une carte tombée garde son propre traitement');
 });
 
-test('le ciblage garde ses repères, et sa pulsation retrouve la couleur au survol', () => {
+test('une cible légale engagée garde sa mise en évidence en couleur', () => {
   const css = sansCommentaires(battle);
-  assert.match(css,
-    /\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\)\.is-ciblable\s*\{\s*animation-name: rpg-target-pulse-engage;/,
-    'une créature engagée ciblable garde sa pulsation grise au repos');
-  assert.match(css,
-    /\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\)\.is-ciblable:focus-visible\s*\{\s*animation-name: rpg-target-pulse;/,
-    'le focus clavier cible conserve la pulsation colorée');
-  assert.match(css,
-    /@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\)\.is-ciblable:hover\s*\{\s*animation-name: rpg-target-pulse;/,
-    'au survol, la pulsation ciblable ne masque plus les couleurs');
+  // Un filtre gris sur la carte entière éteindrait aussi le contour cyan.
+  const cible = sansCommentaires(etats).match(/\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\)\.is-ciblable:not\(\.is-down\),([^{}]*)\{\s*filter: none;/);
+  assert.ok(cible, 'aucun gris sur la carte entière quand elle est ciblable');
+  assert.match(cible[1], /\.moba__real-slot/, 'la Conquête suit la même règle');
+  assert.match(cible[1], /\.moba__plain-slot\[data-rpg-guide-cible="true"\]/, 'le plateau simplifié aussi');
+  assert.doesNotMatch(css, /rpg-target-pulse-engage/, 'plus de pulsation grise');
   const reglesCiblage = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   for (const etat of ['.is-ciblable', '.is-spell-target', '.is-coup-rapide-cible']) {
     const selecteurCarte = `.rpg-card${etat}`;
@@ -61,7 +58,7 @@ test('le ciblage garde ses repères, et sa pulsation retrouve la couleur au surv
   }
 });
 
-test('le relief PC reste distinct du retour des couleurs et le gris cible reste animé au repos', () => {
+test('le relief PC reste distinct du retour des couleurs', () => {
   const pc = sansCommentaires(reliefPc);
   assert.match(pc,
     /\.card-row > \.rpg-card:not\([^)]*\.is-attacked[^)]*\.is-action-effectuee\)/,
@@ -76,24 +73,22 @@ test('le relief PC reste distinct du retour des couleurs et le gris cible reste 
   assert.match(etatsCss,
     /@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\):not\(\.is-down\):hover\s*\{\s*filter: none;/,
     'le pointeur précis révèle les couleurs sans ajouter de relief');
-  const css = sansCommentaires(battle);
-  assert.match(css,
-    /@keyframes rpg-target-pulse-engage[\s\S]*?from \{[^}]*filter: grayscale\(1\) brightness\(\.72\)[^}]*\}[\s\S]*?to \{[^}]*filter: grayscale\(1\) brightness\(\.84\)/,
-    'la pulsation garde sa désaturation au repos');
 });
 
-test('le gris de l’illustration reste réservé au mal d’invocation', () => {
+test('le gris de l’illustration est réservé au mal d’invocation et aux cibles engagées', () => {
   const regles = [...sansCommentaires(etats).matchAll(/([^{}]+)\{([^}]*)\}/g)]
     .map(([, selecteur, corps]) => ({ selecteur: selecteur.trim(), corps }));
   const portraits = regles.filter(({ corps, selecteur }) => corps.includes('grayscale(1)')
-    && /(rpg-card__img|> img)/.test(selecteur));
+    && /(rpg-card__img|> img)/.test(selecteur)
+    && !/is-ciblable|data-rpg-guide-cible/.test(selecteur));
   assert.equal(portraits.length, 1, 'une seule règle grise les portraits : la table et la Conquête');
   const selecteurs = portraits[0].selecteur.split(',').map((s) => s.trim());
   assert.ok(selecteurs.every((s) => s.includes('is-summoning-sick')),
     'le mal d’invocation garde son gris, il ne parle pas de l’engagement');
-  // L'engagement, lui, n'ajoute aucune règle sur l'illustration.
-  assert.doesNotMatch(sansCommentaires(etats), /is-attacked[^,{}]*\.rpg-card__img/,
-    'l’illustration n’est pas grisée deux fois');
+  // L'engagement ne grise l'illustration seule que pour une cible légale.
+  for (const { selecteur } of regles.filter((r) => r.corps.includes('grayscale(1)') && /is-attacked[^,{}]*(rpg-card__img|> img)/.test(r.selecteur))) {
+    assert.match(selecteur, /is-ciblable/);
+  }
   assert.match(sansCommentaires(etats), /\.rpg-terrain\.is-tapped \{[^}]*filter: grayscale\(1\)/,
     'le terrain engagé garde son traitement : c’est le mana dépensé');
 });

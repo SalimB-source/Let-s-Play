@@ -22,7 +22,7 @@ function partie(side) {
   d[side].main = ['ashigaru-des-braises'];
   const attaquant = rpgMobaJouerCreature(d, side, 'ashigaru-des-braises', 'left', 0).entite;
   assert.ok(garde?.defenseur && cible && attaquant);
-  attaquant.ready = true; attaquant.malInvocation = false; attaquant.interditePremierTour = false; attaquant.coupRapide = true; attaquant.envol = true; attaquant.atk = 4;
+  attaquant.ready = true; attaquant.malInvocation = false; attaquant.interditePremierTour = false; attaquant.coupRapide = true; attaquant.atk = 4;
   garde.pv = 1; garde.def = 0; garde.atk = 0;
   d[enemy].main = [];
   return { d, garde, cible, attaquant, enemy };
@@ -30,7 +30,7 @@ function partie(side) {
 
 for (const side of ['joueur', 'sorcier']) {
   for (const destination of ['cible', 'garde', 'directe']) {
-    test(`${side} : un Défenseur dans une autre voie force la cible, y compris face à Attaque ciblée et Envol (${destination})`, () => {
+    test(`${side} : un Défenseur dans une autre voie force la cible, y compris face à Attaque ciblée (${destination})`, () => {
       const { d, garde, attaquant } = partie(side);
       assert.deepEqual(rpgMobaCiblesIndividuelles(d, side, attaquant.id), { cibles: [garde.id], directe: false });
       const id = destination === 'directe' ? null : destination === 'cible' ? d[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.find(e => e.id !== garde.id).id : garde.id;
