@@ -211,7 +211,21 @@ export const RPG_DECORS_ANIMES = {
       gouttes: [[150, 250, 0], [1050, 560, 0.35], [153, 610, 0.62], [1047, 210, 0.8]],
     },
   },
-  'cimetiere-des-noms-effaces': { type: 'brume', couleur: '#9684b5' },
+  'cimetiere-des-noms-effaces': {
+    type: 'cimetiere',
+    cimetiere: {
+      sceau: [600, 400],
+      // La pierre ronde que ceint le croissant : centre, rayon.
+      lune: [631, 375, 85],
+      // Centre, rayon, phase.
+      cypres: [[440, 76, 50, 0], [997, 462, 52, 2.4]],
+      lampes: [[321, 215, 13], [873, 207, 13], [342, 655, 13], [884, 620, 13]],
+      // Dans l'ordre du tour : centre, rayon.
+      perles: [[600, 235, 14], [717, 283, 14], [765, 401, 14], [717, 517, 14], [600, 565, 14], [483, 517, 14], [435, 401, 14], [483, 283, 14]],
+      // Centre de l'errance, décalage.
+      follets: [[270, 250, 0], [930, 210, 0.37], [215, 560, 0.71], [935, 690, 0.18], [330, 690, 0.53]],
+    },
+  },
   'cour-du-fleau': { type: 'brume', couleur: '#a45f69' },
   // Désert vu de dessus : la coulée de verre, les reflets de la dalle et la
   // décharge de la rose vivent dans la scène 3D (`rpgVerreVivant.js`).

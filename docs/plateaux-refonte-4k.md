@@ -20,7 +20,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
 | Sablier renversé | `plateau-sablier-renverse-4k-v3.jpg` — rivières de sable, engrenages, emblème et lampes animés |
 | Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v3.jpg` — œil du sceau qui s’entrouvre, chaîne, eau noire, brume, cristaux et bougies animés, centre dallé sans ouverture |
-| Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v2.jpg` — brume périphérique |
+| Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v3.jpg` — lune gravée, brume des fossés, feux follets, lampes, herbe et cyprès animés |
 | Cour du Fléau | `plateau-cour-du-fleau-4k-v2.jpg` — brume rouge sombre |
 | Désert de Verre | `plateau-desert-de-verre-4k-v3.jpg` — dalle de verre vue de dessus, relief modelé (`plateau-desert-de-verre-relief.png`), coulées de verre en fusion, reflets irisés, cristaux et décharge dans la rose gravée |
 | Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
