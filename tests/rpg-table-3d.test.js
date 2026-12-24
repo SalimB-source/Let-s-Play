@@ -121,7 +121,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {

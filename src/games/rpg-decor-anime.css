@@ -191,3 +191,16 @@
   34% { opacity: .42; }
   46%, 100% { stroke-dashoffset: -100; opacity: 0; }
 }
+
+/* Galaxie des Heures : une étoile filante toutes les cinq secondes environ. */
+.rpg-cosmos-filante {
+  opacity: 0;
+  animation: rpg-cosmos-filante calc(16s * var(--rpg-anim-scale, 1)) linear infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+@keyframes rpg-cosmos-filante {
+  0% { opacity: 0; transform: translateX(0) scaleX(.2); }
+  1.5% { opacity: .85; }
+  4% { opacity: .7; transform: translateX(150px) scaleX(1); }
+  6.5%, 100% { opacity: 0; transform: translateX(270px) scaleX(.5); }
+}

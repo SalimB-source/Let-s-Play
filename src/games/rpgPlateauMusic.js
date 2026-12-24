@@ -26,8 +26,8 @@ const RPG_JAPANESE_MUSIC_FILES = Object.freeze([
 ]);
 
 export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
-  // Ambiance spatiale : réemploi de la piste atmosphérique locale, sans téléchargement.
-  'galaxie-des-heures': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
+  // « Celestial Horizon » (DoubleShark), pour les six étages de la Tour des Souverains.
+  'galaxie-des-heures': `${RPG_AUDIO_BASE}celestial-horizon.mp3`,
   'table-des-heures': `${RPG_PUBLIC_BASE}Acoustic Guitar Solo (Cover).mp3`,
   // « Clash of Sands » (DoubleShark).
   'erg-du-sahara': `${RPG_AUDIO_BASE}clash-of-sands.mp3`,

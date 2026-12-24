@@ -85,8 +85,8 @@ export const RPG_PLATEAUX = [
     id: 'galaxie-des-heures',
     nom: 'La Galaxie des Heures',
     lieu: 'Au-delà du Sablier, la spirale des étoiles',
-    fichier: 'plateau-galaxie-des-heures-4k-v2.jpg',
-    resume: 'Une galaxie à quatre bras tourne lentement dans un ciel profond. Une spirale bleu clair et un cœur bleu givré brillent sur un fond bleu nuit teinté de violet, sous les cartes immobiles. Activez le décor 3D pour voir la rotation.',
+    fichier: 'plateau-galaxie-des-heures-4k-v3.jpg',
+    resume: 'L’observatoire en ruine des souverains, suspendu dans le vide. Au centre, un anneau d’heures incrusté d’or s’ouvre sur une galaxie violette et bleue qui tourne lentement ; autour, une statue couronnée tombée, une sphère armillaire, une couronne oubliée et des cristaux qui luisent. Activez le décor 3D pour voir la rotation.',
   },
   {
     id: 'table-des-heures',
@@ -457,7 +457,7 @@ export function vignettePlateau(plateauOuId, baseUrl = '/') {
   const id = typeof plateauOuId === 'string' ? plateauOuId : plateauOuId?.id;
   const revision = id === 'palais-du-pharaon' ? 'pharaon-dark-fantasy-v1'
     : id === 'necropole-des-dalles' ? 'nil-cote-v3'
-    : id === 'galaxie-des-heures' ? 'galaxie-bleu-clair-v2' : PLATEAU_VIGNETTE_REVISION;
+    : id === 'galaxie-des-heures' ? 'galaxie-puits-v3' : PLATEAU_VIGNETTE_REVISION;
   return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }
 

@@ -8,7 +8,7 @@ const AMBIANCES = {
   'palais-du-pharaon': 'braise', 'navire-pirate': 'eau', 'cercle-des-corbeaux': 'neige',
   'sablier-renverse': 'sable', 'fosse-de-l-oubliee': 'brume', 'cimetiere-des-noms-effaces': 'brume',
   'cour-du-fleau': 'brume', 'desert-de-verre': 'sable', 'abysses-phosphorescentes': 'eau',
-  'iles-celestes': 'neige', 'trois-voies': 'petales', 'port-des-corsaires': 'eau',
+  'galaxie-des-heures': 'brume', 'iles-celestes': 'neige', 'trois-voies': 'petales', 'port-des-corsaires': 'eau',
   'erg-des-ksour': 'sable', 'lac-gele-viking': 'neige', 'temple-du-nil-egyptien': 'sable',
 };
 

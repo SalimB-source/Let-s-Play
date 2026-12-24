@@ -87,7 +87,20 @@ const light = (options) => Object.freeze({
 });
 
 const TABLE_SCENE_THEMES = {
-  'galaxie-des-heures': theme({ ambient: '#809bff', key: '#c9b9ff', relief: .1, particles: motes({ count: 60, color: '#abbfea' }) }),
+  // La galaxie au fond d'un puits, vue de dessus : anneau, dalles et ruines en
+  // relief modelé, ciel en creux qui brille seul. Vie : `rpgCosmosVivant.js`.
+  'galaxie-des-heures': theme({
+    ambient: '#e4e8ff', key: '#ffe9cf', keyIntensity: 0.56, ambientIntensity: 0.62,
+    keyDirection: [-0.7, 0.75, 1], relief: 0.4, roughness: 0.82,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-galaxie-des-heures-relief.png', bas: -0.036, haut: 0.08 }),
+    lights: [
+      ...[[-0.6, -0.5], [0.71, -0.28], [0.83, 0.24], [-0.67, 0.55]].map(([x, y]) => (
+        light({ color: '#5f9dff', intensity: 0.8, distance: 1.8, x, y, z: 0.45, pulse: 0.35, pulseHz: 0.14 }))),
+    ],
+    particles: motes({ count: 44, color: '#cfdcff', size: 0.02, opacity: 0.45, vx: 0.015, vy: 0.03, sway: 0.12, swayHz: 0.12, z: 0.9, zSpread: 0.7 }),
+    overlay: null,
+  }),
   'cour-du-fleau': theme({
     ambient: '#e2d6d4', ambientIntensity: 0.57, key: '#e8c7b2', keyIntensity: 0.46,
     relief: 1.15, roughness: 0.92,
@@ -371,7 +384,7 @@ const TABLE_SCENE_THEMES = {
 // Chaque plateau reçoit des volumes propres à son biome, posés uniquement sur les bordures.
 // La peinture 4K reste intacte et le centre reste libre pour les cartes.
 const TABLE_RELIEFS = Object.freeze({
-  'galaxie-des-heures': [{kind:'cristaux-relief',u:0.18,v:0.07,size:0.15,angle:0},{kind:'cristaux-relief',u:0.82,v:0.07,size:0.15,angle:0}],
+  'galaxie-des-heures': [],
   'table-des-heures': [{kind:'colonnes-relief',u:0.12,v:0.1,size:0.17,angle:0},{kind:'colonnes-relief',u:0.88,v:0.1,size:0.17,angle:0}],
   'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],

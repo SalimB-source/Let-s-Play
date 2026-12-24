@@ -103,5 +103,17 @@ export const RPG_DECORS_ANIMES = {
     // Hauteur de départ, taille, et vrai pour une feuille d’érable.
     feuilles: [[150, 1.1], [420, 0.9], [690, 1.2], [280, 0.8, true], [560, 1], [790, 0.9, true], [90, 0.85], [480, 1.15, true], [640, 0.8], [350, 1]],
   },
+  // Galaxie vue de dessus : la rotation et le rayon d'heure vivent dans la scène
+  // 3D (`rpgCosmosVivant.js`), le calque ajoute étoiles filantes et lueurs.
+  'galaxie-des-heures': {
+    type: 'cosmos', peintureAnimee: true,
+    cosmos: {
+      // Demi-axes du puits peint, centré sur la table.
+      rayons: [338.6, 331.9],
+      cristaux: [[196, 182, 52], [243, 602, 74], [932, 58, 50], [1100, 304, 50], [1026, 512, 54], [916, 632, 38]],
+      // Départ et direction (degrés) de chaque étoile filante.
+      filantes: [[430, 190, 28], [40, 250, 52], [820, 250, 142], [1010, 90, 24]],
+    },
+  },
   'iles-celestes': { type: 'aurore' },
 };

@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { readFileSync, existsSync } from 'node:fs';
-import { RPG_GALAXY_PALETTE, galaxyAngle, galaxyLayout, createGalaxyModel, disposeGalaxyModel } from '../src/games/rpgGalaxyScene.js';
+import { angleCosmos, COSMOS_HEURE } from '../src/games/rpgCosmosVivant.js';
+import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
+import { RPG_PLATEAU_MUSIC_FILES } from '../src/games/rpgPlateauMusic.js';
+import { tableSceneTheme } from '../src/games/rpgTableSceneThemes.js';
 import { plateauParId, resoudrePlateauxDuDuel, vignettePlateauRelative } from '../src/games/rpgPlateaux.js';
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -37,85 +40,52 @@ test('la galaxie choisie remplace le bois sans changer les autres plateaux ni le
 });
 
 test('la rotation fait un tour régulier en trois minutes, sans dérive infinie', () => {
-  assert.equal(galaxyAngle(0), 0);
-  assert.equal(galaxyAngle(45), Math.PI / 2);
-  assert.equal(galaxyAngle(90), Math.PI);
-  assert.equal(galaxyAngle(180), 0);
-  assert.equal(galaxyAngle(180000045), galaxyAngle(45));
-  for (const t of [-1, NaN, Infinity]) assert.equal(galaxyAngle(t), 0);
+  assert.equal(angleCosmos(0), 0);
+  assert.equal(angleCosmos(45), Math.PI / 2);
+  assert.equal(angleCosmos(90), Math.PI);
+  assert.equal(angleCosmos(180), 0);
+  assert.equal(angleCosmos(180000045), angleCosmos(45));
+  assert.equal(angleCosmos(COSMOS_HEURE / 2, COSMOS_HEURE), Math.PI, 'le rayon d’heure a son propre rythme');
+  for (const t of [-1, NaN, Infinity]) assert.equal(angleCosmos(t), 0);
 });
 
-test('les étoiles sont déterministes, colorées et disposées dans un volume fini', () => {
-  const layout = galaxyLayout(1000);
-  assert.deepEqual(layout, galaxyLayout(1000));
-  assert.notDeepEqual(layout.positions, galaxyLayout(1000, 9).positions);
-  assert.equal(layout.positions.length, 3000);
-  assert.ok(layout.positions.every(Number.isFinite));
-  assert.ok(layout.positions.every(value => Math.abs(value) < 5));
-  assert.ok(layout.colors.every(value => value >= 0 && value <= 1));
-  const zs = layout.positions.filter((_, i) => i % 3 === 2);
-  assert.ok(Math.min(...zs) < -.1 && Math.max(...zs) > .1, 'épaisseur 3D, pas une simple image');
-});
-
-test('le modèle mobile réduit le nombre d’étoiles et libère toutes ses ressources', () => {
-  for (const coarse of [false, true]) {
-    const { group, material } = createGalaxyModel({ coarse });
-    const points = group.children.find(object => object.isPoints);
-    assert.equal(points.geometry.attributes.position.count, coarse ? 3800 : 7600);
-    assert.equal(group.children.length, 2, 'un nuage et une nébuleuse, sans post-traitement');
-    assert.equal(material.depthWrite, false);
-    assert.equal(material.blending, THREE.AdditiveBlending);
-    const freed = [];
-    group.traverse(object => {
-      object.geometry?.addEventListener('dispose', () => freed.push('geometry'));
-      object.material?.addEventListener('dispose', () => freed.push('material'));
-    });
-    disposeGalaxyModel(group);
-    assert.deepEqual(freed.sort(), ['geometry', 'geometry', 'material', 'material']);
+test('la galaxie peinte tourne dans la scène commune, au fond d’un relief modelé', () => {
+  const theme = tableSceneTheme('galaxie-des-heures');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0, 'ciel en creux, ruines en relief');
+  assert.equal(theme.cameraFixe, true, 'la peinture reste calée sous les calques et les cartes');
+  assert.deepEqual(theme.reliefs, []);
+  assert.match(source('../src/games/rpgTableScene.js'), /vivant = installerCosmosVivant\(tableMaterial, cosmos, terrainImage\)/);
+  assert.doesNotMatch(source('../src/games/rpgSceneModules.js'), /galaxie/, 'plus de moteur séparé');
+  const { cosmos } = RPG_DECORS_ANIMES['galaxie-des-heures'];
+  assert.ok(cosmos.rayons.every(r => r > 300 && r < 400), 'le puits tient dans la hauteur de la table');
+  for (const [x, y] of cosmos.cristaux) {
+    assert.ok(Math.hypot((x - 600) / cosmos.rayons[0], (y - 400) / cosmos.rayons[1]) > 1, 'aucune lueur de cristal sur la galaxie');
   }
 });
 
-test('le décor est chargé à la demande, non interactif et découpé sur la vraie frontière', () => {
-  const component = source('../src/games/RpgTableScene3D.jsx');
-  assert.match(component, /await chargerMontageScene\(plateau\.id\)/);
-  assert.match(source('../src/games/rpgSceneModules.js'), /import\('\.\/rpgGalaxyScene\.js'\)/);
-  assert.match(component, /aria-hidden="true"/);
+test('les points d’accroche du shader existent toujours dans la matière Three.js', () => {
+  const shader = THREE.ShaderLib.standard.fragmentShader;
+  for (const morceau of ['common', 'map_fragment', 'emissivemap_fragment', 'opaque_fragment']) {
+    assert.ok(shader.includes(`#include <${morceau}>`), morceau);
+    assert.ok(source('../src/games/rpgCosmosVivant.js').includes(`'#include <${morceau}>'`), morceau);
+  }
+});
+
+test('la Galaxie joue « Celestial Horizon »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['galaxie-des-heures'], /audio\/celestial-horizon\.mp3$/);
+  assert.ok(existsSync(new URL('../public/audio/celestial-horizon.mp3', import.meta.url)));
+});
+
+test('le décor est non interactif, découpé sur la vraie frontière et s’arrête quand il faut', () => {
+  assert.match(source('../src/games/RpgTableScene3D.jsx'), /aria-hidden="true"/);
   const css = source('../src/games/rpg-battle.css');
   assert.match(css, /\.rpg-table-3d\s*\{[^}]*pointer-events: none/s);
   assert.match(css, /\.rpg-table-3d\s*\{[^}]*z-index: 0/s, 'le canvas 3D passe au-dessus du fond du plateau');
   assert.match(css, /\.rpg-table-3d--joueur\s*\{[^}]*clip-path: inset\(var\(--rpg-frontiere/s);
   assert.match(css, /\.rpg-table-3d--adverse\s*\{[^}]*--rpg-frontiere/s);
-});
-
-test('la boucle respecte la visibilité, la pause, le mouvement réduit et la perte du contexte', () => {
-  const renderer = source('../src/games/rpgGalaxyScene.js');
-  for (const hook of ['visibilitychange', 'prefers-reduced-motion: reduce', 'webglcontextlost', 'webglcontextrestored', 'cancelAnimationFrame', 'observer?.disconnect()', 'renderer.dispose()']) {
-    assert.ok(renderer.includes(hook), hook);
-  }
-  assert.match(renderer, /paused \|\| document.hidden/);
-  assert.match(renderer, /if \(motion\?\.matches\) \{\s*try \{ draw\(\); \}/);
   const page = source('../src/games/RpgDuelPage.jsx');
   assert.match(page, /\{plateauDecoupe && \(/, 'les deux moitiés possèdent leur scène 3D, quel que soit le plateau');
   assert.doesNotMatch(page, /decor3dDisponible|plateauAdverse.id === 'galaxie-des-heures'/, 'aucune restriction 3D aux plateaux partagés');
   assert.match(page, /paused=\{animReduite \|\| Boolean/);
-});
-
-
-test('la spirale est bleu clair, sur un fond bleu nuit violet moins sombre', () => {
-  assert.ok(source('../src/games/rpg-battle.css').includes(`background-color: ${RPG_GALAXY_PALETTE.background}`), 'le repli CSS garde le même bleu indigo');
-  const fond = new THREE.Color(RPG_GALAXY_PALETTE.background);
-  const ancien = new THREE.Color('#030611');
-  const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
-  assert.ok(luminance(fond) > luminance(ancien) * 5);
-  assert.ok(fond.b > fond.g && fond.b > fond.r, 'fond bleu indigo');
-  const { colors } = galaxyLayout(1000);
-  for (let i = 0; i < colors.length; i += 3) {
-    assert.ok(colors[i + 2] >= colors[i + 1] && colors[i + 1] >= colors[i], 'étoiles bleu clair, sans ancien cœur doré');
-  }
-  const { group } = createGalaxyModel();
-  try {
-    const halo = group.children.find(part => part.isMesh);
-    assert.equal(halo.material.uniforms.armTint.value.getHexString(), new THREE.Color(RPG_GALAXY_PALETTE.spiral).getHexString());
-    assert.equal(halo.material.uniforms.coreTint.value.getHexString(), new THREE.Color(RPG_GALAXY_PALETTE.core).getHexString());
-  } finally { disposeGalaxyModel(group); }
 });
