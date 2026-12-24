@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    "title": "VALORANT",
+    "accent": "2026 IN REVIEW.",
+    "dek": "Riot Games closes the 2026 VALORANT Champions Tour season: three different champions, a viewership record for a Masters, $96 million shared with teams and a 2027 calendar of more than 50 tournaments.",
+    "imageAlt": "Official visual for the review of the 2026 VALORANT Champions Tour season, published by Riot Games.",
+    "category": "ESPORTS · VALORANT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/iem-beijing-2027-counter-strike-15-decembre": {
+    "title": "IEM BEIJING",
+    "accent": "CS2 HEADS TO CHINA.",
+    "dek": "ESL details IEM Beijing 2027: sixteen Counter-Strike 2 teams are expected in Beijing from 1 to 7 November 2027, for one million dollars in total winnings.",
+    "imageAlt": "Official ESL visual announcing the information for IEM Beijing 2027.",
+    "category": "ESPORTS · COUNTER-STRIKE 2",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/vct-americas-kickoff-2027-14-decembre": {
+    "title": "VCT AMERICAS",
+    "accent": "TO SÃO PAULO.",
+    "dek": "Riot Games kicks off the 2027 VCT Americas season on 14 January in São Paulo: twelve teams, four of them from the open qualifiers, battle for a spot at Masters Seoul.",
+    "imageAlt": "Official visual for the 2027 VCT Americas Kickoff published by Riot Games.",
+    "category": "ESPORTS · VALORANT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    "title": "GENTLE MATES",
+    "accent": "RLCS KINGS.",
+    "dek": "Gentle Mates win the kick-off stage of Rocket League’s first RLCS Club Championship in London, beating Twisted Minds 4-1 in the final in front of the Copper Box Arena crowd.",
+    "imageAlt": "Official visual for Rocket League’s RLCS Club Kick-Off at London’s Copper Box Arena.",
+    "category": "ESPORTS · ROCKET LEAGUE",
+    "readTime": "3 MIN READ"
+  },
   "/news/platinumgames-project-gg-en-pause-23-decembre": {
     "title": "PROJECT G.G.",
     "accent": "PUT ON HOLD.",
@@ -669,7 +701,7 @@ export const listings = {
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
-    "accent": "SIXTEEN TEAMS, ONE TITLE",
+    "accent": "THE WORLD TITLE",
     "dek": "The PUBG Global Championship final is played this 13 December in Istanbul: sixteen teams, five matches, and $500,000 for the champion. Last day of the tournament, last world title of the year.",
     "imageAlt": "Thumbnail of the official stream of day three of the PUBG Global Championship 2026 final, published by the PUBG: BATTLEGROUNDS channel.",
     "category": "GAMING · ESPORTS",

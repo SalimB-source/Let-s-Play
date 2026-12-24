@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    "title": "VALORANT",
+    "accent": "حصيلة 2026.",
+    "dek": "تختتم Riot Games موسم 2026 من VALORANT Champions Tour: ثلاثة أبطال مختلفون، ورقم قياسي في المشاهدة لبطولة Masters، و96 مليون دولار وُزّعت على الفرق، وروزنامة لعام 2027 تضم أكثر من 50 بطولة.",
+    "imageAlt": "صورة رسمية لحصيلة موسم 2026 من VALORANT Champions Tour، نشرتها Riot Games.",
+    "category": "رياضات إلكترونية · VALORANT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/iem-beijing-2027-counter-strike-15-decembre": {
+    "title": "IEM BEIJING",
+    "accent": "CS2 في الصين.",
+    "dek": "تكشف ESL تفاصيل IEM Beijing 2027: ينتظر حضور ستة عشر فريقًا من Counter-Strike 2 في بكين من 1 إلى 7 نوفمبر 2027، مقابل مليون دولار من الجوائز في المجموع.",
+    "imageAlt": "صورة رسمية من ESL تعلن معلومات IEM Beijing 2027.",
+    "category": "رياضات إلكترونية · COUNTER-STRIKE 2",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/vct-americas-kickoff-2027-14-decembre": {
+    "title": "VCT AMERICAS",
+    "accent": "إلى ساو باولو.",
+    "dek": "تطلق Riot Games موسم 2027 من VCT Americas في 14 يناير بساو باولو: اثنا عشر فريقًا، أربعة منها قادمة من التصفيات المفتوحة، تتنافس على مقعد في Masters سيول.",
+    "imageAlt": "صورة رسمية لـ Kickoff 2027 من VCT Americas نشرتها Riot Games.",
+    "category": "رياضات إلكترونية · VALORANT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    "title": "GENTLE MATES",
+    "accent": "ملك RLCS.",
+    "dek": "يفوز Gentle Mates في لندن بمرحلة انطلاق أول RLCS Club Championship في Rocket League، بعد تغلّبه على Twisted Minds بنتيجة 4-1 في النهائي أمام جمهور Copper Box Arena.",
+    "imageAlt": "صورة رسمية لـ RLCS Club Kick-Off في Rocket League بقاعة Copper Box Arena في لندن.",
+    "category": "رياضات إلكترونية · ROCKET LEAGUE",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/platinumgames-project-gg-en-pause-23-decembre": {
     "title": "PROJECT G.G.",
     "accent": "متوقف مؤقتًا.",
@@ -669,7 +701,7 @@ export const listings = {
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
-    "accent": "ستة عشر فريقًا",
+    "accent": "اللقب العالمي",
     "dek": "تُقام نهائيات PUBG Global Championship اليوم 13 ديسمبر في إسطنبول: ستة عشر فريقًا، خمس مباريات، و500 ألف دولار للبطل. آخر أيام البطولة، وآخر لقب عالمي في السنة.",
     "imageAlt": "صورة مصغّرة من البثّ الرسمي لليوم الثالث من نهائي PUBG Global Championship 2026، نشرتها قناة PUBG: BATTLEGROUNDS.",
     "category": "ألعاب · رياضة إلكترونية",

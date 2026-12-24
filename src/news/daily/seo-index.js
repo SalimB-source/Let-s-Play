@@ -1257,7 +1257,7 @@ export const dailySeoEntries = {
     "section": "Actualités tech"
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
-    "title": "PUBG PGC SEIZE ÉQUIPES, UN TITRE — Let’s Play",
+    "title": "PUBG PGC LE TITRE MONDIAL — Let’s Play",
     "description": "La finale du PUBG Global Championship se joue ce 13 décembre à Istanbul : seize équipes, cinq matchs, et 500 000 dollars pour le champion. Dernier jour du tournoi, dernier titre mondial de l’année.",
     "image": "https://i.ytimg.com/vi/cIMFXMK4NLk/maxresdefault.jpg",
     "type": "article",

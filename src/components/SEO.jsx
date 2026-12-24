@@ -1,5 +1,6 @@
 import { dailySeoEntries as dailyEditionSeo } from '../news/daily/seo-index';
 import { extraPageMeta } from '../lib/extraPageMeta';
+import { dailySeoEntries as esportsSeo20261224 } from '../news/esports/2026-12-24-rattrapage';
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -17,6 +18,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/hero-lets-play.jpg`;
 export const pageMeta = {
   ...extraPageMeta,
   ...dailyEditionSeo,
+  ...esportsSeo20261224,
   '/': {
     title: 'Let’s Play — Gaming, tech et pop culture en Algérie',
     description: 'Let’s Play est le média algérien dédié au gaming, à la tech, à l’e-sport, au cinéma et à la pop culture.',

@@ -1,7 +1,7 @@
 // Traduction en de l’article /news/pgc-2026-finale-istanbul-13-decembre — vérifiée à la publication (aucun repli français).
 const fields = {
     "title": "PUBG PGC",
-    "accent": "SIXTEEN TEAMS, ONE TITLE",
+    "accent": "THE WORLD TITLE",
     "dek": "The PUBG Global Championship final is played this 13 December in Istanbul: sixteen teams, five matches, and $500,000 for the champion. Last day of the tournament, last world title of the year.",
     "lead": "Thirty-two teams started on 1 December; sixteen are left, gathered at the Turkcell Basketbol Gelişim Merkezi for three final days. The third one begins at 09:00 UTC, 10:00 in Algiers.",
     "intro": "This article rests on the official tournament page published by PUBG Esports (announcement of 19 May 2026), on the list of the sixteen finalists of 6 December and on the final-day schedule, read on 13 December 2026. We did not follow the matches live.",

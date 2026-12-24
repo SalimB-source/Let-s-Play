@@ -7,6 +7,11 @@
   <url><loc>https://www.letsplay-dz.com/news/gaming</loc><priority>0.9</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/cinema</loc><priority>0.9</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/esports</loc><priority>0.9</priority></url>
+  <!-- Actus esports ajoutées le 2026-12-24 (rubrique /news/esports). -->
+  <url><loc>https://www.letsplay-dz.com/news/esports/valorant-vct-bilan-saison-2026-18-decembre</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/esports/iem-beijing-2027-counter-strike-15-decembre</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/esports/vct-americas-kickoff-2027-14-decembre</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/esports/rlcs-club-kick-off-gentle-mates-13-decembre</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
   <!-- Édition du 2026-12-24. -->
   <url><loc>https://www.letsplay-dz.com/news/platinumgames-project-gg-en-pause-23-decembre</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/nintendo-switch-2-demos-gratuites-fetes-2026</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>

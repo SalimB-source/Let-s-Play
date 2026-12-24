@@ -119,6 +119,30 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Actus esports ajoutées le 24 décembre 2026 --------------------------
+  // Notes internes (jamais affichées) : aucune des pages officielles lues
+  // n'intègre de vidéo YouTube identifiable, et les chaînes n'ont pas pu être
+  // contrôlées (oEmbed) le 24.12.2026.
+  "esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    label: "VCT · SAISON 2026", meta: "RIOT GAMES · VALORANT ESPORTS",
+    pending: "Note interne : la lettre de Riot du 18 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel de Riot Games.",
+  },
+  "esports/iem-beijing-2027-counter-strike-15-decembre": {
+    label: "IEM BEIJING 2027", meta: "ESL · COUNTER-STRIKE 2",
+    pending: "Note interne : l’annonce d’ESL du 15 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel d’ESL.",
+  },
+  "esports/vct-americas-kickoff-2027-14-decembre": {
+    label: "VCT AMERICAS · KICKOFF 2027", meta: "RIOT GAMES · SÃO PAULO",
+    pending: "Note interne : l’annonce de Riot du 14 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel de Riot Games.",
+  },
+  "esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    label: "RLCS · CLUB KICK-OFF", meta: "ROCKET LEAGUE · LONDRES",
+    pending: "Note interne : aucune vidéo de la finale vérifiée pour l’instant.",
+    credit: "Visuel officiel de Psyonix.",
+  },
   // ---- Édition du 24 décembre 2026 -----------------------------------------
   // Aucune des quatre pages officielles (blog de PlatinumGames, billet de
   // Nintendo, annonce de The Walt Disney Company, page de mission de SpaceX)

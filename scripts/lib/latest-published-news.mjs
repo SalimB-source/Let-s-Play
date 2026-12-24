@@ -8,6 +8,9 @@ const VIRTUAL_ID = 'virtual:latest-published-news';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const DAILY_IMPORT = /^\.\.\/news\/daily\/(\d{4}-\d{2}-\d{2}(?:-[a-z-]+)?)(?:\.js)?$/;
 const DAILY_FILE = /^\d{4}-\d{2}-\d{2}(?:-[a-z-]+)?\.js$/;
+// Lots d'actus hors édition quotidienne (rubrique esports) : leurs clés sont
+// publiées, mais elles ne concourent jamais à « l'édition du jour ».
+const EXTRA_IMPORT = /^\.\.\/news\/esports\/([a-z0-9-]+)(?:\.js)?$/;
 
 /**
  * CurrentNews est la source de vérité des routes publiées : une édition est
@@ -22,10 +25,11 @@ export function publishedRegistrationSteps(source) {
   for (const statement of program.body) {
     if (statement.type !== 'ImportDeclaration') continue;
     const match = DAILY_IMPORT.exec(statement.source.value);
-    if (!match) continue;
+    const extra = !match && EXTRA_IMPORT.exec(statement.source.value);
+    if (!match && !extra) continue;
     for (const specifier of statement.specifiers) {
       if (specifier.type === 'ImportSpecifier' && specifier.imported.name === 'dailyStories') {
-        imports.set(specifier.local.name, match[1]);
+        imports.set(specifier.local.name, match ? match[1] : { extra: extra[1] });
       }
     }
   }
@@ -41,6 +45,7 @@ export function publishedRegistrationSteps(source) {
     if (property.type === 'SpreadElement') {
       const name = property.argument.type === 'Identifier' && imports.get(property.argument.name);
       if (!name) throw new Error('Spread inconnu dans CurrentNews : adapter le registre des actus publiées.');
+      if (typeof name === 'object') return { kind: 'extra', name: name.extra };
       return { kind: 'edition', name };
     }
     if (property.type === 'Property' && !property.computed) {
@@ -90,6 +95,11 @@ export async function resolvePublishedDailyNews(root, watchFile = () => {}) {
   for (const step of steps) {
     if (step.kind === 'inline') {
       owners.set(step.key, null);
+    } else if (step.kind === 'extra') {
+      const file = path.join(root, 'src/news/esports', `${step.name}.js`);
+      watchFile(file);
+      const batch = await import(pathToFileURL(file).href);
+      for (const key of Object.keys(batch.dailyStories || {})) owners.set(key, null);
     } else {
       const edition = await loaders[`./${step.name}.js`]();
       for (const key of Object.keys(edition.dailyStories || {})) owners.set(key, step.name);

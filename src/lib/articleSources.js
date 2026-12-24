@@ -151,6 +151,11 @@ const officialDomains = [
   // (blog officiel édité par le studio, sans contenu utilisateur), et
   // spacex.com le site de SpaceX (pages de mission publiées par l'entreprise).
   'platinumgames.com', 'spacex.com',
+  // 24 décembre 2026 (rubrique esports) : valorantesports.com est le site
+  // officiel de l'esport VALORANT édité par Riot Games, et pro.eslgaming.com
+  // celui de l'ESL Pro Tour édité par ESL ; ni l'un ni l'autre n'héberge de
+  // contenu utilisateur. rocketleague.com est le site officiel de Psyonix.
+  'valorantesports.com', 'pro.eslgaming.com', 'rocketleague.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -184,6 +189,10 @@ export function officialSourceUrl(value) {
     // the 21 December 2026 edition — page exacte du hub Steam du jeu, jamais la
     // plateforme entière.
     if (url.href === 'https://store.steampowered.com/news/app/648800/view/618845604788830830') return url.href;
+    // Page officielle des résultats du RLCS Club Championship Kick-Off, tenue par
+    // BLAST et liée depuis rocketleague.com, relue le 24.12.2026 — page exacte,
+    // jamais tout blast.tv.
+    if (url.href === 'https://rocketleague.blast.tv/tournaments/rlcs-club-championship-kick-off-2027') return url.href;
     // Official Dune film site, exact publisher-controlled release calendar.
     if (url.href === 'https://www.dunemovie.com/') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
