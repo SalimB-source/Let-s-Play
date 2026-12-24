@@ -13,9 +13,9 @@ import { duelCardById } from './rpgCards.js';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 
 export const RPG_STRUCTURE_NIVEAU_MAX = 5;
-/** Prix du passage au niveau indiqué. L'écart grandit à chaque niveau : en
- * épargnant tout, les niveaux 2 à 5 arrivent aux tours 3, 6, 9 et 12. */
-export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 3, 3: 5, 4: 8, 5: 12 });
+/** Prix du passage au niveau indiqué. L'écart double à chaque niveau : en
+ * épargnant tout, les niveaux 2 à 5 arrivent aux tours 1, 3, 5 et 9. */
+export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 1, 3: 3, 4: 7, 5: 15 });
 
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 

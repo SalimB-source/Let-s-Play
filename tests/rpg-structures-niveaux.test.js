@@ -48,9 +48,9 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 3, 5, 8 puis 12 or', () => {
+test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 3, 7 puis 15 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 3], [3, 5], [4, 8], [5, 12]]) {
+  for (const [niveau, prix] of [[2, 1], [3, 3], [4, 7], [5, 15]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
@@ -160,7 +160,8 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
 test('l’IA épargne quand le niveau suivant est payable au prochain tour, sauf si elle est dominée', () => {
   const d = enJeu(nouveau());
   d.tour = 'sorcier';
-  for (const [or, attendu] of [[1, false], [2, true], [3, false]]) {
+  d.sorcier.structure.niveauStructure = 2;
+  for (const [or, attendu] of [[0, false], [1, true], [2, true], [3, false]]) {
     d.sorcier.or = or;
     assert.equal(rpgEpargneStructureIA(d), attendu, `${or} or`);
   }
