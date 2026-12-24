@@ -363,21 +363,18 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 68, color: '#d6dcff', size: 0.026, opacity: 0.46, vx: 0.14, vy: -0.06, sway: 0.24, swayHz: 0.2, z: 0.9, zSpread: 0.75 }),
     overlay: { kind: 'ombre', color: '#121a2c', opacity: 0.17, speed: 0.009, scale: 2.2 },
   }),
-  // Le lac de glace du ciel : l'aurore glisse, la poudre scintille.
+  // Le lac gelé de l'île du ciel, vu de dessus : neige, rochers et sapins sont
+  // modelés dans le terrain, l'aurore ondule dans la matière de la table.
   'iles-celestes': theme({
-    ambient: '#eaf4ff', key: '#e8f4ff', keyIntensity: 0.44, relief: 1.1, roughness: 0.35,
+    ambient: '#dbe8ff', ambientIntensity: 0.56, key: '#eaf2ff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.62, 0.8], relief: 0.4, roughness: 0.72, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-iles-celestes-relief.png', bas: -0.04, haut: 0.085 },
     lights: [
-      light({ color: '#6dffb4', intensity: 2.6, x: -0.55, y: 0.45, orbit: 0.45, orbitHz: 0.026, pulse: 0.3, pulseHz: 0.12 }),
-      light({ color: '#b782ff', intensity: 2.6, x: 0.55, y: -0.45, orbit: 0.45, orbitHz: -0.022, pulse: 0.3, pulseHz: 0.1 }),
+      // Les deux lanternes de fer.
+      light({ color: '#ffa850', intensity: 0.45, distance: 1.1, x: -0.643, y: 0.41, z: 0.3, flicker: 0.24 }),
+      light({ color: '#ffa850', intensity: 0.45, distance: 1.1, x: 0.658, y: -0.17, z: 0.3, flicker: 0.24 }),
     ],
-    particles: motes({ count: 70, color: '#f4fbff', size: 0.03, opacity: 0.75, additive: true, vx: 0.02, vy: -0.05, sway: 0.2, swayHz: 0.25, z: 1 }),
-    // Premier plateau pilote : reliefs verticaux sur la bordure nord.
-    // La peinture reste intacte ; la glace centrale et l'anneau de jeu restent libres.
-    reliefs: [
-      { kind: 'chaine-montagne', u: 0.5, v: 0.035, size: 0.25, angle: 0 },
-      { kind: 'foret-sapins-3d', u: 0.19, v: 0.075, size: 0.2, angle: 0 },
-      { kind: 'foret-sapins-3d', u: 0.82, v: 0.075, size: 0.2, angle: 0 },
-    ],
+    particles: motes({ count: 60, color: '#f4fbff', size: 0.024, opacity: 0.6, additive: true, vx: 0.04, vy: -0.06, sway: 0.2, swayHz: 0.25, z: 1 }),
     overlay: null,
   }),
 };
@@ -426,7 +423,7 @@ const TABLE_RELIEFS = Object.freeze({
   'desert-de-verre': [{kind:'cristaux-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.19,angle:0}],
   'abysses-phosphorescentes': [],
   'plaines-de-yotei': [],
-  'iles-celestes': TABLE_SCENE_THEMES['iles-celestes'].reliefs,
+  'iles-celestes': [],
 });
 export const RPG_TABLE_SCENE_THEMES = Object.freeze(Object.fromEntries(
   Object.entries(TABLE_SCENE_THEMES).map(([id, value]) => [id, Object.freeze({

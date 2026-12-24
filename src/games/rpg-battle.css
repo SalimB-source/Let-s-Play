@@ -3171,7 +3171,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #2c4a50;
 }
 .card-table--plateau-iles-celestes {
-  background-color: #50636b;
+  background-color: #24404c;
 }
 /* Les deux terrains des Ténèbres : le calcaire en plein soleil de la Nécropole
    et l'albâtre chaud de la salle du trône du Palais. */
@@ -3245,7 +3245,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-plaines-de-yotei { background-color: #5b4a30; }
 .rpg-plateau-moitie--plateau-desert-de-verre { background-color: #9aa48a; }
 .rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #2c4a50; }
-.rpg-plateau-moitie--plateau-iles-celestes { background-color: #50636b; }
+.rpg-plateau-moitie--plateau-iles-celestes { background-color: #24404c; }
 .rpg-plateau-moitie--plateau-necropole-des-dalles { background-color: #cbb389; }
 .rpg-plateau-moitie--plateau-palais-du-pharaon { background-color: #172126; }
 .rpg-plateau-moitie--plateau-navire-pirate { background-color: #5c4028; }

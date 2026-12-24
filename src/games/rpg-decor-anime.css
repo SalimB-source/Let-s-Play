@@ -19,7 +19,6 @@
 .rpg-decor-foyer { color: #ffad54; }
 .rpg-decor-anime--sables-magiques { color: #e0a5f2; }
 .rpg-decor-anime--caustiques { color: #a6fff3; }
-.rpg-decor-anime--aurore { color: #80efce; }
 .rpg-decor-anime--cristal { color: #affff1; }
 
 .rpg-decor-halo {
@@ -63,7 +62,6 @@
   animation: rpg-decor-reflet calc(12s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
   animation-delay: var(--decor-delai, 0s);
 }
-.rpg-decor-anime--aurore .rpg-decor-reflet { stroke-width: 45; opacity: .16; }
 @keyframes rpg-decor-feu { from { transform: scale(.8, .85) skewX(-7deg); opacity: .65; } to { transform: scale(1.1, 1.2) skewX(6deg); opacity: .95; } }
 @keyframes rpg-decor-lueur { from { opacity: .35; transform: scale(.9); } to { opacity: .8; transform: scale(1.12); } }
 @keyframes rpg-decor-poussiere { 0% { opacity: 0; transform: translate(-25px, 5px); } 30%, 65% { opacity: .5; } 100% { opacity: 0; transform: translate(40px, -15px); } }

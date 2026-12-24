@@ -26,7 +26,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
 | Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur et terrain des quatre étages de la Tour du Soleil rouge, relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
 | Galaxie des Heures | `plateau-galaxie-des-heures-4k-v3.jpg` — puits d’étoiles dans un observatoire en ruine, relief modelé (`plateau-galaxie-des-heures-relief.png`), galaxie qui tourne, rayon d’heure, cristaux et étoiles filantes |
-| Îles Célestes | `plateau-iles-celestes-4k-v2.jpg` — voiles d’aurore aux bords |
+| Îles Célestes | `plateau-iles-celestes-4k-v3.jpg` — lac gelé d’une île flottante vu de dessus, relief modelé (`plateau-iles-celestes-relief.png`), aurore qui ondule sur la glace, nuages, sapins et lanternes animés |
 
 Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
 

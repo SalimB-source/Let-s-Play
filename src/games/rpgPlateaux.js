@@ -259,8 +259,8 @@ export const RPG_PLATEAUX = [
     id: 'iles-celestes',
     nom: 'Les Îles Célestes',
     lieu: 'Au-dessus du fjord, les glaces flottantes du ciel',
-    fichier: 'plateau-iles-celestes-4k-v2.jpg',
-    resume: 'Le lac de glace polie où danse l’aurore ; l’anneau gravé au centre, les sapins, les rochers, la lanterne de fer et la corde lovée aux bords.',
+    fichier: 'plateau-iles-celestes-4k-v3.jpg',
+    resume: 'Un lac gelé au sommet d’une île flottante ; l’arbre-monde taillé dans la glace sous l’aurore, puis les sapins, les pierres levées et les proues échouées au bord du vide.',
   },
 ];
 
@@ -436,7 +436,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-11';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-12';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
