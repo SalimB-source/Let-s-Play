@@ -40,6 +40,7 @@ import { installerCimetiereVivant } from './rpgCimetiereVivant.js';
 import { installerFleauVivant } from './rpgFleauVivant.js';
 import { installerCosmosVivant } from './rpgCosmosVivant.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
+import { porterCreatures } from './rpgCreaturesNavire.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
 const CAMERA_Z = 10;
@@ -1023,7 +1024,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
   const lights = [];
-  let key, ambient, vivant = null;
+  let key, ambient, vivant = null, creatures = null, largeurPeinture = 0;
 
   const stop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; previousTime = 0; };
   const dispose = () => {
@@ -1036,6 +1037,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
       part?.material.dispose();
     }
     vivant?.dispose();
+    creatures?.reposer();
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
@@ -1147,6 +1149,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     try {
       animate(elapsed);
       vivant?.animer(elapsed);
+      if (calm || stillScene) creatures?.reposer();
+      else creatures?.animer(elapsed, largeurPeinture, size.width);
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
@@ -1190,6 +1194,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     const height = visibleHeight() * (theme.cameraFixe ? 1 : OVERSCAN), width = height * size.aspect;
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     vivant?.mesurer?.(width / cover.repeatX, width);
+    largeurPeinture = size.width / cover.repeatX;
     table.geometry.dispose();
     table.geometry = hasModeledTerrain
       ? buildModeledTerrainGeometry(width, height, modeledHeightMap, cover, theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
@@ -1411,6 +1416,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         else if (fleau) vivant = installerFleauVivant(tableMaterial, fleau);
         else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
+        if (navire) creatures = porterCreatures(host);
         finishTable();
       }).catch(unavailable);
     }

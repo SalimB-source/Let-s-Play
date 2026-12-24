@@ -20,6 +20,7 @@ import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js';
 import { directionMer, balancementNavire, NAVIRE_ECART } from '../src/games/rpgMerPeinte.js';
+import { CREATURES_DEBATTEMENT, decalageCreatures, porterCreatures } from '../src/games/rpgCreaturesNavire.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
   const geometry = buildTipazaPavingGeometry(10, 6);
@@ -1103,6 +1104,43 @@ test('le Navire Pirate se balance de gauche à droite, Tipaza reste à terre', (
   }
   assert.ok(gauche < -14 && droite > 14, 'le mouvement va franchement des deux côtés');
   for (const morceau of ['common', 'uv_vertex', 'beginnormal_vertex', 'begin_vertex']) assert.ok(THREE.ShaderLib.standard.vertexShader.includes(`#include <${morceau}>`), morceau);
+});
+
+test('sur le Navire Pirate, les créatures suivent la coque, moins loin qu’elle', () => {
+  for (const [peinture, table] of [[1440, 1440], [1266, 390]]) {
+    for (let t = 0; t < 60; t += 0.25) {
+      const decalage = decalageCreatures(t, peinture, table);
+      const coque = balancementNavire(t).ecart * peinture / 1200;
+      assert.ok(Math.abs(decalage) <= table * CREATURES_DEBATTEMENT + 1e-9 && Math.abs(decalage) <= Math.abs(coque) / 2 + 1e-9);
+      assert.ok(decalage * coque >= 0, 'en phase avec le bateau');
+    }
+  }
+  assert.equal(decalageCreatures(5, 0, 0), 0, 'table pas encore mesurée');
+
+  const rangees = { ennemi: { style: {} }, equipe: { style: {} } };
+  let visee = false;
+  const table = {
+    querySelector: () => (visee ? {} : null),
+    querySelectorAll: (s) => Object.entries(rangees).filter(([nom]) => s.endsWith('.card-row') || s.endsWith(`--${nom}`)).map(([, r]) => r),
+  };
+  const host = (cote) => ({ closest: () => table, classList: { contains: (c) => c === `rpg-table-3d--${cote}` } });
+  const entier = porterCreatures(host('entier'));
+  entier.animer(0, 1440, 1440);
+  assert.equal(rangees.equipe.style.translate, '0.00px 0', 'aucun saut au lancement');
+  for (let t = 0; t < 3; t += 0.05) entier.animer(t, 1440, 1440);
+  const avant = rangees.equipe.style.translate;
+  assert.notEqual(avant, '0.00px 0');
+  assert.equal(rangees.ennemi.style.translate, avant);
+  visee = true; entier.animer(4, 1440, 1440);
+  assert.equal(rangees.equipe.style.translate, avant, 'le champ se fige pendant la visée');
+  entier.reposer();
+  assert.equal(rangees.equipe.style.translate, '');
+  // Table découpée : seule la moitié du Navire bouge.
+  visee = false;
+  const adverse = porterCreatures(host('adverse'));
+  for (let t = 0; t < 3; t += 0.05) adverse.animer(t, 1440, 1440);
+  assert.notEqual(rangees.ennemi.style.translate, '');
+  assert.equal(rangees.equipe.style.translate, '');
 });
 
 test('la Table des Heures a son relief modelé et un astrolabe dont les anneaux tournent', () => {
