@@ -121,7 +121,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -873,6 +873,22 @@ test('les Abysses ont leur relief modelé, leurs lueurs animées, et leur peintu
   const { abysse } = RPG_DECORS_ANIMES['abysses-phosphorescentes'];
   for (const [x] of [...abysse.algues, ...abysse.anemones]) assert.ok(x < 300 || x > 900, 'rien n’ondule sous les cartes');
   for (const contour of abysse.fosses) assert.match(contour, /^M[\d ML]+Z$/);
+});
+
+test('les Plaines de Yōtei ont leur relief modelé et un vent qui épargne la place des cartes', () => {
+  const theme = tableSceneTheme('plaines-de-yotei');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /vivant = installerPlaineVivante\(tableMaterial, plaine\)/);
+  const { plaine, feux } = RPG_DECORS_ANIMES['plaines-de-yotei'];
+  for (const contour of plaine.herbes) {
+    assert.match(contour, /^M[\d L]+Z$/);
+    const abscisses = [...contour.matchAll(/[ML](\d+) /g)].map((m) => Number(m[1]));
+    assert.ok(Math.max(...abscisses) <= 400 || Math.min(...abscisses) >= 800, 'les herbes restent sur les bords');
+  }
+  for (const [x, , rx] of [...plaine.feuillages, ...plaine.fixes]) assert.ok(x + rx < 400 || x - rx > 800);
+  assert.equal(feux.length, 2, 'une lueur par lanterne');
 });
 
 test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repli', () => {

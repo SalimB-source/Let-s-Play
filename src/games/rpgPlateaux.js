@@ -57,11 +57,12 @@
  * En duel en ligne, le choix est une préférence **locale** : chaque client
  * peint sa propre moitié, l'arbitre ne lit ni l'un ni l'autre.
  *
- * Quatre terrains ont leur **double merveilleux** : quand la partie l'autorise
+ * Cinq terrains ont leur **double merveilleux** : quand la partie l'autorise
  * (`variantesFantaisistes`), un tirage par camp peut échanger le terrain imposé
  * contre sa version fantaisiste — l'Erg contre le Désert de Verre, les Ruines
  * contre les Abysses Phosphorescentes, le Village Viking contre les Îles
- * Célestes et le Cimetière contre la Fosse de l'Oubliée. Les autres terrains,
+ * Célestes, la Cour de l'Empereur contre les Plaines de Yōtei et le Cimetière
+ * contre la Fosse de l'Oubliée. Les autres terrains,
  * notamment la piste caravanière, la Place du Souk et la Table des Heures,
  * restent uniques. Le
  * motif et le camp ne bougent pas : ils disent toujours quel deck a imposé le
@@ -147,6 +148,15 @@ export const RPG_PLATEAUX = [
     lieu: 'Kyō, une ancienne cour de duel à ciel ouvert',
     fichier: 'plateau-cour-de-l-empereur-v3.jpg',
     resume: 'Une cour japonaise sans bâtiment, vue de dessus : de grandes dalles de pierre patinées, riches en fissures, en grains et en aspérités, alternent avec du gravier ratissé. Quelques pierres moussues, des branches de pins, des pétales de cerisier et une lanterne de pierre bordent le terrain. Le centre reste plat et dégagé pour poser les cartes.',
+  },
+  // Le double de la Cour : les grandes plaines du Nord. Il sort au second
+  // tirage des decks de l'Est, ou se choisit dans le profil.
+  {
+    id: 'plaines-de-yotei',
+    nom: 'Les Plaines de Yōtei',
+    lieu: 'Ezo, au pied du volcan Yōtei, un soir d’automne',
+    fichier: 'plateau-plaines-de-yotei-4k-v1.jpg',
+    resume: 'Une clairière de dalles usées, vue de dessus, au milieu des hautes herbes dorées que le vent couche par vagues. Au centre, un sceau gravé à plat montre le volcan, le vent et les herbes ; le reste du sol est dégagé pour les cartes. Sur les bords, un ginkgo d’or, un érable rouge, deux lanternes de pierre allumées, un shamisen, un sabre au fourreau et un chapeau de paille oubliés sur les rochers.',
   },
   // Les deux terrains des Ténèbres : le plateau du désert égyptien, dehors, et
   // la salle du trône du palais, dedans. Le set `balance-des-heures` (doc 16)
@@ -386,7 +396,8 @@ export const RPG_PLATEAUX_PAR_COULEUR = {
 /**
  * Le double merveilleux d'un terrain classique, par identifiant de plateau.
  * L'Erg s'effile en Désert de Verre, les Ruines sombrent en Abysses
- * Phosphorescentes, le Village Viking s'allège en Îles Célestes. La piste caravanière
+ * Phosphorescentes, le Village Viking s'allège en Îles Célestes, la Cour de
+ * l'Empereur s'ouvre sur les Plaines de Yōtei. La piste caravanière
  * et la Table des Heures — la table d'origine, depuis le retrait des Cavernes
  * de Cristal — restent uniques.
  */
@@ -394,6 +405,8 @@ export const RPG_PLATEAUX_VARIANTES_FANTAISISTES = {
   'erg-du-sahara': 'desert-de-verre',
   'ruines-de-tipaza': 'abysses-phosphorescentes',
   'village-viking': 'iles-celestes',
+  // La Cour de l'Empereur s'ouvre sur les grandes plaines du Nord.
+  'cour-de-l-empereur': 'plaines-de-yotei',
   // La Tour Oubliée a deux visages : le cimetière où son nom a été effacé — sa
   // table attitrée —, et le fond du puits sous la tour. Le second tirage peut
   // faire descendre les duellistes dans la Fosse.

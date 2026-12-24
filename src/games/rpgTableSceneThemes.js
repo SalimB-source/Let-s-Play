@@ -197,6 +197,19 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 64, color: '#f7cfd8', size: 0.05, opacity: 0.72, vx: 0.16, vy: -0.1, sway: 0.24, swayHz: 0.22, z: 1.1, zSpread: 0.7 }),
     overlay: { kind: 'ombre', color: '#4a3550', opacity: 0.12, speed: 0.012, scale: 2.2 },
   }),
+  // Les Plaines de Yōtei : lumière dorée venue d'en haut à gauche, comme dans la
+  // peinture, relief modelé (rochers, lanternes, arbres, herbes ; clairière
+  // plate) et ombres de nuages. Le vent : `rpgPlaineVivante.js`.
+  'plaines-de-yotei': theme({
+    ambient: '#fbf4ea', key: '#ffe9c4', keyIntensity: 0.6, ambientIntensity: 0.58,
+    keyDirection: [-0.8, 0.6, 1], relief: 0.4, roughness: 0.9,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-plaines-de-yotei-relief.png', bas: -0.0199, haut: 0.085 }),
+    lights: [[-0.74, 0.53], [0.71, -0.09]].map(([x, y]) => (
+      light({ color: '#ffa850', intensity: 0.6, distance: 1.7, x, y, z: 0.5, flicker: 0.3, jitter: 0.01 }))),
+    particles: motes({ count: 46, color: '#ffe6ae', size: 0.022, opacity: 0.5, vx: 0.3, vy: 0.09, sway: 0.16, swayHz: 0.24, z: 0.9, zSpread: 0.6 }),
+    overlay: { kind: 'nuages', color: '#1b1a2c', opacity: 0.22, speed: 0.012, scale: 0.9 },
+  }),
   // La Nécropole des dalles : le plein jour du désert, un soleil de midi qui
   // tombe d'aplomb, la réverbération blanche du calcaire et la poussière en
   // suspension. Aucune lampe : c'est le ciel qui éclaire. Aucun objet 3D — les
@@ -398,6 +411,7 @@ const TABLE_RELIEFS = Object.freeze({
   'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
   'desert-de-verre': [{kind:'cristaux-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.19,angle:0}],
   'abysses-phosphorescentes': [],
+  'plaines-de-yotei': [],
   'iles-celestes': TABLE_SCENE_THEMES['iles-celestes'].reliefs,
 });
 export const RPG_TABLE_SCENE_THEMES = Object.freeze(Object.fromEntries(

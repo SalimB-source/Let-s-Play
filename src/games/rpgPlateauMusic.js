@@ -48,6 +48,8 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   'champ-de-bataille-viking': `${RPG_PUBLIC_BASE}Last Valkyrie song.mp3`,
   // La Cour alterne le thème Bushido existant et la nouvelle piste des cerisiers.
   'cour-de-l-empereur': RPG_JAPANESE_MUSIC_FILES,
+  // « Blades of Destiny », la piste des Plaines de Yōtei.
+  'plaines-de-yotei': `${RPG_AUDIO_BASE}blades-of-destiny.mp3`,
   'iles-celestes': RPG_SNOW_MUSIC_FILES,
   // La Nécropole des dalles, plateau égyptien de la Balance des Heures.
   'necropole-des-dalles': `${RPG_PUBLIC_BASE}Egypt.mp3`,

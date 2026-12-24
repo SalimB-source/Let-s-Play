@@ -24,6 +24,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Cour du Fléau | `plateau-cour-du-fleau-4k-v2.jpg` — brume rouge sombre |
 | Désert de Verre | `plateau-desert-de-verre-4k-v2.jpg` — reflets et scintillements |
 | Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
+| Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur, relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
 | Îles Célestes | `plateau-iles-celestes-4k-v2.jpg` — voiles d’aurore aux bords |
 
 Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.

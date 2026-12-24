@@ -3,6 +3,7 @@ import { plateauParId } from './rpgPlateaux.js';
 import { RPG_DECORS_ANIMES } from './rpgDecorsAnimes.js';
 import './rpg-decor-anime.css';
 import RpgPalaisPharaonAnime from './RpgPalaisPharaonAnime.jsx';
+import RpgPlaineAnimee from './RpgPlaineAnimee.jsx';
 import RpgPlateauPeintAnime from './RpgPlateauPeintAnime.jsx';
 
 // Départs déterministes aux bords : aucun tirage ni minuterie de jeu.
@@ -19,7 +20,7 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
   const particules = ['sable', 'neige', 'sables-magiques', 'cristal', 'caustiques'].includes(decor.type);
-  const Peinture = decor.mers ? RpgPlateauPeintAnime : RpgPalaisPharaonAnime;
+  const Peinture = decor.plaine ? RpgPlaineAnimee : decor.mers ? RpgPlateauPeintAnime : RpgPalaisPharaonAnime;
   return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"
     style={{ '--decor-couleur': decor.couleur }}>

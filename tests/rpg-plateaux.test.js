@@ -143,9 +143,8 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').motif, 'deck');
-  // La cour reste unique : pas de double merveilleux, et le second tirage
-  // n’est donc jamais consommé quand il impose le terrain.
-  assert.equal(varianteFantaisisteDe('cour-de-l-empereur'), null);
+  // La cour a son double : les Plaines de Yōtei, au second tirage (≥ 0,5).
+  assert.equal(varianteFantaisisteDe('cour-de-l-empereur').id, 'plaines-de-yotei');
   let appels = 0;
   const tirage = tirerPlateauDuDuel({
     deckJoueur: 'serment-du-soleil-rouge', deckAdverse: 'cour-des-djinns',
@@ -153,8 +152,8 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   });
   assert.equal(tirage.plateau.id, 'cour-de-l-empereur');
   assert.equal(tirage.camp, 'joueur');
-  assert.equal(tirage.variante, false, 'la cour n’a pas de version fantaisiste');
-  assert.equal(appels, 1, 'terrain unique : le second tirage n’est pas consommé');
+  assert.equal(tirage.variante, false, 'tirage bas : la cour garde son terrain');
+  assert.equal(appels, 2, 'terrain à double : le camp puis la variante');
   // Quand c’est l’autre camp qui impose son terrain, le sanctuaire laisse la
   // place : le tirage départage bien les deux paquets.
   assert.equal(tirerPlateauDuDuel({
@@ -568,6 +567,7 @@ test('chaque terrain classique a son double merveilleux, sauf la piste caravani�
     'erg-du-sahara': 'desert-de-verre',
     'ruines-de-tipaza': 'abysses-phosphorescentes',
     'village-viking': 'iles-celestes',
+    'cour-de-l-empereur': 'plaines-de-yotei',
     // La Tour Oubliée a deux visages : le cimetière où son nom a été effacé —
     // sa table attitrée — et le fond du puits. Le second tirage fait descendre
     // les duellistes dans la Fosse.
@@ -588,6 +588,20 @@ test('chaque terrain classique a son double merveilleux, sauf la piste caravani�
   }
   // Le plateau retiré (les Cavernes de Cristal) ne fait plus partie du catalogue.
   assert.equal(plateauParId('cavernes-de-cristal'), null);
+});
+
+test('les Plaines de Yōtei doublent la Cour de l’Empereur, avec leur peinture 4K et leur musique', () => {
+  const plaines = plateauParId('plaines-de-yotei');
+  const image = new URL(`../public/${plaines.fichier}`, import.meta.url);
+  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
+  assert.ok(readFileSync(image).length < 2_500_000, 'JPEG sous 2,5 Mo');
+  assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plaines)}`, import.meta.url)));
+  assert.match(RPG_PLATEAU_MUSIC_FILES['plaines-de-yotei'], /audio\/blades-of-destiny\.mp3$/);
+  const duel = { deckJoueur: 'serment-du-soleil-rouge', deckAdverse: 'cour-des-djinns' };
+  const tirage = resoudrePlateauxDuDuel({ ...duel, variantesFantaisistes: true, rng: () => 0.9 });
+  assert.equal(tirage.principal.plateau.id, 'plaines-de-yotei', 'le joueur entend donc sa musique');
+  assert.equal(tirage.joueur.variante, true);
+  assert.equal(resoudrePlateauxDuDuel({ ...duel, plateauChoisi: 'plaines-de-yotei' }).joueur.plateau.id, 'plaines-de-yotei');
 });
 
 test('sans l’option, le tirage ne rend jamais un double merveilleux', () => {

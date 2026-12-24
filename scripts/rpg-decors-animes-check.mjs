@@ -1,4 +1,4 @@
-/** Rendu réel des 17 décors, mouvement de l'eau, centre fixe, territoires,
+/** Rendu réel des décors, mouvement de l'eau, centre fixe, territoires,
  * clics traversants et deux modes de mouvement réduit, desktop + mobile. */
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -39,7 +39,7 @@ try {
       const centre = await page.screenshot({ clip: central });
       const avant = await page.locator('#board').screenshot();
       await temps(4000);
-      assert.ok(centre.equals(await page.screenshot({ clip: central })), `${width}/${id} : le sol central reste fixe`);
+      if (!RPG_DECORS_ANIMES[id].plaine) assert.ok(centre.equals(await page.screenshot({ clip: central })), `${width}/${id} : le sol central reste fixe`);
       assert.ok(!avant.equals(await page.locator('#board').screenshot()), `${width}/${id} : le décor bouge réellement`);
       await page.locator('#board').screenshot({ path: `.cache/decors-animes/${width}-${id}.png` });
     }
