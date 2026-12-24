@@ -113,10 +113,9 @@ test('la Terre de Damnation est retirée du jeu et la Braise rejoint la table d�
 test('les ruines de Tipaza sont livrées comme plateau de plein droit', () => {
   const tipaza = plateauParId('ruines-de-tipaza');
   assert.ok(tipaza, 'les Ruines de Tipaza font partie des plateaux');
-  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
+  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v4.jpg');
   const imageTipaza = readFileSync(new URL(`../public/${tipaza.fichier}`, import.meta.url));
-  assert.equal(imageTipaza.toString('ascii', 0, 4), 'RIFF', 'le nouveau fond est bien un fichier WebP');
-  assert.equal(imageTipaza.toString('ascii', 8, 12), 'WEBP', 'le nouveau fond est bien un fichier WebP');
+  assert.equal(imageTipaza.readUInt16BE(0), 0xffd8, 'le fond est bien un fichier JPEG');
   assert.match(tipaza.nom, /Tipaza/);
   assert.match(tipaza.lieu, /Tipasa/);
   assert.match(tipaza.resume, /arène|dalles|mosaïque|romaine|colonne/i,

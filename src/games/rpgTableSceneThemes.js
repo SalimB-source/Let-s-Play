@@ -136,16 +136,19 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 52, color: '#ffd7a2', size: 0.026, opacity: 0.45, vx: 0.08, vy: 0.03, sway: 0.12, swayHz: 0.28, z: 0.8, zSpread: 0.55 }),
     overlay: null,
   }),
-  // Tipasa : brise marine, pierre claire, nuages rapides.
+  // Tipasa, vue de dessus : un promontoire en relief modelé (rochers, colonnes
+  // brisées, blocs, braseros ; place plate, mer en creux) entre deux mers. La
+  // lumière vient de la droite, comme dans la peinture. Caméra fixe : la houle
+  // (calque SVG) reste calée sur l'eau peinte.
   'ruines-de-tipaza': theme({
-    key: '#fff6e4', keyIntensity: 0.56, keyDirection: [-0.6, 0.7, 1], relief: 1.9, roughness: 0.88,
-    // Le soleil fait un tour lent autour des ruines, avec une ombre qui suit.
-    sunOrbit: Object.freeze({ radius: 10, height: 10, speed: 0.0065, phase: 2.279 }),
-    // Angle rasant pour rendre le volume des colonnes et l'épaisseur du plateau lisibles.
-    cameraTilt: -3.8, boardThickness: true,
-    particles: motes({ count: 52, color: '#f1ead8', size: 0.026, opacity: 0.48, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
-    // Ombres nuageuses larges et diffuses qui traversent lentement les dalles.
-    overlay: { kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2 },
+    ambient: '#fff4e4', key: '#ffeccb', keyIntensity: 0.55, ambientIntensity: 0.59,
+    keyDirection: [0.8, 0.42, 1], relief: 0.4, roughness: 0.88,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-ruines-de-tipaza-relief.png', bas: -0.036, haut: 0.085 }),
+    lights: [[0.4, 0.82], [-0.56, 0.13], [-0.42, -0.7], [0.41, -0.7]].map(([x, y]) => (
+      light({ color: '#ff9f45', intensity: 0.8, distance: 2.4, x, y, z: 0.6, flicker: 0.34, jitter: 0.016 }))),
+    particles: motes({ count: 40, color: '#f1ead8', size: 0.024, opacity: 0.42, vx: 0.1, vy: 0.03, sway: 0.12, swayHz: 0.3 }),
+    overlay: null,
   }),
   // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
@@ -377,16 +380,8 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'rocher',u:0.935,v:0.66,size:0.075,angle:12},
   ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
-  'ruines-de-tipaza': [
-    // Six ensembles de pierre, plus grands et mieux répartis sur les bordures.
-    // Les deux côtés du champ restent dégagés pour les cartes et les créatures.
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.29,angle:0},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.29,angle:180},
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.27,angle:12},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.27,angle:348},
-    {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
-    {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
-  ],
+  // Relief modelé : plus de colonnes grises ni de pavage par-dessus la peinture.
+  'ruines-de-tipaza': [],
   // Le relief vient du terrain modelé : plus de dunes ni de colonnes posées
   // par-dessus la peinture (elles flottaient sur les pyramides et dans le Nil).
   'necropole-des-dalles': [],

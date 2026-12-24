@@ -61,7 +61,7 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       const themes = await readFile(new URL('../src/games/rpgTableSceneThemes.js', import.meta.url), 'utf8');
       assert.match(scene, /export function buildTipazaPavingGeometry/);
       assert.match(scene, /export function buildTipazaEdgeMasonry/);
-      assert.match(themes, /'ruines-de-tipaza': theme\([\s\S]*?cameraTilt: -3\.8, boardThickness: true/);
+      assert.match(themes, /'ruines-de-tipaza': theme\([\s\S]*?plateau-ruines-de-tipaza-relief\.png/);
       const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
       // Les deux camps : chaque créature évolue au début du tour de son camp.
       assert.match(page, /autoriserEvolution && duel\.tour === entite\.camp/);

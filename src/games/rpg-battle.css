@@ -8389,51 +8389,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-table-3d.is-ready { opacity: 1; }
 
-/* Repli visuel de la mer de Tipaza lorsque WebGL est indisponible.
-   Le masque garde le champ de dalles central entièrement dégagé. */
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] {
-  opacity: 1;
-  background: transparent;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before,
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 25% 31% at 50% 50%, transparent 0 72%, #000 94%);
-  mask-image: radial-gradient(ellipse 25% 31% at 50% 50%, transparent 0 72%, #000 94%);
-}
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before {
-  background:
-    radial-gradient(ellipse 18% 9% at 18% 22%, rgba(30, 112, 130, .9), transparent 100%),
-    radial-gradient(ellipse 24% 13% at 79% 18%, rgba(10, 67, 91, .88), transparent 100%),
-    radial-gradient(ellipse 22% 15% at 16% 78%, rgba(5, 62, 83, .92), transparent 100%),
-    radial-gradient(ellipse 26% 12% at 83% 79%, rgba(17, 103, 119, .9), transparent 100%),
-    radial-gradient(ellipse 42% 24% at 50% 4%, rgba(37, 143, 158, .78), transparent 100%),
-    radial-gradient(ellipse 40% 22% at 50% 96%, rgba(9, 81, 105, .84), transparent 100%),
-    linear-gradient(145deg, #07394f 0%, #126b7b 42%, #06445c 72%, #082f48 100%);
-  opacity: .94;
-}
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
-  background:
-    radial-gradient(ellipse 34% 5% at 14% 18%, rgba(173, 238, 225, .24), transparent 100%),
-    radial-gradient(ellipse 27% 7% at 83% 28%, rgba(193, 247, 233, .2), transparent 100%),
-    radial-gradient(ellipse 38% 8% at 26% 74%, rgba(108, 204, 194, .22), transparent 100%),
-    radial-gradient(ellipse 30% 6% at 76% 86%, rgba(195, 248, 232, .18), transparent 100%),
-    radial-gradient(ellipse 2.5% 1.2% at 9% 38%, rgba(233, 255, 246, .76), transparent 100%),
-    radial-gradient(ellipse 3.8% 1.4% at 29% 12%, rgba(218, 252, 244, .62), transparent 100%),
-    radial-gradient(ellipse 2.8% 1.1% at 67% 9%, rgba(231, 255, 247, .7), transparent 100%),
-    radial-gradient(ellipse 4% 1.6% at 91% 57%, rgba(223, 255, 246, .64), transparent 100%),
-    radial-gradient(ellipse 3.2% 1.3% at 13% 83%, rgba(228, 255, 248, .66), transparent 100%),
-    radial-gradient(ellipse 2.4% 1% at 72% 93%, rgba(226, 255, 248, .7), transparent 100%);
-  filter: blur(2px);
-  opacity: .72;
-  mix-blend-mode: screen;
-}
-
 .rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] {
   opacity: 1;
   background:

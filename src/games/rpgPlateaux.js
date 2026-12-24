@@ -138,8 +138,8 @@ export const RPG_PLATEAUX = [
     id: 'ruines-de-tipaza',
     nom: 'Les Ruines de Tipaza',
     lieu: 'Tipasa, la ville romaine au bord de la mer',
-    fichier: 'plateau-ruines-de-tipaza-4k-v3.webp',
-    resume: "Une vaste arène rectangulaire de dalles romaines patinées, encadrée d'une frise de mosaïque bleue et or. Des colonnes antiques, des ruines, des palmiers et la Méditerranée turquoise entourent le terrain, dont le centre reste dégagé pour les cartes.",
+    fichier: 'plateau-ruines-de-tipaza-4k-v4.jpg',
+    resume: 'Les ruines romaines vues de dessus à 90°, au crépuscule, sur un promontoire battu par la Méditerranée à gauche comme à droite. Au centre, une grande place de dalles calcaires, dégagée pour les cartes, qu’encadre une frise de mosaïque bleue et ocre autour d’un médaillon étoilé. Le long des deux rivages, des colonnes brisées, des chapiteaux, des amphores, des oliviers et quatre braseros allumés.',
   },
   {
     id: 'cour-de-l-empereur',

@@ -1075,7 +1075,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   let modeledHeightMap = null;
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
-  const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
+  // Ancien pavage 3D de Tipaza : il ne sert plus dès que le plateau a son relief modelé.
+  const hasTipazaPaving = plateauId === 'ruines-de-tipaza' && !hasModeledTerrain;
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
