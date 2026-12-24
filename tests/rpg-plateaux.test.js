@@ -604,6 +604,22 @@ test('les Plaines de Yōtei doublent la Cour de l’Empereur, avec leur peinture
   assert.equal(resoudrePlateauxDuDuel({ ...duel, plateauChoisi: 'plaines-de-yotei' }).joueur.plateau.id, 'plaines-de-yotei');
 });
 
+test('les quatre étages de la Tour du Soleil rouge se battent dans les Plaines de Yōtei', () => {
+  const tour = RPG_STORY_TOURS.find((candidate) => candidate.id === 'tour-du-soleil-rouge');
+  assert.equal(tour.etages.length, 4);
+  for (const etage of tour.etages) {
+    for (const valeur of [0, 0.9]) {
+      const resolution = resoudrePlateauxDuDuel({
+        deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
+        plateauChoisi: 'table-des-heures', variantesFantaisistes: true, rng: () => valeur,
+      });
+      // En Conquête, le terrain adverse couvre toute la table et choisit la musique.
+      assert.equal(resolution.adversaire.plateau.id, 'plaines-de-yotei', `${etage.id}, rng ${valeur}`);
+    }
+  }
+  assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur', 'le duel libre garde la Cour');
+});
+
 test('sans l’option, le tirage ne rend jamais un double merveilleux', () => {
   const duel = { deckJoueur: 'veilleurs-du-desert', deckAdverse: 'cour-des-djinns' };
   const doubles = new Set(Object.values(RPG_PLATEAUX_VARIANTES_FANTAISISTES));
