@@ -17,7 +17,7 @@ const fields = {
     "takeText": "On 23 December 2026, on its official blog, PlatinumGames confirmed that development of Project G.G. is on hold: the game relied on a way of working the studio is leaving behind, and another major project was given priority. Management refuses to call it a definitive cancellation and gives no restart date.",
     "cover": "PLATINUMGAMES · PROJECT G.G.",
     "imageAlt": "Photo of the PlatinumGames leadership roundtable, published on the studio’s official blog.",
-    "credit": "Photo taken from PlatinumGames’ official post of 23 December 2026. The post embeds no video.",
+    "credit": "Photo taken from PlatinumGames’ official post of 23 December 2026.",
     "imageCredit": "OFFICIAL PHOTO · PLATINUMGAMES",
     "source": "Official source: PLATINUMGAMES, “Action, Reinvented: Where PlatinumGames Stands Today and What Comes Next” (part 1), official blog, published 23 December 2026; comments by Atsushi Inaba and Takao Yamane checked on 24 December.",
     "sourceName": "PLATINUMGAMES",

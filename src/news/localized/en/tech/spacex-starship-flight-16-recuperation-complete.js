@@ -17,7 +17,7 @@ const fields = {
     "takeText": "Launched on 21 December 2026 from Starbase, Starship Flight 16 ended on the 22nd with the ship caught in the tower’s arms, after the Super Heavy V3 booster, a first. Starship also deployed 24 Starlink V3 satellites. SpaceX claims the first orbital rocket recovered in its entirety.",
     "cover": "STARSHIP · FLIGHT 16",
     "imageAlt": "Official image of Starship Flight 16 published by SpaceX.",
-    "credit": "Image taken from the official Starship Flight 16 page. SpaceX’s broadcast is not streamed on a checked YouTube channel: no video is embedded.",
+    "credit": "Image taken from the official Starship Flight 16 page.",
     "imageCredit": "OFFICIAL IMAGE · SPACEX",
     "source": "Official source: SPACEX, “Starship Flight 16”, official mission page, published after the flight of 21 to 22 December 2026; timeline, recoveries and satellite deployment checked on 24 December.",
     "sourceName": "SPACEX",

@@ -17,7 +17,7 @@ const fields = {
     "takeText": "أعلنت The Walt Disney Company في 22 ديسمبر 2026 أن Avengers: Doomsday تجاوز المليار دولار في شباك التذاكر العالمي خلال ستة أيام. ليصبح سادس فيلم في 2026 يبلغ هذا الرقم، ورابع أكبر نجاح في العام، والفيلم الأربعين الذي يحقق المليار من استوديوهات Disney.",
     "cover": "AVENGERS · DOOMSDAY",
     "imageAlt": "صورة رسمية من Avengers: Doomsday نشرتها The Walt Disney Company للإعلان عن بلوغ المليار دولار.",
-    "credit": "صورة مأخوذة من الإعلان الرسمي لـ The Walt Disney Company بتاريخ 22 ديسمبر 2026. لا يتضمن الإعلان أي فيديو.",
+    "credit": "صورة مأخوذة من الإعلان الرسمي لـ The Walt Disney Company بتاريخ 22 ديسمبر 2026.",
     "imageCredit": "صورة رسمية · MARVEL STUDIOS",
     "source": "المصدر الرسمي: THE WALT DISNEY COMPANY، «‘Avengers: Doomsday’ Surpasses $1 Billion at the Global Box Office in Just Six Days»، نُشر في 22 ديسمبر 2026 وحُدّث في 23 منه؛ الترتيب والمقارنات رُوجعت في 24 ديسمبر.",
     "sourceName": "THE WALT DISNEY COMPANY",

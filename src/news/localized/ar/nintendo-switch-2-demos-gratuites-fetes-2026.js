@@ -17,7 +17,7 @@ const fields = {
     "takeText": "في 21 ديسمبر 2026، نشرت Nintendo قائمة العروض التجريبية والألعاب المجانية البدء على متجر eShop. على Switch 2 يمكن خصوصًا تجربة Donkey Kong Bananza وSplatoon Raiders وResident Evil Requiem أو Monster Hunter Wilds؛ وعلى Switch لعبتا Metroid Dread أو Kirby and the Forgotten Land؛ أما Fortnite وPokémon Champions فمجانيتا البدء.",
     "cover": "NINTENDO · تجارب مجانية",
     "imageAlt": "صورة رسمية من Nintendo عن العروض التجريبية والألعاب المجانية على Nintendo Switch 2 وNintendo Switch.",
-    "credit": "صورة مأخوذة من منشور Nintendo الرسمي بتاريخ 21 ديسمبر 2026. لا يتضمن المنشور فيديو مخصصًا.",
+    "credit": "صورة مأخوذة من منشور Nintendo الرسمي بتاريخ 21 ديسمبر 2026.",
     "imageCredit": "صورة رسمية · NINTENDO",
     "source": "المصدر الرسمي: NINTENDO، «Check out these free demos and free-to-play games on Nintendo Switch 2 and Nintendo Switch!»، الموقع الرسمي (المملكة المتحدة)، نُشر في 21 ديسمبر 2026؛ قائمة العروض التجريبية والألعاب المجانية رُوجعت في 24 ديسمبر.",
     "sourceName": "NINTENDO",

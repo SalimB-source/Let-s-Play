@@ -17,7 +17,7 @@ const fields = {
     "takeText": "On 21 December 2026, Nintendo published the list of free demos and free-to-start games on the eShop. On Switch 2, players can try Donkey Kong Bananza, Splatoon Raiders, Resident Evil Requiem or Monster Hunter Wilds; on Switch, Metroid Dread or Kirby and the Forgotten Land; Fortnite and Pokémon Champions are free to start.",
     "cover": "NINTENDO · FREE TRIALS",
     "imageAlt": "Official Nintendo visual about free demos and free-to-play games on Nintendo Switch 2 and Nintendo Switch.",
-    "credit": "Visual taken from Nintendo’s official post of 21 December 2026. The post embeds no dedicated video.",
+    "credit": "Visual taken from Nintendo’s official post of 21 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · NINTENDO",
     "source": "Official source: NINTENDO, “Check out these free demos and free-to-play games on Nintendo Switch 2 and Nintendo Switch!”, official website (United Kingdom), published 21 December 2026; list of demos and free games checked on 24 December.",
     "sourceName": "NINTENDO",

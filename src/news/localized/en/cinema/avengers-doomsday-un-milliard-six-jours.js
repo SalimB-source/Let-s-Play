@@ -17,7 +17,7 @@ const fields = {
     "takeText": "The Walt Disney Company announced on 22 December 2026 that Avengers: Doomsday has passed one billion dollars at the global box office in six days. It becomes the sixth film of 2026 to cross that mark, the fourth-biggest hit of the year and the 40th billion-dollar film from Disney’s studios.",
     "cover": "AVENGERS · DOOMSDAY",
     "imageAlt": "Official image from Avengers: Doomsday published by The Walt Disney Company to announce the billion-dollar milestone.",
-    "credit": "Image taken from The Walt Disney Company’s official announcement of 22 December 2026. The announcement embeds no video.",
+    "credit": "Image taken from The Walt Disney Company’s official announcement of 22 December 2026.",
     "imageCredit": "OFFICIAL IMAGE · MARVEL STUDIOS",
     "source": "Official source: THE WALT DISNEY COMPANY, “‘Avengers: Doomsday’ Surpasses $1 Billion at the Global Box Office in Just Six Days”, published 22 December 2026 and updated on the 23rd; rankings and comparisons checked on 24 December.",
     "sourceName": "THE WALT DISNEY COMPANY",

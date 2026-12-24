@@ -17,7 +17,7 @@ const fields = {
     "takeText": "في 23 ديسمبر 2026، أكدت PlatinumGames في مدونتها الرسمية أن تطوير Project G.G. متوقف مؤقتًا: فاللعبة كانت تعتمد على طريقة عمل يتخلى عنها الاستوديو، ومُنحت الأولوية لمشروع كبير آخر. وترفض الإدارة الحديث عن إلغاء نهائي ولا تحدد موعدًا للاستئناف.",
     "cover": "PLATINUMGAMES · PROJECT G.G.",
     "imageAlt": "صورة للمائدة المستديرة لإدارة PlatinumGames، منشورة على المدونة الرسمية للاستوديو.",
-    "credit": "صورة مأخوذة من منشور PlatinumGames الرسمي بتاريخ 23 ديسمبر 2026. لا يتضمن المنشور أي فيديو.",
+    "credit": "صورة مأخوذة من منشور PlatinumGames الرسمي بتاريخ 23 ديسمبر 2026.",
     "imageCredit": "صورة رسمية · PLATINUMGAMES",
     "source": "المصدر الرسمي: PLATINUMGAMES، «Action, Reinvented: Where PlatinumGames Stands Today and What Comes Next» (الجزء 1)، المدونة الرسمية، نُشر في 23 ديسمبر 2026؛ تصريحات أتسوشي إينابا وتاكاو يامانه رُوجعت في 24 ديسمبر.",
     "sourceName": "PLATINUMGAMES",
