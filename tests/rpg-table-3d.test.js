@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -245,6 +245,29 @@ test('l’Erg du Sahara a son relief modelé et anime dunes, tentes, palmes, feu
   assert.equal(erg.gemmes.length, 8);
   assert.match(readFileSync(new URL('../src/games/rpgErgVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
   assert.ok(theme.particles.vx > 0, 'le vent pousse le sable vers la droite');
+});
+
+test('la Caravane de Gourara a son relief modelé et anime l’eau, l’aiguille, les palmes, les lanternes et les ambres', async () => {
+  const plateau = plateauParId('caravane-de-gourara');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const { gourara } = RPG_DECORS_ANIMES[plateau.id];
+  for (const fichier of [theme.terrainModele.fichier, gourara.imageAiguille]) {
+    assert.ok(existsSync(new URL(`../public/${fichier}`, import.meta.url)), fichier);
+  }
+  assert.equal(gourara.eau.length, 2, 'un canal par bord');
+  assert.equal(gourara.lanternes.length, theme.lights.length, 'une lumière par lanterne');
+  assert.ok(gourara.palmes.every(([x, , r]) => x + r < 400 || x - r > 800), 'les palmes laissent la place aux cartes');
+  assert.equal(gourara.ambres.length, 8);
+  // L'aiguille hésite autour du cap peint, puis fait un tour sans saut.
+  const { angleAiguille, GOURARA_AFFOLEMENT } = await import('../src/games/rpgGouraraVivant.js');
+  for (let t = 0; t < GOURARA_AFFOLEMENT - 6; t += 0.1) assert.ok(Math.abs(angleAiguille(t)) < 0.17);
+  for (let t = 0; t < GOURARA_AFFOLEMENT * 2; t += 0.02) {
+    const pas = angleAiguille(t + 0.02) - angleAiguille(t);
+    assert.ok(Math.abs(Math.atan2(Math.sin(pas), Math.cos(pas))) < 0.08, `saut à ${t.toFixed(2)} s`);
+  }
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
