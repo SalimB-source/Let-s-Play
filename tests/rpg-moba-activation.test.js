@@ -229,14 +229,14 @@ test('Veilleuse des citernes : choix des trois cartes en Conquête', () => {
 });
 
 
-for (const [jet, gele] of [[.159, true], [.16, false]]) test(`Archère Conquête : seuil de gel ${jet}`, () => {
+test('Archère Conquête : aucun gel au combat', () => {
   const d = partie(); const a = poser(d, 'joueur', 'archere-viking-du-givre', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
   d.tour = 'joueur'; d.sorcier.main = []; a.ready = true; cible.pv = 8; cible.pvMax = 8; cible.def = 8;
-  const jets = [jet]; rpgReglerHasard(d, () => jets.shift() ?? .9);
+  const jets = [0]; rpgReglerHasard(d, () => jets.shift() ?? .9);
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, cible.id).ok);
   assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, 'joueur').ok);
-  assert.equal(cible.gelToursRestants > 0, gele);
+  assert.equal(cible.gelToursRestants > 0, false);
 });
 
 test('Vampire : trois dégâts ciblés traversent les voies et un identifiant invalide ne paie pas', () => {

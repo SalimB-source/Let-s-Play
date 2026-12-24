@@ -91,12 +91,12 @@ test('combat collectif : chaque porteur qui touche directement rapporte une piè
   assert.equal(p.d.joueur.or, avant + 2); assert.deepEqual(p.etatCartes(), cartes);
 });
 
-test('Butin élémentaire du Sable : même récompense en or, chance inchangée', () => {
+test('À distance Sable : aucun Butin au hasard', () => {
   const p = partie(false, 'joueur', 'guetteur-du-beffroi');
   const cartes = p.etatCartes(), avant = p.d.joueur.or;
   e.rpgReglerHasard(p.d, () => 0);
   const r = e.rpgLancerAttaque(p.d, 'joueur', [p.source.id], {}); assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(p.d.joueur.or, avant + 1); assert.deepEqual(p.etatCartes(), cartes);
+  assert.equal(p.d.joueur.or, avant); assert.deepEqual(p.etatCartes(), cartes);
 });
 
 test('Masque du guetteur : sa propre pioche/défausse reste distincte de Butin', () => {
