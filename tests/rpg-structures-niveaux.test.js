@@ -48,9 +48,9 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 3, 7 puis 15 or', () => {
+test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 3, 5 puis 8 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 1], [3, 3], [4, 7], [5, 15]]) {
+  for (const [niveau, prix] of [[2, 1], [3, 3], [4, 5], [5, 8]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;

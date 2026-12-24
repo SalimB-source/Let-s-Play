@@ -27,7 +27,7 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
     site: { compteurs: 0, pv: 5, recompense: 'effets', effets: effetsParNiveau[0], effetsParNiveau, bonusParNiveau: bonus.textes, orParTour: 1, intervalleOr: 1, arts: { 0: id } },
     text: `Vos créatures ${couleur} : ${bonus.textes[0]}.`,
     textesParNiveau: bonus.textes.map((texte) => `Vos créatures ${couleur} : ${texte}.`),
-    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 1 or pour le niveau 2, 3 pour le niveau 3, 7 pour le niveau 4, 15 pour le niveau 5. Elle rapporte alors 1, 2, 3 puis 4 or au début de chacun de vos tours. '
+    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 1 or pour le niveau 2, 3 pour le niveau 3, 5 pour le niveau 4, 8 pour le niveau 5. Elle rapporte alors 1, 2, 3 puis 4 or au début de chacun de vos tours. '
       + `Bonus de vos créatures ${couleur} aux niveaux 1 à 5 : ${bonus.textes.join(', ')}.`,
   };
 });
