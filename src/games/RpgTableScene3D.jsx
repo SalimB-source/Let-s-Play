@@ -39,7 +39,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     let disposed = false;
     const start = async () => {
       try {
-        const mountTableScene = await chargerMontageScene(plateau.id);
+        const mountTableScene = await chargerMontageScene();
         if (disposed) return;
         const scene = mountTableScene({
           host: hostRef.current,

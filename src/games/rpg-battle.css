@@ -17486,7 +17486,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   clip-path: inset(0 0 calc(100% - var(--rpg-frontiere, 50%)) 0);
 }
 .card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
-.rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #242957; }
+.card-table--plateau-galaxie-des-heures,
+.rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #14141f; }
 
 /* Le catalogue mobile réutilise la face d’aperçu, mais ses petites vignettes
    n’ont pas besoin des grands repères réservés à la fiche ouverte. */

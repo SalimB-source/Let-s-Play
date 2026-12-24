@@ -126,8 +126,10 @@ try {
     await page.goto(url);
     await page.locator('[aria-label="Jouer en Conquête"]').click();
     await page.locator('[data-conquete-selection="tour-des-souverains"]').click();
-    await page.locator('.rpg-conquete-carrousel [data-tour="tour-des-souverains"]').click();
+    await page.locator('.rpg-atlas-fiche__jouer').click();
+    // Un premier appui choisit l'étage ; le suivant déjà ouvert se lance aussitôt.
     await page.locator(`[data-etage="${etage.id}"]`).click();
+    if (!await page.locator('.rpg-mulligan__valider').count()) await page.locator('.rpg-etage-fiche__jouer').click();
     await page.locator('.rpg-mulligan__valider').click();
     if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
     const host = page.locator('[data-table-3d="galaxie-des-heures"]');

@@ -14,7 +14,6 @@ import { importerAvecReprise } from './chargementJeu.js';
 
 const IMPORTATIONS = {
   table: () => import('./rpgTableScene.js'),
-  galaxie: () => import('./rpgGalaxyScene.js'),
 };
 
 /**
@@ -35,9 +34,8 @@ export function creerChargeurScenes(importations = IMPORTATIONS, options = {}) {
 
 const chargerScene = creerChargeurScenes();
 
-/** La fonction qui monte la scène du plateau demandé. */
-export async function chargerMontageScene(plateauId) {
-  if (plateauId === 'galaxie-des-heures') return (await chargerScene('galaxie')).mountGalaxyScene;
+/** La fonction qui monte la scène d'un plateau. */
+export async function chargerMontageScene() {
   return (await chargerScene('table')).mountTableScene;
 }
 

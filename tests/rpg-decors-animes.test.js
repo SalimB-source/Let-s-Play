@@ -100,7 +100,7 @@ test('les calques sont décoratifs, découpés par territoire et leurs identifia
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement('div', null,
       ...Object.keys(RPG_DECORS_ANIMES).flatMap(plateau => ['joueur', 'adverse'].map(cote => React.createElement(Decor, { key: plateau + cote, plateau, cote }))))));
-    assert.equal(document.querySelectorAll('[data-decor-anime]').length, 36);
+    assert.equal(document.querySelectorAll('[data-decor-anime]').length, 38);
     const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const e of document.querySelectorAll('[data-decor-anime]')) {
