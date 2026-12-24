@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   rpgActiverCapacite,
+  rpgAmeliorerStructure,
   rpgConditionEmbuscadeRemplie,
   rpgDemarrerManaEssai,
   rpgFinDeTour,
@@ -12,6 +13,7 @@ import {
   rpgNouveauDuel,
   rpgOuvrirFenetreReponse,
   rpgPeutMulligan,
+  rpgRenouvelerEtal,
   rpgResoudreArriveeCiblee,
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
@@ -49,10 +51,11 @@ function duelDeLecon(tutoriel) {
   return duel;
 }
 
-test('le menu propose sept leçons — anatomie des cartes, cinq decks et le mot-clé Embuscade — chacune récompensée', () => {
+test('le menu propose huit leçons — anatomie des cartes, shop et Structure, cinq decks et le mot-clé Embuscade — chacune récompensée', () => {
   assert.deepEqual(RPG_TUTORIELS.map((tutoriel) => tutoriel.id), [
     'anatomie-des-cartes',
     'fondations-du-sablier',
+    'shop-et-structure',
     'maree-des-abysses',
     'balance-des-heures',
     'serment-du-soleil-rouge',
@@ -60,6 +63,7 @@ test('le menu propose sept leçons — anatomie des cartes, cinq decks et le mot
     'embuscade-de-la-lune-noire',
   ]);
   assert.deepEqual(RPG_TUTORIELS.map((tutoriel) => tutoriel.deckId), [
+    'veilleurs-du-desert',
     'veilleurs-du-desert',
     'veilleurs-du-desert',
     'maree-des-abysses',
@@ -340,3 +344,31 @@ for (const [lecon, premiere, suivante] of [
     assert.ok(duel.joueur.creatures.some((entite) => entite.carteId === suivante));
   });
 }
+
+test('la leçon du shop se joue avec la vraie économie, à la pièce près', () => {
+  const tutoriel = tutorielParId('shop-et-structure');
+  const duel = rpgNouveauDuel({
+    joueurDeck: paquetDeLaLecon(tutoriel), sorcierDeck: deckDe(tutoriel.opponentDeckId), sorcierPuissance: 0,
+    modeMana: RPG_MODE_MANA_ESSAI, lignes: true, etal: true, structuresEvolutives: tutoriel.economie,
+    joueurStructure: tutoriel.structureId, rng: () => 0.37,
+  });
+  preparerDuelTutoriel(duel, tutoriel);
+  assert.equal(rpgDemarrerManaEssai(duel).ok, true);
+  assert.deepEqual(duel.joueur.main, [...tutoriel.openingHand, ...tutoriel.playerDraws]);
+  assert.equal(duel.joueur.structure.carteId, 'echoppe-des-dinars');
+  assert.equal(duel.joueur.or, 1);
+  assert.equal(rpgAmeliorerStructure(duel, 'joueur').niveau, 2);
+  assert.equal(duel.joueur.or, 0);
+
+  rpgFinDeTour(duel); rpgFinDeTour(duel);
+  assert.equal(duel.joueur.or, 2, '1 or fixe et 1 or de la Structure');
+  assert.equal(duel.joueur.main.length, 4, 'aucune carte n’arrive au début du tour');
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'tislit-des-aures').ok, true);
+  assert.equal(duel.joueur.main.length, 3, 'la place achetée reste vide');
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur', duel.joueur.main.indexOf('lion-des-salines')).ok, true);
+  assert.equal(duel.joueur.main.length, 4);
+  assert.ok(duel.joueur.main.includes('lion-des-salines'), 'la carte gardée reste en vente');
+  assert.equal(duel.joueur.or, 0);
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur').raison, 'etal-renouvele');
+  assert.match(tutoriel.steps.find((etape) => etape.id === 'niveaux').text, /niveaux 2 à 6 coûtent 1, 3, 5, 8 puis 12 or/u);
+});

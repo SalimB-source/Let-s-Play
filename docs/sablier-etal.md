@@ -13,11 +13,11 @@
 
 `rpgEtal.js` porte les tailles et le prix ; `rpgDuel.js` la distribution, `rpgRenouvelerEtal` et la décision de l’IA. Le drapeau `duel.etal` est posé par la page et par l’arbitre en ligne : une partie déjà commencée garde la pioche d’une carte par tour. En ligne, l’intention `renouveler-etal` est résolue par l’arbitre, seul à connaître le paquet. Renouveler efface « Annuler la dernière action », car les nouvelles cartes ont été vues.
 
-`RpgEtal.jsx` et `rpg-etal.css` dessinent l’auvent, les étiquettes et le bouton. L’adversaire a le même étal, plus petit et sans prix, ses cartes toutes de dos : seul leur nombre est public. Le bouton est absent des leçons, dont toutes les cartes sont à l’étal dès le départ. Le plateau à trois voies, qui n’est plus proposé dans le jeu, garde l’ancienne main.
+`RpgEtal.jsx` et `rpg-etal.css` dessinent l’auvent, les étiquettes et le bouton. L’adversaire a le même étal, plus petit et sans prix, ses cartes toutes de dos : seul leur nombre est public. Le bouton est absent des leçons, dont toutes les cartes sont à l’étal dès le départ, sauf dans « Le shop et la Structure » (`economie: true` dans `rpgTutorial.js`), jouée avec la vraie économie. Le plateau à trois voies, qui n’est plus proposé dans le jeu, garde l’ancienne main.
 
 ## Structures et aperçu des cartes
 
-- Chaque Structure rapporte de 0 à 3 or par tour selon son niveau (voir `sablier-economie-reconstruction.md`) et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
+- Chaque Structure rapporte de 0 à 5 or par tour selon son niveau (voir `sablier-economie-reconstruction.md`) et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
 - Les PV des Sites se lisent dans le bouclier bleu des créatures, à l’étal, sur la carte agrandie et sur la table (`RpgPvSite.jsx`). Un Site encore protégé montre ses PV à l’éveil ; ses Heures disent qu’il dort encore.
 - En partie, la carte agrandie (appui long ou clic droit) est centrée sur le plateau flouté. Seuls ses mots-clés sont expliqués, répartis à gauche et à droite de la carte (dessous, en deux colonnes, sur un téléphone debout) pour ne pas avoir à défiler.
 - En main et dans l’aperçu, la carte est en 2:3 (`data-format="long"`, dessin `longue` de `rpgCadreSablier.js`). Le catalogue suit l’aperçu. Sur la table et dans les petites vignettes, elle reste en 4:5.

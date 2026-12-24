@@ -4,9 +4,9 @@
 
 - Le revenu versé au début de chaque tour est **fixe : 1 or**. Les Structures l’augmentent.
 - Chaque camp **commence avec la Structure de son deck, au niveau 1** : grisée, elle ne produit pas encore d’or. Elle se choisit dans l’éditeur (`deck.structureId`), parmi les cinq, offertes à tous. Sans choix, c’est celle de l’élément le plus présent dans le deck.
-- Une Structure produit **0, 1, 2 puis 3 or par tour** aux niveaux 1 à 4. Les améliorations coûtent **2, 4 puis 6 or**. **Une amélioration par tour**, en phase principale.
+- Une Structure produit **de 0 à 5 or par tour** aux niveaux 1 à 6. Les améliorations coûtent **1, 3, 5, 8 puis 12 or**. **Une amélioration par tour**, en phase principale.
 - La Structure **ne peut être ni attaquée, ni ciblée, ni détruite**, ni envoyée au cimetière. Elle n’est plus une carte : ni dans les 20 cartes, ni à l’étal, ni au Souk. Dans les anciens decks, deux communes par Structure prennent sa place et rejoignent la collection (`RPG_STRUCTURE_REMPLACANTES`).
-- Les leçons et les parties commencées avant cette règle gardent l’ancien revenu par paliers (`RPG_PALIERS_REVENU_OR`), sans Structure de départ.
+- Les leçons (sauf « Le shop et la Structure », qui enseigne ces règles) et les parties commencées avant cette règle gardent l’ancien revenu par paliers (`RPG_PALIERS_REVENU_OR`), sans Structure de départ.
 - Le revenu est **le même que le plateau soit vide ou non** : l’or de reconstruction (1 or sans créature combattante) a été retiré.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
 - L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.

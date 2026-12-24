@@ -162,5 +162,5 @@ test('l’interface branche l’étal : prix, réserve, envoi en ligne et advers
   assert.match(page, /<RpgEtalPrix carte=\{carte\}/);
   assert.match(page, /type: 'renouveler-etal', reserve/);
   assert.match(page, /rpgRenouvelerEtalIA\(duel, 'sorcier'\)/);
-  assert.match(page, /etalVisible && !tutorielActif && <RpgEtalRenouveler/);
+  assert.match(page, /etalVisible && \(!tutorielActif \|\| tutorielCourant\?\.economie\) && <RpgEtalRenouveler/, 'dans les leçons, seule celle du shop montre le bouton');
 });

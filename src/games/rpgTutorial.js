@@ -2,7 +2,8 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 /**
  * Les tutoriels du Sablier.
  *
- * Cinq leçons scénarisées enseignent les fondations, l'Eau, les Ténèbres,
+ * Une leçon enseigne l'économie du duel (étal, or et Structure). Cinq leçons
+ * scénarisées enseignent les fondations, l'Eau, les Ténèbres,
  * les Samouraïs et les Vikings. Une sixième enseigne l'Embuscade avec le deck
  * bicolore des Vampires. Les mains et les scènes pédagogiques peuvent prêter
  * ponctuellement une carte hors du paquet sans modifier le préconstruit.
@@ -29,6 +30,7 @@ import { rpgJouerCreature, rpgResoudreArriveeCiblee } from './rpgDuel.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART } from './rpgManaEssai.js';
 import { RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
 import { campPoseDe } from './rpgChamp.js';
+import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgOrDuNiveau } from './rpgStructuresNiveaux.js';
 
 // Les leçons prêtent leur paquet : ce sont les **archétypes** du jeu, pas
 // l'étagère du joueur (vide depuis les coffrets de bienvenue).
@@ -40,6 +42,10 @@ const PAQUET_EMBUSCADE = RPG_DECKS_THEMATIQUES.find((deck) => deck.id === 'vampi
 
 /** La première leçon garde les alias historiques du tutoriel débutant. */
 const FONDATIONS = 'fondations-du-sablier';
+
+const CIBLE_STRUCTURE = '.rpg-sites-lateraux--joueur [data-site-slot="structure"]';
+/** « 1, 3, 5, 8 puis 12 » : le texte suit les prix du moteur. */
+const PRIX_NIVEAUX = Object.values(RPG_STRUCTURE_PRIX).join(', ').replace(/, (\d+)$/, ' puis $1');
 
 /** Conserve les cartes scénarisées et complète la main avec le paquet réel,
  * sans prendre les pioches réservées aux étapes de la leçon. */
@@ -395,7 +401,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
         title: 'L’étal ne se remplit pas seul',
-        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, « Renouveler » remplit l’étal une fois par tour pour 1 pièce. Vous y commencez aussi avec la Structure de votre deck : touchez-la pour l’améliorer et gagner plus d’or à chaque tour.',
+        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, vous pouvez renouveler l’étal et améliorer votre Structure pour gagner plus d’or : la leçon suivante, « Le shop et la Structure », vous l’apprend.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },
@@ -535,6 +541,185 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'BASES ACQUISES',
         title: 'À vous de jouer',
         text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, étal, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        nextLabel: 'Terminer le tutoriel',
+        side: 'top',
+      },
+    ],
+  },
+  {
+    id: 'shop-et-structure',
+    name: 'Le shop et la Structure',
+    eyebrow: 'LES BASES · OR',
+    level: 'Débutant',
+    duration: '≈ 4 min',
+    icon: '◉',
+    deckId: 'veilleurs-du-desert',
+    deckName: 'Éclaireurs des pistes',
+    element: 'sable',
+    reward: 120,
+    tagline: 'Acheter, renouveler ou investir : bien dépenser son or à chaque tour.',
+    description: 'Le cœur du jeu : achetez vos cartes à l’étal, renouvelez-le et améliorez votre Structure pour gagner plus d’or.',
+    opponentDeckId: 'veilleurs-du-desert',
+    opponentName: 'Sorcier d’entraînement',
+    // La seule leçon jouée avec la vraie économie : 1 or fixe, Structure et
+    // renouvellement. Les prix sont exacts au tour près (1 puis 2 or).
+    economie: true,
+    structureId: 'echoppe-des-dinars',
+    openingHand: ['tislit-des-aures', 'chien-du-guet', 'gardienne-des-portes-de-sable'],
+    // Quatrième carte de l'étal, celle que la leçon propose de garder.
+    playerDraws: ['lion-des-salines'],
+    opponentHand: ['gardienne-des-portes-de-sable'],
+    opponentDraws: [],
+    opponentDeckFill: 'gardienne-des-portes-de-sable',
+    steps: [
+      {
+        id: 'bienvenue',
+        kind: 'info',
+        target: '.rpg-gold-counter[data-or-cote="joueur"]',
+        eyebrow: 'VOTRE OR · OBJECTIF',
+        title: 'Une pièce d’or par tour',
+        text: 'Vous recevez 1 or au début de chaque tour et gardez ce que vous ne dépensez pas. Cet or sert à deux choses : acheter des cartes dans votre shop, ou améliorer votre Structure pour en gagner davantage.',
+        nextLabel: 'Voir le shop',
+        side: 'top',
+      },
+      {
+        id: 'shop',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'ÉTAPE 1 · LE SHOP',
+        title: 'L’étal, votre shop',
+        text: 'Ces quatre cartes viennent de votre deck, et vous seul les voyez. Leur prix est affiché dessous. Acheter une carte, c’est la payer et la jouer aussitôt. Celles qui sont trop chères pour votre or sont grisées.',
+        nextLabel: 'Voir la Structure',
+        side: 'top',
+      },
+      {
+        id: 'structure',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉTAPE 2 · LA STRUCTURE',
+        title: 'Votre source d’or',
+        text: 'Chaque deck commence avec sa Structure en jeu. Rien ne peut l’attaquer, la cibler ni la détruire. Au lvl 1, elle est grisée : elle ne rapporte pas encore d’or, mais elle renforce déjà vos créatures. L’Échoppe donne +8 % d’Esquive à vos créatures Sable.',
+        nextLabel: 'L’améliorer',
+        side: 'top',
+      },
+      {
+        id: 'ameliorer',
+        kind: 'action',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉTAPE 3 · INVESTIR',
+        title: 'Passez au lvl 2',
+        text: 'Touchez votre Structure, puis « lvl 2 ». Vous dépensez votre seule pièce, mais vous gagnerez 1 or de plus à chacun de vos prochains tours.',
+        on: 'structure-amelioree',
+        side: 'top',
+      },
+      {
+        id: 'niveaux',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'RÈGLE · LES NIVEAUX',
+        title: 'Six niveaux, de plus en plus chers',
+        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun ajoute 1 or par tour, jusqu’à ${rpgOrDuNiveau(RPG_STRUCTURE_NIVEAU_MAX)} au lvl ${RPG_STRUCTURE_NIVEAU_MAX}, et le bonus de vos créatures grandit aussi. Vous pouvez améliorer votre Structure une fois par tour.`,
+        nextLabel: 'Finir le tour',
+        side: 'top',
+      },
+      {
+        id: 'fin-tour',
+        kind: 'action',
+        target: '[data-tutorial-target="end-turn"]',
+        eyebrow: 'ÉTAPE 4 · FIN DU TOUR',
+        title: 'Passez la main',
+        text: 'Vous n’avez plus d’or. Touchez « Fin du tour » : votre Structure vous paiera au prochain.',
+        on: 'fin-de-tour',
+        side: 'top',
+      },
+      {
+        id: 'tour-adverse',
+        kind: 'waiting',
+        target: '[data-tutorial-target="enemy-field"]',
+        waitFor: 'tour-joueur',
+        eyebrow: 'LE TOUR DU SORCIER',
+        title: 'Le sorcier passe',
+        text: 'L’adversaire d’entraînement laisse passer son tour.',
+        side: 'bottom',
+      },
+      {
+        id: 'revenu',
+        kind: 'info',
+        target: '.rpg-gold-counter[data-or-cote="joueur"]',
+        eyebrow: 'RÈGLE · REVENU',
+        title: 'Deux pièces au lieu d’une',
+        text: 'Vous avez reçu votre pièce habituelle, plus celle de votre Structure de lvl 2. Il en sera ainsi à chaque tour.',
+        nextLabel: 'Acheter une carte',
+        side: 'top',
+      },
+      {
+        id: 'acheter',
+        kind: 'action',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'ÉTAPE 5 · ACHETER',
+        title: 'Achetez Tislit',
+        text: 'Tislit coûte 1 or. Touchez-la : elle est payée et rejoint aussitôt le champ. Vous pouvez acheter autant de cartes que votre or et la place le permettent.',
+        on: 'creature-jouee',
+        cardId: 'tislit-des-aures',
+        side: 'top',
+      },
+      {
+        id: 'place-vide',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'RÈGLE · PLACE VIDE',
+        title: 'Le shop ne se remplit pas seul',
+        text: 'Une carte achetée laisse sa place vide, et aucune carte n’arrive au début du tour. Les cartes que vous n’achetez pas restent en vente. Pour en voir d’autres, il faut renouveler l’étal.',
+        nextLabel: 'Renouveler l’étal',
+        side: 'top',
+      },
+      {
+        id: 'renouveler',
+        kind: 'action',
+        target: '.rpg-etal__renouveler',
+        eyebrow: 'ÉTAPE 6 · RENOUVELER',
+        title: 'Changez les cartes en vente',
+        text: 'Il vous reste 1 or, juste le prix d’un renouvellement. Touchez « Renouveler ».',
+        on: 'etal-ouvert',
+        side: 'top',
+      },
+      {
+        id: 'garder',
+        kind: 'action',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'ÉTAPE 7 · GARDER UNE CARTE',
+        title: 'Gardez-en une si vous voulez',
+        text: 'Touchez la carte que vous voulez garder, par exemple le Lion des salines, puis validez avec « Renouveler ». Sans choix, tout l’étal change.',
+        on: 'etal-renouvele',
+        side: 'top',
+      },
+      {
+        id: 'etal-neuf',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'RÈGLE · RENOUVELLEMENT',
+        title: 'De nouveau quatre cartes',
+        text: 'L’étal est plein, et les cartes remplacées sont reparties sous votre deck. Renouveler coûte toujours 1 or et n’est possible qu’une fois par tour. Achetez donc d’abord, puis renouvelez : les places vides se rempliront aussi.',
+        nextLabel: 'Acheter ou investir ?',
+        side: 'top',
+      },
+      {
+        id: 'dilemme',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'CONSEIL · BIEN DÉPENSER',
+        title: 'Acheter ou investir ?',
+        text: `Une Structure améliorée tôt rapporte plus longtemps, mais cet or ne défend pas votre champ. Si l’adversaire vous menace, achetez des créatures. Si vous êtes à l’abri, épargnez pour le lvl 3, qui coûte ${RPG_STRUCTURE_PRIX[3]} or.`,
+        nextLabel: 'Voir le bilan',
+        side: 'top',
+      },
+      {
+        id: 'termine',
+        kind: 'complete',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉCONOMIE MAÎTRISÉE',
+        title: 'À vous de faire fortune',
+        text: 'Vous savez acheter, renouveler et investir. Choisissez votre Structure dans l’éditeur de deck : Braise donne de l’attaque, Eau de la défense, Sable de l’Esquive, Neige des chances de geler et Ténèbres des Coups critiques.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -770,7 +955,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-pretre', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -835,7 +1020,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-momie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -963,7 +1148,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-torii', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -996,7 +1181,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-daimyo', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -1159,7 +1344,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-valkyrie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -1391,7 +1576,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   const tutoriel = typeof tutorielOuId === 'string' ? tutorielParId(tutorielOuId) : (tutorielOuId ?? RPG_TUTORIELS[0]);
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
-  const leconOuverture = tutoriel.id === FONDATIONS || tutoriel.id === 'anatomie-des-cartes';
+  const leconOuverture = tutoriel.id === FONDATIONS || tutoriel.id === 'anatomie-des-cartes' || tutoriel.economie;
   if (!leconOuverture) {
     duel.premierTour = false;
     // Les leçons avancées commencent au milieu d'une partie déjà en cours.
