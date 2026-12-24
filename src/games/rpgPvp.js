@@ -585,7 +585,7 @@ function executerIntention(duel, cote, intention) {
     case 'resoudre-boualem':
       return rpgResoudreContresortBoualem(duel, cote, intention.cibleId ?? null);
     case 'renouveler-etal':
-      return rpgRenouvelerEtal(duel, cote, intention.reserve ?? null);
+      return rpgRenouvelerEtal(duel, cote);
     case 'ameliorer-structure':
       return rpgAmeliorerStructure(duel, cote);
     case 'preparer-defausse-fin-tour': {

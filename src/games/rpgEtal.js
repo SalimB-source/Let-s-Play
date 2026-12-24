@@ -3,7 +3,7 @@
  * Chaque camp voit ses propres cartes en vente. Acheter une carte, c'est la
  * payer et la jouer aussitôt : sa place reste vide. Aucune carte n'arrive
  * gratuitement au début du tour. Une fois par tour, il peut payer pour
- * renouveler l'étal, en réservant une carte s'il le souhaite.
+ * renouveler tout l'étal ; aucune carte ne peut être gardée.
  *
  * L'état tient dans `duel.etal` (posé par la fabrique : les parties déjà
  * commencées gardent la pioche d'une carte) et `camp.etalRenouvele`. */

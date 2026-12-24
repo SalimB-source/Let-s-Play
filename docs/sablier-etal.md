@@ -4,10 +4,10 @@
 
 - Chaque camp voit **quatre cartes de son propre deck**, cachées à l’adversaire. Acheter une carte, c’est la payer et la jouer aussitôt, autant de fois que l’or le permet.
 - **Aucune carte n’arrive gratuitement** au début du tour : une carte achetée laisse sa place vide, les invendues restent. Il n’y a donc plus de fatigue.
-- **Une fois par tour, 1 or** renouvelle l’étal : les cartes passent sous le deck et l’étal revient à quatre cartes, même s’il était vide. Une carte peut être réservée et reste en place. Impossible quand le deck est vide.
+- **Une fois par tour, 1 or** renouvelle l’étal : les cartes passent sous le deck et l’étal revient à quatre cartes, même s’il était vide. Toutes les cartes changent : aucune ne peut être gardée. Impossible quand le deck est vide.
 - Un effet de **pioche ajoute** des cartes au-delà de quatre, avec la limite habituelle de six en fin de tour. Renouveler un étal agrandi garde sa taille. Les textes des cartes restent donc valables.
 - Le pacte d’un gardien de Tour qui donnait des cartes de départ agrandit son étal (six au plus).
-- L’IA renouvelle quand elle n’a plus rien à jouer, si deux places au moins sont vides ou s’il lui reste 2 or, et réserve sa carte la plus chère payable au tour suivant.
+- L’IA renouvelle quand elle n’a plus rien à jouer, si deux places au moins sont vides ou s’il lui reste 2 or. Si une ou aucune place n’est vide, elle attend plutôt une carte payable au tour suivant.
 
 ## Implémentation
 

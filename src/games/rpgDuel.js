@@ -7830,19 +7830,18 @@ export function rpgRefusRenouvelerEtal(duel, cote = 'joueur') {
   return null;
 }
 
-/** Renouvelle l'étal une fois par tour : les cartes non réservées partent sous
+/** Renouvelle l'étal une fois par tour : toutes les cartes partent sous
  * le paquet et l'étal se remplit, même s'il était vide. Un étal agrandi par une
- * pioche garde sa taille. `reserve` : indice de `main` gardé. */
-export function rpgRenouvelerEtal(duel, cote = 'joueur', reserve = null) {
+ * pioche garde sa taille. */
+export function rpgRenouvelerEtal(duel, cote = 'joueur') {
   const refus = rpgRefusRenouvelerEtal(duel, cote);
   if (refus) return { ok: false, raison: refus };
   const camp = duel[cote];
-  if (reserve != null && (!Number.isInteger(reserve) || reserve < 0 || reserve >= camp.main.length)) return { ok: false, raison: 'hors-main' };
-  const sortantes = camp.main.filter((_, index) => index !== reserve);
+  const sortantes = camp.main;
   const taille = Math.max(camp.main.length, rpgTailleEtal(duel, cote));
   camp.or -= RPG_ETAL_PRIX_RENOUVELLEMENT;
   camp.etalRenouvele = true;
-  camp.main = reserve == null ? [] : [camp.main[reserve]];
+  camp.main = [];
   // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
   camp.deck.unshift(...sortantes);
   while (camp.main.length < taille && rpgPiocher(duel, cote));
@@ -7852,22 +7851,18 @@ export function rpgRenouvelerEtal(duel, cote = 'joueur', reserve = null) {
 
 /** L'IA renouvelle quand elle n'a plus rien à jouer : tout de suite si deux
  * places au moins sont vides, car rien d'autre ne les remplit ; sinon
- * seulement s'il lui reste 2 or pour acheter. Elle réserve sa carte la plus
- * chère payable au tour suivant. */
+ * seulement s'il lui reste 2 or pour acheter et qu'aucune carte en vente ne
+ * sera payable au tour suivant. */
 export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusRenouvelerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   if (rpgEpargneStructureIA(duel, cote)) return { ok: false, raison: 'economie' };
   const camp = duel[cote];
-  const prix = camp.main.map((id) => coutOr(cardById(id)));
-  const degarni = rpgPlacesLibresEtal(duel, cote) >= 2;
-  if (!degarni && camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2) return { ok: false, raison: 'inutile' };
-  const prochainOr = camp.or + rpgProchainRevenuOr(duel, cote);
-  let reserve = null;
-  prix.forEach((cout, index) => {
-    if (cout <= prochainOr - RPG_ETAL_PRIX_RENOUVELLEMENT && (reserve == null || cout > prix[reserve])) reserve = index;
-  });
-  if (!degarni && reserve == null && prix.some((cout) => cout <= prochainOr)) return { ok: false, raison: 'economie' };
-  return rpgRenouvelerEtal(duel, cote, reserve);
+  if (rpgPlacesLibresEtal(duel, cote) < 2) {
+    if (camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2) return { ok: false, raison: 'inutile' };
+    const prochainOr = camp.or + rpgProchainRevenuOr(duel, cote);
+    if (camp.main.some((id) => coutOr(cardById(id)) <= prochainOr)) return { ok: false, raison: 'economie' };
+  }
+  return rpgRenouvelerEtal(duel, cote);
 }
 
 /** Pourquoi la Structure du camp ne peut pas monter de niveau maintenant ; null si elle le peut. */

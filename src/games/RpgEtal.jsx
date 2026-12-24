@@ -43,21 +43,13 @@ export function RpgEtalPrix({ carte, or = 0, offerte = false }) {
   </span>;
 }
 
-/** Renouveler : un premier geste ouvre le choix de la carte réservée,
- * un second l'annule. */
-export function RpgEtalRenouveler({ refus = null, ouvert = false, onClick }) {
-  return <button type="button" className="rpg-etal__renouveler" aria-expanded={ouvert}
-    aria-disabled={refus ? true : undefined} aria-label={ouvert ? 'Annuler le renouvellement' : `Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or`}
+/** Renouveler : un seul geste, toutes les cartes changent. */
+export function RpgEtalRenouveler({ refus = null, onClick }) {
+  return <button type="button" className="rpg-etal__renouveler"
+    aria-disabled={refus ? true : undefined} aria-label={`Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or`}
     aria-description={refus ? rpgTexteRefusEtal(refus) : undefined}
-    title={ouvert ? undefined : refus ? rpgTexteRefusEtal(refus) : 'Remplacer les cartes de l’étal, une fois par tour'} onClick={onClick}>
-    <span>{ouvert ? 'Annuler' : refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}</span>
-    {!ouvert && refus !== 'etal-renouvele' && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
+    title={refus ? rpgTexteRefusEtal(refus) : 'Remplacer toutes les cartes de l’étal, une fois par tour'} onClick={onClick}>
+    <span>{refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}</span>
+    {refus !== 'etal-renouvele' && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
   </button>;
-}
-
-export function RpgEtalReserve({ carte = null, onValider }) {
-  return <div className="rpg-etal__reserve" role="group" aria-label="Renouveler l’étal">
-    <p aria-live="polite">{carte ? <>Vous gardez <strong>{carte.name}</strong>.</> : 'Touchez une carte pour la garder, ou renouvelez tout.'}</p>
-    <button type="button" className="rpg-etal__valider" onClick={onValider}>Renouveler <Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</button>
-  </div>;
 }
