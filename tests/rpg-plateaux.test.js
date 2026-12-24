@@ -134,11 +134,11 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
     assert.match(cour.resume, new RegExp(accessoire, 'i'));
   }
   assert.doesNotMatch(cour.resume, /palais|turquoise|vermillon|galeries/i);
-  assert.equal(cour.fichier, 'plateau-cour-de-l-empereur-v3.jpg', 'nouvelle URL pour renouveler le cache');
+  assert.equal(cour.fichier, 'plateau-cour-de-l-empereur-4k-v4.jpg', 'nouvelle URL pour renouveler le cache');
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
-  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
+  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-14/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-15/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');

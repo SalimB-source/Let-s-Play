@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -160,40 +160,21 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
   }
 });
 
-test('la Cour de l’Empereur reconstruit son architecture en vraie 3D sur les bordures', () => {
+test('la Cour de l’Empereur a son relief modelé et anime eau, carpes, feuillages et lanternes', () => {
   const plateau = plateauParId('cour-de-l-empereur');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
-  assert.equal(theme.reliefs.length, 5, 'galerie, deux lanternes et deux pins en volumes 3D');
-  assert.deepEqual(theme.reliefs.map((item) => item.kind), [
-    'japanese-palace-gallery-3d', 'japanese-stone-lantern-3d', 'japanese-stone-lantern-3d',
-    'japanese-pine-3d', 'japanese-pine-3d',
-  ]);
-  for (const spec of theme.reliefs) {
-    const object = createTableObject(spec.kind);
-    assert.ok(object && object.children.length >= 5, spec.kind + ' possède une géométrie détaillée');
-    assert.ok(object.userData.extent > 0);
-    if (spec.kind === 'japanese-palace-gallery-3d') {
-      assert.ok(object.children.filter((part) => part.name === 'chevron-charpente-toiture').length >= 18,
-        'la toiture possède une charpente apparente avec des chevrons rapprochés');
-      assert.ok(object.children.filter((part) => part.name === 'embout-chevron-laiton').length >= 36,
-        'les extrémités des chevrons reçoivent leurs embouts métalliques');
-      assert.ok(object.children.filter((part) => part.name === 'bague-de-faîtage').length >= 16,
-        'le faîtage est rythmé par des bagues décoratives');
-    }
-    disposeTableObject(object);
-  }
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
   assert.equal(theme.plaque, null);
-  assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
-  assert.equal(theme.boardThickness, true, 'le plateau possède une tranche visible');
-  assert.ok(theme.relief > 1.1, 'la lumière rasante révèle davantage les aspérités');
+  assert.equal(theme.cameraFixe, true);
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
-  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /createJapaneseCourtBumpTexture\(size = 1024\)/, 'la cour reçoit une texture de relief haute définition');
-  assert.match(scene, /rakeGroove[\s\S]*?stoneVein[\s\S]*?hairline[\s\S]*?chips/, 'le relief combine stries de gravier, veines de pierre et pores');
-  assert.match(scene, /plateauId === 'cour-de-l-empereur' \? \(japaneseCourtBumpTexture = createJapaneseCourtBumpTexture\(\)\)/,
-    'la texture dédiée est appliquée à la Cour');
-  assert.match(scene, /plateauId === 'cour-de-l-empereur' \? 0\.105/, 'le micro-relief reste subtil sous les cartes');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { cour } = RPG_DECORS_ANIMES[plateau.id];
+  assert.deepEqual(cour.sceau.slice(0, 2), [600, 400], 'le chrysanthème est centré sur la table');
+  assert.equal(cour.ruisseaux.length, 2, 'un ruisseau par bord');
+  assert.ok(cour.carpes.every(({ bassin: [x] }) => x < 130 || x > 1070), 'les carpes restent dans les ruisseaux');
+  assert.ok(cour.arbres.every(([x, , rx]) => x + rx < 340 || x - rx > 860), 'les feuillages laissent les dalles libres');
+  assert.match(readFileSync(new URL('../src/games/rpgCourVivante.js', import.meta.url), 'utf8'), /animer\(temps\)/);
   const feuille = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\)/,
     'le fond CSS de repli garde le même zoom que WebGL');
@@ -203,8 +184,8 @@ test('la Cour de l’Empereur reconstruit son architecture en vraie 3D sur les b
   assert.ok(petals.vx > 0, 'le vent les pousse vers la droite');
   const item = particleLayout(petals, 1, 3)[0];
   assert.ok(particleAt(petals, item, 3).y < item.y, 'la chute se voit');
-  // Le jour se lève sur le parvis : la lumière vient de la droite.
-  assert.ok(theme.keyDirection[0] > 0 && theme.keyDirection[1] > 0, ' lumière du matin');
+  // Le clair de lune peint vient d'en haut à gauche : la lumière 3D aussi.
+  assert.ok(theme.keyDirection[0] < 0 && theme.keyDirection[1] > 0, 'clair de lune');
 });
 
 test('le village viking garde sa peinture à vol d’oiseau : deux braseros vacillants et de la neige qui tombe', () => {
@@ -1037,4 +1018,13 @@ test('la Table des Heures a son relief modelé et un astrolabe dont les anneaux 
   assert.equal(angleAnneau(lunes, ASTROLABE_CRAN * 0.5), angleAnneau(lunes, ASTROLABE_CRAN * 0.9));
   assert.ok(Math.abs(angleAnneau(lunes, ASTROLABE_CRAN) - angleAnneau(lunes, ASTROLABE_CRAN * 0.9)) < 1e-9, 'aucun saut entre deux crans');
   assert.match(readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8'), /installerAstrolabeVivant\(tableMaterial, astrolabe\)/);
+});
+
+test('la galerie impériale garde sa charpente détaillée au catalogue des volumes', () => {
+  const galerie = createTableObject('japanese-palace-gallery-3d');
+  const pieces = (nom) => galerie.children.filter((part) => part.name === nom).length;
+  assert.ok(pieces('chevron-charpente-toiture') >= 18, 'chevrons apparents rapprochés');
+  assert.ok(pieces('embout-chevron-laiton') >= 36, 'embouts métalliques aux extrémités des chevrons');
+  assert.ok(pieces('bague-de-faîtage') >= 16, 'le faîtage est rythmé par des bagues');
+  disposeTableObject(galerie);
 });
