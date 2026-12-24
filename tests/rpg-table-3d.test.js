@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -310,6 +310,21 @@ test('le Cimetière des noms effacés a son relief modelé et anime la lune, la 
   const { phaseLune, CIMETIERE_LUNAISON } = await import('../src/games/rpgCimetiereVivant.js');
   assert.equal(phaseLune(0), -1, 'le croissant seul au départ');
   assert.ok(Math.abs(phaseLune(CIMETIERE_LUNAISON / 2) - 1) < 1e-9, 'pleine lune à mi-cycle');
+});
+
+test('la Cour du Fléau a son relief modelé et anime la lave, l’éclipse, les bannières et les braises', () => {
+  const plateau = plateauParId('cour-du-fleau');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { fleau } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(fleau.braseros.length, theme.lights.length, 'une lumière par brasero');
+  assert.equal(fleau.grenats.length, 8);
+  assert.ok(fleau.tranchees.every(([gauche, droite]) => droite < 200 || gauche > 1000), 'la lave reste au bord');
+  assert.ok(fleau.bannieres.every(([x, , portee]) => (portee > 0 ? x + portee < 400 : x + portee > 800)), 'les bannières laissent la place aux cartes');
+  assert.ok(theme.particles.vy > 0, 'les escarbilles montent');
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {

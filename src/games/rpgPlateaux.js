@@ -236,8 +236,8 @@ export const RPG_PLATEAUX = [
     choixSeulement: true,
     nom: 'La Cour du Fléau',
     lieu: 'La cité de la lune noire, dans la forteresse du Fléau',
-    fichier: 'plateau-cour-du-fleau-4k-v2.jpg',
-    resume: 'Une cour de basalte noir vue du dessus, dallage dégagé au centre pour les cartes, bordée de colonnes brisées, de bannières rouge sombre et des marches du trône.',
+    fichier: 'plateau-cour-du-fleau-4k-v3.jpg',
+    resume: 'Une cour de basalte noir vue du dessus, dallage dégagé au centre pour les cartes : une éclipse cerclée de rouge y bat dans une couronne d’épines de fer sertie de grenats. De chaque côté, colonnes brisées, bannières rouge sombre, marches du trône, braseros, épées rompues, chaînes et ronces noires, entre deux tranchées de lave.',
   },
   // Les doubles merveilleux : atteints par le second tirage
   // (`RPG_PLATEAUX_VARIANTES_FANTAISISTES`), jamais par un deck directement.
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-21';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-22';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
