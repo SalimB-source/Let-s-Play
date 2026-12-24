@@ -317,19 +317,21 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 56, color: '#c9fff8', size: 0.03, opacity: 0.5, vx: 0.01, vy: 0.12, sway: 0.16, swayHz: 0.5, z: 1, zSpread: 0.7 }),
     overlay: null,
   }),
-  // Le Cercle des corbeaux : la clairière des neuf nuits, vue de dessus. Aucun
-  // objet 3D — les pierres levées, les plumes, la souche et le corbeau de garde
-  // sont peints aux bords, et le cercle du centre reste libre pour les cartes.
-  // Deux lumières seulement : la lanterne de fer au verre cassé, tout en haut à
-  // droite, et le brasero éteint dont les braises se rallument parfois.
+  // Le Cercle des corbeaux, vu strictement de dessus sous la lune : pierres
+  // levées, souches, arbres et sceau sont modelés dans le terrain, les deux
+  // ruisseaux sont en creux, le brasero reste éteint. L'eau, les pierres de
+  // lune, les plumes et l'ombre du corbeau : `rpgCorbeauxVivants.js`.
   'cercle-des-corbeaux': theme({
-    key: '#dfe9ff', keyIntensity: 0.46, ambientIntensity: 0.52, keyDirection: [-0.35, 0.8, 1], relief: 1.25, roughness: 0.66,
+    ambient: '#eef2ff', ambientIntensity: 0.58, key: '#eaf0ff', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.82, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-cercle-des-corbeaux-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      light({ color: '#ffcf8a', intensity: 1.9, distance: 3.4, x: 0.72, y: 0.78, z: 0.85, flicker: 0.34 }),
-      light({ color: '#ff8a4c', intensity: 1.4, distance: 3, x: 0.74, y: -0.8, z: 0.6, flicker: 0.3, pulse: 0.18, pulseHz: 0.08 }),
+      // Un reflet de lune sur chaque ruisseau.
+      light({ color: '#8fc0ff', intensity: 0.5, distance: 1.2, x: -0.84, y: 0, z: 0.3, pulse: 0.2, pulseHz: 0.08 }),
+      light({ color: '#8fc0ff', intensity: 0.5, distance: 1.2, x: 0.84, y: 0, z: 0.3, pulse: 0.2, pulseHz: 0.08 }),
     ],
-    particles: motes({ count: 76, color: '#dfe8ff', size: 0.026, opacity: 0.66, vx: 0.06, vy: -0.2, sway: 0.22, swayHz: 0.34, z: 1.15, zSpread: 0.9 }),
-    overlay: { kind: 'ombre', color: '#0b1020', opacity: 0.2, speed: 0.008, scale: 2.6 },
+    // La neige tombe, poussée par le vent.
+    particles: motes({ count: 76, color: '#dfe8ff', size: 0.02, opacity: 0.6, vx: 0.07, vy: -0.16, sway: 0.2, swayHz: 0.3, z: 0.7, zSpread: 0.6 }),
+    overlay: null,
   }),
   // Le Sablier renversé : les dalles d'ardoise de la tour terminale, entre deux
   // rivières de sable. Aucun objet 3D : colonnes, rochers, lampes et berges
@@ -415,7 +417,7 @@ const TABLE_RELIEFS = Object.freeze({
   'palais-du-pharaon': [],
   // Le relief vient du terrain modelé : plus de blocs posés sur les canons peints.
   'navire-pirate': [],
-  'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
+  'cercle-des-corbeaux': [],
   'sablier-renverse': [],
   'fosse-de-l-oubliee': [],
   'cimetiere-des-noms-effaces': [],
