@@ -245,8 +245,8 @@ export const RPG_PLATEAUX = [
     id: 'desert-de-verre',
     nom: 'Le Désert de Verre',
     lieu: 'Au-delà de l’Erg, là où la foudre a fondu le sable',
-    fichier: 'plateau-desert-de-verre-4k-v2.jpg',
-    resume: 'L’étendue de sable vitrifié, ambrée et aigue-marine ; l’anneau de cristal pilé au centre, les roses de verre, l’astrolabe de laiton, l’outre et la corde aux coins.',
+    fichier: 'plateau-desert-de-verre-4k-v3.jpg',
+    resume: 'Une dalle de verre sombre née de la foudre ; la rose aux éclairs gravée au centre, puis les cristaux, les colonnes tombées et les fulgurites, entre deux coulées de verre en fusion.',
   },
   {
     id: 'abysses-phosphorescentes',
@@ -436,7 +436,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-12';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-13';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

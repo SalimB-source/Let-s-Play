@@ -20,7 +20,7 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const decor = RPG_DECORS_ANIMES[plateau];
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
-  const particules = ['sable', 'neige', 'sables-magiques', 'cristal', 'caustiques'].includes(decor.type);
+  const particules = ['sable', 'neige', 'sables-magiques', 'caustiques'].includes(decor.type);
   const Peinture = decor.cosmos ? RpgCosmosAnime : decor.plaine ? RpgPlaineAnimee : decor.mers ? RpgPlateauPeintAnime : RpgPalaisPharaonAnime;
   return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"
@@ -71,11 +71,6 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
       {decor.type === 'brume' && <g className="rpg-decor-brumes">
         {[[60, 720], [1140, 700], [50, 160], [1150, 200]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
           <ellipse className="rpg-decor-brume" rx="220" ry="85" fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * 3}s` }} />
-        </g>)}
-      </g>}
-      {decor.type === 'cristal' && <g className="rpg-decor-reflets">
-        {[100, 1100].map((x, i) => <g key={x} transform={`translate(${x} 400)`}>
-          <path className="rpg-decor-reflet" d="M0 -400 C100 -240 -110 -120 0 0 S100 220 0 400" style={{ '--decor-delai': `${-i * 4}s` }} />
         </g>)}
       </g>}
     </svg>}

@@ -126,7 +126,22 @@ test('les Îles Célestes ont leur relief modelé et une aurore qui ondule sur l
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'plaines-de-yotei', 'galaxie-des-heures']);
+test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se décharge', () => {
+  const theme = tableSceneTheme('desert-de-verre');
+  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { verre } = RPG_DECORS_ANIMES['desert-de-verre'];
+  assert.deepEqual(verre.rose.slice(0, 2), [600, 400], 'la rose est centrée sur la table');
+  assert.equal(verre.coulees.length, 2, 'une coulée de verre en fusion par bord');
+  assert.ok(verre.cristaux.every(([x]) => x < 340 || x > 860), 'les cristaux restent sur les rives');
+  const source = readFileSync(new URL('../src/games/rpgVerreVivant.js', import.meta.url), 'utf8');
+  assert.match(source, /VERRE_DECHARGE/);
+  assert.match(source, /animer\(temps\)/);
+});
+
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {

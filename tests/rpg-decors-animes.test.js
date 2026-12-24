@@ -21,11 +21,11 @@ function tailleJpeg(data) {
 test('les dix-sept illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
   for (const id of REFAITS) {
     const p = plateauParId(id);
-    assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3' }[id] ?? 'v2'}.jpg`);
+    assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3', 'desert-de-verre': 'v3' }[id] ?? 'v2'}.jpg`);
     const data = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
     assert.deepEqual(tailleJpeg(data), [3840, 2560], id);
     assert.ok(data.length < 2_500_000, `${id} : JPEG sous 2,5 Mo`);
-    assert.match(vignettePlateau(id), /profil-plateaux-12/);
+    assert.match(vignettePlateau(id), /profil-plateaux-13/);
     const thumb = readFileSync(new URL(`../public/profil/plateaux/${id}.webp`, import.meta.url));
     assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);
