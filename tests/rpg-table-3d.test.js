@@ -111,18 +111,22 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   ocean.material.dispose();
 });
 
-test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive nord', () => {
+test('les Îles Célestes ont leur relief modelé et une aurore qui ondule sur la glace', () => {
   const theme = tableSceneTheme('iles-celestes');
-  assert.deepEqual(theme.objets, [], 'la peinture d’origine reste intacte');
-  assert.equal(theme.plaque, null, 'aucune plaque retouchée nécessaire');
-  assert.equal(theme.reliefs.length, 3, 'une chaîne et deux groupes de sapins');
-  assert.ok(Object.isFrozen(theme.reliefs));
-  assert.equal(theme.reliefs[0].kind, 'chaine-montagne');
-  assert.ok(theme.reliefs.every((relief) => relief.v < 0.1), 'les reliefs restent sur la bordure nord');
-  assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
+  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { aurore } = RPG_DECORS_ANIMES['iles-celestes'];
+  assert.equal(aurore.cieux.length, 2, 'le vide borde l’île à gauche et à droite');
+  assert.ok(aurore.sapins.every(([x]) => x < 340 || x > 890), 'les sapins restent sur les rives');
+  assert.equal(aurore.lanternes.length, theme.lights.length, 'une lumière 3D par lanterne peinte');
+  const source = readFileSync(new URL('../src/games/rpgAuroreVivante.js', import.meta.url), 'utf8');
+  assert.match(source, /auroreRideau/);
+  assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
