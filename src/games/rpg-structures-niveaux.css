@@ -23,6 +23,7 @@
 .rpg-structure-niveau[data-niveau='3'] { background: linear-gradient(160deg, #c9992f, #6b430d); color: #fff8dc; }
 .rpg-structure-niveau[data-niveau='4'] { background: linear-gradient(160deg, #ffe08a, #a8690f); color: #2b1705; }
 .rpg-structure-niveau[data-niveau='5'] { border-color: #fffbe6; background: linear-gradient(160deg, #fffdf0, #f0b52e); color: #2b1705; }
+.rpg-structure-niveau[data-niveau='6'] { border-color: #fff; background: linear-gradient(160deg, #fff, #ffe9a8 45%, #ff9d2e); box-shadow: 0 0 0 1px #1a0f08, 0 0 9px #ffc65c; color: #2b1705; }
 /* Au niveau 1, la Structure ne produit rien : elle reste grise. */
 .rpg-card--site:has(> .rpg-structure-niveau[data-niveau='1']) .rpg-site-cube { filter: grayscale(1) brightness(.72); }
 .rpg-card--site .rpg-site-cube { transition: filter .6s ease; }
