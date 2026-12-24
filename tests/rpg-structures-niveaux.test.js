@@ -48,9 +48,9 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 2, 4 puis 6 or', () => {
+test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 2, 3 puis 4 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 2], [3, 4], [4, 6]]) {
+  for (const [niveau, prix] of [[2, 1], [3, 2], [4, 3], [5, 4]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
@@ -58,14 +58,14 @@ test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 2, 4 pui
     assert.deepEqual(rpgAmeliorerStructure(d, 'joueur'), { ok: true, niveau, prix });
     assert.equal(d.joueur.or, 6);
     assert.equal(rpgProchainRevenuOr(d, 'joueur'), niveau);
-    if (niveau < 4) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
+    if (niveau < 5) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
     tourSuivantDe(d, 'joueur');
     assert.equal(d.joueur.or, 6 + niveau);
   }
   d.joueur.or = 50;
   assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'niveau-max');
   for (let i = 0; i < 6; i += 1) tourSuivantDe(d, 'joueur');
-  assert.equal(d.joueur.or, 50 + 6 * 4, 'le revenu de base ne grandit pas avec les tours');
+  assert.equal(d.joueur.or, 50 + 6 * 5, 'le revenu de base ne grandit pas avec les tours');
 });
 
 test('on n’améliore qu’à son tour', () => {
@@ -85,11 +85,11 @@ test('la Structure renforce les créatures de son élément', () => {
 
 test('chaque niveau fait grandir le bonus de la Structure, tout de suite et sans cumul', () => {
   const attendus = {
-    'atelier-des-deniers-ardents': ['atk', [1, 1, 2, 2]],
-    'comptoir-des-marees': ['pvMax', [1, 1, 2, 2]],
-    'echoppe-des-dinars': ['esquiveChanceSite', [0.08, 0.1, 0.12, 0.14]],
-    'mine-des-deniers-givres': ['gelCombatChanceSite', [0.08, 0.1, 0.12, 0.14]],
-    'tribut-des-cryptes': ['coupCritiqueChanceSite', [0.08, 0.1, 0.12, 0.14]],
+    'atelier-des-deniers-ardents': ['atk', [1, 1, 2, 2, 3]],
+    'comptoir-des-marees': ['pvMax', [1, 1, 2, 2, 3]],
+    'echoppe-des-dinars': ['esquiveChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16]],
+    'mine-des-deniers-givres': ['gelCombatChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16]],
+    'tribut-des-cryptes': ['coupCritiqueChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16]],
   };
   const creatures = { braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches', sable: 'chien-du-guet', neige: 'loup-des-neiges', tenebres: 'scarabee-du-natron' };
   for (const carte of RPG_STRUCTURES) {
@@ -101,7 +101,7 @@ test('chaque niveau fait grandir le bonus de la Structure, tout de suite et sans
     assert.ok(rpgJouerCreature(d, 'joueur', id).ok, id);
     const creature = d.joueur.creatures[0];
     const base = { atk: duelCardById(id).atk, pvMax: duelCardById(id).def }[champ] ?? 0;
-    for (const niveau of [1, 2, 3, 4]) {
+    for (const niveau of [1, 2, 3, 4, 5]) {
       if (niveau > 1) {
         d.joueur.structureAmelioree = false;
         assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
@@ -110,7 +110,7 @@ test('chaque niveau fait grandir le bonus de la Structure, tout de suite et sans
       assert.ok(rpgCarteAuNiveau(carte, d.joueur.structure).text.includes(carte.site.bonusParNiveau[niveau - 1]));
     }
     tourSuivantDe(d, 'joueur');
-    assert.ok(Math.abs(creature[champ] - base - bonus[3]) < 1e-9, 'un tour complet ne cumule rien');
+    assert.ok(Math.abs(creature[champ] - base - bonus[4]) < 1e-9, 'un tour complet ne cumule rien');
   }
 });
 
