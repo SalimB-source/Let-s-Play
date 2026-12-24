@@ -24,7 +24,8 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
   const ecu = creature && estDefenseur(entite ?? carte);
-  const stats = creature || carteEstArme(carte);
+  const famille = creature ? 'creature' : carteEstArme(carte) ? 'arme' : carte.kind === 'site' ? 'site' : undefined;
+  const stats = Boolean(famille);
   const [teinte, teinte2] = couleursSablier(carte);
   const cadres = cadresSablier(carte, { ecu });
   const texte = table ? null : texteSurCarte(carte);
@@ -35,7 +36,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
     data-cadre={table ? 'table' : 'carte'}
     data-format={longue ? 'long' : undefined}
     data-forme={ecu ? 'ecu' : undefined}
-    data-stats={stats ? (creature ? 'creature' : 'arme') : undefined}
+    data-stats={famille}
     data-rarete={cardRarityInfo(carte).key}
     style={{
       '--face-teinte': teinte,

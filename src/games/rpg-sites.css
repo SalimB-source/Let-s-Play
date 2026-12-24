@@ -56,16 +56,32 @@
   box-shadow: 0 6px 12px #000b, 0 0 12px var(--site-pierre);
 }
 
-/* Les PV se lisent au coin bas droit de la peinture, comme la DÉF d'une
-   créature. Un Site protégé montre en grisé ceux qu'il aura à son éveil. */
-.rpg-card--site .rpg-card__foot--site,
-.moba__slot .rpg-card__foot--site {
-  position: absolute; z-index: 6; inset: auto 4% 3% auto;
-  display: flex !important; justify-content: flex-end;
-  margin: 0; padding: 0; background: transparent; pointer-events: none;
+.rpg-card--site:has(> .rpg-site-cube) { container-type: inline-size; }
+/* Les PV se lisent dans le bouclier bleu des créatures (`rpg-carte-moderne.css`),
+   posé sur le coin bas droit de la peinture : ce calque en suit le carré. */
+.rpg-card--site > .rpg-card__foot--site {
+  position: absolute; z-index: 6; inset: 50% auto auto 10%;
+  display: block; width: 80%; height: auto; aspect-ratio: 1;
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  transform: translateY(-50%); pointer-events: none;
 }
-.rpg-card.rpg-card--site .rpg-card__foot--site .rpg-card__pt { min-width: 0; }
-.rpg-card__foot--site .rpg-card__pt.is-protege { opacity: .72; filter: grayscale(1); }
+:is(body, #carte-moderne) .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { right: -5cqw; bottom: -5cqw; }
+.rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site { inset: 0; width: auto; aspect-ratio: auto; transform: none; }
+:is(body, #carte-moderne) .rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { right: .6cqw; bottom: .6cqw; }
+/* Sur un téléphone, les Heures passent au coin gauche, à la place de l'attaque
+   d'une créature : au centre, le bouclier les couvrirait. */
+.rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteurs-creature {
+  --rpg-card-counter-size: 14px;
+  inset: auto auto 6px 6px; transform: none;
+}
+@media (orientation: portrait) {
+  :is(body, #carte-moderne) .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { --medaillon: 20px; }
+  .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteurs-creature {
+    --rpg-card-counter-size: 11px;
+    inset: auto auto 7px 2px;
+  }
+  .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteur--heures > span { font-size: 10px; }
+}
 
 /* L'éveil accompagne chaque Heure retirée : il reste lisible même lorsque la
    peinture de l'étape est la même. Le décor et les règles ne changent pas. */
@@ -168,9 +184,12 @@
   min-width: 0;
   aspect-ratio: .72;
 }
+/* La peinture remplit la carte, comme celle des créatures. */
 .rpg-sites-lateraux__slot > .rpg-card--site .rpg-site-cube {
-  width: 88%;
-  left: 6%;
+  inset: 3px;
+  width: auto;
+  aspect-ratio: auto;
+  transform: none;
 }
 @media (max-width: 1100px) {
   .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {

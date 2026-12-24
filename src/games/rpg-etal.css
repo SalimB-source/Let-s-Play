@@ -7,7 +7,8 @@
    Au téléphone debout, le bouton est au bout de la rangée.
    Cette feuille vient après celles qui placent la main : elle ne change que ce
    que la boutique demande, l'emplacement du bloc reste le leur. */
-.rpg-etal {
+.rpg-etal,
+.rpg-etal-adverse {
   --etal-auvent: 27px;
   --etal-prix: 22px;
   --etal-texte: 14px;
@@ -214,4 +215,82 @@
   .rpg-battle--touch .rpg-etal .rpg-hand .rpg-hand__card:not(.rpg-card-flight) { --hand-fan-step: 0deg; --hand-fan-drop: 0px; }
   .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
   .rpg-battle--touch .rpg-etal .rpg-etal__renouveler { align-self: end; min-height: 72px; margin-bottom: var(--etal-prix); padding: 4px 2px; font-size: 11px; }
+}
+
+/* ── L'étal de l'adversaire ─────────────────────────────────────────────────
+   Le même meuble au-dessus de ses piles, avec ses cartes de dos : on compte ce
+   qui lui reste, sans voir ni les faces ni les prix. */
+.rpg-etal-adverse .rpg-hidden-hand__card { --card-angle: 0deg !important; --card-rise: 0px !important; }
+.rpg-etal-adverse .rpg-hidden-hand__count { color: #f7e6c6; font-family: Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-etal-adverse.rpg-etal-adverse {
+    --adverse-carte: var(--rpg-main-largeur-pc);
+    --adverse-bord: 10px;
+    --adverse-tablette: 26px;
+    top: auto;
+    bottom: calc(var(--pay-hauteur) - var(--pay-face) + 12px);
+    left: var(--pay-bord);
+    width: var(--pay-identite);
+    transform: none;
+  }
+}
+@media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle--touch .rpg-etal-adverse { --etal-auvent: 11px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal-adverse.rpg-etal-adverse {
+    --adverse-carte: var(--rpg-main-largeur);
+    --adverse-bord: 7px;
+    --adverse-tablette: 14px;
+    top: auto;
+    bottom: calc(var(--pay-hauteur) - var(--pay-face) + 5px);
+    left: var(--pay-gauche);
+    width: var(--pay-identite);
+    transform: none;
+  }
+}
+/* Debout, la rangée du haut est basse : un petit étal, sans légende. */
+@media (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
+  .rpg-battle--touch .rpg-etal-adverse { --etal-auvent: 7px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal-adverse.rpg-etal-adverse {
+    --adverse-carte: 22px;
+    --adverse-bord: 8px;
+    --adverse-tablette: 4px;
+    width: 140px;
+    padding-block: 9px 4px;
+  }
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-etal-adverse.rpg-etal-adverse {
+  display: block;
+  box-sizing: border-box;
+  height: auto;
+  padding: calc(var(--etal-auvent) + 4px) var(--adverse-bord) 5px;
+}
+.rpg-battle[class] .rpg-etal-adverse > .rpg-hidden-hand__cards {
+  display: grid;
+  /* D'un dos au suivant : le dernier finit au bord ; au-delà de quatre, ils se serrent. */
+  grid-template-columns: repeat(calc(var(--etal-places) - 1), minmax(0, 1fr)) var(--adverse-carte);
+  justify-content: stretch;
+  box-sizing: content-box;
+  width: 100%;
+  min-height: calc(var(--adverse-carte) * 1.5);
+  padding: 0 0 var(--adverse-tablette);
+  background: var(--etal-tablette) 0 100% / 100% var(--adverse-tablette) no-repeat;
+}
+.rpg-battle[class] .rpg-etal-adverse > .rpg-hidden-hand__cards > .rpg-hidden-hand__card {
+  box-sizing: border-box;
+  width: var(--adverse-carte);
+  height: calc(var(--adverse-carte) * 1.5);
+  margin: 0;
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-etal-adverse > .rpg-hidden-hand__count {
+  position: absolute;
+  top: auto;
+  bottom: 5px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  transform: none;
+  font-size: min(13px, var(--adverse-tablette) - 4px);
+  line-height: var(--adverse-tablette);
+  text-align: center;
 }

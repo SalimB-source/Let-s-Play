@@ -274,7 +274,7 @@ import RpgCardGuide from './RpgCardGuide.jsx';
 import RpgCardRules from './RpgCardRules.jsx';
 import { conditionEmbuscadeCourtePourApercu, texteApercuSansDoublons } from './rpgCardResume.js';
 import { EffetsSprite, IconesCarte, PastillesCarte, DefinitionsMotsCles, PASTILLE_DISTANCE, PlaqueForme, ELEMENT_TEINTES } from './effetIcons.jsx';
-import { definitionPastille, effetsEpuisesPourEntite, effetsFurieInactifs, effetsDetailles, texteCombatIndividuel } from './effetIcons.js';
+import { poidsMotsCles, repartirMotsCles, definitionPastille, effetsEpuisesPourEntite, effetsFurieInactifs, effetsDetailles, texteCombatIndividuel } from './effetIcons.js';
 import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js';
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgTutorialMenu from './RpgTutorialMenu.jsx';
@@ -1574,10 +1574,14 @@ export function porteeCibleEnCours({
   return targetMode(carte, lienActif);
 }
 
-function FaceDownHand({ count, drawAnimations = [] }) {
+/** Les cartes de l'adversaire, de dos. Avec `etal`, elles sont posées dans sa
+ * boutique : ni prix ni face, il est seul à les connaître. */
+function FaceDownHand({ count, drawAnimations = [], etal = false }) {
   const visible = Math.min(count, 7);
   return (
-    <div className="rpg-hidden-hand" aria-label={`Main adverse : ${count} cartes, faces cachées`}>
+    <div className={`rpg-hidden-hand${etal ? ' rpg-etal-adverse' : ''}`} style={etal ? { '--etal-places': Math.max(4, visible) } : undefined}
+      aria-label={`${etal ? 'Étal adverse' : 'Main adverse'} : ${count} carte${count > 1 ? 's' : ''}, faces cachées`}>
+      {etal && <RpgEtalDecor />}
       <div className="rpg-hidden-hand__cards" aria-hidden="true">
         {Array.from({ length: visible }, (_, index) => {
           const draw = drawAnimations.find((animation) => animation.handIndex === index)
@@ -1596,7 +1600,7 @@ function FaceDownHand({ count, drawAnimations = [] }) {
           );
         })}
       </div>
-      <span className="rpg-hidden-hand__count">Main adverse · {count}</span>
+      <span className="rpg-hidden-hand__count">{etal ? 'Étal adverse' : 'Main adverse'} · {count}</span>
     </div>
   );
 }
@@ -3741,7 +3745,7 @@ export function TableCard({
       {afficherBadgeActivationArme && !estSite && (
         <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
       )}
-        {estSite && <RpgPvSite carte={carte} entite={entite} />}
+        {estSite && <RpgPvSite carte={carte} entite={entite} pose />}
         {!estSite && (
           <footer className="rpg-card__foot" aria-label={`Attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${entite.silence ? ', réduite au Silence jusqu’à son départ : capacités et bonus des sorts/effets neutralisés, équipement actif' : ''}${blessee ? ', blessée' : ''}`}>
             <span
@@ -4095,6 +4099,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     ? [...(entite?.distance || (!entite && carte.distance) || /À distance/u.test(texteSurCarte(carte).motsCles ?? '') ? [PASTILLE_DISTANCE] : []), ...lecture.pastilles, ...armesEquipees.flatMap((arme) => effetsDetailles(arme).pastilles)]
       .filter((pastille, index, toutes) => pastille.description && toutes.findIndex((autre) => autre.cle === pastille.cle) === index)
     : [];
+  const cotesMotsCles = repartirMotsCles(motsCles);
   const cibleAnnoncee = variante === 'annonce' ? cible : null;
   const cibleLabel = cibleAnnoncee?.nom ? `, cible ${cibleAnnoncee.nom}` : '';
   // La fiche du catalogue : la carte ouverte d'un clic, en grand. Elle se lit
@@ -4265,6 +4270,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           <span data-armure={entite?.armure ?? undefined} className={`rpg-card__pt${entite?.blessee ? ' is-wounded' : ''} ${entite ? classeVariationStatCreature(defenseAffichee, carte.def) : ''}`}><CardStatIcon type="defense" /><span className="rpg-stat-value">{defenseAffichee}</span></span>
         </footer>
       )}
+      {carte.kind === 'site' && <RpgPvSite carte={carte} entite={entite} />}
       {carteEstArme(carte) && (
         <span className="rpg-card__foot" aria-hidden="true">
           <span className="rpg-card__stat--atk"><CardStatIcon type="attack" /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.atk)}</span></span>
@@ -4302,9 +4308,14 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
         <>
           {face}
           {(motsCles.length > 0 || complement) && (
-            <div className="rpg-hover-card-preview__details rpg-mots-cles">
-              <DefinitionsMotsCles pastilles={motsCles} effetsEpuises={effetsEpuisesActifs} effetsInactifs={effetsInactifsActifs} />
-              {complement}
+            <div className="rpg-hover-card-preview__details rpg-mots-cles" data-dense={poidsMotsCles(motsCles) > 420 ? 'true' : undefined}>
+              {cotesMotsCles.gauche.length > 0 && <div className="rpg-mots-cles__cote rpg-mots-cles__cote--gauche">
+                <DefinitionsMotsCles pastilles={cotesMotsCles.gauche} effetsEpuises={effetsEpuisesActifs} effetsInactifs={effetsInactifsActifs} />
+              </div>}
+              <div className="rpg-mots-cles__cote rpg-mots-cles__cote--droite">
+                <DefinitionsMotsCles pastilles={cotesMotsCles.droite} effetsEpuises={effetsEpuisesActifs} effetsInactifs={effetsInactifsActifs} />
+                {complement}
+              </div>
             </div>
           )}
         </>
@@ -4645,6 +4656,7 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
           <span className="rpg-card__pt"><CardStatIcon type="defense" /><span className="rpg-stat-value">{carte.def}</span></span>
         </footer>
       )}
+      {carte.kind === 'site' && <RpgPvSite carte={carte} />}
       {estArme && (
         <span className="rpg-mulligan__stats rpg-mulligan__stats--arme" aria-hidden="true">
           <span className="rpg-card__stat--atk"><CardStatIcon type="attack" /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.atk)}</span></span>
@@ -15519,7 +15531,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             </span>
           </div>
         )}
-        <FaceDownHand count={nbMainAdverse} drawAnimations={piochesSorcier} />
+        <FaceDownHand count={nbMainAdverse} drawAnimations={piochesSorcier} etal={etalVisible} />
 
         <ZoneReserveAscension duel={duel} cote="sorcier" className="rpg-ascension-placement rpg-ascension-placement--sorcier" ouverte={reserveAscensionOuverte === 'sorcier' && !selectionAscension.rituel} onOpen={ouvrirReserveAscension} />
         <div className="rpg-card-piles rpg-card-piles--opponent" aria-label="Zones du sorcier">
@@ -16724,6 +16736,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       <span className="rpg-hand__stat rpg-hand__stat--def"><CardStatIcon type="defense" /><span className="rpg-stat-value">{carte.def}</span></span>
                     </span>
                   )}
+                  {carte.kind === 'site' && <RpgPvSite carte={carte} main />}
                   {carteEstArme(carte) && (
                     <span className="rpg-hand__stats" aria-label={`Porteur : ${signeBonus(bonusArme(carte)?.atk)} attaque, ${signeBonus(bonusArme(carte)?.def)} défense`}>
                       <span className="rpg-hand__stat rpg-hand__stat--atk"><CardStatIcon type="attack" distance={carte.porteeArme === 'distance'} element={carte.element} /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.atk)}</span></span>

@@ -947,6 +947,20 @@ export function definitionCourtePastille(pastille) {
   return complete && complete[0].toUpperCase() + complete.slice(1);
 }
 
+/** La place que prend une définition à l'écran : son titre, puis son texte. */
+const poidsDefinition = (pastille) => 60 + definitionCourtePastille(pastille).length;
+export const poidsMotsCles = (pastilles) => pastilles.reduce((total, pastille) => total + poidsDefinition(pastille), 0);
+
+/** Les mots-clés de chaque côté de la carte agrandie, dans leur ordre : la
+ * coupe qui donne les deux colonnes les plus proches. Un seul va à droite. */
+export function repartirMotsCles(pastilles) {
+  if (pastilles.length < 2) return { gauche: [], droite: pastilles };
+  const coupes = pastilles.slice(1).map((_, index) => index + 1);
+  const hauteur = (coupe) => Math.max(poidsMotsCles(pastilles.slice(0, coupe)), poidsMotsCles(pastilles.slice(coupe)));
+  const coupe = coupes.reduce((meilleure, essai) => (hauteur(essai) < hauteur(meilleure) ? essai : meilleure));
+  return { gauche: pastilles.slice(0, coupe), droite: pastilles.slice(coupe) };
+}
+
 /**
  * La lecture d’une fiche pour ses pastilles : chacune **avec ce qu’elle fait**
  * (`description`), et le texte de règle qui reste une fois les sections de

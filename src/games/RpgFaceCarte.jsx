@@ -1,4 +1,5 @@
 import RpgCadreCarte, { RpgBadgeActivation } from './RpgCadreCarte.jsx';
+import RpgPvSite from './RpgPvSite.jsx';
 import CardStatIcon from './RpgCardStatIcon.jsx';
 import { IconesCarte } from './effetIcons.jsx';
 import { ManaCost } from './RpgOr.jsx';
@@ -20,6 +21,7 @@ export default function RpgFaceCarte({ carte, rechargeToursRestants, activationI
     <ManaCost carte={carte} />
     <IconesCarte carte={carte} className="rpg-card-icones--colonne" />
     <RpgBadgeActivation carte={carte} rechargeToursRestants={rechargeToursRestants} indisponible={activationIndisponible} decoratif />
+    {carte.kind === 'site' && <RpgPvSite carte={carte} />}
     {(creature || arme) && <span className="rpg-card__foot" aria-hidden="true">
       <span className="rpg-card__stat--atk">
         <CardStatIcon type="attack" attaqueCiblee={creature && carte.coupRapide} distance={creature && carte.distance} iconeType={creature ? iconeTypeDe(carte) : null} />

@@ -24,6 +24,15 @@ test('carte agrandie en partie : la carte, ses mots-clés définis, et aucune au
       for (const dd of doc.querySelectorAll('.rpg-mots-cles__encadre dd')) {
         assert.ok(dd.textContent.length > 10 && dd.textContent.length <= 200, `${carte.id} : ${dd.textContent}`);
       }
+      // Dès deux mots-clés, chaque côté de la carte en porte, dans l'ordre écrit.
+      const parCote = ['gauche', 'droite'].map((cote) => doc.querySelectorAll(`.rpg-mots-cles__cote--${cote} dt`).length);
+      if (titres.length > 1) assert.ok(parCote[0] > 0 && parCote[1] > 0, `${carte.id} : ${parCote}`);
+      assert.equal(parCote[0] + parCote[1], titres.length, carte.id);
+      // Un Site ou une Structure montre ses PV dans le bouclier, sans attaque.
+      if (carte.kind === 'site') {
+        assert.equal(doc.querySelector('.rpg-card__foot > .rpg-card__pt .rpg-stat-value')?.textContent, String(carte.site.pv), carte.id);
+        assert.equal(Boolean(doc.querySelector('.rpg-card__foot > .rpg-card__stat--atk')), false, carte.id);
+      }
     }
     // Une carte sans mot-clé reste seule, sans colonne vide.
     assert.equal(rendre({ carte: cardById('tribut-des-cryptes') }).querySelector('.rpg-mots-cles'), null);
