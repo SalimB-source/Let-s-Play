@@ -134,12 +134,19 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 80, color: '#f6d9a0', size: 0.022, opacity: 0.5, vx: 0.32, vy: -0.05, sway: 0.05, swayHz: 0.6, z: 0.5, zSpread: 0.4 }),
     overlay: null,
   }),
-  // Le lit d'oued : même vent, poussière plus rouge, moins dense.
+  // La halte de Gourara, vue strictement de dessus : maisons de terre, bagages
+  // et palmiers sont modelés dans le terrain, les foggaras sont en creux.
+  // L'eau, l'aiguille de la boussole et les lanternes : `rpgGouraraVivant.js`.
   'caravane-de-gourara': theme({
-    key: '#ffdcb0', keyIntensity: 0.54, keyDirection: [-0.8, 0.55, 0.9], relief: 1.4, roughness: 0.96,
-    // La peinture 4K contient ses accessoires : ne pas réafficher la vieille plaque ni doubler les objets.
-    particles: motes({ count: 56, color: '#e8b98a', size: 0.03, opacity: 0.45, vx: 0.24, vy: 0.01, sway: 0.05, swayHz: 0.5, z: 0.5, zSpread: 0.4 }),
-    overlay: { kind: 'ombre', color: '#3b1d10', opacity: 0.15, speed: 0.009, scale: 1.4 },
+    ambient: '#fff0e2', ambientIntensity: 0.56, key: '#ffe2c0', keyIntensity: 0.6, keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-caravane-de-gourara-relief.png', bas: -0.03, haut: 0.09 },
+    lights: [
+      light({ color: '#ffa64a', intensity: 0.5, distance: 1.2, x: -0.38, y: 0.74, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ffa64a', intensity: 0.5, distance: 1.2, x: 0.46, y: 0.56, z: 0.3, flicker: 0.3 }),
+      light({ color: '#ffa64a', intensity: 0.5, distance: 1.2, x: -0.45, y: -0.63, z: 0.3, flicker: 0.3 }),
+    ],
+    particles: motes({ count: 56, color: '#e8b98a', size: 0.022, opacity: 0.45, vx: 0.24, vy: -0.05, sway: 0.05, swayHz: 0.5, z: 0.5, zSpread: 0.4 }),
+    overlay: null,
   }),
   // La place du Souk, la nuit, vue de dessus : toiles, jarres et caisses sont
   // modelées dans le terrain, la place reste plate, les rigoles sont en creux.
@@ -389,7 +396,7 @@ const TABLE_RELIEFS = Object.freeze({
   'galaxie-des-heures': [],
   'table-des-heures': [],
   'erg-du-sahara': [],
-  'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
+  'caravane-de-gourara': [],
   'place-du-souk': [],
   'village-viking': [],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],

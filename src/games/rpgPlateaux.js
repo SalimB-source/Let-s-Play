@@ -106,8 +106,8 @@ export const RPG_PLATEAUX = [
     id: 'caravane-de-gourara',
     nom: 'La Caravane de Gourara',
     lieu: 'Le Gourara, pays des foggaras',
-    fichier: 'plateau-caravane-de-gourara-4k-v2.jpg',
-    resume: 'Le lit sec de l’oued et sa piste de caravane : les deux empreintes du campement, l’outre, la corde et le compas abandonné.',
+    fichier: 'plateau-caravane-de-gourara-4k-v3.jpg',
+    resume: 'Une halte de caravane dans la terre rouge, vue de dessus : une grande boussole de laiton cerclée d’ambres, dont l’aiguille ne tient pas en place. De chaque côté, maisons de terre, bagages, tapis roulés, dattes et palmiers ; au bord, l’eau des foggaras court d’un peigne de pierre à l’autre. Le centre reste nu pour les cartes.',
   },
   // La Tour du Souk : une place de marché vue de dessus, dont le centre reste
   // libre pour les cartes. Les quatre étages y reçoivent leurs adversaires.
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-18';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-19';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
