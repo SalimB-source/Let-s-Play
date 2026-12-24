@@ -21,7 +21,7 @@ const fields = {
     "cover": "XBOX · TWO RELEASES ON 16 DECEMBER",
     "source": "Official source: XBOX WIRE, Will Fulton, “Next Week on XBOX: New Games for December 14 to 18”, published 11 December 2026; dates, publishers, features and descriptions checked on 16 December.",
     "sourceDetail": "View the Xbox Wire schedule",
-    "credit": "Original Let’s Play editorial illustration: a controller and pixel bursts evoking two independent releases on Xbox. An animated video associated with Dancin’ Divas exists on a third-party channel, but no upload from the publisher’s official channel has been verified; no video is attributed to Roll in Paradise.",
+    "credit": "Original Let’s Play editorial illustration: a controller and pixel bursts evoking two independent releases on Xbox.",
     "imageCredit": "EDITORIAL ILLUSTRATION · LET’S PLAY",
     "sourceName": "XBOX WIRE"
 };

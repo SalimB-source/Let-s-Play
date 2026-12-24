@@ -16,7 +16,7 @@ const fields = {
     "takeText": "يتوفر فيلم Ray Gunn من إخراج Brad Bird على Netflix منذ 18 ديسمبر 2026، بعد عرض في قاعات مختارة في 4 ديسمبر. ويؤدي Sam Rockwell وScarlett Johansson وTom Waits الأدوار الصوتية الرئيسية. ويدوم الفيلم ساعة و59 دقيقة، بتصنيف PG، ويمكن مشاهدة مقطورته على Netflix Tudum.",
     "cover": "راي غون · نتفليكس",
     "imageAlt": "صورة صحفية من نتفليكس تُظهر Ray Gunn وVenus Nova في مركبة مستقبلية لفيلم Ray Gunn.",
-    "credit": "صورة صحفية للفيلم مقدمة من Netflix Tudum. المقطورة مضافة على موقع نتفليكس الرسمي، وليس على قناة يوتيوب موثقة.",
+    "credit": "صورة صحفية للفيلم مقدمة من Netflix Tudum.",
     "imageCredit": "مرئي رسمي · نتفليكس",
     "source": "Netflix Tudum، مقال «Welcome to the Future: Brad Bird's Ray Gunn Is Now Streaming»، نُشر في 19 ديسمبر 2026؛ جرى التحقق من القصة والطاقم والمدة والتوفر في 20 ديسمبر.",
     "sourceName": "NETFLIX TUDUM",

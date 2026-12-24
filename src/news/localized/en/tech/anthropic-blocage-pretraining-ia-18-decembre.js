@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Anthropic announces on 18 December 2026 that from the next Opus onward, Claude will block research on the pretraining of large language models (data, tokenizers, architectures, optimizers, scaling), with a visible fallback to an earlier model. Since Fable 5.2, the training of public models has also been adjusted to slow this progress. Coding and non-language models are not targeted.",
     "cover": "ANTHROPIC · AI SAFEGUARDS",
     "imageAlt": "Visual of the Anthropic announcement “Expanding our safeguards on AI research”.",
-    "credit": "Visual reused from Anthropic’s official announcement of 18 December 2026. No official video is embedded.",
+    "credit": "Visual reused from Anthropic’s official announcement of 18 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · ANTHROPIC",
     "source": "Official source: ANTHROPIC, Sam McCandlish, “Expanding our safeguards on AI research”, published 18 December 2026; measures, fallbacks and internal evaluations checked on 21 December.",
     "sourceName": "ANTHROPIC",

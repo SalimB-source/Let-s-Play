@@ -51,7 +51,7 @@ export const dailyStories = {
     take: 'À RETENIR',
     takeText: 'Dancin’ Divas et Roll in Paradise sont annoncés sur Xbox le 16 décembre 2026. Le premier est un beat ’em up en pixels réparti sur seize niveaux ; le second suit un garçon qui aide un extraterrestre à réparer son vaisseau. Xbox Wire indique Smart Delivery et Xbox Play Anywhere pour les deux titres.',
     title: 'XBOX', cover: 'XBOX · DEUX SORTIES LE 16 DÉCEMBRE',
-    credit: 'Illustration éditoriale originale Let’s Play : manette et éclats de pixels évoquant deux sorties indépendantes sur Xbox. Une vidéo animée associée à Dancin’ Divas existe sur une chaîne tierce, mais aucun upload de la chaîne officielle de l’éditeur n’a été vérifié ; aucune vidéo n’est attribuée à Roll in Paradise.',
+    credit: 'Illustration éditoriale originale Let’s Play : manette et éclats de pixels évoquant deux sorties indépendantes sur Xbox.',
     imageCredit: 'ILLUSTRATION ÉDITORIALE · LET’S PLAY',
     imageAlt: 'Manette stylisée entourée de pixels colorés, illustration de deux sorties du jour sur Xbox.',
     readTime: '3 MIN DE LECTURE', sourceDetail: 'Consulter le calendrier Xbox Wire',

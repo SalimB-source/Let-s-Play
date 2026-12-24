@@ -16,7 +16,7 @@ const fields = {
     "takeText": "يعلن Xbox Wire عن تسع ألعاب من 21 إلى 25 ديسمبر 2026: لعبتان في 21، ولعبتان في 22، وثلاث في 23 ولعبتان في 24، دون إصدار في 25. ولا يُعلن أي منها كإصدار يوم أول على Game Pass. ويُشار إلى Xbox Play Anywhere للعبات Infernal Reaper وWarhounds وDie in the Dungeon، بالإضافة إلى Smart Delivery للعبة Merge Match March. وتبقى التواريخ قابلة للتغيير.",
     "cover": "إكس بوكس · تسع ألعاب من 21 إلى 25",
     "imageAlt": "مرئي رسمي من تقويم Xbox Wire للإصدارات من 21 إلى 25 ديسمبر 2026.",
-    "credit": "صورة معاينة مُعادة من إعلان Xbox Wire الرسمي في 18 ديسمبر 2026. لا يوجد فيديو رسمي مخصص لهذا التقويم مضمّن.",
+    "credit": "صورة معاينة مُعادة من إعلان Xbox Wire الرسمي في 18 ديسمبر 2026.",
     "imageCredit": "مرئي رسمي · XBOX WIRE",
     "source": "المصدر الرسمي: XBOX WIRE، Will Fulton، «Next Week on XBOX: New Games for December 21 to 25»، نُشر في 18 ديسمبر 2026؛ جرى التحقق من التواريخ والناشرين والأسعار والميزات في 20 ديسمبر.",
     "sourceName": "XBOX WIRE",

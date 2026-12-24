@@ -16,7 +16,7 @@ const fields = {
     "takeText": "أصبحت ست إضافات من Bethesda متاحة في Game Pass منذ 17 ديسمبر 2026: Starfield: Shattered Space وDOOM Eternal: The Ancient Gods وWolfenstein II: The Freedom Chronicles وPrey: Mooncrash وThe Evil Within: Season Pass وRAGE: The Scorchers & Wasteland Sewer Missions. وتشمل Ultimate وPremium الإضافات الست، وPC Game Pass أربعًا، وEssential حزمة DOOM Eternal وحدها. وتبقى الألعاب الأساسية مطلوبة حيث تنص الصفحة، ولا تاريخ انتهاء مُعلن.",
     "cover": "جيم باس · ست إضافات بيثيسدا",
     "imageAlt": "مرئي رسمي للعبة Starfield: Shattered Space مُعاد من إعلان Xbox Wire عن إضافات Bethesda.",
-    "credit": "صورة معاينة مُعادة من إعلان Xbox Wire الرسمي في 17 ديسمبر 2026. لا يوجد فيديو رسمي مخصص لهذه الإضافات مضمّن.",
+    "credit": "صورة معاينة مُعادة من إعلان Xbox Wire الرسمي في 17 ديسمبر 2026.",
     "imageCredit": "مرئي رسمي · XBOX WIRE",
     "source": "المصدر الرسمي: XBOX WIRE، Anne Lewis، «Six Bethesda DLC Packs Arrive for XBOX Game Pass»، نُشر في 17 ديسمبر 2026؛ جرى التحقق من الفئات والمنصات والألعاب الأساسية المطلوبة في 20 ديسمبر.",
     "sourceName": "XBOX WIRE",

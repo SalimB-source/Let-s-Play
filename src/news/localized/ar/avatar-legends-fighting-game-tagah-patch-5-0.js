@@ -17,7 +17,7 @@ const fields = {
     "takeText": "منذ 21 ديسمبر 2026، يضيف التحديث 5.0 للعبة Avatar Legends: The Fighting Game المقاتل تاغاه على PS5، مجانًا لمن يحمّله قبل 27 ديسمبر، ثم بسعر 6.99 دولار. ويضيف كذلك حلبة Jharana Temple (2.99 دولار) وحزمتين من أزياء الشخصيات المساندة بسعر 4.99 دولار لكل منهما.",
     "cover": "AVATAR LEGENDS · تاغاه",
     "imageAlt": "صورة رسمية لوصول تاغاه إلى Avatar Legends: The Fighting Game، منشورة على مدونة PlayStation.",
-    "credit": "صورة مأخوذة من الإعلان الرسمي لـ Gameplay Group International على مدونة PlayStation. تعذّر التحقق من مقاطع الفيديو في المنشور لهذا العدد: لا يوجد أي فيديو مضمّن.",
+    "credit": "صورة مأخوذة من الإعلان الرسمي لـ Gameplay Group International على مدونة PlayStation.",
     "imageCredit": "صورة رسمية · GAMEPLAY GROUP INTERNATIONAL",
     "source": "المصدر الرسمي: GAMEPLAY GROUP INTERNATIONAL، ثريا تيرنر، «Tagah Joins Avatar Legends: The Fighting Game on PS5»، مدونة PlayStation، نُشر في 21 ديسمبر 2026؛ تمت مراجعة محتوى التحديث 5.0 والأسعار وفترة المجانية في 23 ديسمبر.",
     "sourceName": "GAMEPLAY GROUP INTERNATIONAL",

@@ -101,7 +101,7 @@ export const dailyStories = {
     thumbnail: 'https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop',
     fallbackImage: art('tech-anthropic-safeguards'), imageAlt: 'Visuel de l’annonce Anthropic « Expanding our safeguards on AI research ».',
     imageCredit: 'VISUEL OFFICIEL · ANTHROPIC',
-    credit: 'Visuel repris de l’annonce officielle Anthropic du 18 décembre 2026. Aucune vidéo officielle n’est intégrée.',
+    credit: 'Visuel repris de l’annonce officielle Anthropic du 18 décembre 2026.',
     readTime: '3 MIN DE LECTURE', sentiment: 'mixed',
     keywords: 'ANTHROPIC CLAUDE GARDE-FOUS IA PRÉ-ENTRAÎNEMENT OPUS FABLE 5.2 RECHERCHE BLOQUÉE 18 DÉCEMBRE 2026',
   },

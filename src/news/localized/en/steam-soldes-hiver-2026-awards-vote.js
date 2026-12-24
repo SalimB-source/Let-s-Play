@@ -21,7 +21,7 @@ const fields = {
     "category": "GAMING · STEAM",
     "source": "Official Valve announcement, “December fun on Steam: Your Steam Replay, and more!”, published 15 December 2026; sale and Steam Awards schedule checked on 17 December.",
     "sourceDetail": "Read Valve’s official announcement",
-    "credit": "Preview visual from Steam News, reused from the official announcement. No trailer dedicated to the sale or the Steam Awards is embedded.",
+    "credit": "Preview visual from Steam News, reused from the official announcement.",
     "imageCredit": "OFFICIAL VISUAL · STEAM NEWS",
     "sourceName": "STEAM NEWS"
 };

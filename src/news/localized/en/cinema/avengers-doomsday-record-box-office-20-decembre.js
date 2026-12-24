@@ -17,7 +17,7 @@ const fields = {
     "takeText": "According to The Walt Disney Company, Avengers: Doomsday posted the biggest opening weekend in US and Canadian history ($365 million) and the second-biggest global debut of all time ($977.2 million), behind Avengers: Endgame. These figures, published on 20 December 2026 during the weekend, remain provisional.",
     "cover": "AVENGERS · DOOMSDAY",
     "imageAlt": "Visual published by The Walt Disney Company to announce Avengers: Doomsday’s opening weekend record.",
-    "credit": "Visual taken from The Walt Disney Company’s official announcement of 20 December 2026. The page’s video could not be checked for this edition: none is embedded.",
+    "credit": "Visual taken from The Walt Disney Company’s official announcement of 20 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · THE WALT DISNEY COMPANY",
     "source": "Official source: THE WALT DISNEY COMPANY, “‘Avengers: Doomsday’ Sets All-Time Domestic Opening Record, Second-Biggest Global Debut Ever”, published 20 December 2026 and updated on the 21st; figures, comparisons and statements checked on 23 December.",
     "sourceName": "THE WALT DISNEY COMPANY",

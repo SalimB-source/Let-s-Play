@@ -17,7 +17,7 @@ const fields = {
     "takeText": "أعلنت Capcom في 22 ديسمبر 2026 فتح الطلبات المسبقة على Echoes of Spencer، المحتوى القصصي الإضافي للعبة Resident Evil Requiem، وعلى Resident Evil Requiem Anniversary Edition، وكلاهما يصدر في 19 مارس 2027. يتقمص اللاعب دور كانين من فرقة Hound Wolf في مطاردة أوزويل إي. سبنسر مباشرة بعد Resident Evil Village. ولم يُذكر السعر في المنشور.",
     "cover": "RESIDENT EVIL · ECHOES OF SPENCER",
     "imageAlt": "صورة رسمية لـ Echoes of Spencer، المحتوى الإضافي للعبة Resident Evil Requiem، نشرتها Capcom على مدونة PlayStation.",
-    "credit": "صورة مأخوذة من منشور Capcom الرسمي على مدونة PlayStation بتاريخ 22 ديسمبر 2026. لا يوجد فيديو مضمّن: تعذّر التحقق من قناة العرض الدعائي في هذا العدد.",
+    "credit": "صورة مأخوذة من منشور Capcom الرسمي على مدونة PlayStation بتاريخ 22 ديسمبر 2026.",
     "imageCredit": "صورة رسمية · CAPCOM",
     "source": "المصدر الرسمي: CAPCOM، كريم شاوي، «Inside Echoes of Spencer with Resident Evil Requiem’s producer, pre-orders live today»، مدونة PlayStation، نُشر في 22 ديسمبر 2026؛ تمت مراجعة موعد الصدور ومحتوى النسخ وتصريحات ماساتو كومازاوا في 23 ديسمبر.",
     "sourceName": "CAPCOM",

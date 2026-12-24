@@ -16,7 +16,7 @@ const fields = {
     "takeText": "نشرت Microsoft في 21 ديسمبر 2026 الإصدار 28120.3816 من Windows 11 لقناة Insider Experimental (26H1)، وهو آخر إصدار في العام. ويجلب الترجمة المباشرة على شاشات برايل عبر «الراوي»، والصوت المجسم كامل النطاق مع الميكروفون في Bluetooth LE Audio، وحسابات وإجراءات في البحث. ولم يُحدَّد أي موعد للإصدار العام.",
     "cover": "WINDOWS 11 · الإصدار 28120",
     "imageAlt": "لقطة رسمية للبحث الجديد في Windows تعرض إجراء VPN وتحويلًا للوحدات وعملية حسابية مباشرة.",
-    "credit": "لقطة مأخوذة من المنشور الرسمي لـWindows Insider بتاريخ 21 ديسمبر 2026. لا يوجد فيديو رسمي مضمّن.",
+    "credit": "لقطة مأخوذة من المنشور الرسمي لـWindows Insider بتاريخ 21 ديسمبر 2026.",
     "imageCredit": "لقطة رسمية · MICROSOFT",
     "source": "المصدر الرسمي: MICROSOFT، Stephen Lines، «Announcing Experimental (26H1) build for 21 December 2026»، مدونة Windows Insider، نُشر في 21 ديسمبر 2026؛ المستجدات والقنوات واستراحة الأعياد رُوجعت في 22 ديسمبر.",
     "sourceName": "MICROSOFT",

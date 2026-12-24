@@ -17,7 +17,7 @@ const fields = {
     "takeText": "Capcom announced on 22 December 2026 the opening of pre-orders for Echoes of Spencer, the story DLC for Resident Evil Requiem, and for the Resident Evil Requiem Anniversary Edition, both releasing on 19 March 2027. Players control Canine, from the Hound Wolf Squad, on the hunt for Oswell E. Spencer right after Resident Evil Village. The price is not given in the post.",
     "cover": "RESIDENT EVIL · ECHOES OF SPENCER",
     "imageAlt": "Official visual of Echoes of Spencer, the Resident Evil Requiem DLC, published by Capcom on the PlayStation Blog.",
-    "credit": "Visual taken from Capcom’s official PlayStation Blog post of 22 December 2026. No video is embedded: the trailer’s channel could not be checked for this edition.",
+    "credit": "Visual taken from Capcom’s official PlayStation Blog post of 22 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · CAPCOM",
     "source": "Official source: CAPCOM, Karim Chaoui, “Inside Echoes of Spencer with Resident Evil Requiem’s producer, pre-orders live today”, PlayStation Blog, published 22 December 2026; release date, edition contents and Masato Kumazawa’s comments checked on 23 December.",
     "sourceName": "CAPCOM",

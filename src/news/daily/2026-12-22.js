@@ -127,7 +127,7 @@ export const dailyStories = {
     thumbnail: 'https://winblogs.thesourcemediaassets.com/sites/44/2026/12/12b-windowssearch.png',
     fallbackImage: art('tech-windows-insider-braille'), imageAlt: 'Capture officielle de la nouvelle recherche Windows avec une action VPN, une conversion d’unités et un calcul affichés directement.',
     imageCredit: 'CAPTURE OFFICIELLE · MICROSOFT',
-    credit: 'Capture reprise du billet officiel Windows Insider du 21 décembre 2026. Aucune vidéo officielle n’est intégrée.',
+    credit: 'Capture reprise du billet officiel Windows Insider du 21 décembre 2026.',
     readTime: '3 MIN DE LECTURE', sentiment: 'positive',
     keywords: 'WINDOWS 11 INSIDER BUILD 28120.3816 EXPERIMENTAL 26H1 SOUS-TITRES BRAILLE NARRATEUR BLUETOOTH LE AUDIO RECHERCHE WINDOWS MICROSOFT 21 DÉCEMBRE 2026',
   },

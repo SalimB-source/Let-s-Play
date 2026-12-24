@@ -21,7 +21,7 @@ const fields = {
     "category": "CINEMA · NETFLIX",
     "source": "Netflix Tudum, official launch page dated 17 December 2026 and trailer article published 7 November; cast, synopsis and availability verified.",
     "sourceDetail": "Read the official page and watch the trailer",
-    "credit": "Press image of the series provided by Netflix Tudum. The trailer is hosted on the official Netflix website, not on a verified YouTube channel.",
+    "credit": "Press image of the series provided by Netflix Tudum.",
     "imageCredit": "OFFICIAL VISUAL · NETFLIX",
     "sourceName": "NETFLIX TUDUM"
 };

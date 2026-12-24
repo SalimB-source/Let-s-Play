@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Muse Glimmer 1.5, published by Meta on 18 December 2026, is an open 30-billion-parameter model that runs locally on a single consumer GPU. It accepts images and video, targets agents and coding, and reaches a one-million-token context window with 32 GB of RAM in 4-bit quantisation according to Meta. The weights are under Apache 2.0, with the muse-inference engine open source.",
     "cover": "META · MUSE GLIMMER 1.5",
     "imageAlt": "Visual from the Meta research blog for the Muse Glimmer 1.5 announcement.",
-    "credit": "Visual reused from the official Meta announcement of 18 December 2026. No official video dedicated to this model is embedded.",
+    "credit": "Visual reused from the official Meta announcement of 18 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · META",
     "source": "Official announcement “Muse Glimmer 1.5: Pushing the Frontier of Local Agentic Models”, published 18 December 2026 on the Meta research blog; features, benchmarks and deployment checked on 20 December.",
     "sourceName": "META",

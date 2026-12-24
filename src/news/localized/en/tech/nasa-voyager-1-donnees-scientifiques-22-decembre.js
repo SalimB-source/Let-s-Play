@@ -17,7 +17,7 @@ const fields = {
     "takeText": "NASA announced on 22 December 2026 that Voyager 1 is sending science data again, a first since 14 November: telemetry returned on 8 December, the restart was commanded on the 17th and the first data arrived on the 19th. A clock issue and the antenna’s pointing remain to be fixed in 2027.",
     "cover": "VOYAGER 1 · DATA IS BACK",
     "imageAlt": "Artist’s concept of the Voyager probe in space, published by NASA.",
-    "credit": "NASA artist’s concept taken from the official Voyager mission blog post. No official video accompanies this post.",
+    "credit": "NASA artist’s concept taken from the official Voyager mission blog post.",
     "imageCredit": "ARTIST’S CONCEPT · NASA/JPL-CALTECH",
     "source": "Official source: NASA, “NASA’s Voyager 1 Returns Science Data to Earth Again”, Voyager mission blog (Jet Propulsion Laboratory), published 22 December 2026; fault timeline, next steps and distance checked on 23 December.",
     "sourceName": "NASA",

@@ -17,7 +17,7 @@ const fields = {
     "takeText": "Since 21 December 2026, patch 5.0 for Avatar Legends: The Fighting Game adds Tagah on PS5, free for anyone who downloads him before 27 December, then sold for $6.99. It also brings the Jharana Temple stage ($2.99) and two support skin packs at $4.99 each.",
     "cover": "AVATAR LEGENDS · TAGAH",
     "imageAlt": "Official visual of Tagah’s arrival in Avatar Legends: The Fighting Game, published on the PlayStation Blog.",
-    "credit": "Visual taken from Gameplay Group International’s official announcement on the PlayStation Blog. The post’s videos could not be checked for this edition: none is embedded.",
+    "credit": "Visual taken from Gameplay Group International’s official announcement on the PlayStation Blog.",
     "imageCredit": "OFFICIAL VISUAL · GAMEPLAY GROUP INTERNATIONAL",
     "source": "Official source: GAMEPLAY GROUP INTERNATIONAL, Soraya Turner, “Tagah Joins Avatar Legends: The Fighting Game on PS5”, PlayStation Blog, published 21 December 2026; patch 5.0 contents, prices and free period checked on 23 December.",
     "sourceName": "GAMEPLAY GROUP INTERNATIONAL",

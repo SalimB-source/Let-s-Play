@@ -21,7 +21,7 @@ const fields = {
     "category": "سينما · NETFLIX",
     "source": "Netflix Tudum، صفحة الإطلاق الرسمية المؤرخة 17 ديسمبر 2026 ومقال المقطورة المنشور في 7 نوفمبر؛ جرى التحقق من طاقم التمثيل والملخص والتوفر.",
     "sourceDetail": "اقرأ الصفحة الرسمية وشاهد المقطورة",
-    "credit": "صورة صحفية للمسلسل مقدّمة من Netflix Tudum. والمقطورة مستضافة على موقع Netflix الرسمي، وليس على قناة YouTube موثّقة.",
+    "credit": "صورة صحفية للمسلسل مقدّمة من Netflix Tudum.",
     "imageCredit": "مرئي رسمي · NETFLIX",
     "sourceName": "NETFLIX TUDUM"
 };

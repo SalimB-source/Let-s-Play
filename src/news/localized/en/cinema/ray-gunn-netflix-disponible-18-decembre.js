@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Ray Gunn, Brad Bird's animated film, has been available on Netflix since 18 December 2026, after a selected-cinema release on 4 December. Sam Rockwell, Scarlett Johansson and Tom Waits lead the voice cast. The film runs 1 h 59, is rated PG, and its trailer can be watched on Netflix Tudum.",
     "cover": "RAY GUNN · NETFLIX",
     "imageAlt": "Netflix press image showing Ray Gunn and Venus Nova in a futuristic vehicle for the film Ray Gunn.",
-    "credit": "Press image for the film supplied by Netflix Tudum. The trailer is hosted on the official Netflix site, not on a verified YouTube channel.",
+    "credit": "Press image for the film supplied by Netflix Tudum.",
     "imageCredit": "OFFICIAL VISUAL · NETFLIX",
     "source": "Netflix Tudum, article “Welcome to the Future: Brad Bird's Ray Gunn Is Now Streaming”, published 19 December 2026; synopsis, cast, runtime and availability checked on 20 December.",
     "sourceName": "NETFLIX TUDUM",

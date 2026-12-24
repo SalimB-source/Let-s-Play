@@ -17,7 +17,7 @@ const fields = {
     "takeText": "بحسب The Walt Disney Company، حقق Avengers: Doomsday أكبر عطلة افتتاحية في تاريخ الولايات المتحدة وكندا (365 مليون دولار) وثاني أكبر انطلاقة عالمية على الإطلاق (977.2 مليون دولار)، خلف Avengers: Endgame. وتبقى هذه الأرقام، المنشورة في 20 ديسمبر 2026 أثناء عطلة نهاية الأسبوع، أرقامًا مؤقتة.",
     "cover": "AVENGERS · DOOMSDAY",
     "imageAlt": "صورة نشرتها The Walt Disney Company للإعلان عن الرقم القياسي لأول عطلة نهاية أسبوع لفيلم Avengers: Doomsday.",
-    "credit": "صورة مأخوذة من الإعلان الرسمي لـ The Walt Disney Company بتاريخ 20 ديسمبر 2026. تعذّر التحقق من فيديو الصفحة لهذا العدد: لا يوجد أي فيديو مضمّن.",
+    "credit": "صورة مأخوذة من الإعلان الرسمي لـ The Walt Disney Company بتاريخ 20 ديسمبر 2026.",
     "imageCredit": "صورة رسمية · THE WALT DISNEY COMPANY",
     "source": "المصدر الرسمي: THE WALT DISNEY COMPANY، «‘Avengers: Doomsday’ Sets All-Time Domestic Opening Record, Second-Biggest Global Debut Ever»، نُشر في 20 ديسمبر 2026 وحُدّث في 21 منه؛ تمت مراجعة الأرقام والمقارنات والتصريحات في 23 ديسمبر.",
     "sourceName": "THE WALT DISNEY COMPANY",

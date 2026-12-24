@@ -38,7 +38,7 @@ export const dailyStories = {
     source: 'D’après les relevés de Zeltik repris par Nintendo Everything (17.10.2026), jeuxvideo.com (16.10.2026) et The Verge (14.10.2026), ainsi que la présentation officielle de Nintendo of America, consultés le 18.10.2026.',
     sourceUrl: 'https://nintendoeverything.com/the-legend-of-zelda-ocarina-of-time-switch-2-display-options/',
     sourceDetail: 'Lire le relevé de Nintendo Everything',
-    credit: 'Miniature et vidéo officielles : « The Legend of Zelda: Ocarina of Time – Overview Trailer – Nintendo Switch 2 », chaîne Nintendo of America (4:44), titre et chaîne vérifiés le 18.10.2026. Aucune vidéo officielle consacrée aux options d’affichage n’avait été publiée à cette date. Aucune image générée.',
+    credit: 'Miniature et vidéo officielles : « The Legend of Zelda: Ocarina of Time – Overview Trailer – Nintendo Switch 2 », chaîne Nintendo of America (4:44), titre et chaîne vérifiés le 18.10.2026. Aucune image générée.',
     sentiment: 'positive',
     keywords: 'gaming zelda ocarina of time nintendo switch 2 hud affichage standard pro master sans hud visée maintien bascule zL gyroscope sous-titres inversion saut x b vrr hdr docké 27 go zelda notes amiibo electric ocarina 5 novembre 2026 59,99',
   },

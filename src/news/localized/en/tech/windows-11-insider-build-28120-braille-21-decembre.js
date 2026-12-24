@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Microsoft released on 21 December 2026 Windows 11 build 28120.3816 for the Experimental (26H1) Insider channel, the last of the year. It brings live captions on Braille displays through Narrator, full-range stereo with the microphone on Bluetooth LE Audio, and calculations and actions in search. No public release date is given.",
     "cover": "WINDOWS 11 · BUILD 28120",
     "imageAlt": "Official screenshot of the new Windows Search showing a VPN action, a unit conversion and a calculation directly.",
-    "credit": "Screenshot taken from the official Windows Insider post of 21 December 2026. No official video is embedded.",
+    "credit": "Screenshot taken from the official Windows Insider post of 21 December 2026.",
     "imageCredit": "OFFICIAL SCREENSHOT · MICROSOFT",
     "source": "Official source: MICROSOFT, Stephen Lines, “Announcing Experimental (26H1) build for 21 December 2026”, Windows Insider blog, published 21 December 2026; new features, channels and holiday break checked on 22 December.",
     "sourceName": "MICROSOFT",

@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Six Bethesda DLC have been available in Game Pass since 17 December 2026: Starfield: Shattered Space, DOOM Eternal: The Ancient Gods, Wolfenstein II: The Freedom Chronicles, Prey: Mooncrash, The Evil Within: Season Pass and RAGE: The Scorchers & Wasteland Sewer Missions. Ultimate and Premium cover all six, PC Game Pass four, and Essential the DOOM Eternal pack alone. Base games remain required where the listing says so, and no end date is announced.",
     "cover": "GAME PASS · SIX BETHESDA DLC",
     "imageAlt": "Official Starfield: Shattered Space visual reused from the Xbox Wire announcement of the Bethesda DLC.",
-    "credit": "Preview visual reused from the official Xbox Wire announcement of 17 December 2026. No official video dedicated to these DLC is embedded.",
+    "credit": "Preview visual reused from the official Xbox Wire announcement of 17 December 2026.",
     "imageCredit": "OFFICIAL VISUAL · XBOX WIRE",
     "source": "Official source: XBOX WIRE, Anne Lewis, “Six Bethesda DLC Packs Arrive for XBOX Game Pass”, published 17 December 2026; plans, platforms and required base games checked on 20 December.",
     "sourceName": "XBOX WIRE",
