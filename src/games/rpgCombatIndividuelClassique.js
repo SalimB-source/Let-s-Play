@@ -4,7 +4,7 @@ import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInf
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur, meleeBloqueeParTireur, volanteHorsDePortee } from './rpgDefenseur.js';
-import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { attaqueDirecteSurLesLignes, champMax, lignesActives, nombreCorps, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
@@ -259,7 +259,7 @@ function sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible) {
     || attaquant.atk !== 1 || attaquant.pv !== 1
     || !estDefenseur(cible) || !cible.contreAttaque
     || cible.pv !== cible.pvMax || cible.pv < 4
-    || duel[cote].creatures.length !== 1 || duel[adv].creatures.length !== 1) return false;
+    || nombreCorps(duel, duel[cote]) !== 1 || nombreCorps(duel, duel[adv]) !== 1) return false;
   const vueCamp = (camp, { sansAttaquant = false, sansBlessure = false } = {}) => {
     const { main, deck, creatures, cimetiere, ...visible } = camp;
     return { ...visible, main: main.length, deck: deck.length,
@@ -306,7 +306,7 @@ function perteSansGain(duel, probe, cote, attaquant) {
   const carte = duelCardById(attaquant.carteId);
   if (carte?.destruction || carte?.tenacite || attaquant.tenaciteDisponible
     // Sur un champ plein, libérer une place peut avoir une valeur ultérieure.
-    || (duel.modeMana === RPG_MODE_MANA_ESSAI && duel[cote].creatures.length >= champMax(duel))
+    || (duel.modeMana === RPG_MODE_MANA_ESSAI && nombreCorps(duel, duel[cote]) >= champMax(duel))
     || probe[cote].creatures.some((e) => e.id === attaquant.id) || rpgVainqueur(probe)) return false;
   const vueDuel = (etat) => {
     const { joueur, sorcier, log, combatDeclare, combatFeed, combatAnimations, combatAnimationSeq, ...visible } = etat;
@@ -552,7 +552,7 @@ function premiereAttaqueDeVictoire(duel, cote, attaquantImpose = null) {
  * aucun autre effet défavorable identifiable. L'adversaire est supposé passer. */
 function ordreFurtifPlusUtile(duel, cote, cible, furtif, durable) {
   const adv = autre(cote);
-  if (duel.brouillardCombat || duel[cote].creatures.length !== 2 || duel[adv].creatures.length !== 1
+  if (duel.brouillardCombat || nombreCorps(duel, duel[cote]) !== 2 || nombreCorps(duel, duel[adv]) !== 1
     || !furtif.detruireFinDuTour || durable.detruireFinDuTour || durable.atk <= furtif.atk
     || !rpgPeutAttaquer(furtif) || !rpgPeutAttaquer(durable)
     || !ephemereBlesseSansAutrePerte(duel, cote, furtif, cible)) return false;

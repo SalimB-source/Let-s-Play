@@ -1,4 +1,5 @@
 import { cardById } from './rpgCards.js';
+import { rpgNiveauStructure } from './rpgStructuresNiveaux.js';
 
 /** Valeur des revenus futurs, pas de l'or déjà en poche. Lecture publique et
  * sans mutation : utilisable aussi dans les simulations des deux cerveaux. */
@@ -14,7 +15,7 @@ export function rpgValeurEconomieIA(duel, cote) {
   for (const [index, entite] of sources.entries()) {
     const site = cardById(entite.carteId).site;
     const attente = entite.siteEveille ? 0 : Math.max(0, entite.heures?.restants ?? site.compteurs ?? 0);
-    valeur += Math.max(0, horizon - attente * 2) * site.orParTour / (site.intervalleOr || 1)
+    valeur += Math.max(0, horizon - attente * 2) * (site.orParTour + Math.max(0, rpgNiveauStructure(entite) - 1)) / (site.intervalleOr || 1)
       * budget / (1 + index * 2);
   }
   // À faible vie face à une attaque forte, développer l'économie attend.

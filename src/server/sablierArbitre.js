@@ -171,6 +171,7 @@ export function etatInitial(deckHote, deckInvite, graine) {
     // sur une rangée que l'adversaire ne voit pas.
     lignes: true,
     etal: true,
+    structuresEvolutives: true,
     rng,
   });
   etat.hasard = { graine, compteur: consommes };

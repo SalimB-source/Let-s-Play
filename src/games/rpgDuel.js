@@ -9,6 +9,7 @@ import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
 import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal, rpgTailleEtal } from './rpgEtal.js';
+import { rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDeDepart, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
@@ -31,7 +32,7 @@ import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZon
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
-import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { nombreCorps, attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPayerPrix, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
@@ -646,7 +647,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
  */
-export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, lignes = false, etal = false } = {}) {
+export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, lignes = false, etal = false } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
   const identiteSorcier = essaiMana ? couleursManaEssai(sorcierDeck, sorcierCouleurs) : null;
@@ -659,6 +660,8 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     ...(essaiMana && lignes ? { lignes: true } : {}),
     // L'étal (`rpgEtal.js`) : même principe, un drapeau posé à la création.
     ...(essaiMana && etal ? { etal: true } : {}),
+    // Les Structures évolutives (`rpgStructuresNiveaux.js`) : même principe.
+    ...(essaiMana && structuresAuDepart ? { structuresEvolutives: true } : {}),
     ...(pvp ? { pvp: true } : {}),
     tour: 'joueur',
     numeroTour: 1,
@@ -716,8 +719,16 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     animationsOr: [],
   };
   hasardParDuel.set(duel, rng);
-  // Le premier tour reçoit le premier palier du revenu.
+  if (structuresEvolutives(duel)) {
+    for (const [cote, deck, couleurs] of [['joueur', joueurDeck, joueurCouleurs], ['sorcier', sorcierDeck, sorcierCouleurs]]) {
+      const structure = creerEntiteCreature(duelCardById(rpgStructureDeDepart(deck, couleurs)), duel);
+      Object.assign(structure, { emplacement: null, ready: true });
+      duel[cote].creatures.push(structure);
+    }
+  }
+  // Le premier tour reçoit son revenu, Structure de départ comprise.
   crediterRevenuDebutTour(duel);
+  crediterProductionSites(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
   // MOBA et PvP). Les éventuels atouts du sorcier s'ajoutent ensuite.
   const mainDepart = etalActif(duel) ? RPG_ETAL_TAILLE : essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
@@ -1007,7 +1018,7 @@ export function rpgPeutMulligan(duel, cote = 'joueur') {
   if (!duel.pvp && duel.tour !== 'joueur') return false;
   if (!duel[cote].main.length) return false;
   if (duel[cote].main.length !== (duel.mainDepart?.[cote] ?? 0)) return false;
-  return ['joueur', 'sorcier'].every((camp) => !duel[camp].creatures.length
+  return ['joueur', 'sorcier'].every((camp) => !nombreCorps(duel, duel[camp])
     && !duel[camp].terrains.length
     && !duel[camp].terrainPose
     && !duel[camp].cimetiere.length);
@@ -1087,6 +1098,16 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
   gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
+}
+/** L'or des Sites éveillés et des Structures du camp qui commence son tour. */
+function crediterProductionSites(duel) {
+  for (const site of duel[duel.tour].creatures) {
+    const config = duelCardById(site.carteId)?.site;
+    if (!site.siteEveille || site.pv <= 0 || !config?.orParTour) continue;
+    const revenu = rpgProchainRevenuSiteOr(site);
+    site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
+    if (revenu) gagnerOr(duel, duel.tour, revenu, site.name, origineGainOr(duel, duel.tour, site));
+  }
 }
 /** Une carte contrée rend à son propriétaire la moitié de son coût imprimé
  * en or, arrondie à l’inférieur. Ni les PV ni les sacrifices ne sont rendus.
@@ -1287,7 +1308,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
       places = casesLibresPour(duel[cote], modele, champMax(duel)).length;
     }
     const nombre = effet.remplirChamp
-      ? Math.max(0, champMax(duel) - duel[cote].creatures.length)
+      ? Math.max(0, champMax(duel) - nombreCorps(duel, duel[cote]))
       : Math.max(0, Math.floor(Number(effet.nombre) || 1));
     if (Math.min(places, nombre) < 1) return false;
   }
@@ -6499,7 +6520,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       const modele = jetonById(effet.jeton);
       if (!modele) return;
       const nombre = effet.remplirChamp
-        ? Math.max(0, champMax(duel) - duel[cote].creatures.length)
+        ? Math.max(0, champMax(duel) - nombreCorps(duel, duel[cote]))
         : Math.max(0, Math.floor(Number(effet.nombre) || 1));
       if (!nombre || duel.moba?.winner) return;
       const source = duel[cote].creatures.find((entite) => entite.id === sauf);
@@ -7840,6 +7861,46 @@ export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
   return rpgRenouvelerEtal(duel, cote, reserve);
 }
 
+/** Pourquoi cette Structure ne peut pas monter de niveau maintenant ; null si elle le peut. */
+export function rpgRefusAmeliorerStructure(duel, cote, entiteId) {
+  const camp = duel?.[cote];
+  const entite = camp?.creatures?.find((e) => e.id === entiteId);
+  if (!structuresEvolutives(duel) || duel.moba || !rpgNiveauStructure(entite) || entite.pv <= 0) return 'structure-invalide';
+  if ((duel.modeMana === RPG_MODE_MANA_ESSAI && !duel.manaEssaiDemarre) || !actionLibre(duel, cote)) return 'moment-invalide';
+  const prix = rpgPrixAmelioration(entite);
+  if (prix == null) return 'niveau-max';
+  if (camp.structureAmelioree) return 'structure-amelioree';
+  if ((camp.or ?? 0) < prix) return 'or';
+  return null;
+}
+
+/** Fait monter une Structure d'un niveau, une fois par tour. L'or en plus
+ * arrive au prochain début de tour. */
+export function rpgAmeliorerStructure(duel, cote, entiteId) {
+  const refus = rpgRefusAmeliorerStructure(duel, cote, entiteId);
+  if (refus) return { ok: false, raison: refus };
+  const camp = duel[cote];
+  const entite = camp.creatures.find((e) => e.id === entiteId);
+  const prix = rpgPrixAmelioration(entite);
+  camp.or -= prix;
+  camp.structureAmelioree = true;
+  entite.niveauStructure = rpgNiveauStructure(entite) + 1;
+  duel.log.push(`${cote === 'joueur' ? 'Vous améliorez' : 'Le sorcier améliore'} ${entite.name} au niveau ${entite.niveauStructure} pour ${prix} pièces d’or.`);
+  return { ok: true, entiteId, niveau: entite.niveauStructure, prix };
+}
+
+/** L'IA investit avant d'acheter, sauf si l'attaque adverse visible menace de
+ * la tuer sous peu : elle garde alors son or pour se défendre. */
+export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
+  const camp = duel?.[cote];
+  const structure = camp?.creatures?.find((e) => !rpgRefusAmeliorerStructure(duel, cote, e.id));
+  if (!structure) return { ok: false, raison: 'indisponible' };
+  const force = (c) => duel[c].creatures.reduce((n, e) => n + (e.pv > 0 && !estSite(e) ? Math.max(0, e.atk ?? 0) : 0), 0);
+  const menace = force(autre(cote)) - force(cote);
+  if (menace * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
+  return rpgAmeliorerStructure(duel, cote, structure.id);
+}
+
 /** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */
 export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
@@ -8309,7 +8370,7 @@ function placesLibresChamp(duel, cote) {
     const occupees = ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne)).filter((c) => c.occupant).length;
     return Math.max(0, champMax(duel) - occupees - (reservationsLargeur.get(duel[cote]) ?? 0));
   }
-  return Math.max(0, champMax(duel) - duel[cote].creatures.length - (reservationsInvocation.has(duel[cote]) ? 1 : 0));
+  return Math.max(0, champMax(duel) - nombreCorps(duel, duel[cote]) - (reservationsInvocation.has(duel[cote]) ? 1 : 0));
 }
 
 /**
@@ -9611,11 +9672,16 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     camp.prochaineArriveeAbordage = false;
     camp.prochaineArriveeAbordageSeuilPlein = false;
   }
+  // Une Structure posée sur une autre reprend son niveau : seule une
+  // destruction ou un départ au cimetière le fait perdre.
+  const niveauRepris = siteHorsChamp && remplacerSiteId && carte.structure
+    ? rpgNiveauStructure(camp.creatures.find((e) => e.id === remplacerSiteId)) : 0;
   if (siteHorsChamp && remplacerSiteId) {
     const remplacement = rpgRemplacerSite(duel, cote, remplacerSiteId);
     if (!remplacement.ok) return { ok: false, raison: 'site-slot-occupe' };
   }
   const entite = creerEntiteCreature(carte, duel);
+  if (niveauRepris > 1) entite.niveauStructure = niveauRepris;
   if (carte.kind === 'site' && !carte.structure) {
     entite.heures = {
       restants: Math.max(0, Math.trunc(Number(carte.site?.compteurs) || 0)),
@@ -13359,13 +13425,7 @@ function commencerNouveauTour(duel) {
   }
   campRevenu.toursRevenuOr = toursPasses + 1;
   crediterRevenuDebutTour(duel);
-  for (const site of duel[duel.tour].creatures) {
-    const config = duelCardById(site.carteId)?.site;
-    if (!site.siteEveille || site.pv <= 0 || !config?.orParTour) continue;
-    const revenu = rpgProchainRevenuSiteOr(site);
-    site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
-    if (revenu) gagnerOr(duel, duel.tour, revenu, site.name, origineGainOr(duel, duel.tour, site));
-  }
+  crediterProductionSites(duel);
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
   for (const entite of [...duel[duel.tour].creatures, ...prisonnieresMoba(duel, duel.tour)]) {
@@ -13418,6 +13478,7 @@ function commencerNouveauTour(duel) {
   }
   for (const cote of ['joueur', 'sorcier']) if (duel[cote].renfortsAscensionJoues) duel[cote].renfortsAscensionJoues = {};
   delete duel[duel.tour].etalRenouvele;
+  delete duel[duel.tour].structureAmelioree;
   duel[duel.tour].invocationNormaleJouee = false;
   duel[duel.tour].invocationsNormalesLignes = [];
   if (duel.moba) {
@@ -13845,6 +13906,7 @@ export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, options = 
 export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   const joue = [];
   rpgSorcierPrepareTerrain(duel);
+  rpgAmeliorerStructureIA(duel, 'sorcier');
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
