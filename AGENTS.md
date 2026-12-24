@@ -29,3 +29,7 @@ Dans une actu, le second intertitre (`h2b`) s'affiche entre `p2` et `p3` : il do
 ## Adresse officielle du site
 
 L'adresse officielle est `https://www.letsplay-dz.com`. Dans `public/sitemap.xml`, `robots.txt`, les balises et les métadonnées, ne jamais écrire l'adresse GitHub Pages (`salimb-source.github.io/Let-s-Play`), même si d'anciennes éditions ou d'anciens exemples l'utilisaient. Chaque nouvel article s'ajoute au sitemap sous la forme `https://www.letsplay-dz.com/news/<slug>`.
+
+## Mentions à ne jamais afficher
+
+Quand un article ou une review n'a pas de vidéo officielle, n'afficher aucun bloc vidéo ni aucun texte d'absence (« PAS DE VIDÉO », « aucune vidéo n'est intégrée », etc.) : la mention `pending` de `src/articleTrailers.js` reste une note interne, jamais rendue. Ne jamais afficher non plus le bandeau « RÉÉCRIT POUR LET’S PLAY » (ni ses traductions) en tête des articles.

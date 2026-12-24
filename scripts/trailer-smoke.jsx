@@ -125,7 +125,7 @@ export function renderArticle(key) {
     key,
     // L'article affiche-t-il un bloc bande-annonce (vidéo ou mention) ?
     rendered: Boolean(found),
-    pending: Boolean(/article-trailer--pending/.test(block)),
+    pending: /article-trailer--pending|article-trailer-pending/.test(html),
     heading: textOf(block, 'section-label'),
     players: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'src')),
     titles: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'title')),

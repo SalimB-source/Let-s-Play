@@ -367,9 +367,10 @@ for (const [key, story] of Object.entries(dailyStories)) {
   assert.equal(doc.querySelector('.article-cover img').getAttribute('src'), imageUrl(story.thumbnail));
   const entry = getArticleTrailerEntry(key);
   if (entry.pending) {
-    // Une actu sans vidéo officielle doit le dire dans le corps de l'article.
-    assert.equal(doc.querySelectorAll('.article-trailer iframe').length, 0, `${key} : aucun lecteur sans vidéo`);
-    assert.equal(doc.querySelector('.article-trailer-pending').textContent.includes(entry.pending), true, `${key} : mention d’absence`);
+    // Une actu sans vidéo officielle n'affiche aucun bloc vidéo ni mention
+    // d'absence (choix éditorial du 24.12.2026).
+    assert.equal(doc.querySelectorAll('.article-trailer').length, 0, `${key} : aucun bloc vidéo sans vidéo`);
+    assert.equal(doc.querySelector('.article-trailer-pending'), null, `${key} : aucune mention d’absence affichée`);
   } else {
     const first = entry.items[0];
     const players = doc.querySelectorAll('.article-trailer iframe');
@@ -545,12 +546,12 @@ assert.equal(legendsChoices[0].getAttribute('aria-pressed'), 'false');
 assert.ok(document.querySelector('.article-trailer-note').textContent.includes('version japonaise'));
 await act(async () => legendsRoot.unmount());
 
-// Le sélecteur d'une actu sans vidéo officielle affiche la mention d'absence.
+// Une actu sans vidéo officielle ne rend rien, pas même la mention d'absence.
 const anthropic = getArticleTrailerEntry('tech/anthropic-claude-faux-indice-philadelphie');
 const anthropicRoot = createRoot(document.querySelector('#video'));
 await act(async () => anthropicRoot.render(withLang(anthropic)));
 assert.equal(document.querySelectorAll('iframe').length, 0);
-assert.ok(document.querySelector('.article-trailer-pending').textContent.includes('Aucune vidéo officielle'));
+assert.equal(document.querySelector('.article-trailer'), null);
 await act(async () => anthropicRoot.unmount());
 
 console.log(`Édition du ${currentEditionDate} et archives quotidiennes : OK — articles, hubs, accueil, sitemap, archives, recherche, SEO et lecteurs.`);

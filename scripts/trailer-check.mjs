@@ -474,16 +474,17 @@ for (const key of rendered) {
   const page = renderArticle(key);
   const videos = entry.items || [];
 
-  check(`${key} : un bloc bande-annonce est rendu`, page.rendered, true);
-
   if (!videos.length) {
+    // Sans vidéo officielle, l'article n'affiche aucun bloc vidéo ni mention
+    // d'absence (choix éditorial du 24.12.2026).
+    check(`${key} : aucun bloc vidéo sans vidéo`, page.rendered, false);
     check(`${key} : aucun lecteur intégré`, page.players.length, 0);
     check(`${key} : aucune miniature demandée`, page.thumbs.length, 0);
-    check(`${key} : l’en-tête n’annonce pas une bande-annonce`, /BANDE-ANNONCE|TEASER|EXTRAIT/.test(page.heading || ''), false);
-    check(`${key} : l’en-tête dit l’absence de vidéo`, (page.heading || '').includes('PAS DE VIDÉO'), true);
-    check(`${key} : la mention d’absence est affichée telle quelle`, page.pendingText, entry.pending);
+    check(`${key} : aucune mention d’absence affichée`, page.pending, false);
     continue;
   }
+
+  check(`${key} : un bloc bande-annonce est rendu`, page.rendered, true);
 
   const first = videos[0];
   check(`${key} : un seul lecteur à la fois`, page.players.length + page.mediaPlayers.length, 1);
