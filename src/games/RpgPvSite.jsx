@@ -8,9 +8,11 @@ function pvAffiches(carte, entite) {
   return { expose, pv, blesse: expose && entite.pv < (entite.pvMax ?? entite.pv) };
 }
 
-/** PV d'une Structure ou d'un Site, dans le bouclier bleu des créatures.
+/** PV d'un Site, dans le bouclier bleu des créatures.
  * `pose` : sur la table, `main` : en main, sinon sur la carte agrandie. */
 export default function RpgPvSite({ carte, entite = null, pose = false, main = false }) {
+  // Une Structure est hors d'atteinte : elle n'a pas de PV à montrer.
+  if (carte?.structure) return null;
   const { expose, pv, blesse } = pvAffiches(carte, entite);
   const valeur = <><RpgCardStatIcon type="defense" /><span className="rpg-stat-value">{pv}</span></>;
   if (main) return (

@@ -2,7 +2,7 @@
  * Une couleur principale par deck ; une alliée complète les listes de
  * vingt cartes sans déroger aux quotas ni à l’audit Conquête. Chaque deck
  * contient exactement deux équipements distincts et conserve une majorité
- * de créatures ; chaque liste inclut deux structures économiques, un dragon de sa couleur principale, deux menaces supplémentaires
+ * de créatures ; chaque liste inclut un dragon de sa couleur principale, deux menaces supplémentaires
  * et des créatures portant les anciens sorts. Les identifiants restent stables ;
  * aucune liste personnelle sauvegardée n’est réécrite. */
 const deck = (id, name, elements, boxArt, description, cardIds) => Object.freeze({
@@ -17,8 +17,8 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'ronin-du-soleil-rouge', 'orc-des-cendres', 'vampire-des-braises',
       'tislit-des-aures', 'chien-du-guet', 'gardienne-des-portes-de-sable',
       'dragon-du-brasier', 'minotaure-du-tonnerre', 'tarek',
-      'javelot-du-beffroi', 'armure-de-cendres', 'atelier-des-deniers-ardents',
-      'echoppe-des-dinars', 'oni-de-la-fournaise', 'tengu-du-mont-ardent',
+      'javelot-du-beffroi', 'armure-de-cendres', 'ashigaru-des-braises',
+      'gardienne-des-portes-de-sable', 'oni-de-la-fournaise', 'tengu-du-mont-ardent',
       'susanoo', 'guetteur-du-beffroi',
     ]),
   deck('eau', 'Veille des marées', ['eau', 'neige'], 'drake-des-marees',
@@ -27,8 +27,8 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'viking-des-neiges', 'guerrier-au-bouclier-rond', 'volva-soigneuse',
       'gardien-viking-du-fjord', 'drake-des-marees', 'loup-briseur-de-banquise',
       'pilote-de-la-carreira', 'veilleuse-des-citernes', 'gardien-du-croissant-givre',
-      'hache-de-la-banquise', 'baton-des-citernes', 'comptoir-des-marees',
-      'mine-des-deniers-givres', 'valkyrie-des-glaces', 'veilleuse-des-citernes',
+      'hache-de-la-banquise', 'baton-des-citernes', 'porteuse-de-cruches',
+      'loup-des-neiges', 'valkyrie-des-glaces', 'veilleuse-des-citernes',
       'veilleur-des-citernes', 'leviathan',
     ]),
   deck('sable', 'Gardiens des pistes', ['sable', 'neige'], 'girafe-cuirasse-de-sel',
@@ -38,17 +38,17 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'chacal-de-la-garde-d-amayas', 'aksil-le-rempart-des-ergs', 'faucon-cuirasse-de-sel',
       'girafe-cuirasse-de-sel', 'lion-des-salines', 'chevalier-chien-des-salines',
       'lionne-des-pistes-royales', 'jitte-d-amayas', 'takouba-de-tin-hinan',
-      'echoppe-des-dinars', 'mine-des-deniers-givres', 'drakkar-a-tete-de-dragon',
+      'gardienne-des-portes-de-sable', 'loup-des-neiges', 'drakkar-a-tete-de-dragon',
       'scalde-des-runes', 'faucon-du-zenith',
     ]),
   deck('neige', 'Premier hiver', ['neige', 'tenebres'], 'dragon-du-givre',
-    'Vikings et soins protègent l’évolution de Haldor ; le Tribut des Ténèbres soutient le front avant l’arrivée de l’Ours du tonnerre et du dragon.', [
+    'Vikings et soins protègent l’évolution de Haldor ; les alliés des Ténèbres soutiennent le front avant l’arrivée de l’Ours du tonnerre et du dragon.', [
       'guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord',
       'archere-viking-du-givre', 'garde-du-voile', 'haldor-elu-des-tempetes',
       'chacal-du-seuil', 'scalde-des-runes', 'berserk-des-trois-hivers',
       'valkyrie-au-corbeau', 'dragon-du-givre', 'ours-du-tonnerre',
-      'hache-de-la-banquise', 'marteau-du-tonnerre', 'mine-des-deniers-givres',
-      'tribut-des-cryptes', 'valkyrie-des-glaces', 'valkyrie-des-neuf-nuits',
+      'hache-de-la-banquise', 'marteau-du-tonnerre', 'loup-des-neiges',
+      'scarabee-du-natron', 'valkyrie-des-glaces', 'valkyrie-des-neuf-nuits',
       'drakkar-a-tete-de-dragon', 'scalde-des-runes',
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
@@ -57,8 +57,8 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'porteur-de-la-plume', 'pretre-de-la-bouche', 'guetteur-corbeau',
       'veuve-des-urnes', 'gardien-des-sept-sceaux', 'dragon-de-la-malediction',
       'ounes-le-berger-des-ames', 'momie-de-lin', 'hibou-archer-des-ramures',
-      'khopesh-d-or', 'baton-des-citernes', 'tribut-des-cryptes',
-      'comptoir-des-marees', 'gardien-des-sept-sceaux', 'lecteur-du-dernier-nom',
+      'khopesh-d-or', 'baton-des-citernes', 'scarabee-du-natron',
+      'veilleuse-des-citernes', 'gardien-des-sept-sceaux', 'lecteur-du-dernier-nom',
       'pretre-de-la-bouche', 'ureus-du-seuil',
     ]),
 ]);

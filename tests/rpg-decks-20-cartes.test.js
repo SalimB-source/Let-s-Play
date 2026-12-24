@@ -49,7 +49,7 @@ for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES]) test(
   const cards = deck.cardIds.map(cardById);
   const armes = cards.filter(carteEstArme);
   assert.equal(armes.length, 2); assert.equal(new Set(armes.map(c => c.id)).size, 2);
-  assert.equal(cards.filter(c => c.structure).length, 2);
+  assert.equal(cards.filter(c => c.structure).length, 0);
   assert.ok(cards.filter(c => ['hero', 'creature'].includes(c.kind)).length >= 12);
   assert.ok(cards.filter(c => ['hero', 'creature'].includes(c.kind) && c.cost <= 3).length >= 6);
 });

@@ -1178,8 +1178,8 @@ export function articleData(key) {
     footerSource: articleFooterSource(story),
     galleries,
     // Bandes-annonces et teasers officiels : la liste vit dans
-    // src/articleTrailers.js. Une actu sans vidéo officielle rend la mention
-    // « aucune bande-annonce » plutôt qu'un bloc vide.
+    // src/articleTrailers.js. Une actu sans vidéo officielle ne rend aucun bloc
+    // vidéo ni mention d'absence.
     trailer: story.trailer || getArticleTrailerEntry(key),
     related: relatedListings(stories, key),
   };

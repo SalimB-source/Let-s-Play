@@ -1,12 +1,18 @@
 import { lectureDeck } from './rpgLectureDeck.js';
+import { cardById } from './rpgCards.js';
+import { cardArt } from './rpgCardArt.js';
+import { rpgStructureDuDeck } from './rpgStructuresNiveaux.js';
+import { RpgStructureLigne } from './RpgStructureNiveau.jsx';
 import './rpg-deck-bilan-moderne.css';
 
-const familles = { creatures: 'Créatures', armes: 'Armes', magies: 'Magies', structures: 'Structures', sites: 'Sites légendaires', terrains: 'Terrains' };
+const familles = { creatures: 'Créatures', armes: 'Armes', magies: 'Magies', sites: 'Sites légendaires', terrains: 'Terrains' };
 
 export default function RpgDeckLecture({ deck, onOpenCard }) {
   const lecture = lectureDeck(deck);
   const maximum = Math.max(1, ...lecture.courbe);
+  const structure = cardById(rpgStructureDuDeck(deck?.cardIds, deck?.structureId));
   return <section className="rpg-deck-lecture" aria-label="Comprendre ce deck">
+    <RpgStructureLigne carte={structure} artUrl={cardArt} onOpenCard={onOpenCard} />
     <div className="rpg-deck-lecture__repartition" aria-label="Types de cartes, exemplaires inclus">
       {Object.entries(familles).map(([id, nom]) => <div key={id}><b>{lecture.repartition[id]}</b><span>{nom}</span></div>)}
     </div>

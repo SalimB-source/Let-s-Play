@@ -1,19 +1,19 @@
 /** Les Structures évolutives : le cœur de l'économie du duel.
  *
- * Le revenu de base reste à 1 or par tour. Chaque camp commence avec une
- * Structure de niveau 1 de l'élément de son deck, et paie pour la faire monter :
- * une Structure produit autant d'or par tour que son niveau. Détruite, elle
- * emporte ses niveaux.
+ * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
+ * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
+ * la faire monter, et chaque niveau gagné ajoute 1 or par tour.
  *
- * L'état tient dans `duel.structuresEvolutives` (posé par la fabrique : une
- * partie déjà commencée garde le revenu par paliers), `entite.niveauStructure`
- * et `camp.structureAmelioree`. */
+ * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
+ * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
+ * `duel.structuresEvolutives` (posé par la fabrique : les leçons gardent le
+ * revenu par paliers), `structure.niveauStructure` et `camp.structureAmelioree`. */
 import { duelCardById } from './rpgCards.js';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 
-export const RPG_STRUCTURE_NIVEAU_MAX = 3;
+export const RPG_STRUCTURE_NIVEAU_MAX = 4;
 /** Prix du passage au niveau indiqué. */
-export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 3, 3: 5 });
+export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 2, 3: 4, 4: 6 });
 
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 
@@ -23,14 +23,21 @@ export function rpgNiveauStructure(entite) {
   return Math.max(1, Math.min(RPG_STRUCTURE_NIVEAU_MAX, Math.trunc(Number(entite.niveauStructure) || 1)));
 }
 
+/** Or produit chaque tour à un niveau donné. */
+export const rpgOrDuNiveau = (niveau) => Math.max(0, niveau - 1);
+
 /** Prix de la prochaine amélioration, ou null au niveau maximal. */
 export function rpgPrixAmelioration(entite) {
   const niveau = rpgNiveauStructure(entite);
   return niveau ? RPG_STRUCTURE_PRIX[niveau + 1] ?? null : null;
 }
 
-/** La Structure de départ : celle de l'élément le plus présent dans le deck. */
-export function rpgStructureDeDepart(deck = [], couleurs = null) {
+export const estStructure = (id) => Boolean(duelCardById(id)?.structure);
+
+/** La Structure d'un deck : celle qu'il a choisie, sinon celle de l'élément le
+ * plus présent dans ses cartes. */
+export function rpgStructureDuDeck(deck = [], choix = null, couleurs = null) {
+  if (estStructure(choix)) return choix;
   const compte = new Map();
   for (const id of deck) {
     const element = duelCardById(id)?.element;
@@ -41,8 +48,14 @@ export function rpgStructureDeDepart(deck = [], couleurs = null) {
     .reduce((mieux, s) => ((compte.get(s.element) ?? 0) > (compte.get(mieux.element) ?? 0) ? s : mieux)).id;
 }
 
-/** La carte telle qu'elle se lit à son niveau : seul l'or produit change. */
+/** L'arbitre range le deck d'une invitation en une seule liste : les vingt
+ * cartes, puis la Structure choisie. */
+export function rpgSeparerStructure(liste = []) {
+  return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };
+}
+
+/** La carte telle qu'elle se lit à son niveau : l'or produit s'y ajoute. */
 export function rpgCarteAuNiveau(carte, entite) {
   const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
-  return niveau > 1 ? { ...carte, text: carte.text.replace('gagnez 1 or', `gagnez ${niveau} or`) } : carte;
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrDuNiveau(niveau)} or. ${carte.text}` } : carte;
 }

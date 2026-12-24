@@ -3,6 +3,8 @@ import { RPG_DECKS_VERSION, decksApresReset } from './rpgDecksVersion.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
+import { rpgSansStructures } from './rpgStructures.js';
+import { estStructure } from './rpgStructuresNiveaux.js';
 /**
  * Les decks maison — les decks créés par le joueur dans l'atelier.
  *
@@ -126,7 +128,7 @@ export function normaliserDeckMaison(value) {
   const id = typeof value.id === 'string' && value.id.startsWith('maison-') ? value.id : null;
   if (!id) return null;
   const nomBrut = typeof value.nom === 'string' ? value.nom.trim().slice(0, RPG_DECK_NOM_MAX) : '';
-  const cardIds = (Array.isArray(value.cardIds) ? value.cardIds : [])
+  const cardIds = rpgSansStructures(Array.isArray(value.cardIds) ? value.cardIds : [])
     .filter((idCarte) => typeof idCarte === 'string' && (sortTransfere(idCarte) || equipementRetire(idCarte) || carteJouableSansTerrain(cardById(idCarte))));
   const boxArt = typeof value.boxArt === 'string' && cardById(value.boxArt) ? value.boxArt : null;
   const couleurs = couleursDeckMaison(cardIds);
@@ -140,6 +142,8 @@ export function normaliserDeckMaison(value) {
     name: nomBrut || 'Deck maison',
     boxArt,
     cardIds,
+    // La Structure choisie ; sans choix, celle de l'élément principal joue.
+    ...(estStructure(value.structureId) ? { structureId: value.structureId } : {}),
     ...(Array.isArray(value.migrationSorts) ? { migrationSorts: value.migrationSorts.filter((entree) => sortTransfere(entree?.retire) && (entree.ajoute === null || carteJouableSansTerrain(cardById(entree.ajoute)))).map(({ retire, ajoute }) => ({ retire, ajoute })).slice(0, 30) } : {}),
     ...(couleurs.length > 1
       ? { elements: couleurs }
@@ -303,6 +307,7 @@ export function peutAjouterCarte(cardId, cardIds, collection = null, comptes = n
   if (!carte) return { ok: false, raison: 'Carte inconnue.' };
   if (equipementRetire(cardId)) return { ok: false, raison: 'Cet équipement est retiré du jeu et ne peut plus être ajouté.' };
   if (sortTransfere(cardId)) return { ok: false, raison: 'Ce sort est devenu une capacité de créature et ne peut plus être ajouté.' };
+  if (carte.structure) return { ok: false, raison: 'La Structure se choisit à part, dans « Mon deck ».' };
   if (!carteJouableSansTerrain(carte)) return { ok: false, raison: 'Carte hors format : le mana est automatique, sans terrain.' };
   if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 20 cartes au maximum.' };
   if (collection && !collection.includes(cardId)) {
