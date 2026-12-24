@@ -99,8 +99,8 @@ export const RPG_PLATEAUX = [
     id: 'erg-du-sahara',
     nom: 'L’Erg du Sahara',
     lieu: 'Le grand désert, hors les murs',
-    fichier: 'plateau-erg-du-sahara-4k-v2.jpg',
-    resume: 'La rose des sables tracée à même la dune ; la lanterne de laiton, l’outre et la corde posées au bord du plateau.',
+    fichier: 'plateau-erg-du-sahara-4k-v3.jpg',
+    resume: 'Une halte de caravane dans les grandes dunes, vue de dessus : un soleil gravé cerclé de turquoises au milieu des dalles à demi mangées par le sable. De chaque côté, une tente de laine sombre, des palmiers, un feu de camp, le thé servi sur son plateau de laiton et des colonnes brisées. Le centre reste nu pour les cartes.',
   },
   {
     id: 'caravane-de-gourara',
@@ -447,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-17';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-18';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

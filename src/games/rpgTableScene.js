@@ -33,6 +33,7 @@ import { installerSoukVivant } from './rpgSoukVivant.js';
 import { installerCourVivante } from './rpgCourVivante.js';
 import { installerSablierVivant } from './rpgSablierVivant.js';
 import { installerVillageVivant } from './rpgVillageVivant.js';
+import { installerErgVivant } from './rpgErgVivant.js';
 import { installerCosmosVivant } from './rpgCosmosVivant.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
@@ -1388,7 +1389,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         tableMaterial = new THREE.MeshStandardMaterial({
           map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        const { mers, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, erg, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
         if (mers) vivant = installerMerPeinte(tableMaterial, mers);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
         else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
@@ -1398,6 +1399,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         else if (cour) vivant = installerCourVivante(tableMaterial, cour);
         else if (sablier) vivant = installerSablierVivant(tableMaterial, sablier);
         else if (village) vivant = installerVillageVivant(tableMaterial, village);
+        else if (erg) vivant = installerErgVivant(tableMaterial, erg);
         else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
         finishTable();

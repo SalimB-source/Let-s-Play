@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -228,6 +228,23 @@ test('le village viking a son relief modelé et anime eau, glaçons, braseros, f
   assert.equal(village.braseros.length, 4);
   assert.equal(village.foyers.length, 2, 'un trou à fumée par toit');
   assert.match(readFileSync(new URL('../src/games/rpgVillageVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+});
+
+test('l’Erg du Sahara a son relief modelé et anime dunes, tentes, palmes, feux et soleil gravé', () => {
+  const plateau = plateauParId('erg-du-sahara');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { erg } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(erg.dunes.length, 4, 'une dune par coin');
+  assert.equal(erg.tentes.length, 2);
+  assert.equal(erg.feux.length, theme.lights.length, 'une lumière par feu de camp');
+  assert.ok(erg.palmes.every(([x, , r]) => x + r < 400 || x - r > 800), 'les palmes laissent la place aux cartes');
+  assert.equal(erg.gemmes.length, 8);
+  assert.match(readFileSync(new URL('../src/games/rpgErgVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.ok(theme.particles.vx > 0, 'le vent pousse le sable vers la droite');
 });
 
 test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
