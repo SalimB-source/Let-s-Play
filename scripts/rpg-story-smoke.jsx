@@ -121,6 +121,7 @@ export async function checkRpgStory(assert) {
   // Chaque étage est lancé depuis le détail et prépare un duel dédié à son
   // identifiant, avec le deck et le sorcier prévus pour cet étage.
   await cliquer(etage('listes-1'), 'lancement de listes-1');
+  await cliquer(document.body.querySelector('[data-dialogue-gardien="listes-1"] [data-gardien-passer]'), 'fin du dialogue du gardien');
   const preparation = container.querySelector('.rpg-chargement-etage');
   assert.equal(preparation?.dataset.chargementEtage, 'listes-1',
     'la préparation annonce le duel neuf de l’étage choisi');

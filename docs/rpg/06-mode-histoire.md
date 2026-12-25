@@ -82,18 +82,21 @@ bouton de fermeture ramènent à la Conquête. Les anciennes destinations
 `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin
 qu’un ancien lien ouvre la Conquête.
 
-### Les enquêtes des tours (essai sur la Tour du Souk)
+### Les enquêtes des tours
 
-`src/games/rpgEnqueteTours.js` donne à une tour une énigme suivie d'étage en
-étage. Seule la Tour du Souk en a une ; une tour absente du registre garde ses
-deux scènes habituelles.
+`src/games/rpgEnquetesTextes.js` donne à chacune des douze tours une énigme
+suivie d'étage en étage ; `src/games/rpgEnqueteTours.js` la lit. Une tour
+absente du registre garderait ses deux scènes habituelles.
 
 - **Avant le duel**, le gardien parle une fois (`RpgDialogueGardien.jsx`), avec
   un bouton « Passer ». Le dernier gardien annonce le boss de la tour.
 - **Après la victoire**, il donne un indice sur l'écran de fin. La fiche des
   étages et la chronique rassemblent les indices.
 - **Au sommet**, le joueur fait un choix définitif. Il ajoute une réplique à
-  des scènes suivantes et une phrase à l'épilogue final.
+  des scènes suivantes et une phrase à l'épilogue final. La Tour des Souverains
+  n'a pas de choix propre : sa dernière scène pose celui de toute la Conquête.
+- **Les gardiens sans figure détourée** (Corbeau, Sablier renversé, Oubliée,
+  Souverains) parlent devant leur carte peinte, déclarée par `peinture`.
 
 `recitConquete` garde `choixTours` et `gardiensVus`. Une sauvegarde sans ces
 champs reste valide. Rien ici ne change un duel, un gain ou un verrou.

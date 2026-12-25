@@ -64,6 +64,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
       return React.createElement(RpgConqueteRecit, {
         progression: progressionCourante.progression,
         onLireScene: progressionCourante.enregistrerFragmentConquete,
+        onChoisirTour: progressionCourante.enregistrerChoixTour,
         onPlaySfx: jouerSfx,
         sauvegardeOk: progressionCourante.sauvegardeOk,
       });
@@ -116,10 +117,22 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
     assert.equal(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
       '« Suite » finit d’abord la réplique en cours');
-    await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
+    const etatsRendus = [];
+    const observateur = new dom.window.MutationObserver((mutations) => {
+      for (const { oldValue } of mutations) etatsRendus.push(Number(oldValue));
+    });
+    observateur.observe(scene, { subtree: true, attributeFilter: ['data-caracteres-visibles'], attributeOldValue: true });
+    // Hors de act() : on voit chaque rendu, comme le ferait le navigateur.
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    scene.querySelector('[data-conquete-suite]').click();
+    await wait(120);
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    observateur.disconnect();
+    assert.ok(etatsRendus.length > 0, 'la réplique suivante est rendue');
     assert.notEqual(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
       'puis « Suite » passe à la réplique suivante');
     assert.equal(lecteur().querySelectorAll('[data-conquete-texte]').length, 1, 'une seule réplique est à l’écran');
+    assert.equal(etatsRendus[0], 0, 'la nouvelle réplique s’écrit depuis zéro, sans éclair de texte entier');
     await passerEcriture();
     await act(async () => { await wait(80); });
     assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantAfficherTout,
@@ -162,7 +175,12 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     for (let clics = 0; clics < 20 && scene.querySelector('[data-conquete-suite]'); clics += 1) {
       await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
     }
-    await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
+    const reponses = scene.querySelectorAll('.rpg-conquete-lecture__choix button');
+    assert.equal(reponses.length, 2, 'le sommet de la première tour pose sa question');
+    await cliquer(reponses[0], 'première réponse');
+    assert.equal(scene.querySelector('[data-fin-conquete]')?.dataset.finConquete, 'rendre', 'la réponse ouvre sa conséquence');
+    await cliquer(scene.querySelector('[data-conquete-passer-ecriture], .rpg-conquete-lecture__principal'), 'fin de la conséquence');
+    if (lecteur()) await cliquer(scene.querySelector('.rpg-conquete-lecture__principal'), 'retour à la Conquête');
     dom.window.setPrefersReducedMotion(false);
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);

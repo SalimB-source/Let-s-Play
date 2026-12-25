@@ -173,6 +173,8 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         });
         assert.deepEqual(cadre, { etages: RPG_STORY_TOURS[0].etages.map(() => true), bouton: true, debordement: false }, `${width} : tous les étages et le bouton tiennent à l’écran`);
         await page.click('.rpg-etage-fiche__jouer');
+        await page.waitForSelector('dialog[data-dialogue-gardien][open]');
+        await page.click('[data-gardien-passer]');
         await page.waitForSelector('dialog[data-chargement-etage][open]');
         assert.equal(await page.$('.rpg-battle[data-scene="duel"]'), null, 'le duel attend les trois secondes');
         await page.waitForFunction(() => { const img = document.querySelector('.rpg-chargement-etage img'); return img?.complete && img.naturalWidth > 0; });
@@ -211,7 +213,9 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
           await page.waitForSelector('.rpg-battle[data-scene="duel"]');
           assert.ok(Date.now() - debut >= 2900, 'le délai réel de trois secondes précède le duel');
           assert.equal(await page.$('dialog[data-chargement-etage]'), null);
-          assert.equal(await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY), sauvegarde, 'le chargement ne donne aucune victoire');
+          const progression = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), RPG_STORY_STORAGE_KEY);
+          assert.deepEqual(progression.etagesVaincus, [], 'le chargement ne donne aucune victoire');
+          assert.deepEqual(progression.recitConquete.gardiensVus, ['listes-1'], 'seul le gardien entendu est retenu');
         }
 
 

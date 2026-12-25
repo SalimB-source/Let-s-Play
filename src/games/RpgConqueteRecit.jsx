@@ -96,21 +96,27 @@ const ECRAN_PORTRAIT = '(max-width: 899px) and (orientation: portrait)';
 
 /** Des sous-titres, pas un pavé : une ou deux phrases à la fois. */
 function decouper(texte) {
-  const phrases = texte.match(/[^.!?…]+[.!?…]+(?:\s»)?/g) ?? [texte];
-  return phrases.reduce((groupes, phrase) => {
+  // Chaque paragraphe garde ses propres passages : une tour, un souvenir.
+  return texte.split('\n\n').flatMap((paragraphe) => (paragraphe.match(/[^.!?…]+[.!?…]+(?:\s»)?/g) ?? [paragraphe]).reduce((groupes, phrase) => {
     const dernier = groupes.at(-1);
     if (dernier && dernier.length + phrase.length <= 120) groupes[groupes.length - 1] = `${dernier} ${phrase.trim()}`;
     else groupes.push(phrase.trim());
     return groupes;
-  }, []).map((passage) => ({ texte: passage }));
+  }, [])).map((passage) => ({ texte: passage }));
 }
 
 function repliquesDeScene(scene, choixTours) {
-  return [...decouper(scene.narration), ...scene.dialogues, ...echosDeScene(scene.id, choixTours)];
+  const echos = echosDeScene(scene.id, choixTours);
+  // Au dénouement, les témoins parlent avant le dernier mot de l'Atlas.
+  return [...decouper(scene.narration), ...(scene.choixFinal ? [...echos, ...scene.dialogues] : [...scene.dialogues, ...echos])];
 }
 
 function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
-  const [visibles, setVisibles] = useState(0);
+  const [frappe, setFrappe] = useState({ cle: null, nombre: 0 });
+  // Une nouvelle réplique part de zéro dès son premier rendu : sans la clé,
+  // la longueur de la précédente la montrerait entière un instant.
+  const visibles = frappe.cle === cleLecture ? Math.min(frappe.nombre, texte.length) : 0;
+  const setVisibles = (nombre) => setFrappe({ cle: cleLecture, nombre });
   const minuteurRef = useRef(null);
   const onPlaySfxRef = useRef(onPlaySfx);
   onPlaySfxRef.current = onPlaySfx;

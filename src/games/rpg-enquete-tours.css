@@ -8,6 +8,10 @@
 .rpg-gardien__figure { position: absolute; bottom: 0; left: 50%; height: min(86%, 900px); max-width: 100%; object-fit: contain; object-position: bottom; transform: translateX(-50%); filter: brightness(.72); transition: filter .3s ease; }
 .rpg-gardien__figure.is-parle { filter: brightness(1.05); }
 .rpg-gardien :is(h2, p, strong, button) { font-family: 'Alegreya Sablier', Georgia, serif !important; }
+/* Un gardien peint : sa carte s'ouvre sur son propre décor, sans cadre. */
+.rpg-gardien--peinture .rpg-gardien__decor { inset: -5%; width: 110%; height: 110%; filter: brightness(.38) blur(18px); }
+.rpg-gardien--peinture .rpg-gardien__figure { top: 0; bottom: auto; height: 100%; width: auto; max-width: none; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.rpg-gardien--peinture .rpg-gardien__figure:not(.is-parle) { filter: brightness(.88); }
 /* Une voix sans visage : la salle s'éteint et le gardien n'est plus qu'une silhouette. */
 .rpg-gardien--ombre .rpg-gardien__decor { filter: brightness(.22) sepia(.6); }
 .rpg-gardien--ombre .rpg-gardien__figure { filter: brightness(.22); }
@@ -24,7 +28,7 @@
 .rpg-gardien button.rpg-gardien__suite { border-color: #f9dfab; background: #e3c389; color: #241a0e; }
 .rpg-gardien button:focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
 @keyframes rpg-gardien-replique { from { opacity: 0; } to { opacity: 1; } }
-@media (orientation: portrait) { .rpg-gardien__figure { bottom: 110px; height: 72%; } .rpg-gardien__bulle footer button { flex: 1; } }
+@media (orientation: portrait) { .rpg-gardien__figure { bottom: 110px; height: 72%; } .rpg-gardien--peinture .rpg-gardien__figure { top: 0; height: 78%; mask-image: linear-gradient(#000 78%, transparent); -webkit-mask-image: linear-gradient(#000 78%, transparent); } .rpg-gardien__bulle footer button { flex: 1; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .rpg-gardien__figure { height: 96%; }
   .rpg-gardien__bulle p { min-height: 0; margin-top: 3px; font-size: 18px; }
@@ -34,6 +38,7 @@
 /* L'aveu du gardien battu, sur l'écran de victoire. */
 .rpg-aveu { flex: none; display: flex; gap: 14px; overflow: hidden; border: 1px solid #ddc18b55; border-radius: 12px; background: #1b2028; }
 .rpg-aveu img { flex: none; align-self: flex-end; width: 92px; height: 128px; object-fit: cover; object-position: top; }
+.rpg-aveu img.is-peinture { align-self: stretch; height: auto; min-height: 128px; }
 .rpg-aveu > div { min-width: 0; padding: 12px 14px 12px 0; }
 .rpg-aveu strong { color: #f0cf8e; font: 600 13px/1.3 system-ui; }
 .rpg-overlay .rpg-aveu p { max-width: none; margin: 4px 0 8px; color: #fbf3e2; font: 400 16px/1.4 Georgia, serif; }
