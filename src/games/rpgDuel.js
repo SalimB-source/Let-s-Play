@@ -3963,6 +3963,13 @@ function journaliserAnimationCombat(duel, animation) {
   return seq;
 }
 
+/** La mort d'une créature sous un effet (sort, capacité, poison, brûlure) et
+ * l'élément qui la consume. Purement visuel ; le combat ordinaire se tait. */
+function journaliserMortParEffet(duel, cote, entite, elements, sourceCarteId = null) {
+  const element = normaliserCouleurs(elements)[0];
+  if (element) journaliserAnimationCombat(duel, { type: 'mort-elementaire', cote, entiteId: entite.id, element, sourceCarteId });
+}
+
 /** L'excédent d'un Overkill, une fois ses vraies victimes connues : les
  * créatures blessées derrière la cible, et le sorcier (ou sa voie). */
 function journaliserOverkill(duel, source, cible, derriere, { sorcier = false, voie = null } = {}) {
@@ -4390,6 +4397,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
         sources: blessure.sources,
         campsSourcesOr: blessure.campsSourcesOr,
         attaqueSources: blessure.attaqueSources,
+        effetVisuel: blessure.effetsVisuels?.at(-1) ?? null,
       });
     } else {
       furieuses.push({ entite, recus, cote, sources: blessure.sources });
@@ -4436,6 +4444,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // MOBA combat deaths must pay Cargaison just like other death paths.
     if (duel.moba) declencherCargaison(duel, mort.cote, mort.entite, true);
     journaliserDestruction(duel, mort.entite, mort.sourceElements);
+    if (mort.effetVisuel) journaliserMortParEffet(duel, mort.cote, mort.entite, mort.effetVisuel.elements, mort.effetVisuel.sourceCarteId);
     mort.declencherArme = armeDePorteurMort(duel, mort.cote, mort.entite);
     camp.creatures = camp.creatures.filter((candidate) => candidate.id !== mort.entite.id);
     const exilee = placerCarteMorte(duel, mort.cote, mort.entite);
@@ -8064,8 +8073,11 @@ function indemniserPerteDistance(duel, cote, entite, sourceCote, tueur = null) {
     gagnerOr(duel, cote, compensation, `perte de ${entite.name}`, origine, 'destruction');
   }
 }
-function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false) {
-  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || ((detruireSiteLegendaire && estSiteLegendaire(entite)) || (detruireSiteLegendaire === 'faille-spatiale' && estSite(entite))))) indemniserPerteDistance(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel), tueur);
+function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false, effetMortel = { elements: sourceElements }) {
+  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || ((detruireSiteLegendaire && estSiteLegendaire(entite)) || (detruireSiteLegendaire === 'faille-spatiale' && estSite(entite))))) {
+    indemniserPerteDistance(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel), tueur);
+    if (effetMortel) journaliserMortParEffet(duel, cote, entite, effetMortel.elements, effetMortel.sourceCarteId);
+  }
   rejoindreCimetiere(duel, cote, entite, sourceElements, 'est détruite et rejoint le cimetière.', declenchements, tueur, detruireSiteLegendaire);
 }
 
@@ -8649,7 +8661,8 @@ export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement =
     // À 0 PV la créature meurt vraiment : Tenacité ne refuse plus la
     // destruction, elle promet seulement une renaissance au prochain tour.
     // Une morte ne s'enflamme donc jamais de Furie.
-    enterrer(duel, cote, entite, elements, null, sourceCreature, sourceCote, failleSite ? 'faille-spatiale' : false);
+    enterrer(duel, cote, entite, elements, null, sourceCreature, sourceCote, failleSite ? 'faille-spatiale' : false,
+      sourceType === 'attaque' ? null : { sourceCarteId, elements: { poison: 'poison', brulure: 'braise' }[sourceType] ?? elements });
     mortelle = true;
   } else {
     declencherBonusBlessureReelle(duel, entite, degatsReels);

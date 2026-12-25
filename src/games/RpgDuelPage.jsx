@@ -92,6 +92,8 @@ import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTo
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgCoups from './RpgCoups.jsx';
+import RpgMorts from './RpgMorts.jsx';
+import { DUREE_MORTS, elementsDesMorts, mortsVisuelles } from './rpgMorts.js';
 import { DUREE_COUPS, coupsVisuels } from './rpgCoups.js';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import useDecorFige from './useDecorFige.js';
@@ -2551,7 +2553,7 @@ export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetN
       {/* Les particules suivent les éléments de la créature. La prise en cale
           n'est pas une mort : elle conserve uniquement sa chaîne. Le calque
           frère partage la géométrie et le cycle de vie du fantôme. */}
-      {!prise && !effet.bruleeParBraise && (
+      {!prise && !effet.mortElement && !effet.bruleeParBraise && (
         <span
           className="rpg-carte-delitee"
           aria-hidden="true"
@@ -2575,7 +2577,7 @@ export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetN
       )}
       {/* Conserver les flammes d'une source Braise, mais laisser les autres
           éléments de la victime se voir au travers, hybrides comprises. */}
-      {!prise && effet.bruleeParBraise && cardColors(carteDetruite).some((element) => element !== 'braise') && (
+      {!prise && !effet.mortElement && effet.bruleeParBraise && cardColors(carteDetruite).some((element) => element !== 'braise') && (
         <span className="rpg-adieu-complement" aria-hidden="true" style={geometrie}>
           {GRAINS_DELITEMENT.map((grain, index) => (
             <i key={index} className="rpg-carte-delitee__grain" data-element={rpgElementParticule(carteDetruite, index)}
@@ -2584,7 +2586,7 @@ export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetN
         </span>
       )}
       <div
-        className={`rpg-card-destruction-fx${effet.ecu ? ' is-ecu' : ''}${prise ? ' is-abordage' : ''}${prise && !vecteur ? ' is-abordage-attente' : ''} ${cardFrameClass(carteDetruite)} ${cardMotifClass(carteDetruite)}${effet.bruleeParBraise ? ' is-burning' : ''}${effet.impactCombat ? ' is-impact-combat' : ''}`}
+        className={`rpg-card-destruction-fx${effet.ecu ? ' is-ecu' : ''}${prise ? ' is-abordage' : ''}${prise && !vecteur ? ' is-abordage-attente' : ''} ${cardFrameClass(carteDetruite)} ${cardMotifClass(carteDetruite)}${effet.bruleeParBraise ? ' is-burning' : ''}${effet.impactCombat ? ' is-impact-combat' : ''}${effet.mortElement ? ' is-mort-elementaire' : ''}`}
         data-rpg-destroyed-id={effet.entityId}
         data-destruction-source={effet.bruleeParBraise ? 'braise' : undefined}
         aria-hidden="true"
@@ -7635,11 +7637,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [impactEcran, setImpactEcran] = useState(null);
   const [projectilesVisibles, setProjectilesVisibles] = useState([]);
   const [coupsVisibles, setCoupsVisibles] = useState([]);
+  const [mortsVisibles, setMortsVisibles] = useState([]);
   const [sortsZoneVisibles, setSortsZoneVisibles] = useState([]);
   const positionsProjectilesRef = useRef({ duel: null, positions: new Map() });
   useEffect(() => {
     setProjectilesVisibles([]);
     setCoupsVisibles([]);
+    setMortsVisibles([]);
     setSortsZoneVisibles([]);
     setImpactsCombatClassique([]);
     positionsProjectilesRef.current = { duel: null, positions: new Map() };
@@ -8658,6 +8662,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setImpactEcran(null);
     setProjectilesVisibles([]);
     setCoupsVisibles([]);
+    setMortsVisibles([]);
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     setGelMasseFx(null);
@@ -8880,7 +8885,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const decor3dVisible = decor3dActif;
   // Un effet qui couvre la table a besoin de toute la machine : le décor animé
   // se fige le temps de l'effet, puis reprend là où il en était.
-  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || tempetesSableZone.length || gelMasseFx);
+  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || mortsVisibles.length || tempetesSableZone.length || gelMasseFx);
   useDecorFige(tableRef, effetDeZoneEnCours);
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
@@ -10564,6 +10569,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setImpactEcran(null);
     setProjectilesVisibles([]);
     setCoupsVisibles([]);
+    setMortsVisibles([]);
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
@@ -10965,6 +10971,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }
     }
     const disparues = mouvementReduit ? [] : cartesDisparues;
+    // Tuée par un effet : l'élément emporte la carte, sur un seul calque par
+    // action. Ces cartes n'ont plus besoin de la roue ni de la lame de sable.
+    const elementsMorts = elementsDesMorts(animationsCombatNouvelles, (id) => avant.find((entite) => entite.entityId === id)?.camp);
+    const morts = mortsVisuelles(sequenceAnimationRef.current + 1, animationsCombatNouvelles,
+      disparues.filter((entite) => !prises.has(entite.entityId))
+        .map((entite) => ({ ...entite, face: entite.faceTable })), elementsMorts);
+    if (morts) {
+      setMortsVisibles((courants) => [...courants, morts].slice(-4));
+      programmerNettoyageVisuel(() => {
+        setMortsVisibles((courants) => courants.filter((effet) => effet !== morts));
+      }, dureeAnimation(DUREE_MORTS));
+    }
+    const emportees = new Set(morts?.morts.map((mort) => mort.entityId));
     // La roue de feu : seules les blessures **parues depuis la dernière action
     // animée** comptent. Une brûlure ancienne reste dans le journal, mais elle
     // ne rallume plus rien — sans quoi la moindre action de la créature (une
@@ -10986,7 +11005,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? apres.pv === blessure.pvApres
             && (apres.bouclier ?? 0) === blessure.bouclierApres
           : blessure.mortelle;
-        if (fraiche) brulees.set(entite.entityId, entite);
+        if (fraiche && !emportees.has(entite.entityId)) brulees.set(entite.entityId, entite);
       }
     }
     // Le Sable, comme la Braise, se lit dans les éléments de la blessure. Un
@@ -11011,7 +11030,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? apres.pv === blessure.pvApres
             && (apres.bouclier ?? 0) === blessure.bouclierApres
           : blessure.mortelle;
-        if (fraiche) sableuses.set(entite.entityId, entite);
+        if (fraiche && !emportees.has(entite.entityId)) sableuses.set(entite.entityId, entite);
         // La vague de zone : la blessure nomme la carte du coup, et la portée
         // de cette carte dit qu'elle balaie un camp entier. Le côté balayé est
         // celui de la victime, jamais celui du lanceur : un sort qui inclut
@@ -11114,6 +11133,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         effectId: `${token}-${entite.entityId}`,
         bruleeParBraise: entitesBrulees.has(entite.entityId),
         impactCombat: impactsCombat.has(entite.entityId),
+        mortElement: emportees.has(entite.entityId) ? elementsMorts.get(entite.entityId) : null,
         flammeJouee: feuVientDeSonner && entitesBrulees.has(entite.entityId),
         // Date de péremption : l'image d'une carte détruite n'est qu'un adieu.
         // Trois voies la retirent (fin d'animation, minuterie, ménage), la
@@ -15916,6 +15936,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         {sortsZoneVisibles.map(effet => <RpgSortZoneFx key={effet.id} effet={effet} />)}
         {coupsVisibles.map((effet) => <RpgCoups key={effet.id} effet={effet} />)}
+        {mortsVisibles.map((effet) => <RpgMorts key={effet.id} effet={effet} />)}
 
         <RpgFailleSpatiale duel={duel} surfaceRef={tableRef} />
         <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />

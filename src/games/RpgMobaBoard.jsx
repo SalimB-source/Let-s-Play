@@ -79,17 +79,19 @@ import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
 import RpgTonnerre from './RpgTonnerre.jsx';
 import { DUREE_TONNERRE } from './rpgTonnerre.js';
 import RpgCoups from './RpgCoups.jsx';
+import RpgMorts from './RpgMorts.jsx';
+import { DUREE_MORTS } from './rpgMorts.js';
 import { DUREE_COUPS } from './rpgCoups.js';
 import { SortSceau } from './rpgSortSignature.jsx';
 import RpgPvSite from './RpgPvSite.jsx';
-import { cardArt, cardArtEntite } from './rpgCardArt.js';
+import { cardArt, cardArtEntite, cardArtSurTable } from './rpgCardArt.js';
 import { actualiserStatsApercu } from './rpgApercuStatistiques.js';
 import { armesPortees } from './rpgCardStacks.js';
 import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
 import { sonSortAuLancement } from './rpgSortAudio.js';
 import { rpgSonsResolutionCombat, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
 import { rpgMobaCombatFeedback, rpgMobaFusionnerFeedback } from './rpgMobaCombatFeedback.js';
-import { rpgMobaProjectiles, rpgMobaSignatures, rpgMobaTonnerres, rpgMobaCoups, rpgMobaChocEchange } from './rpgMobaCinematiques.js';
+import { rpgMobaProjectiles, rpgMobaSignatures, rpgMobaTonnerres, rpgMobaCoups, rpgMobaMorts, rpgMobaElementsMorts, rpgMobaChocEchange } from './rpgMobaCinematiques.js';
 import { rpgMobaPositionsContreAttaque, rpgMobaCiblesContreAttaque } from './rpgMobaContreAttaque.js';
 import { rpgMobaPositionsImpact, rpgMobaImpactIndividuel, rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { rpgMobaSoinsCreatures, rpgMobaSoinsVoies, rpgMobaBoucliersAjoutes } from './rpgMobaSoutien.js';
@@ -423,6 +425,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [signaturesVisuelles, ajouterSignatures, effacerSignatures] = useEffetsTemporairesMoba(1000);
   const [tonnerresVisibles, ajouterTonnerres, effacerTonnerres] = useEffetsTemporairesMoba(DUREE_TONNERRE);
   const [coupsVisibles, ajouterCoups, effacerCoups] = useEffetsTemporairesMoba(DUREE_COUPS);
+  const [mortsVisibles, ajouterMorts, effacerMorts] = useEffetsTemporairesMoba(DUREE_MORTS);
   const [chocsVisuels, ajouterChocs, effacerChocs] = useEffetsTemporairesMoba(700);
   const [secousseEcran, ajouterSecousseEcran, effacerSecousseEcran] = useEffetsTemporairesMoba(900);
   const sequenceSecousse = useRef(0);
@@ -801,7 +804,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     cartes: duel.moba.lanes.flatMap((lane) => ['joueur', 'sorcier'].flatMap((side) =>
       lane.slots[side].flatMap((id, slot) => {
         const entity = id && getEntity(side, id);
-        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, gelee: entity.gelToursRestants > 0, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere, ecu: estDefenseur(entity),
+        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, gelee: entity.gelToursRestants > 0, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere, ecu: estDefenseur(entity), face: cardArtSurTable(entity, 1),
           faceAvantImpact: instantaneCarteOrbe(terrainRef.current?.querySelector(`[data-moba-entity="${id}"] .rpg-card, [data-moba-entity="${id}"] button`), terrainRef.current),
         }] : [];
       }))),
@@ -817,6 +820,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       () => montrerDestructions(avant, impactCombat, sacrificeIds, entiteArriveeId, sacrificesDejaAnimes, true),
     )) return;
     if ((duel.combatAnimations ?? []).some((event) => event.id > avant.animationSeq && event.type === 'foudre-activation')) onPlaySfx?.('foudre_marteau');
+    // Une créature tuée par un effet part avec son élément : ni roue ni lame.
+    const elementsMorts = rpgMobaElementsMorts(avant, duel);
     if (!rpgAnimationsReduites()) {
       const ripostes = rpgMobaCiblesContreAttaque(avant, duel);
       ajouterRipostes(Object.fromEntries(ripostes.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
@@ -826,7 +831,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       ajouterTonnerres(Object.fromEntries(rpgMobaTonnerres(avant, duel, signatures).map((effet) => [`${++sequenceFx.current}-tonnerre`, effet])));
       const coups = rpgMobaCoups(avant, duel);
       if (coups) ajouterCoups({ [`${++sequenceFx.current}-coups`]: coups });
-      ajouterSignatures(Object.fromEntries(signatures.filter((effet) => effet.type !== 'foudre').map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
+      ajouterSignatures(Object.fromEntries(signatures.filter((effet) => effet.type !== 'foudre' && !elementsMorts.has(effet.entityId)).map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
     }
     const sorties = rpgMobaSorties(avant, rpgRenvoisEnMain(duel), rpgExils(duel), duel)
       .filter((item) => !sacrificeIds.includes(item.entityId)
@@ -864,11 +869,14 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       const carteAvant = avant.cartes.find((item) => item.entityId === event.entityId);
       if (!carteAvant || idsAnimes.has(event.entityId) || sorties.some((sortie) => sortie.entityId === event.entityId)
         || duel[carteAvant.side].creatures.some((item) => item.id === event.entityId)) return [];
-      return [{ ...carteAvant, pleinEmplacement: true, impactCombat, bruleeParBraise: event.sourceElements.includes('braise'), effectId: `${++sequenceFx.current}-${event.entityId}` }];
+      return [{ ...carteAvant, pleinEmplacement: true, impactCombat, mortElement: elementsMorts.get(event.entityId) ?? null, bruleeParBraise: event.sourceElements.includes('braise'), effectId: `${++sequenceFx.current}-${event.entityId}` }];
     });
     if (!disparues.length && !victimes.length) return;
     onPlaySfx?.(disparues.some((item) => item.bruleeParBraise) ? 'flame_gust' : 'destruction_hit');
-    if (!rpgAnimationsReduites()) setFantomes((old) => [...old, ...disparues]);
+    if (rpgAnimationsReduites()) return;
+    const morts = rpgMobaMorts(avant, duel, disparues, elementsMorts);
+    if (morts) ajouterMorts({ [`${++sequenceFx.current}-morts`]: morts });
+    setFantomes((old) => [...old, ...disparues]);
   };
   const confirmerMulligan = () => {
     const result = rpgMobaMulligan(duel, mulliganSide, mulliganIndices);
@@ -1528,7 +1536,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     declarer(prochaine.id, prochaine.cibleId, prochaine.voie);
   };
 
-  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerTonnerres(); effacerCoups(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
+  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerTonnerres(); effacerCoups(); effacerMorts(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
   const demarrerHistoire = () => {
     const deck = modeHistoire && deckCampagneRef.current ? deckCampagneRef.current : deckPour('joueur');
     if (!deck || !rpgMobaValiderDeck(deck).ok) return;
@@ -1974,6 +1982,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     })}
     {Object.entries(tonnerresVisibles).map(([id, effet]) => <RpgTonnerre key={id} effet={effet} />)}
     {Object.entries(coupsVisibles).map(([id, effet]) => <RpgCoups key={id} effet={effet} />)}
+    {Object.entries(mortsVisibles).map(([id, effet]) => <RpgMorts key={id} effet={effet} />)}
     {Object.entries(chocsVisuels).map(([id, choc]) => <span key={id} className="moba__exchange-clash" data-moba-clash="" aria-hidden="true" style={{ left: choc.x, top: choc.y }}><i /><i /></span>)}
     {Object.entries(ripostesVisuelles).map(([id, effet]) => <span key={id} className="rpg-counterattack-slashes moba__counterattack-slashes" data-moba-counterattack={effet.cible} style={effet.rect} aria-hidden="true"><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--a" /><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--b" /></span>)}
     {Object.values(impactsIndividuels).map((impactIndividuel) => impactIndividuel.positions && <svg key={impactIndividuel.token} className={`moba__impact-cinema${impactIndividuel.tirCible ? ' is-targeted' : ''}`} viewBox={`0 0 ${impactIndividuel.positions.width} ${impactIndividuel.positions.height}`} preserveAspectRatio="none" aria-hidden="true">
