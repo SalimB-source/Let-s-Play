@@ -15251,10 +15251,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {/* Le décor 3D se met en pause sous un aperçu ou un volet : il est
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
-        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || effetDeZoneEnCours || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         {plateauDecoupe && (
           <RpgTableScene3D plateau={plateauAdverse} cote="adverse" enabled={decor3dVisible}
-            paused={animReduite || effetDeZoneEnCours || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+            paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         )}
         <RpgDecorAnime plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
         {plateauDecoupe && <RpgDecorAnime plateau={plateauAdverse.id} cote="adverse" />}

@@ -63,6 +63,6 @@ test('le décor 3D et le décor SVG se figent pendant un effet de zone', () => {
   const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
   assert.match(page, /useDecorFige\(tableRef, effetDeZoneEnCours\)/);
-  assert.equal(page.match(/paused=\{animReduite \|\| effetDeZoneEnCours \|\| /g)?.length, 2, 'les deux moitiés de table');
+  assert.equal(page.match(/paused=\{animReduite \|\| Boolean\(effetDeZoneEnCours \|\| /g)?.length, 2, 'les deux moitiés de table');
   assert.match(css, /\[data-fige\] \* \{ animation-play-state: paused !important; \}/);
 });
