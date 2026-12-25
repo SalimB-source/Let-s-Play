@@ -15338,7 +15338,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onDrop={deposerCarteSurTable}
       >
         <CombatFeed events={duel.combatFeed} />
-        <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: critiquesVisibles })} />
+        <RpgTempsForts evenements={rpgTempsForts({ critiques: critiquesVisibles })} />
         <RpgGuideCibles surfaceRef={tableRef} actif={Boolean(!vainqueur && (cibleEnCours || cibleAttaqueEnCours || activationEnCours))}
           sourceId={cibleAttaqueEnCours ?? activationEnCours ?? (duel.arriveeEnAttente?.carteId === cibleEnCours ? duel.arriveeEnAttente.entiteId : null)} />
         <RpgVerdictScene vainqueur={vainqueur} />

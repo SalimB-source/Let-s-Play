@@ -1,11 +1,10 @@
-/** Les annonces sont tirées uniquement des événements réellement résolus. */
-export function rpgTempsForts({ combatFeed = [], critiques = {}, voies = [] } = {}) {
-  const morts = (Array.isArray(combatFeed) ? combatFeed : []).filter((event) => event?.type === 'death' && event.victim?.name)
-    .map((event) => ({ id: `mort:${event.id}`, type: 'mort', texte: `${event.victim.name} détruite` }));
+/** Les annonces sont tirées uniquement des événements réellement résolus.
+ *  Les morts n'en font pas partie : elles se voient sur la table. */
+export function rpgTempsForts({ critiques = {}, voies = [] } = {}) {
   const coups = Object.entries(critiques ?? {}).map(([id, effet]) => ({ id: `critique:${id}:${effet.token}`, type: 'critique', texte: `${effet.position?.name ?? effet.name ?? 'Créature'} : coup critique ×${effet.fois ?? 2}` }));
   const conquetes = (Array.isArray(voies) ? voies : []).filter((voie) => ['joueur', 'sorcier'].includes(voie.conqueredBy) && !voie.active)
     .map((voie) => ({ id: `conquete:${voie.id}:${voie.conqueredBy}`, type: 'conquete', texte: `${{ left: 'Voie gauche', center: 'Voie centrale', right: 'Voie droite' }[voie.id] ?? 'Voie'} conquise par ${voie.conqueredBy === 'joueur' ? 'vous' : 'l’adversaire'}` }));
-  return [...morts, ...coups, ...conquetes];
+  return [...coups, ...conquetes];
 }
 
 /** Segment entre bords de deux rectangles, dans le repère local de la table. */

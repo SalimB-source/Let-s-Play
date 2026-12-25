@@ -36,7 +36,7 @@ test('guide et annonces : cibles signalées uniquement, annulation, nouveaux fai
         e(RpgGuideCibles, { surfaceRef, actif, moba }), e(RpgTempsForts, { evenements: events }));
     }
     root = createRoot(document.getElementById('root'));
-    const ancien = { id: 'mort:1', type: 'mort', texte: 'Ancienne destruction' };
+    const ancien = { id: 'conquete:left:joueur', type: 'conquete', texte: 'Ancienne conquête' };
     const render = (props) => act(async () => root.render(e(Fixture, props)));
     await render({ actif: true, events: [ancien] });
     assert.equal(document.querySelectorAll('.rpg-guide-cibles line').length, 1);

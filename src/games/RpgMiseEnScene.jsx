@@ -29,7 +29,7 @@ export function RpgTempsForts({ evenements }) {
     return undefined;
   }, [signature]);
   if (!visibles.length) return null;
-  return <div className="rpg-temps-forts" role="status" aria-live="polite">{visibles.map((event) => <span key={event.id} className={`rpg-temps-forts__fait is-${event.type}`}><b aria-hidden="true">{event.type === 'critique' ? '✦' : event.type === 'mort' ? '☠' : '⚑'}</b>{event.texte}</span>)}</div>;
+  return <div className="rpg-temps-forts" role="status" aria-live="polite">{visibles.map((event) => <span key={event.id} className={`rpg-temps-forts__fait is-${event.type}`}><b aria-hidden="true">{event.type === 'critique' ? '✦' : '⚑'}</b>{event.texte}</span>)}</div>;
 }
 
 /** Guide purement visuel : seuls les éléments déjà déclarés ciblables sont reliés. */

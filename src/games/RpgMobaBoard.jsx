@@ -1870,7 +1870,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <RpgFlashCarte evenement={flashCarte} />
     <CimetiereVols vols={volsCimetiere} />
       <GainsOr pieces={piecesOr} />
-    <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: Object.fromEntries(Object.entries(combatFeedback?.critiques ?? {}).map(([id, effet]) => [id, { ...effet, name: effet.name ?? getEntity('joueur', id)?.name ?? getEntity('sorcier', id)?.name }])), voies: duel.moba.lanes })} />
+    <RpgTempsForts evenements={rpgTempsForts({ critiques: Object.fromEntries(Object.entries(combatFeedback?.critiques ?? {}).map(([id, effet]) => [id, { ...effet, name: effet.name ?? getEntity('joueur', id)?.name ?? getEntity('sorcier', id)?.name }])), voies: duel.moba.lanes })} />
     <RpgBordurePlateau plateau={plateauMoba.id} />
     <RpgGuideCibles surfaceRef={plateauRef} moba attaque={Boolean(cibleRapideEnCours)} actif={Boolean(!fini && !iaAgit && !destruction && !site && !defausse && !selectionAscension.rituel && !cibleVoieEnCours && (carte || cibleRapideEnCours || (etape === 'arrivee' && duel.arriveeEnAttente?.entiteId)))} sourceId={cibleRapideEnCours ?? (etape === 'arrivee' ? duel.arriveeEnAttente?.entiteId : null)} />
     <RpgVerdictScene vainqueur={vainqueur} />
