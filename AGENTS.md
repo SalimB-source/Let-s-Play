@@ -6,6 +6,20 @@ Pour toute nouvelle illustration du jeu Le Sablier, adopter par défaut une esth
 
 Si l’utilisateur demande explicitement un autre style pour une illustration, sa demande prime sur cette règle. Cette règle ne demande pas de modifier les illustrations existantes.
 
+## Style des effets animés du Sablier
+
+Le tonnerre (`src/games/rpgTonnerre.js` et `src/games/RpgTonnerre.jsx`) est la référence de style de tout nouvel effet animé du jeu, quel que soit l’élément. Sauf demande contraire de l’utilisateur, reprendre ses principes :
+
+- un rendu réaliste et dramatique, peint sur un canvas qui couvre la table : matière irrégulière, halo lumineux, cœur presque blanc ; pas de formes géométriques simples, d’icônes ni de tracés SVG visibles ;
+- un effet qui agit sur la table : la scène s’assombrit avant le coup, la lumière éclaire les cartes voisines, le sol garde une trace (fissures, fumée, étincelles) qui s’éteint ;
+- une mise en scène en trois temps, attente, impact bref, puis dissipation, calée sur la secousse des cartes touchées ;
+- un effet qui part de la carte source et atteint chaque cible réelle, en suivant les cartes si elles bougent ;
+- la palette de l’élément : bleu froid pour la foudre, orange pour la braise ;
+- le même effet en duel et en Conquête, sur ordinateur et sur téléphone, sans gêner la lecture ni les gestes ;
+- aucun effet en mouvement réduit, et jamais plus de trois éclats par seconde.
+
+Cette règle ne demande pas de refaire les effets existants.
+
 ## Traduction obligatoire à la publication
 
 Chaque nouvel article doit être traduit intégralement en anglais et en arabe dans le même lot de modifications que sa version française, avant d’être considéré comme prêt à publier. Ne pas différer les traductions à une édition ou une PR ultérieure.

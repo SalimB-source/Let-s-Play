@@ -267,6 +267,8 @@ import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgSonActivat
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
+import RpgTonnerre from './RpgTonnerre.jsx';
+import { DUREE_TONNERRE, estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 import { blessureDuMarteau, MAITRE_DU_MARTEAU_ID, rpgFoudreSoundFor } from './rpgFoudreAudio.js';
 import { blessuresVisuelles } from './rpgAnimationsElementaires.js';
 import { annonceSoins, regrouperSoins, RPG_SOIN_DUREE, sonDuSoin } from './rpgSoins.js';
@@ -2895,133 +2897,6 @@ export function RoueDeFeu({ effet, onTermine = null }) {
             '--dy': `${braise.dy}px`,
             '--d': `${braise.d}ms`,
             '--taille': braise.t,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/**
- * La foudre du marteau sur une créature touchée — par le sort Éclair du
- * marteau ou par les 3 dégâts infligés à l'arrivée du Maître du marteau.
- *
- * Le ciel se fend au-dessus de la carte : l'éclair principal descend du ciel
- * et frappe — flash, onde au sol, étincelles, fissures qui courent sous la
- * carte — puis des arcs résiduels rampent encore sur les bords. La créature,
- * elle, encaisse la secousse (`fx-foudre`) : les deux cinématiques partent
- * ensemble et l'impact tombe au même tiers de chacune.
- *
- * Comme la roue de feu, le calque se pose sur l'emplacement mesuré avant
- * l'action, garde l'inclinaison de la carte, ne capte rien et ne déplace
- * rien : une créature tuée par la foudre reçoit son adieu en dessous pendant
- * que l'éclair finit de tomber là où elle se tenait.
- */
-/** Le tracé de l'éclair principal : il descend du ciel — hors de la face,
- *  le calque SVG déborde — en zigzags serrés jusqu'au point d'impact
- *  (50, 30). */
-const CHEMIN_ECLAIR_PRINCIPAL = 'M64-72L55-44L61-41L50-14L57-10L47 12L53 16L50 30';
-/** La décharge traverse la créature et gagne le sol sous la carte. */
-const CHEMIN_ECLAIR_DECHARGE = 'M50 30L47 52L53 66L48 84L51 100';
-/** Les fourches : des éclairs secondaires qui se détachent du principal. */
-const CHEMINS_ECLAIR_FOURCHES = Object.freeze([
-  'M50-14L38-4L43-1L30 10',
-  'M47 12L36 20L40 24L29 34',
-  'M53 16L64 24L60 28L71 38',
-]);
-/** Les fissures : la table se fend sous la carte, comme le sol de
- *  l'illustration — elles vivent un peu plus longtemps que l'éclair. */
-const CHEMINS_ECLAIR_FISSURES = Object.freeze([
-  'M51 100L40 105L29 103L20 108',
-  'M51 100L63 106L75 104L84 109',
-  'M51 100L49 108L54 115',
-]);
-/** Les arcs résiduels : de courts zigzags posés sur les bords de la face.
- *  Chacun clignote à son retard (`--d`) — l'électricité rampe, elle ne
- *  s'allume jamais partout à la fois. */
-const ARCS_ECLAIR_MARTEAU = Object.freeze([
-  { d: 'M4 18L10 12L7 7L14 2', retard: 330 },
-  { d: 'M96 30L90 38L95 44L89 52', retard: 410 },
-  { d: 'M3 58L10 64L5 70L12 77', retard: 470 },
-  { d: 'M30 97L38 91L44 96L52 90', retard: 540 },
-  { d: 'M84 4L89 11L83 15L90 21', retard: 380 },
-]);
-/** Les étincelles arrachées à l'impact : direction, retard, taille et
- *  inclinaison de la traînée — elles partent en gerbe et retombent. */
-const ETINCELLES_MARTEAU = Object.freeze([
-  { dx: -58, dy: -30, d: 260, t: 1, r: -58 },
-  { dx: 44, dy: -38, d: 280, t: 0.8, r: 48 },
-  { dx: -38, dy: 18, d: 300, t: 0.9, r: -104 },
-  { dx: 62, dy: 10, d: 330, t: 1.1, r: 82 },
-  { dx: 12, dy: -64, d: 290, t: 0.7, r: 8 },
-  { dx: -70, dy: 26, d: 370, t: 0.85, r: -112 },
-  { dx: 28, dy: 44, d: 350, t: 1, r: 124 },
-  { dx: -16, dy: 58, d: 390, t: 0.75, r: 168 },
-  { dx: -44, dy: -52, d: 320, t: 0.65, r: -38 },
-  { dx: 70, dy: 38, d: 410, t: 0.95, r: 112 },
-]);
-
-export function EclairDuMarteau({ effet, onTermine = null }) {
-  return (
-    <div
-      className={`rpg-eclair-marteau${effet.tempeteBraise ? ' rpg-eclair-marteau--braise' : ''}`}
-      data-rpg-foudre-id={effet.entityId}
-      data-rpg-foudre-fx="eclair-du-marteau"
-      aria-hidden="true"
-      style={{
-        left: `${effet.left}px`,
-        top: `${effet.top}px`,
-        width: `${effet.width}px`,
-        height: `${effet.height}px`,
-        '--rpg-fx-rotation': `${effet.angle ?? 0}rad`,
-      }}
-      onAnimationEnd={(event) => {
-        if (event.target !== event.currentTarget || event.pseudoElement) return;
-        onTermine?.(effet.effectId);
-      }}
-    >
-      <i className="rpg-eclair-marteau__flash" />
-      <i className="rpg-eclair-marteau__onde" />
-      {/* Le ciel fendu et les arcs, dessinés : un seul calque SVG posé sur
-          la face, qui déborde vers le haut d'où tombe la foudre. */}
-      <svg
-        className="rpg-eclair-marteau__ciel"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {/* L'éclair principal et la décharge, en deux couches : le halo bleu
-            qui éclaire, le cœur blanc qui se voit — comme les langues de feu. */}
-        <path className="rpg-eclair-marteau__eclair rpg-eclair-marteau__eclair--halo" d={CHEMIN_ECLAIR_PRINCIPAL} />
-        <path className="rpg-eclair-marteau__eclair rpg-eclair-marteau__eclair--coeur" d={CHEMIN_ECLAIR_PRINCIPAL} />
-        <path className="rpg-eclair-marteau__eclair rpg-eclair-marteau__eclair--halo" d={CHEMIN_ECLAIR_DECHARGE} />
-        <path className="rpg-eclair-marteau__eclair rpg-eclair-marteau__eclair--coeur" d={CHEMIN_ECLAIR_DECHARGE} />
-        {CHEMINS_ECLAIR_FOURCHES.map((chemin) => (
-          <path key={chemin} className="rpg-eclair-marteau__fourche" d={chemin} />
-        ))}
-        {CHEMINS_ECLAIR_FISSURES.map((chemin) => (
-          <path key={chemin} className="rpg-eclair-marteau__fissure" d={chemin} />
-        ))}
-        {ARCS_ECLAIR_MARTEAU.map((arc) => (
-          <path
-            key={arc.d}
-            className="rpg-eclair-marteau__arc"
-            d={arc.d}
-            style={{ '--d': `${arc.retard}ms` }}
-          />
-        ))}
-      </svg>
-      {ETINCELLES_MARTEAU.map((etincelle) => (
-        <i
-          key={etincelle.d}
-          className="rpg-eclair-marteau__etincelle"
-          style={{
-            '--dx': `${etincelle.dx}px`,
-            '--dy': `${etincelle.dy}px`,
-            '--d': `${etincelle.d}ms`,
-            '--taille': etincelle.t,
-            '--r': `${etincelle.r}deg`,
           }}
         />
       ))}
@@ -6707,7 +6582,7 @@ const HorlogePvp = memo(function HorlogePvp({ echeance, statut, vainqueur, pvpRe
 });
 
 // The MOBA reuses the same card and detail rendering as the classic table.
-export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dureeAnnonceTour: RPG_ANNONCE_TOUR_DUREE, TableCard, ManaCost, CardStatIcon, CarteMulligan, ApercuCarteAppuiLong, SpellAnnouncement, FantomeCarteDetruite, CercleMagique, FaceDownHand, CardPile, CimetiereCarousel, RoueDeFeu, TempeteSable, EclairDuMarteau, FluxManaTrack, FullscreenIcon, BlockerArrows, ChoixManaEssai, VolumesDuel, PhaseTrack, CombatFeedEvent });
+export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dureeAnnonceTour: RPG_ANNONCE_TOUR_DUREE, TableCard, ManaCost, CardStatIcon, CarteMulligan, ApercuCarteAppuiLong, SpellAnnouncement, FantomeCarteDetruite, CercleMagique, FaceDownHand, CardPile, CimetiereCarousel, RoueDeFeu, TempeteSable, FluxManaTrack, FullscreenIcon, BlockerArrows, ChoixManaEssai, VolumesDuel, PhaseTrack, CombatFeedEvent });
 
 // Un coup peut être entièrement absorbé sans faire baisser les points de vie.
 function campTouche(avant, apres) {
@@ -7771,9 +7646,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // left, top, width, height, angle, effectId, expireA }`, le temps de l'effet
   // seulement : la roue brûle l'emplacement, pas la carte.
   const [rouesFeu, setRouesFeu] = useState([]);
-  // Les foudres de l'Éclair du marteau : même relève d'emplacement que la
-  // roue, le temps que l'éclair tombe et que ses arcs s'éteignent.
-  const [eclairsMarteau, setEclairsMarteau] = useState([]);
+  // Le tonnerre de toutes les cartes de foudre : un calque par action.
+  const [tonnerres, setTonnerres] = useState([]);
   // Les tempêtes de sable des sorts Sable : une par créature frappée, sur la
   // relève d'emplacement de la roue de feu. La lame descend, les grains
   // retombent au sol.
@@ -8486,16 +8360,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return () => window.clearTimeout(id);
   }, [rouesFeu]);
 
-  // Même chien de garde pour les foudres du marteau : aucun éclair ne reste
-  // suspendu au-dessus de la table si la minuterie se perd.
-  useEffect(() => {
-    if (!eclairsMarteau.length) return undefined;
-    const derniere = Math.max(...eclairsMarteau.map((effet) => effet.expireA ?? 0));
-    const delai = Math.max(80, derniere - Date.now() + 80);
-    const id = window.setTimeout(() => setEclairsMarteau((current) => nettoyerFantomes(current)), delai);
-    return () => window.clearTimeout(id);
-  }, [eclairsMarteau]);
-
   // Les tempêtes de sable ne restent pas figées sur une créature partie si la
   // minuterie qui les retire se fait avaler par une mise en veille.
   useEffect(() => {
@@ -8545,10 +8409,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         const restants = nettoyerFantomes(current);
         return restants.length === current.length ? current : restants;
       });
-      setEclairsMarteau((current) => {
-        const restants = nettoyerFantomes(current);
-        return restants.length === current.length ? current : restants;
-      });
+      setTonnerres((current) => (current.length ? [] : current));
       setTempetesSable((current) => {
         const restants = nettoyerFantomes(current);
         return restants.length === current.length ? current : restants;
@@ -8837,7 +8698,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setCartesEnDestruction([]);
     setTourbillonsEau([]);
     setRouesFeu([]);
-    setEclairsMarteau([]);
+    setTonnerres([]);
     setTempetesSable([]);
     setTempetesSableZone([]);
     setBalancesTenebres([]);
@@ -11389,23 +11250,20 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }, DUREE_ROUE_FEU);
     }
 
-    // La foudre du marteau : une par créature touchée par le sort ou par les
-    // 3 dégâts d'arrivée du Maître. Comme la roue, elle tombe sur l'emplacement
-    // relevé avant l'action — la créature tuée a déjà commencé son adieu.
+    // Le tonnerre : celui de l'Ours et du Marteau court sur la table ; l'Éclair,
+    // le Maître et les Tempêtes font tomber le ciel sur chaque victime. Il vise
+    // l'emplacement relevé avant l'action : une morte a déjà commencé son adieu.
     if (foudroyees.size) {
-      const token = ++sequenceAnimationRef.current;
-      const effetsFoudre = [...foudroyees.values()].map((entite) => ({
-        ...entite,
-        token,
-        effectId: `foudre-${token}-${entite.entityId}`,
-        tempeteBraise: idsTempeteFoudre.has(entite.entityId) && entite.camp === 'joueur',
-        expireA: Date.now() + DUREE_ECLAIR_MARTEAU + 400,
-      }));
-      setEclairsMarteau((current) => [...nettoyerFantomes(current), ...effetsFoudre]);
-      programmerNettoyageVisuel(() => {
-        const ids = new Set(effetsFoudre.map((effet) => effet.effectId));
-        setEclairsMarteau((current) => current.filter((effet) => !ids.has(effet.effectId)));
-      }, DUREE_ECLAIR_MARTEAU);
+      const visibles = avant.filter((entite) => entite.width);
+      const nouveaux = tonnerresVisuels(animationsCombatNouvelles, (id) => avant.find((entite) => entite.entityId === id), visibles);
+      const courues = new Set(animationsCombatNouvelles.filter(estTonnerre).flatMap((animation) => animation.cibles ?? []));
+      const bicolores = victimesTempete(animationsCombatNouvelles);
+      const idsBraise = new Set(avant.filter((entite) => entite.camp === 'joueur' && bicolores.has(entite.entityId)).map((entite) => entite.entityId));
+      const victimes = [...foudroyees.values()].filter((entite) => !courues.has(entite.entityId))
+        .map((entite) => ({ ...entite, braise: idsBraise.has(entite.entityId) }));
+      if (victimes.length) nouveaux.push(orageVisuel(`orage-${++sequenceAnimationRef.current}`, victimes, visibles));
+      setTonnerres((courants) => [...courants, ...nouveaux].slice(-4));
+      programmerNettoyageVisuel(() => setTonnerres((courants) => courants.filter((effet) => !nouveaux.includes(effet))), DUREE_TONNERRE);
     }
 
     // La vague de zone : un sort Sable qui vise tout un camp couche le ciel sur
@@ -16075,14 +15933,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           />
         ))}
 
-        {/* Éclair du marteau : la foudre tombe sur la créature touchée. */}
-        {eclairsMarteau.map((effet) => (
-          <EclairDuMarteau
-            key={effet.effectId}
-            effet={effet}
-            onTermine={(effectId) => setEclairsMarteau((current) => current.filter((autre) => autre.effectId !== effectId))}
-          />
-        ))}
+        {/* Le tonnerre de toutes les cartes de foudre. */}
+        {tonnerres.map((effet) => <RpgTonnerre key={`tonnerre-${effet.id}`} effet={effet} />)}
 
         {/* Renvoi ou exil : le tourbillon ou le trou noir se referme sur l'ancienne place. */}
         {tourbillonsEau.map((effet) => (

@@ -148,7 +148,6 @@
     "check:rpg-exil": "node scripts/rpg-exil-check.mjs",
     "check:rpg-abordage-chaine": "node --test tests/rpg-prises-animation.test.js && node scripts/rpg-abordage-chaine-check.mjs",
     "check:rpg-roue-feu": "node scripts/rpg-roue-feu-check.mjs",
-    "check:rpg-eclair-marteau": "node scripts/rpg-eclair-marteau-check.mjs",
     "check:rpg-tempete-sable": "node scripts/rpg-tempete-sable-check.mjs",
     "check:rpg-balance-tenebres": "node scripts/rpg-balance-tenebres-check.mjs",
     "check:rpg-tribut-fil": "node scripts/rpg-tribut-fil-check.mjs",

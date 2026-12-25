@@ -48,7 +48,8 @@
   animation-delay: calc((180ms + var(--delai)) * var(--rpg-anim-scale, 1));
 }
 .rpg-sort-zone-fx--eau .rpg-sort-zone-fx__sceau { border-radius: 45%; }
-.rpg-sort-zone-fx--foudre .rpg-sort-zone-fx__vague { clip-path: polygon(42% 0,65% 0,48% 43%,72% 43%,30% 100%,43% 57%,24% 57%); background: var(--zone-clair); }
+/* Les éclairs eux-mêmes tombent dans le calque du tonnerre (`RpgTonnerre`). */
+.rpg-sort-zone-fx--foudre .rpg-sort-zone-fx__vague { display: none; }
 @keyframes rpg-zone-vie { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes rpg-zone-sceau { 0% { opacity: 0; transform: scale(.9); } 16% { opacity: .9; transform: scale(1); } 50%, 100% { opacity: 0; transform: scale(1.04); } }
 @keyframes rpg-zone-vague { 0%, 12% { opacity: 0; transform: translateY(-30%); } 24%, 60% { opacity: .85; } 100% { opacity: 0; transform: translateY(40%); } }
