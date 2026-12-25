@@ -119,6 +119,33 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 25 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le communiqué de Nintendo et le
+  // communiqué du KIC 2026 n'intègrent pas de vidéo. La page de NBCUniversal
+  // intègre la bande-annonce officielle de Werwulf (cmjpadVj-Vk) et une
+  // featurette (EIel3XrdEpQ), mais leur chaîne YouTube n'a pas pu être
+  // contrôlée (oEmbed refusé) le 25.12.2026 : aucun identifiant non vérifié
+  // n'est intégré. La NASA a diffusé la sortie sur sa propre plateforme.
+  "nintendo-pux-filiale-1er-avril-2027": {
+    label: "NINTENDO · PUX", meta: "NINTENDO · COMMUNIQUÉ",
+    pending: "Note interne : le communiqué de Nintendo du 24 décembre est un texte sans vidéo.",
+    credit: "Visuel officiel de Nintendo.",
+  },
+  "esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    label: "HONOR OF KINGS · KIC 2026", meta: "HONOR OF KINGS · JAKARTA",
+    pending: "Note interne : le communiqué du 22 décembre n’intègre pas de vidéo, et les chaînes YouTube n’ont pas pu être contrôlées (oEmbed) pour cette édition.",
+    credit: "Visuel officiel d’Honor of Kings.",
+  },
+  "cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    label: "WERWULF · ROBERT EGGERS", meta: "FOCUS FEATURES · NBCUNIVERSAL",
+    pending: "Note interne : la page de NBCUniversal intègre la bande-annonce officielle et une featurette, mais leur chaîne YouTube n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Focus Features.",
+  },
+  "tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    label: "ISS · SORTIE SPATIALE", meta: "NASA · STATION SPATIALE",
+    pending: "Note interne : les billets de la NASA du 24 décembre n’intègrent pas de vidéo YouTube ; la sortie a été diffusée sur la plateforme de la NASA.",
+    credit: "Photo officielle de la NASA.",
+  },
   // ---- Actus esports ajoutées le 24 décembre 2026 --------------------------
   // Notes internes (jamais affichées) : aucune des pages officielles lues
   // n'intègre de vidéo YouTube identifiable, et les chaînes n'ont pas pu être

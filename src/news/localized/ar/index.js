@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO",
+    "accent": "تستحوذ على PUX.",
+    "dek": "سترفع Nintendo حصتها في PUX من 49.22% إلى 70% لتصبح شركة تابعة موحّدة في 1 أبريل 2027. وتتولى هذه الشركة اليابانية المتخصصة في التعرّف على الصور بالفعل تطوير واختبار أنظمة وبرمجيات مرتبطة بألعاب Nintendo.",
+    "imageAlt": "الشعار الرسمي لـ Nintendo، مأخوذ من الموقع الرسمي للمجموعة.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS",
+    "accent": "بطولة KIC في جاكرتا.",
+    "dek": "تنطلق بطولة Honor of Kings الدولية KIC 2026 في 26 ديسمبر في جاكرتا: يتنافس ستة عشر فريقًا من ست مناطق على مليون دولار، وصولًا إلى نهائي كبير مقرر في 10 يناير 2027.",
+    "imageAlt": "صورة رسمية للرياضات الإلكترونية في Honor of Kings، مأخوذة من الموقع الرسمي للعبة.",
+    "category": "رياضات إلكترونية · HONOR OF KINGS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF",
+    "accent": "Eggers في الصالات.",
+    "dek": "يُعرض فيلم الرعب الجديد لـ Robert Eggers، Werwulf، حصريًا في صالات السينما الأمريكية في 25 ديسمبر. وتجمع Focus Features فيه Aaron Taylor-Johnson وWillem Dafoe وLily-Rose Depp، مع عروض بشريط 35 ملم في ست مدن.",
+    "imageAlt": "صورة رسمية لفيلم Werwulf للمخرج Robert Eggers الذي توزعه Focus Features، نشرتها NBCUniversal.",
+    "category": "سينما · FOCUS FEATURES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS",
+    "accent": "سير ليلة الميلاد.",
+    "dek": "في 24 ديسمبر، خرج رائدا فضاء من محطة الفضاء الدولية لاستبدال مضخة تبريد معطلة. ولم يكتمل العمل: إذ تجبر قطعة عالقة NASA على التخطيط لسير فضائي جديد اعتبارًا من 27 ديسمبر.",
+    "imageAlt": "صورة رسمية من NASA: رائد الفضاء أنيل مينون يمسك بدرابزين على محطة الفضاء الدولية في نهاية السير الفضائي يوم 24 ديسمبر.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
     "title": "VALORANT",
     "accent": "حصيلة 2026.",
