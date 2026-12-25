@@ -72,8 +72,11 @@ partageant les alertes et l’aide. Le texte complet est défini dans
 
 `RpgConqueteRecit.jsx` reste intégré à l’écran `tours`. Chaque scène s’ouvre
 dans un lecteur plein écran : il montre le portrait du personnage associé à
-l’étage lorsqu’il existe, sinon l’image de la tour. Le texte s’affiche lettre
-par lettre, ou peut être révélé immédiatement. L’animation respecte la
+l’étage lorsqu’il existe, sinon l’image de la tour. L’image reste entière et le
+texte se pose en bas, une réplique à la fois, sans cadre opaque. « Suite », un
+clic sur l’image, `Entrée`, `Espace` ou la flèche droite finissent la réplique,
+puis passent à la suivante. « Passer » mène à la question de la scène, ou à sa
+dernière réplique. Un téléphone couché montre le panorama 16:9. L’animation respecte la
 préférence de mouvement réduit et ne retarde pas la sauvegarde. `Échap` ou le
 bouton de fermeture ramènent à la Conquête. Les anciennes destinations
 `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin

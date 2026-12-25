@@ -232,21 +232,19 @@ test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobile
     'chaque illustration garde sa source desktop historique');
   assert.match(lecteur, /mobile:\s*`\$\{BASE_URL\}sablier-conquete\/recit\/mobile\/\$\{nom\}`/,
     'chaque illustration possède une URL portrait mobile distincte');
-  assert.match(lecteur, /<source media="\(max-width: 899px\)" srcSet=\{image\.mobileSrc\}/,
-    'picture sélectionne la source portrait sur les petits écrans');
+  assert.match(lecteur, /ECRAN_PORTRAIT = '\(max-width: 899px\) and \(orientation: portrait\)'[\s\S]*?<source media=\{ECRAN_PORTRAIT\} srcSet=\{image\.mobileSrc\}/,
+    'picture sélectionne la source portrait sur les petits écrans tenus debout');
   assert.match(styles, /rpg-conquete-lecture__image\s*\{[^}]*transition:\s*opacity\s+1\.8s/s,
     'les couches des illustrations se fondent progressivement');
   assert.match(styles, /rpg-conquete-lecture__image--active\s*\{\s*opacity:\s*1;/,
     'la couche courante reste visible pendant le fondu');
   assert.match(styles, /@keyframes rpg-conquete-image-zoom-lent[\s\S]*?to\s*\{\s*scale:\s*1\.04;/,
     'le mouvement de caméra reste limité à un zoom très léger');
-  assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?aspect-ratio:\s*9\s*\/\s*16;[\s\S]*?object-fit:\s*contain;/,
+  assert.match(styles, /@media \(max-width: 899px\) and \(orientation: portrait\)[\s\S]*?aspect-ratio:\s*9\s*\/\s*16;[\s\S]*?object-fit:\s*contain;/,
     'sur mobile, le cadre portrait reste entier en 9:16');
-  assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.rpg-conquete-lecture__panneau\s*\{[^}]*max-height:\s*min\(30dvh,\s*260px\);/s,
-    'sur mobile, le panneau de texte est limité pour laisser voir l’illustration');
-  assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.rpg-conquete-lecture__pied > p\s*\{\s*display:\s*none;/s,
-    'le texte d’aide ne prend pas de place sous le panneau sur mobile');
-  assert.match(styles, /@media \(min-width: 900px\)[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;[\s\S]*?object-fit:\s*contain;/,
+  assert.doesNotMatch(lecteur + styles, /rpg-conquete-lecture__panneau/,
+    'aucun bloc de texte ne se pose devant les personnages');
+  assert.match(styles, /@media \(min-width: 900px\), \(orientation: landscape\)[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;[\s\S]*?object-fit:\s*contain;/,
     'sur PC, le cadre 16:9 historique reste entier, sans recadrage');
   assert.match(styles, /data-conquete-image-layer-index="2"[^}]*animation-delay:\s*-20s;/,
     'les deux images ont des mouvements de zoom décalés');

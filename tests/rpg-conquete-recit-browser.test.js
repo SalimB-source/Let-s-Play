@@ -34,7 +34,7 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
       headless: true,
     });
 
-    for (const [width, height, tactile] of [[1920, 1080, false], [1440, 960, false], [390, 844, true]]) {
+    for (const [width, height, tactile] of [[1920, 1080, false], [1440, 960, false], [390, 844, true], [844, 390, true]]) {
       const page = await browser.newPage();
       try {
         const erreurs = [];
@@ -98,7 +98,7 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
         assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
         assert.ok(debutIllustrations.mobileSrc.includes('/recit/mobile/atlas-01-entree-01.webp'),
           'la couche expose une source portrait dédiée en plus de la source desktop');
-        if (width >= 900) {
+        if (width >= 900 || width > height) {
           const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
             const style = getComputedStyle(image);
             return {
@@ -114,7 +114,7 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
           assert.ok(Math.abs(cadreImage.ratioSource - 16 / 9) < .001,
             'l’illustration desktop reste au ratio 16:9');
           assert.ok(cadreImage.currentSrc.includes('/recit/atlas-01-entree-01.webp'),
-            'sur PC, picture utilise la source desktop historique');
+            'sur PC et sur téléphone couché, picture utilise le panorama');
           assert.equal(cadreImage.ajustement, 'contain',
             'le cadrage PC ne coupe pas les bords de l’illustration');
         } else {
@@ -152,39 +152,42 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
         assert.equal(couchesImages.length, 2, 'les deux illustrations restent montées en couches superposées');
         assert.ok(couchesImages.every((image) => image.complete), 'les deux images sont chargées avant le fondu');
         assert.deepEqual(couchesImages.map((image) => image.active), [true, false]);
-        await page.waitForFunction(() => document.querySelector('[data-conquete-illustration]')?.dataset.illustrationIndex === '2', { timeout: 15000 });
+        // Un clic sur l'image fait avancer la scène, comme le bouton « Suite ».
+        for (let gestes = 0; gestes < 20; gestes += 1) {
+          if (await page.$eval('[data-conquete-illustration]', (image) => image.dataset.illustrationIndex) === '2') break;
+          if (gestes % 2) await cliquer('[data-conquete-suite]');
+          else if (tactile) await page.touchscreen.tap(width / 2, height * .4);
+          else await page.mouse.click(width / 2, height * .4);
+        }
+        assert.equal(await page.$eval('[data-conquete-illustration]', (image) => image.dataset.illustrationIndex), '2',
+          'la seconde illustration accompagne la fin de la scène');
         assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-02.webp'));
         assert.equal(await page.$$eval('[data-conquete-image-layer]', (images) => images.filter((image) => image.classList.contains('rpg-conquete-lecture__image--active')).length), 1,
           'la transition garde une seule image active à la fois');
         const presentation = await page.$eval('[data-conquete-lecture]', (el) => {
-          const contenu = el.querySelector('.rpg-conquete-lecture__contenu');
-          const panneau = el.querySelector('.rpg-conquete-lecture__panneau');
-          const pied = el.querySelector('.rpg-conquete-lecture__pied');
-          const panneauRect = panneau.getBoundingClientRect();
-          const panneauBas = panneauRect.bottom;
-          const piedHaut = pied.getBoundingClientRect().top;
-          const cadreBas = el.querySelector('.rpg-conquete-lecture__cadre').getBoundingClientRect().bottom;
+          const bande = el.querySelector('.rpg-conquete-lecture__bande').getBoundingClientRect();
+          const replique = el.querySelector('.rpg-conquete-lecture__replique').getBoundingClientRect();
+          const actions = el.querySelector('.rpg-conquete-lecture__actions').getBoundingClientRect();
           return {
             voileNoir: Boolean(el.querySelector('.rpg-conquete-lecture__voile')),
             grain: Boolean(el.querySelector('.rpg-conquete-lecture__grain')),
             imageFiltre: getComputedStyle(el.querySelector('.rpg-conquete-lecture__image')).filter,
-            panneauHauteur: panneauRect.height,
-            texteEnBas: getComputedStyle(contenu).alignItems === 'flex-end'
-              && panneauBas > window.innerHeight * 0.7,
-            panneauAuDessusDesActions: panneauBas <= piedHaut + 1,
-            cadreAncreEnBas: Math.abs(cadreBas - window.innerHeight) < 1,
+            repliqueHaut: replique.top,
+            fondBande: getComputedStyle(el.querySelector('.rpg-conquete-lecture__bande')).backgroundColor,
+            repliqueAuDessusDesActions: replique.bottom <= actions.top + 1,
+            actionsVisibles: actions.bottom <= window.innerHeight,
+            bandeAncreeEnBas: Math.abs(bande.bottom - window.innerHeight) < 1,
           };
         });
         assert.equal(presentation.voileNoir, false, 'l’illustration n’est pas assombrie par un voile');
         assert.equal(presentation.grain, false, 'l’illustration reste nette, sans calque de texture');
         assert.equal(presentation.imageFiltre, 'none', 'l’illustration conserve ses couleurs');
-        assert.equal(presentation.texteEnBas, true, 'le texte est ancré en bas de l’image');
-        assert.equal(presentation.panneauAuDessusDesActions, true, 'le texte reste groupé au-dessus des commandes');
-        if (width < 900) {
-          assert.ok(presentation.panneauHauteur <= height * 0.33,
-            `${width}×${height} : le panneau de lecture mobile ne couvre pas plus d’un tiers du viewport`);
-        }
-        assert.equal(presentation.cadreAncreEnBas, true, 'le panneau entier reste ancré en bas de la scène');
+        assert.equal(presentation.fondBande, 'rgba(0, 0, 0, 0)', 'aucun cadre opaque ne couvre les personnages');
+        assert.ok(presentation.repliqueHaut >= height * .5,
+          `${width}×${height} : la réplique reste dans la moitié basse de l’image`);
+        assert.equal(presentation.repliqueAuDessusDesActions, true, 'le texte reste groupé au-dessus des commandes');
+        assert.equal(presentation.actionsVisibles, true, 'les commandes restent à l’écran');
+        assert.equal(presentation.bandeAncreeEnBas, true, 'la réplique est ancrée en bas de la scène');
 
         const hote = await page.$eval('[data-conquete-lecture]', (el) => ({
           dansCoqueJeu: Boolean(el.closest('.rpg-battle')),
