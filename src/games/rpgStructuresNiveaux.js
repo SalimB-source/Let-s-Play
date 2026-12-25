@@ -2,8 +2,8 @@
  *
  * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
  * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
- * la faire monter : chaque niveau gagné ajoute 1 or par tour et fait grandir le
- * bonus de ses créatures (`site.effetsParNiveau`).
+ * la faire monter : chaque niveau gagné augmente l'or par tour (`RPG_STRUCTURE_OR`)
+ * et le bonus de ses créatures (`site.effetsParNiveau`).
  *
  * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
  * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
@@ -16,6 +16,8 @@ export const RPG_STRUCTURE_NIVEAU_MAX = 6;
 /** Prix du passage au niveau indiqué. Chaque niveau coûte plus que le précédent : en
  * épargnant tout, les niveaux 2 à 6 arrivent aux tours 1, 3, 5, 7 et 9. */
 export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 1, 3: 3, 4: 5, 5: 8, 6: 12 });
+/** Or produit chaque tour par la Structure au niveau indiqué. */
+export const RPG_STRUCTURE_OR = Object.freeze({ 1: 0, 2: 1, 3: 2, 4: 4, 5: 6, 6: 8 });
 
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 
@@ -25,8 +27,8 @@ export function rpgNiveauStructure(entite) {
   return Math.max(1, Math.min(RPG_STRUCTURE_NIVEAU_MAX, Math.trunc(Number(entite.niveauStructure) || 1)));
 }
 
-/** Or produit chaque tour à un niveau donné. */
-export const rpgOrDuNiveau = (niveau) => Math.max(0, niveau - 1);
+/** Or produit chaque tour à un niveau donné, en plus du revenu de base. */
+export const rpgOrDuNiveau = (niveau) => RPG_STRUCTURE_OR[niveau] ?? 0;
 
 /** Prix de la prochaine amélioration, ou null au niveau maximal. */
 export function rpgPrixAmelioration(entite) {
