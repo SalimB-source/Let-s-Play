@@ -1,15 +1,15 @@
-export function actionsFinEtage({ victoire, suivant, campagne }) {
-  const retour = { id: 'retour', label: campagne ? (victoire ? 'Continuer l’histoire' : 'Retour à l’histoire') : victoire && !suivant ? 'Tour terminée — retour aux tours' : 'Retour aux tours' };
+export function actionsFinEtage({ victoire, suivant, campagne, verite = false }) {
+  const retour = { id: 'retour', label: campagne ? (victoire ? 'Continuer l’histoire' : 'Retour à l’histoire') : victoire && !suivant ? verite ? 'Découvrir la vérité →' : 'Tour terminée — retour aux tours' : 'Retour aux tours' };
   const rejouer = { id: 'rejouer', label: victoire ? 'Rejouer l’étage' : 'Réessayer l’étage' };
   if (!victoire) return [rejouer, retour];
   if (suivant && !campagne) return [{ id: 'suivant', label: `Étage suivant : ${suivant.nom} →` }, rejouer, retour];
   return [retour, rejouer];
 }
 
-export default function RpgActionsFinEtage({ victoire, suivant, campagne, onSuivant, onRejouer, onRetour }) {
+export default function RpgActionsFinEtage({ victoire, suivant, campagne, verite, onSuivant, onRejouer, onRetour }) {
   const callbacks = { suivant: onSuivant, rejouer: onRejouer, retour: onRetour };
   return <div className="rpg-overlay__actions" aria-label="Suite du duel">
-    {actionsFinEtage({ victoire, suivant, campagne }).map((action, index) => <button key={action.id} type="button"
+    {actionsFinEtage({ victoire, suivant, campagne, verite }).map((action, index) => <button key={action.id} type="button"
       className={`rpg-btn ${index === 0 ? 'rpg-btn--primary' : 'rpg-btn--ghost'}`} autoFocus={index === 0}
       onClick={callbacks[action.id]}>{action.label}</button>)}
   </div>;

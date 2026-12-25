@@ -79,6 +79,22 @@ bouton de fermeture ramènent à la Conquête. Les anciennes destinations
 `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin
 qu’un ancien lien ouvre la Conquête.
 
+### Les enquêtes des tours (essai sur la Tour du Souk)
+
+`src/games/rpgEnqueteTours.js` donne à une tour une énigme suivie d'étage en
+étage. Seule la Tour du Souk en a une ; une tour absente du registre garde ses
+deux scènes habituelles.
+
+- **Avant le duel**, le gardien parle une fois (`RpgDialogueGardien.jsx`), avec
+  un bouton « Passer ». Le dernier gardien annonce le boss de la tour.
+- **Après la victoire**, il donne un indice sur l'écran de fin. La fiche des
+  étages et la chronique rassemblent les indices.
+- **Au sommet**, le joueur fait un choix définitif. Il ajoute une réplique à
+  des scènes suivantes et une phrase à l'épilogue final.
+
+`recitConquete` garde `choixTours` et `gardiensVus`. Une sauvegarde sans ces
+champs reste valide. Rien ici ne change un duel, un gain ou un verrou.
+
 ## Sauvegardes et migration sans perte
 
 `src/games/rpgStory.js` utilise désormais le format v3
@@ -108,6 +124,7 @@ ils ne sont pas importés par le parcours Conquête.
 | `src/games/RpgDuelPage.jsx` | Entrée Conquête, écran des tours, lancement d’un duel neuf et fin d’étage |
 | `src/games/RpgConqueteCarte.jsx` | Carte interactive et ouverture des tours |
 | `src/games/rpgConqueteRecit.js` | Scènes, disponibilité, normalisation et choix de fin |
+| `src/games/rpgEnqueteTours.js` | Énigmes, répliques des gardiens, indices, choix et échos |
 | `src/games/RpgConqueteRecit.jsx` | Histoire/journal intégré à la Conquête |
 | `src/games/rpgStory.js` | Progression, sauvegardes v3 et compatibilité v2/v1 |
 | `src/games/useRpgStory.js` | Mutations locales et synchronisation distante |

@@ -27,6 +27,8 @@ import {
   fusionnerRecitsConquete,
   normaliserRecitConquete,
   lireSceneConquete,
+  choisirDansTour,
+  entendreGardien,
 } from './rpgConqueteRecit.js';
 
 export const RPG_STORY_LEGACY_STORAGE_KEY = 'letsplay_sablier_histoire_v1';
@@ -142,8 +144,22 @@ export function marquerEtageVaincu(progression, etageId) {
 
 /** Enregistre uniquement le prochain fragment narratif déverrouillé. */
 export function marquerSceneConqueteLue(progression, sceneId, choixFin = null) {
+  return avancerRecitConquete(progression, (etat) => lireSceneConquete(etat, sceneId, choixFin));
+}
+
+/** Enregistre le choix fait au sommet d'une tour conquise. */
+export function marquerChoixTour(progression, tourId, optionId) {
+  return avancerRecitConquete(progression, (etat) => choisirDansTour(etat, tourId, optionId));
+}
+
+/** Le face-à-face de cet étage a été entendu : il ne se rejoue plus. */
+export function marquerGardienEntendu(progression, etageId) {
+  return avancerRecitConquete(progression, (etat) => entendreGardien(etat, etageId));
+}
+
+function avancerRecitConquete(progression, avancer) {
   const normalisee = normaliserProgressionHistoire(progression);
-  const recitConquete = lireSceneConquete(normalisee, sceneId, choixFin);
+  const recitConquete = avancer(normalisee);
   if (JSON.stringify(recitConquete) === JSON.stringify(normalisee.recitConquete)) {
     return JSON.stringify(normalisee) === JSON.stringify(progression) ? progression : normalisee;
   }

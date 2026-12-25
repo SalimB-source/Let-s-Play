@@ -12,6 +12,8 @@ import {
 import { cardArt } from './rpgCardArt.js';
 import { MS_PAR_CARACTERE, mouvementReduit } from './rpgStoryLecture.js';
 import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { echosDeScene, enqueteDeTour, epilogueAvecChoix, optionDuChoixTour, tourAttendChoix } from './rpgEnqueteTours.js';
+import RpgEnigmeTour from './RpgEnigmeTour.jsx';
 import './rpg-conquete-recit.css';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
@@ -72,6 +74,10 @@ function conditionDuProchainFragment(scene) {
     : `La première scène de ${tour.nom} est prête.`;
 }
 
+function sceneDuSommet(tourId) {
+  return RPG_CONQUETE_RECIT_SCENES.find((scene) => scene.tourId === tourId && scene.moment === 'sommet');
+}
+
 function visuelDeScene(scene) {
   const tour = tourParId(scene?.tourId);
   const etage = tour?.etages.find((entree) => entree.id === scene?.etageId);
@@ -85,10 +91,15 @@ function visuelDeScene(scene) {
   };
 }
 
-function texteDeScene(scene) {
+/** Sur téléphone, le panneau défile : la question doit apparaître d'elle-même. */
+function montrerChoix(element) {
+  element?.scrollIntoView?.({ block: 'end' });
+}
+
+function texteDeScene(scene, choixTours) {
   return [
     scene.narration,
-    ...scene.dialogues.map((ligne) => `${ligne.interlocuteur.toLocaleUpperCase('fr-FR')}\n${ligne.texte}`),
+    ...[...scene.dialogues, ...echosDeScene(scene.id, choixTours)].map((ligne) => `${ligne.interlocuteur.toLocaleUpperCase('fr-FR')}\n${ligne.texte}`),
   ].join('\n\n');
 }
 
@@ -146,12 +157,13 @@ function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
   };
 }
 
-function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, onLire, onChoisirFin, onPlaySfx }) {
+function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, choixTours, onFermer, onLire, onChoisirFin, onPlaySfx }) {
   const titreRef = useRef(null);
   const cleLectureRef = useRef(scene.id);
   const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
   const visuel = visuelDeScene(scene);
-  const texte = texteDeScene(scene);
+  // Le texte est figé à l'ouverture : un choix fait ici ne relance pas la lecture.
+  const [texte] = useState(() => texteDeScene(scene, choixTours));
   const lecture = useMachineAEcrire(texte, scene.id, true, onPlaySfx);
   const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
   const illustrations = visuel.illustrations;
@@ -172,7 +184,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       type: mode === 'illustration' ? 'scene' : mode === 'miniature' ? 'tour' : visuel.type,
     };
   });
-  const texteEpilogue = fin?.epilogue ?? '';
+  const texteEpilogue = fin ? (scene.choixFinal ? epilogueAvecChoix(fin.epilogue, choixTours) : fin.epilogue) : '';
   const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine, onPlaySfx);
   const texteEnCours = !lecture.termine;
   const epilogueEnCours = Boolean(fin) && lecture.termine && !epilogue.termine;
@@ -294,17 +306,17 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
             </div>
             <p id={`rpg-conquete-lecture-texte-description-${scene.id}`} className="rpg-conquete-lecture__sr-only">{texte}</p>
 
-            {scene.choixFinal && lecture.termine && !dejaLue && !fin && (
-              <section className="rpg-conquete-lecture__choix" role="group" aria-label={scene.choixFinal.question}>
-                <h2>{scene.choixFinal.question}</h2>
+            {choix && lecture.termine && !fin && (scene.choixFinal ? !dejaLue : true) && (
+              <section ref={montrerChoix} className="rpg-conquete-lecture__choix" role="group" aria-label={choix.question}>
+                <h2>{choix.question}</h2>
                 <div>
-                  {scene.choixFinal.options.map((option) => (
+                  {choix.options.map((option) => (
                     <button type="button" key={option.id} onClick={() => onChoisirFin(scene.id, option.id)}>
                       <strong>{option.titre}</strong><span>{option.consequence}</span>
                     </button>
                   ))}
                 </div>
-                <small>Ce choix change seulement la fin. Il ne change ni les combats ni les récompenses.</small>
+                <small>{scene.choixFinal ? 'Ce choix change seulement la fin.' : 'Ce choix est définitif et change la suite de l’histoire.'} Il ne change ni les combats ni les récompenses.</small>
               </section>
             )}
 
@@ -329,14 +341,14 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
                 {texteEnCours ? 'Afficher le texte complet' : 'Afficher l’épilogue complet'}
               </button>
             )}
-            {lecture.termine && !scene.choixFinal && !dejaLue && (
+            {lecture.termine && !scene.choixFinal && !choix && !dejaLue && (
               <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder
                 onClick={() => { onLire(scene.id); onFermer(); }}>
                 Marquer comme lu <span aria-hidden="true">→</span>
               </button>
             )}
-            {lecture.termine && !scene.choixFinal && dejaLue && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
+            {lecture.termine && !scene.choixFinal && (choix ? fin && epilogue.termine : dejaLue) && (
+              <button type="button" className="rpg-conquete-lecture__principal" onClick={() => { if (!dejaLue) onLire(scene.id); onFermer(); }}>
                 Retourner à la Conquête <span aria-hidden="true">→</span>
               </button>
             )}
@@ -357,7 +369,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   );
 }
 
-export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onFermerChronique = null, onLireScene, onPlaySfx = null, sauvegardeOk = true }) {
+export default function RpgConqueteRecit({ progression, tourOuverteId = null, choixDemande = 0, chroniqueMasquee = false, onFermerChronique = null, onLireScene, onChoisirTour = null, onPlaySfx = null, sauvegardeOk = true }) {
   const [ouverteId, setOuverteId] = useState(null);
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
@@ -379,7 +391,17 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
   const sceneOuverte = sceneConqueteParId(ouverteId);
   const sceneDejaLue = Boolean(sceneOuverte && scenesVues.has(sceneOuverte.id));
   const finChoisie = recit.choixFin;
-  const fin = sceneOuverte?.choixFinal?.options.find((option) => option.id === finChoisie) ?? null;
+  const choixTours = recit.choixTours ?? {};
+  // Le sommet d'une tour à énigme pose sa propre question ; le dénouement garde la sienne.
+  const enqueteOuverte = sceneOuverte?.moment === 'sommet' ? enqueteDeTour(sceneOuverte.tourId) : null;
+  const choix = sceneOuverte?.choixFinal ?? enqueteOuverte?.choix ?? null;
+  const fin = sceneOuverte?.choixFinal?.options.find((option) => option.id === finChoisie)
+    ?? (enqueteOuverte ? optionDuChoixTour(sceneOuverte.tourId, choixTours[sceneOuverte.tourId]) : null);
+  const choisir = (sceneId, optionId) => {
+    if (sceneOuverte?.choixFinal) lire(sceneId, optionId);
+    else onChoisirTour?.(sceneOuverte.tourId, optionId);
+  };
+  const ouvrirChoixTour = (tourId, commande) => ouvrirScene(sceneDuSommet(tourId).id, commande);
   const visuelProchain = sceneDisponible ? visuelDeScene(sceneDisponible) : null;
   const indexSceneOuverte = sceneOuverte ? RPG_CONQUETE_RECIT_SCENES.findIndex((scene) => scene.id === sceneOuverte.id) : -1;
 
@@ -417,12 +439,20 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
     }
     if (tourAutoOuverteRef.current === tourOuverteId) return;
     tourAutoOuverteRef.current = tourOuverteId;
-    if (sceneDisponible?.tourId !== tourOuverteId) return;
+    const sommet = sceneDuSommet(tourOuverteId);
+    const choixEnAttente = tourAttendChoix(tourOuverteId, progression) && !scenesVues.has(sommet.id);
+    const aJouer = sceneDisponible?.tourId === tourOuverteId ? sceneDisponible : choixEnAttente ? sommet : null;
+    if (!aJouer) return;
     const retour = chroniqueRef.current?.parentElement?.querySelector('.rpg-story__detail .rpg-story__back')
       ?? document.activeElement;
     focusRetourRef.current = retour;
-    setOuverteId(sceneDisponible.id);
+    setOuverteId(aJouer.id);
   }, [sceneDisponible, tourOuverteId]);
+
+  // La fiche d'un étage peut demander directement le choix de sa tour.
+  useEffect(() => {
+    if (choixDemande && tourOuverteId) ouvrirChoixTour(tourOuverteId);
+  }, [choixDemande]);
 
   // Ouverte par-dessus les étages d'une tour, la chronique prend le focus et
   // le rend à sa commande en se refermant.
@@ -475,6 +505,8 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
           {!sceneDisponible && !resume.terminee && <span className="rpg-conquete-chronique__verrou" aria-label="Scène verrouillée">◌</span>}
         </div>
 
+        {tourOuverteId && <RpgEnigmeTour tourId={tourOuverteId} progression={progression} detail onChoisir={(event) => ouvrirChoixTour(tourOuverteId, event.currentTarget)} />}
+
         {!sauvegardeOk && <p className="rpg-conquete-chronique__alerte" role="status">
           La sauvegarde locale est indisponible : cette scène restera lisible ici, mais sa lecture ne sera peut-être pas conservée.
         </p>}
@@ -506,9 +538,11 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
           total={RPG_CONQUETE_RECIT_SCENES.length}
           dejaLue={sceneDejaLue}
           fin={fin}
+          choix={choix}
+          choixTours={choixTours}
           onFermer={fermerScene}
           onLire={lire}
-          onChoisirFin={lire}
+          onChoisirFin={choisir}
           onPlaySfx={onPlaySfx}
         />,
         hotePortail,

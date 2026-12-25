@@ -14,6 +14,8 @@ import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import RpgChargementEtage from './RpgChargementEtage.jsx';
+import RpgDialogueGardien, { RpgAveuGardien } from './RpgDialogueGardien.jsx';
+import { gardienDeLEnquete, tourAttendChoix } from './rpgEnqueteTours.js';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
 import { raisonCarteIndisponible } from './rpgAideMain.js';
 import { lectureCarte } from './rpgLectureCarte.js';
@@ -5177,7 +5179,7 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
-function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onLireSceneConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
+function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, tourARouvrirId = null, onLireSceneConquete, onChoisirTourConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire);
   const offreActive = offreLancementActive(portefeuille);
@@ -5192,7 +5194,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [deckCouleur, setDeckCouleur] = useState('toutes');
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
-  const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
+  const [tourLibreOuverteId, setTourLibreOuverteId] = useState(tourARouvrirId);
+  const [choixTourDemande, setChoixTourDemande] = useState(0);
   const [chroniqueOuverte, setChroniqueOuverte] = useState(false);
   // La Conquête s'ouvre directement sur l'Atlas immersif. Le joueur peut le
   // réduire à la demande; quitter le mode réarme le plein écran pour la
@@ -5700,6 +5703,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               chroniqueMasquee={tourLibreOuverteId ? !chroniqueOuverte : cartePleinEcran}
               onFermerChronique={tourLibreOuverteId ? () => { play('menu'); setChroniqueOuverte(false); } : null}
               onLireScene={onLireSceneConquete}
+              onChoisirTour={onChoisirTourConquete}
+              choixDemande={choixTourDemande}
               onPlaySfx={play}
               sauvegardeOk={sauvegardeHistoireOk}
             />
@@ -5710,6 +5715,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 progression={progressionHistoire}
                 toursPayees={portefeuille?.toursPayees}
                 onRetour={() => { play('menu'); setChroniqueOuverte(false); setTourLibreOuverteId(null); }}
+                onChoixTour={() => { play('select'); setChoixTourDemande((n) => n + 1); }}
                 onChronique={() => { play('select'); setChroniqueOuverte(true); }}
                 onChoisir={() => play('select')}
                 onJouer={(etageId) => { play('select'); onStartEtage(etageId); }}
@@ -7158,13 +7164,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [preparationEtage, setPreparationEtage] = useState(null);
   const preparationEtageRef = useRef(null);
   const annulerPreparationEtage = () => { preparationEtageRef.current = null; setPreparationEtage(null); };
+  // Le gardien parle une fois avant son premier duel ; ensuite, on combat.
+  const [dialogueGardien, setDialogueGardien] = useState(null);
+  // Une tour à énigme vient de tomber : le retour s'ouvre sur sa vérité.
+  const [tourARouvrirId, setTourARouvrirId] = useState(null);
   useEffect(() => {
+    setDialogueGardien(null);
     if (preparationEtageRef.current && preparationEtageRef.current.ecran !== ecran) annulerPreparationEtage();
   }, [ecran]);
   const {
     progression: progressionHistoire, progressionRef: progressionHistoireRef,
     sauvegardeOk: sauvegardeHistoireOk, statutSync: statutSyncHistoire,
-    enregistrerVictoire, enregistrerFragmentConquete, effacerProgression,
+    enregistrerVictoire, enregistrerFragmentConquete, enregistrerChoixTour, enregistrerGardienEntendu, effacerProgression,
   } = useRpgStory();
   // La bourse du Souk (dossier 13, lot 2) : les gestes du duel l'alimentent par
   // `noterEvenementDuel`, le solde et les quêtes du jour en sortent. Aucun écran
@@ -9874,10 +9885,23 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!fiche || !etageEstDebloque(progressionHistoireRef.current, etageId)) return;
     unlockSfx(); // Déverrouillage audio dans le geste utilisateur, avant le délai.
     sfxRef.current?.unlock();
+    setTourARouvrirId(null);
+    if (gardienDeLEnquete(etageId) && !progressionHistoireRef.current.recitConquete?.gardiensVus?.includes(etageId)) {
+      jouerSfx('select');
+      setDialogueGardien(fiche);
+      return;
+    }
     const demande = { ...fiche, ecran };
     preparationEtageRef.current = demande;
     setPreparationEtage(demande);
   };
+  const combattreGardien = (fiche) => {
+    enregistrerGardienEntendu(fiche.etage.id);
+    setDialogueGardien(null);
+    demarrerEtage(fiche.etage.id);
+  };
+  const dialogueAvantDuel = <RpgDialogueGardien demande={dialogueGardien} onCombattre={combattreGardien}
+    onAnnuler={() => setDialogueGardien(null)} onReplique={() => jouerSfx('select')} />;
   const terminerPreparationEtage = (demande) => {
     if (preparationEtageRef.current !== demande) return;
     preparationEtageRef.current = null;
@@ -10013,6 +10037,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
+        {dialogueAvantDuel}
         <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
         <GameModeMenu
           bloqueAccueil={!modePvp && (!accueilPret || bienvenueActive)}
@@ -10028,7 +10053,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           hasGame={partieReprenable}
           progressionHistoire={progressionHistoire}
           onStartEtage={demarrerEtage}
+          tourARouvrirId={tourARouvrirId}
           onLireSceneConquete={enregistrerFragmentConquete}
+          onChoisirTourConquete={enregistrerChoixTour}
           onResetConquete={() => {
             // Les cartes déjà acquises ne disparaissent pas en réinitialisant
             // les verrous des tours (la collection locale est sinon dérivée).
@@ -10223,6 +10250,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       .find(Boolean) ?? null);
   const etageHistoire = histoireEtageId ? etageHistoireParId(histoireEtageId)?.etage ?? null : null;
   const etageSuivant = histoireEtageId ? prochainEtage(histoireEtageId) : null;
+  const tourEtageId = histoireEtageId ? etageHistoireParId(histoireEtageId)?.tour?.id ?? null : null;
   const tourDuJoueur = duel.tour === 'joueur' && !vainqueur;
   // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour une magie rapide.
   const finTourJoueur = Boolean(duel.finDeTour?.cote === 'joueur' && !vainqueur);
@@ -15298,6 +15326,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       })()}
       <EffetsSprite />
       <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+      {dialogueAvantDuel}
       <CimetiereVols vols={volsCimetiere} />
       <GainsOr pieces={piecesOr} />
       <SfxReactifsDuel
@@ -16888,6 +16917,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       ? 'Le passage est ouvert : un nouveau trait rejoint votre Atlas.'
                       : 'Le passage tient encore. Vous pourrez reprendre ce duel quand vous le souhaitez.'}
             </p>
+            {etageHistoire && vainqueur === 'joueur' && <RpgAveuGardien etage={etageHistoire} />}
             <details className="rpg-bilan-fin" data-bilan-fin>
               <summary>Voir le bilan du duel</summary>
               {(() => {
@@ -16974,9 +17004,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               </div>
             ) : etageHistoire ? (
               <RpgActionsFinEtage victoire={vainqueur === 'joueur'} suivant={etageSuivant}
+                verite={tourAttendChoix(tourEtageId, progressionHistoire)}
                 onSuivant={() => demarrerEtage(etageSuivant.id)}
                 onRejouer={() => demarrerEtage(etageHistoire.id)}
-                onRetour={() => setEcran('tours')} />
+                onRetour={() => { if (vainqueur === 'joueur' && !etageSuivant && gardienDeLEnquete(etageHistoire.id)) setTourARouvrirId(tourEtageId); setEcran('tours'); }} />
             ) : (
               <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
                 {'Nouvelle partie'}
