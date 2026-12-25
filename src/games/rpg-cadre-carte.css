@@ -1,12 +1,14 @@
-/* Les créatures gardent leur flottement discret au survol. */
+/* Les créatures gardent leur flottement discret au survol. Il reste horizontal
+   et part du haut, comme au repos : une peinture plus haute que la fenêtre
+   (le Ninja samouraï des toits) sauterait sinon vers le haut. */
 @media (hover: hover) and (pointer: fine) {
   .rpg-card--type-creature:is(:hover, :focus-visible) > img.rpg-card__img {
     animation: rpg-cadre-peinture-flottante 2.2s ease-in-out infinite;
   }
 }
 @keyframes rpg-cadre-peinture-flottante {
-  0%, 100% { object-position: 49% 50%; }
-  50% { object-position: 51% 49%; }
+  0%, 100% { object-position: 49% 0; }
+  50% { object-position: 51% 0; }
 }
 
 /* Les présentations de secours n'avaient pas besoin de couche explicite. */
