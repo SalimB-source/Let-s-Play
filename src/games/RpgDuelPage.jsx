@@ -88,6 +88,7 @@ import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgFauchageArc from './RpgFauchageArc.jsx';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
+import useDecorFige from './useDecorFige.js';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
@@ -9025,6 +9026,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const plateauAdverse = plateauParId(plateauAdverseId) ?? plateau;
   const plateauDecoupe = plateauAdverse.id !== plateau.id;
   const decor3dVisible = decor3dActif;
+  // Un effet qui couvre la table a besoin de toute la machine : le décor animé
+  // se fige le temps de l'effet, puis reprend là où il en était.
+  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || tempetesSableZone.length || gelMasseFx);
+  useDecorFige(tableRef, effetDeZoneEnCours);
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -15246,10 +15251,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {/* Le décor 3D se met en pause sous un aperçu ou un volet : il est
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
-        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         {plateauDecoupe && (
           <RpgTableScene3D plateau={plateauAdverse} cote="adverse" enabled={decor3dVisible}
-            paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+            paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         )}
         <RpgDecorAnime plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
         {plateauDecoupe && <RpgDecorAnime plateau={plateauAdverse.id} cote="adverse" />}

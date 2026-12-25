@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import './rpg-sort-zone-fx.css';
-import { MARGES, adoucirBords, dessinerZone, preparerZone } from './rpgSortZoneCanvas.js';
+import { MARGES, PIXELS_ZONE, adoucirBords, dessinerZone, preparerZone } from './rpgSortZoneCanvas.js';
 
 /**
  * Le passage d'un sort de zone sur les cases qu'il couvre : un calque par
@@ -43,7 +43,7 @@ function ToileZone({ effet }) {
     const ox = w * MARGES.gauche, oy = h * MARGES.haut;
     const largeur = w * (1 + MARGES.gauche + MARGES.droite);
     const hauteur = h * (1 + MARGES.haut + MARGES.bas);
-    const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS_ZONE / (largeur * hauteur)));
     toile.width = Math.round(largeur * dpr);
     toile.height = Math.round(hauteur * dpr);
     const ctx = toile.getContext?.('2d');
