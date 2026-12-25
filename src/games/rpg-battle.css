@@ -1629,7 +1629,7 @@
 .rpg-hand__card {
   position: relative;
   width: 128px;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 4 / 5;
   flex: none;
   /* L'opacité sert au retour en main : la carte attend que le tourbillon se
      referme, puis reparaît en fondu. */
@@ -4293,7 +4293,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-hand__card.is-unplayable { filter: saturate(.58) brightness(.82); cursor: zoom-in; }
 .rpg-hand__card.is-dragging { opacity: .58; transform: translateY(-22px) scale(.94); }
-.rpg-hand__flight-placeholder { display: block; flex: none; aspect-ratio: 2 / 3; visibility: hidden; pointer-events: none; }
+.rpg-hand__flight-placeholder { display: block; flex: none; aspect-ratio: 4 / 5; visibility: hidden; pointer-events: none; }
 
 .card-table.is-card-dragging { cursor: copy; }
 .card-table.is-card-flight-active { pointer-events: none; cursor: progress; }
@@ -5727,12 +5727,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 /* ── La carte du mulligan de la Conquête à trois voies ───────────────────────
    Le duel n'a plus de mulligan : l'étal le remplace. L'illustration grise et la
    lueur rouge disent la carte mise de côté. */
-/* La carte : la face 2:3 de la main, et son cadre. */
+/* La carte : la face 4:5 de la main, et son cadre. */
 .rpg-mulligan__card {
   --rpg-card-element-marker-top: 5%;
   --rpg-card-element-marker-left: 6%;
   position: relative;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 4 / 5;
   min-width: 0;
   min-height: 0;
   overflow: hidden;

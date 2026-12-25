@@ -76,7 +76,7 @@ test('sur PC paysage, les cinq positions gardent leur place avec des icônes sé
       const gap = Math.min(26, Math.max(12, width * .018));
       const effet = Math.min(36, Math.max(21, card * .26));
       assert.ok(card * 1.25 + 18 + 30 <= height * .30, `${width}×${height} : deux rangées entières`);
-      assert.ok(hand * 1.5 + 8 <= height * .21, `${width}×${height} : main entière`);
+      assert.ok(hand * 1.25 + 8 <= height * .21, `${width}×${height} : main entière`);
       assert.ok(card * 2 + gap <= width * .6 * .4, `${width}×${height} : deux cartes sur le flanc`);
       assert.ok(gap - effet * .36 >= 6, `${width}×${height} : les pierres d'effets ne se touchent pas`);
     }

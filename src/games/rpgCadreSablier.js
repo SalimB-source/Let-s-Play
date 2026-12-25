@@ -25,30 +25,12 @@ const CHAMBRE_BASSE = {
 };
 const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';
 
-/* Les deux formats de la carte écrite. La face des vignettes est en 4:5. Celle
-   de la main et de l'aperçu est en 2:3 : la peinture y gagne 105 unités de
-   haut, le sable 20. */
-const COURTE = {
+/* La carte écrite, en 4:5 partout. */
+const CARTE = {
   hauteur: 625, exterieur: EXTERIEUR, haute: CHAMBRE_HAUTE, basse: CHAMBRE_BASSE, bandeau: BANDEAU,
   reflet: 'M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z',
   dunes: 'M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z', filet: 'M247 356h6v146h-6z',
   losange: 'M250 360 264 378 250 396 236 378Z', eclat: 'M250 363 261 378H250Z',
-};
-const LONGUE = {
-  hauteur: 750,
-  exterieur: {
-    droit: 'M36 8H464Q492 8 492 36V714Q492 742 464 742H36Q8 742 8 714V36Q8 8 36 8Z',
-    ecu: 'M36 8H464Q492 8 492 36V665L250 742 8 665V36Q8 8 36 8Z',
-  },
-  haute: 'M36 34H464V317C464 375 426 407 338 431H162C74 407 36 375 36 317Z',
-  basse: {
-    droit: 'M162 461H338C426 481 464 505 464 551V716H36V551C36 505 74 481 162 461Z',
-    ecu: 'M162 461H338C426 481 464 505 464 551V646L250 714 36 646V551C36 505 74 481 162 461Z',
-  },
-  bandeau: 'M4 425 30 411H470L496 425V465L470 479H30L4 465Z',
-  reflet: 'M36 345C40 385 74 409 128 429H36ZM464 345C460 385 426 409 372 429H464Z',
-  dunes: 'M20 750V691C130 683 200 649 250 619 300 649 370 683 480 691V750Z', filet: 'M247 461h6v166h-6z',
-  losange: 'M250 465 264 483 250 501 236 483Z', eclat: 'M250 468 261 483H250Z',
 };
 const FENETRE_TABLE = {
   droit: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V595H30V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
@@ -109,7 +91,7 @@ export function cadresSablier(carte, { ecu = false } = {}) {
   const cle = [...couleurs, rarete, forme, arme].join('|');
   if (!cache.has(cle)) {
     const url = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme, COURTE)), longue: url(dessinCarte(couleurs, rarete, forme, arme, LONGUE)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
+    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme, CARTE)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
   }
   return cache.get(cle);
 }
@@ -118,18 +100,28 @@ export function cadresSablier(carte, { ecu = false } = {}) {
 // médaillons ; un écu perd une ligne à cause de sa pointe.
 const LARGEUR = { stats: 292, seul: 380 };
 const HAUTEUR = { droit: 176, ecu: 142 };
-const HAUTEUR_LONGUE = { droit: 196, ecu: 154 };
-const CHASSE = 0.41;
+const CHASSE = 0.42;
+
+/** Les retours à la ligne du navigateur : un mot qui dépasse passe à la suivante. */
+function nombreDeLignes(mots, parLigne) {
+  let lignes = 1;
+  let place = 0;
+  for (const mot of mots) {
+    if (place && place + 1 + mot.length > parLigne) { lignes += 1; place = mot.length; }
+    else place += (place ? 1 : 0) + mot.length;
+  }
+  return lignes;
+}
 
 /** Le corps du texte, en centièmes de la largeur de la carte : le plus grand qui tient. */
-export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true, longue = false } = {}) {
+export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true } = {}) {
   const largeur = stats ? LARGEUR.stats : LARGEUR.seul;
-  const hauteur = (longue ? HAUTEUR_LONGUE : HAUTEUR)[ecu ? 'ecu' : 'droit'];
+  const hauteur = HAUTEUR[ecu ? 'ecu' : 'droit'];
   const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `Activé : ${activation.texte}` : '']
-    .filter(Boolean).map((ligne) => ligne.length);
+    .filter(Boolean).map((ligne) => ligne.split(' '));
   for (let corps = 31; corps > 16; corps -= 1) {
     const parLigne = Math.floor(largeur / (corps * CHASSE));
-    const total = lignes.reduce((n, longueur) => n + Math.ceil((longueur * 1.06) / parLigne), 0);
+    const total = lignes.reduce((n, mots) => n + nombreDeLignes(mots, parLigne), 0);
     if (total * corps * 1.08 + (lignes.length - 1) * corps * 0.16 <= hauteur) return corps / 5;
   }
   return 16 / 5;

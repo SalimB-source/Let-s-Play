@@ -8,7 +8,7 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
-    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.5 + 26px + env(safe-area-inset-bottom, 0px));
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 26px + env(safe-area-inset-bottom, 0px));
   }
   .rpg-battle--touch .card-table > .rpg-hand-dock,
   .moba .moba__hand {
@@ -59,7 +59,7 @@
     touch-action: none;
   }
   .rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card {
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 4 / 5;
     height: auto;
     min-height: 0;
     pointer-events: auto;
