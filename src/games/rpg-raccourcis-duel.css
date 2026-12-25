@@ -1,0 +1,90 @@
+/* Recommencer, revenir à la tour : deux boutons à droite du plateau, accrochés
+   sous la barre du menu. Ils suivent sa hauteur et sa position, sur PC comme
+   au doigt. */
+.rpg-raccourcis-duel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  box-sizing: border-box;
+  width: var(--pay-actions, max-content);
+}
+.rpg-duel-nav .rpg-raccourcis-duel > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid rgba(226, 187, 111, .42);
+  border-radius: 10px;
+  background: rgba(10, 9, 13, .84);
+  color: #f3dcab;
+  font: 700 12px/1.15 system-ui, sans-serif;
+  letter-spacing: .02em;
+  text-transform: none;
+  touch-action: manipulation;
+}
+.rpg-duel-nav .rpg-raccourcis-duel > button:is(:hover, :focus-visible) {
+  border-color: rgba(246, 207, 103, .8);
+  background: #33270f;
+  color: #ffe5a0;
+}
+.rpg-duel-nav .rpg-raccourcis-duel > button:focus-visible { outline: 2px solid #ffe5a0; outline-offset: 2px; }
+.rpg-duel-nav .rpg-raccourcis-duel > .is-confirm:is(button, :hover, :focus-visible) {
+  border-color: #ff9c7d;
+  background: #6d2014;
+  color: #fff1e6;
+}
+
+/* Au doigt, la colonne est courte : les boutons se resserrent, et laissent la
+   place quand un choix de combat s'affiche sous le menu. */
+.rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel { top: calc(100% + 6px); gap: 4px; }
+.rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > button {
+  min-height: 34px;
+  padding: 4px 6px;
+  gap: 5px;
+  font-size: 11px;
+}
+.rpg-battle--touch .card-table:has(> .rpg-bottombar :is(.rpg-btn, .rpg-actions__hint)) .rpg-raccourcis-duel { display: none; }
+
+/* Écran court : une seule rangée sur PC, pour ne pas toucher le tour. */
+@media (max-height: 800px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-raccourcis-duel { top: calc(100% + 4px); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 34px; padding: 3px 4px; gap: 4px; font-size: 11px; }
+}
+/* Petit téléphone couché : plus fins ; et quand « Annuler » allonge le tour,
+   les boutons passent en icônes à gauche du menu (le nom reste lu à voix haute). */
+@media (orientation: landscape) and (max-height: 380px) {
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel { top: calc(100% + 4px); gap: 3px; }
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 30px; padding: 2px 4px; font-size: 10px; }
+  .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-duel-nav .rpg-raccourcis-duel { top: 0; right: calc(100% + 4px); width: 60px; grid-template-columns: minmax(0, 1fr); }
+  .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-raccourcis-duel > button:not(.is-confirm) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Téléphone debout : la droite porte la vie adverse. Les deux icônes prennent
+   le coin libre en haut à gauche, sur la ligne du menu. */
+@media (orientation: portrait) {
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel {
+    top: 0;
+    right: calc(100vw - 98px);
+    grid-template-columns: repeat(2, 1fr);
+    width: 84px;
+  }
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 40px; padding: 0; font-size: 18px; }
+  .rpg-battle--touch .rpg-raccourcis-duel > button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* La question doit se lire : elle prend les deux places. */
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > .is-confirm { grid-column: 1 / -1; font-size: 11px; }
+  .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm > span:last-child { position: static; width: auto; height: auto; clip-path: none; }
+  .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm + button { display: none; }
+}
+/* 720 px de haut : la barre rend la ligne de son titre, et les boutons
+   s'affinent, pour laisser le tour s'allonger de deux commandes. */
+@media (max-height: 760px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-duel-nav:has(.rpg-raccourcis-duel) > strong { display: none; }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-raccourcis-duel { top: calc(100% + 2px); }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 28px; padding: 1px 4px; line-height: 1.05; }
+}
