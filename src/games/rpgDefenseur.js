@@ -44,9 +44,12 @@ export function estDefenseur(entite) {
 }
 
 /** Défenseur interdit toute déclaration d’attaque, sans empêcher blocages,
- * ripostes ou effets. La suspension temporaire du mot-clé reste respectée. */
+ * ripostes ou effets. La suspension temporaire du mot-clé reste respectée.
+ * Seuls les boss des tours gardent leur camp tout en attaquant
+ * (`attaqueEnDefenseur`). */
 export function cibleAttaquePermiseDefenseur(attaquant) {
-  return !estDefenseur(attaquant);
+  return !estDefenseur(attaquant)
+    || Boolean((attaquant?.carteId ? duelCardById(attaquant.carteId) : attaquant)?.attaqueEnDefenseur);
 }
 
 /** Ce que cet attaquant peut frapper, pour toutes les attaques du jeu.

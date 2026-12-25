@@ -47,10 +47,13 @@ ni deck de joueur, ni PvP.
 - Le boss attend dans `duel.sorcier.reserveBoss`, hors du paquet et de l’étal.
   La table le montre, face visible, à la dernière place de l’étal adverse, avec
   l’or déjà réuni sur 8.
-- Le gardien économise pour lui (`src/games/rpgBossIA.js`) : il refuse toute
-  dépense qui retarderait le boss, sauf s’il risque de mourir avant de le payer.
-- Dès qu’il a 8 or, le boss passe avant tout autre achat. Si sa ligne est
+- Le gardien joue normalement en l’attendant : il achète ses cartes et améliore
+  sa Structure. Un trésor réservé au boss (`tresorBoss`, `src/games/rpgBossIA.js`)
+  reçoit 1 or à chacun de ses tours, dès le deuxième.
+- Dès que ce trésor et son or font 8, le boss passe avant tout autre achat. Si sa ligne est
   pleine, le gardien sacrifie sa créature la plus faible.
+- Tout boss est Défenseur et porte un effet activé, rechargé en trois tours.
+  Contrairement aux autres Défenseurs, il peut attaquer (`attaqueEnDefenseur`).
 - Un boss contré revient dans sa réserve : le gardien peut le repayer.
 
 ### Un duel neuf à chaque étage

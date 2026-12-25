@@ -204,6 +204,8 @@ Cette règle vaut pour le duel, le PvP et la Conquête. Elle vit dans
 - **Seul un Défenseur protège son camp** : les attaques doivent le viser en
   premier, y compris contre le sorcier, une créature À distance ou une autre
   voie. Une mêlée sans Défenseur ne couvre personne.
+- Un Défenseur ne peut pas attaquer. Seuls les boss des tours gardent leur camp
+  et attaquent.
 - **Envol** passe au-dessus des Défenseurs au sol pour attaquer le sorcier ou
   une créature À distance ; les autres créatures restent protégées. Si l'un des
   Défenseurs a Envol, la volante doit attaquer un Défenseur.

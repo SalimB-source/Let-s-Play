@@ -2,7 +2,7 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { choixAttaque, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
+import { choixAttaque, cibleAttaquePermiseDefenseur, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
 import { champMax, nombreCorps, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -22,7 +22,7 @@ function accessible(attaquant, cible, ciblee) {
 }
 
 function optionsAttaque(duel, cote, attaquant, ciblee) {
-  const possibles = estDefenseur(attaquant) ? []
+  const possibles = !cibleAttaquePermiseDefenseur(attaquant) ? []
     : (duel[autre(cote)]?.creatures ?? []).filter((e) => accessible(attaquant, e, ciblee));
   return { possibles, ...choixAttaque(attaquant, possibles) };
 }
@@ -671,7 +671,7 @@ function mortAnnoncee(duel, cote) {
   if (duel.brouillardCombat) return false;
   const garde = duel[cote].creatures.some((e) => e.pv > 0 && estDefenseur(e));
   const force = duel[autre(cote)].creatures
-    .filter((e) => creature(e) && !estDefenseur(e) && (!garde || e.envol || e.infiltration))
+    .filter((e) => creature(e) && cibleAttaquePermiseDefenseur(e) && (!garde || e.envol || e.infiltration))
     .reduce((somme, e) => somme + Math.max(0, Number(e.atk) || 0), 0);
   return force >= duel[cote].pv + (duel[cote].bouclier ?? 0);
 }
@@ -723,7 +723,7 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
       const force = forceSurCible.get(cibleId) ?? 0;
       const abattue = Math.max(force, rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk)) >= cible.pv;
       const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, force)
-        + (enDanger && abattue && !estDefenseur(cible) ? 2 * Math.max(0, Number(cible.atk) || 0) : 0);
+        + (enDanger && abattue && cibleAttaquePermiseDefenseur(cible) ? 2 * Math.max(0, Number(cible.atk) || 0) : 0);
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
   }
