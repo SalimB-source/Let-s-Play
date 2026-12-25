@@ -133,6 +133,7 @@ function CarteDuCoffret({ ligne, rang, total, reduit }) {
   return (
     <article
       className={`rpg-coffret__carte rpg-coffret__carte--${rarete.key}${reduit ? ' is-reduit' : ''}`}
+      data-card-id={carte.id}
       data-rpg-coffret-carte={carte.id}
       data-rpg-coffret-rarete={rarete.key}
       style={{

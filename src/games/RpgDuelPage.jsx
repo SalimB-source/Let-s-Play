@@ -78,7 +78,7 @@ import RpgBossReserve from './RpgBossReserve.jsx';
 import { bossEnReserve } from './rpgBossIA.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
 import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
-import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
+import { libelleRecetteAscension, ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
 import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
@@ -3985,6 +3985,8 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       .filter((pastille, index, toutes) => pastille.description && toutes.findIndex((autre) => autre.cle === pastille.cle) === index)
     : [];
   const cotesMotsCles = repartirMotsCles(motsCles);
+  // La face d'une Ascension ne dit pas quelles créatures sacrifier : l'aperçu l'écrit.
+  const recetteAscension = motsClesSeuls && carte.ascension ? libelleRecetteAscension(carte) : null;
   const cibleAnnoncee = variante === 'annonce' ? cible : null;
   const cibleLabel = cibleAnnoncee?.nom ? `, cible ${cibleAnnoncee.nom}` : '';
   // La fiche du catalogue : la carte ouverte d'un clic, en grand. Elle se lit
@@ -4191,9 +4193,10 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       ) : motsClesSeuls ? (
         <>
           {face}
-          {(motsCles.length > 0 || complement || carte.structure) && (
+          {(motsCles.length > 0 || recetteAscension || complement || carte.structure) && (
             <div className="rpg-hover-card-preview__details rpg-mots-cles" data-dense={poidsMotsCles(motsCles) > 420 ? 'true' : undefined}>
-              {cotesMotsCles.gauche.length > 0 && <div className="rpg-mots-cles__cote rpg-mots-cles__cote--gauche">
+              {(cotesMotsCles.gauche.length > 0 || recetteAscension) && <div className="rpg-mots-cles__cote rpg-mots-cles__cote--gauche">
+                {recetteAscension && <div className="rpg-mots-cles__encadre rpg-mots-cles__recette" role="note"><b>Ascension</b><p>{recetteAscension}</p></div>}
                 <DefinitionsMotsCles pastilles={cotesMotsCles.gauche} effetsEpuises={effetsEpuisesActifs} effetsInactifs={effetsInactifsActifs} />
               </div>}
               <div className="rpg-mots-cles__cote rpg-mots-cles__cote--droite">
@@ -4425,6 +4428,9 @@ function VitrineIllustration({
  * La fiche d'une carte, ouverte au clic (catalogue, collection, deck) ou au
  * clic droit sur la table du duel.
  *
+ * C'est partout l'aperçu de la partie (`rpg-card-peek--centree`) : la carte au
+ * centre, ses mots-clés définis de chaque côté.
+ *
  * `avecVitrine` commande la vitrine de l'illustration alternative, et elle est
  * **coupée en jeu** : sur la table, la fiche sert à lire une carte avant de la
  * jouer, pas à faire ses achats. Le clic droit d'un duel n'affiche donc ni la
@@ -4449,7 +4455,7 @@ function ApercuCarteCatalogue({
   if (!carte) return null;
   return (
     <div
-      className={`rpg-card-peek rpg-card-peek--catalogue${avecVitrine ? '' : ' rpg-card-peek--centree'}`}
+      className="rpg-card-peek rpg-card-peek--catalogue rpg-card-peek--centree"
       role="dialog"
       aria-modal="true"
       aria-label={`Fiche de ${carte.name}`}
@@ -4460,8 +4466,12 @@ function ApercuCarteCatalogue({
       <div className="rpg-card-peek__backdrop" aria-hidden="true" />
       <div className="rpg-card-peek__duo">
         <div className="rpg-card-peek__panel">
-          <HoverCardPreview carte={carte} variante="catalogue" armes={armes} furieDeclenchee={furieDeclenchee} statsFurie={statsFurie} entite={entite} effetsEpuises={effetsEpuises} prisonniere={prisonniere} surface={surface} motsClesSeuls={!avecVitrine} />
+          <HoverCardPreview carte={carte} variante="catalogue" armes={armes} furieDeclenchee={furieDeclenchee} statsFurie={statsFurie} entite={entite} effetsEpuises={effetsEpuises} prisonniere={prisonniere} surface={surface} motsClesSeuls />
         </div>
+      </div>
+      {/* Hors partie, l'illustration alternative et l'achat tiennent sous la
+          carte : la fiche elle-même reste celle du jeu. */}
+      <div className="rpg-card-peek__pied" onClick={(event) => event.stopPropagation()}>
         {avecVitrine ? (
           <VitrineIllustration
             carte={carte}
@@ -4474,9 +4484,9 @@ function ApercuCarteCatalogue({
             onPlaySfx={onPlaySfx}
           />
         ) : null}
+        {onAcheterCarte && <RpgCatalogueAchat key={carte.id} carte={carte} possede={possede} credits={credits} onAcheter={onAcheterCarte} onPlaySfx={onPlaySfx} />}
       </div>
       <div className="rpg-card-peek__bar">
-        {onAcheterCarte && <RpgCatalogueAchat key={carte.id} carte={carte} possede={possede} credits={credits} onAcheter={onAcheterCarte} onPlaySfx={onPlaySfx} />}
         <button
           type="button"
           ref={boutonFermerRef}

@@ -11,13 +11,19 @@ import './rpg-choix-cout-invocation.css';
  * n'est qu'une **offre**. Son prix imprimé — défausser un Sabre maudit pour
  * Tojiro — ne doit pas empêcher d'invoquer la créature à la manière ordinaire,
  * en respectant le tour minimum. Le bouton n'apparaît que si cette voie est ouverte. */
-export default function RpgChoixCoutInvocation({ duel, cote, carteId, onChoisir, onAnnuler, onChoisirNormal = null }) {
+export default function RpgChoixCoutInvocation({ duel, cote, carteId, onChoisir, onAnnuler, onChoisirNormal = null, interactionsApercu = null }) {
   const [choix, setChoix] = useState(null);
   const cout = MOBA_EMBUSCADES_IMPRIMEES[carteId]?.cout;
   const candidats = rpgCandidatsCoutInvocationSpeciale(duel, cote, carteId);
   const exil = cout?.destination === 'exil';
   const action = exil ? 'exiler de votre cimetière' : 'défausser de votre main';
   const choixValide = choix !== null && candidats.includes(choix);
+  // En Conquête, le plateau fournit les gestes d'aperçu ; en duel, `data-card-id`
+  // suffit à la page. Le bouton garde son rôle et son nom.
+  const gestesApercu = (id) => {
+    const { onKeyDownCapture, onContextMenu, onPointerDownCapture } = interactionsApercu?.(id) ?? {};
+    return { onKeyDownCapture, onContextMenu, onPointerDownCapture };
+  };
   const gererClavier = (event) => {
     if (event.key === 'Escape') { event.stopPropagation(); onAnnuler(); return; }
     if (event.key !== 'Tab') return;
@@ -44,7 +50,7 @@ export default function RpgChoixCoutInvocation({ duel, cote, carteId, onChoisir,
         {candidats.map((id, index) => {
           const carte = cardById(id);
           const selectionnee = choixValide && choix === id;
-          return <button autoFocus={index === 0} key={id} type="button" className={`rpg-choix-cout__carte${selectionnee ? ' is-selected' : ''}`} aria-pressed={selectionnee} onClick={() => setChoix(id)}>
+          return <button autoFocus={index === 0} key={id} type="button" data-card-id={id} {...gestesApercu(id)} className={`rpg-choix-cout__carte${selectionnee ? ' is-selected' : ''}`} aria-pressed={selectionnee} onClick={() => setChoix(id)}>
             <span className="rpg-choix-cout__portrait" aria-hidden="true">
               <img src={cardArt(id)} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} /><RpgFaceCarte carte={carte} />
             </span>
