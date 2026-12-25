@@ -26,7 +26,8 @@ import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension, zoneDeJeu } from './rpgAscension.js';
 import { estBossTour } from './rpgBossTours.js';
-import { ameliorationPermiseAvantBoss, bossEnReserve, depensePermiseAvantBoss, victimePourPlaceDuBoss } from './rpgBossIA.js';
+import { bossEnReserve, depensePermiseAvantBoss, orPourBoss, victimePourPlaceDuBoss } from './rpgBossIA.js';
+import { RPG_BOSS_COUT } from './rpgBossTours.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
 import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
@@ -1101,6 +1102,11 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
   gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
+  // Le trésor du boss : 1 or par tour dès le deuxième, qui ne paie que lui (`rpgBossIA.js`).
+  const camp = duel[duel.tour];
+  if (bossEnReserve(duel, duel.tour) && rpgToursRevenuOr(duel, duel.tour) >= 2) {
+    camp.tresorBoss = Math.min(RPG_BOSS_COUT, (camp.tresorBoss ?? 0) + 1);
+  }
 }
 /** L'or des Sites éveillés et des Structures du camp qui commence son tour. */
 function crediterProductionSites(duel) {
@@ -7878,7 +7884,7 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
   const refus = rpgRefusAmeliorerStructure(duel, cote);
   if (refus) return { ok: false, raison: refus };
-  if (!ameliorationPermiseAvantBoss(duel, cote, rpgPrixAmelioration(camp.structure))) return { ok: false, raison: 'boss' };
+  if (!depensePermiseAvantBoss(duel, cote, rpgPrixAmelioration(camp.structure))) return { ok: false, raison: 'boss' };
   if (retardAttaque(duel, cote) * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
   return rpgAmeliorerStructure(duel, cote);
 }
@@ -7887,22 +7893,29 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
  * prochain, tant que l'attaque adverse ne dépasse pas la sienne. */
 export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
-  // Avant un boss, c'est l'épargne pour le boss qui décide (`rpgBossIA.js`).
-  if (!structuresEvolutives(duel) || !camp?.structure || bossEnReserve(duel, cote)) return false;
+  if (!structuresEvolutives(duel) || !camp?.structure) return false;
   const prix = rpgPrixAmelioration(camp.structure);
   const or = camp.or ?? 0;
   return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;
 }
 
-/** Le boss est payé mais sa ligne est pleine : le gardien sacrifie sa créature
- * la plus faible pour lui faire place. */
+/** Le boss devient payable : le gardien ouvre son trésor et, si sa ligne est
+ * pleine, sacrifie sa créature la plus faible pour lui faire place. */
 export function rpgFairePlaceAuBossIA(duel, cote = 'sorcier') {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
   const victime = victimePourPlaceDuBoss(duel, cote);
-  if (!victime || !sacrifierCreature(duel, cote, victime)) return { ok: false, raison: 'inutile' };
+  const sacrifice = Boolean(victime && sacrifierCreature(duel, cote, victime));
+  const camp = duel[cote];
+  const manque = RPG_BOSS_COUT - (camp.or ?? 0);
+  const ouvert = Boolean(bossEnReserve(duel, cote)) && manque > 0 && orPourBoss(duel, cote) >= RPG_BOSS_COUT;
+  if (ouvert) {
+    camp.tresorBoss -= manque;
+    gagnerOr(duel, cote, manque, 'trésor du boss');
+  }
+  if (!sacrifice && !ouvert) return { ok: false, raison: 'inutile' };
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
-  return { ok: true, carteId: victime.carteId };
+  return { ok: true, carteId: sacrifice ? victime.carteId : null };
 }
 
 /** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */
@@ -9144,7 +9157,7 @@ export function rpgRedirectionAttaqueEncoreLegale(duel, cote, attaquantId, cible
   const cible = duel?.[autre(cote)]?.creatures.find(e => e.id === cibleId);
   return Boolean(combat?.cote === cote && combat.attaquants?.[0] === attaquantId
     && combat.cibleIndividuelle?.redirigeePar === cibleId && combat.cibleIndividuelle.cibleId === cibleId
-    && attaquant?.pv > 0 && attaquant.distance && !estEtourdie(attaquant) && !estDefenseur(attaquant)
+    && attaquant?.pv > 0 && attaquant.distance && !estEtourdie(attaquant) && cibleAttaquePermiseDefenseur(attaquant)
     && cible?.pv > 0 && !estSite(cible) && peutViserEnCombat(attaquant, cible)
     && !rpgEstProtegee(cible, cardColors(ficheCapacitesEntite(attaquant))));
 }
@@ -10393,7 +10406,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 // Les Murs et `nePeutPasAttaquer` ne peuvent jamais attaquer,
 // même prêts. Défenseur interdit l’attaque, mais pas le blocage ou les ripostes.
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
-export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && !estDefenseur(entite)
+export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && cibleAttaquePermiseDefenseur(entite)
   && entite.ready && !entite.attaquee && !entite.defensePreparee && !estNeutraliseeEnCombat(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
@@ -11366,7 +11379,7 @@ export function rpgLancerAttaque(
     // Le gel ou la perte de Rapidité après l’annonce ne retirent pas une
     // attaque déjà déclarée. Les autres restrictions restent en vigueur.
     const resolutionAnnonce = attaqueDeclaree && !estEtourdie(entite) && entite.ready && !entite.attaquee
-      && !estSite(entite) && !estDefenseur(entite) && !entite.mur && !entite.nePeutPasAttaquer
+      && !estSite(entite) && cibleAttaquePermiseDefenseur(entite) && !entite.mur && !entite.nePeutPasAttaquer
       && !(entite.empecheAttaqueToursRestants > 0)
       && (estNeutraliseeEnCombat(entite) || rpgSouffreMalInvocation(entite));
     if (!pret(entite) && !resolutionAnnonce) return { ok: false, raison: 'pas-pret' };
@@ -11389,7 +11402,7 @@ export function rpgLancerAttaque(
     if (!cibleId) {
       // Le collectif peut opposer un Défenseur à des bloqueurs, jamais le
       // lancer contre un champ vide pour atteindre directement le sorcier.
-      if (!attaqueDeclaree && estDefenseur(attaquant) && !duel[adv].creatures.some((e) => !estSite(e)
+      if (!attaqueDeclaree && !cibleAttaquePermiseDefenseur(attaquant) && !duel[adv].creatures.some((e) => !estSite(e)
         && cibleAttaquePermiseDefenseur(attaquant, e) && peutViserEnCombat(attaquant, e) && (!duel.moba || attaquant.mobaLane === 'center' || e.mobaLane === attaquant.mobaLane))) {
         return { ok: false, raison: 'cible-obligatoire' };
       }
@@ -11780,7 +11793,7 @@ export function rpgLancerAttaque(
     for (const attaquant of attaquants) {
       // Une attaque contre une créature, une attaque déjà bloquée ou un coup
       // Overkill ne paie pas le Tribut et ne reçoit pas son bonus.
-      if (ciblesRapides[attaquant.id] || attaquant.overkill || estDefenseur(attaquant)
+      if (ciblesRapides[attaquant.id] || attaquant.overkill || !cibleAttaquePermiseDefenseur(attaquant)
         || attaquantsDejaBloques.has(attaquant.id) || (affectations[attaquant.id] ?? []).length) continue;
       paiementsTribut[attaquant.id] = rpgPayerTributDirect(duel, cote, attaquant,
         duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant.mobaLane) : null);
@@ -11792,7 +11805,7 @@ export function rpgLancerAttaque(
     if (!paiement?.paye) continue;
     const attaquant = duel[cote].creatures.find((entite) => entite.id === attaquantId);
     if (!attaquant || !ids.includes(attaquantId) || ciblesRapides[attaquantId]
-      || attaquant.overkill || estDefenseur(attaquant)) {
+      || attaquant.overkill || !cibleAttaquePermiseDefenseur(attaquant)) {
       rpgRembourserTributDirect(duel, cote, attaquant, paiement,
         paiement.voie ?? (duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant?.mobaLane) : null),
         ciblesRapides[attaquantId] ? 'l’attaque est redirigée vers une créature' : 'l’attaque n’atteint pas directement le sorcier');
@@ -12009,7 +12022,7 @@ export function rpgLancerAttaque(
         && bloqueursDeclares.every((id) => bloqueursDetruitsParFrappeCiblee.has(id));
       const overkillSphere = duel.moba && attaquant.overkill && bloqueursDeclares.length > 0
         && bloqueursDeclares.every((id) => bloqueursRenvoyesParSphere.has(id) || renvoisCiblesSphere.has(id) || bloqueursDetruitsParFrappeCiblee.has(id));
-      const frappeDirecteAutorisee = !estDefenseur(attaquant)
+      const frappeDirecteAutorisee = cibleAttaquePermiseDefenseur(attaquant)
         && (!attaquantsDejaBloques.has(attaquant.id) || libreParFrappe || overkillSphere);
       if (frappeDirecteAutorisee) {
         if (libreParFrappe) {

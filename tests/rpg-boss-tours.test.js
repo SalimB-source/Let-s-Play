@@ -6,10 +6,14 @@ import jpeg from 'jpeg-js';
 
 import { RPG_DUEL_CARDS, cardById, duelCardById, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { RPG_BOSS_CARTES, RPG_BOSS_COUT, bossDeTour, estBossTour } from '../src/games/rpgBossTours.js';
-import { ameliorationPermiseAvantBoss, depensePermiseAvantBoss, toursAvantBoss } from '../src/games/rpgBossIA.js';
+import { depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
 import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
-import { rpgFairePlaceAuBossIA, rpgNouveauDuel, rpgSorcierAnnonceSuivante } from '../src/games/rpgDuel.js';
+import { definitionCourtePastille, effetsDetailles } from '../src/games/effetIcons.js';
+import { rngSeme } from '../src/games/rpgHasard.js';
+import { choisirActivationIA } from '../src/games/rpgAI.js';
+import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgFairePlaceAuBossIA, rpgFinDeTour, rpgMulligan, rpgMulliganSorcier, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
 
 const DECK = deckHistoire(RPG_STORY_TOURS[0].etages.at(-1).deck);
 const nouveau = (options = {}) => rpgNouveauDuel({
@@ -63,16 +67,37 @@ test('dès qu’il a 8 or, le gardien annonce son boss', () => {
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
 });
 
-test('le gardien refuse une dépense qui retarde le boss, sauf en danger de mort', () => {
+test('avant son boss, le gardien achète et améliore sa Structure normalement', () => {
   const duel = tourSorcier();
-  duel.sorcier.or = 7;
-  assert.equal(toursAvantBoss(duel, 'sorcier'), 1);
-  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 5), false);
-  assert.equal(ameliorationPermiseAvantBoss(duel, 'sorcier', 5), false);
-  duel.joueur.creatures.push({ id: 'menace', carteId: 'tarek', atk: 30, pv: 5, pvMax: 5 });
-  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 5), true);
-  duel.sorcier.or = RPG_BOSS_COUT;
-  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 2), false);
+  Object.assign(duel.sorcier, { or: 3, tresorBoss: 4 });
+  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 3), true);
+  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, false);
+  const rng = rngSeme(7);
+  const partie = nouveau({ rng });
+  rpgMulligan(partie, 'joueur', [], rng);
+  rpgMulliganSorcier(partie, rng);
+  rpgDemarrerManaEssai(partie);
+  let cartes = 0;
+  for (let tour = 1; tour <= 4; tour += 1) {
+    rpgFinDeTour(partie);
+    assert.equal(partie.tour, 'sorcier');
+    assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
+    cartes += rpgTourSorcierPreparationIA(partie, rng).length;
+    rpgFinDeTour(partie);
+  }
+  assert.ok(partie.sorcier.structure.niveauStructure >= 2, 'aucune amélioration');
+  assert.ok(cartes >= 1, 'aucune carte jouée');
+});
+
+test('le trésor complète l’or du gardien, puis le boss passe avant tout', () => {
+  const duel = tourSorcier();
+  Object.assign(duel.sorcier, { or: 3, tresorBoss: 5 });
+  assert.equal(orPourBoss(duel), RPG_BOSS_COUT);
+  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), false);
+  assert.equal(rpgAmeliorerStructureIA(duel, 'sorcier').ok, false);
+  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, true);
+  assert.deepEqual([duel.sorcier.or, duel.sorcier.tresorBoss], [RPG_BOSS_COUT, 0]);
+  assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
 });
 
 test('quand sa ligne est pleine, le gardien sacrifie la créature la plus faible', () => {
@@ -94,4 +119,73 @@ test('chaque boss a son illustration 4:5', () => {
     const { width, height } = jpeg.decode(readFileSync(fichier), { maxMemoryUsageInMB: 512 });
     assert.deepEqual([width, height], [768, 960], boss.id);
   }
+});
+
+const entiteDe = (id, cote, emplacement, plus = {}) => {
+  const carte = cardById(id);
+  return { id: `${cote}-${emplacement}`, carteId: id, name: carte.name, atk: carte.atk, def: carte.def, pv: carte.def,
+    pvMax: carte.def, emplacement, campPose: cote, ready: true, malInvocation: false, defenseur: Boolean(carte.defenseur), ...plus };
+};
+const faceAuBoss = (tour, pvColosse) => {
+  const { boss, ia } = tour.etages.at(-1);
+  const duel = tourSorcier({ sorcierBoss: boss, sorcierIA: ia });
+  Object.assign(duel, { premierTour: false, numeroTour: 12 });
+  duel.sorcier.reserveBoss = [];
+  duel.sorcier.creatures = [entiteDe(boss, 'sorcier', 0)];
+  duel.joueur.creatures = ['dragon-du-brasier', 'chien-du-guet', 'chien-du-guet']
+    .map((id, i) => entiteDe(id, 'joueur', i, i ? {} : { pv: pvColosse, pvMax: pvColosse }));
+  return duel;
+};
+
+for (const tour of RPG_STORY_TOURS) {
+  const { boss } = tour.etages.at(-1);
+  test(`${boss} : garde son camp, attaque, et l’IA active son effet`, () => {
+    const duel = faceAuBoss(tour, 5);
+    const [gardien] = duel.sorcier.creatures;
+    assert.match(cardById(boss).text, /^Défenseur\. Peut quand même attaquer, y compris une volante\./);
+    assert.ok(!cardById(boss).envol, 'un Défenseur volant ne retient pas une mêlée');
+    assert.equal(rpgPeutAttaquer(gardien), true);
+    duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
+    duel.tour = 'joueur';
+    const face = rpgCiblesIndividuellesClassique(duel, 'joueur', 'joueur-1');
+    assert.deepEqual([face.directe, face.cibles], [false, [gardien.id]]);
+    // L’IA garde le droit de préférer une attaque plus rentable : il suffit
+    // qu’elle active son effet devant un colosse fragile ou un colosse solide.
+    const activation = [5, 14].map((pvColosse) => {
+      const essai = faceAuBoss(tour, pvColosse);
+      return { essai, choix: choisirActivationIA(essai, 'sorcier') };
+    }).find(({ choix }) => choix?.entiteId === gardien.id);
+    assert.ok(activation, 'l’IA n’active jamais l’effet du boss');
+    const { essai, choix: { entiteId, cibleId, ...options } } = activation;
+    const etat = () => JSON.stringify(essai.joueur.creatures.map((e) => [e.id, e.pv]));
+    const avant = etat();
+    assert.equal(rpgActiverCapacite(essai, 'sorcier', entiteId, cibleId, options).ok, true);
+    assert.notEqual(etat(), avant);
+  });
+}
+
+test('un Défenseur ordinaire ne peut toujours pas attaquer', () => {
+  assert.equal(rpgPeutAttaquer(entiteDe('rempart-des-sables-eternels', 'sorcier', 0)), false);
+});
+
+test('un boss atteint les volantes et frappe une créature avant le joueur', () => {
+  for (const tour of RPG_STORY_TOURS) {
+    const duel = faceAuBoss(tour, 5);
+    duel.joueur.creatures = [{ ...entiteDe('chien-du-guet', 'joueur', 0), envol: true }];
+    const cibles = rpgCiblesIndividuellesClassique(duel, 'sorcier', 'sorcier-0');
+    assert.deepEqual([cibles.directe, cibles.cibles], [true, ['joueur-0']], tour.id);
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, 'joueur-0', tour.id);
+    // Un coup gagnant passe avant ; sans créature, il frappe le joueur.
+    duel.joueur.pv = 1;
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
+    duel.joueur.pv = 35;
+    duel.joueur.creatures = [];
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
+  }
+});
+
+test('la fiche d’un boss ne dit pas qu’il ne peut pas attaquer', () => {
+  const bulle = (carte) => definitionCourtePastille(effetsDetailles(carte).pastilles.find((p) => p.cle === 'defenseur'));
+  for (const boss of RPG_BOSS_CARTES) assert.doesNotMatch(bulle(boss), /ne peut pas attaquer/iu, boss.id);
+  assert.match(bulle(cardById('rempart-des-sables-eternels')), /^Ne peut pas attaquer/u);
 });
