@@ -50,7 +50,7 @@ export function creerEclats(hasard = Math.random) {
   const lueur = (x, y, rx, ry, teinte, vie, alpha = .8, attente = 0) => ajouter({ genre: 'lueur', x, y, rx, ry, teinte, vie, alpha, attente, taille: 1 });
 
   /** Découpe la peinture en éclats triangulaires, chacun gardant sa place de départ. */
-  const morceaux = (image, { x, y, w, h }, force) => {
+  const morceaux = (image, { x, y, w, h }, force, table) => {
     const C = 5, L = 4;
     const grille = Array.from({ length: L + 1 }, (_, j) => Array.from({ length: C + 1 }, (_, i) => [
       (i / C - .5 + (i > 0 && i < C ? entre(-.07, .07) : 0)) * w,
@@ -66,7 +66,7 @@ export function creerEclats(hasard = Math.random) {
         // Seul le morceau utile de l'image est lu : un téléphone n'en redessine pas quarante entières.
         const ex = image.naturalWidth / w, ey = image.naturalHeight / h;
         const source = [(gx + w / 2) * ex, (gy + h / 2) * ey, gw * ex, gh * ey];
-        ajouter({ genre: 'morceau', x: x + cx, y: y + cy, coins: coins.map((q) => [q[0] - cx, q[1] - cy]), image, source, cadre: [gx - cx, gy - cy, gw, gh], vx: Math.cos(sens) * v, vy: Math.sin(sens) * v, vie: entre(1.1, 1.7), angle: 0, spin: entre(-4, 4), bascule: entre(-7, 7), saut: entre(.25, 1.1), taille: 1 });
+        ajouter({ genre: 'morceau', table, x: x + cx, y: y + cy, coins: coins.map((q) => [q[0] - cx, q[1] - cy]), image, source, cadre: [gx - cx, gy - cy, gw, gh], vx: Math.cos(sens) * v, vy: Math.sin(sens) * v, vie: entre(1.1, 1.7), angle: 0, spin: entre(-4, 4), bascule: entre(-7, 7), saut: entre(.25, 1.1), taille: 1 });
       }
     }
   };
@@ -85,35 +85,54 @@ export function creerEclats(hasard = Math.random) {
       papiers(18, x, y, { vitesse: 520, teintes: ['#f3d48f', '#b7832f', '#fff0c4', '#7b4f1c'], cone: [-Math.PI * .88, -Math.PI * .12], etendue: w * .42 });
     },
     /** Le coffret s'éveille : des braises convergent vers lui. */
-    charge({ x, y, w, h }) {
+    charge({ x, y, w, h, teintes = OR }) {
       for (let i = 0; i < 80; i += 1) {
         const a = entre(0, Math.PI * 2), d = entre(.7, 1.2) * w, vie = entre(.35, .6);
-        ajouter({ genre: 'etincelle', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d * .8 / vie, vy: -Math.sin(a) * d * .8 / vie, vie, taille: entre(1, 2.6), teinte: parmi(OR), attente: entre(0, .45), libre: true });
+        ajouter({ genre: 'etincelle', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d * .8 / vie, vy: -Math.sin(a) * d * .8 / vie, vie, taille: entre(1, 2.6), teinte: parmi(teintes), attente: entre(0, .45), libre: true });
       }
       // Il se fissure : des rais de lumière s'échappent, de plus en plus longs.
-      for (let i = 0; i < 9; i += 1) ajouter({ genre: 'rayon', x: x + entre(-.3, .3) * w, y: y + entre(-.1, .25) * h, angle: entre(0, Math.PI * 2), spin: entre(-.3, .3), vie: entre(.4, .6), taille: w * (.35 + i * .07), largeur: entre(.04, .09), teinte: parmi(OR), attente: .3 + i * .06 });
+      for (let i = 0; i < 9; i += 1) ajouter({ genre: 'rayon', x: x + entre(-.3, .3) * w, y: y + entre(-.1, .25) * h, angle: entre(0, Math.PI * 2), spin: entre(-.3, .3), vie: entre(.4, .6), taille: w * (.35 + i * .07), largeur: entre(.04, .09), teinte: parmi(teintes), attente: .3 + i * .06 });
     },
     /**
      * Le coffret explose : onde de choc, morceaux du coffret lui-même, pluie de
      * pièces. `image` est sa peinture ; sans elle, l'explosion se passe d'éclats.
+     * Sans `table` dessous, morceaux et pièces ne portent pas d'ombre.
      */
-    coffret({ x, y, w, h, image }) {
+    coffret({ x, y, w, h, image, teintes = OR, feu = '#ff9d2e', table = true }) {
       const jointure = y + h * .21, force = Math.max(w, 300);
       ajouter({ genre: 'onde', x, y, vie: .75, taille: w * 1.7, teinte: '#ffd98a' });
       ajouter({ genre: 'onde', x, y, vie: .95, taille: w * 1.25, teinte: '#ff9a3c', attente: .09 });
       fumee(22, { x, y, w, h }, { teinte: '#c79a62', force: 420, alpha: .42 });
-      lueur(x, y, w * 1.5, h * 1.8, '#ff9d2e', 2, .8);
+      lueur(x, y, w * 1.5, h * 1.8, feu, 2, .8);
       lueur(x, y, w * .9, h * 1.1, '#ffd27a', 1.3, .8);
-      for (let i = 0; i < 16; i += 1) ajouter({ genre: 'rayon', x, y, angle: (i + entre(-.35, .35)) * Math.PI / 8, spin: entre(-.25, .25), vie: entre(.5, 1), taille: w * entre(.9, 1.8), largeur: entre(.035, .1), teinte: parmi(OR) });
-      if (image) morceaux(image, { x, y, w, h }, force);
+      for (let i = 0; i < 16; i += 1) ajouter({ genre: 'rayon', x, y, angle: (i + entre(-.35, .35)) * Math.PI / 8, spin: entre(-.25, .25), vie: entre(.5, 1), taille: w * entre(.9, 1.8), largeur: entre(.035, .1), teinte: parmi(teintes) });
+      if (image) morceaux(image, { x, y, w, h }, force, table);
       for (let i = 0; i < 44; i += 1) {
         const a = entre(0, Math.PI * 2), v = entre(.3, 2.2) * force;
-        ajouter({ genre: 'piece', x: x + entre(-.3, .3) * w, y: jointure + entre(-.12, .12) * h, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, vie: entre(1.2, 2.2), taille: entre(.015, .026) * force, angle: entre(0, 6), spin: entre(-5, 5), bascule: entre(9, 20), saut: entre(.6, 1.7) });
+        ajouter({ genre: 'piece', table, x: x + entre(-.3, .3) * w, y: jointure + entre(-.12, .12) * h, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, vie: entre(1.2, 2.2), taille: entre(.015, .026) * force, angle: entre(0, 6), spin: entre(-5, 5), bascule: entre(9, 20), saut: entre(.6, 1.7) });
       }
-      etincelles(130, x, jointure, { vitesse: 1250, teintes: OR, etendue: w * .35, vie: [.4, 1.4], taille: [1, 3.4] });
+      etincelles(130, x, jointure, { vitesse: 1250, teintes, etendue: w * .35, vie: [.4, 1.4], taille: [1, 3.4] });
       // Un seul éclair, très bref, au-dessus de tout le reste.
       lueur(x, y, w * 1.9, h * 2.3, '#fffaf0', .42, 1);
       lueur(x, jointure, w * .8, h * .5, '#ffffff', .6, 1);
+    },
+    /**
+     * Un coup sur un coffre de quête : la jointure crache sa lumière et quelques
+     * pièces sautent. `force` va de 1 à 3, coup après coup.
+     */
+    coup({ x, y, w, h, teintes = OR, force = 1 }) {
+      fumee(5 + force * 2, { x, y: y + h * .25, w: w * .8, h: h * .4 }, { teinte: '#b98d5c', force: 110 + force * 50, alpha: .3 });
+      lueur(x, y, w * (.5 + force * .14), h * (.42 + force * .12), teintes[0], .5, .7);
+      for (let i = 0; i < 2 + force * 2; i += 1) ajouter({ genre: 'rayon', x: x + entre(-.3, .3) * w, y: y + entre(-.05, .1) * h, angle: entre(0, Math.PI * 2), spin: entre(-.3, .3), vie: entre(.35, .7), taille: w * entre(.45, .6 + force * .15), largeur: entre(.03, .08), teinte: parmi(teintes) });
+      etincelles(16 * force, x, y, { vitesse: 420 + force * 160, teintes, etendue: w * .4, vie: [.3, .9], taille: [1, 2.8] });
+      for (let i = 0; i < 2 * force; i += 1) ajouter({ genre: 'piece', x: x + entre(-.3, .3) * w, y, vx: entre(-1.1, 1.1) * w, vy: entre(-2.6, -1.5) * w, g: w * 5, vie: entre(.9, 1.3), taille: entre(.026, .038) * w, angle: entre(0, 6), spin: entre(-5, 5), bascule: entre(9, 20), saut: .3 });
+    },
+    /** Le butin rejoint le gain : des pièces convergent vers le compteur. */
+    butin({ x, y, w }) {
+      for (let i = 0; i < 26; i += 1) {
+        const a = entre(0, Math.PI * 2), d = entre(.6, 1.5) * w, vie = entre(.35, .6);
+        ajouter({ genre: 'piece', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .8, vx: -Math.cos(a) * d / vie, vy: -Math.sin(a) * d * .8 / vie, vie, taille: entre(5, 9), angle: entre(0, 6), spin: entre(-5, 5), bascule: entre(9, 20), saut: .2, attente: i * .028, libre: true });
+      }
     },
     /** Une carte ou un sachet touche le bois. */
     pose(zone) { fumee(7, zone, { teinte: '#b98d5c', force: 75, alpha: .26 }); },
@@ -199,7 +218,7 @@ export function creerEclats(hasard = Math.random) {
           ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, (1 - t) * 4);
           const tracer = () => { ctx.beginPath(); p.coins.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](px, py)); ctx.closePath(); };
           // L'ombre s'écarte du morceau à mesure qu'il monte.
-          ctx.save(); ctx.translate(p.x + (k - 1) * 40, p.y + (k - 1) * 60 + 4); ctx.rotate(p.angle); ctx.scale(1, plat); tracer(); ctx.fillStyle = '#000'; ctx.globalAlpha *= Math.min(.38, Math.max(0, k - 1) * 1.2); ctx.fill(); ctx.restore();
+          if (p.table) { ctx.save(); ctx.translate(p.x + (k - 1) * 40, p.y + (k - 1) * 60 + 4); ctx.rotate(p.angle); ctx.scale(1, plat); tracer(); ctx.fillStyle = '#000'; ctx.globalAlpha *= Math.min(.38, Math.max(0, k - 1) * 1.2); ctx.fill(); ctx.restore(); }
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle); ctx.scale(k, k * plat); tracer(); ctx.clip();
           ctx.drawImage(p.image, ...p.source, ...p.cadre); ctx.restore();
         } else if (p.genre === 'piece') {
@@ -207,7 +226,7 @@ export function creerEclats(hasard = Math.random) {
           const flip = t > .8 ? 1 : Math.max(.14, Math.abs(Math.cos(p.bascule * p.age)));
           ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, (1 - t) * 4);
           ctx.save(); ctx.translate(p.x, p.y);
-          ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(r * (k - .8), r * (k - .6), r, r * flip, p.angle, 0, Math.PI * 2); ctx.fill();
+          if (p.table) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(r * (k - .8), r * (k - .6), r, r * flip, p.angle, 0, Math.PI * 2); ctx.fill(); }
           ctx.rotate(p.angle);
           for (const [teinte, e, dy] of [['#7d4a10', 1, .16], ['#f0b63c', 1, 0], ['#b87a1e', .74, 0], ['#ffd873', .64, 0]]) {
             ctx.fillStyle = teinte; ctx.beginPath(); ctx.ellipse(0, r * dy, r * e, r * flip * e, 0, 0, Math.PI * 2); ctx.fill();

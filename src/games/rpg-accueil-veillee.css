@@ -355,7 +355,9 @@
 }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__quete.is-terminee { background: radial-gradient(75% 85% at 50% 40%, rgba(255, 182, 58, .42), transparent 75%); }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps { order: 1; flex: 1 1 0; min-height: 0; }
-.rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: 1.1; }
+.rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: 1.3; margin-top: -14px; }
+/* Le gain descend d'un cran pour laisser son coin au bouton « changer ». */
+.rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .has-remplacement .rpg-coffre-dore__montant { translate: 0 18px; }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-coffre-dore__scene { zoom: 1; }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .is-terminee .rpg-coffre-dore { animation: rpg-accueil-coffre 3s ease-in-out infinite; }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__capsule { order: 2; flex-direction: column; justify-content: center; gap: calc(6 * var(--u)); min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: center; }
@@ -373,7 +375,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__pris { font-size: max(11px, 13 * var(--u)); }
+.rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__pris { font-size: max(11px, 13 * var(--u)); letter-spacing: .02em; line-height: 1.1; white-space: normal; }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__jauge { position: relative; order: 3; display: flex; padding: 0; }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__jauge-piste { height: max(12px, 17 * var(--u)); }
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__jauge-remplie { background: linear-gradient(#ffd97a, #e6952a); }
@@ -402,8 +404,8 @@
 .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__vide { align-self: center; border: 0; background: none; font-size: max(12px, 17 * var(--u)); }
 
 /* Le volume des coffres est en pixels : il suit la largeur par paliers. */
-@media (max-width: 1700px) { .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: .85; } }
-@media (max-width: 1450px), (max-height: 800px) { .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: .7; } }
+@media (max-width: 1700px) { .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: 1.08; } }
+@media (max-width: 1450px), (max-height: 800px) { .rpg-mode-menu--jouer .rpg-accueil .rpg-accueil__etagere .rpg-quests-jour__corps .rpg-coffre-dore { zoom: .94; } }
 
 /* ── Téléphone et petite tablette couchés ─────────────────────────────── */
 @media (orientation: landscape) and (max-height: 540px) {
