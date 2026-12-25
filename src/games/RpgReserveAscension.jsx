@@ -142,9 +142,10 @@ function useAncrageReserve(ref, ancre, actif, cote, nombre) {
 function ApercuAscension({ carte, selection, consultation, disponible, duel, HoverCardPreview, cartePourApercu, notesPourApercu }) {
   const fermerRef = useRef(null);
   useEffect(() => { fermerRef.current?.focus({ preventScroll: true }); }, [carte.id]);
+  const notes = notesPourApercu?.(carte) ?? [];
   const preparable = !consultation && disponible && ascensionDisponible(duel, 'joueur', carte);
-  return <div className="rpg-card-peek rpg-card-peek--catalogue rpg-ascension-card-preview" role="dialog" aria-modal="true" aria-label={`Aperçu de ${carte.name}`} data-ascension-preview={carte.id}
-    onClick={(event) => { if (event.target === event.currentTarget || event.target.classList.contains('rpg-card-peek__backdrop')) selection.fermerApercu(); }}
+  return <div className="rpg-card-peek rpg-card-peek--catalogue rpg-card-peek--centree rpg-ascension-card-preview" role="dialog" aria-modal="true" aria-label={`Aperçu de ${carte.name}`} data-ascension-preview={carte.id}
+    onClick={(event) => { if (!event.target.closest('.rpg-card-peek__pied')) selection.fermerApercu(); }}
     onPointerDown={(event) => event.stopPropagation()} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
     onKeyDown={(event) => {
       event.stopPropagation();
@@ -155,14 +156,16 @@ function ApercuAscension({ carte, selection, consultation, disponible, duel, Hov
     }}>
     <div className="rpg-card-peek__backdrop" aria-hidden="true" />
     <div className="rpg-card-peek__panel">
-      {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" />
+      {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" motsClesSeuls
+        complement={notes.length > 0 && <aside className="moba__rule-note" aria-label="Adaptations MOBA"><strong>Règles MOBA — remplacent le texte imprimé si différent</strong>{notes.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={note} /> : <p key={note}>{note}</p>)}</aside>} />
         : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
-      {(notesPourApercu?.(carte) ?? []).map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} className="rpg-ascension-note" note={note} /> : <p key={note} className="rpg-ascension-note">{note}</p>)}
     </div>
+    {!consultation && <div className="rpg-card-peek__pied">
+      <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>
+      {!preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis. Une créature qui a attaqué ne peut pas être sacrifiée avant son prochain tour.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
+    </div>}
     <div className="rpg-card-peek__bar">
-      {!consultation && <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>}
-      <button type="button" ref={fermerRef} className="rpg-btn rpg-btn--ghost rpg-ascension-preview-close" onClick={selection.fermerApercu}>Fermer l’aperçu</button>
-      {!consultation && !preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis. Une créature qui a attaqué ne peut pas être sacrifiée avant son prochain tour.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
+      <button type="button" ref={fermerRef} className="rpg-btn rpg-btn--ghost rpg-card-peek__close rpg-ascension-preview-close" onClick={selection.fermerApercu}>Fermer l’aperçu</button>
     </div>
   </div>;
 }
