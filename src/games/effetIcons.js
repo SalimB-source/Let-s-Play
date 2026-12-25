@@ -1,5 +1,5 @@
 import { rpgCarteEvolution } from './rpgEvolution.js';
-import { estDefenseur } from './rpgDefenseur.js';
+import { attaqueEnDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { rpgActivationRechargeRestante } from './rpgActivationRecharge.js';
 /**
@@ -345,7 +345,7 @@ export function pastillesPourCarte(carte) {
   if (carte.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
-  if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur');
+  if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur', null, attaqueEnDefenseur(carte) ? { attaque: true } : {});
   if (carte.defensePreparee) ajouter('blocage', 'Blocage');
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
@@ -889,6 +889,7 @@ export function texteCombatIndividuel(carte) {
 /** La définition générique d’une pastille (valeur et couleur comprises). */
 export function definitionPastille(pastille) {
   if (pastille?.cle === 'bouclier' && pastille.parfait) return 'Bloque la première attaque ou les premiers dégâts d’un effet d’arrivée, de mort ou activé adverse qui la touche, puis se brise. En Conquête, il prévient aussi les dégâts d’autres capacités sans se briser.';
+  if (pastille?.cle === 'defenseur' && pastille.attaque) return 'Protège le sorcier et les autres créatures : les attaques adverses doivent la viser en premier.';
   if (pastille.cle === 'debuff' || pastille.cle === 'buff') {
     // Un malus se lit par ce qu'il retire, statistique par statistique : la
     // vipère (-2/0) ne touche pas la défense, et la bulle ne doit pas le dire.
@@ -941,6 +942,7 @@ const EFFET_DEFINITIONS_COURTES = {
 export function definitionCourtePastille(pastille) {
   const complete = String(pastille?.description || definitionPastille(pastille) || '').trim();
   if (pastille?.cle === 'bouclier' && pastille.parfait) return complete.split(/(?<=\.)\s+/u)[0];
+  if (pastille?.cle === 'defenseur' && pastille.attaque) return complete;
   const courte = EFFET_DEFINITIONS_COURTES[pastille?.cle];
   if (courte) return courte;
   if (['aura', 'malediction'].includes(pastille?.cle)) return complete.split(/(?<=\.)\s+/u)[0];

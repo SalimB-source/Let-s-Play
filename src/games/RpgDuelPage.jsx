@@ -99,7 +99,7 @@ import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
-import { choixAttaque, defenseurPerdu, estDefenseur } from './rpgDefenseur.js';
+import { choixAttaque, cibleAttaquePermiseDefenseur, defenseurPerdu, estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
@@ -3454,7 +3454,7 @@ export function TableCard({
       data-card-id={carte?.id}
       data-niveau-evolution={entite.niveauEvolution}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[etatAction?.description, auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[etatAction?.description, auraGarde && (cibleAttaquePermiseDefenseur(entite) ? 'Défenseur, mais peut attaquer' : 'Défenseur : ne peut pas attaquer'), descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3673,7 +3673,7 @@ export function TableCard({
   // leur consultation ne déclenche jamais l'action de combat du porteur.
   // Le statut Défenseur actuel masque l’attaque, y compris pour les anciennes
   // sauvegardes, mais pas pendant sa suspension temporaire.
-  const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} actionsArme={actionsArme} sortie={menuSortie} peutAttaquer={!estDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && !rpgEstEffetReponse(carte) ? onActiver : null} onEnvoyerCimetiere={(estSite && !estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} amelioration={amelioration?.onAmeliorer ? amelioration : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
+  const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} actionsArme={actionsArme} sortie={menuSortie} peutAttaquer={cibleAttaquePermiseDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && !rpgEstEffetReponse(carte) ? onActiver : null} onEnvoyerCimetiere={(estSite && !estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} amelioration={amelioration?.onAmeliorer ? amelioration : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': caseVisuelle ?? ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite), '--largeur-visuelle': 6 * largeurEntite(entite) }} />;
   if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{menuActions}</>;
   return (
@@ -14322,8 +14322,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
-    // Avant ses achats, le sorcier peut faire monter sa Structure, ou libérer
-    // une case pour son boss quand il a de quoi le payer.
+    // Avant ses achats, le sorcier peut faire monter sa Structure, ou ouvrir
+    // le trésor de son boss et lui libérer une case.
     if (!tutorielActif && !sorcierApresCombatRef.current
       && (rpgAmeliorerStructureIA(duel, 'sorcier').ok || rpgFairePlaceAuBossIA(duel, 'sorcier').ok)) {
       force();
