@@ -48,24 +48,24 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et chaque niveau gagné en ajoute 1, pour 1, 3, 5, 8 puis 12 or', () => {
+test('le revenu reste à 1 or et les niveaux 2 à 6 ajoutent 1, 2, 4, 6 puis 8 or, pour 1, 3, 5, 8 puis 12 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix] of [[2, 1], [3, 3], [4, 5], [5, 8], [6, 12]]) {
+  for (const [niveau, prix, production] of [[2, 1, 1], [3, 3, 2], [4, 5, 4], [5, 8, 6], [6, 12, 8]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
     assert.equal(rpgPrixAmelioration(d.joueur.structure), prix);
     assert.deepEqual(rpgAmeliorerStructure(d, 'joueur'), { ok: true, niveau, prix });
     assert.equal(d.joueur.or, 6);
-    assert.equal(rpgProchainRevenuOr(d, 'joueur'), niveau);
+    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1 + production);
     if (niveau < 6) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
     tourSuivantDe(d, 'joueur');
-    assert.equal(d.joueur.or, 6 + niveau);
+    assert.equal(d.joueur.or, 6 + 1 + production);
   }
   d.joueur.or = 50;
   assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'niveau-max');
   for (let i = 0; i < 6; i += 1) tourSuivantDe(d, 'joueur');
-  assert.equal(d.joueur.or, 50 + 6 * 6, 'le revenu de base ne grandit pas avec les tours');
+  assert.equal(d.joueur.or, 50 + 6 * 9, 'le revenu de base ne grandit pas avec les tours');
 });
 
 test('on n’améliore qu’à son tour', () => {
@@ -153,7 +153,7 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
     assert.doesNotMatch(carte.text, /\bor\b/);
-    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 3 or\. Vos créatures/);
+    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 4 or\. Vos créatures/);
   }
 });
 

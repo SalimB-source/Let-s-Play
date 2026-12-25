@@ -9,7 +9,7 @@
 import { cardById } from './rpgCards.js';
 import { RPG_BOSS_COUT } from './rpgBossTours.js';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
-import { RPG_STRUCTURE_PRIX, rpgNiveauStructure, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOrDuNiveau, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { casesLibresPour, champMax, ligneDePose, lignesActives } from './rpgLignes.js';
 
 /** Au-delà, compter plus loin ne change plus aucune décision. */
@@ -26,7 +26,7 @@ export function toursAvantBoss(duel, cote = 'sorcier', {
 } = {}) {
   // Le revenu prévu compte déjà l'or du niveau actuel de la Structure.
   const base = rpgProchainRevenuOr(duel, cote)
-    - (structuresEvolutives(duel) ? Math.max(0, rpgNiveauStructure(duel[cote].structure) - 1) : 0);
+    - (structuresEvolutives(duel) ? rpgOrDuNiveau(rpgNiveauStructure(duel[cote].structure)) : 0);
   let etats = [{ or, niveau, peutAmeliorer }];
   for (let tours = 0; tours <= HORIZON; tours += 1) {
     if (etats.some((etat) => etat.or >= RPG_BOSS_COUT)) return tours;
@@ -35,7 +35,7 @@ export function toursAvantBoss(duel, cote = 'sorcier', {
       const prix = etat.niveau && etat.peutAmeliorer ? RPG_STRUCTURE_PRIX[etat.niveau + 1] : null;
       const choix = [etat, ...(prix && etat.or >= prix ? [{ or: etat.or - prix, niveau: etat.niveau + 1 }] : [])];
       for (const { or: reste, niveau: n } of choix) {
-        const total = reste + base + Math.max(0, n - 1);
+        const total = reste + base + rpgOrDuNiveau(n);
         if (!(suivants.get(n)?.or >= total)) suivants.set(n, { or: total, niveau: n, peutAmeliorer: true });
       }
     }
