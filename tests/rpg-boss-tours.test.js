@@ -9,6 +9,7 @@ import { RPG_BOSS_CARTES, RPG_BOSS_COUT, bossDeTour, estBossTour } from '../src/
 import { depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
 import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
+import { definitionCourtePastille, effetsDetailles } from '../src/games/effetIcons.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
@@ -141,7 +142,7 @@ for (const tour of RPG_STORY_TOURS) {
   test(`${boss} : garde son camp, attaque, et l’IA active son effet`, () => {
     const duel = faceAuBoss(tour, 5);
     const [gardien] = duel.sorcier.creatures;
-    assert.match(cardById(boss).text, /^Défenseur, mais peut attaquer, même une volante\./);
+    assert.match(cardById(boss).text, /^Défenseur\. Peut quand même attaquer, y compris une volante\./);
     assert.ok(!cardById(boss).envol, 'un Défenseur volant ne retient pas une mêlée');
     assert.equal(rpgPeutAttaquer(gardien), true);
     duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
@@ -181,4 +182,10 @@ test('un boss atteint les volantes et frappe une créature avant le joueur', () 
     duel.joueur.creatures = [];
     assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
   }
+});
+
+test('la fiche d’un boss ne dit pas qu’il ne peut pas attaquer', () => {
+  const bulle = (carte) => definitionCourtePastille(effetsDetailles(carte).pastilles.find((p) => p.cle === 'defenseur'));
+  for (const boss of RPG_BOSS_CARTES) assert.doesNotMatch(bulle(boss), /ne peut pas attaquer/iu, boss.id);
+  assert.match(bulle(cardById('rempart-des-sables-eternels')), /^Ne peut pas attaquer/u);
 });

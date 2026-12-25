@@ -48,7 +48,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 2, exclutSites: true },
     activation: surRangee('Coup de l’horloge', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Automate',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand le Titan arrive : il inflige 2 dégâts à chaque créature des deux rangées adverses.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand le Titan arrive : il inflige 2 dégâts à chaque créature des deux rangées adverses.',
     flavor: 'La Chambre n’a jamais remonté l’horloge. C’est l’horloge qui remontait la Chambre.',
   }),
   boss('tour-du-souk', {
@@ -56,7 +56,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'soin', amount: 8 },
     activation: surCreature('Recouvrement', { type: 'destruction-cible' }),
     typeLine: 'Créature légendaire — Boss · Ogre',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand l’Ogre arrive : son sorcier récupère 8 PV.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand l’Ogre arrive : son sorcier récupère 8 PV.',
     flavor: 'Tout se paie, au Souk. Lui, il vient chercher la monnaie.',
   }),
   boss('tour-des-sables', {
@@ -64,7 +64,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     contreAttaque: true,
     activation: surCreature('Question du Zénith', { type: 'degats', amount: 5, etourdissement: true }),
     typeLine: 'Créature légendaire — Boss · Sphinx',
-    text: 'Défenseur, mais peut attaquer, même une volante. Contre-attaque.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Contre-attaque.',
     flavor: 'Il ne pose qu’une question, et le soleil répond avant vous.',
   }),
   boss('tour-des-abysses', {
@@ -72,7 +72,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     fauchage: true,
     activation: surCreature('Engloutir', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Bête marine',
-    text: 'Défenseur, mais peut attaquer, même une volante. Fauchage.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Fauchage.',
     flavor: 'Au fond des citernes, ce n’était pas le fond.',
   }),
   boss('tour-des-corsaires', {
@@ -80,7 +80,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 2 },
     activation: surRangee('Bordée des noyés', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Pirate',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand l’Amiral arrive : il crée deux créatures-jetons « Corsaire » 2/1.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand l’Amiral arrive : il crée deux créatures-jetons « Corsaire » 2/1.',
     flavor: 'Son équipage a coulé trois fois. Il n’a jamais manqué l’appel.',
   }),
   boss('tour-du-fjord', {
@@ -88,7 +88,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'gel', cible: 'toutes-creatures' },
     activation: surRangee('Souffle des neuf hivers', { amount: 2, gel: true }),
     typeLine: 'Créature légendaire — Boss · Géant',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand le Jötunn arrive : les créatures des deux rangées adverses sont gelées, ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand le Jötunn arrive : les créatures des deux rangées adverses sont gelées, ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
     flavor: 'Les neuf hivers des sagas n’étaient que son souffle.',
   }),
   boss('tour-du-soleil-rouge', {
@@ -96,7 +96,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     overkill: true,
     activation: surCreature('Lame du Mont Ardent', { type: 'degats', selonAttaque: true }),
     typeLine: 'Créature légendaire — Boss · Samouraï',
-    text: 'Défenseur, mais peut attaquer, même une volante. Overkill.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Overkill.',
     flavor: 'Il est mort sous le Mont Ardent. Le Mont Ardent s’est relevé avec lui.',
   }),
   boss('tour-de-la-necropole', {
@@ -104,7 +104,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     volDeVie: true,
     activation: surCreature('Pesée du cœur', { type: 'destruction-cible' }),
     typeLine: 'Créature légendaire — Boss · Momie',
-    text: 'Défenseur, mais peut attaquer, même une volante. Vol de vie.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Vol de vie.',
     flavor: 'La balance est restée vide : il n’avait rien à y poser.',
   }),
   boss('tour-du-corbeau', {
@@ -112,7 +112,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     malediction: { atk: 2, def: 0 },
     activation: surRangee('Nuée de corbeaux', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Corbeau',
-    text: 'Défenseur, mais peut attaquer, même une volante. Malédiction 2.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Malédiction 2.',
     flavor: 'Quand il ouvre les ailes, la dixième nuit commence.',
   }),
   boss('tour-du-sablier-renverse', {
@@ -120,7 +120,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 3, exclutSites: true },
     activation: surRangee('Retourner le Sablier', { amount: 4 }),
     typeLine: 'Créature légendaire — Boss · Gardien du temps',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand le Sablier arrive : il inflige 3 dégâts à chaque créature des deux rangées adverses.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand le Sablier arrive : il inflige 3 dégâts à chaque créature des deux rangées adverses.',
     flavor: 'Le dernier grain ne tombe pas. Il se lève.',
   }),
   boss('tour-oubliee', {
@@ -128,7 +128,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: { type: 'destruction-coutmax', coutMax: 3, cible: 'creatures-adverses' },
     activation: surCreature('Effacer un nom', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Démon d’encre',
-    text: 'Défenseur, mais peut attaquer, même une volante. Quand il arrive : détruisez les créatures adverses de coût 3 ou moins.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Quand il arrive : détruisez les créatures adverses de coût 3 ou moins.',
     flavor: 'Il tourne la page. Vous étiez dessus.',
   }),
   boss('tour-des-souverains', {
@@ -136,7 +136,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     tenacite: true,
     activation: surRangee('Effondrement de Babel', { amount: 5 }),
     typeLine: 'Créature légendaire — Boss · Tour',
-    text: 'Défenseur, mais peut attaquer, même une volante. Tenacité.',
+    text: 'Défenseur. Peut quand même attaquer, y compris une volante. Tenacité.',
     flavor: 'Vous pensiez monter ses étages. Vous grimpiez le long de sa gorge.',
   }),
 ]);
