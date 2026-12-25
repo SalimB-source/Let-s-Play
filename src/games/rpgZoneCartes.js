@@ -52,6 +52,10 @@ export const RPG_ZONE_CARTES = Object.freeze({
   'le-cavalier-du-bucher': { forme: 'rangee' },
   'le-cavalier-du-ressac-gele': { forme: 'deux-rangees' },
   leviathan: { forme: 'deux-rangees' },
+  'titan-des-heures': { forme: 'deux-rangees' },
+  'jotunn-du-premier-hiver': { forme: 'deux-rangees' },
+  'sablier-incarne': { forme: 'deux-rangees' },
+  'celui-qui-efface': { forme: 'deux-rangees' },
   'tour-des-tenebres': { forme: 'rangee' },
 });
 

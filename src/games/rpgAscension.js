@@ -1,5 +1,6 @@
 import { cardById, cardColors, cardHasPrintedType } from './rpgCards.js';
 import { RPG_ASCENSION_CARDS } from './rpgAscensionCards.js';
+import { estBossTour } from './rpgBossTours.js';
 
 const definition = (carte) => typeof carte === 'string' ? cardById(carte) : carte;
 // Le coût imprimé de la créature est l’autorité, pas une recette divergente.
@@ -13,10 +14,15 @@ export function reserveAscensionInitiale(ids = RPG_ASCENSION_CARDS.map((c) => c.
   return [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => estCarteAscension(id));
 }
 
+/** La zone d'où une carte se joue : la main, la réserve d'Ascension, ou la
+ * réserve du boss d'un dernier étage. */
+export const zoneDeJeu = (carteOuId) => (estCarteAscension(carteOuId) ? 'reserveAscension'
+  : estBossTour(carteOuId) ? 'reserveBoss' : 'main');
+
 /** Tout renvoi vers la main d’une Ascension la rend à sa réserve, jamais à
  * la pioche. Une mort reste, elle, une vraie entrée au cimetière. */
 export function ajouterCarteEnMainOuReserve(camp, carteId) {
-  const zone = estCarteAscension(carteId) ? 'reserveAscension' : 'main';
+  const zone = zoneDeJeu(carteId);
   (camp[zone] ??= []).push(carteId);
   return zone;
 }

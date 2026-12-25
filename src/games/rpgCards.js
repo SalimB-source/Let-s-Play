@@ -45,6 +45,7 @@ import {
   RPG_TOUR_OUBLIEE_MAGIES,
   estCarteOubliee,
 } from './rpgTourOubliee.js';
+import { RPG_BOSS_CARTES, bossParId, estBossTour } from './rpgBossTours.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { composerDeck } from './rpgDeckComposer.js';
 import { RPG_RECETTES_DECKS } from './rpgDeckRecipes.js';
@@ -1804,7 +1805,8 @@ export function creatureById(id) {
     // Les créatures de la Tour Oubliée : jouées par la seule IA, jamais
     // collectionnables — elles n'entrent pas dans `RPG_DUEL_CARDS`.
     ?? RPG_TOUR_OUBLIEE_CREATURES.find((card) => card.id === id)
-    ?? null;
+    // Les boss finaux des Tours : même règle, l'IA seule les joue.
+    ?? bossParId(id);
 }
 
 /**
@@ -2075,7 +2077,7 @@ export const RPG_HERO_CARDS = [
 export function heroById(id) {
   return RPG_HERO_CARDS.find((card) => card.id === id)
     ?? RPG_TOUR_OUBLIEE_CREATURES.find((card) => card.id === id && card.kind === 'hero')
-    ?? null;
+    ?? bossParId(id);
 }
 
 /** Toute carte jouable du duel : créature ou héros. */
@@ -2174,6 +2176,7 @@ export function rpgValiderDeck(deck) {
     const carte = cardById(id);
     if (equipementRetire(id)) return { ok: false, raison: `${carte?.name ?? id} est retiré du jeu : remplacez cette carte.` };
     if (sortTransfere(id)) return { ok: false, raison: `${carte?.name ?? id} est devenu une capacité de créature : remplacez cette carte.` };
+    if (estBossTour(id)) return { ok: false, raison: `${carte.name} ne se joue que par l’adversaire du dernier étage.` };
     if (carte?.structure) return { ok: false, raison: `${carte.name} se choisit à part des 20 cartes.` };
     if (!carteJouableSansTerrain(carte)) return { ok: false, raison: `carte hors format : ${id}` };
     cardColors(carte).forEach((c) => couleurs.add(c));
@@ -3204,6 +3207,7 @@ const CATALOG = new Map(
     // l'essai mana et le PvP — l'ignore complètement.
     ...RPG_TOUR_OUBLIEE_CARTES,
     ...RPG_TOUR_OUBLIEE_JETONS,
+    ...RPG_BOSS_CARTES,
   ].map((card) => [card.id, card]),
 );
 

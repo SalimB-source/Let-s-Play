@@ -72,6 +72,8 @@ import RpgSpiraleSommeil from './RpgSpiraleSommeil.jsx';
 import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import RpgChoixCoutInvocation from './RpgChoixCoutInvocation.jsx';
 import { MOBA_EMBUSCADES_IMPRIMEES } from './rpgMobaEmbuscadesImprimees.js';
+import RpgBossReserve from './RpgBossReserve.jsx';
+import { bossEnReserve } from './rpgBossIA.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
 import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
@@ -365,7 +367,7 @@ import {
   rpgContreJouable,
   rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
   rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA,
-  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA,
+  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgFairePlaceAuBossIA,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -1579,11 +1581,12 @@ export function porteeCibleEnCours({
 }
 
 /** Les cartes de l'adversaire, de dos. Avec `etal`, elles sont posées dans sa
- * boutique : ni prix ni face, il est seul à les connaître. */
-function FaceDownHand({ count, drawAnimations = [], etal = false }) {
+ * boutique : ni prix ni face, il est seul à les connaître. `boss` occupe la
+ * dernière place, face visible. */
+function FaceDownHand({ count, drawAnimations = [], etal = false, boss = null }) {
   const visible = Math.min(count, 7);
   return (
-    <div className={`rpg-hidden-hand${etal ? ' rpg-etal-adverse' : ''}`} style={etal ? { '--etal-places': Math.max(4, visible) } : undefined}
+    <div className={`rpg-hidden-hand${etal ? ' rpg-etal-adverse' : ''}`} style={etal ? { '--etal-places': Math.max(4, visible + (boss ? 1 : 0)) } : undefined}
       aria-label={`${etal ? 'Étal adverse' : 'Main adverse'} : ${count} carte${count > 1 ? 's' : ''}, faces cachées`}>
       {etal && <RpgEtalDecor />}
       <div className="rpg-hidden-hand__cards" aria-hidden="true">
@@ -1605,6 +1608,7 @@ function FaceDownHand({ count, drawAnimations = [], etal = false }) {
         })}
       </div>
       <span className="rpg-hidden-hand__count">{etal ? 'Étal adverse' : 'Main adverse'} · {count}</span>
+      {boss}
     </div>
   );
 }
@@ -8641,6 +8645,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Le pacte de la Tour Oubliée : PV, mana, main et bouclier de départ.
       // Les autres étages n'en déclarent pas — `rpgAtoutsSorcier` les ramène à zéro.
       sorcierAtouts: modeTutoriel ? null : etageCourant?.atouts ?? null,
+      // Le dernier étage d'une tour : son boss attend dans sa propre réserve.
+      sorcierBoss: modeTutoriel ? null : etageCourant?.boss ?? null,
       modeMana: RPG_MODE_MANA_ESSAI,
       // Les deux lignes du champ (`rpgLignes.js`) : huit cases, une ligne de
       // front et une ligne du fond, dessinées l'une devant l'autre.
@@ -14277,8 +14283,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
-    // Avant ses achats, le sorcier peut faire monter sa Structure.
-    if (!tutorielActif && !sorcierApresCombatRef.current && rpgAmeliorerStructureIA(duel, 'sorcier').ok) {
+    // Avant ses achats, le sorcier peut faire monter sa Structure, ou libérer
+    // une case pour son boss quand il a de quoi le payer.
+    if (!tutorielActif && !sorcierApresCombatRef.current
+      && (rpgAmeliorerStructureIA(duel, 'sorcier').ok || rpgFairePlaceAuBossIA(duel, 'sorcier').ok)) {
       force();
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
       return;
@@ -15493,7 +15501,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             </span>
           </div>
         )}
-        <FaceDownHand count={nbMainAdverse} drawAnimations={piochesSorcier} etal={etalVisible} />
+        <FaceDownHand count={nbMainAdverse} drawAnimations={piochesSorcier} etal={etalVisible}
+          boss={bossEnReserve(duel) ? <RpgBossReserve duel={duel} onOpen={(carte) => ouvrirApercuCatalogue(carte, { surface: 'BOSS DE LA TOUR' })} /> : null} />
 
         <ZoneReserveAscension duel={duel} cote="sorcier" className="rpg-ascension-placement rpg-ascension-placement--sorcier" ouverte={reserveAscensionOuverte === 'sorcier' && !selectionAscension.rituel} onOpen={ouvrirReserveAscension} />
         <div className="rpg-card-piles rpg-card-piles--opponent" aria-label="Zones du sorcier">

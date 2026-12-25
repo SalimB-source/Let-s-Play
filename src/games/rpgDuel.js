@@ -24,7 +24,9 @@ import { rpgActivationArmeRechargeRestante, rpgActivationRechargeRestante, rpgAv
 import { rpgEstSilencie } from './rpgSilence.js';
 import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
-import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension } from './rpgAscension.js';
+import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension, zoneDeJeu } from './rpgAscension.js';
+import { estBossTour } from './rpgBossTours.js';
+import { ameliorationPermiseAvantBoss, bossEnReserve, depensePermiseAvantBoss, victimePourPlaceDuBoss } from './rpgBossIA.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
 import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
@@ -645,7 +647,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
  */
-export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, lignes = false, etal = false } = {}) {
+export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
   const identiteSorcier = essaiMana ? couleursManaEssai(sorcierDeck, sorcierCouleurs) : null;
@@ -716,6 +718,8 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
     gainsOr: 0,
     animationsOr: [],
   };
+  // Le boss d'un dernier étage attend hors du paquet : l'IA seule peut le payer.
+  if (!pvp && estBossTour(sorcierBoss)) duel.sorcier.reserveBoss = [sorcierBoss];
   hasardParDuel.set(duel, rng);
   if (structuresEvolutives(duel)) {
     for (const [cote, deck, choix, couleurs] of [['joueur', joueurDeck, joueurStructure, joueurCouleurs], ['sorcier', sorcierDeck, sorcierStructure, sorcierCouleurs]]) {
@@ -7808,6 +7812,7 @@ export function rpgRenouvelerEtal(duel, cote = 'joueur') {
 export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusRenouvelerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   if (rpgEpargneStructureIA(duel, cote)) return { ok: false, raison: 'economie' };
+  if (!depensePermiseAvantBoss(duel, cote, RPG_ETAL_PRIX_RENOUVELLEMENT)) return { ok: false, raison: 'boss' };
   const camp = duel[cote];
   if (rpgPlacesLibresEtal(duel, cote) < 2) {
     if (camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2) return { ok: false, raison: 'inutile' };
@@ -7858,6 +7863,7 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
   const refus = rpgRefusAmeliorerStructure(duel, cote);
   if (refus) return { ok: false, raison: refus };
+  if (!ameliorationPermiseAvantBoss(duel, cote, rpgPrixAmelioration(camp.structure))) return { ok: false, raison: 'boss' };
   if (retardAttaque(duel, cote) * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
   return rpgAmeliorerStructure(duel, cote);
 }
@@ -7866,10 +7872,22 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
  * prochain, tant que l'attaque adverse ne dépasse pas la sienne. */
 export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
-  if (!structuresEvolutives(duel) || !camp?.structure) return false;
+  // Avant un boss, c'est l'épargne pour le boss qui décide (`rpgBossIA.js`).
+  if (!structuresEvolutives(duel) || !camp?.structure || bossEnReserve(duel, cote)) return false;
   const prix = rpgPrixAmelioration(camp.structure);
   const or = camp.or ?? 0;
   return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;
+}
+
+/** Le boss est payé mais sa ligne est pleine : le gardien sacrifie sa créature
+ * la plus faible pour lui faire place. */
+export function rpgFairePlaceAuBossIA(duel, cote = 'sorcier') {
+  if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
+  const victime = victimePourPlaceDuBoss(duel, cote);
+  if (!victime || !sacrifierCreature(duel, cote, victime)) return { ok: false, raison: 'inutile' };
+  rafraichirAuras(duel);
+  rpgActionsEtat(duel);
+  return { ok: true, carteId: victime.carteId };
 }
 
 /** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */
@@ -9258,7 +9276,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   const dejaPayee = Boolean(attenteMoba && attenteMoba.cote === cote && attenteMoba.carteId === carteId
     && emplacement === attenteMoba.emplacement);
   const ascension = estCarteAscension(carte);
-  const zoneSource = ascension ? (camp.reserveAscension ?? []) : camp.main;
+  const zoneSource = camp[zoneDeJeu(carte)] ?? [];
   if (!dejaPayee && !zoneSource.includes(carteId)) return { ok: false, raison: ascension ? 'pas-en-reserve' : 'pas-en-main' };
   if (ascension && !timingAscensionValide(duel, cote, { resolutionMoba: dejaPayee })) return { ok: false, raison: 'ascension-timing' };
   // L'IA répond directement à la pose du joueur (sans annonce stockée). Cette
@@ -9574,9 +9592,11 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     payer(duel, annonceReponse.cote, cible);
     marquerInvocationMoba(duel, annonceReponse.cote, cible, Boolean(annonceReponse.invocationSpeciale));
     if (annonceReponse.invocationSpeciale) rpgPayerCoutInvocationSpeciale(duel, annonceReponse.cote, cible.id, annonceReponse.choixCoutInvocation);
-    const mainAdverse = estCarteAscension(cible) ? duel[annonceReponse.cote].reserveAscension : duel[annonceReponse.cote].main;
-    mainAdverse.splice(mainAdverse.indexOf(cible.id), 1);
-    duel[annonceReponse.cote].cimetiere.push(cible.id);
+    if (!estBossTour(cible)) {
+      const mainAdverse = duel[annonceReponse.cote][zoneDeJeu(cible)];
+      mainAdverse.splice(mainAdverse.indexOf(cible.id), 1);
+      duel[annonceReponse.cote].cimetiere.push(cible.id);
+    }
     rembourserCarteContree(duel, annonceReponse.cote, cible);
     carteContree = cible.id;
     if (annonceReponse === duel.annonce) {
@@ -10715,7 +10735,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   const campAnnonce = duel[annonce.cote];
   // MOBA reserves its announced spell and pays all costs before responses.
   const reserveMoba = Boolean(duel.moba && (annonce === duel.mobaSortEnAttente || annonce === duel.mobaCreatureEnAttente));
-  if (source && !reserveMoba && !(estCarteAscension(cible) ? (campAnnonce.reserveAscension ?? []) : campAnnonce.main).includes(cible.id)) return { ok: false, raison: 'pas-en-main' };
+  if (source && !reserveMoba && !(campAnnonce[zoneDeJeu(cible)] ?? []).includes(cible.id)) return { ok: false, raison: 'pas-en-main' };
   if (!reserveMoba && !rpgPeutPayer(campAnnonce, cible)) return { ok: false, raison: 'mana' };
   if (!reserveMoba && annonce.invocationSpeciale && MOBA_EMBUSCADES_IMPRIMEES[cible.id]?.cout && (annonce.choixCoutInvocation == null || !rpgCoutInvocationSpecialeDisponible(duel, annonce.cote, cible.id, annonce.choixCoutInvocation))) return { ok: false, raison: 'condition-embuscade' };
 
@@ -10751,9 +10771,12 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
       sacrifierCreature(duel, annonce.cote, victime);
     }
   }
-  const main = estCarteAscension(cible) ? (campAnnonce.reserveAscension ?? []) : campAnnonce.main;
-  if (!reserveMoba && main.includes(annonce.carteId)) main.splice(main.indexOf(annonce.carteId), 1);
-  duel[annonce.cote].cimetiere.push(annonce.carteId);
+  // Un boss contré retourne dans sa réserve : le gardien devra le repayer.
+  if (!estBossTour(cible)) {
+    const main = campAnnonce[zoneDeJeu(cible)] ?? [];
+    if (!reserveMoba && main.includes(annonce.carteId)) main.splice(main.indexOf(annonce.carteId), 1);
+    duel[annonce.cote].cimetiere.push(annonce.carteId);
+  }
   rembourserCarteContree(duel, annonce.cote, cible);
   if (source) {
     rpgMarquerActivationUtilisee(source);
@@ -13856,6 +13879,7 @@ export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   const joue = [];
   rpgSorcierPrepareTerrain(duel);
   rpgAmeliorerStructureIA(duel, 'sorcier');
+  rpgFairePlaceAuBossIA(duel, 'sorcier');
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
