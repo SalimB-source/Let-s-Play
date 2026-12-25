@@ -78,7 +78,7 @@ import RpgBossReserve from './RpgBossReserve.jsx';
 import { bossEnReserve } from './rpgBossIA.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
 import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
-import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
+import { libelleRecetteAscension, ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
 import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
@@ -3985,6 +3985,8 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       .filter((pastille, index, toutes) => pastille.description && toutes.findIndex((autre) => autre.cle === pastille.cle) === index)
     : [];
   const cotesMotsCles = repartirMotsCles(motsCles);
+  // La face d'une Ascension ne dit pas quelles créatures sacrifier : l'aperçu l'écrit.
+  const recetteAscension = motsClesSeuls && carte.ascension ? libelleRecetteAscension(carte) : null;
   const cibleAnnoncee = variante === 'annonce' ? cible : null;
   const cibleLabel = cibleAnnoncee?.nom ? `, cible ${cibleAnnoncee.nom}` : '';
   // La fiche du catalogue : la carte ouverte d'un clic, en grand. Elle se lit
@@ -4191,9 +4193,10 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       ) : motsClesSeuls ? (
         <>
           {face}
-          {(motsCles.length > 0 || complement || carte.structure) && (
+          {(motsCles.length > 0 || recetteAscension || complement || carte.structure) && (
             <div className="rpg-hover-card-preview__details rpg-mots-cles" data-dense={poidsMotsCles(motsCles) > 420 ? 'true' : undefined}>
-              {cotesMotsCles.gauche.length > 0 && <div className="rpg-mots-cles__cote rpg-mots-cles__cote--gauche">
+              {(cotesMotsCles.gauche.length > 0 || recetteAscension) && <div className="rpg-mots-cles__cote rpg-mots-cles__cote--gauche">
+                {recetteAscension && <div className="rpg-mots-cles__encadre rpg-mots-cles__recette" role="note"><b>Ascension</b><p>{recetteAscension}</p></div>}
                 <DefinitionsMotsCles pastilles={cotesMotsCles.gauche} effetsEpuises={effetsEpuisesActifs} effetsInactifs={effetsInactifsActifs} />
               </div>}
               <div className="rpg-mots-cles__cote rpg-mots-cles__cote--droite">

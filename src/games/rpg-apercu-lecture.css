@@ -182,6 +182,9 @@
 .rpg-mots-cles__encadre dt { display: flex; align-items: center; gap: 7px; color: #ffd98a; font: 700 16px/1.25 system-ui, sans-serif; }
 .rpg-mots-cles__encadre dt small { color: #cfc2aa; font-weight: 500; }
 .rpg-mots-cles__encadre dd { margin: 4px 0 0; font: 400 15px/1.4 system-ui, sans-serif; }
+.rpg-mots-cles__recette { margin-bottom: 8px; text-align: left; }
+.rpg-mots-cles__recette b { color: #ffd98a; font: 700 15px/1.25 system-ui, sans-serif; }
+.rpg-mots-cles__recette p { margin: 4px 0 0; font: 400 13px/1.35 system-ui, sans-serif; }
 .rpg-mots-cles__encadre.is-eteint { opacity: .65; }
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-card-peek__bar { display: contents; }
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-card-peek__close {

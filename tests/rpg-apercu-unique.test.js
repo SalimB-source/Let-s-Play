@@ -35,6 +35,7 @@ test('réserve d’Ascension et atelier Conquête ouvrent ce même aperçu', asy
     assert.ok(fiche.querySelector('.rpg-mots-cles__encadre'), 'mots-clés définis à côté de la carte');
     assert.equal(fiche.querySelector('.rpg-hover-card-preview__name'), null);
     assert.match(fiche.querySelector('.rpg-mots-cles .moba__rule-note').textContent, /Une note\./);
+    assert.match(fiche.querySelector('.rpg-mots-cles__recette').textContent, /Rōnin.*Onna-musha.*7/, 'les sacrifices demandés restent lisibles');
     assert.ok(fiche.querySelector('.rpg-card-peek__pied .rpg-ascension-prepare'));
 
     const atelier = rendre(Atelier, { deck: { cardIds: [], elements: [] }, joueur: 'Vous', onOuvrirCarte() {} });
