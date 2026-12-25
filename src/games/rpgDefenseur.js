@@ -17,16 +17,20 @@ const cartesSansDefenseurImprime = new Set([
   'lestrygon-lanceur-de-rocs',
 ]);
 
+/** Ce qui prime sur tout Défenseur, imprimé ou prêté par un effet : Silence,
+ * la suspension d'une activation, et la Furie. Une créature en Furie ne garde
+ * plus son camp et peut attaquer ; elle redevient Défenseur si elle retombe. */
+export function defenseurPerdu(entite) {
+  return Boolean(entite?.silence || entite?.defenseurSuspendu || entite?.furieDeclenchee);
+}
+
 /** Seuls les Défenseurs protègent leur camp : sans eux, l'attaquant choisit
  * librement une créature ou le sorcier. Voir `choixAttaque`.
  * L'ancienne propriété des Tours reste reconnue dans les parties sauvegardées. */
 // Les anciennes sauvegardes peuvent encore porter l'ancien marqueur : il
 // représente désormais Défenseur, sans conserver ses anciennes règles.
 export function estDefenseur(entite) {
-  // Silence neutralise le mot-clé imprimé et les Défenseurs prêtés par effet.
-  if (entite?.silence) return false;
-  // La suspension prime aussi sur le mot-clé imprimé et les anciens instantanés.
-  if (entite?.defenseurSuspendu) return false;
+  if (defenseurPerdu(entite)) return false;
   // Un Défenseur donné par un effet reste actif.
   if (cartesSansDefenseurImprime.has(entite?.carteId ?? entite?.id)) {
     return Boolean(entite.defenseurAccorde || entite.prioriteAttaqueRapide);

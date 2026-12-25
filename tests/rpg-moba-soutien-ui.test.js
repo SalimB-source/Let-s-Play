@@ -415,7 +415,7 @@ test('un renvoi réel fait apparaître le tourbillon bleu sur l’ancienne case 
   }, { onPlaySfx: (son) => sons.push(son) });
 });
 
-test('la Guetteuse exilant une alliée déclenche le tourbillon blanc, pas une destruction', () => {
+test('la Guetteuse exilant une alliée ouvre un trou noir, pas une destruction', () => {
   const sons = [];
   return plateau(async ({ duel, engine, core, render, click }) => {
     duel.joueur.main = ['ashigaru-des-braises']; duel.joueur.mana.braise = 30;
@@ -432,7 +432,9 @@ test('la Guetteuse exilant une alliée déclenche le tourbillon blanc, pas une d
     assert.ok(duel.joueur.exil.includes(cible.carteId));
     const effet = document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`);
     assert.ok(effet); assert.equal(effet.dataset.rpgBounceFx, 'exil');
-    assert.ok(effet.classList.contains('rpg-tourbillon-eau--exil'));
+    assert.ok(effet.classList.contains('rpg-trou-noir'));
+    assert.ok(effet.querySelector('canvas.rpg-trou-noir__toile'));
+    assert.equal(document.querySelector('.rpg-tourbillon-eau'), null);
     assert.ok(effet.closest('.moba__lane[aria-label="Voie droite"] .moba__side--joueur'));
     assert.equal(sons.filter((son) => son === 'cold_wind').length, 1);
     assert.equal(sons.includes('destruction_hit'), false);
@@ -554,7 +556,7 @@ test('le tourbillon de renvoi respecte le réglage de vitesse', () => plateau(as
   await render(); await click(carte('Ressac')); await click(document.querySelector(`[data-moba-entity="${cible.id}"] button`));
   await attendreIA();
   assert.ok(document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`));
-  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 700)); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 950)); });
   assert.equal(document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`), null);
 }, { vitesse: 0.5 }));
 

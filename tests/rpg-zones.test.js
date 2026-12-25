@@ -197,16 +197,16 @@ test('le Grand Hiver couvre une seule rangée, alliée ou adverse', () => {
   }
 });
 
-test('le carré ne touche qu’une paire de colonnes, dans un seul camp', () => {
+test('le Verglas d’une créature ne touche que la rangée choisie, dans un seul camp', () => {
   const d = scene();
   const sonFront0 = poser(d, 'sorcier', { carte: 'novice-des-cendres', caseVoulue: 0 });
   const sonFond1 = poser(d, 'sorcier', { carte: 'ashigaru-des-braises', caseVoulue: 5 });
   const sonFond3 = poser(d, 'sorcier', { carte: 'scribe-des-feuillets', caseVoulue: 7 });
   const atkHorsZone = sonFond3.atk;
-  const res = lancer(d, 'verglas', 'joueur', { forme: 'carre', camp: 'sorcier', colonne: 0 });
+  const res = lancer(d, 'verglas', 'joueur', { forme: 'rangee', camp: 'sorcier', ligne: 'front' });
   assert.equal(res.ok, true);
   assert.equal(sonFront0.pv, 8, 'deux dégâts dans la zone');
-  assert.equal(sonFond1.pv, 8, 'la colonne voisine du carré en fait partie');
+  assert.equal(sonFond1.pv, 10, 'l’autre rangée est épargnée');
   assert.equal(sonFond3.pv, 10, 'hors de la zone, la créature tient');
   assert.equal(sonFond3.atk, atkHorsZone);
 });

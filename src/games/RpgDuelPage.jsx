@@ -78,6 +78,7 @@ import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.j
 import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
+import { DUREE_TROU_NOIR } from './TrouNoirExil.jsx';
 export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
 import { SACRIFICE_ANIMATION, instantaneSansSacrificesAnimes } from './rpgSacrificeAnimation.js';
@@ -93,7 +94,7 @@ import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
-import { choixAttaque, estDefenseur } from './rpgDefenseur.js';
+import { choixAttaque, defenseurPerdu, estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
@@ -1950,7 +1951,7 @@ function EclatSoin({ montant = null, surCarte = false }) {
 
 /**
  * Le tourbillon d'une créature emportée : eau bleue pour un renvoi en main,
- * souffle blanc pour un exil.
+ * trou noir pour un exil (`TrouNoirExil`).
  *
  * Une magie ou un effet renvoie une créature dans la main de son propriétaire :
  * la carte quitte la table, mais pas sans adieu. À sa place s'enroule une
@@ -4057,7 +4058,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     ...(entite?.coupCritique ? { coupCritique: entite.coupCritique } : {}),
     ...(entite?.defensePreparee ? { defensePreparee: true } : {}),
     ...(entite && estDefenseur(entite) ? { defenseurAccorde: true } : {}),
-    ...(entite?.defenseurSuspendu ? { defenseurSuspendu: true } : {}),
+    ...(defenseurPerdu(entite) || estEnFurie ? { defenseurSuspendu: true } : {}),
   };
   const lectureBrute = effetsDetailles(carteLecture);
   // La pastille explique la mécanique ; le cadre doré est le seul endroit
@@ -11131,7 +11132,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     declencherMissEntites(animationsCombatNouvelles.filter((animation) => animation.type === 'attaque-ratee').map((animation) => animation.entiteId), avant);
     if (animationsCombatNouvelles.some((animation) => animation.type === 'foudre-activation')) jouerSfx('foudre_marteau');
     if (animationsCombatNouvelles.some((animation) => animation.type === 'renvoi-main')) jouerSfx('creature_return');
-    // La sortie d'exil, y compris après une mort, utilise son tourbillon blanc
+    // La sortie d'exil, y compris après une mort, utilise son trou noir
     // à la place du fantôme ordinaire ; les règles de mort restent inchangées.
     const exiles = new Set([
       ...rpgExils(duel).map((evenement) => evenement.entityId),
@@ -11474,7 +11475,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }, duree);
     }
 
-    // Exil : exactement le même tourbillon que le renvoi, mais blanc. Le vent
+    // Exil : un trou noir absorbe la carte (`TrouNoirExil`). Le vent
     // accompagne la sortie même en mouvement réduit ; seule la chorégraphie
     // visuelle est alors supprimée, comme pour les autres effets de table.
     const exileesSurTable = avant.filter((entite) => exiles.has(entite.entityId) && !vivants.has(entite.entityId) && !entite.isTerrain);
@@ -11482,7 +11483,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       jouerSfx('cold_wind');
       if (!mouvementReduit) {
         const token = ++sequenceAnimationRef.current;
-        const duree = 950;
+        const duree = dureeAnimation(DUREE_TROU_NOIR);
         const effets = exileesSurTable.map((entite) => ({
           ...entite,
           token,
@@ -16083,7 +16084,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           />
         ))}
 
-        {/* Renvoi bleu ou exil blanc : le tourbillon se referme sur l'ancienne place. */}
+        {/* Renvoi ou exil : le tourbillon ou le trou noir se referme sur l'ancienne place. */}
         {tourbillonsEau.map((effet) => (
           <TourbillonEau
             key={effet.effectId}

@@ -721,7 +721,7 @@ test('l’IA invoque un renfort choisi, mais ne dépense rien sans candidat', ()
 });
 
 for (const [id, sort, forme, montant] of [
-  ['susanoo', 'nuage-de-cendres', 'carre', 2],
+  ['susanoo', 'nuage-de-cendres', 'rangee', 2],
   ['tengu-du-mont-ardent', 'vent-rouge', 'rangee', 2],
   ['faucon-du-zenith', 'tempete-de-sable', 'rangee', 3],
   ['pere-des-corbeaux', 'tempete-de-foudre-et-de-givre', 'rangee', 3],
@@ -730,15 +730,14 @@ for (const [id, sort, forme, montant] of [
   const cible = poser(d, 'sorcier', 'kraken');
   const loin = poser(d, 'sorcier', 'seigneur-des-machoires');
   source.emplacement = 7; cible.emplacement = 0; loin.emplacement = 6;
-  const zone = forme === 'carre' ? { forme, camp: 'sorcier', colonne: 0 }
-      : { forme, camp: 'sorcier', ligne: 'front' };
+  const zone = { forme, camp: 'sorcier', ligne: 'front' };
   const avant = [cible.pv, loin.pv];
   assert.deepEqual(cardById(id).activation.effet, magieById(sort).effet);
   const res = rpgActiverCapacite(d, 'joueur', source.id, null, { zone });
   assert.ok(res.ok, JSON.stringify(res));
   assert.equal(cible.pv, avant[0] - montant, 'effet de base, pas de Lien');
   assert.equal(loin.pv, avant[1], 'la seconde créature est hors zone');
-  assert.match(texteActivation(cardById(id)), /rangée|carré/u);
+  assert.match(texteActivation(cardById(id)), /rangée/u);
   assert.equal(source.activationUtiliseeMatch, true);
   if (sort === 'verglas') assert.ok(cible.gelToursRestants > 0);
   if (sort === 'nuage-de-cendres') assert.equal(d.sorcier.degatsEchos.at(-1)?.amount, 1);
@@ -790,7 +789,7 @@ test('Nuage de cendres : son écho retombe au prochain tour du lanceur, sur tout
   const d = duel(); const source = poser(d, 'joueur', 'susanoo');
   const cible = poser(d, 'sorcier', 'kraken'); const loin = poser(d, 'sorcier', 'seigneur-des-machoires');
   cible.emplacement = 0; loin.emplacement = 3;
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'carre', camp: 'sorcier', colonne: 0 } }).ok);
+  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'sorcier', ligne: 'front' } }).ok);
   const pv = [cible.pv, loin.pv];
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(cible.pv, pv[0] - 1); assert.equal(loin.pv, pv[1] - 1);
@@ -847,7 +846,7 @@ test('Neige noire : prix 3 PV, destruction limitée au carré puis gel des survi
   assert.ok(!d.sorcier.creatures.some(e => e.id === faible.id));
   assert.ok(d.sorcier.cimetiere.includes(faible.carteId)); assert.ok(forte.gelToursRestants > 0);
   assert.equal(dehors.gelToursRestants, 0);
-  assert.match(texteActivation(cardById(source.carteId)), /Payez 3 PV.*carré.*coût 3.*gelez/u);
+  assert.match(texteActivation(cardById(source.carteId)), /Payez 3 PV.*coût 3.*carré.*gelez/u);
 });
 
 test('Neige noire touche aussi la source et les autres alliés dans le carré choisi', () => {
@@ -1298,7 +1297,7 @@ test('Braisier : la zone et le sorcier ne sont touchés qu’à son activation',
   const source = poser(d, 'joueur', 'braisier-du-souk');
   assert.equal(cible.pv, pv); assert.equal(d.sorcier.pv, sorcier);
   cible.emplacement = 0;
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'carre', camp: 'sorcier', colonne: 0 } }).ok);
+  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'sorcier', ligne: 'front' } }).ok);
   assert.equal(cible.pv, pv - 1); assert.equal(d.sorcier.pv, sorcier - 1);
 });
 

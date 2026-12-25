@@ -1,6 +1,7 @@
 import { cardById, cardFrameClass, cardMotifClass, cardFrameColor } from './rpgCards.js';
 import { cardArt } from './rpgCardArt.js';
 import { RpgEffetNefaste } from './RpgEffetNefaste.jsx';
+import { TrouNoirExil } from './TrouNoirExil.jsx';
 
 const GOUTTES_TOURBILLON = Object.freeze([
   { dx: -46, dy: -34, d: 0 },
@@ -10,13 +11,15 @@ const GOUTTES_TOURBILLON = Object.freeze([
   { dx: 6, dy: -120, d: 330 },
 ]);
 
+/** La sortie d'une créature encore vivante : tourbillon d'eau vers la main,
+ * trou noir pour un exil. */
 export function TourbillonEau({ effet, onTermine = null, effetNefaste = null }) {
-  const estExil = effet.variante === 'exil';
+  if (effet.variante === 'exil') return <TrouNoirExil effet={effet} onTermine={onTermine} effetNefaste={effetNefaste} />;
   return (
     <div
-      className={`rpg-tourbillon-eau${estExil ? ' rpg-tourbillon-eau--exil' : ''}`}
+      className="rpg-tourbillon-eau"
       data-rpg-bounce-id={effet.entityId}
-      data-rpg-bounce-fx={estExil ? 'exil' : 'eau'}
+      data-rpg-bounce-fx="eau"
       aria-hidden="true"
       style={{
         left: effet.relatifAuSlot ? '0' : `${effet.left}px`,
@@ -33,7 +36,7 @@ export function TourbillonEau({ effet, onTermine = null, effetNefaste = null }) 
       }}
     >
       {/* La carte elle-même, encore à sa place : le tourbillon l'enveloppe,
-          la soulève et la dissout — vers la main ou hors de la partie. */}
+          la soulève et la dissout vers la main. */}
       {effet.cardId && (
         <span
           className={`rpg-tourbillon-eau__carte ${cardFrameClass(cardById(effet.cardId))} ${cardMotifClass(cardById(effet.cardId))}`}

@@ -63,4 +63,17 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   frapper(d, cote, a, b);
   assert.equal(slashes(d).some(e => e.entiteId === b.id), false);
  });
+ test(`${titre} : le X du critique marque la victime, jamais son auteur`, () => {
+  const d = partie(moba), a = poser(d, cote), b = poser(d, autre(cote));
+  for (const e of [a,b]) Object.assign(e, { atk: 1, pv: 10, def: 10, pvMax: 10 });
+  a.coupCritique = { chance: 1, fois: 2 };
+  frapper(d, cote, a, b);
+  assert.deepEqual(slashes(d).map(e => [e.entiteId, Boolean(e.critique)]).sort(), [[a.id, false], [b.id, true]].sort());
+  assert.equal(slashes(rpgPvpVue(d, 'sorcier')).find(e => e.entiteId === b.id).critique, true);
+  a.coupCritique = null; Object.assign(a, { ready: true, attaquee: false }); Object.assign(d, { attaqueJouee: null, phase: 'principale' });
+  const avant = d.combatAnimationSeq;
+  frapper(d, cote, a, b);
+  const suite = slashes(d).filter(e => e.id > avant);
+  assert.equal(suite.length, 2); assert.ok(suite.every(e => !e.critique), 'un ancien critique ne marque pas le coup suivant');
+ });
 }

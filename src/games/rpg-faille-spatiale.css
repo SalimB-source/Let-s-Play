@@ -37,6 +37,25 @@
 @keyframes rpg-slash-creature-impact { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rpg-slash-creature { display: none; } }
 
+/* Coup critique reçu : première entaille, deuxième entaille, puis l'éclat. */
+.rpg-critique-x { position: absolute; translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 0 5px #ffb340) drop-shadow(0 0 14px #f43c13); animation: rpg-critique-x-secousse var(--critique-x-duree) linear both; }
+.rpg-critique-x svg { width: 100%; height: 100%; overflow: visible; }
+.rpg-critique-x__entaille { clip-path: inset(-10% -10% 100% -10%); animation: rpg-critique-x-entaille var(--critique-x-duree) linear both; }
+.rpg-critique-x__entaille--2 { animation-name: rpg-critique-x-entaille-2; }
+.rpg-critique-x__plaie { fill: #d3200c; stroke: #ff5a22; stroke-width: 3.5; stroke-linejoin: round; }
+.rpg-critique-x__lame { fill: #fffbe6; stroke: #ffe28a; stroke-width: .8; stroke-linejoin: round; }
+.rpg-critique-x__onde, .rpg-critique-x__eclat, .rpg-critique-x__etincelles { transform-box: view-box; transform-origin: 60px 80px; opacity: 0; animation: rpg-critique-x-eclat var(--critique-x-duree) ease-out both; }
+.rpg-critique-x__onde { fill: none; stroke: #ffd36b; stroke-width: 3; animation-name: rpg-critique-x-onde; }
+.rpg-critique-x__eclat { fill: #fff; }
+.rpg-critique-x__etincelles { fill: none; stroke: #ffe9a8; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 10 60; animation-name: rpg-critique-x-etincelles; }
+@keyframes rpg-critique-x-entaille { 0% { clip-path: inset(-10% -10% 100% -10%); } 13% { clip-path: inset(-10%); } 62% { clip-path: inset(-10%); opacity: 1; } 100% { clip-path: inset(-10%); opacity: 0; } }
+@keyframes rpg-critique-x-entaille-2 { 0%, 27% { clip-path: inset(-10% -10% 100% -10%); } 40% { clip-path: inset(-10%); } 62% { clip-path: inset(-10%); opacity: 1; } 100% { clip-path: inset(-10%); opacity: 0; } }
+@keyframes rpg-critique-x-eclat { 0%, 36% { opacity: 0; transform: scale(.2); } 44% { opacity: 1; transform: scale(1.25); } 66%, 100% { opacity: 0; transform: scale(.5) rotate(20deg); } }
+@keyframes rpg-critique-x-onde { 0%, 38% { opacity: 0; transform: scale(.2); } 46% { opacity: 1; } 78%, 100% { opacity: 0; transform: scale(2.3); } }
+@keyframes rpg-critique-x-etincelles { 0%, 38% { opacity: 0; stroke-dashoffset: 10; } 44% { opacity: 1; } 76%, 100% { opacity: 0; stroke-dashoffset: -34; } }
+@keyframes rpg-critique-x-secousse { 0%, 9% { transform: none; } 13% { transform: translate(-3px, 4px); } 18%, 36% { transform: none; } 40% { transform: translate(5px, 6px) scale(1.06); } 46% { transform: translate(-3px, -2px) scale(1.03); } 54%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rpg-critique-x { display: none; } }
+
 /* Rupture du rempart : grand écu de fer et d’or, puis six pans détachés. */
 .rpg-bouclier-detruit { position: absolute; translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 0 12px #eab95e); animation: rpg-rupture-voile 1150ms ease-out both; }
 .rpg-bouclier-detruit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

@@ -10,8 +10,8 @@ rendreEffetsRetires('ombre-des-hauts-fonds', 'susanoo', 'momie-de-lin', 'scalde-
 const courte = id => texteActivationCourte(cardById(id));
 
 test('le Gardien du fjord et la Garde du trône annoncent les dégâts ET le gel', () => {
-  for (const id of ['gardien-viking-du-fjord', 'garde-du-trone-givre']) {
-    assert.match(courte(id), /Inflige 2 dégâts à une créature ciblée et la gèle\./);
+  for (const [id, montant] of [['gardien-viking-du-fjord', '2 dégâts'], ['garde-du-trone-givre', '1 dégât']]) {
+    assert.ok(courte(id).includes(`Inflige ${montant} à une créature ciblée et la gèle.`), id);
     assert.doesNotMatch(courte(id), /colonne|diagonale/);
     assert.match(texteActivation(cardById(id)), /à une créature ciblée et la gèle\./);
     assert.doesNotMatch(texteActivation(cardById(id)), /colonne|diagonale|portée/);
@@ -36,8 +36,8 @@ test('les effets composés conservent le soin, la pioche, les malus et les gains
 test('les zones conservent leurs cibles, leurs exclusions, les échos et le gel des survivants', () => {
   assert.match(courte('dragon-du-brasier'), /3 dégâts à chaque créature d’une rangée au choix, alliée ou adverse, sauf elle-même/);
   assert.match(courte('susanoo'), /2 dégâts.*1 dégât supplémentaire.*prochain tour/);
-  assert.match(courte('braisier-du-souk'), /1 dégât aux créatures adverses.*1 dégât au sorcier adverse/);
-  assert.match(courte('valkyrie-des-neuf-nuits'), /coût 3 ou moins, puis gelez les survivantes/);
+  assert.match(courte('braisier-du-souk'), /1 dégât à chaque créature d’une rangée adverse au choix et 1 dégât au sorcier adverse/);
+  assert.match(courte('valkyrie-des-neuf-nuits'), /coût 3 ou moins d’un carré, puis gelez les survivantes/);
 });
 
 test('le contre précise ce qu’il contre et ne masque pas une pioche supplémentaire', () => {

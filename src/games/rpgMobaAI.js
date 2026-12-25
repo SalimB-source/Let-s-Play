@@ -105,6 +105,8 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           .reduce((n, e) => n + (choix.zone.camp === side ? -1 : 1) * (Math.min(montant, e.pv)
             + (e.pv <= montant ? valeurCreature(e) : 0)
             + (estEtourdie(e) ? 0 : chanceEtourdissement * (Math.max(1, Number(e.atk) || 0) + valeurCreature(e) * 0.25))), 0);
+        // Le Braisier blesse aussi la voie, même face à une rangée vide.
+        if (effetZone.etSorcier) score += effetZone.etSorcier * mobaVoiesCombat(duel.moba, source.mobaLane).length;
       } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
         if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {

@@ -64,7 +64,7 @@ compter à tort comme des équivalences parfaites.
 | Serment de la forge | Daimyō du Soleil rouge | Transféré — effet complet sans Lien ; carte retirée du jeu. |
 | Trait de braise | — | Exclu — Magie rapide : exclue des associations. |
 | Brise-lame | — | Exclu — Magie rapide : exclue des associations. Capacité préexistante de Ifrit furtif conservée, sans association. |
-| Nuage de cendres | Susanoo | Implémenté — carré adverse et écho différé, sans Lien. |
+| Nuage de cendres | Susanoo | Implémenté — rangée adverse au choix et écho différé, sans Lien. |
 | Vent rouge | Tengu du mont ardent | Implémenté — colonne adverse, sans Lien. |
 
 ## Sable — 9 sorts
