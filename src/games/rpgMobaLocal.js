@@ -52,8 +52,8 @@ const caleAuditee = (duel, cote, entite) => {
 };
 const fail = (raison) => ({ ok: false, raison });
 export const MOBA_ARRIVEES_ALLIEES = Object.freeze(['serpent-des-deux-rivages', 'gardienne-du-croissant', 'volva-soigneuse', 'faiseur-de-passage', 'tour-de-sable', 'guetteuse-des-marees']);
-export const MOBA_ARRIVEES_HOSTILES = Object.freeze([ 'professeure-du-temps', 'antiphates-roi-des-lestrygons', 'maitre-du-marteau', 'vipere-de-verre', 'sonneur-fele', 'corbeau-de-givre', 'la-devoreuse', 'eclipse-silencieuse', 'veilleuse-de-la-lune-givree', 'traqueur-des-nuits-sans-lune', 'kraken', 'le-cavalier-sans-nom', 'le-cavalier-de-vapeur', 'oni-de-la-fournaise', 'bakunawa', 'cavalier-amazigh-du-desert', 'souverain-de-la-lune-noire', 'tour-de-braise', 'tour-de-neige']);
-export const MOBA_ARRIVEES_NEUTRES = Object.freeze(['valkyrie-des-neuf-nuits', 'pere-des-corbeaux', 'maitre-des-corbeaux', 'susanoo', 'empereur-du-colisee']);
+export const MOBA_ARRIVEES_HOSTILES = Object.freeze([ 'valkyrie-des-neuf-nuits', 'professeure-du-temps', 'antiphates-roi-des-lestrygons', 'maitre-du-marteau', 'vipere-de-verre', 'sonneur-fele', 'corbeau-de-givre', 'la-devoreuse', 'eclipse-silencieuse', 'veilleuse-de-la-lune-givree', 'traqueur-des-nuits-sans-lune', 'kraken', 'le-cavalier-sans-nom', 'le-cavalier-de-vapeur', 'oni-de-la-fournaise', 'bakunawa', 'cavalier-amazigh-du-desert', 'souverain-de-la-lune-noire', 'tour-de-braise', 'tour-de-neige']);
+export const MOBA_ARRIVEES_NEUTRES = Object.freeze(['pere-des-corbeaux', 'maitre-des-corbeaux', 'susanoo', 'empereur-du-colisee']);
 // Chercheuse keeps the classic random search for kind === 'arme'.
 // Sabre maudit is included among the audited printed weapons.
 // Re-audit the search and its UX before enabling further printed weapons.

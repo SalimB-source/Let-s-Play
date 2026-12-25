@@ -418,12 +418,11 @@ test('AI chooses an eligible enemy for neutral exile, or an eligible ally if no 
   assert.equal(rpgMobaChoisirArriveeIA(duel, 'sorcier'), enemy.id);
   ok(rpgMobaResoudreArrivee(duel, 'sorcier', enemy.id));
   assert.equal(rpgMobaPlacementCoherent(duel), true);
-  // A second valid arrival with no enemy still finds the other allied creature.
+  // La Valkyrie ne vise que l'adversaire : sans ennemi, aucune cible n'est demandée.
   duel.sorcier.main.push('valkyrie-des-neuf-nuits');
   const second = rpgMobaJouerCreature(duel, 'sorcier', 'valkyrie-des-neuf-nuits', 'right', 1);
-  ok(second); assert.equal(second.arriveeEnAttente, true);
-  assert.equal(rpgMobaChoisirArriveeIA(duel, 'sorcier'), ally.id);
-  ok(rpgMobaResoudreArrivee(duel, 'sorcier', ally.id));
+  ok(second); assert.equal(second.arriveeEnAttente ?? false, false);
+  assert.ok(duel.sorcier.creatures.includes(ally));
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 

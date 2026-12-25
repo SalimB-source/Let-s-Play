@@ -40,7 +40,7 @@ export const TEXTES_COURTS = Object.freeze({
   'le-chasseur-d-ocracoke': { regles: [['Prime', 'Piochez 1 carte s’il détruit une créature avec Abordage ou Butin.']], activation: 'Votre prochaine créature gagne Abordage. Piochez 1 carte.' },
   'professeure-du-temps': { regles: [['Arrivée', 'Réduisez au Silence une créature adverse.']] },
   'tercio-de-cuivre': { regles: [[null, 'Au début de votre tour : +1/+0, jusqu’à +3/+0.']], activation: 'Affronte une créature adverse. S’il survit, gagnez 1 or.' },
-  'valkyrie-des-neuf-nuits': { regles: [['Arrivée', 'Exilez une créature de coût 3 ou moins.']] },
+  'valkyrie-des-neuf-nuits': { regles: [['Arrivée', 'Exilez une créature adverse de coût 3 ou moins, sans limite de distance.']] },
   'pere-des-corbeaux': { regles: [['Arrivée', 'Exilez une créature de coût 4 ou moins.']] },
   'maitre-des-corbeaux': { regles: [['Arrivée', 'Exilez une créature de coût 4 ou moins.']] },
   susanoo: { activation: '2 dégâts à une rangée adverse, puis 1 dégât aux créatures adverses au prochain tour.' },
