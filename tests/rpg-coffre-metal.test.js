@@ -5,11 +5,13 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
+import { existsSync, readFileSync } from 'node:fs';
+import { GENRES_COFFRES } from '../src/games/rpgCoffresQuetes.js';
 import { GAINS } from '../src/games/rpgCredits.js';
 import { QUETES } from '../src/games/rpgQuetes.js';
 import {
-  METAUX_COFFRE, METAL_SEMAINE, ORDRE_METAUX, SEUIL_ARGENT, SEUIL_OR,
-  libelleCoffre, metalPourGain, paletteCoffre, variablesCoffre,
+  COFFRES_PEINTS, METAL_SEMAINE, ORDRE_METAUX, SEUIL_ARGENT, SEUIL_OR,
+  coffrePeint, libelleCoffre, metalPourGain,
 } from '../src/games/rpgCoffreMetal.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -52,7 +54,7 @@ test('un gain inconnu retombe sur le bronze, jamais sur l’or', () => {
   for (const flou of [null, undefined, NaN, 'abc', {}, Infinity]) {
     assert.equal(metalPourGain(flou), 'bronze', `gain ${String(flou)} : pas de promesse d’or`);
   }
-  assert.equal(paletteCoffre('platine').id, 'bronze', 'un métal inconnu retombe sur une palette existante');
+  assert.equal(coffrePeint('platine').id, 'bronze', 'un métal inconnu retombe sur un coffre existant');
 });
 
 test('les seuils tombent entre les récompenses réelles, pas au milieu d’une valeur', () => {
@@ -87,29 +89,26 @@ test('le Cachet est en or ; la Semaine prend le violet, qui n’est pas un cran 
   assert.ok(!ORDRE_METAUX.includes(METAL_SEMAINE), 'le violet reste hors de l’échelle des gains');
   assert.ok(QUETES.every((q) => metalPourGain(q.recompense) !== 'violet'), 'aucune quête ne tire le violet');
   assert.equal(libelleCoffre(GAINS.cachetDeLaSemaine, METAL_SEMAINE), 'coffre violet');
-  assert.ok(METAUX_COFFRE.violet.face.every((c) => /^#[0-9a-f]{6}$/i.test(c)));
+  assert.equal(coffrePeint(METAL_SEMAINE).id, 'legende', 'le violet montre le coffre d’améthyste de la semaine');
   assert.equal(libelleCoffre(60), 'coffre en bois à serrure dorée');
   assert.equal(libelleCoffre(70), "coffre d'argent");
   assert.equal(libelleCoffre(100), "coffre d'or");
 });
 
-test('les trois palettes sont complètes et distinctes', () => {
-  assert.deepEqual(ORDRE_METAUX, ['bronze', 'argent', 'or']);
-  const empreintes = new Set();
-  for (const id of ORDRE_METAUX) {
-    const p = METAUX_COFFRE[id];
-    assert.equal(p.id, id);
-    for (const cle of ['face', 'cote', 'dessus', 'bande', 'lueur', 'gemme']) {
-      assert.ok(Array.isArray(p[cle]) && p[cle].length >= 2, `${id}.${cle} est un dégradé`);
-      for (const couleur of p[cle]) assert.match(couleur, /^#[0-9a-f]{6}$/i, `${id}.${cle} : couleur hexa`);
-    }
-    assert.match(p.reflet, /^#[0-9a-f]{6}$/i);
-    empreintes.add(p.face.join('|'));
+test('chaque genre a son coffre peint, fermé et éveillé, et sa propre lumière', () => {
+  assert.deepEqual(Object.keys(COFFRES_PEINTS), Object.keys(GENRES_COFFRES), 'un coffre peint par genre');
+  const lumieres = new Set();
+  for (const id of Object.keys(COFFRES_PEINTS)) {
+    const { ferme, eveille, eclats } = coffrePeint(id);
+    for (const image of [ferme, eveille]) assert.ok(existsSync(`public/${image}`), `${image} est livrée`);
+    assert.notEqual(ferme, eveille);
+    for (const teinte of eclats) assert.match(teinte, /^#[0-9a-f]{6}$/i);
+    lumieres.add(eclats[0]);
   }
-  assert.equal(empreintes.size, 3, 'les trois métaux ne partagent pas la même matière');
+  assert.equal(lumieres.size, 5, 'chaque coffre luit de sa couleur');
 });
 
-/* ── Le cube : le composant rend un vrai volume, pas une image ───────────── */
+/* ── Le coffre de l'accueil ──────────────────────────────────────────────── */
 
 /** Monter les trois métaux côte à côte, dans les trois états. */
 async function avecCoffres(fn) {
@@ -151,52 +150,37 @@ const bouger = async (el, x, y) => {
   });
 };
 
-test('le coffre est un cube : deux boîtes de faces, une charnière arrière', async () => {
+const eveil = (coffre) => Number(coffre.style.getPropertyValue('--coffre-eveil'));
+
+test('la lumière du coffre monte avec la quête, et rayonne une fois prêt', async () => {
   await avecCoffres(async ({ rendu }) => {
-    const coffre = await rendu({ etat: 'pret', montant: 100 });
-
-    assert.equal(coffre.dataset.coffreMetal, 'or');
-    assert.equal(coffre.dataset.coffreDore, 'pret');
-
-    // Deux volumes distincts, chacun avec ses faces posées dans l'espace.
-    const caisse = coffre.querySelector('.rpg-coffre-dore__caisse');
-    const couvercle = coffre.querySelector('.rpg-coffre-dore__couvercle');
-    assert.ok(caisse && couvercle, 'la caisse et le couvercle sont deux boîtes');
-    assert.equal(caisse.querySelectorAll('.rpg-coffre-dore__face').length, 5, 'la caisse a cinq faces, le dessus étant la gueule');
-    assert.equal(couvercle.querySelectorAll('.rpg-coffre-dore__face').length, 6, 'le couvercle est fermé dessous');
-    for (const cote of ['avant', 'arriere', 'droite', 'gauche', 'dessus', 'dessous']) {
-      assert.ok(couvercle.querySelector(`.rpg-coffre-dore__face--${cote}`), `face ${cote} du couvercle`);
-    }
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__gueule'), 'l’intérieur du coffre est dessiné');
-    assert.equal(coffre.querySelectorAll('.rpg-coffre-dore__piece').length, 3, 'du butin attend dedans');
-
-    // La matière est injectée en variables : une seule source, le module pur.
-    for (const [nom, valeur] of Object.entries(variablesCoffre('or'))) {
-      assert.equal(coffre.style.getPropertyValue(nom), valeur, `${nom} vient de la palette`);
-    }
-
-    // Les ferrures, la serrure et la pierre sont de vrais éléments.
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__serrure .rpg-coffre-dore__trou'), 'la serrure a son trou');
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__moraillon'), 'le moraillon pend du couvercle');
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__face--dessus .rpg-coffre-dore__gemme'), 'la gemme est sertie sur le dessus');
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__ombre'), 'le coffre est assis sur son ombre');
+    const neuf = await rendu({ etat: 'encours', montant: 100, progres: 0 });
+    assert.equal(neuf.dataset.coffreMetal, 'or');
+    assert.match(neuf.querySelector('.rpg-coffre-dore__image').getAttribute('src'), /coffres\/coffre-or\.webp$/);
+    assert.match(neuf.querySelector('.rpg-coffre-dore__eveil').getAttribute('src'), /coffres\/coffre-or-eveille\.webp$/);
+    assert.equal(eveil(neuf), 0, 'éteint tant que rien n’est fait');
+    const moitie = eveil(await rendu({ etat: 'encours', montant: 100, progres: 50 }));
+    const presque = eveil(await rendu({ etat: 'encours', montant: 100, progres: 99 }));
+    const pret = await rendu({ etat: 'pret', montant: 100 });
+    assert.ok(0 < moitie && moitie < presque && presque < eveil(pret), 'chaque pas de la quête se voit');
+    assert.ok(pret.querySelector('.rpg-coffre-dore__etincelle'), 'prêt, il crache des étincelles');
+    assert.ok(coffreSansEtincelle(await rendu({ etat: 'ouvert', montant: 100 })), 'vidé, il ne promet plus rien');
   });
 });
+const coffreSansEtincelle = (coffre) => eveil(coffre) === 0
+  && !coffre.querySelector('.rpg-coffre-dore__etincelle') && !coffre.querySelector('.rpg-coffre-dore__eveil');
 
-test('les trois métaux peignent trois matières différentes', async () => {
+test('les trois métaux montrent trois coffres différents', async () => {
   await avecCoffres(async ({ rendu }) => {
-    const vus = [];
     for (const [gain, metal] of [[60, 'bronze'], [70, 'argent'], [100, 'or']]) {
       const coffre = await rendu({ etat: 'encours', montant: gain });
       assert.equal(coffre.dataset.coffreMetal, metal);
-      vus.push(coffre.style.getPropertyValue('--coffre-face-1'));
+      assert.match(coffre.querySelector('.rpg-coffre-dore__image').getAttribute('src'), new RegExp(`coffre-${metal}\\.webp$`));
     }
-    assert.equal(new Set(vus).size, 3, 'aucun métal ne partage la matière d’un autre');
-    assert.deepEqual(vus, [METAUX_COFFRE.bronze.face[1], METAUX_COFFRE.argent.face[1], METAUX_COFFRE.or.face[1]]);
   });
 });
 
-test('le curseur incline le cube, et le départ le remet au repos', async () => {
+test('le curseur incline le coffre, et le départ le remet au repos', async () => {
   await avecCoffres(async ({ rendu }) => {
     const coffre = await rendu({ etat: 'pret', montant: 100, onClick: () => {} });
     donnerBoite(coffre);
@@ -221,16 +205,13 @@ test('le curseur incline le cube, et le départ le remet au repos', async () => 
   });
 });
 
-test('cliquer un coffre prêt réclame aussitôt et fait jaillir la gerbe', async () => {
+test('cliquer un coffre prêt réclame aussitôt', async () => {
   await avecCoffres(async ({ rendu }) => {
     const clics = [];
     const coffre = await rendu({ etat: 'pret', montant: 100, onClick: () => clics.push('or') });
     assert.equal(coffre.tagName, 'BUTTON', 'un coffre prêt est un vrai bouton');
-
     await act(async () => { coffre.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
-    assert.deepEqual(clics, ['or'], 'la récompense part tout de suite, l’animation ne la retarde pas');
-    assert.ok(coffre.classList.contains('is-gerbe'), 'les pièces jaillissent');
-    assert.equal(coffre.querySelectorAll('.rpg-coffre-dore__eclat').length, 6);
+    assert.deepEqual(clics, ['or'], 'la récompense part tout de suite, rien ne la retarde');
   });
 });
 
@@ -240,11 +221,10 @@ test('un coffre verrouillé tressaut mais ne verse rien', async () => {
     assert.equal(coffre.tagName, 'DIV', 'pas de bouton mort : le coffre verrouillé n’en est pas un');
     await act(async () => { coffre.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true })); });
     assert.ok(coffre.classList.contains('is-secousse'), 'il répond « pas encore »');
-    assert.ok(!coffre.classList.contains('is-gerbe'), 'aucune pièce ne sort d’un coffre fermé');
   });
 });
 
-test('le mouvement réduit coupe l’inclinaison et la gerbe, pas le coffre', async () => {
+test('le mouvement réduit coupe l’inclinaison, pas le coffre', async () => {
   await avecCoffres(async ({ rendu, container }) => {
     const vraiMatchMedia = window.matchMedia;
     window.matchMedia = (q) => ({ matches: q.includes('reduce'), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
@@ -253,55 +233,29 @@ test('le mouvement réduit coupe l’inclinaison et la gerbe, pas le coffre', as
       const coffre = await rendu({ etat: 'pret', montant: 100, onClick: () => clics.push('or') });
       donnerBoite(coffre);
       await bouger(coffre, 86, 0);
-      assert.equal(coffre.style.getPropertyValue('--penche-y'), '0.00deg', 'le cube ne suit pas le curseur');
+      assert.equal(coffre.style.getPropertyValue('--penche-y'), '0.00deg', 'le coffre ne suit pas le curseur');
       await act(async () => { coffre.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
       assert.deepEqual(clics, ['or'], 'réclamer marche toujours');
-      assert.ok(!coffre.classList.contains('is-gerbe'), 'pas de gerbe animée');
-      assert.ok(container.querySelector('.rpg-coffre-dore__caisse'), 'le volume est intact');
+      assert.ok(container.querySelector('.rpg-coffre-dore__image'), 'le coffre reste là');
     } finally {
       window.matchMedia = vraiMatchMedia;
     }
   });
 });
 
-test('le métal forcé l’emporte sur le gain, et le CSS garde la chaîne 3D intacte', async () => {
+test('le métal forcé l’emporte sur le gain, et chaque métal habille son gain', async () => {
   await avecCoffres(async ({ rendu }) => {
     const coffre = await rendu({ etat: 'pret', montant: 60, metal: 'or' });
     assert.equal(coffre.dataset.coffreMetal, 'or', 'le métal imposé gagne');
-    assert.equal(coffre.style.getPropertyValue('--coffre-face-1'), METAUX_COFFRE.or.face[1]);
+    const semaine = await rendu({ etat: 'pret', montant: 80, metal: METAL_SEMAINE, sousTitre: 'Semaine' });
+    assert.match(semaine.querySelector('.rpg-coffre-dore__image').getAttribute('src'), /coffre-legende\.webp$/);
+    assert.equal(semaine.querySelector('.rpg-coffre-dore__sous')?.textContent, 'Semaine');
   });
-
-  const css = await import('node:fs').then((fs) => fs.readFileSync('src/games/rpg-coffre-dore.css', 'utf8'));
-  for (const metal of ORDRE_METAUX) {
-    assert.match(css, new RegExp(`\\[data-coffre-metal='${metal}'\\]`), `le CSS connaît le métal ${metal}`);
-  }
-  // La lueur épouse la silhouette : elle est portée par les faces, pas par un
-  // disque derrière le coffre. Chaque métal fournit sa propre couleur.
-  assert.match(css, /\.is-encours \.rpg-coffre-dore__face\s*\{[^}]*drop-shadow\(0 0 \d+px var\(--coffre-lueur\)\)/s,
-    'la lueur prend la couleur du métal et suit la forme des faces');
+  const css = readFileSync('src/games/rpg-coffre-dore.css', 'utf8');
   for (const metal of [...ORDRE_METAUX, METAL_SEMAINE]) {
-    assert.match(css, new RegExp(`\\[data-coffre-metal='${metal}'\\]\\s*\\{[^}]*--coffre-lueur:`, 's'),
-      `le métal ${metal} définit sa lueur`);
+    assert.match(css, new RegExp(`\\[data-coffre-metal='${metal}'\\]\\s*\\{[^}]*--coffre-lueur:`, 's'), `le métal ${metal} définit sa lueur`);
   }
-  assert.doesNotMatch(css, /rpg-coffre-dore__halo/, 'le halo rond a disparu');
   assert.match(css, /\.rpg-coffre-dore__montant\s*\{[^}]*color:\s*var\(--coffre-plaque-texte\)/s, 'la plaquette aussi');
-
-  // Une règle peut viser plusieurs sélecteurs : on les ramasse toutes.
-  const blocs = (sel) => [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)]
-    .filter((m) => m[1].includes(`.rpg-coffre-dore${sel}`))
-    .map((m) => m[2]);
-
-  // La chaîne 3D doit rester intacte de la scène jusqu'aux boîtes.
-  for (const sel of ['__scene', '__dessin', '__cube', '__caisse', '__couvercle']) {
-    assert.ok(blocs(sel).some((b) => /transform-style:\s*preserve-3d/.test(b)), `${sel} garde le volume`);
-    // Un filtre sur un maillon 3D l'aplatirait : il n'y en a que sur les faces.
-    assert.ok(blocs(sel).every((b) => !/\bfilter:/.test(b)), `${sel} ne porte aucun filtre qui aplatirait le cube`);
-  }
-  // La charnière est à l'arrière, pas au centre du couvercle.
-  assert.ok(
-    blocs('__couvercle').some((b) => /transform-origin:\s*50%\s*100%\s*calc\(var\(--d\)\s*\/\s*-2\)/.test(b)),
-    'le couvercle bascule sur son arête arrière',
-  );
 });
 
 test('la Semaine reste accessible sans ajouter de coffre, et le bouton Souk n’y est plus', async () => {
@@ -325,56 +279,6 @@ test('la Semaine reste accessible sans ajouter de coffre, et le bouton Souk n’
   // Le Souk reste accessible : on n'a pas supprimé l'entrée, seulement le doublon.
   const page = fs.readFileSync('src/games/RpgDuelPage.jsx', 'utf8');
   assert.match(page, /data-souk-onglet=\{credits\}/, 'l’onglet Souk de la barre latérale porte toujours le solde');
-});
-
-test('le coffre violet rend sa matière et son habillage complet', async () => {
-  await avecCoffres(async ({ rendu }) => {
-    const coffre = await rendu({ etat: 'pret', montant: 80, metal: METAL_SEMAINE, sousTitre: 'Semaine' });
-    assert.equal(coffre.dataset.coffreMetal, 'violet');
-    for (const [nom, valeur] of Object.entries(variablesCoffre('violet'))) {
-      assert.equal(coffre.style.getPropertyValue(nom), valeur, `${nom} vient de la palette violette`);
-    }
-    assert.equal(coffre.querySelector('.rpg-coffre-dore__sous')?.textContent, 'Semaine');
-    // La matière violette ne ressemble à aucune des trois autres.
-    const autres = ORDRE_METAUX.map((m) => METAUX_COFFRE[m].face[1]);
-    assert.ok(!autres.includes(METAUX_COFFRE.violet.face[1]));
-  });
-
-  const css = await import('node:fs').then((fs) => fs.readFileSync('src/games/rpg-coffre-dore.css', 'utf8'));
-  assert.match(css, /\[data-coffre-metal='violet'\]/, 'le CSS accorde le halo et la plaquette au violet');
-});
-
-test('le coffre est arrondi : cadre sombre, panneau incrusté, clous et blason', async () => {
-  await avecCoffres(async ({ rendu }) => {
-    const coffre = await rendu({ etat: 'encours', montant: 100 });
-    // Les clous ne vivent que sur les deux grandes faces : sur la face avant
-    // du couvercle, haute de 15 px, ils se marcheraient dessus.
-    assert.equal(coffre.querySelectorAll('.rpg-coffre-dore__clous').length, 2);
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__face--avant .rpg-coffre-dore__serrure'), 'le blason est sur la face avant');
-    assert.ok(coffre.querySelector('.rpg-coffre-dore__face--dessus .rpg-coffre-dore__gemme'), 'la gemme est sur le dessus');
-  });
-
-  const css = await import('node:fs').then((fs) => fs.readFileSync('src/games/rpg-coffre-dore.css', 'utf8'));
-  const bloc = (sel) => {
-    const m = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter((x) => x[1].includes(sel));
-    return m.map((x) => x[2]).join('\n');
-  };
-  assert.match(bloc('.rpg-coffre-dore__face'), /border-radius:\s*var\(--c-arrondi\)/, 'les faces sont arrondies');
-  // La bave recouvre les angles : sans elle, le cube aurait des jours aux coins.
-  assert.match(bloc('.rpg-coffre-dore__face'), /calc\(-1 \* var\(--c-bave\)\)/, 'les faces débordent leur boîte');
-  const inset = Number((bloc('.rpg-coffre-dore__face::before').match(/inset:\s*(\d+)px/) || [])[1]);
-  assert.ok(inset >= 3, `le panneau clair est incrusté dans le cadre (${inset}px)`);
-  assert.match(bloc('.rpg-coffre-dore__clous'), /radial-gradient/, 'les clous sont peints');
-  // Le couvercle déborde la caisse : c'est ce qui fait lire « coffre ».
-  assert.match(bloc('.rpg-coffre-dore__couvercle'), /--w:\s*calc\(var\(--c-largeur\) \+ var\(--c-debord\)\)/, 'le couvercle déborde');
-
-  // Agrandis à la demande : un plancher pour qu'ils ne rétrécissent pas en
-  // silence au prochain remaniement.
-  const racine = bloc('.rpg-coffre-dore');
-  for (const [nom, mini] of [['--c-largeur', 60], ['--c-profondeur', 52], ['--c-caisse', 38], ['--c-couvercle', 18]]) {
-    const px = Number((racine.match(new RegExp(`${nom}:\\s*(\\d+)px`)) || [])[1]);
-    assert.ok(px >= mini, `${nom} vaut ${px}px, au moins ${mini}px`);
-  }
 });
 
 test('le gain passe à droite du coffre, en gros, et la quête descend dessous', async () => {
@@ -411,13 +315,6 @@ test('le gain passe à droite du coffre, en gros, et la quête descend dessous',
     .match(/font-size:\s*(\d+)px/) || [])[1]);
   assert.ok(taille >= 18, `le gain est mis en valeur (${taille}px)`);
   assert.match(bloc(coffreCss, '.rpg-coffre-dore.is-gain-droite'), /flex-direction:\s*row/, 'le coffre et le gain sont côte à côte');
-  // La lueur reste sur le coffre, pas au milieu de la ligne : en la portant
-  // sur les faces, elle est centrée dessus par construction — il n'y a plus
-  // de disque à repositionner quand le gain passe à droite.
-  assert.doesNotMatch(coffreCss, /is-gain-droite[^{]*__halo/, 'plus de disque à recentrer');
-  assert.match(bloc(coffreCss, '.rpg-coffre-dore.is-encours .rpg-coffre-dore__face'), /drop-shadow/,
-    'la lueur est sur le coffre lui-même');
-
   // La capsule n'est plus glissée derrière le coffre : elle est descendue.
   assert.ok(!/margin-left:\s*-/.test(bloc(rampeCss, '.rpg-quests-jour__capsule')), 'la capsule ne chevauche plus le coffre');
   assert.match(rampe, /gain="droite"/, 'la quête demande le gain à droite');
@@ -427,58 +324,14 @@ test('le gain passe à droite du coffre, en gros, et la quête descend dessous',
   assert.ok(capsule > fermetureCorps, 'la capsule est sortie du corps : elle est sous le coffre');
 });
 
-test('le coffre encaissé est vidé et entièrement grisé, gain compris', async () => {
-  const fs = await import('node:fs');
-  const css = fs.readFileSync('src/games/rpg-coffre-dore.css', 'utf8');
-  const blocs = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)]
-    .map((m) => ({ selecteur: m[1].trim(), regles: m[2] }));
-  // Une règle peut être groupée : on concatène tous les blocs qui visent le
-  // sélecteur cherché, puis on raisonne sur l'ensemble.
-  const regle = (needle) => blocs
-    .filter((b) => b.selecteur.includes(needle))
-    .map((b) => b.regles)
-    .join(' ');
-
-  const ouvert = (needle) => regle(`.is-ouvert .rpg-coffre-dore__${needle}`);
-
-  // Le métal passe en niveaux de gris. Le filtre est sur la face, donc il
-  // emporte toute sa garniture : ferrures, blason, gemme et clous.
-  assert.match(ouvert('face'), /grayscale\(1\)/, 'les faces du coffre ouvert doivent être grises');
-  assert.match(ouvert('face--gauche'), /grayscale\(1\)/, 'la face gauche aussi');
-
-  // Rien ne brille plus, et il ne reste aucune pièce au fond : on voit le creux.
-  assert.match(ouvert('lueur'), /opacity:\s*0\s*;/, 'plus de lueur dans un coffre vidé');
-  assert.match(ouvert('piece'), /opacity:\s*0\s*;/, 'plus de pièces au fond');
-  assert.match(ouvert('gueule'), /opacity:\s*1\s*;/, 'l’intérieur vide doit être visible');
-  assert.match(ouvert('gueule'), /inset 0 \d+px \d+px/, 'le creux doit avoir de la profondeur');
-
-  // Le gain est grisé lui aussi, plaque et coche.
-  assert.match(ouvert('montant'), /grayscale\(1\)/, 'la plaquette de gain doit être grise');
-  assert.match(ouvert('coche'), /color:\s*#8e8a82/, 'la coche suit le gris');
-
-  // Un coffre vidé ne luit plus : ses faces n'ont que le gris, aucun
-  // `drop-shadow`. C'est ce qui sépare « il reste un butin » de « c'est fini ».
-  assert.doesNotMatch(ouvert('face'), /drop-shadow/, 'le coffre ouvert ne luit plus');
-  assert.match(regle('.is-pret .rpg-coffre-dore__face'), /drop-shadow/, 'le coffre prêt luit');
-  assert.match(regle('.is-encours .rpg-coffre-dore__face'), /drop-shadow/, 'le coffre fermé luit aussi, il promet encore');
-
-  // Un coffre encore fermé garde sa couleur et son butin.
-  assert.doesNotMatch(regle('.is-pret .rpg-coffre-dore__face'), /grayscale/);
-  assert.doesNotMatch(regle('.is-encours .rpg-coffre-dore__face'), /grayscale/);
-
-  // Le couvercle bâille plus grand qu'un coffre simplement prêt, mais le
-  // coffre garde sa taille : un coffre encaissé n'est pas un coffre réduit.
-  const angle = (etat) => Number(
-    regle(`.is-${etat} .rpg-coffre-dore__couvercle`).match(/rotateX\((\d+)deg\)/)[1],
-  );
-  assert.ok(angle('ouvert') > angle('pret'), 'le coffre encaissé doit être ouvert plus grand');
-  // Le sélecteur est précédé d'un commentaire : on identifie le bloc racine
-  // par la variable qu'il est seul à déclarer.
-  const racine = blocs.find((b) => b.selecteur.includes('.is-ouvert') && /--ecaille:/.test(b.regles)).regles;
-  const ecaille = Number(racine.match(/--ecaille:\s*([\d.]+)/)[1]);
-  assert.equal(ecaille, 1, 'le coffre ouvert garde exactement la taille des autres');
-  // L'échelle est bien branchée sur le cube, sinon la déclaration ne sert à rien.
-  assert.match(regle('.rpg-coffre-dore__cube'), /scale\(var\(--ecaille\)\)/);
+test('le coffre encaissé est éteint et grisé, gain compris', () => {
+  const css = readFileSync('src/games/rpg-coffre-dore.css', 'utf8');
+  const regle = (needle) => [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)]
+    .filter((m) => m[1].includes(needle)).map((m) => m[2]).join(' ');
+  assert.match(regle('.is-ouvert .rpg-coffre-dore__image'), /grayscale\(1\)/);
+  assert.match(regle('.is-ouvert .rpg-coffre-dore__montant'), /grayscale\(1\)/, 'la plaquette de gain doit être grise');
+  assert.match(regle('.is-ouvert .rpg-coffre-dore__coche'), /color:\s*#8e8a82/, 'la coche suit le gris');
+  assert.doesNotMatch(regle('.is-encours .rpg-coffre-dore__image'), /grayscale/, 'un coffre encore fermé garde sa couleur');
 });
 
 test('la plaquette grisée l’emporte sur la variante « gain à droite »', async () => {
@@ -504,17 +357,77 @@ test('le jalon de la semaine indique son encaissement', async () => {
 });
 
 
-test('le palier bronze garde ses règles mais devient du bois à serrure dorée', async () => {
-  const fs = await import('node:fs');
-  const css = fs.readFileSync('src/games/rpg-coffre-dore.css', 'utf8');
-  const svgCss = fs.readFileSync('src/games/rpg-coffres-quetes.css', 'utf8');
-  const dessin = fs.readFileSync('src/games/RpgCoffresQuetes.jsx', 'utf8');
-  const ceremonie = fs.readFileSync('src/games/RpgCoffreOuverture.jsx', 'utf8');
+test('le palier bronze garde ses règles et montre un coffre en bois', () => {
   assert.equal(metalPourGain(60), 'bronze');
-  assert.equal(paletteCoffre('bronze').nom, 'bois');
-  assert.match(css, /data-coffre-metal='bronze'[^\n]*rpg-coffre-dore__face::before[\s\S]*?repeating-linear-gradient/);
-  assert.match(css, /data-coffre-metal='bronze'[^\n]*rpg-coffre-dore__serrure[\s\S]*?#edbf49/);
-  assert.match(dessin, /data-coffre-matiere=\{genre === 'bronze' \? 'bois'/);
-  assert.match(svgCss, /rpg-coffre-svg__veines/);
-  assert.match(ceremonie, /<CoffreSvg ouvert=\{ouvert\} genre=\{coffre.genre\}/);
+  assert.equal(libelleCoffre(60), 'coffre en bois à serrure dorée');
+  assert.equal(GENRES_COFFRES.bronze.nom, 'Coffre en bois');
+});
+
+/* ── L'ouverture : trois coups, et le coffre éclate ──────────────────────── */
+
+async function avecOuverture(fn, { reduit = false, ...props } = {}) {
+  const dom = installerDom();
+  if (reduit) window.matchMedia = (q) => ({ matches: q.includes('reduce') });
+  const vite = await createServer({
+    server: { middlewareMode: true },
+    ssr: { external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'] },
+    appType: 'custom', logLevel: 'silent',
+  });
+  const container = document.createElement('div');
+  try {
+    const { default: Ouverture } = await vite.ssrLoadModule('/src/games/RpgCoffreOuverture.jsx');
+    document.body.appendChild(container);
+    const root = createRoot(container), sons = [], fermetures = [];
+    await act(async () => root.render(React.createElement(Ouverture, {
+      coffre: { genre: 'argent', nom: "Coffre d'argent", credits: 70, paquets: 0 },
+      onPlaySfx: (nom) => sons.push(nom), onFermer: () => fermetures.push(1), ...props,
+    })));
+    const $ = (sel) => container.querySelector(sel);
+    const cliquer = (sel) => act(async () => { $(sel).click(); });
+    await fn({ $, cliquer, sons, fermetures, phase: () => $('[data-coffre-ouverture]').dataset.coffreOuverturePhase });
+    await act(async () => { root.unmount(); });
+  } finally {
+    container.remove();
+    await vite.close();
+    dom.window.close();
+  }
+}
+
+test('trois coups font éclater le coffre, puis le gain s’encaisse', async () => {
+  await avecOuverture(async ({ $, cliquer, sons, fermetures, phase }) => {
+    assert.equal(phase(), 'scelle');
+    assert.equal($('[data-coffre-gain]'), null, 'le gain attend l’éclat');
+    await cliquer('[data-coffre-frapper]');
+    await cliquer('[data-coffre-frapper]');
+    assert.equal(phase(), 'scelle', 'deux coups ne suffisent pas');
+    assert.equal($('[data-coffre-frapper]').dataset.coffreFrapper, '2');
+    await cliquer('[data-coffre-frapper]');
+    assert.equal(phase(), 'cede');
+    await cliquer('[data-coffre-frapper]');
+    assert.deepEqual(sons, ['coffre_coup', 'coffre_coup', 'coffret_ouvre'], 'un coup de trop ne relance rien');
+    await act(async () => { await wait(1100); });
+    assert.equal(phase(), 'ouvert');
+    assert.equal($('[data-coffre-frapper]'), null, 'le coffre a volé en éclats, son intérieur ne se voit jamais');
+    assert.equal($('[data-coffre-gain]').dataset.coffreGain, '70');
+    assert.match($('[data-coffre-gain] .sr-only').textContent, /70 crédits/, 'le montant exact est lu, pas le défilement');
+    await cliquer('[data-coffre-suite]');
+    assert.equal(fermetures.length, 1);
+  });
+});
+
+test('« Ouvrir d’un coup » passe les frappes', async () => {
+  await avecOuverture(async ({ cliquer, sons, phase }) => {
+    await cliquer('[data-coffre-passer]');
+    assert.equal(phase(), 'cede');
+    assert.deepEqual(sons, ['coffret_ouvre']);
+  });
+});
+
+test('en mouvement réduit, le gain est montré tout de suite', async () => {
+  await avecOuverture(async ({ $, phase, sons }) => {
+    assert.equal(phase(), 'ouvert');
+    assert.match($('[data-coffre-gain] b').textContent, /70/);
+    assert.ok($('[data-coffre-suite]'));
+    assert.deepEqual(sons, []);
+  }, { reduit: true });
 });

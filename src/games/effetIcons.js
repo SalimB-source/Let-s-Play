@@ -627,8 +627,7 @@ export function iconePourLigne(carte, ligne = '') {
 
 /** L'effet que nomme une ligne de règle, qu'il porte une icône ou non. */
 export function effetDeLigne(carte, ligne = '') {
-  // « Magie Rapide » nomme la famille du sort, pas le mot-clé Rapidité.
-  const texte = String(ligne).replace(/magie rapide/giu, ' ');
+  const texte = String(ligne);
   const phrase = texte.trim();
 
   // La phrase d'un LIEN — « Avec <ancre> en jeu : … » — ne porte pas le

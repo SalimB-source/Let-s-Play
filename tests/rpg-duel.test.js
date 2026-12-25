@@ -3845,7 +3845,7 @@ test('la Brume du fjord est une sorcellerie : 1 dégât à toutes, gel à 15 %',
 test('le Rempart de dunes se joue désormais en réponse, comme toute magie rapide', () => {
   const carte = cardById('rempart-de-dunes');
   assert.equal(carte.instant, true);
-  assert.match(carte.typeLine, /^Magie Rapide/);
+  assert.match(carte.typeLine, /^Sort — /);
 
   const duel = duelDeBase();
   donnerMana(duel, 'joueur', 20);
@@ -5027,7 +5027,7 @@ test('le validateur exige 30 cartes sans terrain, les quotas et une identité de
 test('Trait de braise coûte 3, est une magie rapide et inflige 3 dégâts à une créature ou un sorcier', () => {
   const trait = cardById('trait-de-braise');
   assert.deepEqual({ cost: trait.cost, instant: trait.instant, typeLine: trait.typeLine, amount: trait.effet.amount, cibles: trait.cibles }, {
-    cost: 3, instant: true, typeLine: 'Magie Rapide — Braise', amount: 3, cibles: ['creature', 'sorcier'],
+    cost: 3, instant: true, typeLine: 'Sort — Braise', amount: 3, cibles: ['creature', 'sorcier'],
   });
   const duel = duelDeBase();
   donnerMana(duel, 'joueur', 10);

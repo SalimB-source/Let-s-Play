@@ -80,7 +80,7 @@ function partie(id, moba, main, cimetiere = []) {
 function resoudreRechercheDune(p) {
   const attente = p.moba ? p.mobaRechercheEnAttente : p.renfortChoixEnAttente;
   if (attente?.sourceCarteId !== 'dune-marchante') return;
-  const choix = p.moba ? p.joueur.deck.find(id => ['Magie Rapide', 'Sorcellerie'].some(t => (cardById(id)?.typeLine ?? '').includes(t))) : rpgCartesRenfortChoisi(p, 'joueur')[0]?.id;
+  const choix = p.moba ? p.joueur.deck.find(id => ['Sort —', 'Sorcellerie'].some(t => (cardById(id)?.typeLine ?? '').includes(t))) : rpgCartesRenfortChoisi(p, 'joueur')[0]?.id;
   const r = p.moba ? rpgMobaResoudreRecherche(p, 'joueur', choix) : rpgResoudreRenfortChoisi(p, 'joueur', p.joueur.deck.indexOf(choix));
   assert.ok(r.ok, JSON.stringify(r));
 }

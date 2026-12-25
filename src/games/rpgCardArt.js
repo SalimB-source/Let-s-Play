@@ -452,7 +452,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Révision dédiée, comme les autres doubles de Furie : le fichier garde son
   // nom, seul le `?v=` casse le cache.
   'ifrit-d-encre-furie': 'tour-furie-encre-v1',
-  // Brise-lame : la Magie Rapide Braise qui désarme l'adversaire. Peinture
+  // Brise-lame : le sort de réponse Braise qui désarme l'adversaire. Peinture
   // neuve, révision dédiée contre les caches du navigateur.
   'brise-lame': 'braise-brise-lame-v2',
   // La passe des Ténèbres — l'Égypte de la balance (octobre 2026). Le set

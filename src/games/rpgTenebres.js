@@ -398,7 +398,7 @@ export const RPG_TENEBRES_MAGIES = [
     rarity: 'commune',
     instant: true,
     prixPv: 2,
-    typeLine: 'Magie Rapide — Ténèbres',
+    typeLine: 'Sort — Ténèbres',
     effet: { type: 'pioche', amount: 1 },
     cibles: ['soi'],
     text: 'Payez 2 PV : piochez une carte.',
@@ -436,7 +436,7 @@ export const RPG_TENEBRES_MAGIES = [
 
     rarity: 'commune',
     instant: true,
-    typeLine: 'Magie Rapide — Ténèbres',
+    typeLine: 'Sort — Ténèbres',
     effet: { type: 'transfert', amount: 2 },
     cibles: ['sorcier'],
     text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2.',

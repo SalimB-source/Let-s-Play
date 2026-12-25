@@ -146,6 +146,12 @@ le coffret vole en éclats, découpés dans cette même image.
 `public/dos-de-carte.jpg`, le dos de toutes les cartes, vient du même atelier par
 `tools/coffret/rendre-dos-de-carte.py`.
 
+`coffre-coup.wav` (un coup sur un coffre de quête) sort du même générateur de
+sons. `public/coffres/coffre-{bronze,argent,or,royal,legende}.webp` et leurs
+versions `-eveille` : les coffres de quête, rendus par
+`tools/coffret/rendre-coffres.py` (640 px, 48 échantillons) puis convertis en
+WebP qualité 84. Eux non plus n'ont pas d'intérieur.
+
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
 Cliquetis métallique original, produit hors ligne par

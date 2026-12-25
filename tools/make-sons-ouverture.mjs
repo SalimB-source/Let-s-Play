@@ -1,5 +1,5 @@
 /**
- * Les trois sons de l'ouverture des boosters, sans source externe.
+ * Les sons de l'ouverture des boosters et des coffres de quête, sans source externe.
  *
  * node tools/make-sons-ouverture.mjs            # écrit les WAV livrés
  * node tools/make-sons-ouverture.mjs --verifier # vérifie leur reproductibilité
@@ -8,7 +8,9 @@
  *   - cartes-posees   : cinq cartes qui claquent sur le bois, au rythme de
  *     l'animation (`PAS_SORTIE` et `VOL_SORTIE` dans `RpgBoosterOuverture.jsx`) ;
  *   - coffret-ouvre   : secousses de plus en plus fortes, explosion puis pluie
- *     de pièces (à 0,97 s, comme `ECLAT_COFFRET`).
+ *     de pièces (à 0,97 s, comme `ECLAT_COFFRET`) ;
+ *   - coffre-coup     : un coup sur un coffre de quête, bois sourd, ferrures
+ *     qui vibrent et pièces qui sautent dedans.
  *
  * Synthèse hors ligne uniquement : le jeu lit toujours un fichier audio.
  */
@@ -68,6 +70,18 @@ const SONS = {
       souffle(s, h, { debut: choc, duree: .05, f0: 2400 + h() * 700, f1: 900, q: .7, force: 1.5, attaque: .0005, chute: 7 });
       mode(s, { debut: choc, f: 128 + h() * 26, force: .75, chute: .05, glisse: 60 });
       mode(s, { debut: choc, f: 340 + h() * 60, force: .28, chute: .028 });
+    }
+    return wav(s);
+  },
+  'coffre-coup.wav'() {
+    const s = new Float64Array(Math.round(.6 * TAUX)), h = hasard(0x636f7570);
+    souffle(s, h, { debut: 0, duree: .045, f0: 1900, f1: 500, q: .7, force: 2.6, attaque: .0004, chute: 6 });
+    mode(s, { debut: 0, f: 92, force: 1.9, chute: .085, glisse: 70 });
+    mode(s, { debut: 0, f: 214, force: .7, chute: .05, glisse: 30 });
+    for (const [f, force, chute] of [[1180, .16, .09], [1890, .11, .07], [2740, .07, .05]]) mode(s, { debut: .002, f, force, chute });
+    for (let i = 0; i < 9; i += 1) {
+      const t = .05 + h() * .3, f = 2900 + h() * 2300, force = .1 + h() * .12;
+      for (const [k, part, chute] of [[1, 1, .05], [1.62, .6, .035], [2.41, .3, .025]]) mode(s, { debut: t, f: f * k, force: force * part, chute });
     }
     return wav(s);
   },

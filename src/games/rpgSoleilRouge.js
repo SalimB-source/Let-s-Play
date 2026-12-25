@@ -258,10 +258,10 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
   carte({
     id: 'frappe-iaijutsu', name: 'Frappe d’iaijutsu',
     kind: 'magie',  rarity: 'rare', instant: true,
-    typeLine: 'Magie Rapide — Technique · Braise',
+    typeLine: 'Sort — Technique · Braise',
     cibles: ['creature'],
     effet: { type: 'degats', amount: 2, cible: 'creature' },
-    text: 'Magie Rapide — Inflige 2 dégâts à une créature ciblée.',
+    text: 'Inflige 2 dégâts à une créature ciblée.',
     flavor: 'Le fourreau n’a pas fini de résonner que le duel est terminé.',
   }),
   carte({

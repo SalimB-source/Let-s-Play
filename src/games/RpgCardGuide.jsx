@@ -124,7 +124,7 @@ export default function RpgCardGuide({ cardArt, onExit, onResumeGame, hasGame, o
 
         <aside className="rpg-card-guide__index" aria-label="Plan du guide">
           <h3>Parcours des notions</h3>
-          {['Types de cartes', 'Magies', 'Capacités des créatures'].map((section) => {
+          {['Types de cartes', 'Effets et armes', 'Capacités des créatures'].map((section) => {
             const entries = RPG_CARD_LESSONS
               .map((entry, index) => ({ entry, index }))
               .filter(({ entry }) => entry.section === section);

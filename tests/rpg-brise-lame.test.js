@@ -51,7 +51,7 @@ function dimensionsJpeg(chemin) {
   throw new Error('SOF introuvable');
 }
 
-test('Brise-lame : fiche Braise, coût 3, Magie Rapide inhabituelle et illustrée', () => {
+test('Brise-lame : fiche Braise, coût 3, sort inhabituel et illustré', () => {
   const carte = magieById('brise-lame');
   assert.ok(carte, 'la magie existe au catalogue');
   assert.equal(carte.name, 'Brise-lame');
@@ -59,7 +59,7 @@ test('Brise-lame : fiche Braise, coût 3, Magie Rapide inhabituelle et illustré
   assert.equal(carte.cost, 3);
   assert.equal(carte.rarity, 'inhabituelle');
   assert.equal(carte.instant, true);
-  assert.equal(carte.typeLine, 'Magie Rapide — Braise');
+  assert.equal(carte.typeLine, 'Sort — Braise');
   assert.deepEqual(carte.effet, { type: 'destruction-arme', cible: 'creature', pioche: 1 });
   assert.match(carte.text, /Détruisez une arme équipée à une créature adverse/);
   assert.match(carte.text, /piochez une carte/);

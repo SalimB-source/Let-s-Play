@@ -491,7 +491,7 @@ export const RPG_TUTORIELS = Object.freeze([
         prepare: { stageOpponent: ['chien-de-sable'], colonneDe: 'chien-du-guet' },
         eyebrow: 'PHASE DE BLOCAGE',
         title: 'Le sorcier attaque',
-        text: 'Un Chien de sable 1/1 attaque votre Chien du guet. Le défenseur peut répondre avec une Magie Rapide avant la résolution.',
+        text: 'Un Chien de sable 1/1 attaque votre Chien du guet. Le défenseur peut répondre avec la capacité d’une créature qui le permet, avant la résolution.',
         side: 'bottom',
       },
       {
@@ -510,7 +510,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--ennemi .rpg-card[data-card-id="chien-de-sable"]',
         eyebrow: 'ÉTAPE 11 · ASSIGNATION',
         title: 'Une attaque annoncée',
-        text: 'Le Chien de sable attaque votre Chien du guet. Vous pouvez jouer une Magie Rapide légale avant la résolution ; cette leçon vous montre l’échange sans réponse.',
+        text: 'Le Chien de sable attaque votre Chien du guet. Certaines créatures ont une capacité de réponse à utiliser avant la résolution ; cette leçon vous montre l’échange sans réponse.',
         nextLabel: 'Résoudre l’attaque',
         side: 'bottom',
       },
@@ -1402,7 +1402,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="berserk-des-trois-hivers"]',
         eyebrow: 'ÉTAPE 5 · LE BERSERK',
         title: 'Le Berserk est visé',
-        text: 'Le sorcier choisit le Berserk comme cible. Les deux créatures échangeront leurs dégâts ; une réponse rapide peut être jouée avant la résolution.',
+        text: 'Le sorcier choisit le Berserk comme cible. Les deux créatures échangeront leurs dégâts ; une réponse peut être jouée avant la résolution.',
         nextLabel: 'Voir l’attaquant',
         side: 'top',
       },
@@ -1506,8 +1506,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'reponses', kind: 'info', target: '[data-tutorial-target="hand"]',
-        eyebrow: 'RÈGLE · RÉPONSE', title: 'Les Magies Rapides',
-        text: 'Contrairement à une créature jouée normalement, une Magie Rapide peut être jouée pendant une fenêtre de réponse.',
+        eyebrow: 'RÈGLE · RÉPONSE', title: 'Les créatures qui répondent',
+        text: 'Certaines créatures déjà en jeu, comme le Kraken, ont une capacité de réponse : elle s’utilise pendant le tour adverse, quand une fenêtre de réponse s’ouvre.',
         nextLabel: 'Terminer la leçon', side: 'top',
       },
       {
