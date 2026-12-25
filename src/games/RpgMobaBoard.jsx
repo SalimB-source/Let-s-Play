@@ -819,9 +819,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       ajouterRipostes(Object.fromEntries(ripostes.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
       const tirs = rpgMobaProjectiles(avant, duel).filter(t => !contactOrbe || t.variante !== 'orbe-chaos');
       ajouterProjectiles(Object.fromEntries(tirs.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
-      ajouterTonnerres(Object.fromEntries(rpgMobaTonnerres(avant, duel).map((effet) => [`${++sequenceFx.current}-tonnerre`, effet])));
       const signatures = rpgMobaSignatures(avant, duel, rpgBlessuresDepuis(duel, avant.blessures));
-      ajouterSignatures(Object.fromEntries(signatures.map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
+      ajouterTonnerres(Object.fromEntries(rpgMobaTonnerres(avant, duel, signatures).map((effet) => [`${++sequenceFx.current}-tonnerre`, effet])));
+      ajouterSignatures(Object.fromEntries(signatures.filter((effet) => effet.type !== 'foudre').map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
     }
     const sorties = rpgMobaSorties(avant, rpgRenvoisEnMain(duel), rpgExils(duel), duel)
       .filter((item) => !sacrificeIds.includes(item.entityId)
@@ -1965,7 +1965,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
     {Object.entries(projectilesVisuels).map(([id, tir]) => <RpgProjectileCombat key={id} tir={tir} moba />)}
     {Object.entries(signaturesVisuelles).map(([id, effet]) => {
-      const Composant = effet.type === 'feu' ? rendu?.RoueDeFeu : effet.type === 'sable' ? rendu?.TempeteSable : rendu?.EclairDuMarteau;
+      const Composant = effet.type === 'feu' ? rendu?.RoueDeFeu : rendu?.TempeteSable;
       return Composant ? <Composant key={id} effet={effet} /> : null;
     })}
     {Object.entries(tonnerresVisibles).map(([id, effet]) => <RpgTonnerre key={id} effet={effet} />)}

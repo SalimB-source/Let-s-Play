@@ -1,7 +1,7 @@
 import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 import { trajectoireProjectile } from './rpgProjectilesCombat.js';
 import { mobaVoiesCombat } from './rpgMoba.js';
-import { estTonnerre, tonnerresVisuels } from './rpgTonnerre.js';
+import { estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 
 /** Présentation issue des événements résolus, sans lire ni modifier les règles.
  * Toutes les cases sont mesurées avant l'action : même une carte détruite
@@ -68,11 +68,17 @@ export function rpgMobaSignatures(avant, duel, blessures) {
   return [...effets.values()];
 }
 
-/** Le tonnerre de l'Ours et du Marteau, sur les cases d'avant l'action. */
-export function rpgMobaTonnerres(avant, duel) {
+/** Le tonnerre de l'action, sur les cases d'avant : les déflagrations du
+ * moteur, puis un orage unique pour les signatures de foudre. */
+export function rpgMobaTonnerres(avant, duel, signatures = []) {
   const rectDe = (id) => caseEntite(id, avant, duel);
-  return tonnerresVisuels((duel.combatAnimations ?? []).filter((animation) => animation.id > avant.animationSeq),
-    rectDe, avant.cartes.map((carte) => rectDe(carte.entityId)).filter(Boolean));
+  const cartes = avant.cartes.map((carte) => rectDe(carte.entityId)).filter(Boolean);
+  const nouvelles = (duel.combatAnimations ?? []).filter((animation) => animation.id > avant.animationSeq);
+  const bicolores = victimesTempete(nouvelles);
+  const victimes = signatures.filter((effet) => effet.type === 'foudre').map((effet) => ({ ...effet,
+    braise: bicolores.has(effet.entityId) && avant.cartes.some((carte) => carte.entityId === effet.entityId && carte.side === 'joueur') }));
+  return [...tonnerresVisuels(nouvelles, rectDe, cartes),
+    ...(victimes.length ? [orageVisuel(`orage-${avant.animationSeq}-${victimes[0].entityId}`, victimes, cartes)] : [])];
 }
 
 /** Choc d'un échange au corps à corps, et non un blocage inexistant en MOBA. */

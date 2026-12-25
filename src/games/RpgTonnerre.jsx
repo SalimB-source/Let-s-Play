@@ -30,7 +30,7 @@ export default function RpgTonnerre({ effet }) {
     const w = toile.offsetWidth, h = toile.offsetHeight;
     if (!w || !h) return undefined;
     const decaler = (r) => ({ ...r, left: r.left + marge.x, top: r.top + marge.y });
-    const scene = { ...effet, epicentre: decaler(effet.epicentre), cibles: effet.cibles.map(decaler), cartes: effet.cartes.map(decaler) };
+    const scene = { ...effet, frappes: effet.frappes.map(decaler), cibles: effet.cibles.map(decaler), cartes: effet.cartes.map(decaler) };
     // Au plus trois millions de pixels : fluide aussi sur un écran 4K.
     const densite = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(3e6 / (w * h)));
     toile.width = Math.round(w * densite); toile.height = Math.round(h * densite);
@@ -39,12 +39,13 @@ export default function RpgTonnerre({ effet }) {
     const depart = performance.now();
     let trame = 0;
     const avancer = () => {
-      const ms = Number(horloge?.currentTime ?? performance.now() - depart);
-      dessinerTonnerre(ctx, etat, ms, mesurerDecalages(toile, [scene.epicentre, ...scene.cibles]));
+      // La Conquête étire l'horloge selon la vitesse choisie : on dessine en proportion.
+      const ms = horloge ? Number(horloge.currentTime) / Number(horloge.effect.getComputedTiming().duration) * DUREE_TONNERRE : performance.now() - depart;
+      dessinerTonnerre(ctx, etat, ms, mesurerDecalages(toile, [...scene.frappes, ...scene.cibles]));
       if (ms < DUREE_TONNERRE) trame = window.requestAnimationFrame(avancer);
     };
     avancer();
     return () => window.cancelAnimationFrame(trame);
   }, [effet]);
-  return <canvas ref={toileRef} className="rpg-tonnerre" data-rpg-tonnerre={effet.cibles.length} aria-hidden="true" />;
+  return <canvas ref={toileRef} className="rpg-tonnerre" data-rpg-tonnerre={[...effet.frappes, ...effet.cibles].map((carte) => carte.entityId).join(' ')} aria-hidden="true" />;
 }

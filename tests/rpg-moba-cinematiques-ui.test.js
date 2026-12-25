@@ -25,9 +25,9 @@ async function plateau(fn, { reduit = false } = {}) {
     const { default: Board } = await server.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
     const engine = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
     const core = await server.ssrLoadModule('/src/games/rpgDuel.js');
-    const { TableCard, RoueDeFeu, TempeteSable, EclairDuMarteau } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { TableCard, RoueDeFeu, TempeteSable } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     let duel;
-    const props = { onQuitter: () => {}, rendu: { TableCard, RoueDeFeu, TempeteSable, EclairDuMarteau }, initialiser: () => (duel = engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 })) };
+    const props = { onQuitter: () => {}, rendu: { TableCard, RoueDeFeu, TempeteSable }, initialiser: () => (duel = engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 })) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement('div', { className: `rpg-battle rpg-battle--moba${reduit ? ' is-reduced' : ''}` }, React.createElement(Board, props))));
     const click = async (button) => { assert.ok(button, 'commande présente'); assert.equal(button.disabled, false); await act(async () => button.click()); };
@@ -75,7 +75,7 @@ test('un échange ordinaire affiche un choc uniquement après résolution', () =
 
 for (const [id, nom, selector] of [
   ['trait-de-braise', 'Trait de braise', '[data-rpg-burn-fx="braise"]'],
-  ['eclair-du-marteau', 'Éclair du marteau', '[data-rpg-foudre-fx="eclair-du-marteau"]'],
+  ['eclair-du-marteau', 'Éclair du marteau', '[data-rpg-tonnerre]'],
 ]) test(`${nom} : signature classique au lieu de la cible, même détruite`, () => plateau(async (ctx) => {
   const { duel, render, click } = ctx; const cible = await cibleAdverse(ctx, 'right'); cible.pv = 1;
   duel.joueur.main = [id]; Object.assign(duel.joueur.mana, { braise: 30, neige: 30 });
@@ -83,7 +83,8 @@ for (const [id, nom, selector] of [
   assert.equal(document.querySelectorAll(selector).length, 0, 'la réponse n’est pas encore résolue');
   await wait();
   const effet = document.querySelector(selector); assert.ok(effet);
-  assert.equal(effet.style.left, '300px'); assert.equal(effet.style.top, '50px');
+  if (id === 'eclair-du-marteau') assert.equal(effet.dataset.rpgTonnerre, cible.id);
+  else { assert.equal(effet.style.left, '300px'); assert.equal(effet.style.top, '50px'); }
   assert.equal(duel.sorcier.creatures.includes(cible), false);
   if (id === 'trait-de-braise') {
     await wait(2150); await render();

@@ -57,7 +57,7 @@ test('géométrie : cases d’avant l’action, morts comprises, épicentre excl
   const cases = { a: rect(0), b: rect(40) };
   const [effet] = tonnerresVisuels([{ id: 7, type: 'foudre-activation', epicentre: 'a', cibles: ['a', 'b', 'inconnue'] },
     { id: 8, type: 'foudre-activation', cibles: ['a'] }], (id) => cases[id], [rect(0)]);
-  assert.equal(effet.surCible, true);
+  assert.deepEqual(effet.frappes, [{ entityId: 'a', ...rect(0), brandi: false }]);
   assert.deepEqual(effet.cibles, [{ entityId: 'b', ...rect(40) }]);
   assert.deepEqual(tonnerresVisuels([{ id: 9, type: 'foudre-activation', epicentre: 'partie', cibles: ['a'] }], () => null), []);
 });
@@ -70,8 +70,16 @@ test('Conquête : le tonnerre a son calque et ne double pas la foudre des cartes
     combatAnimations: [{ id: 1, type: 'foudre-activation', epicentre: 'ours', cibles: ['cible'] }] };
   assert.equal(rpgMobaSignatures(avant, d, []).length, 0);
   const [effet] = rpgMobaTonnerres(avant, d);
-  assert.equal(effet.epicentre.top, 100); assert.equal(effet.cibles[0].top, 0); assert.equal(effet.cartes.length, 2);
+  assert.equal(effet.frappes[0].top, 100); assert.equal(effet.frappes[0].brandi, true); assert.equal(effet.cibles[0].top, 0); assert.equal(effet.cartes.length, 2);
   assert.deepEqual(rpgMobaTonnerres({ ...avant, animationSeq: 1 }, d), [], 'jamais rejoué');
+  const tempete = { ...d, combatAnimations: [{ id: 2, type: 'tempete-foudre', cibles: ['ours', 'cible'] }] };
+  const orages = rpgMobaTonnerres(avant, tempete, rpgMobaSignatures(avant, tempete, []));
+  assert.equal(orages.length, 1, 'un seul calque pour tout l’orage');
+  assert.deepEqual(orages[0].frappes.map((f) => f.entityId), ['ours', 'cible']);
+  const gardien = { ...d, combatAnimations: [{ id: 2, type: 'foudre-activation', sourceCarteId: 'gardien-du-croissant-givre', cibles: ['ours', 'cible'] }] };
+  orages.push(...rpgMobaTonnerres(avant, gardien, rpgMobaSignatures(avant, gardien, [])));
+  assert.deepEqual(orages[1].frappes, orages[0].frappes, 'le Gardien déchaîne la même tempête que le sort');
+  assert.deepEqual(orages[0].frappes.map((f) => f.braise), [true, false], 'feu chez nous, foudre froide en face');
 });
 
 test('dessin : tracé reproductible et trois éclats au plus', () => {
