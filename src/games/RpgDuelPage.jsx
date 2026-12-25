@@ -13,6 +13,7 @@ import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
+import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
 import RpgChargementEtage from './RpgChargementEtage.jsx';
 import RpgDialogueGardien, { RpgAveuGardien } from './RpgDialogueGardien.jsx';
 import { gardienDeLEnquete, tourAttendChoix } from './rpgEnqueteTours.js';
@@ -9823,6 +9824,31 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     sfxRef.current?.unlock();
   };
 
+  // Depuis la table : le même duel repart aussitôt, sans l'écran de préparation
+  // (l'adversaire jouerait encore derrière lui). Un choix ouvert — sacrifice,
+  // activation, zone — appartient à l'ancienne partie : il se referme.
+  const recommencerDuel = () => {
+    setNavMenuOuvert(false);
+    setNavParametresOuvert(false);
+    setActivationEnCours(null);
+    setChampionActivationId(null);
+    setSacrificeEnCours(null);
+    setSacrificesChoisis([]);
+    setZoneSortEnCours(null);
+    setActivationZoneSource(null);
+    setZoneAncre(null);
+    if (histoireEtageId) { lancerEtagePrepare(histoireEtageId); return; }
+    const essaiDeckId = duelRef.current?.essaiDeckId;
+    nouvellePartie(essaiDeckId ? { etageId: null, essaiManaId: essaiDeckId } : { etageId: null });
+  };
+  // Le duel reste en mémoire : le menu propose de le reprendre.
+  const revenirALaTour = () => {
+    setNavMenuOuvert(false);
+    setNavParametresOuvert(false);
+    setTourARouvrirId(etageHistoireParId(histoireEtageId)?.tour?.id ?? null);
+    setEcran('tours');
+  };
+
   // Quitter un tutoriel ne laisse ni tour adverse, ni sort en vol s'exécuter
   // derrière le menu. L'état du duel n'est pas une progression de Conquête.
   const libererDuelPourLecture = () => {
@@ -15476,6 +15502,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           >
             <span aria-hidden="true" className="rpg-duel-nav__burger-icon">{navMenuOuvert ? '✕' : '☰'}</span>
           </button>
+          {!modePvp && !tutorielActif && !vainqueur && (
+            <RpgRaccourcisDuel onRecommencer={recommencerDuel} onRetourTour={etageHistoire ? revenirALaTour : null} />
+          )}
         </nav>
 
         {/* La messagerie, en pleine partie : le voile se pose au-dessus de la
