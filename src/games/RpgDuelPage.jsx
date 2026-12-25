@@ -371,7 +371,7 @@ import {
   rpgContreJouable,
   rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
   rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgRefusAmeliorerEtal, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA,
-  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgFairePlaceAuBossIA,
+  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgPreparerBossIA,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -14175,10 +14175,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
-    // Avant ses achats, le sorcier peut faire monter sa Structure, ou ouvrir
-    // le trésor de son boss et lui libérer une case.
+    // Avant ses achats, le sorcier peut faire monter sa Structure, ou préparer
+    // l'arrivée de son boss (étal, trésor, case libre).
     if (!tutorielActif && !sorcierApresCombatRef.current
-      && (rpgAmeliorerStructureIA(duel, 'sorcier').ok || rpgFairePlaceAuBossIA(duel, 'sorcier').ok)) {
+      && (rpgPreparerBossIA(duel, 'sorcier').ok || rpgAmeliorerStructureIA(duel, 'sorcier').ok)) {
       force();
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
       return;

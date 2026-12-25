@@ -50,7 +50,9 @@ ni deck de joueur, ni PvP.
 - Le gardien joue normalement en l’attendant : il achète ses cartes et améliore
   sa Structure. Un trésor réservé au boss (`tresorBoss`, `src/games/rpgBossIA.js`)
   reçoit 1 or à chacun de ses tours, dès le deuxième.
-- Dès que ce trésor et son or font 10, le boss passe avant tout autre achat. Si sa ligne est
+- Le boss n’est jouable qu’avec un étal amélioré deux fois. Le gardien paie ces
+  améliorations en chemin : dès 2 or de trésor, puis dès 4.
+- Dès que ce trésor et son or font alors 10, le boss passe avant tout autre achat. Si sa ligne est
   pleine, le gardien sacrifie sa créature la plus faible.
 - Tout boss est Défenseur et porte un effet activé, rechargé en trois tours.
   Contrairement aux autres Défenseurs, il peut attaquer, même une volante

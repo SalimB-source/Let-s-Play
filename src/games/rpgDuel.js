@@ -29,7 +29,7 @@ import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension, zoneDeJeu } from './rpgAscension.js';
 import { estBossTour } from './rpgBossTours.js';
-import { bossEnReserve, depensePermiseAvantBoss, orPourBoss, victimePourPlaceDuBoss } from './rpgBossIA.js';
+import { bossEnReserve, bossPayable, depensePermiseAvantBoss, etalDuBossEnRetard, victimePourPlaceDuBoss } from './rpgBossIA.js';
 import { RPG_BOSS_COUT } from './rpgBossTours.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
@@ -7967,15 +7967,17 @@ export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
   return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;
 }
 
-/** Le boss devient payable : le gardien ouvre son trésor et, si sa ligne est
- * pleine, sacrifie sa créature la plus faible pour lui faire place. */
-export function rpgFairePlaceAuBossIA(duel, cote = 'sorcier') {
+/** Une étape vers le boss : améliorer l'étal qui le débloque, puis, quand il est
+ * payable, ouvrir son trésor et lui faire place si sa ligne est pleine. À
+ * rappeler tant qu'elle répond `ok`. */
+export function rpgPreparerBossIA(duel, cote = 'sorcier') {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
+  if (etalDuBossEnRetard(duel, cote)) return rpgAmeliorerEtal(duel, cote);
   const victime = victimePourPlaceDuBoss(duel, cote);
   const sacrifice = Boolean(victime && sacrifierCreature(duel, cote, victime));
   const camp = duel[cote];
   const manque = RPG_BOSS_COUT - (camp.or ?? 0);
-  const ouvert = Boolean(bossEnReserve(duel, cote)) && manque > 0 && orPourBoss(duel, cote) >= RPG_BOSS_COUT;
+  const ouvert = bossPayable(duel, cote) && manque > 0;
   if (ouvert) {
     camp.tresorBoss -= manque;
     gagnerOr(duel, cote, manque, 'trésor du boss');
@@ -13986,8 +13988,8 @@ export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, options = 
 export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   const joue = [];
   rpgSorcierPrepareTerrain(duel);
+  while (rpgPreparerBossIA(duel, 'sorcier').ok);
   rpgAmeliorerStructureIA(duel, 'sorcier');
-  rpgFairePlaceAuBossIA(duel, 'sorcier');
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
