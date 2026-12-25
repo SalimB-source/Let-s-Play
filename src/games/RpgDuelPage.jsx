@@ -267,6 +267,8 @@ import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgSonActivat
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
+import RpgTonnerre from './RpgTonnerre.jsx';
+import { DUREE_TONNERRE, estTonnerre, tonnerresVisuels } from './rpgTonnerre.js';
 import { blessureDuMarteau, MAITRE_DU_MARTEAU_ID, rpgFoudreSoundFor } from './rpgFoudreAudio.js';
 import { blessuresVisuelles } from './rpgAnimationsElementaires.js';
 import { annonceSoins, regrouperSoins, RPG_SOIN_DUREE, sonDuSoin } from './rpgSoins.js';
@@ -7774,6 +7776,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Les foudres de l'Éclair du marteau : même relève d'emplacement que la
   // roue, le temps que l'éclair tombe et que ses arcs s'éteignent.
   const [eclairsMarteau, setEclairsMarteau] = useState([]);
+  // Le tonnerre de l'Ours et du Marteau : un calque par déflagration.
+  const [tonnerres, setTonnerres] = useState([]);
   // Les tempêtes de sable des sorts Sable : une par créature frappée, sur la
   // relève d'emplacement de la roue de feu. La lame descend, les grains
   // retombent au sol.
@@ -8838,6 +8842,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setTourbillonsEau([]);
     setRouesFeu([]);
     setEclairsMarteau([]);
+    setTonnerres([]);
     setTempetesSable([]);
     setTempetesSableZone([]);
     setBalancesTenebres([]);
@@ -11392,9 +11397,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // La foudre du marteau : une par créature touchée par le sort ou par les
     // 3 dégâts d'arrivée du Maître. Comme la roue, elle tombe sur l'emplacement
     // relevé avant l'action — la créature tuée a déjà commencé son adieu.
-    if (foudroyees.size) {
+    // Celles que le tonnerre atteint tressaillent comme les autres, mais leur
+    // foudre arrive par la table, dans son propre calque.
+    const idsTonnerre = new Set(animationsCombatNouvelles.filter(estTonnerre).flatMap((animation) => animation.cibles ?? []));
+    if (!mouvementReduit && idsTonnerre.size) {
+      const nouveaux = tonnerresVisuels(animationsCombatNouvelles, (id) => avant.find((entite) => entite.entityId === id), avant.filter((entite) => entite.width));
+      setTonnerres((courants) => [...courants, ...nouveaux].slice(-4));
+      programmerNettoyageVisuel(() => setTonnerres((courants) => courants.filter((effet) => !nouveaux.includes(effet))), DUREE_TONNERRE);
+    }
+    const eclairees = [...foudroyees.values()].filter((entite) => !idsTonnerre.has(entite.entityId));
+    if (eclairees.length) {
       const token = ++sequenceAnimationRef.current;
-      const effetsFoudre = [...foudroyees.values()].map((entite) => ({
+      const effetsFoudre = eclairees.map((entite) => ({
         ...entite,
         token,
         effectId: `foudre-${token}-${entite.entityId}`,
@@ -16074,6 +16088,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             onTermine={(effectId) => setRouesFeu((current) => current.filter((autre) => autre.effectId !== effectId))}
           />
         ))}
+
+        {/* Ours et Marteau du tonnerre : la foudre tombe, puis court jusqu'aux cibles. */}
+        {tonnerres.map((effet) => <RpgTonnerre key={`tonnerre-${effet.id}`} effet={effet} />)}
 
         {/* Éclair du marteau : la foudre tombe sur la créature touchée. */}
         {eclairsMarteau.map((effet) => (

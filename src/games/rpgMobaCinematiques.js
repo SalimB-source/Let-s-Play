@@ -1,6 +1,7 @@
 import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 import { trajectoireProjectile } from './rpgProjectilesCombat.js';
 import { mobaVoiesCombat } from './rpgMoba.js';
+import { estTonnerre, tonnerresVisuels } from './rpgTonnerre.js';
 
 /** Présentation issue des événements résolus, sans lire ni modifier les règles.
  * Toutes les cases sont mesurées avant l'action : même une carte détruite
@@ -61,10 +62,17 @@ export function rpgMobaSignatures(avant, duel, blessures) {
     if (['eclair-du-marteau', 'maitre-du-marteau'].includes(blessure.sourceCarteId)) ajouter('foudre', blessure.entityId);
   }
   for (const animation of duel.combatAnimations ?? []) {
-    if (animation.id <= avant.animationSeq || !['tempete-foudre', 'foudre-activation'].includes(animation.type)) continue;
+    if (animation.id <= avant.animationSeq || !['tempete-foudre', 'foudre-activation'].includes(animation.type) || estTonnerre(animation)) continue;
     for (const id of animation.cibles ?? []) ajouter('foudre', id);
   }
   return [...effets.values()];
+}
+
+/** Le tonnerre de l'Ours et du Marteau, sur les cases d'avant l'action. */
+export function rpgMobaTonnerres(avant, duel) {
+  const rectDe = (id) => caseEntite(id, avant, duel);
+  return tonnerresVisuels((duel.combatAnimations ?? []).filter((animation) => animation.id > avant.animationSeq),
+    rectDe, avant.cartes.map((carte) => rectDe(carte.entityId)).filter(Boolean));
 }
 
 /** Choc d'un échange au corps à corps, et non un blocage inexistant en MOBA. */

@@ -76,6 +76,8 @@ import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille } from './rpgCards.js';
 import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
+import RpgTonnerre from './RpgTonnerre.jsx';
+import { DUREE_TONNERRE } from './rpgTonnerre.js';
 import { SortSceau } from './rpgSortSignature.jsx';
 import RpgPvSite from './RpgPvSite.jsx';
 import { cardArt, cardArtEntite } from './rpgCardArt.js';
@@ -85,7 +87,7 @@ import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
 import { sonSortAuLancement } from './rpgSortAudio.js';
 import { rpgSonsResolutionCombat, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
 import { rpgMobaCombatFeedback, rpgMobaFusionnerFeedback } from './rpgMobaCombatFeedback.js';
-import { rpgMobaProjectiles, rpgMobaSignatures, rpgMobaChocEchange } from './rpgMobaCinematiques.js';
+import { rpgMobaProjectiles, rpgMobaSignatures, rpgMobaTonnerres, rpgMobaChocEchange } from './rpgMobaCinematiques.js';
 import { rpgMobaPositionsContreAttaque, rpgMobaCiblesContreAttaque } from './rpgMobaContreAttaque.js';
 import { rpgMobaPositionsImpact, rpgMobaImpactIndividuel, rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { rpgMobaSoinsCreatures, rpgMobaSoinsVoies, rpgMobaBoucliersAjoutes } from './rpgMobaSoutien.js';
@@ -417,6 +419,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [ripostesVisuelles, ajouterRipostes, effacerRipostes] = useEffetsTemporairesMoba(800);
   const [projectilesVisuels, ajouterProjectiles, effacerProjectiles] = useEffetsTemporairesMoba(DUREE_PROJECTILES_COMBAT);
   const [signaturesVisuelles, ajouterSignatures, effacerSignatures] = useEffetsTemporairesMoba(1000);
+  const [tonnerresVisibles, ajouterTonnerres, effacerTonnerres] = useEffetsTemporairesMoba(DUREE_TONNERRE);
   const [chocsVisuels, ajouterChocs, effacerChocs] = useEffetsTemporairesMoba(700);
   const [secousseEcran, ajouterSecousseEcran, effacerSecousseEcran] = useEffetsTemporairesMoba(900);
   const sequenceSecousse = useRef(0);
@@ -816,6 +819,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       ajouterRipostes(Object.fromEntries(ripostes.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
       const tirs = rpgMobaProjectiles(avant, duel).filter(t => !contactOrbe || t.variante !== 'orbe-chaos');
       ajouterProjectiles(Object.fromEntries(tirs.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
+      ajouterTonnerres(Object.fromEntries(rpgMobaTonnerres(avant, duel).map((effet) => [`${++sequenceFx.current}-tonnerre`, effet])));
       const signatures = rpgMobaSignatures(avant, duel, rpgBlessuresDepuis(duel, avant.blessures));
       ajouterSignatures(Object.fromEntries(signatures.map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
     }
@@ -1519,7 +1523,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     declarer(prochaine.id, prochaine.cibleId, prochaine.voie);
   };
 
-  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
+  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerTonnerres(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
   const demarrerHistoire = () => {
     const deck = modeHistoire && deckCampagneRef.current ? deckCampagneRef.current : deckPour('joueur');
     if (!deck || !rpgMobaValiderDeck(deck).ok) return;
@@ -1964,6 +1968,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       const Composant = effet.type === 'feu' ? rendu?.RoueDeFeu : effet.type === 'sable' ? rendu?.TempeteSable : rendu?.EclairDuMarteau;
       return Composant ? <Composant key={id} effet={effet} /> : null;
     })}
+    {Object.entries(tonnerresVisibles).map(([id, effet]) => <RpgTonnerre key={id} effet={effet} />)}
     {Object.entries(chocsVisuels).map(([id, choc]) => <span key={id} className="moba__exchange-clash" data-moba-clash="" aria-hidden="true" style={{ left: choc.x, top: choc.y }}><i /><i /></span>)}
     {Object.entries(ripostesVisuelles).map(([id, effet]) => <span key={id} className="rpg-counterattack-slashes moba__counterattack-slashes" data-moba-counterattack={effet.cible} style={effet.rect} aria-hidden="true"><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--a" /><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--b" /></span>)}
     {Object.values(impactsIndividuels).map((impactIndividuel) => impactIndividuel.positions && <svg key={impactIndividuel.token} className={`moba__impact-cinema${impactIndividuel.tirCible ? ' is-targeted' : ''}`} viewBox={`0 0 ${impactIndividuel.positions.width} ${impactIndividuel.positions.height}`} preserveAspectRatio="none" aria-hidden="true">

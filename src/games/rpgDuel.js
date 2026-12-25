@@ -1867,6 +1867,14 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
       journaliserAnimationCombat(duel, { type: 'foudre-activation', sourceCarteId: carte.id,
         cibles: ciblesFx.filter((fx) => fx.type === 'creature').map((fx) => fx.entiteId) });
     }
+    // Le tonnerre tombe sur le lanceur, puis court jusqu'aux créatures que la
+    // vague atteint : il remplace les projectiles ordinaires de son élément.
+    const tonnerre = activationTonnerre(carte);
+    if (tonnerre) {
+      ciblesFx = ciblesFx.filter((fx) => !duel[fx.cote].creatures.find((e) => e.id === fx.entiteId)?.distance);
+      if (ciblesFx.length) journaliserAnimationCombat(duel, { type: 'foudre-activation', sourceCarteId: carte.id,
+        epicentre: entiteId, cibles: ciblesFx.map((fx) => fx.entiteId) });
+    }
     // L'annonce ouvre le journal : ce que l'effet raconte vient après.
     duel.log.push(`${(entite?.name ?? carte.name)} active son effet${cible ? ` sur ${cible.name}` : ''}.`);
     // Les buffs de sort touchent aussi leur porteur, contrairement aux
@@ -1913,7 +1921,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     if (typeEffet === 'gain-or' && duel[cote].or > orAvantEffet) {
       projectilesActivation(duel, cote, entiteId, 'or', [{ type: 'creature', cote, entiteId }]);
     }
-    projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet), ciblesFx);
+    if (!tonnerre) projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet), ciblesFx);
     rpgActionsEtat(duel);
     return { ok: true, cibleId: cible?.id ?? null };
   }
@@ -3782,6 +3790,9 @@ function activationFoudre(carte) {
   return activation?.nom === 'Éclair du marteau'
     || activation?.sortAssocie === 'tempete-de-foudre-et-de-givre';
 }
+
+/** La capacité frappe le sol : la foudre part du lanceur vers ses cibles. */
+const activationTonnerre = (carte) => carte?.id === 'ours-du-tonnerre';
 
 function varianteFxActivation(carte, effet) {
   if (carte?.id === 'archere-viking-du-givre') return 'fleches-glace';
@@ -6914,6 +6925,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           .map(e => ({ camp, entite: e })));
         const coups = [{ camp: campCible, entite: cible, amount: effet.amount },
           ...voisins.map(v => ({ ...v, amount: effet.degatsAdjacents }))];
+        if (sourceCarteId === 'marteau-du-tonnerre') journaliserAnimationCombat(duel, { type: 'foudre-activation',
+          sourceCarteId, epicentre: cible.id, cibles: coups.map(({ entite }) => entite.id) });
         appliquerDegatsDeCombatSimultanes(duel, coups.map(({ camp, entite, amount }) => ({
           cote: camp, entiteId: entite.id, amount, sourceElement, sourceType,
           sourceCarteId, sourceCote: cote, effetSourceCote: cote,
