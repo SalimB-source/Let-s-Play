@@ -51,7 +51,7 @@
 
 @media (orientation: landscape) {
   :is(body, #apercu-lecture) .rpg-card-peek--lecture {
-    --apercu-carte: min(calc(var(--apercu-hauteur) / 1.5), 38vw, 440px);
+    --apercu-carte: min(calc(var(--apercu-hauteur) / 1.25), 38vw, 440px);
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     padding: var(--apercu-haut) max(64px, calc(env(safe-area-inset-right, 0px) + 56px)) var(--apercu-bas) max(16px, env(safe-area-inset-left, 0px));
   }
@@ -107,7 +107,7 @@
     gap: 14px;
     width: 100%;
   }
-  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__empile { width: min(70vw, 29dvh, 420px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__empile { width: min(70vw, 35dvh, 420px); }
   :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details {
     width: 100%;
     max-height: none;
@@ -122,7 +122,7 @@
    derrière. Ses mots-clés s'expliquent à droite (dessous en portrait), sans
    jamais décentrer la carte. */
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek {
-  --centree-largeur: min(calc((100dvh - 40px) / 1.5), 34vw, 460px);
+  --centree-largeur: min(calc((100dvh - 40px) / 1.25), 34vw, 460px);
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
@@ -207,7 +207,7 @@
   font: 400 28px/1 system-ui, sans-serif;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek { --centree-largeur: min(calc((100dvh - 20px) / 1.5), 36vw); padding-block: 10px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek { --centree-largeur: min(calc((100dvh - 20px) / 1.25), 36vw); padding-block: 10px; }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles__cote { max-height: calc(100dvh - 20px); }
   .rpg-mots-cles__liste { gap: 6px; }
   .rpg-mots-cles__encadre { padding: 7px 9px; }
@@ -216,7 +216,7 @@
 }
 @media (orientation: portrait) {
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek {
-    --centree-largeur: min(74vw, 40dvh, 460px);
+    --centree-largeur: min(74vw, 48dvh, 460px);
   }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-hover-card-preview {
     grid-template: auto auto / minmax(0, 1fr);
@@ -237,8 +237,8 @@
     overflow: visible;
   }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles__cote { grid-area: auto; justify-self: stretch; width: auto; max-height: 36dvh; }
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(66vw, 32dvh, 460px); }
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles[data-dense] > .rpg-mots-cles__cote { max-height: calc(100dvh - 1.5 * var(--centree-largeur) - 56px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(66vw, 38dvh, 460px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles[data-dense] > .rpg-mots-cles__cote { max-height: calc(100dvh - 1.25 * var(--centree-largeur) - 56px); }
   .rpg-mots-cles__cote:not(:only-child) .rpg-mots-cles__encadre { padding: 8px 9px; }
   .rpg-mots-cles__cote:not(:only-child) dt { font-size: 14px; }
   .rpg-mots-cles__cote:not(:only-child) dd { font-size: 13px; line-height: 1.32; }
@@ -252,10 +252,10 @@
   .rpg-mots-cles.rpg-mots-cles[data-dense] .rpg-mots-cles__encadre dd { margin-top: 1px; font-size: 12px; line-height: 1.22; }
 }
 @media (orientation: portrait) and (max-height: 760px) {
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(60vw, 26dvh); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(60vw, 31dvh); }
 }
 @media (orientation: landscape) and (max-height: 370px) {
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(29vw, 62dvh); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(29vw, 74dvh); }
   /* La première définition de droite commence à côté du bouton Fermer. */
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles[data-dense] > .rpg-mots-cles__cote--droite .rpg-mots-cles__encadre:first-child dt { padding-right: 34px; }
 }
@@ -266,7 +266,7 @@
 .rpg-card-peek__pied:empty { display: none; }
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) {
   --centree-pied: 104px;
-  --centree-largeur: min(calc((100dvh - 52px - var(--centree-pied)) / 1.5), 34vw, 460px);
+  --centree-largeur: min(calc((100dvh - 52px - var(--centree-pied)) / 1.25), 34vw, 460px);
   grid-template: minmax(0, 1fr) var(--centree-pied) / minmax(0, 1fr);
   gap: 12px;
 }
@@ -304,19 +304,19 @@
 .rpg-card-peek__pied :is(.rpg-vitrine__achat, .rpg-vitrine__pose) { display: flex; align-items: center; gap: 8px; }
 .rpg-card-peek__pied .rpg-vitrine__bouton { flex: 1 1 auto; width: auto; min-height: 44px; font-size: 12px; }
 @media (orientation: portrait) {
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) { --centree-pied: 72px; --centree-largeur: min(70vw, 36dvh, 460px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) { --centree-pied: 72px; --centree-largeur: min(70vw, 43dvh, 460px); }
   .rpg-card-peek--centree .rpg-card-peek__pied { flex-direction: column; }
   :is(body, #apercu-lecture) .rpg-ascension-card-preview.rpg-card-peek:has(.rpg-ascension-preview-unavailable) { --centree-pied: 92px; }
   :is(body, #apercu-lecture) .rpg-card-peek--centree .rpg-card-peek__pied > .rpg-vitrine { flex: none; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 10px; width: min(380px, 100%); padding: 5px 8px; }
   :is(body, #apercu-lecture) .rpg-card-peek__pied > .rpg-vitrine > .rpg-vitrine__art { width: 44px; }
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-vitrine):has(.rpg-catalogue-achat) { --centree-pied: 128px; --centree-largeur: min(66vw, 32dvh, 460px); }
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)):has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(58vw, 25dvh, 460px); }
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) .rpg-mots-cles.rpg-mots-cles > .rpg-mots-cles__cote { max-height: calc(100dvh - 1.5 * var(--centree-largeur) - var(--centree-pied) - 72px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-vitrine):has(.rpg-catalogue-achat) { --centree-pied: 128px; --centree-largeur: min(66vw, 38dvh, 460px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)):has(.rpg-mots-cles[data-dense]) { --centree-largeur: min(58vw, 30dvh, 460px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) .rpg-mots-cles.rpg-mots-cles > .rpg-mots-cles__cote { max-height: calc(100dvh - 1.25 * var(--centree-largeur) - var(--centree-pied) - 72px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) {
     --centree-pied: 76px;
-    --centree-largeur: min(calc((100dvh - 26px - var(--centree-pied)) / 1.5), 36vw);
+    --centree-largeur: min(calc((100dvh - 26px - var(--centree-pied)) / 1.25), 36vw);
     gap: 6px;
   }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) .rpg-mots-cles__cote { max-height: calc(100dvh - 26px - var(--centree-pied)); }

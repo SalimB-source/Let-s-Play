@@ -9,15 +9,14 @@ const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0
 
 /** Les repères d'une carte imprimée, à poser sur son illustration dans toute
  * vignette ou carte révélée : la même face qu'en main et sur la table. La
- * vignette est décorative, le nom et les règles se lisent à côté. `longue`
- * donne le format 2:3 de la main. */
-export default function RpgFaceCarte({ carte, rechargeToursRestants, activationIndisponible = false, longue = false }) {
+ * vignette est décorative, le nom et les règles se lisent à côté. */
+export default function RpgFaceCarte({ carte, rechargeToursRestants, activationIndisponible = false }) {
   if (!carte?.kind) return null;
   const creature = carte.kind === 'creature' || carte.kind === 'hero';
   const arme = carteEstArme(carte);
   const bonus = arme ? bonusArme(carte) : null;
   return <>
-    <RpgCadreCarte carte={carte} afficherActivation={false} complete longue={longue} />
+    <RpgCadreCarte carte={carte} afficherActivation={false} complete />
     <ManaCost carte={carte} />
     <IconesCarte carte={carte} className="rpg-card-icones--colonne" />
     <RpgBadgeActivation carte={carte} rechargeToursRestants={rechargeToursRestants} indisponible={activationIndisponible} decoratif />

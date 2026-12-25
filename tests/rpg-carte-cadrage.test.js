@@ -32,7 +32,7 @@ test('au survol, la peinture garde sa hauteur de repos', () => {
 
 test('les copies de l’hologramme d’Infiltration suivent le cadrage de l’illustration', () => {
   const css = lire('src/games/rpg-carte-moderne.css');
-  for (const face of ["data-cadre='carte'", "data-format='long'", "data-cadre='table'"]) {
+  for (const face of ["data-cadre='carte'", "data-cadre='table'"]) {
     const hote = `:is(body, #carte-moderne) :has(> .rpg-face-moderne[${face}])`;
     assert.ok(css.includes(`${hote} > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),\n${hote} > img:not(#carte-moderne) {`), face);
   }
@@ -53,14 +53,15 @@ test('une arme a un cadre d’acier, et garde la couleur de son élément au ban
   assert.notEqual(cadresSablier({ kind: 'arme', element: 'braise' }).carte, cadresSablier({ kind: 'arme', element: 'neige' }).carte);
 });
 
-test('la main, la main de départ et l’aperçu prennent la carte en 2:3, le plateau garde le 4:5', () => {
+test('la main, l’aperçu et le plateau prennent la même carte en 4:5', () => {
   const carte = RPG_DUEL_CARDS.find(({ kind }) => kind === 'creature');
-  for (const ecu of [false, true]) {
-    const { carte: courte, longue, table } = cadresSablier(carte, { ecu });
-    assert.match(decodeURIComponent(longue), /viewBox="0 0 500 750"/);
-    for (const dessin of [courte, table]) assert.match(decodeURIComponent(dessin), /viewBox="0 0 500 625"/);
+  for (const ecu of [false, true]) for (const dessin of Object.values(cadresSablier(carte, { ecu }))) {
+    assert.match(decodeURIComponent(dessin), /viewBox="0 0 500 625"/);
   }
-  assert.match(lire('src/games/rpg-carte-moderne.css'), /data-format='long'\]\):not\(#carte-moderne\) \{ aspect-ratio: 2 \/ 3; \}/);
-  assert.equal(lire('src/games/RpgDuelPage.jsx').match(/<RpgCadreCarte [^>]*longue \/>/g).length, 3);
-  assert.equal(lire('src/games/RpgMobaBoard.jsx').match(/<RpgCadreCarte [^>]*longue \/>/g).length, 1);
+  for (const feuille of ['battle', 'carte-moderne', 'main-eventail-pc', 'main-eventail-mobile', 'moba', 'souk']) {
+    assert.doesNotMatch(lire(`src/games/rpg-${feuille}.css`), /aspect-ratio: 2 \/ 3/, feuille);
+  }
+  for (const page of ['RpgDuelPage', 'RpgMobaBoard', 'RpgSouk']) {
+    assert.doesNotMatch(lire(`src/games/${page}.jsx`), /<Rpg(?:Cadre|Face)Carte [^>]*longue/, page);
+  }
 });

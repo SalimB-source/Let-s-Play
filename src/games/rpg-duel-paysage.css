@@ -65,7 +65,7 @@
     --rpg-main-largeur: min(
       calc((var(--pay-identite) - 12px) / 3),
       calc(var(--pay-identite) / (.44 + .56 * var(--pay-main-colonnes))),
-      calc((var(--pay-face) - var(--pay-bas) - 8px) / 3));
+      calc((var(--pay-face) - var(--pay-bas) - 8px) / 2.5));
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
     --rpg-touch-hand: 0px;
     --pay-tete: calc(var(--pay-marge-haut) + var(--pay-bandeau) + 4px);

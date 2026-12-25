@@ -47,7 +47,7 @@
       calc((var(--pay-identite) - 16px) / 3),
       /* Serrée, chaque carte dépasse encore de sa voisine agrandie. */
       calc(var(--pay-identite) / (.44 + .56 * var(--pay-main-colonnes))),
-      calc((var(--pay-face) - var(--pay-bas) - 20px) / 3));
+      calc((var(--pay-face) - var(--pay-bas) - 20px) / 2.5));
     /* Le champ prend toute la hauteur qui reste. Les cartes gardent la même
        taille, que le plateau soit vide ou plein : celle des quatre rangées. */
     --pay-tete: calc(var(--pay-haut) + var(--pay-bandeau) + 6px);

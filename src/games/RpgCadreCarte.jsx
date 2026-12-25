@@ -17,9 +17,9 @@ installerZoomTexte();
 
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
  * carte posée : la silhouette encadre alors l'illustration entière, sans texte.
- * `longue` donne le format 2:3 de la main et de l'aperçu ; les autres faces sont en 4:5.
+ * Toutes les faces sont en 4:5, en main et dans l'aperçu comme sur la table.
  * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin. */
-function RpgFaceModerne({ carte, entite = null, complete = false, table = false, longue = false }) {
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
@@ -34,17 +34,16 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
     className="rpg-face-moderne"
     data-face={complete ? 'complete' : undefined}
     data-cadre={table ? 'table' : 'carte'}
-    data-format={longue ? 'long' : undefined}
     data-forme={ecu ? 'ecu' : undefined}
     data-stats={famille}
     data-rarete={cardRarityInfo(carte).key}
     style={{
       '--face-teinte': teinte,
       '--face-teinte-2': teinte2,
-      '--cadre-carte': table ? undefined : longue ? cadres.longue : cadres.carte,
+      '--cadre-carte': table ? undefined : cadres.carte,
       '--cadre-table': cadres.table,
       '--corps-nom': table ? undefined : `${corpsNom(nom).toFixed(2)}cqw`,
-      '--corps-texte': table ? undefined : `${corpsTexte(texte, { ecu, stats, longue }).toFixed(1)}cqw`,
+      '--corps-texte': table ? undefined : `${corpsTexte(texte, { ecu, stats }).toFixed(1)}cqw`,
     }}
     aria-hidden="true"
   >{!table && <span className="rpg-face-moderne__lettres">
@@ -100,10 +99,10 @@ export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
   >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, longue = false }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false }) {
   if (!carte?.kind) return null;
   return <>
-    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} longue={longue} />
+    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} />
     {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
   </>;
 }
