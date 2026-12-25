@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261224, editionDate } from '../news/daily/2026-12-24';
+import { dailyNewsListing as news20261225, editionDate } from '../news/daily/2026-12-25';
+import { dailyNewsListing as news20261224 } from '../news/daily/2026-12-24';
 import { dailyNewsListing as news20261213 } from '../news/daily/2026-12-13';
 import { dailyNewsListing as esportsNews20261224 } from '../news/esports/2026-12-24-rattrapage';
 import React, { useEffect, useState, useMemo } from 'react';
@@ -84,6 +85,7 @@ export default function EsportsNews() {
   // ajoute sa ligne en tête ; seules les actus esport sont gardées.
   // Source brute, en français : traduite plus bas par `useLocalizedListings`.
   const rawArticles = useMemo(() => [
+    ...news20261225,
     ...news20261224,
     // Actus esport du 13 au 18.12.2026, ajoutées au lancement de la rubrique.
     ...esportsNews20261224,

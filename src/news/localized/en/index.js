@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO",
+    "accent": "BUYS INTO PUX.",
+    "dek": "Nintendo will raise its stake in PUX from 49.22% to 70% and make it a consolidated subsidiary on 1 April 2027. The Japanese image-recognition specialist already develops and tests systems and software related to Nintendo’s games.",
+    "imageAlt": "Official Nintendo logo, taken from the group’s official website.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS",
+    "accent": "THE KIC IN JAKARTA.",
+    "dek": "The Honor of Kings International Championship, KIC 2026, opens on 26 December in Jakarta: sixteen teams from six regions compete for one million dollars, through to a grand final scheduled for 10 January 2027.",
+    "imageAlt": "Official Honor of Kings esports visual, taken from the game’s official website.",
+    "category": "ESPORTS · HONOR OF KINGS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF",
+    "accent": "EGGERS IN THEATERS.",
+    "dek": "Robert Eggers’ new horror film, Werwulf, opens exclusively in US theaters this 25 December. Focus Features brings together Aaron Taylor-Johnson, Willem Dafoe and Lily-Rose Depp, with 35mm screenings in six cities.",
+    "imageAlt": "Official visual for Werwulf, Robert Eggers’ film distributed by Focus Features, published by NBCUniversal.",
+    "category": "CINEMA · FOCUS FEATURES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS",
+    "accent": "A CHRISTMAS EVE WALK.",
+    "dek": "On 24 December, two astronauts stepped outside the International Space Station to replace a failed cooling pump. The work could not be finished: a stuck part forces NASA to plan a new spacewalk as early as 27 December.",
+    "imageAlt": "Official NASA photo: astronaut Anil Menon holds a handrail on the International Space Station at the end of the 24 December spacewalk.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
   "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
     "title": "VALORANT",
     "accent": "2026 IN REVIEW.",

@@ -20,7 +20,7 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const decor = RPG_DECORS_ANIMES[plateau];
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
-  const particules = ['neige', 'caustiques'].includes(decor.type);
+  const particules = decor.type === 'caustiques';
   const Peinture = decor.cosmos ? RpgCosmosAnime : decor.plaine ? RpgPlaineAnimee : decor.mers ? RpgPlateauPeintAnime : RpgPalaisPharaonAnime;
   return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"

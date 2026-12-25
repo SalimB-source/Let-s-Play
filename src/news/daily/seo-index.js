@@ -1607,5 +1607,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-24",
     "section": "Actualités tech"
+  },
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO S’OFFRE PUX. — Let’s Play",
+    "description": "Nintendo va porter sa participation dans PUX de 49,22 % à 70 % et en faire une filiale consolidée le 1er avril 2027. Ce spécialiste japonais de la reconnaissance d’image développe et teste déjà des systèmes et des logiciels liés aux jeux de Nintendo.",
+    "image": "https://www.nintendo.co.jp/img/og_nintendo.png",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS LE KIC À JAKARTA. — Let’s Play",
+    "description": "Le championnat international d’Honor of Kings, le KIC 2026, s’ouvre le 26 décembre à Jakarta : seize équipes de six régions s’y disputent un million de dollars, jusqu’à une grande finale prévue le 10 janvier 2027.",
+    "image": "https://www.honorofkings.com/esports/ossweb-img/share_v2.jpg",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF EGGERS EN SALLES. — Let’s Play",
+    "description": "Le nouveau film d’horreur de Robert Eggers, Werwulf, sort en exclusivité dans les salles américaines ce 25 décembre. Focus Features réunit Aaron Taylor-Johnson, Willem Dafoe et Lily-Rose Depp, avec des séances en 35 mm dans six villes.",
+    "image": "https://cdn2.nbcuni.com/NBCUniversal/2026-11/imgi_32_werwulf_4marquee_image_0.png?VersionId=m9DD35t16x2INkOfIuhFITf2STbOqHnc",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS SORTIE DE RÉVEILLON. — Let’s Play",
+    "description": "Le 24 décembre, deux astronautes sont sortis de la Station spatiale internationale pour remplacer une pompe de refroidissement en panne. Le travail n’a pas pu être terminé : une pièce bloquée oblige la NASA à prévoir une nouvelle sortie dès le 27 décembre.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/blog-menon-useva-102-122426.jpg",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités tech"
   }
 };

@@ -156,6 +156,12 @@ const officialDomains = [
   // celui de l'ESL Pro Tour édité par ESL ; ni l'un ni l'autre n'héberge de
   // contenu utilisateur. rocketleague.com est le site officiel de Psyonix.
   'valorantesports.com', 'pro.eslgaming.com', 'rocketleague.com',
+  // 25 décembre 2026 : nintendo.co.jp est le site du groupe Nintendo
+  // (communiqués officiels), honorofkings.com le site officiel du jeu et de son
+  // esport (édité par l'éditeur, sans contenu utilisateur), nbcuniversal.com le
+  // site du groupe NBCUniversal, maison mère de Focus Features, et nasa.gov le
+  // site de la NASA (blog officiel de la Station spatiale internationale).
+  'nintendo.co.jp', 'honorofkings.com', 'nbcuniversal.com', 'nasa.gov',
 ];
 
 export function officialSourceUrl(value) {

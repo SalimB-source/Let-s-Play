@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261224, editionDate } from '../news/daily/2026-12-24';
+import { dailyNewsListing as news20261225, editionDate } from '../news/daily/2026-12-25';
+import { dailyNewsListing as news20261224 } from '../news/daily/2026-12-24';
 import { dailyNewsListing as news20261223 } from '../news/daily/2026-12-23';
 import { dailyNewsListing as news20261222 } from '../news/daily/2026-12-22';
 import { dailyNewsListing as news20261221 } from '../news/daily/2026-12-21';
@@ -134,6 +135,7 @@ export default function TechNews() {
   // visuel officiel ou éditorial de l'actu avec sa carte SVG en repli.
   // Source brute, en français : traduite plus bas par `useLocalizedListings`.
   const rawArticles = useMemo(() => [
+    ...news20261225.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261224.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261223.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261222.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
