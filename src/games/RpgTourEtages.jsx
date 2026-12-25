@@ -3,13 +3,14 @@ import { creditsLisible, gainsDeTour } from './rpgCredits.js';
 import { libellePacte } from './rpgDifficulteTours.js';
 import { etageEstDebloque, etageEstVaincu, resumeTourHistoire } from './rpgStory.js';
 import { AtlasIcon, BarreEtages, MonumentCarte } from './RpgConqueteCarte.jsx';
+import RpgEnigmeTour from './RpgEnigmeTour.jsx';
 import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-tour-etages.css';
 
 /** Les étages d'une tour, dans la même disposition que la carte de Conquête :
  * les gardiens à gauche, du premier palier au sommet, et la fiche de l'étage
  * choisi à la même place que la fiche de la tour. */
-export default function RpgTourEtages({ tour, progression, toursPayees, onRetour, onChoisir, onJouer, onChronique }) {
+export default function RpgTourEtages({ tour, progression, toursPayees, onRetour, onChoisir, onJouer, onChronique, onChoixTour }) {
   const resume = resumeTourHistoire(tour.id, progression);
   const terminee = resume.vaincus >= resume.total;
   const gains = gainsDeTour(tour.id, { etagesVaincus: progression?.etagesVaincus, toursPayees });
@@ -60,6 +61,7 @@ export default function RpgTourEtages({ tour, progression, toursPayees, onRetour
           <small className={vaincu ? 'is-cleared' : ouvert ? 'is-next' : undefined}>ÉTAGE {index + 1} / {resume.total} · {vaincu ? 'DÉBLAYÉ' : ouvert ? 'PROCHAIN DÉFI' : 'VERROUILLÉ'}</small>
           <h3>{choisi.nom}</h3>
           <p className="rpg-etage-fiche__fonction">{choisi.fonction}</p>
+          <RpgEnigmeTour tourId={tour.id} progression={progression} etageId={choisi.id} onChoisir={onChoixTour} />
           <dl>
             <div><dt>Puissance</dt><dd>{choisi.puissance}</dd></div>
             {pacte && <div data-etage-pacte={choisi.id}><dt>Pacte</dt><dd>{pacte.replace(/^Pacte\s*:\s*/, '')}</dd></div>}

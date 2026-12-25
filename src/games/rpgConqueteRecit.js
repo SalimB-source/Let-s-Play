@@ -1,4 +1,5 @@
 import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { gardienDeLEnquete, optionDuChoixTour } from './rpgEnqueteTours.js';
 
 /**
  * Le récit de la Conquête : Les routes de Veyra.
@@ -50,12 +51,20 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
 
   scene('atlas-02-entree', 2, 'tour-du-souk', 'entree', 'souk-1',
     'La carte du Souk', 'Tour du Souk · Les étals',
-    'Au Souk, les voyageurs doivent payer pour emprunter certaines routes. La Reine des étals garde une carte ancienne. Le Marchand de sable vous aide à la retrouver, mais la Gardienne des ksour protège sa porte. Vous devez convaincre la Reine que la carte servira à tous.',
-    [{ interlocuteur: 'Le Marchand de sable', texte: 'Quand une route disparaît, seuls les plus riches peuvent encore voyager.' }]),
+    'Au Souk, la même caisse quitte son étal chaque matin. Chaque soir, elle est revenue. Tout le monde l’a vue. Personne ne s’en étonne.',
+    [
+      { interlocuteur: 'Vous', texte: 'Pourquoi cette caisse revient-elle toujours ?' },
+      { interlocuteur: 'Le Marchand de sable', texte: 'Elle revient, je la revends. Où est le problème ?' },
+      { interlocuteur: 'La Reine des étals', texte: 'Laissez cette caisse, cartographe. Ici, certaines questions coûtent cher.' },
+    ]),
   scene('atlas-02-sommet', 2, 'tour-du-souk', 'sommet', 'souk-4',
     'La route en boucle', 'Tour du Souk · Le grand marché',
-    'La Reine vous montre son registre. Une cargaison arrive au même étal chaque jour, mais n’atteint jamais le port. Sa route tourne en rond. Sur la carte, le prochain chemin mène au désert.',
-    [{ interlocuteur: 'La Reine des étals', texte: 'La cargaison repart toujours du même endroit. Elle n’arrive jamais.' }]),
+    'La Reine ouvre son registre. La Dérive a replié cette route en boucle. Elle l’a su la première et n’a rien dit : chaque passage de la caisse payait l’Ogre des dettes. Sous le registre, une carte montre le prochain chemin, vers le désert.',
+    [
+      { interlocuteur: 'La Reine des étals', texte: 'Si j’avais parlé, l’Ogre aurait pris tous les étals.' },
+      { interlocuteur: 'Vous', texte: 'Et les voyageurs perdus sur cette route ?' },
+      { interlocuteur: 'La Reine des étals', texte: 'J’ai compté l’or. Pas les absents.' },
+    ]),
 
   scene('atlas-03-entree', 3, 'tour-des-sables', 'entree', 'sables-1',
     'Les traces répétées', 'Tour des Sables · La mer de dunes',
@@ -188,7 +197,7 @@ export function conqueteSceneEstDisponible(scene, progression) {
 }
 
 export function conqueteRecitVide() {
-  return { version: 1, scenesVues: [], choixFin: null };
+  return { version: 1, scenesVues: [], choixFin: null, choixTours: {}, gardiensVus: [] };
 }
 
 /**
@@ -210,7 +219,34 @@ export function normaliserRecitConquete(value, progression = {}) {
   }
   const finVue = scenesVues.at(-1) === 'atlas-12-denouement';
   const choixFin = finVue && entreeFinConnue(value?.choixFin) ? value.choixFin : null;
-  return { version: 1, scenesVues, choixFin };
+  return { version: 1, scenesVues, choixFin, ...normaliserEnquetes(value, gagnees) };
+}
+
+/** Un choix de tour attend sa conquête ; un gardien entendu doit exister. */
+function normaliserEnquetes(value, gagnees) {
+  const choixTours = {};
+  for (const { tour } of toursParId.values()) {
+    const optionId = value?.choixTours?.[tour.id];
+    if (optionDuChoixTour(tour.id, optionId) && tourEstTerminee(tour, gagnees)) choixTours[tour.id] = optionId;
+  }
+  const entendus = Array.isArray(value?.gardiensVus) ? value.gardiensVus : [];
+  return { choixTours, gardiensVus: [...new Set(entendus)].filter((etageId) => gardienDeLEnquete(etageId)).sort() };
+}
+
+/** Enregistre le choix du sommet, une seule fois. La scène du sommet compte
+ * alors comme lue si elle est la prochaine de la chronique. */
+export function choisirDansTour(progression, tourId, optionId) {
+  const recit = normaliserRecitConquete(progression?.recitConquete, progression);
+  if (recit.choixTours[tourId]) return recit;
+  const choisi = normaliserRecitConquete({ ...recit, choixTours: { ...recit.choixTours, [tourId]: optionId } }, progression);
+  if (!choisi.choixTours[tourId]) return recit;
+  const sommet = RPG_CONQUETE_RECIT_SCENES.find((entree) => entree.tourId === tourId && entree.moment === 'sommet');
+  return lireSceneConquete({ ...progression, recitConquete: choisi }, sommet?.id);
+}
+
+export function entendreGardien(progression, etageId) {
+  const recit = normaliserRecitConquete(progression?.recitConquete, progression);
+  return normaliserRecitConquete({ ...recit, gardiensVus: [...recit.gardiensVus, etageId] }, progression);
 }
 
 function entreeFinConnue(id) {
@@ -239,7 +275,7 @@ export function lireSceneConquete(progression, sceneId, choixFin = null) {
   if (!suivante || suivante.id !== sceneId || !conqueteSceneEstDisponible(suivante, progression)) return recit;
   if (suivante.choixFinal && !suivante.choixFinal.options.some((option) => option.id === choixFin)) return recit;
   return {
-    version: 1,
+    ...recit,
     scenesVues: [...recit.scenesVues, suivante.id],
     choixFin: suivante.choixFinal ? choixFin : recit.choixFin,
   };
@@ -264,5 +300,10 @@ export function fusionnerRecitsConquete(local, distant, progression) {
   const principal = localNormalise.scenesVues.length >= distantNormalise.scenesVues.length
     ? localNormalise : distantNormalise;
   const choixFin = localNormalise.choixFin ?? distantNormalise.choixFin;
-  return normaliserRecitConquete({ ...principal, choixFin }, progression);
+  return normaliserRecitConquete({
+    ...principal,
+    choixFin,
+    choixTours: { ...distantNormalise.choixTours, ...localNormalise.choixTours },
+    gardiensVus: [...distantNormalise.gardiensVus, ...localNormalise.gardiensVus],
+  }, progression);
 }
