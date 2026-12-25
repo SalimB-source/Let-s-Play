@@ -1,14 +1,22 @@
 import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { conseilsBooster, sonRevelationBooster } from './rpgBoosterConseils.js';
 /**
- * La cérémonie d'ouverture — les cinq cartes d'un paquet, retournées une à une.
+ * La cérémonie d'ouverture — une table vue d'en haut, un booster à déchirer.
  *
- * C'est le seul moment du Souk qui doit faire plaisir : les cartes se
- * retournent l'une après l'autre — trois communes ou inhabituelles, la **rare
- * garantie**, puis la cinquième carte, celle qui peut être mythique —, chaque
- * carte tamponnée **Nouvelle**, **2ᵉ exemplaire** (la copie se garde et se joue
- * à deux en deck) ou **+22 ◈** (le doublon est remboursé), puis le total
- * encaissé et le bouton **« Tout ranger dans la collection »**.
+ * Un booster se joue en quatre temps (`data-souk-phase`) :
+ *
+ *   - `scelle` : le sachet décolle de la table et attend. Le joueur le déchire
+ *     en glissant le long du haut, ou d'un simple toucher (`RpgBoosterSachet`) ;
+ *   - `ouverture` puis `sortie` : la lumière jaillit, les cinq cartes sortent
+ *     une à une et se posent sur le bois, face cachée ;
+ *   - `revelation` : le joueur retourne les cartes dans l'ordre qu'il veut.
+ *     Plus la carte est rare, plus elle se soulève et frappe fort la table ;
+ *   - `termine` : le bilan et le bouton « Tout ranger dans la collection ».
+ *
+ * Le **coffret** (dix boosters) ajoute un premier acte : `coffret`, la boîte
+ * s'ouvre au toucher, puis `choix`, ses boosters s'étalent sur la table. Chacun
+ * se déchire comme un booster seul, avec `pause` entre deux. Plusieurs paquets
+ * offerts d'un coup (palier, coffre de quête) passent par `choix` sans boîte.
  *
  * Elle est montée par l'écran du Souk **et par la page** pour le paquet qu'un
  * palier offre (`rpgProfil.js`) : dans les deux cas l'ouverture a déjà eu lieu
@@ -16,34 +24,40 @@ import { conseilsBooster, sonRevelationBooster } from './rpgBoosterConseils.js';
  * — avant d'afficher quoi que ce soit). Fermer l'onglet en plein retournement ne
  * coûte donc rien, et « Tout ranger » ne fait que refermer la cérémonie.
  *
- * Un paquet **offert** (`ouverture.offert`) est le même paquet, sans caisse : le
- * sachet porte le niveau qui vient de sonner au lieu du prix, et la légende dit
- * qu'aucun crédit n'a été dépensé.
- *
  * **Tout révéler** termine la séquence à tout instant. `prefers-reduced-motion`
- * présente immédiatement toutes les cartes, sans sortie ni flottement.
+ * présente immédiatement toutes les cartes, sans sachet ni éclats. Rien, avant
+ * le retournement, ne trahit la rareté d'une carte cachée.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './rpg-souk.css';
 import './rpg-bouclier.css';
+import './rpg-booster-table.css';
 import { classeBouclier } from './rpgBouclier.js';
 import { cardById, cardFrameClass, cardRarityInfo, cardTypeLine } from './rpgCards.js';
 import { TAMPON_CARTE, etatDeCarteRevelee as etatDeCarte, rayonParId } from './rpgBoosters.js';
 import { creditsLisible } from './rpgCredits.js';
 import RpgCreditIcon from './RpgCreditIcon.jsx';
 import RpgCardCopyBadge from './RpgCardCopyBadge.jsx';
+import RpgBoosterEclats from './RpgBoosterEclats.jsx';
+import RpgBoosterSachet, { SachetVisuel } from './RpgBoosterSachet.jsx';
 
-/** Une gravure vectorielle : pas de dépendance à la police emoji du mobile. */
-function RuneSablier() {
-  return (
-    <svg className="rpg-souk__rune-sablier" viewBox="0 0 48 64" aria-hidden="true" focusable="false">
-      <path d="M8 5h32M8 59h32M12 6v8c0 8 8 12 12 18-4 6-12 10-12 18v8M36 6v8c0 8-8 12-12 18 4 6 12 10 12 18v8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="m16 17 8 12 8-12ZM15 53l9-12 9 12Z" fill="currentColor" opacity=".8" />
-      <path d="M24 33v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
+const BASE = import.meta.env.BASE_URL;
+const DECOR = {
+  '--table-ouverture': `url("${BASE}table-ouverture.webp")`,
+  '--table-ouverture-portrait': `url("${BASE}table-ouverture-portrait.webp")`,
+  '--rpg-dos-de-carte': `url("${BASE}dos-de-carte.jpg")`,
+};
+
+/** Durées en ms, partagées avec `rpg-booster-table.css`. */
+const PAS_SORTIE = 110;
+const VOL_SORTIE = 640;
+/** Quand la carte retournée retouche la table, et quand son geste est fini. */
+const IMPACT = { commune: 300, inhabituelle: 300, rare: 520, mythique: 1240 };
+const FIN_RETOURNEMENT = { commune: 400, inhabituelle: 400, rare: 760, mythique: 1650 };
+const FORCE_RARETE = { commune: 0, inhabituelle: 1, rare: 2, mythique: 3 };
+
+const rareteDe = (detail) => (detail?.carte ?? cardById(detail?.id))?.rarity ?? 'commune';
 
 /** Une carte seule, en volume : ni nom ni description ; la fiche reste au clic droit. */
 function CarteRevelee({ detail, cardArt, index, visible = true }) {
@@ -94,12 +108,17 @@ function CarteRevelee({ detail, cardArt, index, visible = true }) {
 
 export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPlaySfx, decks = [], onVoirDecks }) {
   const cartes = Array.isArray(ouverture?.cartes) ? ouverture.cartes : [];
-  // Le coffret se lit d'un seul coup ; seul le paquet a une chorégraphie.
-  const une_a_une = cartes.length > 0 && cartes.length <= 6;
+  const nombrePages = Math.max(1, Math.ceil(cartes.length / 5));
+  // Un booster par page de cinq cartes : le coffret en aligne dix.
+  const plusieurs = nombrePages > 1;
   const [mouvementReduit, setMouvementReduit] = useState(
     () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
   );
-  const [phase, setPhase] = useState(() => une_a_une && !mouvementReduit ? 'scelle' : 'termine');
+  const [phase, setPhase] = useState(() => {
+    if (!cartes.length || mouvementReduit) return 'termine';
+    if (!plusieurs) return 'scelle';
+    return ouverture.coffret ? 'coffret' : 'choix';
+  });
   const [indicesReveles, setIndicesReveles] = useState(() => phase === 'termine' ? cartes.map((_, i) => i) : []);
   const revelesRef = useRef(new Set(indicesReveles));
   const focusRevelationRef = useRef(false);
@@ -107,11 +126,18 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
   const [annonceRevelation, setAnnonceRevelation] = useState('');
   const [passee, setPassee] = useState(false);
   const [page, setPage] = useState(0);
-  const nombrePages = Math.max(1, Math.ceil(cartes.length / 5));
   const pageCourante = Math.min(page, nombrePages - 1);
   const cartesPage = cartes.slice(pageCourante * 5, pageCourante * 5 + 5);
   const sceneRef = useRef(null);
   const paquetRef = useRef(null);
+  const eclatsRef = useRef(null);
+  const minuteries = useRef(new Set());
+  const finGestesRef = useRef(0);
+  const [coffretOuvert, setCoffretOuvert] = useState(false);
+  const [tension, setTension] = useState(false);
+  const [cascade, setCascade] = useState(false);
+  const coffretRef = useRef(null);
+  const [secousse, setSecousse] = useState(0);
   const sonRef = useRef(onPlaySfx);
   sonRef.current = onPlaySfx;
   const rayon = rayonParId(ouverture?.rayonId);
@@ -130,8 +156,21 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
         ? 'Le Coffret du Souk'
         : (rayon?.titre ?? 'Le paquet du Souk');
   const vitrine = cardById(rayon?.vitrine ?? 'salem');
+  const teinte = rayon?.id ?? 'souk';
+  const artSachet = vitrine ? cardArt(vitrine) : null;
+  const nomSachet = rayon?.nom ?? 'Souk';
+  const marqueSachet = lancement ? 'Cadeau de lancement' : coffre ? 'Coffre de quêtes' : niveau ? `Niveau ${ouverture?.vers ?? ''}` : 'Cinq cartes';
 
   useEffect(() => { setPage(0); }, [ouverture]);
+
+  /** Une minuterie de mise en scène : toutes tombent au démontage et à « Tout révéler ». */
+  const plusTard = (action, delai) => {
+    const id = setTimeout(() => { minuteries.current.delete(id); action(); }, delai);
+    minuteries.current.add(id);
+  };
+  const oublierMinuteries = () => { minuteries.current.forEach(clearTimeout); minuteries.current.clear(); };
+  useEffect(() => oublierMinuteries, []);
+  const placeDe = (index) => sceneRef.current?.querySelectorAll('.rpg-souk__carte-place')[index % 5];
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -142,33 +181,37 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     return () => media.removeEventListener?.('change', suivre);
   }, []);
 
-  // Timers annulés au démontage, à « Tout révéler » et si le système réduit le mouvement.
+  // `scelle` n'a pas d'échéance : le joueur déchire quand il veut.
   useEffect(() => {
     if (mouvementReduit) {
+      oublierMinuteries();
+      setTension(false);
       revelesRef.current = new Set(cartes.map((_, i) => i));
       setIndicesReveles([...revelesRef.current]);
       setPhase('termine');
       return undefined;
     }
-    const suivante = { scelle: ['ouverture', 450], ouverture: ['sortie', 600], sortie: ['revelation', 1300] }[phase];
+    const suivante = { ouverture: ['sortie', 420], sortie: ['revelation', 1300] }[phase];
     if (!suivante) return undefined;
     const timer = setTimeout(() => setPhase(suivante[0]), suivante[1]);
     return () => clearTimeout(timer);
   }, [phase, mouvementReduit, cartes.length]);
 
+  const reveleesIci = cartesPage.filter((_, i) => indicesReveles.includes(pageCourante * 5 + i)).length;
   useEffect(() => {
-    if (phase !== 'revelation') return undefined;
-    if (revelees >= cartes.length) {
-      // Le dernier retournement finit avant d'activer le rangement.
-      const timer = setTimeout(() => setPhase('termine'), 400);
-      return () => clearTimeout(timer);
-    }
-    // Le joueur choisit maintenant quelle carte retourner, et quand.
-    return undefined;
-  }, [phase, revelees, cartes.length]);
+    if (phase !== 'revelation' || reveleesIci < cartesPage.length) return undefined;
+    // Le retournement le plus long finit avant d'activer la suite.
+    const timer = setTimeout(() => {
+      const fini = indicesReveles.length >= cartes.length;
+      // Une fois le coffret vidé, feuilleter ses pages ne rejoue aucun éclat.
+      if (fini && plusieurs) setPassee(true);
+      setPhase(fini ? 'termine' : 'pause');
+    }, Math.max(0, finGestesRef.current - Date.now()));
+    return () => clearTimeout(timer);
+  }, [phase, reveleesIci, indicesReveles.length, cartes.length]);
 
-  // Chaque carte part du vrai centre du sachet, même avec plusieurs lignes
-  // sur téléphone. Les wrappers séparent sortie, retournement et flottement.
+  // Chaque carte part de la vraie ouverture du sachet, même avec plusieurs
+  // lignes sur téléphone. Les wrappers séparent sortie, soulèvement et retournement.
   useLayoutEffect(() => {
     if (phase !== 'sortie') return undefined;
     const placer = () => {
@@ -178,7 +221,7 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
         // offset* reste indépendant de la transformation animée en cours.
         const scene = sceneRef.current.getBoundingClientRect();
         place.style.setProperty('--depart-x', `${paquet.left + paquet.width / 2 - scene.left - place.offsetLeft - place.offsetWidth / 2}px`);
-        place.style.setProperty('--depart-y', `${paquet.top + paquet.height * .25 - scene.top - place.offsetTop - place.offsetHeight / 2}px`);
+        place.style.setProperty('--depart-y', `${paquet.top + paquet.height * .12 - scene.top - place.offsetTop - place.offsetHeight / 2}px`);
       });
     };
     placer();
@@ -186,24 +229,27 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     return () => window.removeEventListener('resize', placer);
   }, [phase]);
 
-  // Le son de l'ouverture : le papier du sachet cède au moment où le sceau se
-  // brise, avant que les cartes ne partent.
+  // Les cartes touchent le bois l'une après l'autre.
   useEffect(() => {
-    if (phase !== 'ouverture') return;
-    sonRef.current?.('page_turn');
+    if (phase !== 'sortie') return;
+    sonRef.current?.('cartes_posees');
+    cartesPage.forEach((_, i) => plusTard(() => eclatsRef.current?.emettre('pose', placeDe(i)), i * PAS_SORTIE + VOL_SORTIE));
   }, [phase]);
 
   useEffect(() => {
     if (!focusRevelationRef.current) return;
     const racine = sceneRef.current?.closest('[data-souk-ceremonie]');
     const cible = phase === 'termine' ? racine?.querySelector('[data-souk-ceremonie-ranger]')
+      : phase === 'pause' ? racine?.querySelector('[data-booster-suivant]')
       : racine?.querySelector('[data-booster-retourner]:not(:disabled)');
     cible?.focus({ preventScroll: true });
-    if (phase === 'termine') focusRevelationRef.current = false;
+    if (phase === 'termine' || phase === 'pause') focusRevelationRef.current = false;
   }, [indicesReveles, phase]);
 
   if (!ouverture) return null;
   const toutRevele = phase === 'termine';
+  // Les actes où aucun booster n'est encore en main.
+  const surTable = phase === 'coffret' || phase === 'choix';
   const total = ouverture.remboursement ?? 0;
   // Les deuxièmes exemplaires gardés ne rapportent pas de crédits : sans ce
   // compte, un paquet de doublons utiles se résumait à « 0 nouvelle ».
@@ -219,22 +265,72 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     const carte = cartes[index].carte ?? cardById(cartes[index].id);
     setAnnonceRevelation(`${carte?.name ?? 'Carte'}, ${cardRarityInfo(carte).label}`);
     onPlaySfx?.(sonRevelationBooster([cartes[index]]));
+    const rarete = rareteDe(cartes[index]);
+    const place = placeDe(index);
+    finGestesRef.current = Math.max(finGestesRef.current, Date.now() + (FIN_RETOURNEMENT[rarete] ?? 400));
+    if (rarete === 'mythique') {
+      setTension(true);
+      eclatsRef.current?.emettre('tension', place);
+    }
+    plusTard(() => {
+      eclatsRef.current?.emettre('revelation', place, { rarete });
+      if (rarete === 'mythique') { setTension(false); setSecousse((n) => n + 1); }
+    }, IMPACT[rarete] ?? 300);
   };
+
+  /** Les cartes restantes du booster, de la plus commune à la plus rare. */
+  const retournerLesCinq = () => {
+    const restantes = cartesPage.map((detail, i) => ({ index: pageCourante * 5 + i, force: FORCE_RARETE[rareteDe(detail)] ?? 0 }))
+      .filter(({ index }) => !revelesRef.current.has(index))
+      .sort((a, b) => a.force - b.force);
+    setCascade(true);
+    restantes.forEach(({ index }, i) => plusTard(() => revelerCarte(index), i * 190));
+  };
+
+  const ouvrirCoffret = () => {
+    if (phase !== 'coffret' || coffretOuvert) return;
+    setCoffretOuvert(true);
+    onPlaySfx?.('coffret_ouvre');
+    plusTard(() => { eclatsRef.current?.emettre('coffret', coffretRef.current); setSecousse((n) => n + 1); }, 620);
+    plusTard(() => setPhase('choix'), 1350);
+  };
+
+  const prendreBooster = (index) => {
+    onPlaySfx?.('card_draw');
+    setCascade(false);
+    setPage(index);
+    setPhase('scelle');
+  };
+  const boosterOuvert = (index) => indicesReveles.includes(index * 5);
+  const suivant = Array.from({ length: nombrePages }, (_, i) => i).find((i) => !boosterOuvert(i)) ?? 0;
 
   /** Tout révéler termine immédiatement les mouvements d'entrée. */
   const toutReveler = () => {
     const cachees = cartes.filter((_, i) => !revelesRef.current.has(i));
     if (cachees.length) onPlaySfx?.(sonRevelationBooster(cachees));
     focusRevelationRef.current = true;
+    oublierMinuteries();
+    setTension(false);
     setPassee(true);
+    if (plusieurs) setPage(0);
     revelesRef.current = new Set(cartes.map((_, i) => i));
     setIndicesReveles([...revelesRef.current]);
     setPhase('termine');
   };
 
+  const aide = {
+    coffret: 'Touchez le coffret pour l’ouvrir.',
+    choix: 'Touchez un booster pour le prendre.',
+    scelle: 'Glissez le long du haut pour le déchirer, ou touchez-le.',
+    revelation: 'Touchez une carte pour la retourner.',
+    pause: 'Clic droit ou appui long sur une carte pour lire sa fiche.',
+    termine: 'Clic droit ou appui long sur une carte pour lire sa fiche.',
+  }[phase] ?? '\u00a0';
+
   return (
-    <div className={`rpg-souk__ceremonie${une_a_une ? ' is-paquet-anime' : ''}${passee ? ' is-passee' : ''}`} data-souk-ceremonie data-souk-phase={phase} data-souk-ceremonie-paquet={ouverture.paquets ?? 1} data-souk-ceremonie-offert={offert || undefined} data-souk-ceremonie-coffre={coffre || undefined} data-souk-ceremonie-niveau={niveau ? (ouverture.vers ?? null) : undefined}>
+    <div className={`rpg-souk__ceremonie rpg-ouverture is-paquet-anime${passee ? ' is-passee' : ''}`} style={DECOR} data-souk-ceremonie data-souk-phase={phase} data-booster-tension={tension || undefined} data-souk-ceremonie-paquet={ouverture.paquets ?? 1} data-souk-ceremonie-offert={offert || undefined} data-souk-ceremonie-coffre={coffre || undefined} data-souk-ceremonie-niveau={niveau ? (ouverture.vers ?? null) : undefined}>
       <div className="rpg-souk__ceremonie-nappe" aria-hidden="true" />
+      <div className="rpg-ouverture__bougies" aria-hidden="true" />
       <section className="rpg-souk__ceremonie-corps" aria-label="Ouverture du booster">
         <header className="rpg-souk__ceremonie-tete">
           <span className="rpg-mode-menu__eyebrow" data-souk-ceremonie-offert={offert || undefined}>
@@ -254,48 +350,65 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
                 ? <> {creditsLisible(ouverture.prix)} <RpgCreditIcon /> — dix paquets, une mythique assurée.</>
                 : <> {creditsLisible(ouverture.prix)} <RpgCreditIcon /> — cinq cartes, une rare garantie, la mythique en dernière.</>}
           </p>
-          <p className="rpg-souk__ceremonie-aide">Touchez une carte pour la retourner. Clic droit ou appui long sur une carte révélée pour lire sa fiche.</p>
+          <p className="rpg-souk__ceremonie-aide">{aide}</p>
         </header>
 
-        <div className="rpg-souk__ouverture-scene" ref={sceneRef}>
-          {une_a_une && phase !== 'termine' && (
-            <div className="rpg-souk__sachet-ancre" ref={paquetRef} aria-hidden="true">
-              <div className="rpg-souk__sachet">
-                <div className="rpg-souk__sachet-lueur" />
-                <div className="rpg-souk__sachet-corps">
-                  {vitrine && <img src={cardArt(vitrine)} alt="" />}
-                  <span className="rpg-souk__sachet-marque">{lancement ? 'CADEAU' : coffre ? 'COFFRE' : niveau ? `NIVEAU ${ouverture.vers ?? ''}` : 'LE SOUK'}</span>
-                  <span className="rpg-souk__sachet-rune"><RuneSablier /></span>
-                  <span className="rpg-souk__sachet-legende">CINQ CARTES · UN DESTIN</span>
-                </div>
-                <div className="rpg-souk__sachet-languette"><span>LET’S PLAY · LE SOUK</span></div>
-                <div className="rpg-souk__sachet-eclats">
-                  {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--eclat': i }} />)}
-                </div>
-              </div>
+        <div className="rpg-souk__ouverture-scene" ref={sceneRef} data-secousse={secousse ? secousse % 2 : undefined}>
+          {phase === 'coffret' && (
+            <button type="button" ref={coffretRef} className={`rpg-coffret-table rpg-souk__rayon--${teinte}${coffretOuvert ? ' is-ouvert' : ''}`} data-booster-coffret onClick={ouvrirCoffret} disabled={coffretOuvert} aria-label={`Ouvrir le coffret de ${nombrePages} boosters`}>
+              <span className="rpg-coffret-table__fond" aria-hidden="true">
+                {Array.from({ length: nombrePages }, (_, i) => <i key={i} />)}
+              </span>
+              <span className="rpg-coffret-table__couvercle" aria-hidden="true">
+                <span className="rpg-coffret-table__plaque"><b>{rayon?.nom ?? 'Souk'}</b><small>{nombrePages} boosters</small></span>
+              </span>
+            </button>
+          )}
+          {phase === 'choix' && (
+            <ul className="rpg-ouverture__choix" style={{ '--nombre': nombrePages }}>
+              {Array.from({ length: nombrePages }, (_, i) => (
+                <li key={i} style={{ '--rang': i, '--penche': `${[-5, 3, -2, 6, -4, 4, -6, 2, -3, 5][i % 10]}deg` }}>
+                  <button type="button" className={`rpg-sachet rpg-souk__rayon--${teinte}`} data-booster-choisir={i} aria-label={`Prendre le booster ${i + 1} sur ${nombrePages}`} onClick={() => prendreBooster(i)}>
+                    <SachetVisuel art={artSachet} nom={nomSachet} marque={marqueSachet} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {['scelle', 'ouverture', 'sortie'].includes(phase) && (
+            <div className="rpg-ouverture__sachet" ref={paquetRef}>
+              <RpgBoosterSachet
+                key={pageCourante}
+                art={artSachet}
+                nom={nomSachet}
+                marque={marqueSachet}
+                teinte={teinte}
+                ouvert={phase !== 'scelle'}
+                onDebut={() => onPlaySfx?.('booster_dechire')}
+                onProgres={(point) => eclatsRef.current?.emettre('dechire', point)}
+                onDechire={() => {
+                  const r = paquetRef.current?.getBoundingClientRect();
+                  if (r) eclatsRef.current?.emettre('ouverture', { x: r.left + r.width / 2, y: r.top + r.height * .1, w: r.width, h: r.height });
+                  setPhase('ouverture');
+                }}
+              />
             </div>
           )}
-          <ul className="rpg-souk__ceremonie-cartes" data-souk-ceremonie-revelees={revelees}>
+          {!surTable && <ul className="rpg-souk__ceremonie-cartes" data-souk-ceremonie-revelees={revelees}>
             {cartesPage.map((detail, index) => (
-              <li key={`${detail.id}-${pageCourante * 5 + index}`} className="rpg-souk__carte-place" data-booster-eclat={!passee && indicesReveles.includes(pageCourante * 5 + index) ? (detail.carte ?? cardById(detail.id))?.rarity : undefined} style={{ '--rang': index }}>
+              <li key={`${detail.id}-${pageCourante * 5 + index}`} className="rpg-souk__carte-place" data-booster-carte={indicesReveles.includes(pageCourante * 5 + index) ? 'recto' : 'verso'} data-booster-eclat={!passee && indicesReveles.includes(pageCourante * 5 + index) ? (detail.carte ?? cardById(detail.id))?.rarity : undefined} style={{ '--rang': index }}>
                 {!indicesReveles.includes(pageCourante * 5 + index) && <button type="button" className="rpg-souk__retourner"
                   data-booster-retourner={pageCourante * 5 + index} disabled={phase !== 'revelation'}
-                  aria-label={`Retourner la carte ${pageCourante * 5 + index + 1}`} onClick={() => revelerCarte(pageCourante * 5 + index)}>
-                  <span>Retourner</span>
-                </button>}
+                  aria-label={`Retourner la carte ${pageCourante * 5 + index + 1}`} onClick={() => revelerCarte(pageCourante * 5 + index)} />}
                 <div className="rpg-souk__carte-flotte">
                   <div className={`rpg-souk__carte-retourne${indicesReveles.includes(pageCourante * 5 + index) ? ' is-revelee' : ''}`}>
                     <CarteRevelee detail={detail} cardArt={cardArt} index={index} visible={indicesReveles.includes(pageCourante * 5 + index)} />
-                    <div className="rpg-souk__carte-verso" data-souk-carte-dos={!indicesReveles.includes(pageCourante * 5 + index) ? pageCourante * 5 + index : undefined} aria-hidden="true">
-                      <span className="rpg-souk__carte-verso-cadre">
-                        <span>LE SOUK</span><b><RuneSablier /></b><span>LET’S PLAY</span>
-                      </span>
-                    </div>
+                    <div className="rpg-souk__carte-verso" data-souk-carte-dos={!indicesReveles.includes(pageCourante * 5 + index) ? pageCourante * 5 + index : undefined} aria-hidden="true" />
                   </div>
                 </div>
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
 
         <span className="sr-only" role="status" aria-live="polite">{annonceRevelation}</span>
@@ -315,19 +428,29 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
                 {gardees ? <> {'·'} {gardees} deuxième{gardees > 1 ? 's' : ''} exemplaire{gardees > 1 ? 's' : ''} gardé{gardees > 1 ? 's' : ''}</> : ''}
                 {total ? <> {'·'} {total} <RpgCreditIcon /> rendus par les doublons</> : ''}
               </>
-            ) : phase === 'scelle' || phase === 'ouverture' ? 'Le sceau se brise…'
-              : phase === 'sortie' ? 'Le Souk dévoile ses trésors…' : `${revelees} / ${cartes.length} retournées — à vous de choisir`}
+            ) : surTable ? `${nombrePages} boosters · ${cartes.length} cartes`
+              : <>{plusieurs && <>Booster {pageCourante + 1} / {nombrePages} {'·'} </>}{reveleesIci} / {cartesPage.length} retournées</>}
           </p>
-          {nombrePages > 1 && (
+          {toutRevele && nombrePages > 1 && (
             <nav className="rpg-souk__ceremonie-pages" aria-label="Pages des cartes">
               <button type="button" className="rpg-menu-button" onClick={() => setPage(pageCourante - 1)} disabled={pageCourante === 0} aria-label="Cartes précédentes">←</button>
               <span role="status">{pageCourante + 1} / {nombrePages}</span>
               <button type="button" className="rpg-menu-button" onClick={() => setPage(pageCourante + 1)} disabled={pageCourante >= nombrePages - 1} aria-label="Cartes suivantes">→</button>
             </nav>
           )}
+          {plusieurs && phase === 'revelation' && (
+            <button type="button" className="rpg-menu-button" data-booster-retourner-tout onClick={retournerLesCinq} disabled={cascade}>
+              Retourner les {cartesPage.length}
+            </button>
+          )}
+          {phase === 'pause' && (
+            <button type="button" className="rpg-menu-button rpg-menu-button--primary" data-booster-suivant onClick={() => prendreBooster(suivant)}>
+              Booster suivant
+            </button>
+          )}
           {!toutRevele && (
             <button type="button" className="rpg-menu-button" data-souk-ceremonie-passer onClick={toutReveler}>
-              Tout révéler
+              {plusieurs ? 'Tout ouvrir' : 'Tout révéler'}
             </button>
           )}
           <button
@@ -342,6 +465,7 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
           </button>
         </footer>
       </section>
+      {!mouvementReduit && <RpgBoosterEclats ref={eclatsRef} />}
     </div>
   );
 }

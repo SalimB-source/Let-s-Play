@@ -133,6 +133,12 @@ game entirely.
 - **Volume** : 0.62, sous le même contrôle de volume et de sourdine que les autres
   échantillons du duel.
 
+## Le Sablier — ouverture des boosters
+
+`booster-dechire.wav`, `cartes-posees.wav` et `coffret-ouvre.wav` : synthèse
+originale hors ligne, sans source externe, par `tools/make-sons-ouverture.mjs`
+(`--verifier` contrôle leur reproductibilité).
+
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
 Cliquetis métallique original, produit hors ligne par

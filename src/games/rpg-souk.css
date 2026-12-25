@@ -1629,36 +1629,6 @@
     repeating-linear-gradient(45deg, #39241d 0 7px, #2b1c19 7px 14px);
   box-shadow: inset 0 0 24px #0009;
 }
-.rpg-souk__carte-verso-cadre {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  border: 1px solid #cba85b80; border-radius: 5px;
-  color: #efd392; font: 700 10px/1.4 var(--mono, monospace); letter-spacing: .22em;
-}
-.rpg-souk__rune-sablier { display: inline-block; width: 1em; height: 1.34em; vertical-align: middle; }
-.rpg-souk__carte-verso-cadre b { font-size: clamp(28px, 4vw, 48px); filter: sepia(1); }
-.is-paquet-anime[data-souk-phase='scelle'] .rpg-souk__carte-place,
-.is-paquet-anime[data-souk-phase='ouverture'] .rpg-souk__carte-place { opacity: 0; visibility: hidden; }
-.is-paquet-anime[data-souk-phase='sortie'] .rpg-souk__carte-place {
-  animation: rpg-souk-carte-sortie .94s cubic-bezier(.22, .7, .2, 1) both;
-  animation-delay: calc(var(--rang) * 80ms);
-}
-@keyframes rpg-souk-carte-sortie {
-  0% { opacity: 0; transform: translate(var(--depart-x, 0px), var(--depart-y, 0px)) scale(.24) rotate(-7deg); }
-  15% { opacity: 1; }
-  45% { opacity: 1; transform: translate(var(--depart-x, 0px), calc(var(--depart-y, 0px) - 120px)) scale(.4) rotate(calc((var(--rang) - 2) * 8deg)); }
-  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
-}
-.is-paquet-anime[data-souk-phase='revelation'] .rpg-souk__carte-flotte,
-.is-paquet-anime[data-souk-phase='termine']:not(.is-passee) .rpg-souk__carte-flotte {
-  animation: rpg-souk-carte-suspension 4.8s ease-in-out infinite;
-  animation-delay: calc(var(--rang) * -650ms);
-}
-@keyframes rpg-souk-carte-suspension {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-/* La révélation ne flashe plus : la carte se retourne, c'est tout. */
-
 .rpg-souk__sachet-ancre {
   position: absolute; left: 50%; top: min(50%, 190px); width: clamp(145px, 20vw, 200px); aspect-ratio: 1 / 1.48;
   transform: translate(-50%, -50%); z-index: 5; pointer-events: none; perspective: 900px;
@@ -1706,35 +1676,6 @@
   transform-origin: 90% 100%;
 }
 .rpg-souk__sachet-languette span { font: 900 10px/1 var(--mono, monospace); letter-spacing: .15em; color: #362314; }
-[data-souk-phase='ouverture'] .rpg-souk__sachet-languette,
-[data-souk-phase='sortie'] .rpg-souk__sachet-languette,
-[data-souk-phase='revelation'] .rpg-souk__sachet-languette { animation: rpg-souk-sachet-dechire .6s ease-out both; }
-@keyframes rpg-souk-sachet-dechire {
-  25% { transform: translateY(-4px) rotateZ(5deg); }
-  100% { transform: translate(28px, -85px) rotateZ(24deg) rotateX(-45deg); opacity: 0; }
-}
-.rpg-souk__sachet-lueur {
-  position: absolute; inset: -45%; opacity: 0;
-  background: radial-gradient(ellipse, #ffdc8c66, #e8b84919 35%, transparent 65%);
-}
-[data-souk-phase='ouverture'] .rpg-souk__sachet-lueur { animation: rpg-souk-sachet-flash .6s ease-out both; }
-@keyframes rpg-souk-sachet-flash { 0%, 100% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; transform: scale(1.2); } }
-.rpg-souk__sachet-eclats { position: absolute; top: 12%; left: 50%; }
-.rpg-souk__sachet-eclats i {
-  position: absolute; width: 3px; height: 7px; border-radius: 2px; background: #ffe6a3;
-  box-shadow: 0 0 6px #e8b55a; opacity: 0;
-}
-[data-souk-phase='ouverture'] .rpg-souk__sachet-eclats i { animation: rpg-souk-sachet-etincelle .6s ease-out both; }
-@keyframes rpg-souk-sachet-etincelle {
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(calc(var(--eclat) * 36deg)) translateY(-110px) rotate(90deg); }
-}
-[data-souk-phase='sortie'] .rpg-souk__sachet { animation: rpg-souk-sachet-disparait .7s .2s ease-in both; }
-[data-souk-phase='revelation'] .rpg-souk__sachet-ancre { visibility: hidden; }
-@keyframes rpg-souk-sachet-disparait {
-  from { opacity: 1; transform: rotateY(-10deg) rotateZ(-4deg); }
-  to { opacity: 0; transform: translateY(80px) rotateZ(12deg) scale(.8); }
-}
 .is-passee .rpg-souk__carte-retourne { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-souk__sachet-ancre { display: none; }
@@ -1895,7 +1836,6 @@
 
 /* Révélation choisie : une vraie commande clavier/tactile au-dessus du dos. */
 .rpg-souk__retourner { position: absolute; inset: 0; z-index: 3; border: 0; border-radius: var(--rpg-card-radius, 6px); background: transparent; cursor: pointer; color: #ffe3ad; min-width: 0; touch-action: manipulation; }
-.rpg-souk__retourner span { position: absolute; bottom: 12%; left: 5%; right: 5%; padding: 6px 2px; border: 1px solid #eacb8b99; background: #281e17e8; border-radius: 5px; font: 700 clamp(9px, 1.5vw, 13px)/1.2 system-ui, sans-serif; }
 .rpg-souk__retourner:disabled { visibility: hidden; }
 .rpg-souk__retourner:focus-visible { outline: 3px solid #ffe1a0; outline-offset: 3px; }
 .rpg-souk__carte-place[data-booster-eclat='rare'] { --booster-lueur: #6fc8ff; }

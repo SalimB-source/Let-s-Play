@@ -41,7 +41,10 @@ test('révélation manuelle au choix, pas de fuite des cartes cachées, ni son e
     const sons = [], visites = [];
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Booster, { ouverture: { cartes, nouvelles: 5 }, cardArt: () => '/carte.jpg', onPlaySfx: son => sons.push(son), decks: [{ id: 'sable', nom: 'Mes pistes', cardIds: ['scribe-de-la-liste'] }], onVoirDecks: id => visites.push(id) })));
-    for (const ms of [480, 630, 1340]) await act(async () => new Promise(resolve => setTimeout(resolve, ms)));
+    await act(async () => new Promise(resolve => setTimeout(resolve, 600)));
+    assert.equal(document.querySelector('[data-souk-phase]').dataset.soukPhase, 'scelle', 'le sachet attend le geste du joueur');
+    await act(async () => document.querySelector('[data-booster-dechirer]').click());
+    for (const ms of [560, 460, 1340]) await act(async () => new Promise(resolve => setTimeout(resolve, ms)));
     assert.equal(document.querySelector('[data-souk-phase]').dataset.soukPhase, 'revelation');
     await act(async () => new Promise(resolve => setTimeout(resolve, 300)));
     assert.equal(document.querySelectorAll('[data-souk-carte]').length, 0, 'aucune carte ne se retourne automatiquement');
@@ -58,7 +61,7 @@ test('révélation manuelle au choix, pas de fuite des cartes cachées, ni son e
     assert.equal(sons.filter(s => s === 'piece_or').length, 1);
     for (const i of [2, 0, 1]) await act(async () => document.querySelector(`[data-booster-retourner="${i}"]`).click());
     assert.equal(document.querySelector('[data-souk-ceremonie-ranger]').disabled, true, 'laisser finir le dernier retournement');
-    await act(async () => new Promise(resolve => setTimeout(resolve, 430)));
+    await act(async () => new Promise(resolve => setTimeout(resolve, 1700)));
     assert.equal(document.querySelectorAll('[data-booster-retourner]').length, 0);
     assert.equal(document.querySelectorAll('[data-souk-carte]').length, 5);
     assert.equal(document.querySelector('[data-souk-ceremonie-ranger]').disabled, false);
@@ -77,6 +80,67 @@ test('révélation manuelle au choix, pas de fuite des cartes cachées, ni son e
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); Object.assign(globalThis, avant);
   }
+});
+
+test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le booster suivant', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { createServer } = await import('vite');
+  const React = await import('react');
+  const { act } = React;
+  const { createRoot } = await import('react-dom/client');
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' });
+  const avant = { window: globalThis.window, document: globalThis.document, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  let root;
+  const attendre = (ms) => act(async () => new Promise(resolve => setTimeout(resolve, ms)));
+  const cliquer = (selecteur) => act(async () => document.querySelector(selecteur).click());
+  const phase = () => document.querySelector('[data-souk-phase]').dataset.soukPhase;
+  try {
+    const { default: Booster } = await server.ssrLoadModule('/src/games/RpgBoosterOuverture.jsx');
+    const sons = [];
+    const cartes = Array.from({ length: 10 }, (_, i) => detail(i === 7 ? 'djinn-de-la-fleche-ardente' : 'chien-du-guet'));
+    root = createRoot(document.getElementById('root'));
+    await act(async () => root.render(React.createElement(Booster, { ouverture: { cartes, coffret: true, paquets: 2, nouvelles: 10 }, cardArt: () => '/carte.jpg', onPlaySfx: s => sons.push(s) })));
+    assert.equal(phase(), 'coffret');
+    assert.equal(document.querySelectorAll('[data-card-id]').length, 0, 'aucune carte dans la page avant de prendre un booster');
+    await cliquer('[data-booster-coffret]');
+    await attendre(1400);
+    assert.equal(phase(), 'choix');
+    assert.equal(document.querySelectorAll('[data-booster-choisir]').length, 2);
+    await cliquer('[data-booster-choisir="1"]');
+    assert.equal(phase(), 'scelle');
+    await cliquer('[data-booster-dechirer]');
+    for (const ms of [560, 460, 1340]) await attendre(ms);
+    assert.equal(phase(), 'revelation');
+    await cliquer('[data-booster-retourner-tout]');
+    await attendre(1000);
+    assert.equal(sons.at(-1), 'piece_or', 'la rare se retourne en dernier');
+    await attendre(700);
+    assert.equal(phase(), 'pause');
+    assert.equal(document.querySelectorAll('[data-souk-carte]').length, 5);
+    assert.equal(document.querySelector('[data-souk-ceremonie-ranger]').disabled, true, 'un booster reste fermé');
+    await cliquer('[data-booster-suivant]');
+    assert.equal(phase(), 'scelle');
+    assert.equal(document.querySelectorAll('[data-souk-carte]').length, 0, 'le booster suivant est encore caché');
+    await cliquer('[data-souk-ceremonie-passer]');
+    assert.equal(phase(), 'termine');
+    assert.equal(document.querySelector('[data-souk-ceremonie-ranger]').disabled, false);
+    assert.match(document.querySelector('.rpg-souk__ceremonie-pages').textContent, /1 \/ 2/);
+  } finally {
+    if (root) await act(async () => root.unmount());
+    await server.close(); dom.window.close(); Object.assign(globalThis, avant);
+  }
+});
+
+test('éclats : chaque effet s’éteint, le nombre de particules reste borné', async () => {
+  const { creerEclats, PARTICULES_MAX } = await import('../src/games/rpgBoosterEclats.js');
+  const eclats = creerEclats(() => .5);
+  for (let i = 0; i < 12; i += 1) for (const nom of ['dechire', 'ouverture', 'coffret', 'pose', 'tension']) eclats.emettre(nom, { x: 10, y: 10 });
+  for (const rarete of ['commune', 'inhabituelle', 'rare', 'mythique']) eclats.emettre('revelation', { x: 10, y: 10, rarete });
+  assert.ok(eclats.nombre > 0 && eclats.nombre <= PARTICULES_MAX);
+  for (let i = 0; i < 120; i += 1) eclats.avancer(.03);
+  assert.equal(eclats.nombre, 0, 'plus rien à peindre : la boucle s’arrête');
 });
 
 test('mouvement réduit : cartes immédiates, pas de son automatique ni de commandes cachées', async () => {
