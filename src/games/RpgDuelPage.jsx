@@ -61,8 +61,7 @@ import RpgInfiltrationGlitch from './RpgInfiltrationGlitch.jsx';
 import RpgDegelVisuel from './RpgDegelVisuel.jsx';
 import RpgDegagementVisuel from './RpgDegagementVisuel.jsx';
 import RpgFinPoisonVisuel from './RpgFinPoisonVisuel.jsx';
-import { RpgEntreeLegendaire, rpgEstLegendaire, RpgGuideCibles, RpgTempsForts, RpgVerdictScene } from './RpgMiseEnScene.jsx';
-import { rpgTempsForts } from './rpgTempsForts.js';
+import { RpgEntreeLegendaire, rpgEstLegendaire, RpgGuideCibles, RpgVerdictScene } from './RpgMiseEnScene.jsx';
 import { texteActivation } from './rpgActivationTexte.js';
 import { RpgAmbiancePlateau, RpgDangerVie } from './RpgAmbiancePlateau.jsx';
 import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
@@ -3777,7 +3776,7 @@ export function TableCard({
           <RpgMissVisuel key={miss.token} esquive={Boolean(miss.esquive)} />
         )}
         {critiqueFx && (
-          <RpgCritiqueVisuel key={critiqueFx.token} fois={critiqueFx.fois} />
+          <RpgCritiqueVisuel key={critiqueFx.token} />
         )}
       </button>
   );
@@ -15338,7 +15337,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onDrop={deposerCarteSurTable}
       >
         <CombatFeed events={duel.combatFeed} />
-        <RpgTempsForts evenements={rpgTempsForts({ critiques: critiquesVisibles })} />
         <RpgGuideCibles surfaceRef={tableRef} actif={Boolean(!vainqueur && (cibleEnCours || cibleAttaqueEnCours || activationEnCours))}
           sourceId={cibleAttaqueEnCours ?? activationEnCours ?? (duel.arriveeEnAttente?.carteId === cibleEnCours ? duel.arriveeEnAttente.entiteId : null)} />
         <RpgVerdictScene vainqueur={vainqueur} />
@@ -16046,7 +16044,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           const encorePresent = [...duel.joueur.creatures, ...duel.sorcier.creatures].some((entite) => entite.id === id);
           const position = effet.position;
           if (encorePresent || !position) return null;
-          return <span className="rpg-critique-disparue" key={`${id}-${effet.token}`} style={{ left: position.left, top: position.top, width: position.width, height: position.height }}><RpgCritiqueVisuel fois={effet.fois} /></span>;
+          return <span className="rpg-critique-disparue" key={`${id}-${effet.token}`} style={{ left: position.left, top: position.top, width: position.width, height: position.height }}><RpgCritiqueVisuel /></span>;
         })}
 
         {cartesEnDestruction.map((effet) => (

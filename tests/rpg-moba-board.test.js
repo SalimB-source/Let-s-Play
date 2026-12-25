@@ -1596,7 +1596,7 @@ test('Kagutsuchi critical shows its classic glyph after the actual combat result
     await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
     assert.equal(duel.moba.lanes[0].hp.sorcier, 6);
     const card = document.querySelector(`[data-entity-id="${result.entite.id}"]`);
-    assert.equal(card.querySelector('.rpg-card__critique')?.textContent.trim(), '×4');
+    assert.equal(card.querySelector('.rpg-card__critique')?.textContent.trim(), 'Critique');
     assert.ok(card.classList.contains('is-moba-critique'));
     assert.match(document.querySelector('.moba__combat-result').textContent, /Kagutsuchi, Flamme originelle : coup critique ×4/);
   } finally {
