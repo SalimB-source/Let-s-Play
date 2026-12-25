@@ -47,7 +47,7 @@ const BASE = import.meta.env.BASE_URL;
 const DECOR = {
   '--table-ouverture': `url("${BASE}table-ouverture.webp")`,
   '--table-ouverture-portrait': `url("${BASE}table-ouverture-portrait.webp")`,
-  '--rpg-dos-de-carte': `url("${BASE}dos-de-carte.jpg")`,
+  '--rpg-dos-de-carte': `url("${BASE}dos-de-carte-souk.webp")`,
 };
 
 /** Durées en ms, partagées avec `rpg-booster-table.css`. */
