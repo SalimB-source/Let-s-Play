@@ -1,6 +1,7 @@
 import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 import { trajectoireProjectile } from './rpgProjectilesCombat.js';
 import { mobaVoiesCombat } from './rpgMoba.js';
+import { coupsVisuels } from './rpgCoups.js';
 import { estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 
 /** Présentation issue des événements résolus, sans lire ni modifier les règles.
@@ -79,6 +80,17 @@ export function rpgMobaTonnerres(avant, duel, signatures = []) {
     braise: bicolores.has(effet.entityId) && avant.cartes.some((carte) => carte.entityId === effet.entityId && carte.side === 'joueur') }));
   return [...tonnerresVisuels(nouvelles, rectDe, cartes),
     ...(victimes.length ? [orageVisuel(`orage-${avant.animationSeq}-${victimes[0].entityId}`, victimes, cartes)] : [])];
+}
+
+/** Overkill et gel de l'action. L'excédent d'un Overkill frappe la voie. */
+export function rpgMobaCoups(avant, duel) {
+  const nouvelles = (duel.combatAnimations ?? []).filter((animation) => animation.id > avant.animationSeq);
+  const vies = (cote, voies) => voies.map((voie) => avant.positions?.voies?.[`@moba:${voie}:${cote}`]).filter(Boolean);
+  return coupsVisuels(nouvelles, { rectDe: (id) => caseEntite(id, avant, duel),
+    viesDe: (animation) => vies(animation.cible.cote, animation.mobaVoies ?? []),
+    lanceurDe: (cote) => vies(cote, duel.moba.lanes.filter((lane) => lane.active).map((lane) => lane.id))[0] ?? null,
+    dejaGelee: (id) => avant.cartes.some((carte) => carte.entityId === id && carte.gelee),
+    cartes: avant.cartes.flatMap((carte) => { const r = caseEntite(carte.entityId, avant, duel); return r ? [{ ...r, entityId: carte.entityId }] : []; }) });
 }
 
 /** Choc d'un échange au corps à corps, et non un blocage inexistant en MOBA. */

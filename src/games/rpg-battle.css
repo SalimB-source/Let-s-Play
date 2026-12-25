@@ -11268,7 +11268,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    et on allège fortement l'opacité. */
 .rpg-card.is-frozen {
   filter: saturate(0.72) brightness(1.06) contrast(1.02) hue-rotate(4deg);
-  transition: filter 0.45s ease;
+  transition: filter .35s ease calc(.3s * var(--rpg-anim-scale, 1));
   /* Seul le calque de givre est rogné ; coût, couleurs et effets débordent. */
   overflow: visible;
 }
@@ -11305,7 +11305,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   overflow: hidden;
   isolation: isolate;
-  animation: rpg-freeze-spread 700ms ease-out both;
+  /* Le voile se pose quand la glace prend (`PRISE_GEL`), sous le souffle peint. */
+  animation: rpg-freeze-spread calc(.42s * var(--rpg-anim-scale, 1)) ease-out calc(.36s * var(--rpg-anim-scale, 1)) both;
 }
 
 .rpg-card__frost-ice,
@@ -11331,21 +11332,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     radial-gradient(ellipse at 82% 88%, rgba(160,230,255,0.18) 0%, transparent 52%),
     radial-gradient(ellipse at 50% 50%, transparent 32%, rgba(120,210,255,0.10) 68%, rgba(180,240,255,0.18) 100%),
     linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(180,235,255,0.06) 48%, rgba(100,200,255,0.10) 100%);
-  backdrop-filter: blur(0.3px) saturate(1.08);
   opacity: 0.68;
-  animation: rpg-freeze-ice-in 700ms cubic-bezier(0.16,1,0.3,1) both;
 }
 
-/* Fissures de glace : très légères */
+/* Fougères de givre, peintes comme celles de l'effet (`rpgCoupGel.js`) : elles
+   gagnent les bords et laissent le centre de l'illustration dégagé. */
 .rpg-card__frost-cracks {
-  background-image:
-    linear-gradient(112deg, transparent 48.5%, rgba(255,255,255,0.32) 49.2%, rgba(190,236,255,0.42) 50%, transparent 50.8%),
-    linear-gradient(28deg, transparent 48.5%, rgba(255,255,255,0.22) 49.2%, rgba(165,225,255,0.32) 50%, transparent 50.8%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath d='M0 22 Q52 27 102 12 T200 32 M22 0 Q27 52 12 102 T32 200 M0 102 Q82 92 122 102 T200 97 M62 0 Q72 62 82 122 T92 200' stroke='%23e6f9ff' stroke-width='0.7' fill='none' opacity='0.28'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 124px 124px;
-  opacity: 0;
-  mix-blend-mode: screen;
-  animation: rpg-freeze-cracks-in 600ms ease-out 200ms both;
+  background: url('./assets/givre-carte.webp') center / 100% 100% no-repeat;
+  opacity: .82;
 }
 
 /* Cristaux étincelants : allégés */
@@ -11397,15 +11391,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 /* Keyframes */
-@keyframes rpg-freeze-ice-in {
-  0% { opacity: 0; transform: scale(1.1); clip-path: inset(0 0 100% 0); filter: brightness(1.6); }
-  42% { opacity: 0.92; clip-path: inset(0 0 0 0); }
-  100% { opacity: 1; transform: scale(1); clip-path: inset(0); filter: brightness(1); }
-}
-@keyframes rpg-freeze-cracks-in {
-  0% { opacity: 0; transform: scale(0.88) rotate(-1deg); }
-  100% { opacity: 0.88; transform: scale(1) rotate(0deg); }
-}
 @keyframes rpg-freeze-crystals-in {
   0% { opacity: 0; transform: scale(0.68) rotate(-12deg); filter: blur(1px); }
   62% { opacity: 1; transform: scale(1.06) rotate(2.5deg); filter: blur(0); }
@@ -11477,8 +11462,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 
 /* Compat : anciens noms conservés pour les tests existants */
 @keyframes rpg-freeze-spread {
-  0% { opacity: 0; clip-path: inset(0 0 100% 0); }
-  100% { opacity: 1; clip-path: inset(0); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 @keyframes rpg-freeze-crystals {
   from { opacity: 0; transform: scale(.75); }
@@ -11497,8 +11482,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   overflow: hidden;
   height: 46%;
-  border-radius: 14px;
   isolation: isolate;
+  /* Le souffle se fond dans la table : aucun bord de rectangle visible. */
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent);
   animation: rpg-cold-breath-in 260ms ease-out both;
 }
 /* Joueur lance → souffle sur ennemi (haut) ; Sorcier lance → sur joueur (bas) */
@@ -11527,7 +11514,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background:
     linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(220,245,255,0.32) 22%, rgba(185,232,255,0.42) 56%, rgba(200,240,255,0.20) 92%, transparent 100%),
     radial-gradient(ellipse at 50% 12%, rgba(255,255,255,0.42) 0%, transparent 62%);
-  backdrop-filter: blur(1.2px) saturate(1.12);
   animation: rpg-cold-breath-descend 1.4s cubic-bezier(0.16,1,0.3,1) both;
 }
 
@@ -11556,30 +11542,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-cold-breath__particle:nth-child(3n),
 .rpg-mass-freeze__flake:nth-child(3n) { width: 1.6px; height: 1.6px; opacity: 0.8; }
 
-.rpg-cold-breath__ice-flakes {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.rpg-cold-breath__ice-flake {
-  position: absolute;
-  top: -12%;
-  left: calc(var(--i) * 18% + 10% + var(--j) * 2%);
-  font-size: 14px;
-  line-height: 1;
-  color: rgba(210, 245, 255, 0.92);
-  text-shadow: 0 0 6px rgba(255,255,255,0.85), 0 0 12px rgba(168,236,255,0.65);
-  opacity: 0;
-  transform: translate3d(0,0,0) rotate(0deg) scale(0.8);
-  animation: rpg-cold-breath-ice-flake 2.1s cubic-bezier(0.25,0.46,0.45,0.94) both;
-  animation-delay: calc(var(--i) * 180ms + 120ms);
-  will-change: transform, opacity;
-}
-.rpg-cold-breath__ice-flake:nth-child(2) { font-size: 12px; }
-.rpg-cold-breath__ice-flake:nth-child(3) { font-size: 16px; }
-.rpg-cold-breath__ice-flake:nth-child(4) { font-size: 11px; }
-.rpg-cold-breath__ice-flake:nth-child(5) { font-size: 15px; }
-
 /* Intensité : brume = léger mais visible, verglas/blizzard/geant = plus dense */
 .rpg-cold-breath--light,
 .rpg-mass-freeze--brume {
@@ -11588,16 +11550,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-cold-breath--light .rpg-cold-breath__flow,
 .rpg-mass-freeze--brume .rpg-mass-freeze__veil {
   background: linear-gradient(180deg, transparent 0%, rgba(220,242,255,0.20) 30%, rgba(185,228,255,0.28) 68%, transparent 100%);
-  backdrop-filter: blur(0.8px);
 }
 .rpg-cold-breath--light .rpg-cold-breath__particle,
 .rpg-mass-freeze--brume .rpg-mass-freeze__flake {
   animation-duration: 2s;
-}
-.rpg-cold-breath--light .rpg-cold-breath__ice-flake {
-  font-size: 11px;
-  opacity: 0.88;
-  animation-duration: 2.6s;
 }
 
 .rpg-cold-breath--heavy,
@@ -11641,12 +11597,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   82% { opacity: 0.8; }
   100% { opacity: 0; transform: translate3d(-8px, 52vh, 0); }
 }
-@keyframes rpg-cold-breath-ice-flake {
-  0% { opacity: 0; transform: translate3d(0,-14px,0) rotate(-28deg) scale(0.5); filter: blur(1px); }
-  12% { opacity: 1; transform: translate3d(2px, 8vh, 0) rotate(12deg) scale(1); filter: blur(0); }
-  68% { opacity: 0.92; transform: translate3d(-6px, 32vh, 0) rotate(168deg) scale(1); }
-  100% { opacity: 0; transform: translate3d(-14px, 58vh, 0) rotate(280deg) scale(0.85); }
-}
 
 /* Compat anciens noms */
 @keyframes rpg-mass-freeze-in { from { opacity: 0; } to { opacity: 1; } }
@@ -11659,13 +11609,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-cold-breath__flow,
   .rpg-mass-freeze__veil,
   .rpg-cold-breath__particle,
-  .rpg-mass-freeze__flake,
-  .rpg-cold-breath__ice-flake {
+  .rpg-mass-freeze__flake {
     animation: none !important;
   }
   .rpg-cold-breath__flow,
   .rpg-mass-freeze__veil { opacity: 0.22; transform: none; }
-  .rpg-cold-breath__ice-flake { opacity: 0.6; transform: none; }
 }
 
 /* Accueil du Sablier — tableau de bord fantasy inspiré des hubs de jeux de cartes.

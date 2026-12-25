@@ -91,11 +91,12 @@ import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnima
 import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, limiteTourSite, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
-import RpgFauchageArc from './RpgFauchageArc.jsx';
+import RpgCoups from './RpgCoups.jsx';
+import { DUREE_COUPS, coupsVisuels } from './rpgCoups.js';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import useDecorFige from './useDecorFige.js';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
-import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
+import { fauchagesCombat, positionsCasesFauchage } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
@@ -2926,7 +2927,6 @@ export function RpgMassFreezeFx({ effet }) {
   // couvre alors la table entière, son propre camp compris.
   const target = camp === 'joueur' ? 'ennemi' : 'joueur';
   const count = intensity === 'light' ? 5 : 8;
-  const iceCount = intensity === 'light' ? 3 : 5;
   return (
     <div
       key={`cold-breath-${token}`}
@@ -2942,13 +2942,6 @@ export function RpgMassFreezeFx({ effet }) {
       <span className="rpg-cold-breath__particles rpg-mass-freeze__snow" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => (
           <i key={i} className="rpg-cold-breath__particle rpg-mass-freeze__flake" style={{ '--i': i }} />
-        ))}
-      </span>
-      <span className="rpg-cold-breath__ice-flakes" aria-hidden="true">
-        {Array.from({ length: iceCount }, (_, i) => (
-          <i key={`ice-${i}`} className="rpg-cold-breath__ice-flake" style={{ '--i': i, '--j': i * 1.7 }} >
-            {i % 3 === 0 ? '❄' : i % 3 === 1 ? '❅' : '❆'}
-          </i>
         ))}
       </span>
     </div>
@@ -7716,12 +7709,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [carteEnVol, setCarteEnVol] = useState(null);
   const [impactEcran, setImpactEcran] = useState(null);
   const [projectilesVisibles, setProjectilesVisibles] = useState([]);
-  const [fauchagesVisibles, setFauchagesVisibles] = useState([]);
+  const [coupsVisibles, setCoupsVisibles] = useState([]);
   const [sortsZoneVisibles, setSortsZoneVisibles] = useState([]);
   const positionsProjectilesRef = useRef({ duel: null, positions: new Map() });
   useEffect(() => {
     setProjectilesVisibles([]);
-    setFauchagesVisibles([]);
+    setCoupsVisibles([]);
     setSortsZoneVisibles([]);
     setImpactsCombatClassique([]);
     positionsProjectilesRef.current = { duel: null, positions: new Map() };
@@ -8749,7 +8742,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setCarteEnVol(null);
     setImpactEcran(null);
     setProjectilesVisibles([]);
-    setFauchagesVisibles([]);
+    setCoupsVisibles([]);
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     setGelMasseFx(null);
@@ -9057,7 +9050,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const decor3dVisible = decor3dActif;
   // Un effet qui couvre la table a besoin de toute la machine : le décor animé
   // se fige le temps de l'effet, puis reprend là où il en était.
-  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || tempetesSableZone.length || gelMasseFx);
+  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || tempetesSableZone.length || gelMasseFx);
   useDecorFige(tableRef, effetDeZoneEnCours);
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
@@ -10748,7 +10741,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     timerImpactRef.current = null;
     setImpactEcran(null);
     setProjectilesVisibles([]);
-    setFauchagesVisibles([]);
+    setCoupsVisibles([]);
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
@@ -11083,13 +11076,21 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const prises = prisesPourAnimation(duel, avant.prisesAnimation, rpgPrisesEnCale(duel));
     const mouvementReduit = animationsReduites();
     declencherCritiques(animationsCombatNouvelles.filter((animation) => animation.type === 'coup-critique'), avant);
-    const balayages = fauchagesCombat(animationsCombatNouvelles, avant, mouvementReduit);
-    if (balayages.length) {
-      setFauchagesVisibles((courants) => [...courants, ...balayages].slice(-16));
-      const ids = new Set(balayages.map((effet) => effet.id));
+    // Fauchage, Overkill et gel : un seul calque par action, sur les cases
+    // relevées avant elle.
+    const coups = mouvementReduit ? null : coupsVisuels(animationsCombatNouvelles, {
+      rectDe: (id) => avant.find((entite) => entite.entityId === id),
+      viesDe: (animation) => [avant.vieRects?.[animation.cible.cote]],
+      lanceurDe: (cote) => avant.avatarRects?.[cote],
+      dejaGelee: (id) => avant.find((entite) => entite.entityId === id)?.gelToursRestants > 0,
+      fauchages: fauchagesCombat(animationsCombatNouvelles, avant),
+      cartes: avant,
+    });
+    if (coups) {
+      setCoupsVisibles((courants) => [...courants, coups].slice(-4));
       programmerNettoyageVisuel(() => {
-        setFauchagesVisibles((courants) => courants.filter((effet) => !ids.has(effet.id)));
-      }, dureeAnimation(FAUCHAGE_ANIMATION_DUREE));
+        setCoupsVisibles((courants) => courants.filter((effet) => effet !== coups));
+      }, dureeAnimation(DUREE_COUPS));
     }
 
     if (!mouvementReduit && animationsCombatNouvelles.some((a) => a.type === 'projectile-combat')) {
@@ -16081,7 +16082,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{impactsCombatClassique.map((impact) => impact.annonce).filter(Boolean).join(' ; ')}</p>
 
         {sortsZoneVisibles.map(effet => <RpgSortZoneFx key={effet.id} effet={effet} />)}
-        {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
+        {coupsVisibles.map((effet) => <RpgCoups key={effet.id} effet={effet} />)}
 
         <RpgFailleSpatiale duel={duel} surfaceRef={tableRef} />
         <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
