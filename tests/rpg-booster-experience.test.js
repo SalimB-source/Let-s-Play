@@ -105,7 +105,7 @@ test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le boos
     assert.equal(phase(), 'coffret');
     assert.equal(document.querySelectorAll('[data-card-id]').length, 0, 'aucune carte dans la page avant de prendre un booster');
     await cliquer('[data-booster-coffret]');
-    await attendre(1480);
+    await attendre(1760);
     assert.equal(phase(), 'choix');
     assert.equal(document.querySelectorAll('[data-booster-choisir]').length, 2);
     await cliquer('[data-booster-choisir="1"]');
@@ -136,7 +136,8 @@ test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le boos
 test('éclats : chaque effet s’éteint, le nombre de particules reste borné', async () => {
   const { creerEclats, PARTICULES_MAX } = await import('../src/games/rpgBoosterEclats.js');
   const eclats = creerEclats(() => .5);
-  for (let i = 0; i < 12; i += 1) for (const nom of ['dechire', 'ouverture', 'coffret', 'pose', 'tension']) eclats.emettre(nom, { x: 10, y: 10 });
+  for (let i = 0; i < 12; i += 1) for (const nom of ['dechire', 'ouverture', 'charge', 'coffret', 'pose', 'tension']) eclats.emettre(nom, { x: 10, y: 10 });
+  eclats.emettre('coffret', { x: 10, y: 10, image: { naturalWidth: 1300, naturalHeight: 988 } });
   for (const rarete of ['commune', 'inhabituelle', 'rare', 'mythique']) eclats.emettre('revelation', { x: 10, y: 10, rarete });
   assert.ok(eclats.nombre > 0 && eclats.nombre <= PARTICULES_MAX);
   for (let i = 0; i < 120; i += 1) eclats.avancer(.03);

@@ -304,9 +304,9 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     setCoffretOuvert(true);
     onPlaySfx?.('coffret_ouvre');
     eclatsRef.current?.emettre('charge', coffretRef.current);
-    // La lumière avale le coffret : ses boosters en jaillissent, l'intérieur ne se voit jamais.
-    plusTard(() => { eclatsRef.current?.emettre('coffret', coffretRef.current); setSecousse((n) => n + 1); }, ECLAT_COFFRET);
-    plusTard(() => setPhase('choix'), ECLAT_COFFRET + 340);
+    // Il vole en éclats, peints depuis sa propre image : l'intérieur ne se voit jamais.
+    plusTard(() => { eclatsRef.current?.emettre('coffret', coffretRef.current, { image: coffretRef.current?.querySelector('.rpg-coffret-table__eveil') }); setSecousse((n) => n + 1); }, ECLAT_COFFRET);
+    plusTard(() => setPhase('choix'), ECLAT_COFFRET + 560);
   };
 
   const prendreBooster = (index) => {
@@ -367,7 +367,7 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
           <p className="rpg-souk__ceremonie-aide">{aide}</p>
         </header>
 
-        <div className="rpg-souk__ouverture-scene" ref={sceneRef} data-secousse={secousse ? secousse % 2 : undefined}>
+        <div className="rpg-souk__ouverture-scene" ref={sceneRef} data-secousse={secousse === 1 && coffretOuvert ? 'forte' : secousse ? secousse % 2 : undefined}>
           {phase === 'coffret' && (
             <button type="button" ref={coffretRef} className={`rpg-coffret-table${coffretOuvert ? ' is-ouvert' : ''}`} data-booster-coffret onClick={ouvrirCoffret} disabled={coffretOuvert} aria-label={`Ouvrir le coffret de ${nombrePages} boosters`}>
               <span className="rpg-coffret-table__ombre" aria-hidden="true" />

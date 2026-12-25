@@ -243,7 +243,7 @@ const RPG_SFX_TABLE = {
   // Cinq cartes qui claquent sur le bois, une toutes les 110 ms (1,45 s).
   cartes_posees: [{ kind: 'sample', at: 0, dur: 1.45, g: 0.8 }],
   // Le coffret tremble, son fermoir cède, la lumière éclate (2,1 s).
-  coffret_ouvre: [{ kind: 'sample', at: 0, dur: 2.1, g: 0.9 }],
+  coffret_ouvre: [{ kind: 'sample', at: 0, dur: 3, g: 0.9 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

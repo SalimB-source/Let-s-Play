@@ -142,7 +142,7 @@ originale hors ligne, sans source externe, par `tools/make-sons-ouverture.mjs`
 `public/coffret-du-souk.webp` et `public/coffret-du-souk-eveille.webp` : le
 Coffret du Souk, fermé puis éveillé. Modélisé et rendu pour le jeu avec Blender
 par `tools/coffret/rendre-coffret.py`, sans image tierce. L'intérieur n'existe pas :
-la lumière avale le coffret avant qu'il ne s'ouvre.
+le coffret vole en éclats, découpés dans cette même image.
 `public/dos-de-carte.jpg`, le dos de toutes les cartes, vient du même atelier par
 `tools/coffret/rendre-dos-de-carte.py`.
 

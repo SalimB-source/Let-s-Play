@@ -75,6 +75,8 @@
 
 .rpg-ouverture .rpg-souk__ouverture-scene[data-secousse='0'] { animation: rpg-ouverture-secousse-a .42s ease-out; }
 .rpg-ouverture .rpg-souk__ouverture-scene[data-secousse='1'] { animation: rpg-ouverture-secousse-b .42s ease-out; }
+.rpg-ouverture .rpg-souk__ouverture-scene[data-secousse='forte'] { animation: rpg-ouverture-secousse-forte .8s ease-out; }
+@keyframes rpg-ouverture-secousse-forte { 0%, 100% { transform: none; } 7% { transform: translate(-16px, 11px) rotate(-1.1deg) scale(1.05); } 18% { transform: translate(15px, -10px) rotate(.9deg) scale(1.045); } 31% { transform: translate(-11px, 8px) rotate(-.6deg) scale(1.03); } 46% { transform: translate(8px, -5px) rotate(.4deg) scale(1.02); } 63% { transform: translate(-4px, 3px) scale(1.01); } 81% { transform: translate(2px, -1px); } }
 @keyframes rpg-ouverture-secousse-a { 0%, 100% { transform: none; } 15% { transform: translate(-7px, 5px) rotate(-.4deg); } 35% { transform: translate(6px, -4px) rotate(.3deg); } 60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); } }
 @keyframes rpg-ouverture-secousse-b { 0%, 100% { transform: none; } 15% { transform: translate(7px, 5px) rotate(.4deg); } 35% { transform: translate(-6px, -4px) rotate(-.3deg); } 60% { transform: translate(3px, 2px); } 80% { transform: translate(-2px, -1px); } }
 
@@ -379,11 +381,11 @@
 .rpg-coffret-table__eveil { opacity: 0; animation: rpg-coffret-table-souffle 2.8s .8s ease-in-out infinite; }
 @keyframes rpg-coffret-table-souffle { 0%, 100% { opacity: 0; } 50% { opacity: .6; } }
 .rpg-coffret-table:not(:disabled):is(:hover, :focus-visible) .rpg-coffret-table__corps { transform: scale(1.025); filter: brightness(1.12); }
-/* L'ouverture : il s'éveille, tremble de plus en plus fort, puis la lumière l'avale. */
+/* L'ouverture : il s'éveille, tremble de plus en plus fort, puis vole en éclats (peints sur le canvas). */
 .rpg-coffret-table.is-ouvert { animation: none; }
 .rpg-coffret-table.is-ouvert .rpg-coffret-table__eveil { animation: rpg-coffret-table-eveil .9s ease-in both; }
-.rpg-coffret-table.is-ouvert .rpg-coffret-table__corps { animation: rpg-coffret-table-tremble .98s linear, rpg-coffret-table-eclate .34s .98s ease-in forwards; }
-.rpg-coffret-table.is-ouvert .rpg-coffret-table__ombre { animation: rpg-coffret-table-ombre .34s .98s ease-in forwards; }
+.rpg-coffret-table.is-ouvert .rpg-coffret-table__corps { animation: rpg-coffret-table-tremble .98s linear, rpg-coffret-table-eclate .09s .98s ease-in forwards; }
+.rpg-coffret-table.is-ouvert .rpg-coffret-table__ombre { animation: rpg-coffret-table-ombre .09s .98s ease-in forwards; }
 @keyframes rpg-coffret-table-eveil { to { opacity: 1; filter: brightness(1.7) saturate(1.3); } }
 @keyframes rpg-coffret-table-tremble {
   0% { transform: none; }
@@ -398,7 +400,7 @@
   90% { transform: translate(-7px, 2px) rotate(-1.8deg) scale(1.07); }
   100% { transform: scale(.94); }
 }
-@keyframes rpg-coffret-table-eclate { from { transform: scale(.94); filter: brightness(1.6); opacity: 1; } 45% { filter: brightness(3.2); opacity: 1; } to { transform: scale(1.12); filter: brightness(5); opacity: 0; } }
+@keyframes rpg-coffret-table-eclate { from { transform: scale(.94); filter: brightness(1.6); opacity: 1; } to { transform: scale(1.08); filter: brightness(2); opacity: 0; } }
 @keyframes rpg-coffret-table-ombre { to { opacity: 0; } }
 
 /* Les boosters étalés face visible. */

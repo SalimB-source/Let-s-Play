@@ -7,8 +7,8 @@
  *   - booster-dechire : feuille métallisée, une pluie de micro-craquements ;
  *   - cartes-posees   : cinq cartes qui claquent sur le bois, au rythme de
  *     l'animation (`PAS_SORTIE` et `VOL_SORTIE` dans `RpgBoosterOuverture.jsx`) ;
- *   - coffret-ouvre   : secousses de plus en plus fortes, fermoir, éclat doré
- *     (à 0,97 s, comme `ECLAT_COFFRET`).
+ *   - coffret-ouvre   : secousses de plus en plus fortes, explosion puis pluie
+ *     de pièces (à 0,97 s, comme `ECLAT_COFFRET`).
  *
  * Synthèse hors ligne uniquement : le jeu lit toujours un fichier audio.
  */
@@ -72,7 +72,7 @@ const SONS = {
     return wav(s);
   },
   'coffret-ouvre.wav'() {
-    const s = new Float64Array(Math.round(2.1 * TAUX)), h = hasard(0x636f6666);
+    const s = new Float64Array(Math.round(3 * TAUX)), h = hasard(0x636f6666);
     for (let i = 0; i < 11; i += 1) {
       const t = .03 + i * .088;
       mode(s, { debut: t, f: 96 + h() * 30, force: .22 + i * .05, chute: .06, glisse: 40 });
@@ -80,13 +80,17 @@ const SONS = {
     }
     // La lumière monte pendant qu'il tremble.
     souffle(s, h, { debut: .1, duree: .86, f0: 300, f1: 2400, q: 1.4, force: .5, attaque: .7, chute: .2 });
-    // Le fermoir de laiton cède.
-    for (const [f, force, chute] of [[1240, .5, .09], [2310, .36, .07], [3970, .22, .045]]) mode(s, { debut: .96, f, force, chute });
-    souffle(s, h, { debut: .96, duree: .03, f0: 3000, q: .8, force: 1.6, attaque: .0004, chute: 6 });
-    mode(s, { debut: .97, f: 58, force: 1.1, chute: .25, glisse: 30 });
-    // L'éclat : un souffle et quelques éclats clairs.
-    souffle(s, h, { debut: .97, duree: 1.05, f0: 700, f1: 5200, q: .9, force: .42, attaque: .12, chute: 3.4 });
-    [523.25, 783.99, 1046.5, 1567.98].forEach((f, i) => mode(s, { debut: .99 + i * .07, f, force: .13, chute: .38 }));
+    // L'explosion : un coup sourd, le souffle, le bois qui se brise.
+    mode(s, { debut: .97, f: 38, force: 3.2, chute: .42, glisse: 74 });
+    mode(s, { debut: .97, f: 83, force: 1.3, chute: .2, glisse: 60 });
+    souffle(s, h, { debut: .965, duree: .09, f0: 2600, f1: 500, q: .5, force: 4.4, attaque: .0004, chute: 5 });
+    souffle(s, h, { debut: .97, duree: 1.5, f0: 420, f1: 90, q: .5, force: 3, attaque: .004, chute: 4.5 });
+    for (let i = 0; i < 26; i += 1) souffle(s, h, { debut: 1 + h() ** 2 * .7, duree: .012 + h() * .03, f0: 500 + h() * 1900, q: 1.6, force: 1.6 * (1 - i / 34), attaque: .0004, chute: 6 });
+    // Les pièces retombent sur la table, de plus en plus rares.
+    for (let i = 0; i < 34; i += 1) {
+      const t = 1.3 + h() ** 1.5 * 1.35, f = 2900 + h() * 2300, force = .1 + h() * .14;
+      for (const [k, part, chute] of [[1, 1, .07], [1.62, .6, .045], [2.41, .3, .03]]) mode(s, { debut: t, f: f * k, force: force * part, chute });
+    }
     return wav(s);
   },
 };
