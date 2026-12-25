@@ -65,21 +65,46 @@
   .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-duel-nav .rpg-raccourcis-duel { top: 0; right: calc(100% + 4px); width: 60px; grid-template-columns: minmax(0, 1fr); }
   .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-raccourcis-duel > button:not(.is-confirm) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* Téléphone debout : la droite porte la vie adverse. Les deux icônes prennent
-   le coin libre en haut à gauche, sur la ligne du menu. */
+/* Téléphone debout : la droite porte la vie adverse. Les deux boutons passent
+   en icônes dans le coin gauche, sur la ligne du menu, et le Journal se range
+   après eux. Les trois places se partagent la largeur libre avant la main
+   adverse, centrée et large de 140 px. */
 @media (orientation: portrait) {
+  .rpg-battle--touch .card-table {
+    --raccourci-place: min(40px, calc((50vw - 88px) / 3));
+    --raccourci-journal: calc(8px + 2 * (var(--raccourci-place) + 3px));
+  }
   .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel {
     top: 0;
-    right: calc(100vw - 98px);
-    grid-template-columns: repeat(2, 1fr);
-    width: 84px;
+    right: auto;
+    left: calc(100% + 6px - 100vw + 8px);
+    grid-template-columns: repeat(2, var(--raccourci-place));
+    gap: 3px;
+    width: max-content;
   }
   .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 40px; padding: 0; font-size: 18px; }
   .rpg-battle--touch .rpg-raccourcis-duel > button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* La question doit se lire : elle prend les deux places. */
-  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > .is-confirm { grid-column: 1 / -1; font-size: 11px; }
+  /* La question doit se lire : elle prend les trois places. */
+  .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > .is-confirm { grid-column: 1 / -1; width: calc(3 * var(--raccourci-place) + 6px); font-size: 11px; }
+  .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm > span:first-child { display: none; }
   .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm > span:last-child { position: static; width: auto; height: auto; clip-path: none; }
   .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm + button { display: none; }
+  .rpg-battle[data-scene="duel"][class].rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) > .rpg-combat-feed { left: var(--raccourci-journal); }
+}
+/* Sans la place d'écrire « Journal », l'onglet garde ses épées et son compteur. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) .rpg-combat-feed__toggle {
+    position: relative;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--raccourci-place);
+    min-height: 40px;
+    padding: 0;
+  }
+  .rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) .rpg-combat-feed__crest { font-size: 21px; }
+  .rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) :is(.rpg-combat-feed__label, .rpg-combat-feed__chevron) { display: none; }
+  .rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) .rpg-combat-feed__badge { position: absolute; right: -2px; bottom: -4px; }
+  .rpg-battle--touch .card-table:has(.rpg-raccourcis-duel) .rpg-combat-feed__panel { left: calc(8px - var(--raccourci-journal)); }
 }
 /* 720 px de haut : la barre rend la ligne de son titre, et les boutons
    s'affinent, pour laisser le tour s'allonger de deux commandes. */
