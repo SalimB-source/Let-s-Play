@@ -517,7 +517,7 @@ function executerIntention(duel, cote, intention) {
       if (!carte) return { ok: false, raison: 'carte-inconnue' };
       const source = carte.ascension ? (duel[cote].reserveAscension ?? []) : duel[cote].main;
       if (!source.includes(intention.carteId)) return { ok: false, raison: carte.ascension ? 'pas-en-reserve' : 'pas-en-main' };
-      // Pendant le blocage, seules les magies rapides sont jouables.
+      // Pendant le blocage, seuls les sorts de réponse sont jouables.
       if (duel.phase === 'blocage' && !(carte.kind === 'magie' && (carte.instant || carte.vitesse === 'rapide'))) {
         return { ok: false, raison: 'phase-blocage' };
       }

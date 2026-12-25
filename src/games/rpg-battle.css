@@ -2978,7 +2978,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-combat-window__foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .rpg-combat-window__foot p { flex: 1 1 220px; }
 
-/* Les terrains dégagés restent jouables pour payer une magie rapide en réponse. */
+/* Les terrains dégagés restent jouables pour payer un sort de réponse. */
 .rpg-hand-dock.is-open { transform: translateY(0); }
 /* Le « masque autour de la main » a disparu : plus de marge latérale, plus de
    recadrage — la rangée prend toute la largeur de la table, du bord gauche au
@@ -10870,15 +10870,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    Trois pièces, trois canaux indépendants, pour que la distinction tienne même
    sans couleur, même sans lecture, même en 40 px :
 
-   - la FORME du jeton — chanfreiné pour la Magie Rapide (le coin coupé de ce
+   - la FORME du jeton — chanfreiné pour le sort de réponse (le coin coupé de ce
      qui part en réponse), rond pour la Sorcellerie — qui reste lisible en noir
      et blanc ; les deux socles, eux, partagent la même voûte, où la teinte et
      le sigle suffisent à séparer les familles ;
-   - la TEINTE du sceau — jaune pour la Magie Rapide, violet pour la
+   - la TEINTE du sceau — jaune pour le sort de réponse, violet pour la
      Sorcellerie, quel que soit l'élément de la carte ; le socle et le jeton
      reprennent la couleur de la même famille (le halo de jouabilité, lui, ne
      parle plus de famille : il est en azur, l'or restant aux mythiques) ;
-   - le SIGLE et le MOT — l'éclair ou l'étincelle, « Magie Rapide » ou
+   - le SIGLE et le MOT — l'éclair ou l'étincelle, « Sort de réponse » ou
      « Sorcellerie » — qui disent la règle à qui découvre le duel.
 
    Rien de tout cela n'existe sur une créature, un héros, un terrain ou une
@@ -10917,7 +10917,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-sort-socle__mot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Magie Rapide : la voûte, et l'or dessus. Le bandeau se courbe exactement
+/* Sort de réponse : la voûte, et l'or dessus. Le bandeau se courbe exactement
    comme celui de la Sorcellerie — un chanfrein laissait son liseré d'or suivre
    la seule arête haute et couper la carte en travers — et l'or dit « jouable
    en réponse ». La forme, elle, est portée par le jeton (voir plus bas). */
@@ -10956,7 +10956,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-sort-sceau .rpg-sort-sigil { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)); }
 /* C'est ici que vit la FORME : les deux socles sont la même voûte, mais le
-   jeton de la Magie Rapide est un **losange** — la taille que grave l'anneau de
+   jeton du sort de réponse est un **losange** — la taille que grave l'anneau de
    ses cartes, son éclair au milieu — quand celui de la Sorcellerie est un
    **médaillon rond**. Le repère se lit donc aussi de loin, sans distinguer les
    couleurs, et il ne se confond pas avec la pastille d'élément, qui garde le
@@ -11061,7 +11061,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    suite ? » — le mana est là, c'est mon tour, ou la fenêtre de réponse est
    ouverte. Sa couleur ne dépend plus du TYPE ni de la FAMILLE de la carte :
    toute la main s'allume en **azur**, le cyan des cartes jouables de MTG
-   Arena, créature, héros, terrain, arme, Magie Rapide, Sorcellerie. Seule la
+   Arena, créature, héros, terrain, arme, Sort de réponse, Sorcellerie. Seule la
    rareté change la teinte hors créatures et héros — une mythique prend l'**or** (bloc « Lueur d'or »,
    plus haut). Les Invocations spéciales disponibles partagent le halo doré.
 
@@ -11083,7 +11083,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    sur la border-box (voir « Cadres ornés ») : seule l'image change, l'épaisseur
    du cadre, sa couleur et sa matière restent celles de l'élément.
 
-   Les magies rapides portent un **losange taillé** — quatre arêtes nettes, la
+   Les sorts de réponse portent un **losange taillé** — quatre arêtes nettes, la
    table claire et le pavillon sombre —, les sorcelleries l'**étincelle** de
    leur sigle (voir `rpgSortSignature.jsx`), les terrains les **strates** de
    leurs assises, décalées d'un rang à l'autre comme des pierres posées. Tous

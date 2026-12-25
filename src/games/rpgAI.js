@@ -2538,7 +2538,7 @@ function candidatsCartesIA(duel, cote, options = {}) {
       && !carte.arrivee && !carte.destruction && retoursAuDeckInvocation(carte, duel, cote) === 0
       && !camp.creatures.some((e) => duelCardById(e.carteId)?.mortAlliee)
       && !etincellePrepareSacrifice(duel, cote, carte, exclus)) continue;
-    // Hors de son tour (blocage, fin de tour) : seules les magies rapides, et
+    // Hors de son tour (blocage, fin de tour) : seuls les sorts de réponse, et
     // jamais un contre — il n'y a rien à contrer.
     if (options.seulementInstants && (!carte.instant || carte.effet?.type === 'contresort')) continue;
     if (!moteur.rpgPeutPayer(camp, carte) || !invocationPossible(duel, cote, carte)) continue;
@@ -2711,7 +2711,7 @@ function evaluerApresReponseIA(duel, cote) {
   return evaluerPositionIA(vue, cote);
 }
 
-/** Choisir entre passer, une réponse de plateau et une magie rapide APRÈS
+/** Choisir entre passer, une réponse de plateau et un sort de réponse APRÈS
  * leur effet sur l'attaque annoncée. Évite les interceptions suicidaires,
  * les tirs absorbés et les sorts qui ne sauvent personne.
  * undefined = mode non pris en charge ; null = conserver ses ressources.
@@ -2883,7 +2883,7 @@ function choisirCarteIAInterne(duel, cote, options) {
   }
   const djinnGagnant = options.seulementInstants ? null : djinnGagnantImmediat(duel, cote, candidats);
   if (djinnGagnant) return djinnGagnant;
-  // Une magie rapide se choisit en réponse immédiate : pas de planification de
+  // Un sort de réponse se choisit en réponse immédiate : pas de planification de
   // phase principale, le joueur attend déjà la réponse du sorcier.
   if (!profil.profondeur || options.seulementInstants) return candidats[0];
   const plan = rechercherMeilleureSuite(duel, cote, profil, profil.profondeur, rng);

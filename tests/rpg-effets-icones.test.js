@@ -258,7 +258,7 @@ test('l’icône d’une ligne de règle est celle que la phrase annonce', () =>
 
   const ecueil = cardById('ecueil');
   assert.equal(effetDeLigne(ecueil, ecueil.text), 'contresort',
-    '« Magie Rapide » nomme la famille du sort, pas le mot-clé Rapidité');
+    'le texte d’Écueil annonce un contre');
 
   const corbeau = cardById('valkyrie-au-corbeau');
   assert.equal(effetDeLigne(corbeau, 'Quand elle arrive : piochez une carte de type Viking au hasard dans votre deck.'), 'pioche',

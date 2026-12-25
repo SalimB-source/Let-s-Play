@@ -303,7 +303,7 @@ test('main MOBA : sceaux des deux familles et statistiques de créature', async 
     const card = (id) => container.querySelector(`.moba__real-hand[data-card-id="${id}"]`);
     assert.ok(card('trait-de-braise').querySelector('.rpg-sort-sceau--rapide .rpg-sort-sigil'));
     assert.ok(card('eau-de-la-source').querySelector('.rpg-sort-sceau--sorcellerie .rpg-sort-sigil'));
-    assert.match(card('trait-de-braise').getAttribute('aria-label'), /Magie Rapide/);
+    assert.match(card('trait-de-braise').getAttribute('aria-label'), /, Sort,/);
     assert.match(card('eau-de-la-source').getAttribute('aria-label'), /Sorcellerie/);
     assert.equal(card('javelot-du-beffroi').querySelector('.rpg-sort-sceau'), null);
     assert.ok(card('ashigaru-des-braises').classList.contains('rpg-hand__card--type-creature'));

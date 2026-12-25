@@ -12,7 +12,7 @@ import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
  * Catalogue de cartes de l’univers « Le Sablier ».
  *
  * Le duel utilise un jeu original de type TCG : les terrains génèrent du mana
- * coloré, les créatures et héros combattent, et les sorcelleries/magies rapides
+ * coloré, les créatures et héros combattent, et les sorcelleries/sorts de réponse
  * résolvent leurs effets avant de rejoindre le cimetière. Les fiches portent coût,
  * élément, rareté, ligne de type, texte de règle et illustration locale.
  *
@@ -221,7 +221,7 @@ export function libelleModificationStats(carte) {
 /**
  * Les deux familles de sorts, et leur signature visuelle.
  *
- * Le duel distingue la **Magie Rapide** — jouable en réponse, pendant le tour
+ * Le duel distingue le **sort de réponse** — jouable pendant le tour
  * adverse — de la **Sorcellerie**, qui attend son propre tour. Le mot était
  * déjà écrit sur la face (`cardTypeLine`), mais il ne se lisait que là : le
  * cadre, lui, ne dit que l'élément — une Braise rapide et un Djinn de Braise
@@ -233,12 +233,12 @@ export function libelleModificationStats(carte) {
  * la ligne de type et le halo de jouabilité (voir `rpgSortSignature.jsx` et le
  * bloc « Les familles de sorts » de `rpg-battle.css`). Le sceau reprend la
  * teinte de sa famille avec une encre contrastée, et la distingue aussi par sa
- * forme et son sigle : losange et éclair jaunes pour la Magie Rapide, cercle
+ * forme et son sigle : losange et éclair jaunes pour le sort de réponse, cercle
  * et étincelle violets pour la Sorcellerie. Il ne suit jamais l'élément de la
  * carte, y compris lorsqu'elle est hybride.
  */
 export const RPG_SORT_FAMILIES = {
-  rapide: { key: 'rapide', label: 'Magie Rapide', teinte: '#ffd619', encre: '#ffe9a0' },
+  rapide: { key: 'rapide', label: 'Sort', teinte: '#ffd619', encre: '#ffe9a0' },
   sorcellerie: { key: 'sorcellerie', label: 'Sorcellerie', teinte: '#b39ae0', encre: '#ece3ff' },
 };
 
@@ -262,7 +262,7 @@ export function magieFamilleInfo(carte) {
 
 /** Répertoire des anciens motifs, conservé pour les descriptions. */
 export const RPG_CARD_MOTIFS = {
-  losange: { key: 'losange', label: 'Magie Rapide', motif: 'le losange taillé de la Magie Rapide' },
+  losange: { key: 'losange', label: 'Sort', motif: 'le losange taillé du sort de réponse' },
   etincelle: { key: 'etincelle', label: 'Sorcellerie', motif: 'l’étincelle de la Sorcellerie' },
   terrain: { key: 'terrain', label: 'Terrain', motif: 'les strates des assises' },
 };
@@ -2233,7 +2233,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Trait de braise',
     element: 'braise',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Braise',
+    typeLine: 'Sort — Braise',
     art: 'trait-de-braise',
 
     rarity: 'commune',
@@ -2248,7 +2248,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Brise-lame',
     element: 'braise',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Braise',
+    typeLine: 'Sort — Braise',
     art: 'brise-lame',
 
     rarity: 'inhabituelle',
@@ -2258,7 +2258,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // (prototype `entite.arme` ou Sabre maudit `entite.armes`). La pioche
     // reste acquise même si l'Esquive annule la destruction.
     effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 },
-    text: 'Magie Rapide — Détruisez une arme équipée à une créature adverse, puis piochez une carte.',
+    text: 'Détruisez une arme équipée à une créature adverse, puis piochez une carte.',
     flavor: 'Le fer retourne au feu ; la main qui le tenait reste vide.',
   },
   {
@@ -2310,7 +2310,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Rempart de dunes',
     element: 'sable',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Sable',
+    typeLine: 'Sort — Sable',
     art: 'rempart-de-dunes',
     instant: true,
 
@@ -2320,7 +2320,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // de l’échange. `tours: 1` = le bonus ne dépasse pas le tour pendant lequel
     // il a été joué (carnet `bonusTemporaires` du moteur, soldé à `rpgFinDeTour`).
     effet: { type: 'buff', atk: 0, def: 3, tours: 1 },
-    text: 'Magie Rapide — Vos créatures gagnent +0/+3 jusqu’à la fin du tour.',
+    text: 'Vos créatures gagnent +0/+3 jusqu’à la fin du tour.',
     flavor: 'Le vent bâtit plus vite que les maçons, et il emporte aussi vite.',
   },
   {
@@ -2342,14 +2342,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Parade de verre',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Protection',
+    typeLine: 'Sort — Protection',
     art: 'parade-du-verre',
     instant: true,
 
     rarity: 'rare',
     cibles: ['creature-amie'],
     effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' },
-    text: 'Magie Rapide — Une créature alliée reçoit un bouclier : le prochain sort ou effet de créature adverse qui l’atteint est bloqué, même un sort de zone.',
+    text: 'Une créature alliée reçoit un bouclier : le prochain sort ou effet de créature adverse qui l’atteint est bloqué, même un sort de zone.',
     flavor: 'Une seconde de verre suffit à dévier le coup.',
   },
   {
@@ -2357,22 +2357,22 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Brisure de verre',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     art: 'brisure-de-verre',
     instant: true,
 
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' },
-    text: 'Magie Rapide — Infligez 1 dégât à chaque créature d’une rangée adverse au choix.',
+    text: 'Infligez 1 dégât à chaque créature d’une rangée adverse au choix.',
     flavor: 'Le verre se fend en mille éclats, jamais au hasard.',
   },
     {
       id: 'ecueil', name: 'Écueil', element: 'eau', kind: 'magie',
-      typeLine: 'Magie Rapide — Eau', art: 'ecueil', instant: true,  rarity: 'commune',
+      typeLine: 'Sort — Eau', art: 'ecueil', instant: true,  rarity: 'commune',
       cibles: ['soi'],
       effet: { type: 'contresort', cible: 'creature' },
-      text: 'Magie Rapide — Contrez une créature adverse.',
+      text: 'Contrez une créature adverse.',
       flavor: 'Elle heurte le récif avant même la côte.',
     },
     {
@@ -2422,14 +2422,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Éclair du marteau',
     element: 'neige',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Neige',
+    typeLine: 'Sort — Neige',
     art: 'eclair-du-marteau',
     instant: true,
 
     rarity: 'commune',
     cibles: ['creature', 'sorcier'],
     effet: { type: 'degats', amount: 3, cible: 'creature' },
-    text: 'Magie Rapide — 3 dégâts à une créature ou un sorcier ciblés.',
+    text: '3 dégâts à une créature ou un sorcier ciblés.',
     flavor: 'Le ciel se fend ; le marteau a parlé.',
   },
   {
@@ -2488,7 +2488,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     text: 'Sorcellerie — 2 dégâts à chaque créature d’une rangée adverse au choix ; chacune a 8 % de chances d’être gelée.',
     flavor: 'Le vent hurle si fort que la neige devient des lames.',
   },
-  // ── Le lot du gel : magies rapides et sorcelleries du Serment ────────────
+  // ── Le lot du gel : sorts de réponse et sorcelleries du Serment ────────────
   // Six sorts de contrôle du combat, illustrés en fresque (direction propre
   // au lot, voir RPG-CARD-ART.md). Les trois premiers répondent à l'instant ;
   // les trois autres préparent l'échange ou le concluent. Le gel (`gel`) tient
@@ -2501,14 +2501,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Poigne de givre',
     element: 'neige',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Neige',
+    typeLine: 'Sort — Neige',
     art: 'poigne-de-givre',
 
     rarity: 'commune',
     instant: true,
     cibles: ['creature'],
     effet: { type: 'degats', amount: 2, cible: 'creature', gel: true },
-    text: 'Magie Rapide — Une créature adverse ciblée subit 2 dégâts et ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour.',
+    text: 'Une créature adverse ciblée subit 2 dégâts et ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour.',
     flavor: 'Le froid tient l’acier plus fermement que la main.',
   },
   {
@@ -2516,14 +2516,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Grand Voile blanc',
     element: 'neige',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Neige',
+    typeLine: 'Sort — Neige',
     art: 'grand-voile-blanc',
 
     rarity: 'rare',
     instant: true,
     cibles: ['soi'],
     effet: { type: 'brouillard' },
-    text: 'Magie Rapide — Aucune créature ne peut infliger de dégâts de combat ce tour.',
+    text: 'Aucune créature ne peut infliger de dégâts de combat ce tour.',
     flavor: 'Le voile descend, et les coups s’égarent dans le blanc.',
   },
   {
@@ -2531,14 +2531,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Appât de la meute',
     element: 'neige',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Neige',
+    typeLine: 'Sort — Neige',
     art: 'appat-de-la-meute',
 
     rarity: 'inhabituelle',
     instant: true,
     cibles: ['creature'],
     effet: { type: 'debuff', cible: 'creature', atk: -2, def: 0, minimum: 0, tours: 1 },
-    text: 'Magie Rapide — La créature adverse ciblée gagne -2/+0 jusqu’à la fin du tour (son attaque ne descend pas sous 0).',
+    text: 'La créature adverse ciblée gagne -2/+0 jusqu’à la fin du tour (son attaque ne descend pas sous 0).',
     flavor: 'La meute choisit sa proie ; la proie n’a pas son mot à dire.',
   },
   {
@@ -2628,14 +2628,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Contresort des abîmes',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     art: 'contresort-des-abimes',
     instant: true,
 
     rarity: 'commune',
     cibles: ['soi'],
     effet: { type: 'contresort', cible: 'carte' },
-    text: 'Magie Rapide — Contre la carte annoncée par le sorcier : créature ou sort.',
+    text: 'Contre la carte annoncée par le sorcier : créature ou sort.',
     flavor: 'Le fond ne rend jamais ce qu’il a englouti.',
   },
   {
@@ -2643,14 +2643,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Silence d’écume',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     art: 'silence-decume',
     instant: true,
 
     rarity: 'commune',
     cibles: ['soi'],
     effet: { type: 'contresort', cible: 'sort' },
-    text: 'Magie Rapide — Contre la magie rapide ou la sorcellerie annoncée par l’adversaire.',
+    text: 'Contre le sort annoncé par l’adversaire.',
     flavor: 'Sous le dôme d’écume, la foudre elle-même se brise en silence.',
   },
   {
@@ -2658,14 +2658,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Déflection',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     art: 'maree-contraire',
     instant: true,
 
     rarity: 'rare',
     cibles: ['soi'],
     effet: { type: 'contresort', cible: 'sort', pioche: 1 },
-    text: 'Magie Rapide — Contre un sort annoncé par le sorcier, puis piochez une carte.',
+    text: 'Contre un sort annoncé par le sorcier, puis piochez une carte.',
     flavor: 'Le sorcier assis n’esquive pas le sort : il l’écoute revenir.',
   },
   // ── Renvoi en main (deck Marée des abysses) ────────────────────────────
@@ -2677,13 +2677,13 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     name: 'Ressac',
     element: 'eau',
     kind: 'magie',
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     instant: true,
 
     rarity: 'commune',
     cibles: ['creature'],
     effet: { type: 'retour-main', cible: 'creature' },
-    text: 'Magie Rapide — Renvoyez une créature adverse ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    text: 'Renvoyez une créature adverse ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'La mer reprend toujours ce qui s’avance trop près du bord.',
   },
   {
@@ -2702,10 +2702,10 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
   {
     id: 'voile-de-la-lune-noire', set: 'soldats-de-la-lune', name: 'Voile de la lune noire',
     element: 'sable', colors: ['sable', 'tenebres'],
-    kind: 'magie', typeLine: 'Magie Rapide — Sable et Ténèbres',
+    kind: 'magie', typeLine: 'Sort — Sable et Ténèbres',
      rarity: 'inhabituelle', instant: true,
     cibles: ['creature-amie'], effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' },
-    text: 'Magie Rapide — Une créature alliée ciblée reçoit un bouclier : le prochain sort ou effet de créature adverse qui l’atteint, même de zone, est bloqué.',
+    text: 'Une créature alliée ciblée reçoit un bouclier : le prochain sort ou effet de créature adverse qui l’atteint, même de zone, est bloqué.',
     flavor: 'La nuit protège ceux qui veillent sous son croissant.',
   },
   {
@@ -3357,7 +3357,7 @@ export function cardTypeLine(card) {
   if (card.kind === 'hero') return 'Créature légendaire — Héros';
   if (card.kind === 'creature') return 'Créature — Habitants de Bab El';
   if (card.kind === 'terrain') return `Terrain — ${card.name}`;
-  if (card.kind === 'magie') return card.instant ? 'Magie Rapide' : 'Sorcellerie';
+  if (card.kind === 'magie') return card.instant ? 'Sort' : 'Sorcellerie';
   if (carteEstArme(card)) return 'Arme';
   return 'Carte';
 }

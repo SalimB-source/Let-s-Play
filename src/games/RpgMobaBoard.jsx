@@ -74,7 +74,7 @@ import { ascensionDisponible, ERREURS_ASCENSION, validerMateriauxAscension } fro
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
-import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille } from './rpgCards.js';
+import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille, magieFamilleInfo } from './rpgCards.js';
 import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
 import RpgTonnerre from './RpgTonnerre.jsx';
 import { DUREE_TONNERRE } from './rpgTonnerre.js';
@@ -1832,11 +1832,10 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         : carte && MOBA_MAGIES_NEUTRES.includes(carte) ? 'Choisissez une créature illuminée respectant les conditions du sort.'
         : carte && MOBA_MAGIES_CIBLEES.includes(carte) ? 'Choisissez une créature adverse illuminée pour lancer votre magie.'
           : etape === 'reponse-creature' ? 'La créature entre en jeu.'
-          : etape === 'reponse-sort' ? `Jouez une magie rapide, ou passez pour résoudre ${duel.mobaSortEnAttente?.armeMoba ? 'l’arme' : 'le sort'}.`
-          : etape === 'reponse-arrivee' ? 'Jouez une magie rapide, puis passez pour résoudre la capacité.'
-          : etape === 'fin' ? 'Jouez une magie rapide si vous le souhaitez, puis passez pour commencer votre tour.'
-            : etape === 'blocage' && duel.combatDeclare?.cibleIndividuelle ? 'Répondez avec une Magie Rapide, ou passez pour résoudre l’attaque.'
-            : etape === 'blocage' ? 'Répondez avec une Magie Rapide, ou passez pour résoudre l’attaque.'
+          : etape === 'reponse-sort' ? `Jouez une réponse, ou passez pour résoudre ${duel.mobaSortEnAttente?.armeMoba ? 'l’arme' : 'le sort'}.`
+          : etape === 'reponse-arrivee' ? 'Jouez une réponse, ou passez pour résoudre la capacité.'
+          : etape === 'fin' ? 'Passez pour commencer votre tour.'
+            : etape === 'blocage' ? 'Jouez une réponse, ou passez pour résoudre l’attaque.'
             : carte && !cardById(carte)?.ascension && nombreSacrificesCarte(carte) > retourMobaChoisi.length ? 'Choisissez dans votre main la ou les cartes à remettre dans le deck pour invoquer.'
             : carte && cardById(carte)?.ascension && nombreSacrificesCarte(carte) > sacrificesChoisis.length ? 'Choisissez vos créatures dégagées comme matériaux d’Ascension.'
             : carte ? 'Choisissez une case illuminée pour invoquer votre créature.'
@@ -2235,7 +2234,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           onMouseEnter={(event) => onHoverHand?.(card, event)} onMouseLeave={onLeaveHoverHand}
           onFocus={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onHoverHand?.(card, event); }}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeaveHoverHand?.(); }}>
-          <button type="button" className={`moba__card moba__real-hand rpg-hand__card rpg-hand__card--img${creature ? ' rpg-hand__card--type-creature' : ''} rpg-hand__card--elem-${card.element} ${cardFrameClass(card)} ${cardMotifClass(card)}${mythiqueCreature ? ' is-mythique-creature' : ''}${selected ? ' is-selected is-targeting' : ''}${eteinte ? ' is-unplayable' : ' is-playable'}${specialementJouable ? ' is-special-ambush' : ''}`} style={{ '--rpg-frame-color': cardFrameColor(card) }} data-card-id={id} aria-disabled={disabled || undefined} aria-description={raison ?? undefined} draggable={Boolean(peutGlisserCarte)} onPointerDown={peutGlisserCarte ? (event) => glisserTactile(event, { type: 'creature', id }) : undefined} onDragStart={peutGlisserCarte ? (event) => glisserSouris(event, { type: 'creature', id }) : undefined} onDragEnd={finGlissement} aria-label={`${card.name}${magieFamille(card) ? `, ${magieFamille(card) === 'rapide' ? 'Magie Rapide' : 'Sorcellerie'}` : ''}${card.cost != null ? `, coût imprimé ${card.cost}` : ''}, ${card.text || 'aucune capacité'}`}  aria-pressed={selected} onClick={() => { if (disabled) { expliquerCarte(id); return; } expliquerCarte(null); if (cibleRetourMoba) { setRetourMobaChoisi(retourMobaChoisi.includes(id) ? retourMobaChoisi.filter((x) => x !== id) : [...retourMobaChoisi, id]); return; } jouerCarte(id, index); }}>
+          <button type="button" className={`moba__card moba__real-hand rpg-hand__card rpg-hand__card--img${creature ? ' rpg-hand__card--type-creature' : ''} rpg-hand__card--elem-${card.element} ${cardFrameClass(card)} ${cardMotifClass(card)}${mythiqueCreature ? ' is-mythique-creature' : ''}${selected ? ' is-selected is-targeting' : ''}${eteinte ? ' is-unplayable' : ' is-playable'}${specialementJouable ? ' is-special-ambush' : ''}`} style={{ '--rpg-frame-color': cardFrameColor(card) }} data-card-id={id} aria-disabled={disabled || undefined} aria-description={raison ?? undefined} draggable={Boolean(peutGlisserCarte)} onPointerDown={peutGlisserCarte ? (event) => glisserTactile(event, { type: 'creature', id }) : undefined} onDragStart={peutGlisserCarte ? (event) => glisserSouris(event, { type: 'creature', id }) : undefined} onDragEnd={finGlissement} aria-label={`${card.name}${magieFamille(card) ? `, ${magieFamilleInfo(card).label}` : ''}${card.cost != null ? `, coût imprimé ${card.cost}` : ''}, ${card.text || 'aucune capacité'}`}  aria-pressed={selected} onClick={() => { if (disabled) { expliquerCarte(id); return; } expliquerCarte(null); if (cibleRetourMoba) { setRetourMobaChoisi(retourMobaChoisi.includes(id) ? retourMobaChoisi.filter((x) => x !== id) : [...retourMobaChoisi, id]); return; } jouerCarte(id, index); }}>
             <img draggable="false" className="rpg-hand__img" src={cardArt(id)} alt="" aria-hidden="true" />
             <RpgCadreCarte carte={card} longue />
             <span className="rpg-hand__title"><ManaCost carte={card} showElement={false} /></span>
