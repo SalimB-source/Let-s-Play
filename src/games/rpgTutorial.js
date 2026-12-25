@@ -618,7 +618,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: CIBLE_STRUCTURE,
         eyebrow: 'RÈGLE · LES NIVEAUX',
         title: 'Six niveaux, de plus en plus chers',
-        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun ajoute 1 or par tour, jusqu’à ${rpgOrDuNiveau(RPG_STRUCTURE_NIVEAU_MAX)} au lvl ${RPG_STRUCTURE_NIVEAU_MAX}, et le bonus de vos créatures grandit aussi. Vous pouvez améliorer votre Structure une fois par tour.`,
+        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun rapporte plus d’or par tour, jusqu’à ${rpgOrDuNiveau(RPG_STRUCTURE_NIVEAU_MAX)} au lvl ${RPG_STRUCTURE_NIVEAU_MAX}, et le bonus de vos créatures grandit aussi. Vous pouvez améliorer votre Structure une fois par tour.`,
         nextLabel: 'Finir le tour',
         side: 'top',
       },
