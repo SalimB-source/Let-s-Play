@@ -133,6 +133,19 @@ game entirely.
 - **Volume** : 0.62, sous le même contrôle de volume et de sourdine que les autres
   échantillons du duel.
 
+## Le Sablier — ouverture des boosters
+
+`booster-dechire.wav`, `cartes-posees.wav` et `coffret-ouvre.wav` : synthèse
+originale hors ligne, sans source externe, par `tools/make-sons-ouverture.mjs`
+(`--verifier` contrôle leur reproductibilité).
+
+`public/coffret-du-souk.webp` et `public/coffret-du-souk-eveille.webp` : le
+Coffret du Souk, fermé puis éveillé. Modélisé et rendu pour le jeu avec Blender
+par `tools/coffret/rendre-coffret.py`, sans image tierce. L'intérieur n'existe pas :
+le coffret vole en éclats, découpés dans cette même image.
+`public/dos-de-carte.jpg`, le dos de toutes les cartes, vient du même atelier par
+`tools/coffret/rendre-dos-de-carte.py`.
+
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
 Cliquetis métallique original, produit hors ligne par

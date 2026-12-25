@@ -5918,12 +5918,13 @@ main du sorcier — étaient dessinées **en CSS** : un dégradé rouge-noir, un
 trame diagonale, et un losange `◈` posé en `::after` au milieu de chaque carte
 de la main adverse. Correct, mais générique : rien n'y disait Bab El.
 
-Elles portent désormais un **vrai dos gravé** (`public/dos-de-carte.jpg`) : la
-rune du Sablier — deux traits croisés en X qui descendent se refermer en
-losange, comme un sablier étiré — tracée à l'or sur l'oxblood de la table, dans
-un double filet doré à pointes de diamant. Le motif est dessiné pour tenir à
-**43 × 58 pixels**, la taille réelle d'une carte de la pile : un seul symbole
-centré, très contrasté, aucun détail fin.
+Elles portent désormais un **vrai dos gravé** (`public/dos-de-carte.jpg`) : le
+sablier du jeu dans un médaillon d'or, sur une laque grenat cernée d'un cadre
+doré, assorti au Coffret du Souk. L'image est rendue sous Blender par
+`tools/coffret/rendre-dos-de-carte.py`, au format exact d'une carte pour que le
+cadre ne soit jamais rogné. Le médaillon reste lisible à **43 × 58 pixels**, la
+taille réelle d'une carte de la pile. Duel, MOBA, profil et ouverture des
+boosters montrent le même dos.
 
 **Le chemin passe par une variable CSS.** Le site vit sous `/Let-s-Play/` hors
 Vercel, et une feuille de style ne sait pas calculer `BASE_URL`. La racine du
