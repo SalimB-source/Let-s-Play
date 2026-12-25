@@ -12567,7 +12567,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: inset 0 0 0 1px rgba(110, 240, 255, .35), inset 0 0 14px rgba(70, 210, 255, .28);
   --glitch-cycle: 3.4s;
 }
-/* Copies de l'illustration : même cadrage que `.rpg-card__img`. */
+/* Copies de l'illustration : même cadrage que `.rpg-card__img`, que les faces
+   modernes précisent dans `rpg-carte-moderne.css`. */
 .rpg-card__glitch img {
   position: absolute;
   inset: 0;
@@ -12587,10 +12588,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   isolation: isolate;
   mix-blend-mode: screen;
   opacity: .32;
+  /* La teinte s'arrête à la fenêtre de l'illustration, sans couvrir le cadre. */
+  background-clip: content-box;
 }
 .rpg-card__glitch-rgb > img { mix-blend-mode: multiply; }
-.rpg-card__glitch-rgb--cyan { background: #00f0ff; translate: -1px 0; animation: rpg-glitch-rgb-cyan var(--glitch-cycle) steps(1, end) infinite; }
-.rpg-card__glitch-rgb--magenta { background: #ff2bd6; translate: 1px 0; animation: rpg-glitch-rgb-magenta var(--glitch-cycle) steps(1, end) infinite; }
+.rpg-card__glitch-rgb--cyan { background-color: #00f0ff; translate: -1px 0; animation: rpg-glitch-rgb-cyan var(--glitch-cycle) steps(1, end) infinite; }
+.rpg-card__glitch-rgb--magenta { background-color: #ff2bd6; translate: 1px 0; animation: rpg-glitch-rgb-magenta var(--glitch-cycle) steps(1, end) infinite; }
 @keyframes rpg-glitch-rgb-cyan {
   0%, 61%, 66%, 71%, 100% { translate: -1px 0; opacity: .32; }
   62% { translate: -5px 1px; opacity: .7; }

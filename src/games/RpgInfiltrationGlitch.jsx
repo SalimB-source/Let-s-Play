@@ -3,7 +3,7 @@
 // balayage, et par salves irrégulières l'illustration se décale en tranches
 // avec une aberration chromatique cyan / magenta et quelques pixels morts.
 // Les copies de l'illustration reprennent exactement le cadrage de
-// `.rpg-card__img` (plein cadre, `object-fit: cover`) pour rester alignées.
+// `.rpg-card__img` (`rpg-carte-moderne.css`) pour rester alignées.
 const TRANCHES = [1, 2, 3, 4];
 
 export default function RpgInfiltrationGlitch({ src }) {

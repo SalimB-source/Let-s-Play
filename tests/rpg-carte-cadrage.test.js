@@ -24,6 +24,20 @@ test('sur la table, la peinture tient dans la fenêtre du cadre, tête comprise'
   assert.match(lire('src/games/rpg-carte-moderne.css'), /data-cadre='table'\]\) > img:not\(#carte-moderne\) \{\s*box-sizing: border-box;\s*padding: 4\.6cqw 4\.6cqw 3cqw;\s*object-fit: cover;\s*object-position: 50% 0;/);
 });
 
+test('au survol, la peinture garde sa hauteur de repos', () => {
+  const [, etapes] = lire('src/games/rpg-cadre-carte.css').match(/@keyframes rpg-cadre-peinture-flottante \{([\s\S]*?)\n\}/);
+  const positions = [...etapes.matchAll(/object-position: \S+ ([^;]+);/g)].map(([, y]) => y);
+  assert.deepEqual(positions, ['0', '0']);
+});
+
+test('les copies de l’hologramme d’Infiltration suivent le cadrage de l’illustration', () => {
+  const css = lire('src/games/rpg-carte-moderne.css');
+  for (const face of ["data-cadre='carte'", "data-format='long'", "data-cadre='table'"]) {
+    const hote = `:is(body, #carte-moderne) :has(> .rpg-face-moderne[${face}])`;
+    assert.ok(css.includes(`${hote} > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),\n${hote} > img:not(#carte-moderne) {`), face);
+  }
+});
+
 test('la face écrite applique le cadrage de son illustration', () => {
   assert.match(lire('src/games/rpg-carte-moderne.css'), /object-position: 50% calc\(var\(--cadrage, 0\) \* -1\.1cqw\);/);
   assert.match(lire('src/games/RpgCadreCarte.jsx'), /import '\.\/rpg-cadrage-illustrations\.css';/);

@@ -25,7 +25,10 @@
 }
 .rpg-face-moderne[data-cadre='table'] { background-image: var(--cadre-table); }
 /* L'illustration se cale dans la chambre haute, centrée sur son sujet : elle y
-   mesure 88 cqw sur 110, et `--cadrage` (rpg-cadrage-illustrations.css) la remonte. */
+   mesure 88 cqw sur 110, et `--cadrage` (rpg-cadrage-illustrations.css) la remonte.
+   Les copies de l'hologramme d'Infiltration suivent le même cadrage, sinon
+   elles dédoublent le personnage. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > img:not(#carte-moderne) {
   box-sizing: border-box;
   padding: 5% 6% 14%;
@@ -36,13 +39,20 @@
    21 cqw, remonte moins la peinture pour garder le sujet en son milieu, et
    jamais au point d'en découvrir le bas. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']):not(#carte-moderne) { aspect-ratio: 2 / 3; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']) > img:not(#carte-moderne) {
   --cadrage-haut: calc(var(--cadrage, 0) * 1.1cqw);
   padding-bottom: 35%;
   object-position: 50% calc(-1 * max(min(0cqw, var(--cadrage-haut)), min(var(--cadrage-haut) - 10.5cqw, 32cqw)));
 }
+/* L'hologramme s'arrête au-dessus du nom : le texte reste net. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']) > .rpg-card__glitch > :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche) {
+  -webkit-mask-image: linear-gradient(#000 54.4%, transparent 0);
+  mask-image: linear-gradient(#000 54.4%, transparent 0);
+}
 /* Sur la table, la peinture tient entière dans la fenêtre : une tête peinte tout
    en haut ne passe plus sous le cadre. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > img:not(#carte-moderne) {
   box-sizing: border-box;
   padding: 4.6cqw 4.6cqw 3cqw;
