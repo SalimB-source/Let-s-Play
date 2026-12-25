@@ -125,15 +125,14 @@ export const RPG_PLATEAUX = [
     fichier: 'plateau-village-viking-4k-v4.jpg',
     resume: 'Un village viking sous la neige, vu strictement d’en haut à 90°, en plan orthographique à vol d’oiseau : au centre, une vaste place ronde de dalles givrées, nue pour accueillir les cartes, autour d’un drakkar gravé dans la pierre que cernent des entrelacs et huit boucliers. De chaque côté, les toits de chaume enneigés de deux maisons longues, leurs tonneaux, leurs bûches, leurs enclumes et quatre braseros rougeoyants ; tout au bord, deux bras de fjord charrient leurs glaçons.',
   },
-  // Un second terrain nordique, choisi dans le profil : les decks de Neige
-  // conservent le Village Viking comme terrain attitré.
+  // Un second terrain nordique : la table de la Valkyrie, au 3e étage de la Tour
+  // du Fjord. Les autres decks de Neige gardent le Village Viking.
   {
     id: 'champ-de-bataille-viking',
-    choixSeulement: true,
     nom: 'Le Champ de bataille viking',
     lieu: 'Au nord du fjord, la lice des clans sous le ciel de cendre',
-    fichier: 'plateau-champ-de-bataille-viking-4k-v2.jpg',
-    resume: 'Une lice viking vue parfaitement de dessus, sous un ciel froid : une vaste arène de pierre bleutée, sobre et dégagée pour lire les cartes, cerclée d’entrelacs nordiques. Au milieu, un Valknut — trois triangles entrelacés — est discrètement gravé dans la pierre. Sur les bords, des palissades, des boucliers ronds, des haches, des lances brisées, des bannières au corbeau et des plaques de neige. Des plumes claires et noires flottent doucement dans le vent, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
+    fichier: 'plateau-champ-de-bataille-viking-4k-v3.jpg',
+    resume: 'Une lice viking au matin, vue de dessus à 90°, une fois la bataille finie : au milieu, un Valknut — trois triangles entrelacés — d’argent terni, serti dans un disque de granit cerclé d’entrelacs et de huit ombons de fer. De chaque côté, boucliers fendus, haches croisées, lance, épée, casque, corne, tambour et bannières déchirées, entre deux bandes de hautes herbes couchées par le vent. Des plumes claires et noires flottent doucement, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
   },
   {
     id: 'ruines-de-tipaza',
@@ -310,8 +309,8 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'essai-mana-vampires': 'necropole-des-dalles',
   // Campagne (clés de `RPG_STORY_DECKS`) : la Souffleuse tient la piste de
   // caravane du deck hybride dont elle vient ; le Grand Horloger, lui, reçoit
-  // dans la salle haute de la Chambre, sur la table d'origine. Les quatre
-  // étages de la Tour du Fjord se battent au village viking.
+  // dans la salle haute de la Chambre, sur la table d'origine. La Tour du
+  // Fjord se bat au village viking, sauf la Valkyrie (étage 3), sur la lice.
   'souffleuse-de-verre': 'caravane-de-gourara',
   'grand-horloger': 'table-des-heures',
   // Les Tours, étage par étage (rpgDeckRecipes.js `rampeEtage`) : chaque
@@ -335,7 +334,7 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'marche-des-ranscons': 'navire-pirate',
   'flotte-du-rais': 'navire-pirate',
   'amiral-des-deux-mers': 'navire-pirate',
-  'valkyrie-du-fjord': 'village-viking',
+  'valkyrie-du-fjord': 'champ-de-bataille-viking',
   'peseuse-des-ames': 'necropole-des-dalles',
   'gardes-du-fjord': 'village-viking',
   'meute-des-neiges': 'village-viking',
@@ -448,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-23';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-24';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

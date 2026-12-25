@@ -138,7 +138,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-23/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-24/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -385,7 +385,8 @@ test('chaque deck de la campagne impose un plateau connu', () => {
   }
   // Le Grand Horloger reçoit dans la salle haute de la Chambre.
   assert.equal(plateauDeDeck('grand-horloger').plateau.id, 'table-des-heures');
-  // Les étages de la Tour du Fjord se battent au village viking.
+  // La Tour du Fjord se bat au village viking, sauf la Valkyrie, sur la lice.
+  assert.equal(plateauDeDeck('valkyrie-du-fjord').plateau.id, 'champ-de-bataille-viking');
   for (const cle of ['gardes-du-fjord', 'meute-des-neiges', 'serment-des-neuf-hivers', 'maitre-des-neuf-hivers']) {
     assert.equal(plateauDeDeck(cle).plateau.id, 'village-viking', `${cle} se bat au village viking`);
   }

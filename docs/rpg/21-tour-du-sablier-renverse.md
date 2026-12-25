@@ -47,7 +47,8 @@ montée.
 ### Le plateau de la tour — Le Sablier renversé
 
 Contrairement aux autres tours, qui reçoivent chacune sur **un** terrain
-attitré (`village-viking` pour le Fjord, `cercle-des-corbeaux` pour le
+attitré (`village-viking` pour le Fjord, sauf la
+Valkyrie sur `champ-de-bataille-viking`, `cercle-des-corbeaux` pour le
 Corbeau…), la tour terminale n'empruntait jusqu'ici les terrains de ses
 identités : Erg pour la Dame aux ailes d'or, Cour de l'Empereur pour
 Kagutsuchi, etc. Elle a désormais **son propre plateau**, et ses sept étages
