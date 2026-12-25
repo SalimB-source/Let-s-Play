@@ -415,7 +415,7 @@ test('un renvoi réel fait apparaître le tourbillon bleu sur l’ancienne case 
   }, { onPlaySfx: (son) => sons.push(son) });
 });
 
-test('la Guetteuse exilant une alliée déclenche le tourbillon blanc, pas une destruction', () => {
+test('la Guetteuse exilant une alliée ouvre un trou noir, pas une destruction', () => {
   const sons = [];
   return plateau(async ({ duel, engine, core, render, click }) => {
     duel.joueur.main = ['ashigaru-des-braises']; duel.joueur.mana.braise = 30;
@@ -432,7 +432,9 @@ test('la Guetteuse exilant une alliée déclenche le tourbillon blanc, pas une d
     assert.ok(duel.joueur.exil.includes(cible.carteId));
     const effet = document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`);
     assert.ok(effet); assert.equal(effet.dataset.rpgBounceFx, 'exil');
-    assert.ok(effet.classList.contains('rpg-tourbillon-eau--exil'));
+    assert.ok(effet.classList.contains('rpg-trou-noir'));
+    assert.ok(effet.querySelector('.rpg-trou-noir__carte img') && effet.querySelector('.rpg-trou-noir__coeur'), 'le trou noir absorbe la carte');
+    assert.equal(document.querySelector('.rpg-tourbillon-eau'), null);
     assert.ok(effet.closest('.moba__lane[aria-label="Voie droite"] .moba__side--joueur'));
     assert.equal(sons.filter((son) => son === 'cold_wind').length, 1);
     assert.equal(sons.includes('destruction_hit'), false);

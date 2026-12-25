@@ -13,7 +13,8 @@
  *   aux grandes arrivées, qui coûtent cher et ne se jouent qu'une fois : un
  *   effet rechargeable garde une seule rangée ;
  * - `carre` — une **zone de quatre** (deux colonnes × les deux lignes d'un
- *   camp) : le nuage de cendres, le verglas, la neige noire, l'embuscade.
+ *   camp), pour les fiches de sorts archivées. Aucune créature ne vise un
+ *   carré : celle qui reprend un de ces sorts choisit une rangée.
  *
  * Une carte absente de la table garde son effet global : rien ne change pour
  * elle.
@@ -42,17 +43,16 @@ export const RPG_ZONE_CARTES = Object.freeze({
   'hibou-archer-des-ramures': { forme: 'rangee' },
   'chevalier-serpent-des-salines': { forme: 'rangee' },
   'polypheme-le-cyclope': { forme: 'deux-rangees' },
-  'braisier-du-souk': { forme: 'carre' },
-  'valkyrie-des-glaces': { forme: 'carre' },
-  'sanguinaire-des-dunes': { forme: 'carre' },
+  'braisier-du-souk': { forme: 'rangee' },
+  'valkyrie-des-glaces': { forme: 'rangee' },
+  susanoo: { forme: 'rangee' },
+  'traqueuse-du-givre-silencieux': { forme: 'rangee' },
+  'sanguinaire-des-dunes': { forme: 'rangee' },
   'geant-des-banquises': { forme: 'rangee' },
   'le-cavalier-du-bucher': { forme: 'rangee' },
   'le-cavalier-du-ressac-gele': { forme: 'deux-rangees' },
   leviathan: { forme: 'deux-rangees' },
-  'celui-qui-juge': { forme: 'carre' },
-  'tour-des-tenebres': { forme: 'carre' },
-  'tin-hinan': { forme: 'carre' },
-  'le-cavalier-des-dunes-gelees': { forme: 'carre' },
+  'tour-des-tenebres': { forme: 'rangee' },
 });
 
 /** La forme de zone d'une carte, ou `null` si son effet reste global. */
@@ -75,5 +75,5 @@ export function campDeZoneImpose(effet, cote = 'joueur') {
 /** L'arrivée de cette carte demande-t-elle une rangée au joueur ? */
 export function arriveeChoisitRangee(carte) {
   return Boolean(carte?.arrivee) && zoneFormeCarte(carte.id) === 'rangee'
-    && (carte.arrivee.cible === 'toutes-creatures' || carte.arrivee.cible === 'toutes-autres');
+    && ['toutes-creatures', 'toutes-autres', 'creatures-adverses'].includes(carte.arrivee.cible);
 }

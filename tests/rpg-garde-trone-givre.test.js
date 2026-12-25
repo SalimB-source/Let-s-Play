@@ -24,6 +24,9 @@ test('Le Garde Viking et Vampire a coût 3, 2/4, Défenseur et Furie 1', () => {
   assert.ok(cardHasPrintedType(c, 'Viking') && cardHasPrintedType(c, 'Vampire'));
   assert.ok(existsSync(new URL(`../public/cards/${id}.jpg`, import.meta.url)));
 });
+test('Poigne de givre du Garde inflige 1 dégât et gèle', () => {
+  assert.deepEqual(cardById(id).activation.effet, { type: 'degats', amount: 1, cible: 'creature', gel: true });
+});
 test('Furie 1 accorde +1 attaque pendant que le Garde est blessé', () => {
   const d = duel(); d.joueur.main.push(id); const garde = rpgJouerCreature(d, 'joueur', id).entite;
   assert.equal(garde.atk, 2);

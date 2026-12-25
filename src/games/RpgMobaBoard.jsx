@@ -441,7 +441,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   // L'entrée ne se montre qu'après l'éventuel rituel de sacrifice.
   const [entreesVisuelles, ajouterEntrees, effacerEntrees] = useEffetsTemporairesMoba(3000);
   const [conquetesVisuelles, ajouterConquetes, effacerConquetes] = useEffetsTemporairesMoba(1500);
-  const [sortiesVisuelles, ajouterSorties, effacerSorties] = useEffetsTemporairesMoba(1100);
+  const [sortiesVisuelles, ajouterSorties, effacerSorties] = useEffetsTemporairesMoba(1300);
   const [mouvementsCartes, ajouterMouvementsCartes, effacerMouvementsCartes] = useEffetsTemporairesMoba(1500);
   const duelCartesPrecedent = useRef(null);
   const sequenceCartes = useRef(0);

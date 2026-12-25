@@ -154,15 +154,17 @@ test('Dune se sacrifie et blesse les adversaires de toutes les voies', () => {
 });
 
 
-test('Braisier : activation dans sa voie et dégâts à la voie adverse', () => {
+test('Braisier : toute la rangée adverse, et dégâts à la voie de la source', () => {
   const d = partie(); const source = poser(d, 'joueur', 'braisier-du-souk', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left'); cible.pv = 8; cible.pvMax = 8; cible.def = 8;
   const loin = poser(d, 'sorcier', 'chien-du-guet', 'right');
   d.tour = 'joueur'; d.sorcier.main = [];
+  const droite = d.moba.lanes.find(v => v.id === 'right').hp.sorcier;
   const hp = d.moba.lanes.find(v => v.id === 'left').hp.sorcier;
-  const [avant, horsVoie] = [cible.pv, loin.pv];
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(cible.pv, avant - 1); assert.equal(loin.pv, horsVoie);
+  const [avant, autreVoie] = [cible.pv, loin.pv];
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null, zone: { forme: 'rangee-moba', camp: 'sorcier' } }).ok);
+  assert.equal(cible.pv, avant - 1); assert.equal(loin.pv, autreVoie - 1);
+  assert.equal(d.moba.lanes.find(v => v.id === 'right').hp.sorcier, droite);
   assert.equal(d.moba.lanes.find(v => v.id === 'left').hp.sorcier, hp - 1);
   assert.ok(rpgMobaPlacementCoherent(d));
 });

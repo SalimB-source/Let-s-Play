@@ -37,7 +37,7 @@ export function rpgMobaNotesCarte(carte) {
       notes.push('Effet activé : la position de la créature adverse ne limite pas le choix.');
     }
   }
-  if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
+  if (carte.id === 'dune-marchante') notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
   if (zoneFormeCarte(carte.activation?.zoneCarteId ?? carte.activation?.sortAssocie) === 'rangee')
     notes.push('Effet activé : en Conquête, chaque camp n’a qu’une rangée ; l’effet la couvre entière, dans toutes les voies actives.');

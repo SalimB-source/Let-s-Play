@@ -1,3 +1,4 @@
+import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
@@ -1051,7 +1052,7 @@ const RPG_CREATURE_CARDS_BASE = [
     activation: { nom: 'Frappe du fjord', cible: 'creature', effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
     element: 'neige', cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Guerrier viking', defenseur: true, furie: 1,
-    text: 'Défenseur. Furie 1 — Tant qu’il est blessé, il gagne +1/+0.',
+    text: 'Défenseur. Furie 1 — Tant qu’il est blessé, il gagne +1/+0 et perd Défenseur.',
     flavor: 'Sur la crête gelée, son bouclier est la dernière porte du fjord.',
   },
   {
@@ -1345,11 +1346,11 @@ const RPG_CREATURE_CARDS_BASE = [
   ...RPG_CORBEAU_CREATURES,
   {
     id: 'garde-du-trone-givre', set: 'soldats-de-la-lune', name: 'Garde du trône givré',
-    activation: { nom: 'Poigne de givre', cible: 'creature', effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
+    activation: { nom: 'Poigne de givre', cible: 'creature', effet: { type: 'degats', amount: 1, cible: 'creature', gel: true } },
     element: 'neige', colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
     cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Viking et Vampire', defenseur: true, furie: 1,
-    text: 'Défenseur. Furie 1 — Tant qu’elle est blessée, elle gagne +1/+0.',
+    text: 'Défenseur. Furie 1 — Tant qu’elle est blessée, elle gagne +1/+0 et perd Défenseur.',
     flavor: 'Il ne cède pas le passage, même quand la glace se teinte de rouge.',
   },
   {
@@ -1408,7 +1409,7 @@ const RPG_CREATURE_CARDS_BASE = [
     cost: 3, atk: 3, def: 2, rarity: 'mythique', typeLine: 'Créature — Humain et Vampire',
     arrivee: { type: 'degats', amount: 1, amountSiBlessee: 2, cible: 'toutes-creatures' },
     coupCritique: { chance: 0.08, fois: 2 },
-    text: 'À son arrivée : il inflige 1 dégât à chaque créature adverse, ou 2 dégâts à celles qui sont déjà blessées. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'À son arrivée : il inflige 1 dégât à chaque créature d’une rangée adverse au choix, ou 2 dégâts à celles qui sont déjà blessées. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Dans le sable brûlant, la nuit a soif.',
   },
   {
@@ -1783,7 +1784,7 @@ export const RPG_TOUR_CARDS = [
     defenseur: true,
     clairvoyance: true,
     arrivee: { type: 'destruction-coutmax', coutMax: 2, cible: 'creatures-adverses' },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : les créatures adverses de coût 2 ou moins sont détruites.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : les créatures de coût 2 ou moins d’une rangée adverse au choix sont détruites.',
     flavor: 'L’ombre qu’elle projette étouffe toute lumière.',
   },
 ];
@@ -3161,6 +3162,8 @@ export const RPG_CREATURE_CARDS = RPG_CREATURE_CARDS_BASE.map((carte) => {
   return { ...carte, activation: {
     nom: sort.name, cible, effet, ...(sort.prixPv ? { prixPv: sort.prixPv } : {}),
     ...carte.activation, sortAssocie: sortId, transfertSort: true,
+    // La zone de la créature prime sur celle du sort archivé.
+    ...(zoneFormeCarte(carte.id) ? { zoneCarteId: carte.id } : {}),
   } };
 });
 

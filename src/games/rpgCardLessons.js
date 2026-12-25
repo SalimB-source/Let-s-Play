@@ -78,7 +78,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['geant-des-banquises', 'valkyrie-des-glaces', 'poigne-de-givre'],
     title: 'Des dégâts qui peuvent geler',
-    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. La capacité activée de la Valkyrie des glaces, Verglas, inflige 2 dégâts aux créatures d’un carré et gèle les survivantes. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
+    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. La capacité activée de la Valkyrie des glaces, Verglas, inflige 2 dégâts à chaque créature d’une rangée adverse au choix et gèle les survivantes. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
   },
   {
     id: 'contresorts',
@@ -211,7 +211,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['loup-des-neiges', 'berserk-des-trois-hivers', 'jarl-au-marteau-de-guerre', 'valkyrie-au-corbeau'],
     title: 'Furie suit la blessure',
-    text: 'Une créature avec Furie X gagne +X/+0 tant qu’elle est blessée, hors armure des armes. Les bonus de défense conservent ses blessures et n’éteignent pas sa Furie. Seul un soin qui referme toutes ses blessures retire ce bonus ; une nouvelle blessure le rallume.',
+    text: 'Une créature avec Furie X gagne +X/+0 tant qu’elle est blessée, hors armure des armes. Les bonus de défense conservent ses blessures et n’éteignent pas sa Furie. Tant que sa Furie est active, elle perd Défenseur : elle ne protège plus son camp et peut attaquer. Seul un soin qui referme toutes ses blessures éteint sa Furie ; une nouvelle blessure la rallume.',
   },
   {
     id: 'harakiri',

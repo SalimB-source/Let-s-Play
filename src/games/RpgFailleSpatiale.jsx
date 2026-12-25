@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cardArtEntite } from './rpgCardArt.js';
+import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
 import './rpg-faille-spatiale.css';
 
 export const DUREE_FAILLE_SPATIALE = 1200;
@@ -20,6 +21,21 @@ export function rectangleCaseFaille(surface, cote, index, moba = false) {
     : null;
 }
 
+/** Sur la table classique les cases ne sont pas dessinées : la carte de la
+ * victime, ou la pile qui la contient, donne sa place. */
+function rectanglesCreatures(surface) {
+  const places = new Map();
+  for (const hote of surface?.querySelectorAll('[data-entity-id], [data-entites-pile]') ?? []) {
+    const rect = (hote.querySelector('.rpg-card') ?? hote).getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) continue;
+    const place = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width, height: rect.height };
+    const { entityId, entitesPile } = hote.dataset;
+    if (entityId) places.set(entityId, place);
+    for (const id of entitesPile?.split(' ') ?? []) if (id && !places.has(id)) places.set(id, place);
+  }
+  return places;
+}
+
 function Portail({ position, arrivee = false }) {
   return <span className={`rpg-faille__portail${arrivee ? ' rpg-faille__portail--arrivee' : ''}`}
     style={{ left: position.x, top: position.y, '--faille-largeur': `${position.width}px`, '--faille-hauteur': `${position.height}px` }}>
@@ -35,8 +51,12 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
   const derniere = useRef(duel.combatAnimationSeq ?? 0);
   const partie = useRef(duel);
   const timers = useRef(new Set());
+  const places = useRef(new Map());
   const [effets, setEffets] = useState([]);
   useLayoutEffect(() => {
+    // Les places d'avant ce rendu situent une victime qui vient de mourir.
+    const avant = places.current;
+    if (!duel.moba) places.current = rectanglesCreatures(surfaceRef?.current);
     if (partie.current !== duel) {
       // Une vue PvP est remplacée à chaque réception : les numéros restent
       // monotones. Une vraie nouvelle partie repart de zéro.
@@ -49,7 +69,8 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
     const surface = surfaceRef?.current;
     const ajouts = nouveaux.filter(e => ['faille-spatiale', 'slash-creature', 'bouclier-detruit'].includes(e.type)).flatMap(e => {
       if (['slash-creature', 'bouclier-detruit'].includes(e.type)) {
-        const impact = rectangleCaseFaille(surface, e.cote, e.emplacement, Boolean(duel.moba));
+        const impact = rectangleCaseFaille(surface, e.cote, e.emplacement, Boolean(duel.moba))
+          ?? (e.critique && !duel.moba ? places.current.get(String(e.entiteId)) ?? avant.get(String(e.entiteId)) : null);
         return impact ? [{ ...e, impact }] : [];
       }
       const origine = rectangleCaseFaille(surface, e.cote, e.origine, Boolean(duel.moba));
@@ -68,9 +89,11 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
   });
   useLayoutEffect(() => () => { for (const timer of timers.current) window.clearTimeout(timer); timers.current.clear(); }, []);
   if (!effets.length || typeof document === 'undefined') return null;
+  // En plein écran, seul le contenu de l'élément agrandi est dessiné.
   return createPortal(<div className="rpg-faille" aria-hidden="true" data-faille-spatiale="">
     {effets.map(e => {
       if (e.type === 'bouclier-detruit') return <BouclierDetruit key={e.id} position={e.impact} />;
+      if (e.type === 'slash-creature' && e.critique) return rpgAnimationsReduites() ? null : <CoupCritiqueX key={e.id} position={e.impact} />;
       if (e.type === 'slash-creature') return <SlashCreature key={e.id} position={e.impact} />;
       const cible = e.cible ?? { x: e.destination.x, y: e.destination.y - 100 };
       const dx = cible.x - e.destination.x, dy = cible.y - e.destination.y;
@@ -85,7 +108,7 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
         {e.cible && <span className="rpg-faille__impact" style={{ left: cible.x, top: cible.y }}><i /><i /><i /></span>}
       </div>;
     })}
-  </div>, document.body);
+  </div>, document.fullscreenElement ?? document.webkitFullscreenElement ?? document.body);
 }
 
 
@@ -99,6 +122,25 @@ export function SlashCreature({ position }) {
   </span>;
 }
 
+/** Coup critique reçu : deux entailles l'une après l'autre forment un X, puis
+ * le croisement éclate. Remplace le slash simple sur la case de la victime. */
+export function CoupCritiqueX({ position }) {
+  const duree = Math.min(dureeAnimation(950), DUREE_FAILLE_SPATIALE - 50);
+  return <span className="rpg-critique-x" data-critique-x="" style={{ left: position.x, top: position.y, '--critique-x-duree': `${duree}ms`,
+    width: Math.max(76, position.width * 1.2), height: Math.max(100, position.height * 1.15) }}>
+    <svg viewBox="0 0 120 160">
+      {[1, 2].map((temps) => <g key={temps} transform={temps === 2 ? 'translate(120 0) scale(-1 1)' : undefined}>
+        <g className={`rpg-critique-x__entaille rpg-critique-x__entaille--${temps}`}>
+          <path className="rpg-critique-x__plaie" d="M118 1Q82 62 2 159Q40 104 118 1Z" />
+          <path className="rpg-critique-x__lame" d="M118 1Q74 70 2 159Q48 94 118 1Z" />
+        </g>
+      </g>)}
+      <circle className="rpg-critique-x__onde" cx="60" cy="80" r="30" />
+      <path className="rpg-critique-x__eclat" d="M60 38 65 73 98 80 65 87 60 122 55 87 22 80 55 73Z" />
+      <path className="rpg-critique-x__etincelles" d="M60 62V30M60 98v32M44 80H12M76 80h32M49 66 32 46M71 66 88 46M49 94 32 114M71 94l17 20" />
+    </svg>
+  </span>;
+}
 
 /** Rupture volontaire du grand écu : fissure puis projection des six pans.
  * Ancré à la case, il reste visible si la Contre-attaque retire la créature. */

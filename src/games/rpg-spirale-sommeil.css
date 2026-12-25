@@ -8,7 +8,7 @@
   width: 46%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  opacity: .88;
+  opacity: .24;
   pointer-events: none;
 }
 .rpg-card__sommeil > svg {
