@@ -116,11 +116,13 @@ test('l’Ascension et le journal restent masqués en paysage', () => {
   assert.match(paysage, /\.rpg-ascension-zone, \.rpg-ascension-placement\),[^{]*\.rpg-console-log \{\s*display: none;/);
 });
 
-test('la vie est une barre fine et seule ; portrait et or suivent les piles à gauche', () => {
+test('la vie est une barre fine, portrait incrusté au bout gauche ; l’or suit les piles', () => {
   assert.match(paysage, /--pay-trait: clamp\(7px, 2vh, 12px\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /inset: 0;\s*width: 100%/);
-  assert.match(regle('> .rpg-wizard-plate > :is(.rpg-wizard-plate__avatar, .rpg-gold-counter)'), /var\(--pay-colonne\) \+ var\(--pay-piles-largeur\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /var\(--pay-avatar\) \+ 8px/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /inset: 0 auto 0 calc\(var\(--pay-avatar\) \* -\.15\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__avatar'), /calc\(var\(--pay-avatar\) \* -\.9\);\s*width: var\(--pay-avatar\);\s*height: var\(--pay-avatar\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /var\(--pay-colonne\) \+ var\(--pay-piles-largeur\)/);
+  // La colonne de la main laisse au médaillon la place qui le sépare du champ.
+  assert.match(paysage, /var\(--pay-bandeau-gauche\) - var\(--pay-bord\) - var\(--pay-avatar\) - 6px/);
   // Barre fine, cible large : le doigt vise l'adversaire autour du trait.
   assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after'), /inset: -8px -16px -5px/);
 });

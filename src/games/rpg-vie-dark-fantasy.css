@@ -1,0 +1,125 @@
+/* Les barres de vie du duel : fer forgé, vieil or et sang.
+   --------------------------------------------------------------------------
+   Cette feuille n'habille que la matière. La place et la taille des blocs
+   restent dans `rpg-duel-disposition-pc.css` (souris), `rpg-duel-paysage.css`
+   (téléphone couché) et `rpg-zones-mobile.css` (téléphone debout).
+
+   Les pièces sont dessinées dans `vie/` : `rail.svg` se répète le long de la
+   barre, `pointe.svg` la termine à droite, `anneau.svg` sertit le portrait et
+   `sang.svg` donne son grain au remplissage. */
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate {
+  --vie-haut: var(--pay-bandeau, 24px);
+  --vie-trait: var(--pay-trait, 11px);
+  --vie-pointe: calc(var(--vie-haut) * 1.8);
+  --vie-lueur: rgba(240, 178, 84, .5);
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate--ennemi { --vie-lueur: rgba(232, 62, 34, .6); }
+
+/* ── La barre ─────────────────────────────────────────────────────────── */
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie__rond {
+  height: var(--vie-haut);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  /* La pointe et les épines dépassent de la barre. */
+  overflow: visible;
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie__nappe {
+  inset: calc((100% - var(--vie-trait)) / 2) 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #050304, #1d0b0d 60%, #2b1214);
+  box-shadow: inset 0 2px 4px #000;
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie__sable {
+  background:
+    linear-gradient(90deg, transparent calc(100% - 14px), rgba(255, 128, 72, .55) calc(100% - 3px), #ffd9a8),
+    linear-gradient(180deg, rgba(255, 190, 160, .75), rgba(255, 90, 70, .18) 24%, transparent 46%, rgba(18, 0, 3, .62)),
+    url('./vie/sang.svg') 0 50% / auto 260%,
+    linear-gradient(90deg, #7d0912, #c3161c 55%, #d92722);
+  box-shadow: 0 0 9px rgba(214, 30, 24, .6);
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie.is-critique .rpg-jauge-vie__sable {
+  background:
+    linear-gradient(90deg, transparent calc(100% - 14px), rgba(255, 170, 84, .7) calc(100% - 3px), #ffe9b8),
+    linear-gradient(180deg, rgba(255, 200, 160, .75), transparent 46%, rgba(18, 0, 3, .55)),
+    url('./vie/sang.svg') 0 50% / auto 260%,
+    linear-gradient(90deg, #a1160c, #ee4a22);
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie.is-vide .rpg-jauge-vie__sable { background: none; box-shadow: none; }
+/* L'alerte de vie basse rougit le sang, pas la monture. */
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie.is-danger .rpg-jauge-vie__rond::after {
+  clip-path: inset(calc((100% - var(--vie-trait)) / 2) 0);
+}
+/* La monture passe sur le sang, sous le chiffre. */
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie__rond::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 calc(-1 * var(--vie-pointe)) 0 0;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-right-width: var(--vie-pointe);
+  background:
+    url('./vie/pointe.svg') 100% 50% / var(--vie-pointe) 100% no-repeat border-box,
+    url('./vie/rail.svg') 0 50% / auto 100% round padding-box;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .8));
+  pointer-events: none;
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] .rpg-jauge-vie__chiffre { color: #fff1d6; }
+
+/* ── Le portrait, serti au bout de la barre ───────────────────────────── */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine), (pointer: coarse) {
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] > .rpg-wizard-plate__avatar[class] {
+    border: 0;
+    border-radius: 50%;
+    outline: 0;
+    background: none;
+    box-shadow: 0 0 14px 2px var(--vie-lueur), 0 3px 9px #000;
+    overflow: visible;
+  }
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] > .rpg-wizard-plate__avatar[class] > img {
+    inset: 7%;
+    width: 86%;
+    height: 86%;
+    max-width: none;
+    /* En pixels : la destruction du portrait lit ce rayon. */
+    border-radius: 999px;
+    object-fit: cover;
+    transform: none;
+    translate: none;
+  }
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] > .rpg-wizard-plate__avatar[class]::before { content: none; }
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] > .rpg-wizard-plate__avatar[class]::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: -12%;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: url('./vie/anneau.svg') center / 100% 100% no-repeat;
+    box-shadow: none;
+    transform: none;
+    pointer-events: none;
+  }
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class] > .rpg-wizard-plate__avatar[class] > .rpg-avatar-alerte-vie {
+    inset: 7%;
+    width: auto;
+    height: auto;
+    transform: none;
+    border-radius: 50%;
+    z-index: 1;
+  }
+}
+
+/* ── Visé : la barre et le portrait s'allument, pas la plaque ─────────── */
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class]:is(.is-ciblable, .is-spell-target) {
+  --vie-lueur: #72e6d0;
+  outline: 0;
+  box-shadow: none;
+}
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class]:is(.is-ciblable, .is-spell-target) .rpg-jauge-vie__rond::before {
+  filter: drop-shadow(0 0 2px #72e6d0) drop-shadow(0 0 6px #3fc9b1);
+}
