@@ -1984,7 +1984,7 @@ for (const id of ['la-devoreuse', 'valkyrie-des-neuf-nuits', 'pere-des-corbeaux'
 });
 
 test('neutral exile enforces cost thresholds, excludes the source and permits other allies', () => {
-  for (const id of ['valkyrie-des-neuf-nuits', 'pere-des-corbeaux', 'maitre-des-corbeaux']) {
+  for (const id of ['pere-des-corbeaux', 'maitre-des-corbeaux']) {
     const duel = partieCombat(); duel.joueur.mana.neige = 15; duel.joueur.mana.tenebres = 15;
     duel.joueur.main.push('jarl-au-marteau-de-guerre', id);
     const cheap = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;

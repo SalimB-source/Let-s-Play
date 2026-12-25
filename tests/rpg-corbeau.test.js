@@ -151,8 +151,8 @@ test('les cartes du Corbeau réunissent les vocabulaires imprimés des deux coul
   const valkyrie = cardById('valkyrie-des-neuf-nuits');
   assert.equal(valkyrie.envol, true);
   assert.equal(valkyrie.furie, 2);
-  assert.deepEqual(valkyrie.arrivee, { type: 'exil', cible: 'creature', coutMax: 3 },
-    'sa révision porte le seuil d’exil de 2 à 3 manas');
+  assert.deepEqual(valkyrie.arrivee, { type: 'exil', cible: 'creature', coutMax: 3, adversaireSeulement: true, porteeGlobale: true },
+    'l’exil prend une créature adverse de coût 3 ou moins, sans limite de distance');
 
   const neige = cardById('neige-noire');
   assert.equal(neige.kind, 'magie');

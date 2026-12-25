@@ -8584,7 +8584,7 @@ export function arriveeViseSorcier(carte) {
 export function arriveeCiblePortee(carte) {
   const arrivee = carte?.arrivee;
   if (!arrivee) return null;
-  if (arrivee.type === 'exil') return 'tous';
+  if (arrivee.type === 'exil') return arrivee.adversaireSeulement ? 'ennemi' : 'tous';
   if (arrivee.type === 'combat') return arrivee.cible === 'creature' ? 'ennemi' : null;
   if (arrivee.type === 'degats') return arrivee.cible === 'creature' ? 'ennemi' : null;
   // Le Kraken ne désigne qu'un navire adverse : la table n'allume que les
@@ -9463,7 +9463,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     }
   }
   if (carte.arrivee?.type === 'exil') {
-    const creatures = [...camp.creatures, ...duel[autre(cote)].creatures];
+    const creatures = campsDePortee(cote, arriveeCiblePortee(carte)).flatMap((campCible) => duel[campCible].creatures);
     const cible = creatures.find((entite) => entite.id === cibleId);
     if (cibleId && !cible) return { ok: false, raison: 'cible' };
     if (cible && !cibleRespecteCoutMax(carte, cible)) return { ok: false, raison: 'cible' };

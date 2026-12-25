@@ -543,9 +543,9 @@ export function choisirCibleAutoIA(duel, cote, carte, options = {}) {
     const adverse = duel[autre(cote)].creatures.filter(legale)
       .map((entite) => ({ entite, score: menace(entite) + valeurEntite(entite) * 0.2 }))
       .sort((a, b) => b.score - a.score)[0]?.entite.id ?? null;
-    return adverse
-      ?? duel[cote].creatures.filter(legale)
-        .sort((a, b) => valeurEntite(a) - valeurEntite(b))[0]?.id ?? null;
+    if (adverse || carte.arrivee.adversaireSeulement) return adverse;
+    return duel[cote].creatures.filter(legale)
+      .sort((a, b) => valeurEntite(a) - valeurEntite(b))[0]?.id ?? null;
   }
   if (carte?.arrivee?.type === 'destruction-navire') {
     // Le Kraken ne peut couler qu'un navire adverse : le plus menaçant

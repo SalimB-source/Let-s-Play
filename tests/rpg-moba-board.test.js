@@ -472,7 +472,7 @@ test('drawing then discarding from an arrival leaves the human in the main phase
   }
 });
 
-for (const [id, name] of [['valkyrie-des-neuf-nuits', 'Valkyrie des neuf nuits'], ['maitre-des-corbeaux', 'LE MAÎTRE DES CORBEAUX']]) test(`${id} exile highlights legal creatures in both camps and rejects expensive targets`, async () => {
+for (const [id, name, camps] of [['valkyrie-des-neuf-nuits', 'Valkyrie des neuf nuits', 1], ['maitre-des-corbeaux', 'LE MAÎTRE DES CORBEAUX', 2]]) test(`${id} exile highlights legal creatures in ${camps === 1 ? 'the enemy camp' : 'both camps'} and rejects expensive targets`, async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
@@ -481,35 +481,32 @@ for (const [id, name] of [['valkyrie-des-neuf-nuits', 'Valkyrie des neuf nuits']
   try {
     const { default: Board } = await server.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
     const engine = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
-    const { rpgChoisirCouleurMana } = await server.ssrLoadModule('/src/games/rpgDuel.js');
     let duel;
-    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['neige', 'tenebres', 'braise'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
+    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('viking-des-neiges'), sorcierDeck: Array(30).fill('viking-des-neiges'), joueurCouleurs: ['neige', 'tenebres'], sorcierCouleurs: ['neige'], rng: () => .5 })); return duel; };
     const props = { onQuitter: () => {}, initialiser };
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Board, props)));
     const click = async (button) => { assert.ok(button); assert.equal(button.disabled, false); await act(async () => button.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))); };
     const ok = (result) => assert.equal(result.ok, true, JSON.stringify(result));
     await click(document.querySelector('.moba__mulligan .moba__primary'));
-    ok(rpgChoisirCouleurMana(duel, 'joueur', 'neige'));
-    duel.joueur.mana.braise = 15; duel.joueur.mana.neige = 15;
+    duel.joueur.or = 100;
     duel.joueur.main.push('jarl-au-marteau-de-guerre');
-    const ally = engine.rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
+    const ally = engine.rpgMobaJouerCreature(duel, 'joueur', 'viking-des-neiges', 'left', 0).entite;
     const expensive = engine.rpgMobaJouerCreature(duel, 'joueur', 'jarl-au-marteau-de-guerre', 'right', 0).entite;
     ok(engine.rpgMobaTerminerTour(duel, 'joueur')); ok(engine.rpgMobaPasserFinDeTour(duel, 'sorcier'));
-    duel.sorcier.mana.braise = 10; duel.sorcier.main = ['ashigaru-des-braises'];
-    const enemy = engine.rpgMobaJouerCreature(duel, 'sorcier', 'ashigaru-des-braises', 'right', 0).entite;
+    duel.sorcier.or = 100; duel.sorcier.main = ['viking-des-neiges'];
+    const enemy = engine.rpgMobaJouerCreature(duel, 'sorcier', 'viking-des-neiges', 'right', 0).entite;
     ok(engine.rpgMobaTerminerTour(duel, 'sorcier')); ok(engine.rpgMobaPasserFinDeTour(duel, 'joueur'));
-    ok(rpgChoisirCouleurMana(duel, 'joueur', 'neige'));
-    duel.joueur.mana.neige = 15; duel.joueur.mana.tenebres = 15; duel.joueur.main = [id];
+    duel.joueur.or = 100; duel.joueur.main = [id];
     await act(async () => root.render(React.createElement(Board, props)));
     await click([...document.querySelectorAll('.moba__card')].find((b) => b.textContent.includes(name)));
     await click([...document.querySelectorAll('.moba__slot.is-empty')].find((b) => b.getAttribute('aria-label').startsWith('Voie centrale, Vous') && !b.disabled));
     await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
-    assert.match(document.querySelector('.moba__hint').textContent, /alliée ou adverse/);
+    assert.match(document.querySelector('.moba__hint').textContent, camps === 1 ? /créature adverse admissible/ : /alliée ou adverse/);
     const targets = [...document.querySelectorAll('.moba__slot.has-creature')];
-    assert.equal(targets.filter((b) => b.getAttribute('aria-label').startsWith('Ashigaru') && !b.disabled).length, 2);
+    assert.equal(targets.filter((b) => b.getAttribute('aria-label').startsWith('Viking des neiges') && !b.disabled).length, camps);
     assert.equal(targets.find((b) => b.getAttribute('aria-label').startsWith('Jarl')).disabled, true);
-    await click(targets.find((b) => b.getAttribute('aria-label').startsWith('Ashigaru') && b.closest('.moba__side')?.textContent.includes('IA')));
+    await click(targets.find((b) => b.getAttribute('aria-label').startsWith('Viking des neiges') && b.closest('.moba__side')?.textContent.includes('IA')));
     assert.ok(duel.joueur.creatures.includes(ally)); assert.ok(duel.joueur.creatures.includes(expensive));
     assert.equal(duel.sorcier.creatures.includes(enemy), false);
     assert.equal(engine.rpgMobaPlacementCoherent(duel), true);
