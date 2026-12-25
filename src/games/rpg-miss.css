@@ -1,4 +1,5 @@
-/* Au-dessus de la carte, une inscription dorée bien lisible, en relief. */
+/* Au-dessus de la carte, une inscription bien lisible, en relief : dorée pour
+   MISS, ESQUIVE, CRITIQUE et CONTRE-ATTAQUE, verte pour POISON, bleu clair pour GEL. */
 .rpg-card.is-miss, .moba__slot.is-miss,
 .moba .moba__real-slot .rpg-card.moba__slot.is-miss {
   overflow: visible;
@@ -9,24 +10,46 @@
 .rpg-card.is-miss.is-attacked,
 .moba .moba__real-slot .rpg-card.moba__slot.is-attacked.is-miss,
 .moba .moba__slot.is-attacked.is-miss { filter: none !important; }
-.rpg-card__miss {
+.rpg-card__miss, .rpg-card__critique, .rpg-texte-etat__mot {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 6px);
+  /* L'animation le fait monter : partir plus haut le cacherait derrière les
+     barres de vie de Conquête, ou hors de l'écran au téléphone. */
+  bottom: calc(100% - 10px);
   z-index: 30;
   color: #ffe238;
   font: italic 900 clamp(14px, 18cqw, 28px)/1 var(--display, Georgia, serif);
   letter-spacing: .04em;
   white-space: nowrap;
   pointer-events: none;
-  -webkit-text-stroke: .6px #4b2600;
+  -webkit-text-stroke: .6px var(--mot-contour, #4b2600);
   paint-order: stroke fill;
-  text-shadow: 0 1px 0 #d69a0a, 0 2px 0 #ab6900, 0 3px 0 #784200,
-    0 4px 1px #3e2100, 0 6px 6px #000, 0 0 12px rgba(255, 196, 0, .85);
+  text-shadow: 0 1px 0 var(--mot-relief-1, #d69a0a), 0 2px 0 var(--mot-relief-2, #ab6900), 0 3px 0 var(--mot-relief-3, #784200),
+    0 4px 1px var(--mot-relief-4, #3e2100), 0 6px 6px #000, 0 0 12px var(--mot-lueur, rgba(255, 196, 0, .85));
   opacity: 0;
   transform: translate(-50%, 6px) scale(.7);
   animation: rpg-card-miss-pop 1.35s cubic-bezier(.2, .8, .28, 1) forwards;
 }
+/* Leurs minuteurs suivent le réglage de vitesse des animations. */
+.rpg-card__critique, .rpg-texte-etat__mot { animation-duration: calc(1.35s * var(--rpg-anim-scale, 1)); }
+.rpg-texte-etat { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.rpg-texte-etat-disparu { position: absolute; z-index: 30; pointer-events: none; container-type: inline-size; }
+/* Trop long pour une carte de téléphone : le mot tient sur deux lignes. */
+.rpg-texte-etat__mot.is-contreAttaque { bottom: calc(100% - 10px - 1em); font-size: clamp(12px, 15cqw, 23px); white-space: pre; text-align: center; }
+.rpg-texte-etat__mot.is-poison { color: #8df05a; --mot-contour: #12380a; --mot-relief-1: #4fb525; --mot-relief-2: #358417; --mot-relief-3: #22590e; --mot-relief-4: #0f2e06; --mot-lueur: rgba(96, 220, 40, .85); }
+.rpg-texte-etat__mot.is-gel { color: #b5ebff; --mot-contour: #0d3a5c; --mot-relief-1: #6bbfe6; --mot-relief-2: #3f8fbd; --mot-relief-3: #275f86; --mot-relief-4: #0c2b42; --mot-lueur: rgba(90, 195, 250, .85); }
+/* Plusieurs mots à la fois : le suivant descend au lieu de couvrir le premier. */
+.rpg-texte-etat__mot + .rpg-texte-etat__mot { margin-bottom: -1.3em; }
+.rpg-texte-etat__mot.is-contreAttaque + .rpg-texte-etat__mot { margin-bottom: -2.1em; }
+.rpg-texte-etat__mot + .rpg-texte-etat__mot + .rpg-texte-etat__mot { margin-bottom: -3.4em; }
+:is(.rpg-card, .moba__slot):has(> :is(.rpg-critique-fx, .rpg-card__miss)) > .rpg-texte-etat { top: clamp(17px, 23cqw, 36px); }
+/* Le mot sort de la carte et garde sa couleur même si la créature est engagée. */
+.rpg-card:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
+.moba__slot:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
+.moba .moba__real-slot .rpg-card.moba__slot:has(> :is(.rpg-critique-fx, .rpg-texte-etat)) { overflow: visible; z-index: 8; }
+.rpg-card.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
+.moba .moba__slot.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
+.moba .moba__real-slot .rpg-card.moba__slot.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)) { filter: none !important; }
 .rpg-miss-disparue { position: absolute; z-index: 28; pointer-events: none; }
 @keyframes rpg-card-miss-pop {
   0% { opacity: 0; transform: translate(-50%, 10px) scale(.55); }
@@ -37,7 +60,8 @@
 }
 /* Le réglage interne et la préférence système gardent l'indication visible
    pendant tout le délai de son état, sans mouvement ni clignotement. */
+.rpg-battle.is-reduced .rpg-texte-etat__mot,
 .rpg-battle.is-reduced .rpg-card__miss { animation: none; opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
-  .rpg-card__miss { animation: none; opacity: 1; transform: translate(-50%, 0); }
+  .rpg-card__miss, .rpg-card__critique, .rpg-texte-etat__mot { animation: none; opacity: 1; transform: translate(-50%, 0); }
 }

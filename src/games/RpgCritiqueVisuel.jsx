@@ -1,4 +1,5 @@
 import React from 'react';
+import './rpg-miss.css';
 
 /** Décor commun aux plateaux : n'intercepte jamais les actions de la carte. */
 export default function RpgCritiqueVisuel() {
@@ -8,6 +9,6 @@ export default function RpgCritiqueVisuel() {
     <i className="rpg-critique-fx__rayons" />
     <i className="rpg-critique-fx__entaille rpg-critique-fx__entaille--a" />
     <i className="rpg-critique-fx__entaille rpg-critique-fx__entaille--b" />
-    <span className="rpg-card__critique">Critique</span>
+    <span className="rpg-card__critique">CRITIQUE</span>
   </span>;
 }
