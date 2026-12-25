@@ -82,7 +82,8 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
         }
         // Le duel sur grand écran suit la disposition du mobile en paysage
         // (rpg-duel-disposition-pc.css) : piles,
-        // portrait et or sur une même rangée au milieu, main en dessous, la vie seule sous le champ.
+        // et or sur une même rangée au milieu, main en dessous ; la vie sous le champ,
+        // le portrait incrusté à son bout gauche.
         if (!moba && width >= 1101) {
           const blocs = await page.evaluate(() => Object.fromEntries(Object.entries({
             vie: '.rpg-wizard-plate--joueur', piles: '.rpg-card-piles--player', portrait: '.rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar',
@@ -96,8 +97,10 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           assert.ok(Math.min(...valeurs.map(c => c.top)) > blocs.piles.bottom && blocs.piles.top > height / 2 && blocs.piles.top - height / 2 < 20, `piles sous la ligne centrale, main en dessous : ${detail}`);
           assert.ok(blocs.vie.w > blocs.vie.h * 12 && blocs.vie.left > blocs.main.right && height - blocs.vie.bottom < 20, `vie en ligne sous le champ : ${detail}`);
           assert.ok(Math.abs(blocs.vie.left + blocs.vie.right - width) < 2, `champ centré sur l’écran : ${detail}`);
-          assert.ok(blocs.piles.right <= blocs.portrait.left && blocs.portrait.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, portrait, or : ${detail}`);
-          // Un seul cadre entoure les quatre éléments, et eux seuls.
+          assert.ok(blocs.piles.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, or : ${detail}`);
+          assert.ok(blocs.portrait.left > blocs.main.right && blocs.portrait.left < blocs.vie.left && blocs.portrait.right > blocs.vie.left && blocs.portrait.right - blocs.vie.left < blocs.portrait.w * .2, `portrait au bout gauche de la vie, hors de la main : ${detail}`);
+          assert.ok(Math.abs(blocs.portrait.w - blocs.portrait.h) < 1 && blocs.portrait.top < blocs.vie.top && blocs.portrait.bottom <= height, `médaillon entier : ${detail}`);
+          // Un seul cadre entoure les trois éléments, et eux seuls.
           const cadre = await page.evaluate(() => {
             const piles = document.querySelector('.rpg-card-piles--player'), r = piles.getBoundingClientRect(), c = getComputedStyle(piles, '::before');
             const left = r.left + piles.clientLeft + parseFloat(c.left), top = r.top + piles.clientTop + parseFloat(c.top);
@@ -105,7 +108,7 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           });
           assert.ok(cadre.left >= 0 && cadre.left < blocs.piles.left && cadre.right > blocs.or.right && cadre.right - blocs.or.right < 12 && cadre.top < blocs.piles.top && cadre.top > height / 2 && cadre.bottom > blocs.piles.bottom && cadre.bottom < blocs.main.top, `cadre commun : ${detail} ${JSON.stringify(cadre)}`);
           assert.ok(cadre.fonds.every(f => f === 'none'), `plus de boîte par élément : ${contexte}`);
-          for (const nom of ['portrait', 'or']) assert.ok(Math.abs(blocs[nom].bottom - blocs.piles.bottom) < 1.5 && Math.abs(blocs[nom].h - blocs.piles.h) < 1.5, `même rangée : ${detail}`);
+          for (const nom of ['or']) assert.ok(Math.abs(blocs[nom].bottom - blocs.piles.bottom) < 1.5 && Math.abs(blocs[nom].h - blocs.piles.h) < 1.5, `même rangée : ${detail}`);
           continue;
         }
         assert.ok((valeurs[0].left + valeurs.at(-1).right) / 2 < width * .35, `éventail à gauche : ${contexte}`);

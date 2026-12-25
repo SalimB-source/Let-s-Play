@@ -161,6 +161,8 @@ import './rpg-duel-mobile-polish.css';
 import './rpg-duel-paysage.css';
 // Son pendant à la souris : la même disposition, aux proportions du bureau.
 import './rpg-duel-disposition-pc.css';
+// La matière des barres de vie et des portraits, sans rien placer.
+import './rpg-vie-dark-fantasy.css';
 import RpgAccueilVeillee from './RpgAccueilVeillee.jsx';
 import './rpg-interface-moderne.css';
 // L'habillage de la barre passe après le thème, sans toucher à sa disposition.

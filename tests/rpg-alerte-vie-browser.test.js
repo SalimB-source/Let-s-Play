@@ -28,12 +28,14 @@ test('alerte rouge locale : portrait, jauge et voie, sans secousse et sans clign
         const style = getComputedStyle(el);
         const pulse = getComputedStyle(el, '::after');
         const ancienCalque = getComputedStyle(document.querySelector('.rpg-jauge-vie'), '::after');
-        return { overflow: style.overflow, inset: [pulse.top, pulse.right, pulse.bottom, pulse.left],
+        return { overflow: style.overflow, decoupe: pulse.clipPath, inset: [pulse.top, pulse.right, pulse.bottom, pulse.left],
           shadow: pulse.boxShadow, width: parseFloat(pulse.width), height: parseFloat(pulse.height),
           clientWidth: el.clientWidth, clientHeight: el.clientHeight, ancienContenu: ancienCalque.content };
       }));
+      // La monture de la barre du duel dépasse du rond : la pulsation s'y découpe seule.
+      assert.match(masques[0].decoupe, /^inset\(/, `${width} : la pulsation reste sur le sang`);
+      assert.equal(masques[1].overflow, 'hidden', `${width} : la pulsation reste écrêtée`);
       for (const masque of masques) {
-        assert.equal(masque.overflow, 'hidden', `${width} : la pulsation reste écrêtée`);
         assert.deepEqual(masque.inset, ['0px', '0px', '0px', '0px'], 'aucun débordement du calque rouge');
         assert.ok(masque.shadow.split(/,(?![^()]*\))/).every(ombre => ombre.includes('inset')), 'halos uniquement intérieurs');
         // clientWidth/clientHeight sont arrondis à l'entier : une jauge de 326,47 px annonce 326.
