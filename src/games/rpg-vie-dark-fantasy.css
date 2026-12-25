@@ -120,6 +120,7 @@
   outline: 0;
   box-shadow: none;
 }
-.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class]:is(.is-ciblable, .is-spell-target) .rpg-jauge-vie__rond::before {
-  filter: drop-shadow(0 0 2px #72e6d0) drop-shadow(0 0 6px #3fc9b1);
+.rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-wizard-plate[class]:is(.is-ciblable, .is-spell-target) .rpg-jauge-vie__rond {
+  /* Une ombre de boîte reste dehors : le sang garde sa couleur. */
+  box-shadow: 0 0 3px 1px #72e6d0, 0 0 12px 2px #3fc9b1;
 }
