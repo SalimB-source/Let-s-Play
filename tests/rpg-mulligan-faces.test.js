@@ -71,11 +71,9 @@ test('les faces du mulligan reprennent les repères de la main et restent sélec
 
 test('la disposition du mulligan suit celle des cartes en main', () => {
   const css = readFileSync(new URL('../src/games/rpg-moba.css', import.meta.url), 'utf8');
-  const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   const rules = css.slice(css.indexOf('/* Mulligan : les mêmes repères'));
   assert.match(rules, /grid-template-columns:\s*max-content; grid-template-rows:\s*auto auto/);
   assert.match(rules, /left:\s*5%; right:\s*auto; bottom:\s*4%/);
   assert.match(rules, /font-size:\s*clamp\(11px, 20cqw, 20px\)/);
   assert.match(rules, /\.rpg-card-icones--mulligan-moba\s*\{[^}]*--rpg-plaque-taille:\s*26cqw;[^}]*top:\s*5%; right:\s*0/s);
-  assert.match(battle, /\.rpg-mulligan__stage\s*\{[^}]*padding-inline:\s*clamp\(12px, 2vw, 24px\)/s);
 });

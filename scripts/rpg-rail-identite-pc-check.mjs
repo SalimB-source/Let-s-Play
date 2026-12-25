@@ -18,8 +18,6 @@ try {
   await page.getByRole('button', { name: 'Deck', exact: true }).click();
   await page.locator('.rpg-deck-choice__button').first().click();
   await page.locator('.rpg-deck-detail__play').click();
-  await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-  await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
 
   for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1152, 648], [1280, 600]]) {
     await page.setViewportSize({ width, height });

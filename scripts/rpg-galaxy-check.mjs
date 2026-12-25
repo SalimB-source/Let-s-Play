@@ -31,8 +31,6 @@ const start = async page => {
   await page.getByRole('button', { name: 'Deck', exact: true }).click();
   await page.locator('.rpg-deck-choice__button').first().click();
   await page.locator('.rpg-deck-detail__play').click();
-  await page.locator('.rpg-mulligan__valider').click();
-  if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
 };
 try {
   for (const width of [1440, 390, 320]) {
@@ -130,9 +128,7 @@ try {
     await page.locator('.rpg-atlas-fiche__jouer').click();
     // Un premier appui choisit l'étage ; le suivant déjà ouvert se lance aussitôt.
     await page.locator(`[data-etage="${etage.id}"]`).click();
-    if (!await page.locator('.rpg-mulligan__valider').count()) await page.locator('.rpg-etage-fiche__jouer').click();
-    await page.locator('.rpg-mulligan__valider').click();
-    if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
+    if (!await page.locator('.rpg-etal').count()) await page.locator('.rpg-etage-fiche__jouer').click();
     const host = page.locator(`[data-table-3d="${table}"]`);
     await host.locator('canvas[data-motion="animated"]').waitFor({ timeout: 20000 });
     assert.equal(await page.locator('[data-table-3d]').count(), 1);

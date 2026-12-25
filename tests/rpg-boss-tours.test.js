@@ -13,7 +13,7 @@ import { definitionCourtePastille, effetsDetailles } from '../src/games/effetIco
 import { rngSeme } from '../src/games/rpgHasard.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgFairePlaceAuBossIA, rpgFinDeTour, rpgMulligan, rpgMulliganSorcier, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgFairePlaceAuBossIA, rpgFinDeTour, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
 
 const DECK = deckHistoire(RPG_STORY_TOURS[0].etages.at(-1).deck);
 const nouveau = (options = {}) => rpgNouveauDuel({
@@ -72,20 +72,21 @@ test('avant son boss, le gardien achète et améliore sa Structure normalement',
   Object.assign(duel.sorcier, { or: 3, tresorBoss: 4 });
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 3), true);
   assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, false);
-  const rng = rngSeme(7);
-  const partie = nouveau({ rng });
-  rpgMulligan(partie, 'joueur', [], rng);
-  rpgMulliganSorcier(partie, rng);
-  rpgDemarrerManaEssai(partie);
   let cartes = 0;
-  for (let tour = 1; tour <= 4; tour += 1) {
-    rpgFinDeTour(partie);
-    assert.equal(partie.tour, 'sorcier');
-    assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
-    cartes += rpgTourSorcierPreparationIA(partie, rng).length;
-    rpgFinDeTour(partie);
+  // Plusieurs graines : l'offre du shop, tirée au hasard, décide des achats.
+  for (const graine of [1, 2, 3, 4, 5, 6, 7]) {
+    const rng = rngSeme(graine);
+    const partie = nouveau({ rng });
+    rpgDemarrerManaEssai(partie);
+    for (let tour = 1; tour <= 4; tour += 1) {
+      rpgFinDeTour(partie);
+      assert.equal(partie.tour, 'sorcier');
+      assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
+      cartes += rpgTourSorcierPreparationIA(partie, rng).length;
+      rpgFinDeTour(partie);
+    }
+    assert.ok(partie.sorcier.structure.niveauStructure >= 2, 'aucune amélioration');
   }
-  assert.ok(partie.sorcier.structure.niveauStructure >= 2, 'aucune amélioration');
   assert.ok(cartes >= 1, 'aucune carte jouée');
 });
 
