@@ -105,7 +105,7 @@ test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le boos
     assert.equal(phase(), 'coffret');
     assert.equal(document.querySelectorAll('[data-card-id]').length, 0, 'aucune carte dans la page avant de prendre un booster');
     await cliquer('[data-booster-coffret]');
-    await attendre(1400);
+    await attendre(1480);
     assert.equal(phase(), 'choix');
     assert.equal(document.querySelectorAll('[data-booster-choisir]').length, 2);
     await cliquer('[data-booster-choisir="1"]');

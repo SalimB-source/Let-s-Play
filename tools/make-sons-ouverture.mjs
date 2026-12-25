@@ -7,7 +7,8 @@
  *   - booster-dechire : feuille métallisée, une pluie de micro-craquements ;
  *   - cartes-posees   : cinq cartes qui claquent sur le bois, au rythme de
  *     l'animation (`PAS_SORTIE` et `VOL_SORTIE` dans `RpgBoosterOuverture.jsx`) ;
- *   - coffret-ouvre   : secousses du bois, fermoir, grincement, souffle doré.
+ *   - coffret-ouvre   : secousses de plus en plus fortes, fermoir, éclat doré
+ *     (à 0,97 s, comme `ECLAT_COFFRET`).
  *
  * Synthèse hors ligne uniquement : le jeu lit toujours un fichier audio.
  */
@@ -71,21 +72,21 @@ const SONS = {
     return wav(s);
   },
   'coffret-ouvre.wav'() {
-    const s = new Float64Array(Math.round(1.7 * TAUX)), h = hasard(0x636f6666);
-    for (let i = 0; i < 6; i += 1) {
+    const s = new Float64Array(Math.round(2.1 * TAUX)), h = hasard(0x636f6666);
+    for (let i = 0; i < 11; i += 1) {
       const t = .03 + i * .088;
-      mode(s, { debut: t, f: 96 + h() * 30, force: .5 + i * .05, chute: .06, glisse: 40 });
-      souffle(s, h, { debut: t, duree: .05, f0: 700, q: 1, force: .7, chute: 6 });
+      mode(s, { debut: t, f: 96 + h() * 30, force: .22 + i * .05, chute: .06, glisse: 40 });
+      souffle(s, h, { debut: t, duree: .05, f0: 700, q: 1, force: .25 + i * .06, chute: 6 });
     }
-    // Le fermoir de laiton.
-    for (const [f, force, chute] of [[1240, .5, .09], [2310, .36, .07], [3970, .22, .045]]) mode(s, { debut: .57, f, force, chute });
-    souffle(s, h, { debut: .57, duree: .03, f0: 3000, q: .8, force: 1.6, attaque: .0004, chute: 6 });
-    // Le bois qui grince pendant que le couvercle bascule.
-    for (let t = .6; t < .98; t += .012 + h() * .006) souffle(s, h, { debut: t, duree: .012, f0: 420 + (t - .6) * 900, q: 7, force: .9, attaque: .001, chute: 4 });
-    mode(s, { debut: .64, f: 62, force: .8, chute: .25, glisse: 30 });
-    // La lumière : un souffle et quelques éclats clairs.
-    souffle(s, h, { debut: .62, duree: 1, f0: 700, f1: 5200, q: .9, force: .42, attaque: .12, chute: 3.4 });
-    [523.25, 783.99, 1046.5, 1567.98].forEach((f, i) => mode(s, { debut: .68 + i * .07, f, force: .13, chute: .38 }));
+    // La lumière monte pendant qu'il tremble.
+    souffle(s, h, { debut: .1, duree: .86, f0: 300, f1: 2400, q: 1.4, force: .5, attaque: .7, chute: .2 });
+    // Le fermoir de laiton cède.
+    for (const [f, force, chute] of [[1240, .5, .09], [2310, .36, .07], [3970, .22, .045]]) mode(s, { debut: .96, f, force, chute });
+    souffle(s, h, { debut: .96, duree: .03, f0: 3000, q: .8, force: 1.6, attaque: .0004, chute: 6 });
+    mode(s, { debut: .97, f: 58, force: 1.1, chute: .25, glisse: 30 });
+    // L'éclat : un souffle et quelques éclats clairs.
+    souffle(s, h, { debut: .97, duree: 1.05, f0: 700, f1: 5200, q: .9, force: .42, attaque: .12, chute: 3.4 });
+    [523.25, 783.99, 1046.5, 1567.98].forEach((f, i) => mode(s, { debut: .99 + i * .07, f, force: .13, chute: .38 }));
     return wav(s);
   },
 };

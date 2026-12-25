@@ -13,8 +13,9 @@ import { conseilsBooster, sonRevelationBooster } from './rpgBoosterConseils.js';
  *     Plus la carte est rare, plus elle se soulève et frappe fort la table ;
  *   - `termine` : le bilan et le bouton « Tout ranger dans la collection ».
  *
- * Le **coffret** (dix boosters) ajoute un premier acte : `coffret`, la boîte
- * s'ouvre au toucher, puis `choix`, ses boosters s'étalent sur la table. Chacun
+ * Le **coffret** (dix boosters) ajoute un premier acte : `coffret`, il
+ * s'éveille au toucher et éclate de lumière, puis `choix`, ses boosters en
+ * jaillissent et s'étalent sur la table. Chacun
  * se déchire comme un booster seul, avec `pause` entre deux. Plusieurs paquets
  * offerts d'un coup (palier, coffre de quête) passent par `choix` sans boîte.
  *
@@ -52,6 +53,7 @@ const DECOR = {
 /** Durées en ms, partagées avec `rpg-booster-table.css`. */
 const PAS_SORTIE = 110;
 const VOL_SORTIE = 640;
+const ECLAT_COFFRET = 980;
 /** Quand la carte retournée retouche la table, et quand son geste est fini. */
 const IMPACT = { commune: 300, inhabituelle: 300, rare: 520, mythique: 1240 };
 const FIN_RETOURNEMENT = { commune: 400, inhabituelle: 400, rare: 760, mythique: 1650 };
@@ -229,6 +231,16 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     return () => window.removeEventListener('resize', placer);
   }, [phase]);
 
+  // Les boosters du coffret partent tous du centre de la table, là où il était.
+  useLayoutEffect(() => {
+    if (phase !== 'choix' || !coffretOuvert) return;
+    const scene = sceneRef.current;
+    scene?.querySelectorAll('.rpg-ouverture__choix li').forEach((place) => {
+      place.style.setProperty('--depart-x', `${scene.offsetWidth / 2 - place.offsetLeft - place.offsetWidth / 2}px`);
+      place.style.setProperty('--depart-y', `${scene.offsetHeight / 2 - place.offsetTop - place.offsetHeight / 2}px`);
+    });
+  }, [phase, coffretOuvert]);
+
   // Les cartes touchent le bois l'une après l'autre.
   useEffect(() => {
     if (phase !== 'sortie') return;
@@ -291,8 +303,10 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     if (phase !== 'coffret' || coffretOuvert) return;
     setCoffretOuvert(true);
     onPlaySfx?.('coffret_ouvre');
-    plusTard(() => { eclatsRef.current?.emettre('coffret', coffretRef.current); setSecousse((n) => n + 1); }, 620);
-    plusTard(() => setPhase('choix'), 1350);
+    eclatsRef.current?.emettre('charge', coffretRef.current);
+    // La lumière avale le coffret : ses boosters en jaillissent, l'intérieur ne se voit jamais.
+    plusTard(() => { eclatsRef.current?.emettre('coffret', coffretRef.current); setSecousse((n) => n + 1); }, ECLAT_COFFRET);
+    plusTard(() => setPhase('choix'), ECLAT_COFFRET + 340);
   };
 
   const prendreBooster = (index) => {
@@ -355,17 +369,16 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
 
         <div className="rpg-souk__ouverture-scene" ref={sceneRef} data-secousse={secousse ? secousse % 2 : undefined}>
           {phase === 'coffret' && (
-            <button type="button" ref={coffretRef} className={`rpg-coffret-table rpg-souk__rayon--${teinte}${coffretOuvert ? ' is-ouvert' : ''}`} data-booster-coffret onClick={ouvrirCoffret} disabled={coffretOuvert} aria-label={`Ouvrir le coffret de ${nombrePages} boosters`}>
-              <span className="rpg-coffret-table__fond" aria-hidden="true">
-                {Array.from({ length: nombrePages }, (_, i) => <i key={i} />)}
-              </span>
-              <span className="rpg-coffret-table__couvercle" aria-hidden="true">
-                <span className="rpg-coffret-table__plaque"><b>{rayon?.nom ?? 'Souk'}</b><small>{nombrePages} boosters</small></span>
+            <button type="button" ref={coffretRef} className={`rpg-coffret-table${coffretOuvert ? ' is-ouvert' : ''}`} data-booster-coffret onClick={ouvrirCoffret} disabled={coffretOuvert} aria-label={`Ouvrir le coffret de ${nombrePages} boosters`}>
+              <span className="rpg-coffret-table__ombre" aria-hidden="true" />
+              <span className="rpg-coffret-table__corps" aria-hidden="true">
+                <img src={`${BASE}coffret-du-souk.webp`} alt="" draggable="false" />
+                <img className="rpg-coffret-table__eveil" src={`${BASE}coffret-du-souk-eveille.webp`} alt="" draggable="false" />
               </span>
             </button>
           )}
           {phase === 'choix' && (
-            <ul className="rpg-ouverture__choix" style={{ '--nombre': nombrePages }}>
+            <ul className="rpg-ouverture__choix" data-depuis-coffret={coffretOuvert || undefined} style={{ '--nombre': nombrePages }}>
               {Array.from({ length: nombrePages }, (_, i) => (
                 <li key={i} style={{ '--rang': i, '--penche': `${[-5, 3, -2, 6, -4, 4, -6, 2, -3, 5][i % 10]}deg` }}>
                   <button type="button" className={`rpg-sachet rpg-souk__rayon--${teinte}`} data-booster-choisir={i} aria-label={`Prendre le booster ${i + 1} sur ${nombrePages}`} onClick={() => prendreBooster(i)}>

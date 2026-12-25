@@ -62,11 +62,21 @@ export function creerEclats(hasard = Math.random) {
       etincelles(56, x, y, { vitesse: 620, teintes: OR, cone: [-Math.PI * .82, -Math.PI * .18], etendue: w * .42, vie: [.4, 1.2] });
       papiers(18, x, y, { vitesse: 520, teintes: ['#f3d48f', '#b7832f', '#fff0c4', '#7b4f1c'], cone: [-Math.PI * .88, -Math.PI * .12], etendue: w * .42 });
     },
-    /** Le coffret s'ouvre : la même lumière, plus large et plus longue. */
+    /** Le coffret s'éveille : des braises convergent vers lui. */
+    charge({ x, y, w }) {
+      for (let i = 0; i < 80; i += 1) {
+        const a = entre(0, Math.PI * 2), d = entre(.7, 1.2) * w, vie = entre(.35, .6);
+        ajouter({ genre: 'etincelle', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d * .8 / vie, vy: -Math.sin(a) * d * .8 / vie, vie, taille: entre(1, 2.6), teinte: parmi(OR), attente: entre(0, .45), libre: true });
+      }
+    },
+    /** Le coffret éclate : une lumière plus large, qui le cache entièrement. */
     coffret({ x, y, w, h }) {
       lueur(x, y, w * .95, h * 1.25, '#ffb648', 1.5, .7);
-      lueur(x, y, w * .5, h * .5, '#fff4d8', .7, .95);
-      etincelles(110, x, y, { vitesse: 760, teintes: OR, etendue: w * .35, vie: [.5, 1.5], taille: [1, 3] });
+      lueur(x, y, w * 1.05, h * 1.15, '#fff0c8', .9, 1);
+      // Le trait de lumière et les étincelles partent de la jointure du couvercle.
+      const jointure = y + h * .21;
+      lueur(x, jointure, w * .72, h * .3, '#fffaf0', .7, 1);
+      etincelles(110, x, jointure, { vitesse: 760, teintes: OR, etendue: w * .35, vie: [.5, 1.5], taille: [1, 3] });
       fumee(12, { x, y, w, h }, { teinte: '#c79a62', force: 170 });
     },
     /** Une carte ou un sachet touche le bois. */
