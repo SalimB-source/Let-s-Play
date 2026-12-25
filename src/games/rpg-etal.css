@@ -104,6 +104,7 @@
 
 .rpg-etal__actions { display: flex; gap: 6px; min-width: 0; pointer-events: none; }
 .rpg-etal__actions > .rpg-etal__bouton { flex: 1 1 0; }
+.rpg-etal__bouton i { font-style: normal; }
 .rpg-etal__bouton small { display: block; margin-top: 2px; font-size: .8em; font-weight: 600; opacity: .85; white-space: nowrap; }
 .rpg-etal__ameliorer:not([aria-disabled]) { background: linear-gradient(#22665c, #123c37); }
 
@@ -165,7 +166,16 @@
   .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-etal__actions { position: absolute; inset: auto 7px 1px; gap: 4px; }
   .rpg-battle--touch .rpg-etal .rpg-etal__bouton { min-height: 34px; padding: 2px 4px; gap: 2px 4px; }
+  /* Deux lignes au plus : le prix se range à droite des coûts, sous le nom. */
+  .rpg-battle--touch .rpg-etal .rpg-etal__bouton { display: grid; grid-template-columns: auto auto; gap: 1px 5px; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__bouton > span { display: contents; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__nom { grid-column: 1 / -1; }
   .rpg-battle--touch .rpg-etal .rpg-etal__bouton small { margin-top: 0; }
+}
+/* Petit téléphone couché : « 1 à 5 » suffit à côté du prix. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .rpg-battle--touch .rpg-etal .rpg-etal__bouton { padding-inline: 1px; font-size: 10px; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__bouton small i { display: none; }
 }
 
 /* ── Une rangée : téléphone debout ──────────────────────────────────────── */

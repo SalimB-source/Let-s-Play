@@ -247,9 +247,12 @@ test('l’IA améliore avec son or libre, jamais au point de retarder son boss',
   assert.equal(duel.sorcier.or, 3);
   const gardien = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE, sorcierBoss: 'titan-des-heures', structuresEvolutives: true });
   gardien.tour = 'sorcier';
-  gardien.sorcier.or = 7;
+  // Le trésor du boss et son or paient le boss : l'étal attend.
+  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 4 });
   assert.equal(rpgAmeliorerEtalIA(gardien).raison, 'boss');
-  assert.equal(gardien.sorcier.or, 7);
+  assert.equal(gardien.sorcier.or, 5);
+  gardien.sorcier.tresorBoss = 1;
+  assert.equal(rpgAmeliorerEtalIA(gardien).ok, true);
 });
 
 test('en ligne, l’amélioration passe par l’arbitre et se lit dans la vue', () => {
