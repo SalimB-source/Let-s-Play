@@ -1,32 +1,40 @@
 /**
- * Sur le Navire Pirate, les créatures posées sur le pont suivent le bateau.
+ * Sur le Navire Pirate, les créatures sont posées sur le pont : elles font
+ * exactement le même mouvement que lui, à la même image.
  *
- * Les deux rangées du champ glissent avec la coque, en phase mais nettement
- * moins loin qu'elle : assez pour qu'on sente la mer, trop peu pour gêner la
- * lecture ou le doigt. Main, avatars et commandes ne bougent pas.
+ * `rpgMerPeinte.js` déplace chaque point du pont de `ecart + lacet × hauteur`.
+ * Vu d'une rangée, c'est un glissement (l'écart à la hauteur de son milieu) et
+ * une inclinaison (la pente du lacet) : `translate` et `transform` les
+ * reprennent tels quels. Main, avatars et commandes ne bougent pas.
  *
  * Les rangées ouvrent déjà leur propre contexte (`perspective`, voir
- * `rpg-avatars-plateau.css`) : `translate` n'y change ni l'empilement ni le
- * placement, et reste au compositeur, sans remise en page.
+ * `rpg-avatars-plateau.css`) et n'ont aucun transform de base : rien ne change
+ * à l'empilement ni au placement, et aucune remise en page n'a lieu.
  */
 import { NAVIRE_ECART, balancementNavire } from './rpgMerPeinte.js';
 
-/** Part du mouvement de la coque reprise par les créatures. */
-export const CREATURES_PART = 0.45;
-/** Débattement maximal, en part de la largeur de la table (téléphones). */
-export const CREATURES_DEBATTEMENT = 0.016;
-/** Secondes de retard sur la coque : départs et reprises sans à-coup. */
-const INERTIE = 0.5;
+/**
+ * Débattement maximal, en part de la largeur de la table. Sur un téléphone, une
+ * rangée pleine touche presque le bord : au-delà, sa dernière carte serait
+ * coupée. Le navire entier ralentit alors, pas seulement les créatures.
+ */
+export const NAVIRE_DEBATTEMENT = 0.025;
+/** Secondes que met le navire à reprendre son allure après une visée. */
+const REPRISE = 0.6;
+const AU_REPOS = Object.freeze({ ecart: 0, lacet: 0, roulis: 0, elan: 0 });
 
 /**
- * Décalage visé par les rangées en pixels, à l'instant `temps`. `largeurPeinture` et
- * `largeurTable` sont en pixels CSS ; la peinture déborde de la table en portrait.
+ * Déplacement du pont, en pixels CSS, à `hauteur` pixels au-dessus du milieu de
+ * la table. `largeurPeinture` : la peinture déborde de la table en portrait.
  */
-export function decalageCreatures(temps, largeurPeinture, largeurTable) {
-  const coque = NAVIRE_ECART * largeurPeinture / 1200;
-  if (!(coque > 0) || !(largeurTable > 0)) return 0;
-  const amplitude = Math.min(coque * CREATURES_PART, largeurTable * CREATURES_DEBATTEMENT);
-  return amplitude * balancementNavire(temps).ecart / NAVIRE_ECART;
+export function decalagePont({ ecart, lacet }, largeurPeinture, hauteur) {
+  return ecart * largeurPeinture / 1200 + lacet * hauteur;
+}
+
+/** Part de sa course que le navire peut prendre sur cette table. */
+export function courseNavire(largeurPeinture, largeurTable) {
+  const pleine = NAVIRE_ECART * largeurPeinture / 1200;
+  return pleine > 0 ? Math.min(1, largeurTable * NAVIRE_DEBATTEMENT / pleine) : 1;
 }
 
 /** Les rangées que porte ce décor : les deux, ou celle de sa moitié de table. */
@@ -36,22 +44,38 @@ const RANGEES = {
   entier: ':scope > .card-row',
 };
 
+/** Tient la barre : donne sa route au navire et la fait suivre aux créatures. */
 export function porterCreatures(host) {
   const table = host.closest('.card-table');
   const cote = ['adverse', 'joueur'].find((nom) => host.classList.contains(`rpg-table-3d--${nom}`)) ?? 'entier';
-  const poser = (valeur) => table?.querySelectorAll(RANGEES[cote]).forEach((rangee) => { rangee.style.translate = valeur; });
-  let position = 0, dernier = null;
+  const rangees = () => [...(table?.querySelectorAll(RANGEES[cote]) ?? [])];
+  let heure = null, dernier = 0, allure = 1;
   return {
-    animer(temps, largeurPeinture, largeurTable) {
-      const delta = dernier === null ? 0 : Math.max(0, temps - dernier);
+    /** Déplace les rangées et renvoie la route à donner à la coque pour cette image. */
+    animer(temps, largeurPeinture, { width, height }, calme = false) {
+      if (heure === null) heure = dernier = temps;
+      const delta = Math.max(0, temps - dernier);
       dernier = temps;
-      // Les traits de visée sont tracés une fois : le champ se fige le temps de viser.
-      if (table?.querySelector(':scope > .rpg-guide-cibles')) return;
-      const visee = decalageCreatures(temps, largeurPeinture, largeurTable);
-      position += (visee - position) * (1 - Math.exp(-delta / INERTIE));
-      poser(`${position.toFixed(2)}px 0`);
+      // Les traits de visée sont tracés une fois : navire et créatures
+      // s'arrêtent ensemble le temps de viser, puis repartent en douceur.
+      if (table?.querySelector(':scope > .rpg-guide-cibles')) allure = 0;
+      else allure += (1 - allure) * (1 - Math.exp(-delta / REPRISE));
+      heure += delta * allure;
+      const libre = calme ? AU_REPOS : balancementNavire(heure);
+      const course = courseNavire(largeurPeinture, width);
+      const route = { ...libre, ecart: libre.ecart * course, elan: libre.elan * course * allure };
+      const poses = rangees().map((rangee) => [rangee,
+        decalagePont(route, largeurPeinture, height / 2 - rangee.offsetTop - rangee.offsetHeight / 2)]);
+      for (const [rangee, decalage] of poses) {
+        rangee.style.translate = `${decalage.toFixed(2)}px 0`;
+        rangee.style.transform = `matrix(1, 0, ${(-route.lacet).toFixed(5)}, 1, 0, 0)`;
+      }
+      return route;
     },
     /** Décor arrêté ou retiré : chaque créature revient sur sa case. */
-    reposer() { position = 0; dernier = null; poser(''); },
+    reposer() {
+      heure = null; allure = 1;
+      for (const { style } of rangees()) { style.translate = ''; style.transform = ''; }
+    },
   };
 }

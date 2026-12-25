@@ -23,7 +23,8 @@ export const NAVIRE_ECART = 20;
 /**
  * La route du navire : écart latéral (repère 1200×800), lacet (écart de plus
  * par unité de hauteur) et roulis (pente du pont). Les périodes ne tombent
- * jamais ensemble : le balancement ne se répète pas à l'identique.
+ * jamais ensemble : le balancement ne se répète pas à l'identique. `elan` est
+ * la vitesse latérale, ramenée à peu près entre -1 et 1.
  */
 export function balancementNavire(t) {
   return {
@@ -31,6 +32,7 @@ export function balancementNavire(t) {
     lacet: 0.009 * Math.sin(t * 0.47 + 0.6),
     // La coque penche en retard sur sa glissade.
     roulis: 0.05 * Math.sin(t * 0.62 - 0.9) + 0.018 * Math.sin(t * 1.33),
+    elan: (9.3 * Math.cos(t * 0.62) + 5.35 * Math.cos(t * 1.07 + 1.1)) / 13,
   };
 }
 
@@ -189,13 +191,13 @@ objectNormal = normalize(objectNormal + vec3(navirePoids * navireRoute.z * 1.6, 
   };
   material.customProgramCacheKey = () => (navire ? `mer-navire-${navire.feux.length}` : 'mer-peinte');
   return {
-    animer(temps) {
+    /** `route` : celle que suivent aussi les créatures (`rpgCreaturesNavire.js`). */
+    animer(temps, route = null) {
       uniforms.merTemps.value = temps;
       if (!navire) return;
-      const { ecart, lacet, roulis } = balancementNavire(temps);
+      const { ecart, lacet, roulis, elan } = route ?? balancementNavire(temps);
       uniforms.navireRoute.value.set(ecart, lacet, roulis);
-      // Vitesse latérale, ramenée à peu près entre -1 et 1.
-      uniforms.navireElan.value = (balancementNavire(temps + 0.05).ecart - ecart) / 0.05 / 13;
+      uniforms.navireElan.value = elan;
     },
     /** Taille de la peinture et du maillage dans la scène, à chaque mise en page. */
     mesurer(largeurPeinture, largeurMaillage) {

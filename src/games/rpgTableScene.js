@@ -1150,9 +1150,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     if (disposed || failed || !renderer) return false;
     try {
       animate(elapsed);
-      vivant?.animer(elapsed);
-      if (calm || stillScene) creatures?.reposer();
-      else creatures?.animer(elapsed, largeurPeinture, size.width);
+      vivant?.animer(elapsed, creatures?.animer(elapsed, largeurPeinture, size, calm));
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
