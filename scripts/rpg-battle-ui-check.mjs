@@ -1243,7 +1243,7 @@ assert.match(mobileCss, /\.rpg-battle--touch \.rpg-hover-card-preview--annonce\s
 assert.match(mobileCss, /\.rpg-battle--touch \.rpg-annonce-sort__pass,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__respond,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__compact-preview,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__compact-pass \{ min-height: 44px; \}/,
   'Répondre, Laisser passer et leurs commandes compactes gardent une zone tactile de 44 px sur mobile');
 // Victoire : pas de voile noir plein écran, le plateau final reste visible.
-assert.match(battlePage, /vainqueur === 'joueur' \? ' rpg-overlay--win' : ' rpg-overlay--loss'/,
+assert.match(battlePage, /victoire \? ' rpg-overlay--win rpg-victoire' : ' rpg-overlay--loss'/,
   'l’écran de fin distingue la victoire (panneau) de la défaite et de la double chute (voile)');
 assert.match(battleCss, /\.rpg-overlay--win\s*\{[^}]*inset:\s*auto;[^}]*left:\s*50%;[^}]*top:\s*50%;[^}]*backdrop-filter:\s*none;/s,
   'en victoire, l’annonce est un panneau centré et borné, sans voile ni flou plein écran : le plateau reste visible autour');

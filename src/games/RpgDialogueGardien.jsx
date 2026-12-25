@@ -60,19 +60,3 @@ export default function RpgDialogueGardien({ demande, onCombattre, onAnnuler, on
     </dialog>
   );
 }
-
-/** Sur l'écran de victoire : le gardien battu lâche son indice. */
-export function RpgAveuGardien({ etage }) {
-  const gardien = gardienDeLEnquete(etage.id);
-  if (!gardien) return null;
-  return (
-    <section className="rpg-aveu" data-aveu-gardien={etage.id} aria-label={`${etage.nom} vous parle`}>
-      <img className={gardien.peinture ? 'is-peinture' : undefined} src={gardien.peinture ? `${BASE_URL}${gardien.peinture}` : poseHistoire(gardien.personnage, 'apres', BASE_URL)} alt="" draggable="false" />
-      <div>
-        <strong>{etage.nom}</strong>
-        <p>« {gardien.battu} »</p>
-        <small><b>Indice trouvé</b> {gardien.indice}</small>
-      </div>
-    </section>
-  );
-}

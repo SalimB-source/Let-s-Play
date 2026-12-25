@@ -40,7 +40,7 @@ assert.match(page, /const indicateurTour = vainqueur\s*\?\s*'DUEL TERMINÉ'/,
   'l’Astrolabe affiche « DUEL TERMINÉ » au tour exact de la victoire');
 assert.match(page, /const classeIndicateurTour = vainqueur \? 'is-finished'/,
   'l’indicateur prend sa classe de fin, support du geste de figeage');
-assert.match(page, /className=\{`rpg-overlay\$\{vainqueur === 'joueur' \? ' rpg-overlay--win' : ' rpg-overlay--loss'\}\$\{eclatementActif \? ' rpg-overlay--apres-eclat' : ''\}`\}/,
+assert.match(page, /className=\{`rpg-overlay rpg-fin-moderne\$\{victoire \? ' rpg-overlay--win rpg-victoire' : ' rpg-overlay--loss'\}\$\{eclatementActif \? ' rpg-overlay--apres-eclat' : ''\}`\}/,
   'le bilan s’ouvre en panneau de victoire ou en voile de défaite, par-dessus la table');
 assert.match(page, /data-eclat-actif=\{eclatementActif \? 'true' : undefined\}/,
   'la table sait qu’un avatar est en train d’éclater, sans nouvel état de jeu');
