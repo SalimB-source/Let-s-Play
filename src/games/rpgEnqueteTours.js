@@ -13,25 +13,25 @@ const geler = (valeur) => {
 
 export const RPG_ENQUETES_TOURS = geler({
   'tour-du-souk': {
-    question: 'Pourquoi cette caisse revient-elle toujours au Souk ?',
+    question: 'Pourquoi cette caisse revient-elle toujours au Souk ?',
     decor: 'souk',
     boss: 'L’Ogre des dettes',
     gardiens: {
       'souk-1': {
         personnage: 'marchand',
         avant: [
-          { interlocuteur: 'Le Marchand de sable', texte: 'Approchez ! J’ai du sable, du bois, et une caisse qui n’arrive jamais.' },
+          { interlocuteur: 'Le Marchand de sable', texte: 'Approchez ! J’ai du sable, du bois, et une caisse qui n’arrive jamais.' },
           { interlocuteur: 'Vous', texte: 'C’est elle que je viens voir.' },
           { interlocuteur: 'Le Marchand de sable', texte: 'Alors payez d’avance. En duel.' },
         ],
-        battu: 'D’accord, d’accord ! Je vends cette caisse chaque matin. Chaque soir, elle revient. Pourquoi m’en plaindre ?',
+        battu: 'D’accord, d’accord ! Je vends cette caisse chaque matin. Chaque soir, elle revient. Pourquoi m’en plaindre ?',
         indice: 'Le Marchand revend la même caisse chaque jour, et il se tait.',
       },
       'souk-2': {
         personnage: 'amani',
         avant: [
           { interlocuteur: 'La Gardienne des ksour', texte: 'Aucune caisse ne passe ma porte sans papier.' },
-          { interlocuteur: 'Vous', texte: 'Et celle qui tourne en rond ?' },
+          { interlocuteur: 'Vous', texte: 'Et celle qui tourne en rond ?' },
           { interlocuteur: 'La Gardienne des ksour', texte: 'Elle a un papier. C’est bien ce qui m’inquiète.' },
         ],
         battu: 'Tenez, lisez. C’est le sceau de la Reine. Elle sait que la caisse revient.',
@@ -40,11 +40,11 @@ export const RPG_ENQUETES_TOURS = geler({
       'souk-3': {
         personnage: 'djinn-souk',
         avant: [
-          { interlocuteur: 'Le Djinn du tournant', texte: 'Tu sens cette odeur ? Du poivre, du safran… et de la peur.' },
-          { interlocuteur: 'Vous', texte: 'Qui a peur ?' },
+          { interlocuteur: 'Le Djinn du tournant', texte: 'Tu sens cette odeur ? Du poivre, du safran… et de la peur.' },
+          { interlocuteur: 'Vous', texte: 'Qui a peur ?' },
           { interlocuteur: 'Le Djinn du tournant', texte: 'Tout le Souk. Même la Reine. Surtout la Reine.' },
         ],
-        battu: 'Assez ! La Reine doit de l’or à l’Ogre des dettes. Ici, personne ne dit ce nom tout haut.',
+        battu: 'Assez ! La Reine doit de l’or à l’Ogre des dettes. Ici, personne ne dit ce nom tout haut.',
         indice: 'La Reine doit de l’or à l’Ogre des dettes.',
       },
       'souk-4': {
@@ -60,7 +60,7 @@ export const RPG_ENQUETES_TOURS = geler({
       },
     },
     choix: {
-      question: 'Que faire du secret de la Reine ?',
+      question: 'Que faire du secret de la Reine ?',
       options: [
         {
           id: 'denoncer',
@@ -72,7 +72,7 @@ export const RPG_ENQUETES_TOURS = geler({
           id: 'taire',
           titre: 'Garder son secret',
           consequence: 'La Reine vous devra une faveur. La route restera dangereuse.',
-          epilogue: 'Vous refermez le registre. La Reine glisse la carte du désert dans votre main. « Je paie toujours mes dettes, cartographe. » Dehors, la caisse repart déjà.',
+          epilogue: 'Vous refermez le registre. La Reine glisse la carte du désert dans votre main. « Je paie toujours mes dettes, cartographe. » Dehors, la caisse repart déjà.',
         },
       ],
     },
@@ -84,7 +84,7 @@ export const RPG_ENQUETES_TOURS = geler({
       },
       'atlas-12-entree': {
         denoncer: { interlocuteur: 'La Reine des étals', texte: 'Vous m’avez coûté ma couronne. Mais on peut croire vos cartes. Le Souk vous suivra.' },
-        taire: { interlocuteur: 'La Reine des étals', texte: 'Vous avez gardé mon secret, alors le Souk vous soutiendra. Mais que cachez-vous d’autre ?' },
+        taire: { interlocuteur: 'La Reine des étals', texte: 'Vous avez gardé mon secret, alors le Souk vous soutiendra. Mais que cachez-vous d’autre ?' },
       },
     },
     epilogueFinal: {
