@@ -5954,6 +5954,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             onOuvrirBooster={onOuvrirBooster}
             onOuvrirCoffret={onOuvrirCoffret}
             onAcheterCarteDirecte={onAcheterCarteDirecte}
+            onOuvrirCarte={onOpenCardPreview}
             onRafraichirEtal={onRafraichirEtal}
             onFermerOuverture={onFermerOuverture}
             onPlaySfx={play}
