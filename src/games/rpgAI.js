@@ -9,6 +9,8 @@ import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
+import { estBossTour } from './rpgBossTours.js';
+import { depensePermiseAvantBoss, prendPlaceDuBoss } from './rpgBossIA.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
@@ -2523,7 +2525,7 @@ function candidatsCartesIA(duel, cote, options = {}) {
   const exclus = options.exclus ?? new Set();
   const candidats = [];
   const ciblesCondamnees = options.seulementInstants ? ciblesCondamneesAuCombat(duel, cote, options.combat) : null;
-  for (const carteId of [...camp.main, ...(camp.reserveAscension ?? [])]) {
+  for (const carteId of [...camp.main, ...(camp.reserveAscension ?? []), ...(camp.reserveBoss ?? [])]) {
     if (sortTransfere(carteId) || equipementRetire(carteId)) continue;
     const carte = duelCardById(carteId) ?? magieById(carteId) ?? armeById(carteId);
     if (!carte || carte.kind === 'terrain' || terrainById(carteId)) continue;
@@ -2540,6 +2542,12 @@ function candidatsCartesIA(duel, cote, options = {}) {
     // jamais un contre — il n'y a rien à contrer.
     if (options.seulementInstants && (!carte.instant || carte.effet?.type === 'contresort')) continue;
     if (!moteur.rpgPeutPayer(camp, carte) || !invocationPossible(duel, cote, carte)) continue;
+    // Le boss passe avant tout : dès qu'il est payable, il est le seul choix.
+    if (estBossTour(carte)) {
+      if (options.seulementInstants) continue;
+      return [{ carteId, emplacement: rpgChoisirPlacementIA(duel, cote, carte, { sansIds: [], cibleId: null }), cibleId: null, cibleAllieeId: null, score: 1000 }];
+    }
+    if (!depensePermiseAvantBoss(duel, cote, Number(carte.cost) || 0) || prendPlaceDuBoss(duel, cote, carte)) continue;
     if (duelCardById(carteId)) {
       // Le prix vient de la main : le plateau ne se vide plus, sauf pour les
       // matériaux d'une Ascension.

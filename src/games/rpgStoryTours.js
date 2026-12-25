@@ -26,6 +26,7 @@
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { niveauRenfortEtage, renforcerDeckHistoire } from './rpgStoryDeckRenforts.js';
 import { appliquerPressionTours } from './rpgDifficulteTours.js';
+import { ajouterBossTours } from './rpgBossTours.js';
 import { RPG_TOUR_OUBLIEE } from './rpgTourOubliee.js';
 import { RPG_TOUR_SOUVERAINS, RPG_SOUVERAINS_DECKS, RPG_SOUVERAINS_THEMES } from './rpgTourSouverains.js';
 
@@ -606,7 +607,7 @@ const TOURS_SANS_PRESSION = [
   RPG_TOUR_SOUVERAINS,
 ];
 
-export const RPG_STORY_TOURS = appliquerPressionTours(TOURS_SANS_PRESSION);
+export const RPG_STORY_TOURS = ajouterBossTours(appliquerPressionTours(TOURS_SANS_PRESSION));
 
 // La liste est construite une seule fois depuis les étages réellement joués.
 // Les alias historiques non utilisés dans une tour gardent le préconstruit.

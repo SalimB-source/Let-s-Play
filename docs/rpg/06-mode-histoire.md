@@ -36,6 +36,23 @@ conditions de déblocage de référence vivent dans
 `src/games/rpgStoryTours.js`. L’ascension reste séquentielle, avec le verrou
 spécifique de la Tour Oubliée après le Sablier renversé.
 
+### Le boss du dernier étage
+
+Le dernier étage de chaque tour a son boss : une carte de coût 8, à fortes
+statistiques, jouée par la seule IA. Les douze cartes vivent dans
+`src/games/rpgBossTours.js` ; `ajouterBossTours` pose leur identifiant (`boss`)
+sur l’étage. Elles sont absentes de `RPG_DUEL_CARDS` : ni Souk, ni collection,
+ni deck de joueur, ni PvP.
+
+- Le boss attend dans `duel.sorcier.reserveBoss`, hors du paquet et de l’étal.
+  La table le montre, face visible, à la dernière place de l’étal adverse, avec
+  l’or déjà réuni sur 8.
+- Le gardien économise pour lui (`src/games/rpgBossIA.js`) : il refuse toute
+  dépense qui retarderait le boss, sauf s’il risque de mourir avant de le payer.
+- Dès qu’il a 8 or, le boss passe avant tout autre achat. Si sa ligne est
+  pleine, le gardien sacrifie sa créature la plus faible.
+- Un boss contré revient dans sa réserve : le gardien peut le repayer.
+
 ### Un duel neuf à chaque étage
 
 Chaque lancement appelle `nouvellePartie({ etageId })`, qui construit une

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { bossParId } from './rpgBossTours.js';
 import { creditsLisible, gainsDeTour } from './rpgCredits.js';
 import { libellePacte } from './rpgDifficulteTours.js';
 import { etageEstDebloque, etageEstVaincu, resumeTourHistoire } from './rpgStory.js';
@@ -22,6 +23,7 @@ export default function RpgTourEtages({ tour, progression, toursPayees, onRetour
   const ouvert = etageEstDebloque(progression, choisi.id);
   const pacte = libellePacte(choisi.atouts);
   const gain = gains?.etages[index];
+  const boss = bossParId(choisi.boss);
 
   return (
     <div className="rpg-story__detail rpg-tour-etages" role="region" aria-label={`Étages de ${tour.nom}`}
@@ -65,6 +67,7 @@ export default function RpgTourEtages({ tour, progression, toursPayees, onRetour
           <dl>
             <div><dt>Puissance</dt><dd>{choisi.puissance}</dd></div>
             {pacte && <div data-etage-pacte={choisi.id}><dt>Pacte</dt><dd>{pacte.replace(/^Pacte\s*:\s*/, '')}</dd></div>}
+            {boss && <div data-etage-boss={boss.id}><dt>Boss</dt><dd>{boss.name} · {boss.atk} / {boss.def}</dd></div>}
             {gain && <div data-etage-gain={choisi.id}><dt>{vaincu ? 'Rejouer' : 'Première victoire'}</dt><dd>+{creditsLisible(vaincu ? gain.rejoue : gain.premiere)} crédits</dd></div>}
           </dl>
           <p className="rpg-etage-fiche__note">{choisi.note}</p>
