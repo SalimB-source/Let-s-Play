@@ -162,10 +162,17 @@ try {
         });
         assert.equal(geometry.overflow, false, `${route}: pas de défilement horizontal`);
         assert.deepEqual(geometry.outside, [], `${route}: aucun texte débordant`);
-        assert.ok(geometry.media.width > 60 && geometry.copy.width > 100, `${route}: deux colonnes utilisables`);
-        assert.ok(geometry.media.top < geometry.copy.bottom && geometry.copy.top < geometry.media.bottom, `${route}: image et texte côte à côte`);
-        assert.ok(lang === 'ar' ? geometry.media.left >= geometry.copy.right - 1 : geometry.media.right <= geometry.copy.left + 1,
-          `${route}: ordre adapté au sens de lecture`);
+        // Sur téléphone (≤ 600 px), la une s'empile : image en haut, texte
+        // dessous, chacun sur toute la largeur. Au-delà, côte à côte.
+        if (width <= 600) {
+          assert.ok(geometry.media.width > 200 && geometry.copy.width > 200, `${route}: image et texte en pleine largeur`);
+          assert.ok(geometry.media.bottom <= geometry.copy.top + 1, `${route}: image au-dessus du texte sur téléphone`);
+        } else {
+          assert.ok(geometry.media.width > 60 && geometry.copy.width > 100, `${route}: deux colonnes utilisables`);
+          assert.ok(geometry.media.top < geometry.copy.bottom && geometry.copy.top < geometry.media.bottom, `${route}: image et texte côte à côte`);
+          assert.ok(lang === 'ar' ? geometry.media.left >= geometry.copy.right - 1 : geometry.media.right <= geometry.copy.left + 1,
+            `${route}: ordre adapté au sens de lecture`);
+        }
         assert.ok(geometry.titleContrast >= 4.5, `${route}: contraste du titre ${geometry.titleContrast}`);
         assert.ok(geometry.bodyContrast >= 4.5, `${route}: contraste du résumé ${geometry.bodyContrast}`);
 
