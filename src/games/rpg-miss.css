@@ -1,5 +1,6 @@
 /* Au-dessus de la carte, une inscription bien lisible, en relief : dorée pour
-   MISS, ESQUIVE, CRITIQUE et CONTRE-ATTAQUE, verte pour POISON, bleu clair pour GEL. */
+   par défaut, verte pour POISON, bleu clair pour GEL, bleue pour BLOQUÉ et
+   rouge pour FURIE. */
 .rpg-card.is-miss, .moba__slot.is-miss,
 .moba .moba__real-slot .rpg-card.moba__slot.is-miss {
   overflow: visible;
@@ -15,7 +16,7 @@
   left: 50%;
   /* L'animation le fait monter : partir plus haut le cacherait derrière les
      barres de vie de Conquête, ou hors de l'écran au téléphone. */
-  bottom: calc(100% - 10px);
+  bottom: calc(100% - 10px - var(--mot-rang, 0) * 1.3em);
   z-index: 30;
   color: #ffe238;
   font: italic 900 clamp(14px, 18cqw, 28px)/1 var(--display, Georgia, serif);
@@ -38,10 +39,9 @@
 .rpg-texte-etat__mot.is-contreAttaque { bottom: calc(100% - 10px - 1em); font-size: clamp(12px, 15cqw, 23px); white-space: pre; text-align: center; }
 .rpg-texte-etat__mot.is-poison { color: #8df05a; --mot-contour: #12380a; --mot-relief-1: #4fb525; --mot-relief-2: #358417; --mot-relief-3: #22590e; --mot-relief-4: #0f2e06; --mot-lueur: rgba(96, 220, 40, .85); }
 .rpg-texte-etat__mot.is-gel { color: #b5ebff; --mot-contour: #0d3a5c; --mot-relief-1: #6bbfe6; --mot-relief-2: #3f8fbd; --mot-relief-3: #275f86; --mot-relief-4: #0c2b42; --mot-lueur: rgba(90, 195, 250, .85); }
+.rpg-texte-etat__mot.is-blocage { color: #5cacff; --mot-contour: #0a2352; --mot-relief-1: #2f78d6; --mot-relief-2: #1f55a3; --mot-relief-3: #153a73; --mot-relief-4: #081c3d; --mot-lueur: rgba(50, 130, 255, .85); }
+.rpg-texte-etat__mot.is-furie { color: #ff5a4a; --mot-contour: #4a0705; --mot-relief-1: #cf2a1c; --mot-relief-2: #9c1a10; --mot-relief-3: #6b0f09; --mot-relief-4: #360604; --mot-lueur: rgba(255, 50, 30, .85); }
 /* Plusieurs mots à la fois : le suivant descend au lieu de couvrir le premier. */
-.rpg-texte-etat__mot + .rpg-texte-etat__mot { margin-bottom: -1.3em; }
-.rpg-texte-etat__mot.is-contreAttaque + .rpg-texte-etat__mot { margin-bottom: -2.1em; }
-.rpg-texte-etat__mot + .rpg-texte-etat__mot + .rpg-texte-etat__mot { margin-bottom: -3.4em; }
 :is(.rpg-card, .moba__slot):has(> :is(.rpg-critique-fx, .rpg-card__miss)) > .rpg-texte-etat { top: clamp(17px, 23cqw, 36px); }
 /* Le mot sort de la carte et garde sa couleur même si la créature est engagée. */
 .rpg-card:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),

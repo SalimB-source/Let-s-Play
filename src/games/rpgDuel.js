@@ -9176,7 +9176,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
       entite.pvMax = (entite.pvMax ?? entite.def - bonus) + bonus;
       (duel[cote].bonusTemporaires ??= []).push({ entiteId, atk: 0, def: bonus, pvDelta: bonus, tour: duel.tour });
       duel.log.push(`${entite.name} redirige l’attaque sur lui et gagne +0/+${bonus} jusqu’à la fin du tour.`);
-      journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId } });
+      journaliserAnimationCombat(duel, { type: 'blocage', redirection: true, cible: { type: 'creature', cote, entiteId } });
       projectilesActivation(duel, cote, entiteId, 'interception', [{ type: 'creature', cote, entiteId }]);
       rpgActionsEtat(duel);
       return { ok: true, reponseAttaque: true, redirection: true, cibleId, cibleOriginaleId, carteId: carteReponse.id };

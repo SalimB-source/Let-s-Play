@@ -3778,7 +3778,7 @@ export function TableCard({
         {miss && (
           <RpgMissVisuel key={miss.token} esquive={Boolean(miss.esquive)} />
         )}
-        {!estSite && <RpgTexteEtat entite={entite} signaux={signauxTexte} />}
+        {!estSite && <RpgTexteEtat entite={entite} signaux={signauxTexte} tenacite={retourTenaciteFx} />}
         {critiqueFx && (
           <RpgCritiqueVisuel key={critiqueFx.token} />
         )}

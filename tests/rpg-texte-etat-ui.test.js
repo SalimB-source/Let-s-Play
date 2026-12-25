@@ -11,9 +11,15 @@ const dose = (id, entiteId = 'a', montant = 1) => ({ id, type: 'affliction-tic',
 
 test('les signaux suivent la bonne créature, le bon camp et les seuls faits du moteur', () => {
   const duel = { combatAnimations: [riposte(1), dose(2), dose(3, 'a', 0), dose(4, 'b'), { ...dose(5), affliction: 'brulure' }, riposte(6, 'b')] };
-  assert.deepEqual(rpgSignauxTexte(duel, ['joueur:a']), { poison: 2, contreAttaque: 1 });
-  assert.deepEqual(rpgSignauxTexte(duel, ['joueur:a', 'joueur:b']), { poison: 4, contreAttaque: 6 });
-  assert.deepEqual(rpgSignauxTexte(duel, ['sorcier:a']), { poison: 0, contreAttaque: 0 });
+  assert.deepEqual(rpgSignauxTexte(duel, ['joueur:a']), { poison: 2, contreAttaque: 1, blocage: 0 });
+  assert.deepEqual(rpgSignauxTexte(duel, ['joueur:a', 'joueur:b']), { poison: 4, contreAttaque: 6, blocage: 0 });
+  assert.deepEqual(rpgSignauxTexte(duel, ['sorcier:a']), { poison: 0, contreAttaque: 0, blocage: 0 });
+});
+
+test('BLOQUÉ suit un Blocage réussi, pas la redirection d’une attaque', () => {
+  const blocage = { id: 1, type: 'blocage', cible: { type: 'creature', cote: 'joueur', entiteId: 'a' } };
+  assert.equal(rpgSignauxTexte({ combatAnimations: [blocage] }, ['joueur:a']).blocage, 1);
+  assert.equal(rpgSignauxTexte({ combatAnimations: [{ ...blocage, redirection: true }] }, ['joueur:a']).blocage, 0);
 });
 
 test('POISON, GEL et CONTRE-ATTAQUE : nouveaux faits seulement, fin, et créature détruite', async () => {
@@ -25,12 +31,14 @@ test('POISON, GEL et CONTRE-ATTAQUE : nouveaux faits seulement, fin, et créatur
   dom.window.HTMLElement.prototype.getBoundingClientRect = () => ({ left: 5, top: 7, width: 40, height: 60 });
   let root;
   try {
+    const { useRetoursTenacite } = await server.ssrLoadModule('/src/games/RpgRetourTenacite.jsx');
     const { default: RpgTexteEtat, RpgTextesEtatDisparus } = await server.ssrLoadModule('/src/games/RpgTexteEtat.jsx');
     const e = React.createElement;
     function Plateau({ duel }) {
       const surfaceRef = useRef(null);
+      const retours = useRetoursTenacite(duel, 'test');
       return e('div', { ref: surfaceRef }, duel.joueur.creatures.map((c) => e('button', { key: c.id, 'data-entity-id': c.id },
-        e(RpgTexteEtat, { entite: c, signaux: rpgSignauxTexte(duel, [`joueur:${c.id}`]) }))), e(RpgTextesEtatDisparus, { duel, surfaceRef }));
+        e(RpgTexteEtat, { entite: c, signaux: rpgSignauxTexte(duel, [`joueur:${c.id}`]), tenacite: retours[`joueur:${c.id}`] }))), e(RpgTextesEtatDisparus, { duel, surfaceRef }));
     }
     const a = { id: 'a', contreAttaque: true, poison: { toursRestants: 2 }, gelToursRestants: 1 };
     const duel = { joueur: { creatures: [a] }, sorcier: { creatures: [] }, combatAnimations: [riposte(1), dose(2)] };
@@ -48,6 +56,19 @@ test('POISON, GEL et CONTRE-ATTAQUE : nouveaux faits seulement, fin, et créatur
     await render(); assert.deepEqual(mots(), ['CONTRE-ATTAQUE'], 'la riposte d’une créature détruite reste annoncée');
     assert.equal(document.querySelector('.rpg-texte-etat-disparu').style.width, '40px');
     await attendre(); assert.deepEqual(mots(), []);
+    const b = { id: 'b', furieDeclenchee: true, etourdissementToursRestants: 1 };
+    duel.joueur.creatures = [b]; await render(); assert.deepEqual(mots(), [], 'une carte qui arrive déjà en Furie ou étourdie ne dit rien');
+    b.furieDeclenchee = false; b.etourdissementToursRestants = 0; await render(); assert.deepEqual(mots(), []);
+    b.furieDeclenchee = true; b.etourdissementToursRestants = 2;
+    duel.combatAnimations.push({ id: 6, type: 'blocage', cible: { type: 'creature', cote: 'joueur', entiteId: 'b' } });
+    await render(); assert.deepEqual(mots(), ['BLOQUÉ', 'FURIE', 'ÉTOURDIE']);
+    await attendre(); assert.deepEqual(mots(), []);
+    for (const [id, reduite] of [['c', 'off'], ['d', 'on']]) {
+      dom.window.localStorage.setItem('letsplay_sablier_anim_reduite_v1', reduite);
+      duel.joueur.creatures = [{ id }]; duel.combatAnimations.push({ id: id === 'c' ? 7 : 8, type: 'retour-tenacite', cote: 'joueur', entiteId: id });
+      await render(); assert.deepEqual(mots(), ['TÉNACITÉ'], `retour en jeu, animations réduites : ${reduite}`);
+      await attendre(); assert.deepEqual(mots(), []);
+    }
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); globalThis.window = oldWindow; globalThis.document = oldDocument; delete globalThis.IS_REACT_ACT_ENVIRONMENT;

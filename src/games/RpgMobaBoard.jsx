@@ -2144,7 +2144,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               {entity && <RpgPrioriteDefenseur statut={statutDefenseur} />}
               {entity && !estSitePose && <RpgContourDefenseur carte={cardById(entity.carteId)} />}
               {entity && <RpgAttractionDefenseur attraction={attractions.get(`${side}:${id}`)} />}
-              {entity && !carteSite && <><RpgAfflictionsVisuelles entite={entity} /><RpgTicsAfflictions effets={ticsAfflictions[`${side}:${entity.id}`]} /><RpgRetourTenacite effet={retoursTenaciteFx[`${side}:${entity.id}`]} /><RpgEnvolTransition effet={effetsEnvol[`${side}:${entity.id}`]} /><RpgDegelVisuel entite={entity} /><RpgDegagementVisuel entite={entity} /><RpgFinPoisonVisuel entite={entity} /><RpgTexteEtat entite={entity} signaux={rpgSignauxTexte(duel, [`${side}:${entity.id}`])} /></>}
+              {entity && !carteSite && <><RpgAfflictionsVisuelles entite={entity} /><RpgTicsAfflictions effets={ticsAfflictions[`${side}:${entity.id}`]} /><RpgRetourTenacite effet={retoursTenaciteFx[`${side}:${entity.id}`]} /><RpgEnvolTransition effet={effetsEnvol[`${side}:${entity.id}`]} /><RpgDegelVisuel entite={entity} /><RpgDegagementVisuel entite={entity} /><RpgFinPoisonVisuel entite={entity} /><RpgTexteEtat entite={entity} signaux={rpgSignauxTexte(duel, [`${side}:${entity.id}`])} tenacite={retoursTenaciteFx[`${side}:${entity.id}`]} /></>}
               {entity && miss && <RpgMissVisuel key={miss.token} esquive={Boolean(miss.esquive)} />}
               {entity && combatFeedback?.critiques[id] && <RpgCritiqueVisuel key={combatFeedback.critiques[id].token} />}
             </button>;

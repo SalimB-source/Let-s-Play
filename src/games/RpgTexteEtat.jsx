@@ -4,53 +4,67 @@ import { cardById } from './rpgCards.js';
 import { rpgTextesDisparus } from './rpgTexteEtat.js';
 import './rpg-miss.css';
 
-const MOTS = { contreAttaque: 'CONTRE-\nATTAQUE', poison: 'POISON', gel: 'GEL' };
+const MOTS = {
+  contreAttaque: 'CONTRE-\nATTAQUE', blocage: 'BLOQUÉ', tenacite: 'TÉNACITÉ', furie: 'FURIE',
+  etourdissement: 'ÉTOURDIE', poison: 'POISON', gel: 'GEL',
+};
 const DUREE = 1400;
 
-function Mot({ type }) {
-  return <b className={`rpg-texte-etat__mot is-${type}`}>{MOTS[type]}</b>;
+function Mot({ type, rang = 0 }) {
+  return <b className={`rpg-texte-etat__mot is-${type}`} style={rang ? { '--mot-rang': rang } : undefined}>{MOTS[type]}</b>;
 }
 
-/** « POISON », « GEL » et « CONTRE-ATTAQUE » au-dessus de la carte, dans le
- * style d'« ESQUIVE » : quand l'état frappe la créature ou se prolonge, à chaque
- * dose de poison et à chaque riposte. Une carte qui apparaît ne rejoue rien. */
-export default function RpgTexteEtat({ entite, signaux = null }) {
+/** Valeurs dont la hausse affiche le mot : états de la créature et numéros des
+ * signaux du moteur. Une baisse (compte à rebours, guérison) ne dit rien. */
+function mesures(entite, signaux, tenacite) {
+  return {
+    contreAttaque: [signaux?.contreAttaque ?? 0],
+    blocage: [signaux?.blocage ?? 0],
+    tenacite: [tenacite?.token ?? 0],
+    furie: [entite?.furieDeclenchee ? 1 : 0],
+    etourdissement: [entite?.etourdissementToursRestants ?? 0],
+    poison: [entite?.poison?.toursRestants ?? 0, signaux?.poison ?? 0],
+    gel: [entite?.gelToursRestants ?? 0],
+  };
+}
+
+/** Les mots de combat au-dessus de la carte, dans le style d'« ESQUIVE ». Une
+ * carte qui apparaît ne rejoue rien, sauf son retour en jeu par Ténacité. */
+export default function RpgTexteEtat({ entite, signaux = null, tenacite = null }) {
   const id = entite?.id;
-  const toursPoison = entite?.poison?.toursRestants ?? 0;
-  const gel = entite?.gelToursRestants ?? 0;
-  const dose = signaux?.poison ?? 0;
-  const contreAttaque = signaux?.contreAttaque ?? 0;
-  const precedent = useRef({ id, toursPoison, gel, dose, contreAttaque });
+  const actuelles = mesures(entite, signaux, tenacite);
+  const signature = JSON.stringify(actuelles);
+  const precedent = useRef(null);
+  if (!precedent.current) precedent.current = { id, valeurs: { ...actuelles, tenacite: [0] } };
   const sequence = useRef(0);
   const timers = useRef({});
   const [visibles, setVisibles] = useState({});
 
   useEffect(() => () => Object.values(timers.current).forEach((timer) => window.clearTimeout(timer)), []);
   useEffect(() => {
+    const valeurs = JSON.parse(signature);
     const avant = precedent.current;
-    precedent.current = { id, toursPoison, gel, dose, contreAttaque };
+    precedent.current = { id, valeurs };
     if (avant.id !== id) {
       Object.values(timers.current).forEach((timer) => window.clearTimeout(timer));
       setVisibles({});
       return;
     }
-    const nouveaux = [
-      contreAttaque > avant.contreAttaque && 'contreAttaque',
-      (toursPoison > avant.toursPoison || dose > avant.dose) && 'poison',
-      gel > avant.gel && 'gel',
-    ].filter(Boolean);
-    for (const type of nouveaux) {
+    for (const type of Object.keys(MOTS)) {
+      if (!valeurs[type].some((valeur, i) => valeur > avant.valeurs[type][i])) continue;
       const token = ++sequence.current;
       setVisibles((courants) => ({ ...courants, [type]: token }));
       window.clearTimeout(timers.current[type]);
       timers.current[type] = window.setTimeout(() => setVisibles((courants) => ({ ...courants, [type]: null })), dureeAnimation(DUREE));
     }
-  }, [id, toursPoison, gel, dose, contreAttaque]);
+  }, [id, signature]);
 
   const types = Object.keys(MOTS).filter((type) => visibles[type]);
   if (!types.length) return null;
+  // CONTRE-ATTAQUE occupe deux lignes : les mots suivants descendent d'autant.
+  const decalage = types[0] === 'contreAttaque' ? .7 : 0;
   return <span className="rpg-texte-etat" aria-hidden="true">
-    {types.map((type) => <Mot key={`${type}-${visibles[type]}`} type={type} />)}
+    {types.map((type, i) => <Mot key={`${type}-${visibles[type]}`} type={type} rang={i ? i + decalage : 0} />)}
   </span>;
 }
 
@@ -83,7 +97,7 @@ export function RpgTextesEtatDisparus({ duel, surfaceRef }) {
     const table = surface.getBoundingClientRect();
     const echelle = table.width ? (surface.clientWidth || table.width) / table.width : 1;
     for (const cote of ['joueur', 'sorcier']) for (const entite of duel[cote]?.creatures ?? []) {
-      if (!entite.contreAttaque && !cardById(entite.carteId)?.riposteAttaque && !entite.poison) continue;
+      if (!entite.contreAttaque && !cardById(entite.carteId)?.riposteAttaque && !entite.poison && !entite.defensePreparee) continue;
       const hote = surface.querySelector(`[data-entity-id="${entite.id}"], [data-moba-entity="${entite.id}"]`);
       const rect = (hote?.querySelector('.rpg-card, button') ?? hote)?.getBoundingClientRect();
       if (!rect?.width) continue;
