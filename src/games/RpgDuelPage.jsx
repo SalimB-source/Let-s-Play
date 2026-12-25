@@ -15279,7 +15279,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onDragLeave={quitterZoneDepot}
         onDrop={deposerCarteSurTable}
       >
-        <CombatFeed events={duel.combatFeed} />
+        {/* Pas de journal sur mobile : la place va au plateau et à ses boutons. */}
+        {!viewport.mobile && <CombatFeed events={duel.combatFeed} />}
         <RpgTextesEtatDisparus duel={duel} surfaceRef={tableRef} />
         <RpgGuideCibles surfaceRef={tableRef} actif={Boolean(!vainqueur && (cibleEnCours || cibleAttaqueEnCours || activationEnCours))}
           sourceId={cibleAttaqueEnCours ?? activationEnCours ?? (duel.arriveeEnAttente?.carteId === cibleEnCours ? duel.arriveeEnAttente.entiteId : null)} />

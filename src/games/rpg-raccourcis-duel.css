@@ -65,19 +65,23 @@
   .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-duel-nav .rpg-raccourcis-duel { top: 0; right: calc(100% + 4px); width: 60px; grid-template-columns: minmax(0, 1fr); }
   .rpg-battle--touch .card-table:has(.rpg-btn--undo) .rpg-raccourcis-duel > button:not(.is-confirm) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* Téléphone debout : la droite porte la vie adverse. Les deux icônes prennent
-   le coin libre en haut à gauche, sur la ligne du menu. */
+/* Téléphone debout : la droite porte la vie adverse. Les deux boutons passent
+   en icônes dans le coin gauche, sur la ligne du menu, et se partagent la
+   largeur libre avant la main adverse, centrée et large de 140 px. */
 @media (orientation: portrait) {
   .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel {
     top: 0;
-    right: calc(100vw - 98px);
-    grid-template-columns: repeat(2, 1fr);
-    width: 84px;
+    right: auto;
+    left: calc(100% + 6px - 100vw + 8px);
+    grid-template-columns: repeat(2, min(40px, calc((50vw - 85px) / 2)));
+    gap: 3px;
+    width: max-content;
   }
   .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > button { min-height: 40px; padding: 0; font-size: 18px; }
   .rpg-battle--touch .rpg-raccourcis-duel > button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* La question doit se lire : elle prend les deux places. */
   .rpg-battle--touch .rpg-duel-nav .rpg-raccourcis-duel > .is-confirm { grid-column: 1 / -1; font-size: 11px; }
+  .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm > span:first-child { display: none; }
   .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm > span:last-child { position: static; width: auto; height: auto; clip-path: none; }
   .rpg-battle--touch .rpg-raccourcis-duel > .is-confirm + button { display: none; }
 }
