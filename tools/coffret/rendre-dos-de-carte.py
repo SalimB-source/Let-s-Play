@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rend le dos des cartes de l'ouverture, assorti au Coffret du Souk.
+"""Rend le dos des cartes du jeu, assorti au Coffret du Souk.
 
     pip install bpy
     python3 tools/coffret/rendre-dos-de-carte.py SORTIE.png [largeur] [échantillons]

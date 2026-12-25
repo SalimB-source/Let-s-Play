@@ -121,13 +121,13 @@ export const TITRES = Object.freeze([
  * La miniature du **dos de carte** peinte sur la piste : un paquet rapporte cinq
  * cartes face cachée, et c'est ce dos qu'on montre — jamais une carte précise,
  * puisque le tirage n'a pas encore eu lieu. Découpée dans `dos-de-carte.jpg`
- * (640 × 917) par `tools/make-profil-vignettes.mjs` : 130 Ko deviennent quelques
+ * (704 × 952) par `tools/make-profil-vignettes.mjs` : 130 Ko deviennent quelques
  * kilo-octets, répétés quatorze fois sur la piste.
  */
 export const DOS_DE_CARTE_SOURCE = 'dos-de-carte.jpg';
 
 /** Une révision de cache pour la famille, comme les visages et les tables. */
-export const DOS_DE_CARTE_REVISION = 'piste-dos-1';
+export const DOS_DE_CARTE_REVISION = 'piste-dos-2';
 
 /** La largeur de la miniature : 4:5 comme une carte en jeu, 26 px nets à 2×. */
 export const DOS_DE_CARTE_LARGEUR = 120;

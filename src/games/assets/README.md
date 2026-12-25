@@ -143,8 +143,8 @@ originale hors ligne, sans source externe, par `tools/make-sons-ouverture.mjs`
 Coffret du Souk, fermé puis éveillé. Modélisé et rendu pour le jeu avec Blender
 par `tools/coffret/rendre-coffret.py`, sans image tierce. L'intérieur n'existe pas :
 la lumière avale le coffret avant qu'il ne s'ouvre.
-`public/dos-de-carte-souk.webp`, le dos des cartes de l'ouverture, vient du même
-atelier par `tools/coffret/rendre-dos-de-carte.py`.
+`public/dos-de-carte.jpg`, le dos de toutes les cartes, vient du même atelier par
+`tools/coffret/rendre-dos-de-carte.py`.
 
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
