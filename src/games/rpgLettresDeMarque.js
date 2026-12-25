@@ -397,7 +397,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
 
     rarity: 'commune',
     instant: true,
-    typeLine: 'Magie Rapide — Eau',
+    typeLine: 'Sort — Eau',
     cibles: ['creature'],
     effet: { type: 'debuff', atk: -1, def: -2, tours: 1 },
     text: 'La créature adverse ciblée gagne -1/-2 jusqu’à la fin du tour.',

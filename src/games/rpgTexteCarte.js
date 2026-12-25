@@ -9,12 +9,12 @@ export function nomSurCarte(carte) {
   return nom.length > 24 && nom.includes(',') ? nom.split(',')[0] : nom;
 }
 
-/** Le type sans la famille : « Kami · Tempête », « Arme · Lance », « Magie rapide ». */
+/** Le type sans la famille : « Kami · Tempête », « Arme · Lance », « Sorcellerie ». */
 export function typeSurCarte(carte) {
   const [famille = '', precision = ''] = String(carte?.typeLine ?? '').split(' — ');
   if (['creature', 'hero'].includes(carte?.kind)) return precision || famille;
   if (carteEstArme(carte)) return precision ? `Arme · ${precision}` : 'Arme';
-  return famille.replace('Magie Rapide', 'Magie rapide');
+  return famille;
 }
 
 // « 1 or » ou « 4 PV » ne se coupent pas en fin de ligne.
@@ -37,7 +37,7 @@ const REDITES = [
   /Tribut \w+ — .*$/gu,
   /Ascension — .*? Coût total : \d+\./gu,
   /^Arme(?: \([^)]*\))? — /gu,
-  /^(?:Magie [Rr]apide|Sorcellerie) — /gu,
+  /^(?:Sort|Sorcellerie) — /gu,
   /Une nouvelle application renouvelle la durée\./gu,
   /Ne cible pas\./gu,
 ];

@@ -1351,7 +1351,7 @@ function PhaseTrack({ current, jouees = [], steps = RPG_PHASE_STEPS, ariaLabel =
  * La ligne de type imprimée sur la face d'une carte. Les créatures (héros
  * compris) n'en portent plus en duel — ni en main, ni posées, ni dans l'aperçu :
  * leur cadre, leurs statistiques et leur illustration disent déjà ce qu'elles
- * sont. La ligne reste pour les magies (Magie Rapide, Sorcellerie) et les
+ * sont. La ligne reste pour les magies (Sort de réponse, Sorcellerie) et les
  * terrains, qui n'ont ni attaque ni défense pour se présenter, et au catalogue
  * comme dans les listes de deck, où l'on vient justement lire les fiches.
  */
@@ -9972,7 +9972,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const etageSuivant = histoireEtageId ? prochainEtage(histoireEtageId) : null;
   const tourEtageId = histoireEtageId ? etageHistoireParId(histoireEtageId)?.tour?.id ?? null : null;
   const tourDuJoueur = duel.tour === 'joueur' && !vainqueur;
-  // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour une magie rapide.
+  // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour un sort de réponse.
   const finTourJoueur = Boolean(duel.finDeTour?.cote === 'joueur' && !vainqueur);
   const fenetreFinTour = Boolean(duel.finDeTour?.cote === 'sorcier' && !duel.effetCreatureEnAttente && !vainqueur);
   // Un duel en ligne ouvert avant l'étal sans mulligan attend encore l'arbitre.
@@ -11423,7 +11423,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Une arme sans créature alliée à équiper reste éteinte dans la main —
     // sauf arme vivante (la Lame des ergs), qui fait naître son porteur.
     if (carte.kind === 'arme' && !nombreCorps(duel, duel.joueur) && !carte.armeVivante) return false;
-    // La faveur du Kraken : une magie rapide ou une sorcellerie (jamais un
+    // La faveur du Kraken : un sort de réponse ou une sorcellerie (jamais un
     // contresort) se lance sans payer son coût de mana tant que l'attente
     // `duel.magieGratuite` est ouverte.
     const lancementGratuit = carte.kind === 'magie' && carte.effet?.type !== 'contresort'
@@ -13732,7 +13732,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const resoudreAttaqueJoueur = (combat = combatEntrant) => {
     if (!combat || combat.coteAttaquant !== 'joueur') return;
     // Phase de blocage : une fois les blocages acceptés, le sorcier a lui aussi
-    // la main pour une magie rapide avant les blessures.
+    // la main pour un sort de réponse avant les blessures.
     {
       const champAvantReponse = prendreInstantaneChamp();
       const debutJournalReponse = rpgNombreDestructions(duel);
@@ -13906,7 +13906,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setChampionActivationId(null);
     if (modePvp) {
       // Le serveur accorde la priorité adverse avant la fermeture du tour si
-      // une Embuscade (ou une magie rapide) est réellement jouable.
+      // une Embuscade (ou un sort de réponse) est réellement jouable.
       if (rpgPeutRepondre(duel, 'sorcier')) rpgOuvrirFinDeTour(duel);
       else if (terminerTourEtDetecterDegatsJoueur()) declencherImpactEcran('received');
       void envoyerIntentionPvp({ type: 'fin-de-tour' });
@@ -13947,7 +13947,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     };
 
     // L'adversaire des leçons ne joue que les actions scénarisées : les
-    // Magies Rapides ne doivent pas être gaspillées en réponse à la fin du tour.
+    // sorts de réponse ne doivent pas être gaspillés à la fin du tour.
     if (tutorielActif || !rpgPeutRepondre(duel, 'sorcier')) {
       force();
       later(fermerTour, 600);
@@ -13982,8 +13982,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }, 600);
   };
 
-  // Fin de tour du sorcier : le joueur peut répondre par une magie rapide, ou
-  // passer. Sans magie rapide jouable en main, la fenêtre se referme d'elle-même.
+  // Fin de tour du sorcier : le joueur peut répondre, ou
+  // passer. Sans réponse jouable en main, la fenêtre se referme d'elle-même.
   const passerFinTourSorcier = () => {
     if (duel.arriveeEnAttente) return;
     if (pauseSiAttenteJoueur(passerFinTourSorcier)) return;
@@ -14147,7 +14147,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     });
   };
 
-  // Le sorcier annonce sa carte suivante. Le joueur répond avec une magie rapide, ou laisse passer.
+  // Le sorcier annonce sa carte suivante. Le joueur répond, ou laisse passer.
   const annoncerSuivantSorcier = () => {
     try {
       return annoncerSuivantSorcierInterne();
@@ -14262,7 +14262,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   // « Répondre » ferme uniquement l’aperçu : l’annonce reste en attente et
-  // les magies rapides de la main restent jouables.
+  // les sorts de réponse de la main restent jouables.
   const repondreAAnnonce = () => {
     if (!duel.annonce) { jouerSfx('erreur'); return; }
     if (tutorielActif && etapeTutoriel?.on === 'annonce-passee') {
@@ -14888,7 +14888,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? {
             cle: 'magie-gratuite',
             classe: 'rpg-target-prompt',
-            texte: 'Kraken : lancez une magie rapide ou une sorcellerie de votre main — ou renoncez',
+            texte: 'Kraken : lancez un sort de votre main — ou renoncez',
           }
         : cibleEnCours
           ? {
@@ -14960,9 +14960,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     texte: !combatCollectif && combatEntrant.cibleIndividuelle
                       ? `La créature ${duel.sorcier.creatures.find(e => e.id === combatEntrant.attaquants[0])?.name ?? 'adverse'} déclare une attaque contre ${combatEntrant.cibleIndividuelle.cibleId ? (duel.joueur.creatures.find(e => e.id === combatEntrant.cibleIndividuelle.cibleId)?.name ?? 'une créature') : 'vous'} — jouez une réponse ou résolvez`
                       : combatEntrant.coteAttaquant === 'joueur'
-                      ? 'Blocages déclarés — jouez un sort rapide ou acceptez les blocages'
+                      ? 'Blocages déclarés — jouez une réponse ou acceptez les blocages'
                       : combatEntrant.blocagesDeclares
-                        ? 'Blocages déclarés — jouez une magie rapide, puis résolvez le combat'
+                        ? 'Blocages déclarés — jouez une réponse ou résolvez le combat'
                       : !blocageForceValide
                         ? 'Blocage forcé — assignez chaque créature marquée à un attaquant qu’elle peut bloquer'
                         : bloqueurSelectionne
@@ -16264,15 +16264,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 au-dessus de la main — et non en tête de table, où le bloc tombait. */}
             {fenetreFinTour && (
               <div className="rpg-annonce-sort__compact rpg-fin-tour" role="group"
-                aria-label="Fin du tour du sorcier : jouez une magie rapide, ou passez">
+                aria-label="Fin du tour du sorcier : passez pour commencer votre tour">
                 <span className="rpg-annonce-sort__compact-label">
                   <span>Fin du tour du sorcier</span>
-                  <b>Magie rapide ?</b>
+                  <b>À vous ensuite</b>
                 </span>
                 <button
                   type="button"
                   className="rpg-btn rpg-annonce-sort__pass rpg-annonce-sort__compact-pass"
-                  aria-label="Passer : ne pas jouer de magie rapide"
+                  aria-label="Passer et commencer votre tour"
                   onClick={() => { jouerSfx('pass'); passerFinTourSorcier(); }}
                 >
                   <span aria-hidden="true">➜</span>
@@ -16307,7 +16307,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       type="button"
                       className={`rpg-btn rpg-annonce-sort__respond${aReponseJouableEnMain ? ' is-response-available' : ''}`}
                       data-tutorial-target={cibleTutoriel('respond-annonce') ? 'respond-annonce' : undefined}
-                      aria-label={`Répondre à ${carteAnnoncee?.name ?? 'la carte annoncée'} avec une magie rapide`}
+                      aria-label={`Répondre à ${carteAnnoncee?.name ?? 'la carte annoncée'}`}
                       disabled={repondreAnnonceDesactive}
                       autoFocus={focusAnnoncePossible && !repondreAnnonceDesactive}
                       onClick={repondreAAnnonce}

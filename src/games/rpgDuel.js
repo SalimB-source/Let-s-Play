@@ -52,7 +52,7 @@ import { rpgMobaConditionImprimee, MOBA_EMBUSCADES_IMPRIMEES, rpgCandidatsCoutIn
  * dans tous les modes (voir aussi `rpgManaEssai.js`).
  * Les terrains produisent du mana coloré. Seules les créatures avec Rapidité
  * peuvent attaquer dès leur arrivée ; les attaquants sont déclarés avant le combat et le défenseur
- * choisit ses bloqueurs. Les magies rapides ouvrent une fenêtre de réponse.
+ * choisit ses bloqueurs. Les sorts de réponse ouvrent une fenêtre de réponse.
  */
 
 import {
@@ -148,11 +148,11 @@ export const RPG_COUP_CRITIQUE_FOIS = 4;
  *  2. `principale`  — terrain (un par tour), créatures, magies ;
  *  3. `attaque`     — le joueur actif déclare TOUS ses attaquants ;
  *  4. `blocage`     — le défenseur désigne ses bloqueurs ; les deux camps
- *                     peuvent jouer des magies rapides avant les blessures ;
+ *                     peuvent jouer des sorts de réponse avant les blessures ;
  *  5. `principale2` — après le combat : mêmes gestes qu'en première principale
  *                     (le terrain du tour reste unique) ; les créatures qui ont
  *                     attaqué restent engagées ;
- *  6. `fin`         — « Fin du tour » : l'adversaire peut jouer UNE magie rapide,
+ *  6. `fin`         — « Fin du tour » : l'adversaire peut jouer UN sort de réponse,
  *                     puis les effets « jusqu'à la fin du tour » prennent fin.
  */
 export const RPG_PHASES = ['debut', 'principale', 'attaque', 'blocage', 'principale2', 'fin'];
@@ -698,7 +698,7 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
     fenetreReponse: false,
     // Phase du tour en cours (voir RPG_PHASES) et fenêtre de « fin de tour » :
     // { cote } = le camp dont le tour se termine ; l'AUTRE camp peut y jouer
-    // une magie rapide avant que le tour ne se ferme pour de bon.
+    // un sort de réponse avant que le tour ne se ferme pour de bon.
     phase: 'principale',
     // UNE SEULE PHASE D'ATTAQUE PAR TOUR : le camp qui a déclaré son combat est
     // noté ici ('joueur' ou 'sorcier'). Une seconde déclaration du même camp est
@@ -2750,7 +2750,7 @@ function creerEntiteCreature(carte, duel) {
     fauchage: Boolean(carte.fauchage),
     coupRapideTemporaire: 0,
     coupCritiqueTemporaire: 0,
-    // Protection contre les magies rapides et les sorcelleries (le Serpent du
+    // Protection contre les sorts de réponse et les sorcelleries (le Serpent du
     // monde) : aucun sort ne peut la cibler ni la blesser — les capacités,
     // armes et attaques passent normalement.
     protectionSorts: Boolean(carte.protectionSorts),
@@ -3985,7 +3985,7 @@ function journaliserSlashCreature(duel, source, cible, cote, critique = false) {
 
 /**
  * L'Esquive se tente une fois par attaque, sort ou effet hostile de créature :
- * l'effet sur cette créature est annulé en entier. Les Magies rapides et les
+ * l'effet sur cette créature est annulé en entier. Les sorts de réponse et les
  * Sorcelleries partagent le `sourceType` « magie » ; les effets de créature
  * portent « capacite ». Une capacité alliée ne déclenche aucun jet.
  */
@@ -4669,7 +4669,7 @@ function resoudreEchos(duel) {
 
 /** Efface les bonus « jusqu’à la fin du tour » **joués pendant le tour qui se
  *  termine** — `tourFerme` : le tour de celui qui a lancé le sort, pas celui du
- *  camp renforcé. Une magie rapide lancée en réponse meurt donc avec l’échange qui
+ *  camp renforcé. Un sort de réponse meurt donc avec l’échange qui
  *  l’a vu partir, et une créature déjà sortie de table n’a rien à récupérer :
  *  son bonus est né et mort avec elle. Quand un bonus de défense positif
  *  expire, les PV actuels sont limités au nouveau maximum, sans retirer une
@@ -7203,7 +7203,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'magie-gratuite': {
-      // Le Kraken : son contrôleur PEUT lancer une magie rapide ou une
+      // Le Kraken : son contrôleur PEUT lancer un sort de réponse ou une
       // sorcellerie de sa main. Le Prix en PV reste dû. Côté joueur, le jeton d'attente
       // `duel.magieGratuite` reste ouvert jusqu'au lancement — ou s'éteint
       // avec le tour. Côté sorcier, l'IA lance aussitôt son meilleur sort
@@ -7221,7 +7221,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         return;
       }
       duel.magieGratuite = { cote, carteId: sourceCarteId };
-      duel.log.push(`${cardById(sourceCarteId)?.name ?? 'Le Kraken'} : vous pouvez lancer une magie rapide ou une sorcellerie de votre main.`);
+      duel.log.push(`${cardById(sourceCarteId)?.name ?? 'Le Kraken'} : vous pouvez lancer un sort de votre main.`);
       return;
     }
     case 'etourdissement': {
@@ -10970,7 +10970,7 @@ function equiperDepuisCimetiere(duel, cote, porteur, armeId) {
   return true;
 }
 
-/** Lancer une magie : sorcellerie pendant son tour, magie rapide aussi en réponse. */
+/** Lancer une magie : sorcellerie pendant son tour, sort de réponse aussi hors de son tour. */
 export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeId = null, options = null) {
   if (sortTransfere(carteId)) return { ok: false, raison: 'sort-transfere' };
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
@@ -10988,7 +10988,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
   if (carte.renfortUneFois && !timingAscensionValide(duel, cote, { resolutionMoba: dejaPayee })) return { ok: false, raison: 'timing' };
   if (!dejaPayee && carte.renfortUneFois && renfortDejaJoue(camp, carteId)) return { ok: false, raison: 'renfort-limite' };
   if (carte.effet.type === 'renfort-ascension' && (!planRenfortAscension(camp, carte.effet).length || !emplacementRenfort(duel, cote))) return { ok: false, raison: 'cible' };
-  // Magie rapide : le camp qui n'a pas la main peut la jouer pendant une
+  // Sort de réponse : le camp qui n'a pas la main peut le jouer pendant une
   // fenêtre de réponse (blocage, fin de tour), joueur comme sorcier.
   const fenetreEphémère = cote !== duel.tour
     && (duel.fenetreReponse || (duel.pvp && duel.phase === 'blocage' && duel.combatDeclare?.cote === autre(cote)))
@@ -13154,7 +13154,7 @@ export function rpgDefinirPhase(duel, phase) {
 }
 
 /** Le joueur actif quitte son tour : on entre en phase de FIN DE TOUR. L'autre
- *  camp a alors la main pour jouer une magie rapide (`rpgLancerMagie`). Rien
+ *  camp a alors la main pour jouer un sort de réponse (`rpgLancerMagie`). Rien
  *  n'est encore effacé — un Rempart de dunes « jusqu'à la fin du tour » protège
  *  donc toujours pendant cette fenêtre. `rpgFinDeTour` ferme ensuite le tour. */
 export function rpgOuvrirFinDeTour(duel) {
@@ -13164,11 +13164,11 @@ export function rpgOuvrirFinDeTour(duel) {
   duel.phase = 'fin';
   duel.finDeTour = { cote: duel.tour };
   duel.fenetreReponse = true;
-  duel.log.push(`Fin du tour du ${duel.tour === 'joueur' ? 'joueur' : 'sorcier'} : ${duel.tour === 'joueur' ? 'le sorcier peut' : 'vous pouvez'} jouer une magie rapide.`);
+  duel.log.push(`Fin du tour du ${duel.tour === 'joueur' ? 'joueur' : 'sorcier'}.`);
   return duel.finDeTour;
 }
 
-/** Le camp a-t-il en main une magie rapide qu'il peut jouer maintenant ?
+/** Le camp a-t-il en main un sort de réponse qu'il peut jouer maintenant ?
  *  (Un contre n'a rien à contrer en fin de tour : il ne compte pas — et un
  *  sort sans cible valide non plus.) */
 export function rpgPeutRepondre(duel, cote) {
@@ -13187,7 +13187,7 @@ export function rpgPeutRepondre(duel, cote) {
   });
 }
 
-/** Une magie rapide de l'IA (fin de tour du joueur, blocage d'une attaque du
+/** Un sort de réponse de l'IA (fin de tour du joueur, blocage d'une attaque du
  *  joueur) : au plus une carte, la plus utile selon son profil. */
 export function rpgSorcierMagieRapide(duel, rng = Math.random, combat = null) {
   const tactique = choisirReponseCombatIA(duel, 'sorcier');
@@ -13771,7 +13771,7 @@ export function rpgSorcierPrepareTerrain() {
 
 /** Le sorcier annonce sa prochaine carte sans la résoudre. La carte paie son
  *  coût à la résolution, ou au moment où le joueur la contre.
- *  Ouvre la fenêtre de réponse : le joueur peut répondre avec une magie rapide, ou laisser passer.
+ *  Ouvre la fenêtre de réponse : le joueur peut répondre, ou laisser passer.
  *  Retourne null quand le sorcier n'a plus rien à jouer.
  *
  *  Une annonce ne doit jamais être une carte injouable : le moteur refuserait

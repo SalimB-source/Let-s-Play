@@ -29,8 +29,8 @@ const [battleCss, mobileCss, atelierCss, pageSource, cartesSource, signatureSour
 ]);
 
 // ── Le registre du catalogue : deux familles, et rien d'autre ────────────────
-assert.match(cartesSource, /export const RPG_SORT_FAMILIES = \{\s*rapide: \{ key: 'rapide', label: 'Magie Rapide'/s,
-  'la famille rapide se nomme comme le catalogue l’imprime — « Magie Rapide »');
+assert.match(cartesSource, /export const RPG_SORT_FAMILIES = \{\s*rapide: \{ key: 'rapide', label: 'Sort'/s,
+  'la famille rapide se nomme comme le catalogue l’imprime — « Sort »');
 assert.match(cartesSource, /sorcellerie: \{ key: 'sorcellerie', label: 'Sorcellerie'/,
   'la seconde famille se nomme « Sorcellerie »');
 assert.match(cartesSource, /export function magieFamille\(carte\) \{\s*if \(carte\?\.kind !== 'magie' \|\| carteEstArme\(carte\)\) return null;\s*return carte\.instant \? 'rapide' : 'sorcellerie';/s,
