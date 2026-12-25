@@ -1,6 +1,7 @@
 /** Une rangée au choix, ou les deux : la règle de tous les effets de rangée. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { estBossTour } from '../src/games/rpgBossTours.js';
 import { cardById, RPG_CREATURE_CARDS } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { texteSurCarte } from '../src/games/rpgTexteCarte.js';
@@ -43,8 +44,8 @@ test('plus aucune carte ne vise une colonne ni trois cases', () => {
   for (const id of Object.keys(RPG_ZONE_CARTES)) assert.doesNotMatch(cardById(id).text, /colonne|3 cases/, id);
 });
 
-test('les deux rangées sont réservées aux trois grandes arrivées', () => {
-  const doubles = Object.keys(RPG_ZONE_CARTES).filter(id => zoneFormeCarte(id) === 'deux-rangees').sort();
+test('les deux rangées sont réservées aux trois grandes arrivées et aux boss des tours', () => {
+  const doubles = Object.keys(RPG_ZONE_CARTES).filter(id => zoneFormeCarte(id) === 'deux-rangees' && !estBossTour(id)).sort();
   assert.deepEqual(doubles, ['le-cavalier-du-ressac-gele', 'leviathan', 'polypheme-le-cyclope']);
   for (const id of doubles) assert.match(cardById(id).text, /deux rangées adverses/, id);
   assert.deepEqual(zonesPossibles('deux-rangees', 'joueur'), [{ forme: 'deux-rangees', camp: 'sorcier' }]);
