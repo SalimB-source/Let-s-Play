@@ -22,7 +22,7 @@ import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js'
 import { directionMer, balancementNavire, NAVIRE_ECART } from '../src/games/rpgMerPeinte.js';
 import { CORBEAUX_PASSAGE, CORBEAUX_TOUR, CORBEAUX_VOL } from '../src/games/rpgCorbeauxVivants.js';
 import { LICE_CYCLE, LICE_TOUR } from '../src/games/rpgLiceVivante.js';
-import { CREATURES_DEBATTEMENT, decalageCreatures, porterCreatures } from '../src/games/rpgCreaturesNavire.js';
+import { NAVIRE_DEBATTEMENT, courseNavire, decalagePont, porterCreatures } from '../src/games/rpgCreaturesNavire.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
   const geometry = buildTipazaPavingGeometry(10, 6);
@@ -1121,7 +1121,7 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
 test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que de repli', () => {
   const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
   assert.match(lire('rpgTableScene.js'), /if \(mers\) vivant = installerMerPeinte\(tableMaterial, mers, navire\)/);
-  assert.match(lire('rpgTableScene.js'), /vivant\?\.animer\(elapsed\)/, 'la mer avance avec l’horloge de la scène');
+  assert.match(lire('rpgTableScene.js'), /vivant\?\.animer\(elapsed, /, 'la mer avance avec l’horloge de la scène');
   for (const cote of ['joueur', 'adverse', 'entier']) {
     assert.ok(lire('rpg-decor-anime.css').includes(`.rpg-table-3d--${cote}.is-ready ~ .rpg-decor-anime--${cote} [data-peint-animation="mer"]`));
   }
@@ -1148,18 +1148,9 @@ test('le Navire Pirate se balance de gauche à droite, Tipaza reste à terre', (
   for (const morceau of ['common', 'uv_vertex', 'beginnormal_vertex', 'begin_vertex']) assert.ok(THREE.ShaderLib.standard.vertexShader.includes(`#include <${morceau}>`), morceau);
 });
 
-test('sur le Navire Pirate, les créatures suivent la coque, moins loin qu’elle', () => {
-  for (const [peinture, table] of [[1440, 1440], [1266, 390]]) {
-    for (let t = 0; t < 60; t += 0.25) {
-      const decalage = decalageCreatures(t, peinture, table);
-      const coque = balancementNavire(t).ecart * peinture / 1200;
-      assert.ok(Math.abs(decalage) <= table * CREATURES_DEBATTEMENT + 1e-9 && Math.abs(decalage) <= Math.abs(coque) / 2 + 1e-9);
-      assert.ok(decalage * coque >= 0, 'en phase avec le bateau');
-    }
-  }
-  assert.equal(decalageCreatures(5, 0, 0), 0, 'table pas encore mesurée');
-
-  const rangees = { ennemi: { style: {} }, equipe: { style: {} } };
+test('sur le Navire Pirate, les créatures font exactement le mouvement du pont', () => {
+  const rangee = (offsetTop) => ({ style: {}, offsetTop, offsetHeight: 200 });
+  const rangees = { ennemi: rangee(100), equipe: rangee(420) };
   let visee = false;
   const table = {
     querySelector: () => (visee ? {} : null),
@@ -1167,20 +1158,49 @@ test('sur le Navire Pirate, les créatures suivent la coque, moins loin qu’ell
   };
   const host = (cote) => ({ closest: () => table, classList: { contains: (c) => c === `rpg-table-3d--${cote}` } });
   const entier = porterCreatures(host('entier'));
-  entier.animer(0, 1440, 1440);
-  assert.equal(rangees.equipe.style.translate, '0.00px 0', 'aucun saut au lancement');
-  for (let t = 0; t < 3; t += 0.05) entier.animer(t, 1440, 1440);
-  const avant = rangees.equipe.style.translate;
-  assert.notEqual(avant, '0.00px 0');
-  assert.equal(rangees.ennemi.style.translate, avant);
-  visee = true; entier.animer(4, 1440, 1440);
-  assert.equal(rangees.equipe.style.translate, avant, 'le champ se fige pendant la visée');
-  entier.reposer();
+
+  // La pose CSS d'un point de rangée tombe sur celle du pont peint (`navireEcart`), à l'image près.
+  for (const [peinture, largeur, hauteur] of [[1440, 1440, 810], [1290, 412, 860]]) {
+    const course = courseNavire(peinture, largeur);
+    assert.equal(course === 1, largeur > 1000, 'pleine course sur ordinateur, réduite sur téléphone');
+    for (let t = 0; t < 40; t += 0.25) {
+      const route = entier.animer(t, peinture, { width: largeur, height: hauteur });
+      assert.ok(Math.abs(route.ecart - balancementNavire(t).ecart * course) < 1e-9, 'la coque garde sa route');
+      assert.ok(Math.abs(route.ecart) * peinture / 1200 <= largeur * NAVIRE_DEBATTEMENT + 1e-9, 'une rangée pleine reste à l’écran');
+      for (const { style, offsetTop } of Object.values(rangees)) {
+        const pente = Number(style.transform.match(/^matrix\(1, 0, (-?[\d.]+), 1, 0, 0\)$/)[1]);
+        for (const y of [0, 100, 200]) {
+          const css = parseFloat(style.translate) + pente * (y - 100);
+          const yPeinture = 400 + (offsetTop + y - hauteur / 2) * 1200 / peinture;
+          const pont = (route.ecart + route.lacet * (400 - yPeinture)) * peinture / 1200;
+          assert.ok(Math.abs(css - pont) < 0.02, `${css} ≠ ${pont}`);
+        }
+      }
+    }
+    entier.reposer();
+  }
   assert.equal(rangees.equipe.style.translate, '');
-  // Table découpée : seule la moitié du Navire bouge.
+  assert.equal(rangees.equipe.style.transform, '');
+  assert.equal(decalagePont({ ecart: 12, lacet: 0 }, 0, 0), 0, 'table pas encore mesurée');
+
+  // Pendant une visée, coque et créatures s'arrêtent ensemble, puis repartent sans saut.
+  for (let t = 0; t < 3; t += 0.05) entier.animer(t, 1440, { width: 1440, height: 810 });
+  const avant = entier.animer(3, 1440, { width: 1440, height: 810 });
+  const pose = rangees.equipe.style.translate;
+  visee = true;
+  const vise = entier.animer(9, 1440, { width: 1440, height: 810 });
+  assert.equal(vise.ecart, avant.ecart);
+  assert.equal(Math.abs(vise.elan), 0);
+  assert.equal(rangees.equipe.style.translate, pose);
   visee = false;
-  const adverse = porterCreatures(host('adverse'));
-  for (let t = 0; t < 3; t += 0.05) adverse.animer(t, 1440, 1440);
+  assert.ok(Math.abs(entier.animer(9.05, 1440, { width: 1440, height: 810 }).ecart - avant.ecart) < 0.1);
+  // Animations réduites : tout reste droit, chaque créature sur sa case.
+  assert.equal(entier.animer(10, 1440, { width: 1440, height: 810 }, true).ecart, 0);
+  assert.equal(Math.abs(parseFloat(rangees.equipe.style.translate)), 0);
+  entier.reposer();
+
+  // Table découpée : seule la moitié du Navire bouge.
+  porterCreatures(host('adverse')).animer(3, 1440, { width: 1440, height: 810 });
   assert.notEqual(rangees.ennemi.style.translate, '');
   assert.equal(rangees.equipe.style.translate, '');
 });
