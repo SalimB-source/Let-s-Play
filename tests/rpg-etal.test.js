@@ -239,7 +239,7 @@ test('un deck sans carte bon marché n’ouvre pas sur un étal vide : ses moins
   assert.deepEqual(duel.joueur.main, Array(4).fill('lion-des-salines'));
 });
 
-test('l’IA améliore avec son or libre, jamais au point de retarder son boss', () => {
+test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’étal', () => {
   const duel = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE });
   duel.tour = 'sorcier';
   duel.sorcier.or = 5;
@@ -247,12 +247,12 @@ test('l’IA améliore avec son or libre, jamais au point de retarder son boss',
   assert.equal(duel.sorcier.or, 3);
   const gardien = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE, sorcierBoss: 'titan-des-heures', structuresEvolutives: true });
   gardien.tour = 'sorcier';
-  // Le trésor du boss et son or paient le boss : l'étal attend.
-  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 4 });
-  assert.equal(rpgAmeliorerEtalIA(gardien).raison, 'boss');
-  assert.equal(gardien.sorcier.or, 5);
-  gardien.sorcier.tresorBoss = 1;
+  // Sans étal au niveau maximal, le boss n'est pas jouable : il ne retient pas l'or.
+  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 6 });
   assert.equal(rpgAmeliorerEtalIA(gardien).ok, true);
+  // Une fois débloqué et payable, il passe avant un renouvellement.
+  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 5, etalNiveau: 3, main: [] });
+  assert.equal(rpgRenouvelerEtalIA(gardien).raison, 'boss');
 });
 
 test('en ligne, l’amélioration passe par l’arbitre et se lit dans la vue', () => {
