@@ -32,9 +32,7 @@ try {
     await entree.first().waitFor({ state: 'attached' });
     assert.equal(await entree.first().evaluate(el => getComputedStyle(el).display === 'none'), reduit);
     await page.evaluate(() => window.conquerir('right'));
-    const fait = page.locator('.rpg-temps-forts__fait.is-conquete');
-    await fait.waitFor({ state: 'attached' });
-    assert.match(await fait.innerText(), /Voie droite conquise par vous/);
+    assert.equal(await page.locator('.rpg-temps-forts').count(), 0, 'aucune annonce en bas à gauche');
     const infos = await page.evaluate(() => {
       const parent = document.querySelector('.moba');
       const element = document.createElement('span'); element.className = 'rpg-entree-legendaire'; parent.append(element);

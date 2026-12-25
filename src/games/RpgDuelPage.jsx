@@ -61,8 +61,7 @@ import RpgInfiltrationGlitch from './RpgInfiltrationGlitch.jsx';
 import RpgDegelVisuel from './RpgDegelVisuel.jsx';
 import RpgDegagementVisuel from './RpgDegagementVisuel.jsx';
 import RpgFinPoisonVisuel from './RpgFinPoisonVisuel.jsx';
-import { RpgEntreeLegendaire, rpgEstLegendaire, RpgGuideCibles, RpgTempsForts, RpgVerdictScene } from './RpgMiseEnScene.jsx';
-import { rpgTempsForts } from './rpgTempsForts.js';
+import { RpgEntreeLegendaire, rpgEstLegendaire, RpgGuideCibles, RpgVerdictScene } from './RpgMiseEnScene.jsx';
 import { texteActivation } from './rpgActivationTexte.js';
 import { RpgAmbiancePlateau, RpgDangerVie } from './RpgAmbiancePlateau.jsx';
 import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
@@ -299,6 +298,8 @@ import RpgCreditIcon from './RpgCreditIcon.jsx';
 import RpgModeIcon from './RpgModeIcon.jsx';
 import RpgMobaBoard from './RpgMobaBoard.jsx';
 import RpgCritiqueVisuel from './RpgCritiqueVisuel.jsx';
+import RpgTexteEtat, { RpgTextesEtatDisparus } from './RpgTexteEtat.jsx';
+import { rpgSignauxTexte } from './rpgTexteEtat.js';
 import { RpgMiseAJourCarte } from './RpgMiseAJour.jsx';
 import RpgCardCopyBadge from './RpgCardCopyBadge.jsx';
 import RpgQuetesDuJour from './RpgQuetesDuJour.jsx';
@@ -3271,6 +3272,7 @@ export function TableCard({
   armeDepartFx = null,
   envolTransitionFx = null,
   ticsAfflictionsFx = null,
+  signauxTexte = null,
   defenseVisuelleFx = null,
   retourTenaciteFx = null,
   statutDefenseur = null,
@@ -3776,8 +3778,9 @@ export function TableCard({
         {miss && (
           <RpgMissVisuel key={miss.token} esquive={Boolean(miss.esquive)} />
         )}
+        {!estSite && <RpgTexteEtat entite={entite} signaux={signauxTexte} tenacite={retourTenaciteFx} />}
         {critiqueFx && (
-          <RpgCritiqueVisuel key={critiqueFx.token} fois={critiqueFx.fois} />
+          <RpgCritiqueVisuel key={critiqueFx.token} />
         )}
       </button>
   );
@@ -15338,7 +15341,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onDrop={deposerCarteSurTable}
       >
         <CombatFeed events={duel.combatFeed} />
-        <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: critiquesVisibles })} />
+        <RpgTextesEtatDisparus duel={duel} surfaceRef={tableRef} />
         <RpgGuideCibles surfaceRef={tableRef} actif={Boolean(!vainqueur && (cibleEnCours || cibleAttaqueEnCours || activationEnCours))}
           sourceId={cibleAttaqueEnCours ?? activationEnCours ?? (duel.arriveeEnAttente?.carteId === cibleEnCours ? duel.arriveeEnAttente.entiteId : null)} />
         <RpgVerdictScene vainqueur={vainqueur} />
@@ -15761,6 +15764,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      signauxTexte={rpgSignauxTexte(duel, deployee ? [`${proprietaire}:${entite.id}`] : pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
@@ -15914,6 +15918,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      signauxTexte={rpgSignauxTexte(duel, deployee ? [`${proprietaire}:${entite.id}`] : pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
@@ -16046,7 +16051,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           const encorePresent = [...duel.joueur.creatures, ...duel.sorcier.creatures].some((entite) => entite.id === id);
           const position = effet.position;
           if (encorePresent || !position) return null;
-          return <span className="rpg-critique-disparue" key={`${id}-${effet.token}`} style={{ left: position.left, top: position.top, width: position.width, height: position.height }}><RpgCritiqueVisuel fois={effet.fois} /></span>;
+          return <span className="rpg-critique-disparue" key={`${id}-${effet.token}`} style={{ left: position.left, top: position.top, width: position.width, height: position.height }}><RpgCritiqueVisuel /></span>;
         })}
 
         {cartesEnDestruction.map((effet) => (

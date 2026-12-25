@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { dureeAnimation } from './rpgAnimations.js';
-import { rpgSegmentCible } from './rpgTempsForts.js';
+import { useEffect, useState } from 'react';
+import { rpgSegmentCible } from './rpgSegmentCible.js';
 import './rpg-mise-en-scene.css';
 
 export function rpgEstLegendaire(carte) {
@@ -9,27 +8,6 @@ export function rpgEstLegendaire(carte) {
 
 export function RpgEntreeLegendaire() {
   return <span className="rpg-entree-legendaire" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>;
-}
-
-/** Annonce éphémère, sans modifier le journal ni recréer les faits anciens. */
-export function RpgTempsForts({ evenements }) {
-  const signature = JSON.stringify(evenements);
-  const vus = useRef(new Set(evenements.map((event) => event.id)));
-  const [visibles, setVisibles] = useState([]);
-  const timerRef = useRef(null);
-  useEffect(() => () => window.clearTimeout(timerRef.current), []);
-  useEffect(() => {
-    const actualites = JSON.parse(signature);
-    const nouveaux = actualites.filter((event) => !vus.current.has(event.id));
-    vus.current = new Set(actualites.map((event) => event.id));
-    if (!nouveaux.length) return undefined;
-    setVisibles(nouveaux.slice(-3));
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setVisibles([]), dureeAnimation(2400));
-    return undefined;
-  }, [signature]);
-  if (!visibles.length) return null;
-  return <div className="rpg-temps-forts" role="status" aria-live="polite">{visibles.map((event) => <span key={event.id} className={`rpg-temps-forts__fait is-${event.type}`}><b aria-hidden="true">{event.type === 'critique' ? '✦' : event.type === 'mort' ? '☠' : '⚑'}</b>{event.texte}</span>)}</div>;
 }
 
 /** Guide purement visuel : seuls les éléments déjà déclarés ciblables sont reliés. */

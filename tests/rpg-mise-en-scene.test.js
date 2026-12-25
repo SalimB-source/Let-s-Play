@@ -1,20 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgSegmentCible, rpgTempsForts } from '../src/games/rpgTempsForts.js';
-
-test('seuls les faits résolus alimentent les temps forts, sans confondre prise et destruction', () => {
-  const evenements = rpgTempsForts({
-    combatFeed: [
-      { id: 1, type: 'hit', victim: { name: 'Navire' } },
-      { id: 2, type: 'prise', victim: { name: 'Navire' } },
-      { id: 3, type: 'death', victim: { name: 'Garde' } },
-    ],
-    critiques: { a: { token: 2, fois: 4, name: 'Kagutsuchi' } },
-    voies: [{ id: 'left', active: false, conqueredBy: 'joueur' }, { id: 'right', active: true }, { id: 'center', active: false, conqueredBy: null }],
-  });
-  assert.deepEqual(evenements.map((e) => e.texte), ['Garde détruite', 'Kagutsuchi : coup critique ×4', 'Voie gauche conquise par vous']);
-  assert.deepEqual(rpgTempsForts(), []);
-});
+import { rpgSegmentCible } from '../src/games/rpgSegmentCible.js';
 
 test('les liens rejoignent les bords sans traverser les cartes, et ignorent les rectangles invisibles ou superposés', () => {
   const table = { left: 10, top: 20, width: 500, height: 400 };

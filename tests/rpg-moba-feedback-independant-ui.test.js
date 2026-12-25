@@ -178,9 +178,9 @@ test('la carte illustrée conserve son éclat critique pendant une attaque suiva
   await render();
   const bouton = (entity) => document.querySelector(`[data-entity-id="${entity.id}"]`);
   await click(bouton(critique)); await wait(550);
-  assert.equal(bouton(critique).querySelector('.rpg-card__critique')?.textContent.trim(), '×4');
+  assert.equal(bouton(critique).querySelector('.rpg-card__critique')?.textContent.trim(), 'CRITIQUE');
   await click(bouton(second)); await wait(550);
-  assert.equal(bouton(critique).querySelector('.rpg-card__critique')?.textContent.trim(), '×4');
+  assert.equal(bouton(critique).querySelector('.rpg-card__critique')?.textContent.trim(), 'CRITIQUE');
   assert.ok(bouton(critique).classList.contains('is-moba-critique'));
   assert.match(document.querySelector('.moba__combat-result').textContent, /Kagutsuchi : coup critique ×4/);
 }, { renduReel: true }));
@@ -289,7 +289,7 @@ for (const reduit of [false, true]) test(`critique standard ×2 sur la carte, m�
   await click(document.querySelector(`[data-entity-id="${critique.id}"]`));
   await wait(550);
   const fx = document.querySelector(`[data-entity-id="${critique.id}"] .rpg-critique-fx`);
-  assert.ok(fx); assert.equal(fx.querySelector('.rpg-card__critique').textContent, '×2');
+  assert.ok(fx); assert.equal(fx.querySelector('.rpg-card__critique').textContent, 'CRITIQUE');
   assert.equal(fx.getAttribute('aria-hidden'), 'true');
   assert.ok(fx.querySelector('.rpg-critique-fx__anneau'));
   assert.match(document.querySelector('.moba__combat-result').textContent, /coup critique ×2/);
@@ -312,18 +312,18 @@ for (const reduit of [false, true]) test(`les deux critiques restent visibles su
   assert.equal(duel.joueur.creatures.some(e => e.id === attaquant.id), false);
   assert.equal(duel.sorcier.creatures.some(e => e.id === defenseur.id), false);
   const fx = document.querySelectorAll('.moba__critique-disparue .rpg-card__critique');
-  assert.equal(fx.length, 2); assert.deepEqual([...fx].map(e => e.textContent), ['×2', '×2']);
+  assert.equal(fx.length, 2); assert.deepEqual([...fx].map(e => e.textContent), ['CRITIQUE', 'CRITIQUE']);
   assert.match(document.querySelector('.moba__combat-result').textContent, /coup critique ×2/);
 }, { reduit, renduReel: true }));
 
-test('le multiplicateur ×4 reste distinct du critique standard', () => plateau(async ({ duel, engine, core, render, click }) => {
+test('un critique ×4 affiche le même mot, le multiplicateur reste dans l’annonce vocale', () => plateau(async ({ duel, engine, core, render, click }) => {
   duel.joueur.manaChoixEnAttente = null; duel.joueur.main = ['ashigaru-des-braises']; duel.joueur.mana.braise = 30;
   const critique = engine.rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
   critique.carteId = 'kagutsuchi-flamme-originelle'; critique.name = 'Kagutsuchi';
   critique.coupCritique = { chance: 1, fois: 4 }; critique.atk = 1; critique.ready = true; critique.malInvocation = false;
   duel.sorcier.main = []; core.rpgReglerHasard(duel, () => 0);
   await render(); await click(document.querySelector(`[data-entity-id="${critique.id}"]`)); await wait(550);
-  assert.equal(document.querySelector(`[data-entity-id="${critique.id}"] .rpg-card__critique`)?.textContent, '×4');
+  assert.equal(document.querySelector(`[data-entity-id="${critique.id}"] .rpg-card__critique`)?.textContent, 'CRITIQUE');
   assert.match(document.querySelector('.moba__combat-result').textContent, /Kagutsuchi : coup critique ×4/);
 }, { renduReel: true }));
 
