@@ -139,6 +139,11 @@ game entirely.
 originale hors ligne, sans source externe, par `tools/make-sons-ouverture.mjs`
 (`--verifier` contrôle leur reproductibilité).
 
+`public/coffret-du-souk.webp` et `public/coffret-du-souk-eveille.webp` : le
+Coffret du Souk, fermé puis éveillé. Modélisé et rendu pour le jeu avec Blender
+par `tools/coffret/rendre-coffret.py`, sans image tierce. L'intérieur n'existe pas :
+la lumière avale le coffret avant qu'il ne s'ouvre.
+
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
 Cliquetis métallique original, produit hors ligne par
@@ -178,8 +183,3 @@ Vérification reproductible : `node tools/make-typewriter-key.mjs --verifier`.
 Planche de 12 images calculée par `scripts/generer-trou-noir.py` (rayons de
 lumière intégrés autour d'un trou noir de Schwarzschild). Aucune image tierce.
 `TrouNoirExil.jsx` la lit ; toute nouvelle grille doit y être reportée (`VUE`).
-
-`public/coffret-du-souk.webp` et `public/coffret-du-souk-eveille.webp` : le
-Coffret du Souk, fermé puis éveillé. Modélisé et rendu pour le jeu avec Blender
-par `tools/coffret/rendre-coffret.py`, sans image tierce. L'intérieur n'existe pas :
-la lumière avale le coffret avant qu'il ne s'ouvre.
