@@ -1998,7 +1998,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
       // tempête prend la cible qui survit, comme le ferait le sort de givre.
       const vivante = duel[campFinal].creatures.find((candidate) => candidate.id === cibleFinale.id);
       if (!blessure.esquive && !blessure.protegee && !blessure.bouclierLumiere && !blessure.degatsPrevenus && activation.effet?.gel && vivante && vivante.pv > 0 && (vivante.gelToursRestants ?? 0) <= 0) {
-        gelerEntite(duel, vivante);
+        gelerEntite(duel, vivante, { cote, id: entiteId });
       }
     }
   }
@@ -3924,6 +3924,16 @@ function journaliserAnimationCombat(duel, animation) {
   return seq;
 }
 
+/** L'excédent d'un Overkill, une fois ses vraies victimes connues : les
+ * créatures blessées derrière la cible, et le sorcier (ou sa voie). */
+function journaliserOverkill(duel, source, cible, derriere, { sorcier = false, voie = null } = {}) {
+  if (!derriere.length && !sorcier) return;
+  journaliserAnimationCombat(duel, { type: 'overkill',
+    source: { type: 'creature', cote: source.cote, entiteId: source.id },
+    cible: { type: 'creature', cote: cible.cote, entiteId: cible.id },
+    derriere, sorcier, ...(voie ? { mobaVoies: [voie] } : {}) });
+}
+
 /** `critique` : le coup reçu était un coup critique, la table y trace un X.
  * Un coup reçu, pas une simple déclaration : aucun slash sur un échec,
  * une Esquive, une prévention totale ou un sorcier. La case survit à la mort. */
@@ -4323,7 +4333,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     for (const effet of blessure.effetsVisuels ?? []) {
       journaliserBlessure(duel, cote, entite, { ...effet, absorbes: 0, mortelle: entite.pv <= 0 });
     }
-    if (entite.pv > 0 && blessure.gelInfiltration) gelerEntite(duel, entite);
+    if (entite.pv > 0 && blessure.gelInfiltration) gelerEntite(duel, entite, blessure.sources[0]);
     if (entite.pv > 0 && blessure.poison) {
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
       inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId, blessure.poison.sourceCote);
@@ -4476,7 +4486,7 @@ function resoudreCapaciteBlocage(duel, coteBloqueur, bloqueurId, attaquantId, ap
   const combat = bloqueur && ficheCapacitesEntite(bloqueur)?.combat;
   if (!combat || estEtourdie(bloqueur) || combat.quand !== 'blocage' || !attaquant) return;
   if (combat.type === 'gel' && !apresBlessures) {
-    gelerEntite(duel, attaquant);
+    gelerEntite(duel, attaquant, { cote: coteBloqueur, id: bloqueurId });
     duel.log.push(`${attaquant.name} est gelée par ${bloqueur.name}.`);
   } else if (combat.type === 'retour-main' && apresBlessures) {
     // MOBA's audited Cavalier must respect the target's opposing shield. The
@@ -4757,10 +4767,15 @@ function annulerInfiltrations(duel) {
  * suivant ; sinon, le prochain tour du contrôleur. `gelToursRestants` compte
  * les tours du contrôleur qui restent à couvrir, décomptés à `rpgFinDeTour`.
  */
-function gelerEntite(duel, entite) {
+/** `source` : `{ cote, id }` de la créature qui gèle ; sinon, le sort vient du
+ * sorcier d'en face. Le signal ne sert qu'au dessin du souffle. */
+function gelerEntite(duel, entite, source = null) {
   const proprietaire = duel.joueur.creatures.some((candidate) => candidate.id === entite.id)
     ? 'joueur' : 'sorcier';
   entite.gelToursRestants = duel.tour === proprietaire ? 2 : 1;
+  journaliserAnimationCombat(duel, { type: 'gel', cote: proprietaire, entiteId: entite.id,
+    source: source?.id ? { type: 'creature', cote: source.cote, entiteId: source.id }
+      : { type: 'sorcier', cote: source?.cote ?? autre(proprietaire) } });
   duel.log.push(`${entite.name} est gelée : ni attaque ni blocage jusqu’à la fin de son prochain tour.`);
 }
 
@@ -4799,7 +4814,7 @@ function gelerAdversaireDePorteur(duel, porteur, cible) {
       duel.log.push(`Le bouclier de ${cible.name} bloque le gel de ${source.name} et tombe.`);
       continue;
     }
-    gelerEntite(duel, cible);
+    gelerEntite(duel, cible, { cote: duel.joueur.creatures.some((e) => e.id === porteur.id) ? 'joueur' : 'sorcier', id: porteur.id });
   }
 }
 
@@ -5965,7 +5980,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       // Le gel tombe sur ce qui **reste** : une créature brisée n'a plus rien
       // à figer. Il suit la même vague, donc les mêmes protections.
       if (effet.gel) {
-        for (const { entite } of epargnees) gelerEntite(duel, entite);
+        for (const { entite } of epargnees) gelerEntite(duel, entite, { cote });
       }
       rafraichirAuras(duel);
       rpgActionsEtat(duel);
@@ -7111,7 +7126,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           if (rpgEstProtegeeDesSorts(survivante, sourceElement, sourceType)) continue;
           if (rpgEstProtegee(survivante, sourceElement)) continue;
           if (effet.gel || rngGel() < effet.gelChance) {
-            gelerEntite(duel, survivante);
+            gelerEntite(duel, survivante, { cote, id: options?.projectileSource?.id });
           } else {
             duel.log.push(`${survivante.name} secoue le givre : le gel ne prend pas.`);
           }
@@ -7243,7 +7258,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         }
       }
       if (duel.moba?.winner) return;
-      for (const cible of aGeler) gelerEntite(duel, cible);
+      for (const cible of aGeler) gelerEntite(duel, cible, { cote, id: options?.projectileSource?.id });
       // Le gel de zone réveille les Contre-attaques des créatures atteintes,
       // y compris celles qui sont tombées sous les dégâts. Le gel ciblé passe par `riposterSurEffet`.
       if (zoneGel) {
@@ -12114,7 +12129,7 @@ export function rpgLancerAttaque(
       const forceOverkill = forcesAttaquant.get(attaquant.id) ?? forceCombat(attaquant);
       const exces = Math.max(0, forceOverkill + bonusTraque - encaissable);
       if (exces > 0) {
-        coupsSorcier.push({ attaquantId: attaquant.id, amount: exces, overkill: attaquant.name });
+        coupsSorcier.push({ attaquantId: attaquant.id, amount: exces, overkill: attaquant.name, percee: bloqueurs[0]?.id });
       }
     }
     resume.paires.push([attaquant.name, ...bloqueurs.map((bloqueur) => bloqueur.name)]);
@@ -12146,6 +12161,8 @@ export function rpgLancerAttaque(
     const sourceVol = duel[cote].creatures.find((entite) => entite.id === coup.attaquantId);
     if (sourceVol?.volDeVie) gagnerVieDepuisCreature(duel, cote, sourceVol, Math.ceil(blessureSorcier.recus / 2));
     if (coup.overkill) {
+      if (coup.percee && blessureSorcier?.recus > 0) journaliserOverkill(duel, { cote, id: coup.attaquantId }, { cote: adv, id: coup.percee }, [],
+        { sorcier: true, voie: duel.moba ? sourceAvantFrappe.mobaLane : null });
       duel.log.push(`Overkill : ${coup.overkill} perce les bloqueurs — ${coup.amount} dégâts ${resoudreDegatsDirects ? 'à la voie' : 'au sorcier'}.`);
     }
   }
@@ -12351,12 +12368,13 @@ function riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse = fals
     sourceElement: cardColors(ficheCapacitesEntite(survivante)), sourceType: 'attaque',
     sourceCote: adv, sourceId: survivante.id, voieCombat }];
   duel.log.push(`${survivante.name} survit au tir et riposte contre ${assaillant.name}.`);
-  const coupPrincipal = coups[0];
-  return appliquerDegatsDeCombatSimultanes(duel, coups, {
+  const coupPrincipal = coups[0], percees = [];
+  const esquives = appliquerDegatsDeCombatSimultanes(duel, coups, {
     critiques,
     onFurie,
     onBlessure: (hit, montant) => {
       onBlessure?.(hit, montant);
+      if (hit.typeSecondaire === 'overkill') percees.push(hit.entiteId);
       if (!secondaires || hit !== coupPrincipal) return;
       const ajouter = (entite, amount, typeSecondaire) => coups.push({ ...coupPrincipal, entiteId: entite.id, amount, typeSecondaire });
       const exces = survivante.overkill ? Math.max(0, force - Math.max(0, Number(assaillant.def) || 0)) : 0;
@@ -12374,6 +12392,8 @@ function riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse = fals
       }
     },
   }) ?? [];
+  journaliserOverkill(duel, { cote: adv, id: survivante.id }, { cote, id: assaillant.id }, percees);
+  return esquives;
 }
 
 /** Échange individuel commun : mêlées et volées croisées ordinaires sont
@@ -12503,10 +12523,12 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         sourceElement: cardColors(ficheCapacitesEntite(cible)), sourceType: 'attaque', sourceCote: adv, sourceId: cible.id, voieCombat: lane } : null;
       if (coupRiposte) coups.push(coupRiposte);
       let touche = false;
+      const percees = { [attaquant.id]: [], [cible.id]: [] };
       const esquives = appliquerDegatsDeCombatSimultanes(duel, coups, {
         critiques: resume.critiques,
         onBlessure: (hit, amount) => {
           resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant: amount });
+          if (hit.typeSecondaire === 'overkill') percees[hit.sourceId].push(hit.entiteId);
           if (hit === coup) { touche = true; degatsCreature += amount; }
           // Les coups secondaires sont ajoutés avant le bilan simultané :
           // les morts de la cible ou du Jarl n'annulent pas les blessures.
@@ -12570,9 +12592,14 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
           if (assaillant.pv <= 0) enterrer(duel, cote, assaillant, cardColors(duelCardById(defenseurEpines.carteId)), null, { cote: adv, id: defenseurEpines.id }, adv);
         }
       }
-      if (exces > 0 && touche && !duel.moba?.winner) {
+      journaliserOverkill(duel, { cote: adv, id: cible.id }, { cote, id: attaquant.id }, percees[cible.id]);
+      const signalerPercee = (sorcier) => journaliserOverkill(duel, { cote, id: attaquant.id }, { cote: adv, id: cible.id },
+        percees[attaquant.id], { sorcier, voie: duel.moba ? lane : null });
+      if (!(exces > 0 && touche && !duel.moba?.winner)) signalerPercee(false);
+      else {
         const frappe = resoudreDegatsDirects(exces);
         degatsVoie = frappe?.recus ?? 0;
+        signalerPercee(degatsVoie > 0);
         if (classique && frappe?.absorbes > 0) resume.frappeSorcierAbsorbee = frappe.absorbes;
         sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
         resume.frappeSorcier = degatsVoie;
