@@ -336,7 +336,7 @@ export function creerArbitre({
     const noms = await nomsDuDuel(duel);
     etat.retards = etat.retards ?? { joueur: 0, sorcier: 0 };
 
-    // Mulligan non validé à temps : on garde la main de départ des retardataires.
+    // Duel ouvert avant l'étal sans mulligan. Mulligan non validé à temps : on garde la main de départ des retardataires.
     const mulligansFaits = etat.mulliganFait?.joueur && etat.mulliganFait?.sorcier;
     if (!mulligansFaits) {
       let avance = false;

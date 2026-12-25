@@ -149,8 +149,6 @@ try {
     await page.getByRole('button', { name: 'Deck', exact: true }).click();
     await page.locator('.rpg-deck-choice__button').first().click();
     await page.locator('.rpg-deck-detail__play').click();
-    await page.getByRole('button', { name: 'Garder cette main', exact: true }).click({ noWaitAfter: true });
-    await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
     const ids = await page.evaluate(async () => {
       const m = await import('/src/games/rpgDuel.js'), d = window.__etatTest;
       for (const c of Object.keys(d.joueur.mana)) d.joueur.mana[c] = 30;

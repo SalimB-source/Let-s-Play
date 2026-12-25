@@ -62,8 +62,6 @@ try {
     await page.getByRole('button', { name: 'Deck', exact: true }).click();
     await page.locator('.rpg-deck-choice__button').first().click();
     await page.locator('.rpg-deck-detail__play').click();
-    await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-    await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
     await page.locator('.rpg-hand__card[data-card-id="tislit-des-aures"]').first().click();
     await page.evaluate(() => {
       const observer = new MutationObserver(() => {

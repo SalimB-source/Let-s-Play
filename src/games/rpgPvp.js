@@ -35,6 +35,7 @@ import {
   rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
   rpgAmeliorerStructure,
+  rpgAmeliorerEtal,
   rpgRenouvelerEtal,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
@@ -104,6 +105,7 @@ export const RPG_PVP_INTENTIONS = [
   'defendre',
   'envoyer-cimetiere',
   'renouveler-etal',
+  'ameliorer-etal',
   'ameliorer-structure',
   'resoudre-destruction',
   'resoudre-site',
@@ -230,7 +232,8 @@ export function rpgPvpPeutAgir(duel, cote, intention = null) {
   }
   if (intention?.type === 'conceder') return { ok: true, raison: null };
   if (!RPG_PVP_INTENTIONS.includes(intention?.type)) return { ok: false, raison: 'intention-inconnue' };
-  // Avant les deux mulligans, seule la main de départ s'échange : aucune carte
+  // Sans étal (Conquête à trois voies) ou dans un duel ouvert avant lui :
+  // avant les deux mulligans, seule la main de départ s'échange : aucune carte
   // ne se joue, et les deux camps peuvent échanger **dans n'importe quel
   // ordre** — exiger l'ordre du tour obligerait l'invité à attendre que l'hôte
   // ait cliqué, alors qu'aucun des deux ne « joue » encore.
@@ -586,6 +589,8 @@ function executerIntention(duel, cote, intention) {
       return rpgResoudreContresortBoualem(duel, cote, intention.cibleId ?? null);
     case 'renouveler-etal':
       return rpgRenouvelerEtal(duel, cote);
+    case 'ameliorer-etal':
+      return rpgAmeliorerEtal(duel, cote);
     case 'ameliorer-structure':
       return rpgAmeliorerStructure(duel, cote);
     case 'preparer-defausse-fin-tour': {

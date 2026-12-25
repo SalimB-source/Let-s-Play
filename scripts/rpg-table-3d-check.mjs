@@ -60,9 +60,7 @@ const openDuel = async (page, beforeStart) => {
   if (beforeStart) await beforeStart(page);
   await demarrerDuel(page);
   await page.locator('.rpg-hand__card').first().waitFor({ timeout: 30000 });
-  await page.locator('.rpg-mulligan__valider').click();
   await page.waitForTimeout(600);
-  if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
 };
 const wait3d = (page) => page.locator('[data-table-3d][data-renderer="3d"]').waitFor({ timeout: 20000 });
 

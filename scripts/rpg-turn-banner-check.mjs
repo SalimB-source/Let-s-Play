@@ -53,13 +53,13 @@ assert.match(battleCss, /animation:\s*rpg-annonce-tour var\(--rpg-annonce-tour-d
 // ── Ce qui déclenche le bandeau, et ce qui le tait ──────────────────────────
 assert.match(battlePage, /const campDuTour = duel\?\.tour \?\? null;/,
   'le bandeau lit le camp qui a la main dans le duel');
-assert.match(battlePage, /if \(!campDuTour \|\| ecran !== 'partie' \|\| voletMulliganOuvert \|\| duelTermine\) \{\s*setAnnonceTour\(null\);/s,
+assert.match(battlePage, /if \(!campDuTour \|\| ecran !== 'partie' \|\| duelTermine\) \{\s*setAnnonceTour\(null\);/s,
   'pas de bandeau hors de la table, pendant le mulligan, ni sur un duel terminé');
 assert.match(battlePage, /if \(dejaAnnonce\.session === session && dejaAnnonce\.camp === campDuTour\) return undefined;/,
   'un camp déjà annoncé ne se réannonce pas tant que le tour n’a pas basculé');
 assert.match(battlePage, /annonceTourRef\.current = \{ session, camp: campDuTour \};/,
   'le témoin garde la session du duel : une partie neuve s’annonce même sur le même camp');
-assert.match(battlePage, /\}, \[campDuTour, numeroTourActuel, ecran, voletMulliganOuvert, duelTermine\]\);/,
+assert.match(battlePage, /\}, \[campDuTour, numeroTourActuel, ecran, duelTermine\]\);/,
   'le bandeau se déclenche sur la bascule et le numéro du tour, l’écran, le mulligan et la fin du duel');
 assert.match(battlePage, /setAnnonceTour\(\(courant\) => \(courant\?\.token === token \? null : courant\)\);/,
   'seul le bandeau du tour en cours se retire : une minuterie en retard n’efface pas le suivant');

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { rpgCoutCarteAffiche } from './RpgOr.jsx';
-import { RPG_ETAL_PRIX_RENOUVELLEMENT } from './rpgEtal.js';
+import { RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT } from './rpgEtal.js';
 
 /** L'étal de marchand qui habille la main (règles dans `rpgEtal.js`). */
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
@@ -44,12 +44,34 @@ export function RpgEtalPrix({ carte, or = 0, offerte = false }) {
 }
 
 /** Renouveler : un seul geste, toutes les cartes changent. */
-export function RpgEtalRenouveler({ refus = null, onClick }) {
-  return <button type="button" className="rpg-etal__renouveler"
-    aria-disabled={refus ? true : undefined} aria-label={`Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or`}
+export function RpgEtalRenouveler({ niveau = 1, refus = null, onClick }) {
+  const { coutMax } = RPG_ETAL_NIVEAUX[niveau - 1];
+  return <button type="button" className="rpg-etal__bouton rpg-etal__renouveler"
+    aria-disabled={refus ? true : undefined} aria-label={`Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or : coûts 1 à ${coutMax}`}
     aria-description={refus ? rpgTexteRefusEtal(refus) : undefined}
     title={refus ? rpgTexteRefusEtal(refus) : 'Remplacer toutes les cartes de l’étal, une fois par tour'} onClick={onClick}>
-    <span>{refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}</span>
+    <span>{refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}<small>Coûts 1 à {coutMax}</small></span>
     {refus !== 'etal-renouvele' && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
+  </button>;
+}
+
+const REFUS_AMELIORER = {
+  'moment-invalide': 'Attendez votre phase principale pour améliorer l’étal.',
+  or: `Améliorer l’étal coûte ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or.`,
+};
+
+/** Améliorer : des cartes plus chères au prochain renouvellement. */
+export function RpgEtalAmeliorer({ niveau = 1, refus = null, onClick }) {
+  const max = niveau >= RPG_ETAL_NIVEAU_MAX;
+  const { coutMax, favori } = RPG_ETAL_NIVEAUX[Math.min(niveau, RPG_ETAL_NIVEAU_MAX - 1)];
+  const aide = max ? `Étal au niveau maximal : cartes de coût 1 à ${coutMax}.`
+    : refus ? REFUS_AMELIORER[refus] ?? 'Amélioration impossible pour le moment.'
+      : `Au prochain renouvellement : cartes de coût 1 à ${coutMax}, avec plus de coûts ${favori} et plus`;
+  return <button type="button" className="rpg-etal__bouton rpg-etal__ameliorer" data-etal-niveau={niveau}
+    aria-disabled={refus || max ? true : undefined}
+    aria-label={max ? 'Étal au niveau maximal' : `Améliorer l’étal pour ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or : coûts 1 à ${coutMax}`}
+    aria-description={aide} title={aide} onClick={onClick}>
+    <span>{max ? 'Niveau max' : 'Améliorer'}<small>Coûts 1 à {coutMax}</small></span>
+    {!max && <b><Piece />{RPG_ETAL_PRIX_AMELIORATION}</b>}
   </button>;
 }
