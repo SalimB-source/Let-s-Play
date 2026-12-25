@@ -97,3 +97,16 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   if(moba) assert.ok(rpgMobaPlacementCoherent(d));
  });
 }
+
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : Fériel est À distance aux trois niveaux`, () => {
+  const fiche = cardById(ID);
+  assert.equal(fiche.distance, true);
+  assert.match(fiche.text, /^À distance\./u);
+  const d = partie(moba), e = poser(d, 'joueur');
+  for (const niveau of [1, 2, 3]) {
+    assert.equal(e.niveauEvolution ?? 1, niveau);
+    assert.equal(e.distance, true, `niveau ${niveau}`);
+    assert.equal(rpgCarteEvolution(fiche, e).distance, true, `fiche niveau ${niveau}`);
+    if (niveau < 3) cycle(d, 'joueur');
+  }
+});

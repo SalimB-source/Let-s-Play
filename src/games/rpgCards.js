@@ -1874,7 +1874,7 @@ export const RPG_HERO_CARDS = [
     flavor: 'Moi je fais monter ce qui aide.',
   },
   {
-    id: 'feriel', rapidite: true,
+    id: 'feriel', rapidite: true, distance: true,
     name: 'FÉRIEL',
     role: 'La Souffleuse de verre',
     element: 'braise',
@@ -1887,11 +1887,11 @@ export const RPG_HERO_CARDS = [
       effet: { type: 'degats', amount: 4, secondAmount: 2, choixDegats: true, cible: 'creature', adversaireSeulement: true, exclutSites: true } },
     art: 'feriel',
     evolution: { niveaux: [
-      { atk: 3, def: 2, art: 'feriel' },
-      { atk: 4, def: 3, art: 'feriel-niveau-2', clairvoyance: true },
-      { atk: 5, def: 4, art: 'feriel-niveau-3', clairvoyance: true },
+      { atk: 3, def: 2, art: 'feriel', distance: true },
+      { atk: 4, def: 3, art: 'feriel-niveau-2', distance: true, clairvoyance: true },
+      { atk: 5, def: 4, art: 'feriel-niveau-3', distance: true, clairvoyance: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
+    text: 'À distance. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
