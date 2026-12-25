@@ -64,6 +64,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
       return React.createElement(RpgConqueteRecit, {
         progression: progressionCourante.progression,
         onLireScene: progressionCourante.enregistrerFragmentConquete,
+        onChoisirTour: progressionCourante.enregistrerChoixTour,
         onPlaySfx: jouerSfx,
         sauvegardeOk: progressionCourante.sauvegardeOk,
       });
@@ -94,15 +95,11 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.equal(scene.getAttribute('aria-modal'), 'true', 'le lecteur plein écran est annoncé comme modal accessible');
     assert.equal(document.activeElement, scene.querySelector('h1'), 'le dialogue place le focus sur son titre');
     assert.equal(scene.querySelector('h1')?.textContent, 'La carte vide');
-    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
-      'la scène d’ouverture commence par son illustration narrative haute résolution');
     const couchesImages = [...scene.querySelectorAll('[data-conquete-image-layer]')];
-    assert.equal(couchesImages.length, 2, 'deux illustrations sont superposées pour permettre un fondu');
-    assert.deepEqual(couchesImages.map((image) => image.getAttribute('data-conquete-image-layer-index')), ['1', '2'],
-      'chaque couche garde son repère pour varier le léger zoom');
+    assert.deepEqual(couchesImages.map((couche) => couche.dataset.conqueteImageLayer), ['listes-1'],
+      'la scène s’ouvre sur la créature de son étage');
     assert.ok(couchesImages[0].classList.contains('rpg-conquete-lecture__image--active'));
-    assert.ok(couchesImages[0].getAttribute('src')?.includes('atlas-01-entree-01.webp'));
-    assert.ok(couchesImages[1].getAttribute('src')?.includes('atlas-01-entree-02.webp'));
+    assert.ok(couchesImages[0].querySelector('.rpg-visuel__paysage')?.getAttribute('src')?.includes('cards/landscape/guetteur-du-beffroi.jpg'));
     assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
       'l’Atlas reste derrière le lecteur sans interférer avec lui');
     assert.equal(document.body.style.overflow, 'hidden', 'le fond ne défile pas pendant la lecture immersive');
@@ -116,10 +113,22 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
     assert.equal(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
       '« Suite » finit d’abord la réplique en cours');
-    await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
+    const etatsRendus = [];
+    const observateur = new dom.window.MutationObserver((mutations) => {
+      for (const { oldValue } of mutations) etatsRendus.push(Number(oldValue));
+    });
+    observateur.observe(scene, { subtree: true, attributeFilter: ['data-caracteres-visibles'], attributeOldValue: true });
+    // Hors de act() : on voit chaque rendu, comme le ferait le navigateur.
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    scene.querySelector('[data-conquete-suite]').click();
+    await wait(120);
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    observateur.disconnect();
+    assert.ok(etatsRendus.length > 0, 'la réplique suivante est rendue');
     assert.notEqual(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
       'puis « Suite » passe à la réplique suivante');
     assert.equal(lecteur().querySelectorAll('[data-conquete-texte]').length, 1, 'une seule réplique est à l’écran');
+    assert.equal(etatsRendus[0], 0, 'la nouvelle réplique s’écrit depuis zéro, sans éclair de texte entier');
     await passerEcriture();
     await act(async () => { await wait(80); });
     assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantAfficherTout,
@@ -140,7 +149,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.deepEqual(sauvegarde.etagesVaincus, [], 'lire une scène ne déblaye aucun étage');
     assert.equal(sauvegarde.recit, null, 'la nouvelle chronique n’écrit pas dans l’archive de l’ancienne campagne');
 
-    // Le sommet ouvre son illustration narrative en premier ; sa lecture ne
+    // Le sommet s'ouvre sur son gardien ; sa lecture ne
     // crée toujours aucune victoire. La scène suivante a sa propre séquence.
     await act(async () => {
       for (const etage of RPG_STORY_TOURS[0].etages) progressionCourante.enregistrerVictoire(etage.id);
@@ -151,8 +160,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await ouvrirProchaineScene();
     scene = lecteur();
     assert.equal(scene.querySelector('h1')?.textContent, 'La première route');
-    assert.match(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src') ?? '',
-      /atlas-01-sommet-0[12]\.webp/, 'la scène conserve une de ses illustrations narratives');
+    assert.equal(scene.querySelector('.rpg-conquete-lecture__image--active')?.dataset.conqueteImageLayer, 'listes-5',
+      'le sommet montre le gardien du dernier étage');
     await act(async () => { await wait(80); });
     assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
       scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
@@ -162,7 +171,12 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     for (let clics = 0; clics < 20 && scene.querySelector('[data-conquete-suite]'); clics += 1) {
       await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
     }
-    await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
+    const reponses = scene.querySelectorAll('.rpg-conquete-lecture__choix button');
+    assert.equal(reponses.length, 2, 'le sommet de la première tour pose sa question');
+    await cliquer(reponses[0], 'première réponse');
+    assert.equal(scene.querySelector('[data-fin-conquete]')?.dataset.finConquete, 'rendre', 'la réponse ouvre sa conséquence');
+    await cliquer(scene.querySelector('[data-conquete-passer-ecriture], .rpg-conquete-lecture__principal'), 'fin de la conséquence');
+    if (lecteur()) await cliquer(scene.querySelector('.rpg-conquete-lecture__principal'), 'retour à la Conquête');
     dom.window.setPrefersReducedMotion(false);
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
@@ -173,8 +187,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await cliquer(boutonOuvertureRelecture, 'ouverture de la scène suivante');
     scene = lecteur();
     assert.equal(scene.dataset.fragment, 'atlas-02-entree');
-    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-02-entree-01.webp'),
-      'le visuel suivant ouvre sa propre illustration narrative');
+    assert.equal(scene.querySelector('.rpg-conquete-lecture__image--active')?.dataset.conqueteImageLayer, 'souk-1',
+      'la scène suivante montre sa propre créature');
     await act(async () => {
       scene.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });

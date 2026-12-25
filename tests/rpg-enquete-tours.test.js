@@ -19,19 +19,33 @@ const soukFini = () => finir(progressionHistoireVide(), 'tour-des-listes', SOUK)
 
 test('chaque enquête couvre tous les étages de sa tour, avec un gardien réel et ses images', () => {
   const scenes = new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id));
+  assert.deepEqual(Object.keys(RPG_ENQUETES_TOURS), RPG_STORY_TOURS.map((tour) => tour.id), 'chaque tour a son énigme, dans l’ordre');
   for (const [tourId, enquete] of Object.entries(RPG_ENQUETES_TOURS)) {
     const tour = RPG_STORY_TOURS.find((entree) => entree.id === tourId);
     assert.deepEqual(Object.keys(enquete.gardiens), tour.etages.map((etage) => etage.id));
-    assert.ok(existsSync(new URL(`../public/${RPG_STORY_DECORS[enquete.decor].fichier}`, import.meta.url)));
     for (const etage of tour.etages) {
       const gardien = gardienDeLEnquete(etage.id);
-      assert.equal(gardien.personnage, personnageEtage(etage.id));
       assert.ok(gardien.avant.some((ligne) => ligne.interlocuteur === etage.nom), `${etage.nom} parle avant son duel`);
+      assert.ok(gardien.battu && gardien.indice, `${etage.nom} laisse un indice`);
+      if (gardien.peinture) {
+        assert.ok(existsSync(new URL(`../public/${gardien.peinture}`, import.meta.url)), gardien.peinture);
+        continue;
+      }
+      assert.equal(gardien.personnage, personnageEtage(etage.id));
+      assert.ok(existsSync(new URL(`../public/${RPG_STORY_DECORS[gardien.decor].fichier}`, import.meta.url)));
       for (const situation of [null, 'duel', 'apres']) {
         const fichier = poseHistoire(gardien.personnage, situation).split('?')[0];
         assert.ok(existsSync(new URL(`../public${fichier}`, import.meta.url)), fichier);
       }
     }
+    if (!enquete.choix) {
+      assert.equal(tourId, 'tour-des-souverains', 'seul le dénouement remplace le choix d’une tour');
+      continue;
+    }
+    const ordre = RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id);
+    const sommet = RPG_CONQUETE_RECIT_SCENES.findIndex((scene) => scene.tourId === tourId && scene.moment === 'sommet');
+    assert.ok(Object.keys(enquete.echos).length > 0, `${tourId} : le choix revient plus tard`);
+    assert.ok(Object.keys(enquete.echos).every((id) => ordre.indexOf(id) > sommet), `${tourId} : l’écho suit le choix`);
     const options = enquete.choix.options.map((option) => option.id);
     assert.equal(options.length, 2);
     for (const [sceneId, echo] of [...Object.entries(enquete.echos), ['', enquete.epilogueFinal]]) {
@@ -39,7 +53,7 @@ test('chaque enquête couvre tous les étages de sa tour, avec un gardien réel 
       assert.deepEqual(Object.keys(echo), options, 'chaque choix a sa conséquence');
     }
   }
-  assert.equal(enqueteDeTour('tour-des-sables'), null);
+  assert.equal(enqueteDeTour('tour-inconnue'), null);
 });
 
 test('les indices suivent les victoires et le choix attend la fin de la tour', () => {
@@ -49,7 +63,9 @@ test('les indices suivent les victoires et le choix attend la fin de la tour', (
   assert.equal(tourAttendChoix(SOUK, progression), false);
   assert.deepEqual(marquerChoixTour(progression, SOUK, 'taire').recitConquete.choixTours, {}, 'aucun choix avant le sommet');
   assert.equal(tourAttendChoix(SOUK, soukFini()), true);
-  assert.equal(tourAttendChoix('tour-des-listes', soukFini()), false);
+  assert.equal(tourAttendChoix('tour-des-sables', soukFini()), false, 'une tour non finie n’attend rien');
+  const toutFini = finir(progressionHistoireVide(), ...RPG_STORY_TOURS.map((tour) => tour.id));
+  assert.equal(tourAttendChoix('tour-des-souverains', toutFini), false, 'le dénouement pose la dernière question');
 });
 
 test('le choix est définitif, lit la scène du sommet et survit aux lectures suivantes', () => {
@@ -78,6 +94,9 @@ test('le choix change la suite de l’histoire, pas les victoires', () => {
   assert.notDeepEqual(echosDeScene('atlas-03-entree', { [SOUK]: 'taire' }), echosDeScene('atlas-03-entree', { [SOUK]: 'denoncer' }));
   assert.equal(epilogueAvecChoix('Fin.', {}), 'Fin.');
   assert.match(epilogueAvecChoix('Fin.', { [SOUK]: 'denoncer' }), /^Fin\.\n\nAu Souk, un registre/);
+  const tousLesChoix = Object.fromEntries(Object.entries(RPG_ENQUETES_TOURS)
+    .filter(([, enquete]) => enquete.choix).map(([id, enquete]) => [id, enquete.choix.options[1].id]));
+  assert.equal(epilogueAvecChoix('Fin.', tousLesChoix).split('\n\n').length, 12, 'la fin rappelle les onze choix');
 });
 
 test('anciennes sauvegardes, données inconnues et fusion entre appareils', () => {

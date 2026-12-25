@@ -8,7 +8,7 @@ import chromium from '@sparticuz/chromium';
 // le lecteur sélectionne les sources 16:9 sur PC et les compositions 9:16 sur mobile.
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 
-test('Conquête : le lecteur choisit les illustrations adaptées au format desktop ou mobile', { timeout: 180000 }, async () => {
+test('Conquête : le lecteur montre la créature en 16:9, ou en portrait sur un téléphone debout', { timeout: 180000 }, async () => {
   const serveur = await createServer({
     server: { host: '0.0.0.0', port: 0 },
     logLevel: 'silent',
@@ -76,94 +76,40 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.dataset.fragment), 'atlas-01-entree');
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.getAttribute('aria-modal')), 'true');
         assert.equal(await page.$eval('[data-conquete-lecture] h1', (el) => el.textContent), 'La carte vide');
-        await page.waitForFunction(() => {
-          const image = document.querySelector('[data-conquete-illustration]');
-          return image?.complete && image.naturalWidth > 0;
-        }, { timeout: 15000 });
-        const debutIllustrations = await page.$eval('[data-conquete-illustration]', (image) => ({
-          count: image.dataset.illustrationCount,
-          index: image.dataset.illustrationIndex,
-          src: image.getAttribute('src'),
-          currentSrc: image.currentSrc,
-          mobileSrc: image.dataset.conqueteMobileSrc,
-          mobileSource: image.closest('picture')?.querySelector('[data-conquete-mobile-source]')?.getAttribute('srcset'),
-          ratioSource: image.naturalWidth / image.naturalHeight,
-          animations: getComputedStyle(image).animationName,
-          animationDuration: getComputedStyle(image).animationDuration,
-          transitionProperty: getComputedStyle(image).transitionProperty,
-          transitionDuration: getComputedStyle(image).transitionDuration,
+        await page.waitForFunction(() => [...document.querySelectorAll('.rpg-visuel img')]
+          .filter((image) => getComputedStyle(image).display !== 'none')
+          .every((image) => image.complete && image.naturalWidth > 0), { timeout: 15000 });
+        const visuel = await page.$eval('.rpg-conquete-lecture__image--active', (couche) => ({
+          etage: couche.dataset.conqueteImageLayer,
+          images: [...couche.querySelectorAll('img')].filter((image) => getComputedStyle(image).display !== 'none').map((image) => {
+            const rect = image.parentElement.getBoundingClientRect();
+            return { classe: image.className, src: image.getAttribute('src'), largeur: rect.width, hauteur: rect.height, ajustement: getComputedStyle(image).objectFit };
+          }),
+          animation: getComputedStyle(couche.querySelector('.rpg-visuel')).animationName,
+          transition: getComputedStyle(couche).transitionProperty,
         }));
-        assert.equal(debutIllustrations.count, '2', 'chaque scène affichée possède exactement deux illustrations');
-        assert.equal(debutIllustrations.index, '1', 'la scène commence par sa première illustration');
-        assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
-        assert.ok(debutIllustrations.mobileSrc.includes('/recit/mobile/atlas-01-entree-01.webp'),
-          'la couche expose une source portrait dédiée en plus de la source desktop');
+        assert.equal(visuel.etage, 'listes-1', 'le gardien de la scène ouvre le récit');
         if (width >= 900 || width > height) {
-          const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
-            const style = getComputedStyle(image);
-            return {
-              largeur: parseFloat(style.width),
-              hauteur: parseFloat(style.height),
-              ajustement: style.objectFit,
-              ratioSource: image.naturalWidth / image.naturalHeight,
-              currentSrc: image.currentSrc,
-            };
-          });
-          assert.ok(Math.abs(cadreImage.largeur / cadreImage.hauteur - 16 / 9) < .01,
-            `${width}×${height} : le cadre conserve le ratio 16:9`);
-          assert.ok(Math.abs(cadreImage.ratioSource - 16 / 9) < .001,
-            'l’illustration desktop reste au ratio 16:9');
-          assert.ok(cadreImage.currentSrc.includes('/recit/atlas-01-entree-01.webp'),
-            'sur PC et sur téléphone couché, picture utilise le panorama');
-          assert.equal(cadreImage.ajustement, 'contain',
-            'le cadrage PC ne coupe pas les bords de l’illustration');
+          assert.deepEqual(visuel.images.map((image) => image.classe), ['rpg-visuel__paysage'],
+            `${width}×${height} : seule l’illustration 16:9 est montrée`);
+          assert.match(visuel.images[0].src, /cards\/landscape\//);
+          assert.equal(visuel.images[0].ajustement, 'cover');
         } else {
-          const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
-            const style = getComputedStyle(image);
-            return {
-              largeur: parseFloat(style.width),
-              hauteur: parseFloat(style.height),
-              ajustement: style.objectFit,
-              ratioSource: image.naturalWidth / image.naturalHeight,
-              currentSrc: image.currentSrc,
-              mobileSource: image.closest('picture')?.querySelector('[data-conquete-mobile-source]')?.getAttribute('srcset'),
-            };
-          });
-          assert.ok(cadreImage.currentSrc.includes('/recit/mobile/atlas-01-entree-01.webp'),
-            'sur mobile, le navigateur charge la composition portrait et non le panorama');
-          assert.ok(cadreImage.mobileSource.includes('/recit/mobile/atlas-01-entree-01.webp'),
-            'picture annonce explicitement la source mobile');
-          assert.ok(Math.abs(cadreImage.largeur / cadreImage.hauteur - 9 / 16) < .01,
-            `${width}×${height} : le cadre mobile respecte 9:16`);
-          assert.ok(Math.abs(cadreImage.ratioSource - 9 / 16) < .001,
-            'l’illustration mobile reste au ratio 9:16');
-          assert.equal(cadreImage.ajustement, 'contain',
-            'le cadrage mobile affiche l’illustration portrait en entier');
+          assert.deepEqual(visuel.images.map((image) => image.classe), ['rpg-visuel__decor', 'rpg-visuel__figure'],
+            `${width}×${height} : la figure se tient devant son décor`);
         }
-        assert.match(debutIllustrations.animations, /rpg-conquete-image-zoom-lent/);
-        assert.equal(debutIllustrations.animationDuration, '40s', 'le zoom reste lent et discret');
-        assert.match(debutIllustrations.transitionProperty, /opacity/, 'les images utilisent une transition d’opacité');
-        assert.ok(parseFloat(debutIllustrations.transitionDuration) >= 1.8, 'le fondu est assez long pour rester doux');
-        const couchesImages = await page.$$eval('[data-conquete-image-layer]', (images) => images.map((image) => ({
-          src: image.getAttribute('src'),
-          complete: image.complete && image.naturalWidth > 0,
-          active: image.classList.contains('rpg-conquete-lecture__image--active'),
-        })));
-        assert.equal(couchesImages.length, 2, 'les deux illustrations restent montées en couches superposées');
-        assert.ok(couchesImages.every((image) => image.complete), 'les deux images sont chargées avant le fondu');
-        assert.deepEqual(couchesImages.map((image) => image.active), [true, false]);
+        assert.ok(visuel.images[0].largeur >= width && visuel.images[0].hauteur >= height, 'la créature remplit l’écran');
+        assert.match(visuel.animation, /rpg-conquete-image-zoom-lent/);
+        assert.match(visuel.transition, /opacity/, 'les images utilisent une transition d’opacité');
         // Un clic sur l'image fait avancer la scène, comme le bouton « Suite ».
-        for (let gestes = 0; gestes < 20; gestes += 1) {
-          if (await page.$eval('[data-conquete-illustration]', (image) => image.dataset.illustrationIndex) === '2') break;
-          if (gestes % 2) await cliquer('[data-conquete-suite]');
-          else if (tactile) await page.touchscreen.tap(width / 2, height * .4);
+        const avant = await page.$eval('.rpg-conquete-lecture__sr-only', (el) => el.textContent);
+        for (let gestes = 0; gestes < 2; gestes += 1) {
+          if (tactile) await page.touchscreen.tap(width / 2, height * .4);
           else await page.mouse.click(width / 2, height * .4);
         }
-        assert.equal(await page.$eval('[data-conquete-illustration]', (image) => image.dataset.illustrationIndex), '2',
-          'la seconde illustration accompagne la fin de la scène');
-        assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-02.webp'));
-        assert.equal(await page.$$eval('[data-conquete-image-layer]', (images) => images.filter((image) => image.classList.contains('rpg-conquete-lecture__image--active')).length), 1,
-          'la transition garde une seule image active à la fois');
+        assert.notEqual(await page.$eval('.rpg-conquete-lecture__sr-only', (el) => el.textContent), avant);
+        assert.equal(await page.$$eval('.rpg-conquete-lecture__image--active', (couches) => couches.length), 1,
+          'une seule créature est visible à la fois');
         const presentation = await page.$eval('[data-conquete-lecture]', (el) => {
           const bande = el.querySelector('.rpg-conquete-lecture__bande').getBoundingClientRect();
           const replique = el.querySelector('.rpg-conquete-lecture__replique').getBoundingClientRect();
