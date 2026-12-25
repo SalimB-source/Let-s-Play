@@ -53,7 +53,9 @@ ni deck de joueur, ni PvP.
 - Dès que ce trésor et son or font 8, le boss passe avant tout autre achat. Si sa ligne est
   pleine, le gardien sacrifie sa créature la plus faible.
 - Tout boss est Défenseur et porte un effet activé, rechargé en trois tours.
-  Contrairement aux autres Défenseurs, il peut attaquer (`attaqueEnDefenseur`).
+  Contrairement aux autres Défenseurs, il peut attaquer, même une volante
+  (`attaqueEnDefenseur`). Il vise les créatures avant le joueur, sauf si une
+  attaque suffit à gagner.
 - Un boss contré revient dans sa réserve : le gardien peut le repayer.
 
 ### Un duel neuf à chaque étage

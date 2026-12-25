@@ -11,7 +11,7 @@ import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
-import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgFairePlaceAuBossIA, rpgFinDeTour, rpgMulligan, rpgMulliganSorcier, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
 
 const DECK = deckHistoire(RPG_STORY_TOURS[0].etages.at(-1).deck);
@@ -141,7 +141,7 @@ for (const tour of RPG_STORY_TOURS) {
   test(`${boss} : garde son camp, attaque, et l’IA active son effet`, () => {
     const duel = faceAuBoss(tour, 5);
     const [gardien] = duel.sorcier.creatures;
-    assert.match(cardById(boss).text, /^Défenseur, mais peut attaquer\./);
+    assert.match(cardById(boss).text, /^Défenseur, mais peut attaquer, même une volante\./);
     assert.ok(!cardById(boss).envol, 'un Défenseur volant ne retient pas une mêlée');
     assert.equal(rpgPeutAttaquer(gardien), true);
     duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
@@ -165,4 +165,20 @@ for (const tour of RPG_STORY_TOURS) {
 
 test('un Défenseur ordinaire ne peut toujours pas attaquer', () => {
   assert.equal(rpgPeutAttaquer(entiteDe('rempart-des-sables-eternels', 'sorcier', 0)), false);
+});
+
+test('un boss atteint les volantes et frappe une créature avant le joueur', () => {
+  for (const tour of RPG_STORY_TOURS) {
+    const duel = faceAuBoss(tour, 5);
+    duel.joueur.creatures = [{ ...entiteDe('chien-du-guet', 'joueur', 0), envol: true }];
+    const cibles = rpgCiblesIndividuellesClassique(duel, 'sorcier', 'sorcier-0');
+    assert.deepEqual([cibles.directe, cibles.cibles], [true, ['joueur-0']], tour.id);
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, 'joueur-0', tour.id);
+    // Un coup gagnant passe avant ; sans créature, il frappe le joueur.
+    duel.joueur.pv = 1;
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
+    duel.joueur.pv = 35;
+    duel.joueur.creatures = [];
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
+  }
 });
