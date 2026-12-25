@@ -77,8 +77,6 @@ try {
     await page.getByRole('button', { name: 'Deck', exact: true }).click();
     await page.locator('.rpg-deck-choice__button').first().click();
     await page.locator('.rpg-deck-detail__play').click();
-    await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-    await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
     const table = page.locator('.card-table');
     const decoupee = await table.evaluate(el => el.classList.contains('card-table--decoupee'));
     assert.ok(decoupee, 'deux plateaux différents');

@@ -7,7 +7,7 @@ import { carteEnPlayset } from '../src/games/rpgCollection.js';
  *      graine ou le profil d'IA de l'adversaire ;
  *   2. **Aucune usurpation** : seul un participant agit, et seulement pour son
  *      siège, avec le bon `seq` ;
- *   3. **La partie avance** : ouverture → invitation → mulligans → mana →
+ *   3. **La partie avance** : ouverture → invitation →
  *      tours → fin, avec les mêmes règles que le duel contre l'IA ;
  *   4. **Le temps et l'abandon** : un tour oublié se ferme, trois l'abandonnent.
  *
@@ -117,7 +117,7 @@ async function duelEnCours(monde, { deckHote = DECK_A, deckInvite = DECK_B } = {
 }
 
 /**
- * Joue un tour complet côté client : mulligan éventuel, choix de mana éventuel,
+ * Joue un tour complet côté client : choix de mana éventuel,
  * puis une éventuelle carte — le tout par le protocole, jamais en touchant
  * l'état.
  */
@@ -125,9 +125,6 @@ async function jouerTour(monde, jeton, code, { carte = null } = {}) {
   let vue = await api(monde, jeton, { action: 'etat', code });
   assert.equal(vue.ok, true, JSON.stringify(vue));
 
-  if (!vue.etat.mulliganFait.joueur || !vue.etat.mulliganFait.sorcier) {
-    return api(monde, jeton, { action: 'jouer', code, seq: vue.seq, intention: { type: 'mulligan', index: [] } });
-  }
   if (vue.etat.joueur?.manaChoixEnAttente) {
     const couleur = vue.etat.joueur.couleurs?.[0];
     return api(monde, jeton, { action: 'jouer', code, seq: vue.seq, intention: { type: 'choix-mana', couleur } });
@@ -275,17 +272,11 @@ test('un non-participant ne peut ni lire ni jouer', async () => {
   assert.equal(coup.status, 403);
 });
 
-test('la partie se joue : mulligans, mana, tours, puis abandon', async () => {
+test('la partie se joue : tours, puis abandon', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
 
-  // Chacun échange sa main, dans n'importe quel ordre.
-  const mulliganInvite = await jouerTour(monde, INVITE, code);
-  assert.equal(mulliganInvite.ok, true, JSON.stringify(mulliganInvite));
-  const mulliganHote = await jouerTour(monde, HOTE, code);
-  assert.equal(mulliganHote.ok, true, JSON.stringify(mulliganHote));
-
-  // Les deux faits : le mana du premier tour est accordé par l'arbitre.
+  // Pas de mulligan : le premier tour s'ouvre dès que l'invité rejoint.
   let vue = await api(monde, HOTE, { action: 'etat', code });
   assert.equal(vue.etat.manaEssaiDemarre, true);
   if (vue.etat.joueur.manaChoixEnAttente) {
@@ -309,9 +300,12 @@ test('la partie se joue : mulligans, mana, tours, puis abandon', async () => {
   assert.equal(horsTour.ok, false);
   assert.equal(horsTour.raison, 'pas-votre-tour');
 
+  const finInvite = await jouerTour(monde, INVITE, code);
+  assert.equal(finInvite.ok, true, JSON.stringify(finInvite));
+
   // Le journal garde la trace des actions acceptées, avec le bon siège.
   const journal = monde.magasin.journal;
-  assert.ok(journal.length >= 3);
+  assert.ok(journal.length >= 2);
   assert.deepEqual([...new Set(journal.map((l) => l.siege))].sort(), ['joueur', 'sorcier']);
   assert.ok(journal.every((l) => l.resultat === 'ok' && l.acteur_id && Number.isInteger(l.seq)));
   assert.equal(new Set(journal.map((l) => l.seq)).size, journal.length, 'un numéro d’action par entrée');
@@ -335,27 +329,26 @@ test('la partie se joue : mulligans, mana, tours, puis abandon', async () => {
 test('un seq périmé est refusé (double-clic, rejeu réseau)', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  const vue = await api(monde, INVITE, { action: 'etat', code });
+  const vue = await api(monde, HOTE, { action: 'etat', code });
 
-  const premier = await api(monde, INVITE, {
-    action: 'jouer', code, seq: vue.seq, intention: { type: 'mulligan', index: [] },
+  const premier = await api(monde, HOTE, {
+    action: 'jouer', code, seq: vue.seq, intention: { type: 'fin-de-tour' },
   });
   assert.equal(premier.ok, true);
 
   // Deuxième clic avec l'ancien seq : refus, et la vue à jour accompagne le refus.
-  const double = await api(monde, INVITE, {
-    action: 'jouer', code, seq: vue.seq, intention: { type: 'mulligan', index: [] },
+  const double = await api(monde, HOTE, {
+    action: 'jouer', code, seq: vue.seq, intention: { type: 'fin-de-tour' },
   });
   assert.equal(double.status, 409);
   assert.equal(double.raison, 'sequence');
   assert.equal(double.seq, premier.seq);
 
-  // Un mulligan déjà fait est refusé même avec le bon seq.
-  const encore = await api(monde, INVITE, {
+  // Une page d'avant l'étal sans mulligan peut encore le demander : refus net.
+  const mulligan = await api(monde, INVITE, {
     action: 'jouer', code, seq: premier.seq, intention: { type: 'mulligan', index: [] },
   });
-  assert.equal(encore.ok, false);
-  assert.equal(encore.raison, 'mulligan-fait');
+  assert.equal(mulligan.ok, false);
 });
 
 test('inviter un joueur déjà invité est refusé par l’index unique', async () => {
@@ -385,9 +378,6 @@ test('un défi par lien n’a pas de destinataire : le premier arrivé prend la 
 test('le tour oublié se ferme, trois oublis abandonnent la partie', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  // Les deux mulligans, puis plus personne ne joue.
-  await jouerTour(monde, HOTE, code);
-  await jouerTour(monde, INVITE, code);
   const depart = await api(monde, HOTE, { action: 'etat', code });
   assert.equal(depart.etat.tour, 'joueur');
 
@@ -464,8 +454,6 @@ async function terminerTour(monde, jeton, code) {
 test('une carte jouée par le protocole arrive sur la table, et l’adversaire la voit', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  await jouerTour(monde, HOTE, code);
-  await jouerTour(monde, INVITE, code);
 
   // On laisse passer les tours jusqu'à ce que le mana permette une carte : au
   // premier tour, un deck à courbe haute n'a parfois rien à poser — c'est le
@@ -552,7 +540,7 @@ test('une invitation (par lien ou nominative) est lisible par le joueur attendu 
   assert.equal(etatTiers.raison, 'pas-participant');
 });
 
-test('scénario F9CA4C2B : deux mulligans [1] démarrent réellement le duel et exposent decks, noms et fin', async () => {
+test('scénario F9CA4C2B : le duel démarre réellement et expose decks, noms et fin', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
 
@@ -561,18 +549,8 @@ test('scénario F9CA4C2B : deux mulligans [1] démarrent réellement le duel et 
   assert.ok(avantHote.decks?.joueur?.id && avantHote.decks?.sorcier?.id, 'les decks publics sont exposés');
   assert.equal(avantInvite.decks.joueur.id, avantHote.decks.sorcier.id, 'les decks sont retournés pour le second joueur');
 
-  const mHote = await api(monde, HOTE, {
-    action: 'jouer', code, seq: avantHote.seq, intention: { type: 'mulligan', index: [1] },
-  });
-  assert.equal(mHote.ok, true);
-
-  const mInvite = await api(monde, INVITE, {
-    action: 'jouer', code, seq: mHote.seq, intention: { type: 'mulligan', index: [1] },
-  });
-  assert.equal(mInvite.ok, true);
-  assert.equal(mInvite.etat.manaEssaiDemarre, true, 'le mana démarre après les deux mulligans');
-  assert.equal(mInvite.etat.mulliganFait.joueur, true);
-  assert.equal(mInvite.etat.mulliganFait.sorcier, true);
+  assert.equal(avantHote.etat.manaEssaiDemarre, true, 'le duel démarre sans mulligan');
+  assert.equal(avantInvite.etat.manaEssaiDemarre, true);
 
   // Abandon : l'état persisté porte `fin` immédiatement sur les deux vues.
   await api(monde, INVITE, { action: 'abandonner', code });
@@ -587,8 +565,6 @@ test('scénario F9CA4C2B : deux mulligans [1] démarrent réellement le duel et 
 test('expiration PvP : le défenseur passe l’effet ciblé, puis la fenêtre de fin de tour', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  await jouerTour(monde, HOTE, code);
-  await jouerTour(monde, INVITE, code);
   const ligne = monde.magasin.duels.get(code);
   const d = ligne.etat;
   d.joueur.manaChoixEnAttente = false;
@@ -622,8 +598,6 @@ test('expiration PvP : une cible de retour obligatoire est choisie puis le tour 
   const { rpgFinDeTour } = await import('../src/games/rpgDuel.js');
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  await jouerTour(monde, HOTE, code);
-  await jouerTour(monde, INVITE, code);
   const ligne = monde.magasin.duels.get(code);
   const d = ligne.etat;
   d.joueur.manaChoixEnAttente = false; d.sorcier.manaChoixEnAttente = false;
@@ -662,8 +636,6 @@ test('le serveur refuse les decks tricolores à l’ouverture et à la jonction'
 for (const camp of ['joueur', 'sorcier']) test(`expiration PvP : choix de renfort obligatoire résolu pour ${camp}`, async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
-  await jouerTour(monde, HOTE, code);
-  await jouerTour(monde, INVITE, code);
   const ligne = monde.magasin.duels.get(code), d = ligne.etat;
   d.tour = camp; d[camp].main = ['appel-des-marees']; d[camp].deck = ['chien-du-guet','cotre-de-course'];
   d[camp].manaChoixEnAttente = false;

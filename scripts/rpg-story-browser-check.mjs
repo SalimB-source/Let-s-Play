@@ -145,7 +145,7 @@ try {
     await page.locator('[data-story-next]').click();
     const portraitBriefing = await page.locator('.rpg-narrative__portrait img').getAttribute('src');
     await page.locator('[data-story-start-duel]').click();
-    await page.locator('.rpg-mulligan').waitFor();
+    await page.locator('.rpg-etal').waitFor();
     assert.equal(await page.locator('.rpg-wizard-plate--ennemi img').getAttribute('src'), portraitBriefing, 'le vrai duel reprend le visage du briefing');
     // La page ne sauvegarde pas le plateau : on revient au briefing, pas à un
     // faux duel reconstitué. La victoire v1 permet ensuite la lecture sans grind.
@@ -266,7 +266,7 @@ try {
     if (cas.duel) {
       const portrait = await image.getAttribute('src');
       await page.locator('[data-story-start-duel]').click();
-      await page.locator('.rpg-mulligan').waitFor();
+      await page.locator('.rpg-etal').waitFor();
       assert.equal(await page.locator('.rpg-wizard-plate--ennemi img').getAttribute('src'), portrait,
         'le Négociant garde son portrait dédié dans le duel');
     }

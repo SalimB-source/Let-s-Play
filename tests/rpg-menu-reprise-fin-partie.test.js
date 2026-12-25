@@ -236,7 +236,7 @@ test('un duel classique démarre depuis le menu et reste accessible après un re
   try {
     const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { RPG_PROFIL_STORAGE_KEY, xpTotalDuNiveau } = await vite.ssrLoadModule('/src/games/rpgProfil.js');
-    const { installerDeckMaisonDeTest, lancerDuelDepuisMenu, passerMulligan } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
+    const { installerDeckMaisonDeTest, lancerDuelDepuisMenu } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
     const { convertirDeckSansTerrain } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const deck = convertirDeckSansTerrain(['trait-de-braise']);
     window.localStorage.clear();
@@ -250,8 +250,8 @@ test('un duel classique démarre depuis le menu et reste accessible après un re
     const lancer = await lancerDuelDepuisMenu(container, cliquer);
     assert.ok(lancer, 'le deck permet de lancer le duel');
     assert.ok(container.querySelector('[data-scene="duel"]'), 'la table classique est affichée');
-    assert.ok(container.querySelector('.rpg-mulligan__valider'), 'la main de départ est proposée');
-    await passerMulligan(container, cliquer);
+    assert.equal(container.querySelector('.rpg-mulligan'), null, 'pas de mulligan : la table est ouverte');
+    assert.ok(container.querySelector('.rpg-etal__ameliorer'), 'l’étal propose son amélioration');
     await cliquer(container.querySelector('.rpg-duel-nav__burger'));
     const menu = [...container.querySelectorAll('.rpg-duel-nav__menu button')].find((b) => b.textContent.includes('Menu'));
     await cliquer(menu);
