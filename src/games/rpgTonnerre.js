@@ -10,7 +10,7 @@
  * une fois (graine fixe par effet) et chaque image se calcule depuis `ms`.
  */
 import { cardById } from './rpgCards.js';
-import { hasard, lisse, clamp01, tache } from './rpgSortZoneCanvas.js';
+import { enBasseDefinition, hasard, lisse, clamp01, nouvelleToile, tache } from './rpgSortZoneCanvas.js';
 
 export const DUREE_TONNERRE = 1300;
 /** L'instant où les victimes tressaillent (28 % de `rpg-foudre-secousse`). */
@@ -95,12 +95,6 @@ function trait(ctx, canal, epaisseur, effile = 1) {
   }
 }
 
-function nouvelleToile(w, h) {
-  const toile = document.createElement('canvas');
-  toile.width = Math.max(1, Math.round(w)); toile.height = Math.max(1, Math.round(h));
-  return toile;
-}
-
 /** Une toile au plus près du dessin : un orage en garde une par éclair. */
 function toileAutour(canaux, marge, { w, h, densite }) {
   const xs = canaux.flat().map((p) => p.x), ys = canaux.flat().map((p) => p.y);
@@ -111,25 +105,42 @@ function toileAutour(canaux, marge, { w, h, densite }) {
   return { ctx, calque: { toile, x, y, l, t } };
 }
 
-/** La foudre avec son halo : le flou, coûteux, n'est peint qu'une fois. */
+/** Des traits et leur halo, flouté d'un seul coup et en définition réduite :
+ * un flou par trait donnait la même image pour des centaines de flous, et
+ * figeait la table au lancement du sort. */
+function passeLumineuse(ctx, { toile, x, y, l, t }, densite, flou, ombre, reduction, tracer, haloSeul = false) {
+  const d = densite / reduction;
+  const brouillon = nouvelleToile(toile.width / reduction, toile.height / reduction), b = brouillon.getContext('2d');
+  b.scale(d, d); b.translate(-x, -y); b.lineCap = 'round'; b.lineJoin = 'round';
+  tracer(b);
+  const halo = nouvelleToile(brouillon.width, brouillon.height), c = halo.getContext('2d');
+  c.shadowColor = ombre; c.shadowBlur = flou * d;
+  // Les traits hors du cadre, seule leur ombre y tombe.
+  if (haloSeul) c.shadowOffsetX = brouillon.width;
+  c.drawImage(brouillon, haloSeul ? -brouillon.width : 0, 0);
+  ctx.drawImage(halo, x, y, l, t);
+}
+
+/** La foudre avec son halo, peinte une seule fois. */
 function peindreFoudre(vue, tronc, branches, epaisseur, teinte) {
-  const { densite } = vue;
   const { ctx, calque } = toileAutour([tronc, ...branches.map((b) => b.canal)], 52, vue);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const passe = (couleur, flou, ombre, facteur) => {
-    ctx.shadowColor = ombre; ctx.shadowBlur = flou * densite; ctx.strokeStyle = couleur;
-    for (const b of branches) { ctx.globalAlpha = Math.min(1, b.force * 1.7); trait(ctx, b.canal, epaisseur * facteur * b.force, .3); }
-    ctx.globalAlpha = 1; trait(ctx, tronc, epaisseur * facteur, .72);
+  const tracer = (couleur, facteur) => (c) => {
+    c.strokeStyle = couleur;
+    for (const b of branches) { c.globalAlpha = Math.min(1, b.force * 1.7); trait(c, b.canal, epaisseur * facteur * b.force, .3); }
+    c.globalAlpha = 1; trait(c, tronc, epaisseur * facteur, .72);
   };
-  passe(rgba(teinte.halo, .4), 34, rgba(teinte.halo, 1), 2.4);
-  passe(rgba(teinte.lueur, .85), 11, rgba(teinte.lueur, 1), 1.25);
-  passe(rgba(teinte.coeur, 1), 3, 'rgba(255,255,255,.9)', .62);
+  const halo = (couleur, flou, ombre, facteur, reduction, seul) => passeLumineuse(ctx, calque, vue.densite, flou, ombre, reduction, tracer(couleur, facteur), seul);
+  halo(rgba(teinte.halo, .4), 34, rgba(teinte.halo, 1), 2.4, 6);
+  halo(rgba(teinte.lueur, .85), 11, rgba(teinte.lueur, 1), 1.25, 3);
+  halo(rgba(teinte.coeur, 1), 3, 'rgba(255,255,255,.9)', .62, 2, true);
+  // Le cœur, seul trait fin, garde toute la définition de l'écran.
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  tracer(rgba(teinte.coeur, 1), .62)(ctx);
   return calque;
 }
 
-/** Les fissures brûlantes de la table, effacées sous les cartes posées. */
-function peindreFissures(vue, r, centre, carte, cartes, teinte) {
-  const { densite } = vue;
+/** Les fissures brûlantes de la table : le tracé, tiré avec le reste. */
+function tracerFissures(r, centre, carte) {
   const fentes = [];
   const n = 11;
   for (let i = 0; i < n; i += 1) {
@@ -140,15 +151,27 @@ function peindreFissures(vue, r, centre, carte, cartes, teinte) {
     const p = tronc[Math.floor(tronc.length * (.55 + r() * .2))], biais = angle + (r() < .5 ? -.7 : .7);
     fentes.push({ canal: tracerCanal(r, p, { x: p.x + Math.cos(biais) * l * .3, y: p.y + Math.sin(biais) * l * .3 }, l * .05, 4), force: .6 });
   }
+  return fentes;
+}
+
+/** Leur peinture, effacée sous les cartes posées. */
+function peindreFissures(vue, fentes, cartes, teinte) {
   const { ctx, calque } = toileAutour(fentes.map((f) => f.canal), 16, vue);
+  const tracer = (couleur, e) => (c) => { c.strokeStyle = couleur; for (const f of fentes) trait(c, f.canal, e * f.force, .2); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (const [couleur, flou, ombre, e] of [['rgba(3,6,14,.95)', 0, 'transparent', 5], [rgba(teinte.halo, .85), 12, rgba(teinte.halo, 1), 2.6], [rgba(teinte.coeur, .95), 4, rgba(teinte.lueur, 1), 1]]) {
-    ctx.strokeStyle = couleur; ctx.shadowBlur = flou * densite; ctx.shadowColor = ombre;
-    for (const f of fentes) trait(ctx, f.canal, e * f.force, .2);
-  }
-  ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+  tracer('rgba(3,6,14,.95)', 5)(ctx);
+  passeLumineuse(ctx, calque, vue.densite, 12, rgba(teinte.halo, 1), 3, tracer(rgba(teinte.halo, .85), 2.6));
+  passeLumineuse(ctx, calque, vue.densite, 4, rgba(teinte.lueur, 1), 2, tracer(rgba(teinte.coeur, .95), 1), true);
+  tracer(rgba(teinte.coeur, .95), 1)(ctx);
+  ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
   for (const c of cartes) ctx.fillRect(c.left, c.top, c.width, c.height);
   return calque;
+}
+
+/** Une peinture faite à la première demande, ou un peu avant si on a le temps. */
+function aPeindre(peindre) {
+  let calque = null;
+  return () => (calque ??= peindre());
 }
 
 /** Le tour d'une carte, d'un point à l'autre de son bord. */
@@ -178,12 +201,16 @@ export function preparerTonnerre(effet, vue) {
     const epaisseur = Math.max(3.2, Math.min(7, carte.width * .05));
     const foudres = (nombre > 2 ? [0] : [0, 1]).map((k) => {
       const tronc = tracerCanal(r, ciel, point, hauteur * .1, 7);
-      return peindreFoudre(vue, tronc, ramifier(r, tronc, hauteur), k ? epaisseur * .75 : epaisseur, teinte);
+      const branches = ramifier(r, tronc, hauteur);
+      return aPeindre(() => peindreFoudre(vue, tronc, branches, k ? epaisseur * .75 : epaisseur, teinte));
     });
-    const centre = milieu(carte);
+    const centre = milieu(carte), fentes = tracerFissures(r, centre, carte);
     return { carte, teinte, point, centre, debut, epaisseur, foudres, grand: Math.max(carte.width, carte.height),
-      fissures: peindreFissures(vue, r, centre, carte, cartes, teinte) };
+      fissures: aPeindre(() => peindreFissures(vue, fentes, cartes, teinte)) };
   });
+  // Pendant que la table s'assombrit, une peinture par image, dans l'ordre des
+  // coups : le travail ne tombe jamais d'un bloc sur la première image.
+  const file = [...frappes].sort((a, b) => a.debut - b.debut).flatMap((f) => [f.foudres[0], f.fissures, ...f.foudres.slice(1)]);
   const [source] = frappes;
   const arrivee = source.carte.brandi ? IMPACT_TONNERRE : 330;
   const courants = cibles.map((cible) => {
@@ -204,7 +231,7 @@ export function preparerTonnerre(effet, vue) {
   }));
   const fumees = touches.flatMap(({ carte: c, debut, fumees: n }, rang) => Array.from({ length: n }, () => ({
     rang,    x: c.left + c.width * r(), y: c.top + c.height * (.3 + .7 * r()), t0: debut + 60 + r() * 160, vie: 600 + r() * 280, rayon: c.width * (.2 + r() * .25), derive: (r() - .5) * c.width * .3, monte: c.height * .35 })));
-  return { vue, frappes, arrivee, courants, rampants, etincelles, fumees, ancres: [], eclat: 1 / Math.sqrt(nombre) };
+  return { vue, frappes, arrivee, courants, rampants, etincelles, fumees, file, calques: {}, ancres: [], eclat: 1 / Math.sqrt(nombre) };
 }
 
 /** Coup, puis deux arcs en retour de plus en plus faibles. */
@@ -214,6 +241,8 @@ export function intensiteFoudre(dt) {
   return Math.max(coup(0, 1, 55), coup(95, .72, 45), coup(190, .42, 95));
 }
 
+/** Au-delà, la lumière d'un coup est éteinte (voir `intensiteFoudre`). */
+const DUREE_LUMIERE = 560;
 const IMMOBILE = Object.freeze({ x: 0, y: 0 });
 /** Étire un courant vers sa cible : une rangée se resserre quand une carte meurt. */
 const suivre = (canal, de, a) => (de === a || (!a.x && !a.y && !de.x && !de.y) ? canal
@@ -229,6 +258,7 @@ export function dessinerTonnerre(ctx, etat, ms, decalages = []) {
   const ancre = (n) => (ms < etat.rampants[n].debut ? decalage(n) : (etat.ancres[n] ??= decalage(n)));
   const ancrer = (n, dessin) => { const { x, y } = ancre(n); ctx.save(); ctx.translate(x, y); dessin(); ctx.restore(); };
   const poser = ({ toile, x, y, l, t }, alpha) => { if (alpha > .004) { ctx.globalAlpha = Math.min(1, alpha); ctx.drawImage(toile, x, y, l, t); } };
+  etat.file.shift()?.();
   ctx.setTransform(densite, 0, 0, densite, 0, 0);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, w, h);
@@ -238,7 +268,7 @@ export function dessinerTonnerre(ctx, etat, ms, decalages = []) {
   ctx.fillStyle = `rgba(3,7,20,${.46 * nuit})`; ctx.fillRect(0, 0, w, h);
 
   // La table fendue, puis les fissures qui refroidissent.
-  for (const [n, f] of frappes.entries()) if (ms > f.debut) ancrer(n, () => poser(f.fissures, lisse(0, 45, ms - f.debut) * (1 - lisse(620, 1180, ms))));
+  for (const [n, f] of frappes.entries()) if (ms > f.debut) ancrer(n, () => poser(f.fissures(), lisse(0, 45, ms - f.debut) * (1 - lisse(620, 1180, ms))));
 
   for (const f of etat.fumees) {
     const k = (ms - f.t0) / f.vie;
@@ -247,26 +277,37 @@ export function dessinerTonnerre(ctx, etat, ms, decalages = []) {
   }
 
   ctx.globalCompositeOperation = 'lighter';
-  for (const [n, f] of frappes.entries()) {
-    const dt = ms - f.debut, { teinte, point, centre, grand } = f;
-    if (dt < 0) continue;
-    const eclair = intensiteFoudre(dt), d = ancre(n);
-    ctx.save(); ctx.translate(d.x, d.y);
-    // La lumière du coup baigne toute la table, plus vive près de l'impact.
-    tache(ctx, teinte.halo, point.x, point.y, grand * 3.6, .42 * eclair * etat.eclat);
-    tache(ctx, teinte.lueur, point.x, point.y, grand * 1.15, .75 * eclair * etat.eclat);
-    tache(ctx, [255, 255, 255], point.x, point.y, grand * .42 * (.5 + .5 * etat.eclat), eclair, .2);
-    // L'onde de choc : elle court au ras de la table.
-    const onde = clamp01(dt / 430);
-    if (onde > 0 && onde < 1) {
-      const rayon = grand * (.5 + 2.1 * etat.eclat * (1 - (1 - onde) ** 2.4)), large = grand * .5;
-      const g = ctx.createRadialGradient(centre.x, centre.y, Math.max(0, rayon - large), centre.x, centre.y, rayon);
-      g.addColorStop(0, rgba(teinte.halo, 0)); g.addColorStop(.62, rgba(teinte.lueur, .3)); g.addColorStop(1, rgba(teinte.lueur, 0));
-      ctx.globalAlpha = (1 - onde) ** 1.6 * etat.eclat; ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(centre.x, centre.y, rayon, 0, Math.PI * 2); ctx.fill();
+  const eclairer = (c) => {
+    c.globalCompositeOperation = 'lighter';
+    for (const [n, f] of frappes.entries()) {
+      const dt = ms - f.debut, { teinte, point, centre, grand } = f;
+      if (dt < 0 || dt >= DUREE_LUMIERE) continue;
+      const eclair = intensiteFoudre(dt), d = ancre(n);
+      c.save(); c.translate(d.x, d.y);
+      // La lumière du coup baigne toute la table, plus vive près de l'impact.
+      tache(c, teinte.halo, point.x, point.y, grand * 3.6, .42 * eclair * etat.eclat);
+      tache(c, teinte.lueur, point.x, point.y, grand * 1.15, .75 * eclair * etat.eclat);
+      tache(c, [255, 255, 255], point.x, point.y, grand * .42 * (.5 + .5 * etat.eclat), eclair, .2);
+      // L'onde de choc : elle court au ras de la table.
+      const onde = clamp01(dt / 430);
+      if (onde > 0 && onde < 1) {
+        const rayon = grand * (.5 + 2.1 * etat.eclat * (1 - (1 - onde) ** 2.4)), large = grand * .5;
+        const g = c.createRadialGradient(centre.x, centre.y, Math.max(0, rayon - large), centre.x, centre.y, rayon);
+        g.addColorStop(0, rgba(teinte.halo, 0)); g.addColorStop(.62, rgba(teinte.lueur, .3)); g.addColorStop(1, rgba(teinte.lueur, 0));
+        c.globalAlpha = (1 - onde) ** 1.6 * etat.eclat; c.fillStyle = g;
+        c.beginPath(); c.arc(centre.x, centre.y, rayon, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
     }
-    poser(f.foudres[dt >= 95 && dt < 190 ? f.foudres.length - 1 : 0], eclair ** 1.5 * 1.3);
-    ctx.restore();
+  };
+  if (frappes.some((f) => ms >= f.debut && ms < f.debut + DUREE_LUMIERE)) {
+    // Ces lueurs couvrent la table : à plusieurs éclairs, elles s'additionnent
+    // en définition réduite avant d'être posées d'un coup.
+    if (frappes.length > 2) enBasseDefinition(ctx, etat, 'lumiere', eclairer); else eclairer(ctx);
+  }
+  for (const [n, f] of frappes.entries()) {
+    const dt = ms - f.debut, alpha = intensiteFoudre(dt) ** 1.5 * 1.3;
+    if (alpha > .004) ancrer(n, () => poser(f.foudres[dt >= 95 && dt < 190 ? f.foudres.length - 1 : 0](), alpha));
   }
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';

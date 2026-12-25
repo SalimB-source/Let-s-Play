@@ -4,10 +4,12 @@ import './rpg-tonnerre.css';
 
 /** De combien chaque carte a bougé depuis le relevé : une morte n'a plus
  * d'élément, la foudre garde alors son ancienne place. */
-function mesurerDecalages(toile, cartes) {
+function mesurerDecalages(toile, cartes, elements) {
   const cadre = toile.getBoundingClientRect(), echelle = cadre.width / toile.offsetWidth || 1;
   return cartes.map(({ entityId, left, top, width, height }) => {
-    const r = toile.parentElement?.querySelector(`.rpg-card[data-entity-id="${entityId}"]`)?.getBoundingClientRect();
+    // L'élément est cherché une fois, puis seulement s'il a quitté la table.
+    if (!elements.get(entityId)?.isConnected) elements.set(entityId, toile.parentElement?.querySelector(`.rpg-card[data-entity-id="${entityId}"]`));
+    const r = elements.get(entityId)?.getBoundingClientRect();
     if (!r?.width) return { x: 0, y: 0 };
     return { x: (r.left + r.width / 2 - cadre.left) / echelle - left - width / 2,
       y: (r.top + r.height / 2 - cadre.top) / echelle - top - height / 2 };
@@ -37,11 +39,12 @@ export default function RpgTonnerre({ effet }) {
     const etat = preparerTonnerre(scene, { w, h, densite });
     const horloge = toile.getAnimations?.()[0];
     const depart = performance.now();
+    const suivies = [...scene.frappes, ...scene.cibles], elements = new Map();
     let trame = 0;
     const avancer = () => {
       // La Conquête étire l'horloge selon la vitesse choisie : on dessine en proportion.
       const ms = horloge ? Number(horloge.currentTime) / Number(horloge.effect.getComputedTiming().duration) * DUREE_TONNERRE : performance.now() - depart;
-      dessinerTonnerre(ctx, etat, ms, mesurerDecalages(toile, [...scene.frappes, ...scene.cibles]));
+      dessinerTonnerre(ctx, etat, ms, mesurerDecalages(toile, suivies, elements));
       if (ms < DUREE_TONNERRE) trame = window.requestAnimationFrame(avancer);
     };
     avancer();

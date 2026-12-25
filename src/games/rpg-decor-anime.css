@@ -187,3 +187,6 @@
 
 /* La Table des Heures : les flammes sont peintes, seul le halo s'ajoute. */
 [data-decor-anime="table-des-heures"] .rpg-decor-flamme { display: none; }
+
+/* Figé le temps d'un effet de zone (`useDecorFige`). */
+[data-fige] * { animation-play-state: paused !important; }
