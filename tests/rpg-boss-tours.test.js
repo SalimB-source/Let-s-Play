@@ -27,13 +27,13 @@ const tourSorcier = (options) => {
   return duel;
 };
 
-test('chaque tour a son boss à 8, au dernier étage seulement', () => {
+test('chaque tour a son boss à 10, au dernier étage seulement', () => {
   assert.equal(RPG_BOSS_CARTES.length, RPG_STORY_TOURS.length);
   for (const tour of RPG_STORY_TOURS) {
     const boss = bossDeTour(tour.id);
     assert.ok(boss, tour.id);
-    assert.equal(boss.cost, RPG_BOSS_COUT);
-    assert.ok(boss.atk + boss.def >= 19, boss.id);
+    assert.equal(boss.cost, 10);
+    assert.ok(boss.atk >= 5 && boss.atk <= 7 && boss.def >= 10, boss.id);
     assert.deepEqual(tour.etages.map((etage) => etage.boss ?? null),
       tour.etages.map((_, i) => (i === tour.etages.length - 1 ? boss.id : null)));
   }
@@ -61,7 +61,7 @@ test('le boss attend hors de la main et du paquet, et y revient', () => {
   assert.deepEqual(sorcier.reserveBoss, ['titan-des-heures']);
 });
 
-test('dès qu’il a 8 or, le gardien annonce son boss', () => {
+test('dès qu’il a 10 or, le gardien annonce son boss', () => {
   const duel = tourSorcier();
   duel.sorcier.or = RPG_BOSS_COUT;
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
@@ -91,7 +91,7 @@ test('avant son boss, le gardien achète et améliore sa Structure normalement',
 
 test('le trésor complète l’or du gardien, puis le boss passe avant tout', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 3, tresorBoss: 5 });
+  Object.assign(duel.sorcier, { or: 3, tresorBoss: 7 });
   assert.equal(orPourBoss(duel), RPG_BOSS_COUT);
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), false);
   assert.equal(rpgAmeliorerStructureIA(duel, 'sorcier').ok, false);
