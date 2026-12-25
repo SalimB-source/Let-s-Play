@@ -27,16 +27,6 @@
   .rpg-gardien--ombre .rpg-gardien__bulle p { font-size: 20px; }
 }
 
-/* L'aveu du gardien battu, sur l'écran de victoire. */
-.rpg-aveu { flex: none; display: flex; gap: 14px; overflow: hidden; border: 1px solid #ddc18b55; border-radius: 12px; background: #1b2028; }
-.rpg-aveu img { flex: none; align-self: flex-end; width: 92px; height: 128px; object-fit: cover; object-position: top; }
-.rpg-aveu img.is-peinture { align-self: stretch; height: auto; min-height: 128px; }
-.rpg-aveu > div { min-width: 0; padding: 12px 14px 12px 0; }
-.rpg-aveu strong { color: #f0cf8e; font: 600 13px/1.3 system-ui; }
-.rpg-overlay .rpg-aveu p { max-width: none; margin: 4px 0 8px; color: #fbf3e2; font: 400 16px/1.4 Georgia, serif; }
-.rpg-aveu small { display: block; color: #cdd3da; font: 400 13px/1.45 system-ui; }
-.rpg-aveu small b { display: block; color: #9fd3da; font-weight: 600; }
-
 /* L'énigme, sur la fiche des étages et dans la chronique. */
 .rpg-enigme { margin-top: clamp(8px, 2vh, 20px); padding: 10px 12px; border: 1px solid #7fb9c155; border-radius: 8px; background: #14242b; text-align: start; }
 .rpg-enigme strong { display: block; color: #a9dbe0; font: 600 13px/1.3 system-ui; }

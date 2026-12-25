@@ -13,9 +13,11 @@ import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
+import RpgFicheVictoire, { LigneCredits } from './RpgFicheVictoire.jsx';
+import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
 import RpgChargementEtage from './RpgChargementEtage.jsx';
-import RpgDialogueGardien, { RpgAveuGardien } from './RpgDialogueGardien.jsx';
+import RpgDialogueGardien from './RpgDialogueGardien.jsx';
 import { gardienDeLEnquete, tourAttendChoix } from './rpgEnqueteTours.js';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
 import { raisonCarteIndisponible } from './rpgAideMain.js';
@@ -4829,6 +4831,7 @@ export function BarreXpFinDeDuel({ depart = 0, arrivee = 0, legende = null }) {
   // repart de là, jamais du début.
   const valeurRef = useRef(base);
   const trameRef = useRef(null);
+  const blocRef = useRef(null);
   useEffect(() => {
     const depuis = valeurRef.current;
     if (depuis === cible) return undefined;
@@ -4842,8 +4845,15 @@ export function BarreXpFinDeDuel({ depart = 0, arrivee = 0, legende = null }) {
     const distance = Math.abs(cible - depuis);
     const duree = Math.min(2200, Math.max(650, 380 + distance * 14));
     const horloge = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const debut = horloge();
+    let debut = horloge();
     const pas = () => {
+      // La fiche reste cachée le temps que l'avatar vaincu éclate : la barre
+      // l'attend, sinon elle aurait fini de monter avant d'être vue.
+      if (blocRef.current && window.getComputedStyle(blocRef.current).visibility === 'hidden') {
+        debut = horloge();
+        trameRef.current = requestAnimationFrame(pas);
+        return;
+      }
       const avance = Math.min(1, (horloge() - debut) / duree);
       // Départ franc, arrivée douce : l'œil suit le chiffre jusqu'au bout.
       const doux = 1 - (1 - avance) ** 3;
@@ -4866,6 +4876,7 @@ export function BarreXpFinDeDuel({ depart = 0, arrivee = 0, legende = null }) {
   const palier = barre.niveau > niveauDepart;
   return (
     <div
+      ref={blocRef}
       className="rpg-overlay__xp"
       data-xp-fin-de-duel
       data-xp-depart={base}
@@ -16623,17 +16634,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           />
         )}
 
-        {vainqueur && (
-          <div className={`rpg-overlay rpg-fin-moderne${vainqueur === 'joueur' ? ' rpg-overlay--win' : ' rpg-overlay--loss'}${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
-            <h2 id="rpg-fin-duel-titre">
-              {modePvp
+        {vainqueur && (() => {
+          const victoire = vainqueur === 'joueur';
+          const titreFin = modePvp
                 ? (vainqueur === 'joueur' ? 'Victoire !' : vainqueur === 'sorcier' ? 'Défaite' : 'Match nul')
                 : etageHistoire
                   ? vainqueur === 'joueur' ? 'Étage déblayé !' : 'L’étage vous repousse…'
-                  : vainqueur === 'joueur' ? 'Le sorcier s’effondre !' : vainqueur === 'sorcier' ? 'Vous êtes tombé…' : 'Double chute…'}
-            </h2>
-            <p>
-              {modePvp
+                  : vainqueur === 'joueur' ? 'Le sorcier s’effondre !' : vainqueur === 'sorcier' ? 'Vous êtes tombé…' : 'Double chute…';
+          const texteFin = modePvp
                 ? (() => {
                   const motif = pvp?.finRaison ?? duel.fin?.raison ?? null;
                   if (motif === 'abandon') {
@@ -16658,9 +16666,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     : `${etageHistoire.nom} vous attend au même étage : chaque duel repart à zéro.`
                   : vainqueur === 'joueur'
                       ? 'Le passage est ouvert : un nouveau trait rejoint votre Atlas.'
-                      : 'Le passage tient encore. Vous pourrez reprendre ce duel quand vous le souhaitez.'}
-            </p>
-            {etageHistoire && vainqueur === 'joueur' && <RpgAveuGardien etage={etageHistoire} />}
+                      : 'Le passage tient encore. Vous pourrez reprendre ce duel quand vous le souhaitez.';
+          const bilanFin = (
             <details className="rpg-bilan-fin" data-bilan-fin>
               <summary>Voir le bilan du duel</summary>
               {(() => {
@@ -16677,44 +16684,35 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 );
               })()}
             </details>
-            {/* Ce que la victoire vient de payer : le gain de l'étage (ou du
-                duel libre), et le butin de la tour quand cette victoire l'a
-                terminée. L'annonce ne vit que pour la session en cours —
-                « Rejouer » l'emporte avec l'ancien duel. */}
-            {!modePvp && vainqueur === 'joueur' && annonceGain && annonceGain.session === sessionDuelRef.current && (
-              <p className="rpg-overlay__gains" role="status" data-victoire-gain={annonceGain.gain} data-victoire-butin={annonceGain.butin} data-victoire-xp={annonceGain.xp ?? 0} data-victoire-niveaux={annonceGain.niveaux ?? 0}>
-                <strong className="rpg-overlay__total">+{creditsLisible(annonceGain.gain)} crédits au total</strong>
-                <span className="rpg-overlay__gain">
-                  <RpgCreditIcon />
-                  +{creditsLisible(annonceGain.gain - annonceGain.butin)} crédits — {annonceGain.libre
-                    ? 'duel libre gagné'
-                    : annonceGain.premiere ? 'premier déblayage de l’étage' : 'étage rejoué'}
-                </span>
-                {annonceGain.butin > 0 && (
-                  <span className="rpg-overlay__gain rpg-overlay__gain--butin">
-                    <RpgCreditIcon anime />
-                    +{creditsLisible(annonceGain.butin)} crédits — butin de la tour terminée !
-                  </span>
-                )}
-              </p>
-            )}
-            {/* La barre d'XP, sous les crédits : elle monte du total d'avant la
-                partie à celui d'aujourd'hui, et annonce le palier quand il
-                vient de sonner — le paquet offert s'ouvre par-dessus la table.
-                En défaite elle montre quand même ce que les cartes ont versé :
-                perdre ne retire pas l'XP déjà gagnée. */}
-            {xpFinDeDuel && xpFinDeDuel.arrivee > xpFinDeDuel.depart && (
+          );
+          // Ce que la victoire vient de payer : le gain de l'étage (ou du duel
+          // libre), et le butin de la tour quand cette victoire l'a terminée.
+          // L'annonce ne vit que pour la session en cours — « Rejouer »
+          // l'emporte avec l'ancien duel.
+          const gainsFin = !modePvp && vainqueur === 'joueur' && annonceGain && annonceGain.session === sessionDuelRef.current && (
+            <div className="rpg-overlay__gains" role="status" data-victoire-gain={annonceGain.gain} data-victoire-butin={annonceGain.butin} data-victoire-xp={annonceGain.xp ?? 0} data-victoire-niveaux={annonceGain.niveaux ?? 0}>
+              <strong className="rpg-overlay__total"><RpgCreditIcon anime />+{creditsLisible(annonceGain.gain)}<span> crédits</span></strong>
+              <LigneCredits montant={annonceGain.butin > 0 ? creditsLisible(annonceGain.gain - annonceGain.butin) : null}
+                libelle={annonceGain.libre ? 'Duel libre gagné' : annonceGain.premiere ? 'Premier déblayage' : 'Étage rejoué'} />
+              {annonceGain.butin > 0 && <LigneCredits butin montant={creditsLisible(annonceGain.butin)} libelle="Butin de la tour" />}
+            </div>
+          );
+          // La barre d'XP monte du total d'avant la partie à celui
+          // d'aujourd'hui, et annonce le palier quand il vient de sonner — le
+          // paquet offert s'ouvre par-dessus la table. En défaite elle montre
+          // quand même ce que les cartes ont versé : perdre ne retire rien.
+          const xpFin = xpFinDeDuel && xpFinDeDuel.arrivee > xpFinDeDuel.depart && (
               <BarreXpFinDeDuel
                 depart={xpFinDeDuel.depart}
                 arrivee={xpFinDeDuel.arrivee}
                 legende={vainqueur === 'joueur'
-                  ? 'Les cartes posées, la victoire et son butin : la barre monte.'
+                  ? 'Cartes posées et victoire'
                   : vainqueur === 'sorcier'
                     ? 'Duel perdu — les cartes posées comptent quand même.'
                     : 'Double chute — les cartes posées comptent quand même.'}
               />
-            )}
-            {illustrationsGagnees.length > 0 && (
+            );
+          const illustrationsFin = illustrationsGagnees.length > 0 && (
               <div
                 className="rpg-overlay__alternatives"
                 role="status"
@@ -16738,8 +16736,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   ))}
                 </ul>
               </div>
-            )}
-            {modePvp ? (
+            );
+          const actionsFin = modePvp ? (
               <div className="rpg-overlay__actions">
                 <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => pvp?.onQuitter?.()}>
                   Retour au salon
@@ -16752,12 +16750,38 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 onRejouer={() => demarrerEtage(etageHistoire.id)}
                 onRetour={() => { if (vainqueur === 'joueur' && !etageSuivant && gardienDeLEnquete(etageHistoire.id)) setTourARouvrirId(tourEtageId); setEcran('tours'); }} />
             ) : (
-              <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
-                {'Nouvelle partie'}
-              </button>
-            )}
-          </div>
-        )}
+              <div className="rpg-overlay__actions">
+                <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
+                  Nouvelle partie
+                </button>
+              </div>
+            );
+          const tourFin = etageHistoire ? etageHistoireParId(etageHistoire.id)?.tour : null;
+          const resumeFin = tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
+          return (
+            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win rpg-victoire' : ' rpg-overlay--loss'}${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
+              {victoire ? (
+                <RpgFicheVictoire titre={titreFin} texte={texteFin} etage={etageHistoire}
+                  image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
+                  surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
+                  ascension={resumeFin} actions={actionsFin}>
+                  {(gainsFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{xpFin}</div>}
+                  {illustrationsFin}
+                  {bilanFin}
+                </RpgFicheVictoire>
+              ) : (
+                <>
+                  <h2 id="rpg-fin-duel-titre">{titreFin}</h2>
+                  <p>{texteFin}</p>
+                  {bilanFin}
+                  {xpFin}
+                  {illustrationsFin}
+                  {actionsFin}
+                </>
+              )}
+            </div>
+          );
+        })()}
       </div>
       {choixCoutDemande && <RpgChoixCoutInvocation key={choixCoutDemande.carteId} duel={duel} cote="joueur" carteId={choixCoutDemande.carteId}
         onAnnuler={() => { choixCoutRef.current = null; setChoixCoutDemande(null); }}
