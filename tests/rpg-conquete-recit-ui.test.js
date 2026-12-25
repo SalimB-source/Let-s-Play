@@ -112,14 +112,22 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await act(async () => { await wait(160); });
     assert.ok(sonsJoues.includes('typewriter_key'), 'une frappe discrète accompagne le texte animé');
     const frappesAvantAfficherTout = sonsJoues.filter((nom) => nom === 'typewriter_key').length;
+    const premiereReplique = texteAnime.textContent;
+    await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
+    assert.equal(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
+      '« Suite » finit d’abord la réplique en cours');
+    await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
+    assert.notEqual(lecteur().querySelector('[data-conquete-texte]').textContent, premiereReplique,
+      'puis « Suite » passe à la réplique suivante');
+    assert.equal(lecteur().querySelectorAll('[data-conquete-texte]').length, 1, 'une seule réplique est à l’écran');
     await passerEcriture();
     await act(async () => { await wait(80); });
     assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantAfficherTout,
-      'la frappe s’arrête dès que le texte est affiché en entier');
+      'la frappe s’arrête dès que la scène est passée');
     scene = lecteur();
     assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
       scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
-      'la lecture peut dévoiler tout le texte à la demande');
+      '« Passer » mène à la dernière réplique, affichée en entier');
     await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription de la scène dans l’Atlas');
     assert.equal(lecteur(), null, 'l’inscription ramène à la Conquête');
     assert.equal(document.body.style.overflow, '', 'le défilement est rétabli au retour');
@@ -151,6 +159,9 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
       'la préférence de mouvement réduit garde le texte affiché en entier');
     assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantMouvementReduit,
       'le bruit de frappe respecte la préférence de mouvement réduit');
+    for (let clics = 0; clics < 20 && scene.querySelector('[data-conquete-suite]'); clics += 1) {
+      await cliquer(scene.querySelector('[data-conquete-suite]'), 'commande « Suite »');
+    }
     await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
     dom.window.setPrefersReducedMotion(false);
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));

@@ -91,16 +91,22 @@ function visuelDeScene(scene) {
   };
 }
 
-/** Sur téléphone, le panneau défile : la question doit apparaître d'elle-même. */
-function montrerChoix(element) {
-  element?.scrollIntoView?.({ block: 'end' });
+// Un téléphone couché montre le panorama, pas une bande verticale au milieu du vide.
+const ECRAN_PORTRAIT = '(max-width: 899px) and (orientation: portrait)';
+
+/** Des sous-titres, pas un pavé : une ou deux phrases à la fois. */
+function decouper(texte) {
+  const phrases = texte.match(/[^.!?…]+[.!?…]+(?:\s»)?/g) ?? [texte];
+  return phrases.reduce((groupes, phrase) => {
+    const dernier = groupes.at(-1);
+    if (dernier && dernier.length + phrase.length <= 120) groupes[groupes.length - 1] = `${dernier} ${phrase.trim()}`;
+    else groupes.push(phrase.trim());
+    return groupes;
+  }, []).map((passage) => ({ texte: passage }));
 }
 
-function texteDeScene(scene, choixTours) {
-  return [
-    scene.narration,
-    ...[...scene.dialogues, ...echosDeScene(scene.id, choixTours)].map((ligne) => `${ligne.interlocuteur.toLocaleUpperCase('fr-FR')}\n${ligne.texte}`),
-  ].join('\n\n');
+function repliquesDeScene(scene, choixTours) {
+  return [...decouper(scene.narration), ...scene.dialogues, ...echosDeScene(scene.id, choixTours)];
 }
 
 function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
@@ -157,19 +163,26 @@ function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
   };
 }
 
-function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, choixTours, onFermer, onLire, onChoisirFin, onPlaySfx }) {
+function LecteurFragmentConquete({ scene, dejaLue, fin, choix, choixTours, onFermer, onLire, onChoisirFin, onPlaySfx }) {
   const titreRef = useRef(null);
-  const cleLectureRef = useRef(scene.id);
   const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
+  const [rang, setRang] = useState(0);
   const visuel = visuelDeScene(scene);
-  // Le texte est figé à l'ouverture : un choix fait ici ne relance pas la lecture.
-  const [texte] = useState(() => texteDeScene(scene, choixTours));
-  const lecture = useMachineAEcrire(texte, scene.id, true, onPlaySfx);
-  const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
+  // Les répliques sont figées à l'ouverture : un choix fait ici ne les change pas.
+  const [repliques] = useState(() => repliquesDeScene(scene, choixTours));
+  const texteFin = fin ? (scene.choixFinal ? epilogueAvecChoix(fin.epilogue, choixTours) : fin.epilogue) : '';
+  const etapes = [...repliques, ...(fin ? decouper(texteFin).map((etape) => ({ ...etape, epilogue: true })) : [])];
+  const questionPosee = Boolean(choix) && !fin && !(scene.choixFinal && dejaLue);
+  // La question prend la suite de la dernière réplique ; y répondre ouvre l'épilogue à la même place.
+  const surQuestion = questionPosee && rang >= etapes.length;
+  const etape = etapes[Math.min(rang, etapes.length - 1)];
+  const lecture = useMachineAEcrire(etape.texte, `${scene.id}-${rang}-${fin?.id ?? ''}`, !surQuestion, onPlaySfx);
+  const auBout = !questionPosee && rang >= etapes.length - 1;
+  const finie = auBout && lecture.termine;
   const illustrations = visuel.illustrations;
   const nombreIllustrations = illustrations?.length ?? 0;
   const indexIllustration = nombreIllustrations
-    ? Math.min(nombreIllustrations - 1, Math.floor((caracteresVisibles / Math.max(texte.length, 1)) * nombreIllustrations))
+    ? Math.min(nombreIllustrations - 1, Math.floor((rang / Math.max(repliques.length, 1)) * nombreIllustrations))
     : 0;
   const couchesImages = (illustrations?.length ? illustrations : [null]).map((illustration, index) => {
     const cleImage = `${scene.id}-${index}`;
@@ -184,25 +197,17 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, cho
       type: mode === 'illustration' ? 'scene' : mode === 'miniature' ? 'tour' : visuel.type,
     };
   });
-  const texteEpilogue = fin ? (scene.choixFinal ? epilogueAvecChoix(fin.epilogue, choixTours) : fin.epilogue) : '';
-  const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine, onPlaySfx);
-  const texteEnCours = !lecture.termine;
-  const epilogueEnCours = Boolean(fin) && lecture.termine && !epilogue.termine;
-  const percent = total ? ((index + 1) / total) * 100 : 0;
-
+  // La commande pressée disparaît avec la question ou sa réponse : le focus revient au titre.
   useEffect(() => {
     titreRef.current?.focus?.({ preventScroll: true });
-  }, [scene.id]);
-  useEffect(() => {
-    cleLectureRef.current = scene.id;
-  }, [scene.id]);
+  }, [scene.id, surQuestion, fin?.id]);
   useEffect(() => {
     if (!illustrations?.length || typeof window === 'undefined' || typeof window.Image !== 'function') return undefined;
-    const largeurMobile = Boolean(window.matchMedia?.('(max-width: 899px)')?.matches);
+    const portrait = Boolean(window.matchMedia?.(ECRAN_PORTRAIT)?.matches);
     const imagesPrechargees = illustrations.map((illustration) => {
       const image = new window.Image();
       image.decoding = 'async';
-      image.src = largeurMobile ? illustration.mobile : illustration.desktop;
+      image.src = portrait ? illustration.mobile : illustration.desktop;
       return image;
     });
     return () => imagesPrechargees.forEach((image) => {
@@ -211,15 +216,33 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, cho
     });
   }, [scene.id, illustrations]);
 
-  const passerEcriture = () => {
-    if (texteEnCours) lecture.toutAfficher();
-    else if (epilogueEnCours) epilogue.toutAfficher();
+  const avancer = () => {
+    if (surQuestion) return;
+    if (!lecture.termine) lecture.toutAfficher();
+    else if (!auBout) setRang(rang + 1);
   };
+  /** Droit à la question, ou à la dernière réplique affichée en entier. */
+  const passer = () => {
+    if (questionPosee) setRang(etapes.length);
+    else if (auBout) lecture.toutAfficher();
+    else { setRang(etapes.length - 1); setToutAfficher(true); }
+  };
+  const [toutAfficher, setToutAfficher] = useState(false);
+  useEffect(() => {
+    if (!toutAfficher) return;
+    lecture.toutAfficher();
+    setToutAfficher(false);
+  }, [toutAfficher]);
 
   const gererClavier = (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       onFermer();
+      return;
+    }
+    if (['Enter', ' ', 'ArrowRight'].includes(event.key) && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      avancer();
       return;
     }
     if (event.key !== 'Tab') return;
@@ -242,14 +265,14 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, cho
       role="dialog"
       aria-modal="true"
       aria-labelledby={`rpg-conquete-lecture-titre-${scene.id}`}
-      aria-describedby={`rpg-conquete-lecture-texte-description-${scene.id}`}
       data-conquete-lecture
       data-fragment={scene.id}
       onKeyDown={gererClavier}
+      onClick={(event) => { if (!event.target.closest('button')) avancer(); }}
     >
       {couchesImages.map((image) => (
         <picture key={image.cle}>
-          {image.mobileSrc && <source media="(max-width: 899px)" srcSet={image.mobileSrc} data-conquete-mobile-source />}
+          {image.mobileSrc && <source media={ECRAN_PORTRAIT} srcSet={image.mobileSrc} data-conquete-mobile-source />}
           <img
             data-conquete-image-layer
             data-conquete-image-layer-index={image.index + 1}
@@ -275,95 +298,51 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, choix, cho
           />
         </picture>
       ))}
-      <span className="rpg-conquete-lecture__progression" style={{ '--lecture-avancee': `${percent}%` }} aria-hidden="true" />
+      <header className="rpg-conquete-lecture__entete">
+        <div>
+          <h1 id={`rpg-conquete-lecture-titre-${scene.id}`} ref={titreRef} tabIndex={-1}>{scene.titre}</h1>
+          <span>{scene.lieu}</span>
+        </div>
+        <button type="button" className="rpg-conquete-lecture__fermer" onClick={onFermer}
+          aria-label="Fermer l’histoire et revenir à la Conquête">×</button>
+      </header>
 
-      <div className="rpg-conquete-lecture__cadre">
-        <header className="rpg-conquete-lecture__entete">
-          <div className="rpg-conquete-lecture__marque">
-            <span>HISTOIRE DE CONQUÊTE</span>
-            <strong>{RPG_CONQUETE_RECIT_MONDE}</strong>
-          </div>
-          <div className="rpg-conquete-lecture__compteur" role="progressbar" aria-label="Progression de l’histoire"
-            aria-valuemin={0} aria-valuemax={total} aria-valuenow={index + 1}>
-            <strong>{String(index + 1).padStart(2, '0')}<span> / {String(total).padStart(2, '0')}</span></strong>
-            <i><b style={{ width: `${percent}%` }} /></i>
-          </div>
-          <button type="button" className="rpg-conquete-lecture__fermer" onClick={onFermer}
-            aria-label="Fermer l’histoire et revenir à la Conquête">×</button>
-        </header>
-
-        <main className="rpg-conquete-lecture__contenu">
-          <article className="rpg-conquete-lecture__panneau" data-typewriter={lecture.termine ? 'termine' : 'en-cours'}>
-            <div className="rpg-conquete-lecture__surtitre">
-              <span>TOUR {String(scene.chapitre).padStart(2, '0')} · {scene.moment === 'sommet' ? 'LE SOMMET' : 'DÉBUT'}</span>
-              <span>{scene.lieu}</span>
+      <div className="rpg-conquete-lecture__bande">
+        {surQuestion ? (
+          <section className="rpg-conquete-lecture__choix" role="group" aria-label={choix.question}>
+            <p className="rpg-conquete-lecture__question">{choix.question}</p>
+            <div>
+              {choix.options.map((option) => (
+                <button type="button" key={option.id} onClick={() => onChoisirFin(scene.id, option.id)}>
+                  <strong>{option.titre}</strong><span>{option.consequence}</span>
+                </button>
+              ))}
             </div>
-            <h1 id={`rpg-conquete-lecture-titre-${scene.id}`} ref={titreRef} tabIndex={-1}>{scene.titre}</h1>
-            <div className="rpg-conquete-lecture__texte"
-              data-conquete-texte data-caracteres-visibles={lecture.visibles} data-caracteres-total={texte.length} aria-hidden="true">
-              {texte.slice(0, lecture.visibles)}
-              {!lecture.termine && <span className="rpg-conquete-lecture__curseur" aria-hidden="true">▍</span>}
-            </div>
-            <p id={`rpg-conquete-lecture-texte-description-${scene.id}`} className="rpg-conquete-lecture__sr-only">{texte}</p>
-
-            {choix && lecture.termine && !fin && (scene.choixFinal ? !dejaLue : true) && (
-              <section ref={montrerChoix} className="rpg-conquete-lecture__choix" role="group" aria-label={choix.question}>
-                <h2>{choix.question}</h2>
-                <div>
-                  {choix.options.map((option) => (
-                    <button type="button" key={option.id} onClick={() => onChoisirFin(scene.id, option.id)}>
-                      <strong>{option.titre}</strong><span>{option.consequence}</span>
-                    </button>
-                  ))}
-                </div>
-                <small>{scene.choixFinal ? 'Ce choix change seulement la fin.' : 'Ce choix est définitif et change la suite de l’histoire.'} Il ne change ni les combats ni les récompenses.</small>
-              </section>
-            )}
-
-            {fin && lecture.termine && (
-              <section className="rpg-conquete-lecture__epilogue" data-fin-conquete={fin.id}>
-                <span>ÉPILOGUE · {fin.titre.toUpperCase()}</span>
-                <p data-conquete-epilogue data-caracteres-visibles={epilogue.visibles} data-caracteres-total={texteEpilogue.length} aria-hidden="true">
-                  {texteEpilogue.slice(0, epilogue.visibles)}
-                  {!epilogue.termine && <span className="rpg-conquete-lecture__curseur" aria-hidden="true">▍</span>}
-                </p>
-                <p className="rpg-conquete-lecture__sr-only">{texteEpilogue}</p>
-              </section>
-            )}
-          </article>
-        </main>
-
-        <footer className="rpg-conquete-lecture__pied">
-          <p>{texteEnCours ? 'Le texte s’affiche progressivement.' : epilogueEnCours ? 'Votre choix est enregistré.' : 'Lire l’histoire ne change pas les combats ni votre progression.'}</p>
-          <div className="rpg-conquete-lecture__actions">
-            {(texteEnCours || epilogueEnCours) && (
-              <button type="button" className="rpg-conquete-lecture__secondaire" data-conquete-passer-ecriture onClick={passerEcriture}>
-                {texteEnCours ? 'Afficher le texte complet' : 'Afficher l’épilogue complet'}
-              </button>
-            )}
-            {lecture.termine && !scene.choixFinal && !choix && !dejaLue && (
-              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder
-                onClick={() => { onLire(scene.id); onFermer(); }}>
-                Marquer comme lu <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && !scene.choixFinal && (choix ? fin && epilogue.termine : dejaLue) && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={() => { if (!dejaLue) onLire(scene.id); onFermer(); }}>
-                Retourner à la Conquête <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && scene.choixFinal && dejaLue && fin && epilogue.termine && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Terminer l’histoire <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && scene.choixFinal && dejaLue && !fin && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Retourner à la Conquête <span aria-hidden="true">→</span>
-              </button>
-            )}
+            <small>Ce choix est définitif.</small>
+          </section>
+        ) : (
+          <div key={rang} className="rpg-conquete-lecture__replique" data-fin-conquete={etape.epilogue ? fin.id : undefined}>
+            {etape.interlocuteur && <strong>{etape.interlocuteur}</strong>}
+            {/* Le texte à venir garde sa place : les lignes ne sautent pas pendant l'écriture. */}
+            <p data-conquete-texte data-caracteres-visibles={lecture.visibles} data-caracteres-total={etape.texte.length} aria-hidden="true">
+              {etape.texte.slice(0, lecture.visibles)}<span>{etape.texte.slice(lecture.visibles)}</span>
+            </p>
           </div>
-        </footer>
+        )}
+        <p className="rpg-conquete-lecture__sr-only" aria-live="polite">
+          {surQuestion ? '' : `${etape.interlocuteur ? `${etape.interlocuteur} : ` : ''}${etape.texte}`}
+        </p>
+        {!surQuestion && (
+          <footer className="rpg-conquete-lecture__actions">
+            {!finie && <button type="button" className="rpg-conquete-lecture__secondaire" data-conquete-passer-ecriture onClick={passer}>Passer</button>}
+            {finie ? (
+              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder={dejaLue ? undefined : ''}
+                onClick={() => { if (!dejaLue) onLire(scene.id); onFermer(); }}>Continuer</button>
+            ) : (
+              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-suite onClick={avancer}>Suite</button>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );
@@ -403,7 +382,6 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
   };
   const ouvrirChoixTour = (tourId, commande) => ouvrirScene(sceneDuSommet(tourId).id, commande);
   const visuelProchain = sceneDisponible ? visuelDeScene(sceneDisponible) : null;
-  const indexSceneOuverte = sceneOuverte ? RPG_CONQUETE_RECIT_SCENES.findIndex((scene) => scene.id === sceneOuverte.id) : -1;
 
   useLayoutEffect(() => {
     const etaitOuverte = Boolean(ouvertePrecedenteRef.current);
@@ -534,8 +512,6 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
         <LecteurFragmentConquete
           key={sceneOuverte.id}
           scene={sceneOuverte}
-          index={Math.max(0, indexSceneOuverte)}
-          total={RPG_CONQUETE_RECIT_SCENES.length}
           dejaLue={sceneDejaLue}
           fin={fin}
           choix={choix}

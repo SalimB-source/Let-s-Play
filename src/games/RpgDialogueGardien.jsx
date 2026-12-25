@@ -40,7 +40,8 @@ export default function RpgDialogueGardien({ demande, onCombattre, onAnnuler, on
   };
   return (
     <dialog ref={dialogueRef} className={`rpg-gardien${ligne.ombre ? ' rpg-gardien--ombre' : ''}`} aria-modal="true" aria-labelledby={titreId}
-      data-dialogue-gardien={demande.etage.id} onCancel={(event) => { event.preventDefault(); onAnnuler(); }}>
+      data-dialogue-gardien={demande.etage.id} onCancel={(event) => { event.preventDefault(); onAnnuler(); }}
+      onClick={(event) => { if (!derniere && !event.target.closest('button')) avancer(); }}>
       <img className="rpg-gardien__decor" src={`${BASE_URL}${decor.fichier}`} alt="" draggable="false" />
       <img className={`rpg-gardien__figure${ligne.interlocuteur === demande.etage.nom ? ' is-parle' : ''}`}
         src={poseHistoire(gardien.personnage, derniere ? 'duel' : null, BASE_URL)} alt="" draggable="false" />
@@ -54,7 +55,6 @@ export default function RpgDialogueGardien({ demande, onCombattre, onAnnuler, on
           <p key={rang}>{ligne.texte}</p>
         </div>
         <footer>
-          <span aria-hidden="true">{rang + 1} / {gardien.avant.length}</span>
           {!derniere && <button type="button" data-gardien-passer onClick={() => onCombattre(demande)}>Passer</button>}
           <button type="button" ref={suiteRef} className="rpg-gardien__suite" data-gardien-suite onClick={avancer}>{derniere ? 'Commencer le duel' : 'Suite'}</button>
         </footer>
