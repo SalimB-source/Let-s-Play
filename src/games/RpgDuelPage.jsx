@@ -313,7 +313,8 @@ import { rpgSignauxTexte } from './rpgTexteEtat.js';
 import { RpgMiseAJourCarte } from './RpgMiseAJour.jsx';
 import RpgCardCopyBadge from './RpgCardCopyBadge.jsx';
 import RpgQuetesDuJour from './RpgQuetesDuJour.jsx';
-import { vueDesCoffres } from './rpgCoffresQuetes.js';
+import { coffreDeLaQuete, genreCoffre, vueDesCoffres } from './rpgCoffresQuetes.js';
+import { metalPourGain } from './rpgCoffreMetal.js';
 import RpgCoffreOuverture from './RpgCoffreOuverture.jsx';
 import {
   GAINS,
@@ -5124,7 +5125,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const messageriePastille = messagerieNonLus > 0 ? messagerieNonLus : messagerieDemandes;
   const play = (n) => { try { onPlaySfx?.(n); } catch {} };
 
-  /* ── Les coffres de quêtes (accueil mobile) ──────────────────────────────
+  /* ── Les coffres de quêtes ──────────────────────────────
      Un coffre prêt s'ouvre d'un tap : le portefeuille verse les crédits **et**
      ouvre les paquets du coffre (cycle, semaine) sur-le-champ — les cartes sont
      écrites avant toute cérémonie, comme au Souk. La cérémonie des pièces passe
@@ -5139,9 +5140,17 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     setCoffreOuvert({ coffre, paquets });
     return true;
   };
-  const ouvrirCoffreQuete = (coffre) => ouvrirUnCoffre(coffre, () => onReclamerQuete?.(coffre.queteId));
-  const ouvrirCoffreCycle = (coffre) => ouvrirUnCoffre(coffre, () => onReclamerCachet?.());
-  const ouvrirCoffreSemaine = (coffre) => ouvrirUnCoffre(coffre, () => onReclamerSemaine?.());
+  // Le coffre qui éclate est celui que l'accueil montrait : son métal suit le gain.
+  const ouvrirCoffreQuete = (id) => {
+    const coffre = coffreDeLaQuete(quetes, id);
+    const genre = genreCoffre(metalPourGain(coffre?.credits));
+    return coffre ? ouvrirUnCoffre({ ...coffre, genre: genre.id, nom: genre.nom }, () => onReclamerQuete?.(id)) : false;
+  };
+  // Les boosters des jalons ne sont offerts qu'au doigt : au bureau, le coffre
+  // ne verse que ses crédits et n'annonce rien d'autre.
+  const coffreJalon = (coffre) => (mobile ? coffre : { ...coffre, paquets: 0 });
+  const ouvrirCoffreCycle = () => ouvrirUnCoffre(coffreJalon(vueDesCoffres(quetes).slots.find((slot) => slot.cle === 'cycle')), () => onReclamerCachet?.());
+  const ouvrirCoffreSemaine = () => ouvrirUnCoffre(coffreJalon(vueDesCoffres(quetes).semaine), () => onReclamerSemaine?.());
   // La barre de l'onglet Profil : celle que le hook a déjà calculée, ou sa
   // recopie locale quand la page est montée sans lui (vérifications jsdom).
   // Un profil absent se lit « niveau 1, 0 XP » — l'onglet ne casse jamais.
@@ -5568,13 +5577,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             {/* Les quêtes du jour gardent leurs coffres, leurs jalons et leurs gestes. */}
             <RpgQuetesDuJour
               quetes={quetes}
-              onReclamerQuete={mobile ? (id) => {
-                const coffre = vueDesCoffres(quetes).slots.find((slot) => slot.queteId === id);
-                return coffre ? ouvrirCoffreQuete(coffre) : false;
-              } : onReclamerQuete}
+              onReclamerQuete={ouvrirCoffreQuete}
               onRemplacerQuete={onRemplacerQuete}
-              onReclamerCachet={mobile ? () => ouvrirCoffreCycle(vueDesCoffres(quetes).slots.find((slot) => slot.cle === 'cycle')) : onReclamerCachet}
-              onReclamerSemaine={mobile ? () => ouvrirCoffreSemaine(vueDesCoffres(quetes).semaine) : onReclamerSemaine}
+              onReclamerCachet={ouvrirCoffreCycle}
+              onReclamerSemaine={ouvrirCoffreSemaine}
               bonusPaquets={mobile}
               onPlaySfx={play}
             />

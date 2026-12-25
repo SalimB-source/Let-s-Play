@@ -102,12 +102,11 @@ test('modes empilés et navigation fixée sous les quêtes', () => {
   assert.match(quetesCss, /\.rpg-quests-jour__liste\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/s,
     'les trois quêtes du jour s’alignent horizontalement côte à côte');
   // La récompense n'est plus un médaillon de compte mais un coffre doré à
-  // ouvrir : le volume est peint dans le SVG, la profondeur vient d'une
-  // transformation 3D posée sur le dessin.
+  // ouvrir : une image rendue en 3D, que le curseur incline dans sa scène.
   assert.match(coffreCss, /\.rpg-coffre-dore\s*\{[^}]*perspective:\s*\d+px;/s,
     'le coffre doré vit dans un espace en perspective');
-  assert.match(coffreCss, /\.rpg-coffre-dore__dessin\s*\{[^}]*transform:\s*rotateX\([^)]*\)\s*rotateY\([^)]*\);/s,
-    'le dessin du coffre est penché en 3D');
+  assert.match(coffreCss, /\.rpg-coffre-dore__objet\s*\{[^}]*rotateX\(var\(--penche-x\)\) rotateY\(var\(--penche-y\)\);/s,
+    'le coffre s’incline en 3D');
   assert.match(quetesJsx, /<RpgCoffreDore/, 'l’accueil monte le coffre doré pour les quêtes du jour');
   assert.doesNotMatch(quetesJsx, /rpg-quests-jour__medaillon/, 'le médaillon circulaire a laissé la place au coffre');
 });
@@ -252,7 +251,7 @@ test('styles calculés : bannières, barre basse et bouton Jouer animé', () => 
       'les quêtes flottent sans fond derrière le conteneur',
     );
     assert.equal(style('.rpg-quests-jour').backgroundImage, 'none');
-    assert.equal(style('.rpg-coffre-dore').perspective, '340px');
+    assert.equal(style('.rpg-coffre-dore').perspective, '420px');
 
     const boutons = [...doc.querySelectorAll('.rpg-mode-menu__switch > button')];
     assert.deepEqual(

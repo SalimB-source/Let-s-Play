@@ -98,6 +98,7 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   // Ouverture des boosters et du coffret (tools/make-sons-ouverture.mjs).
   ['booster_dechire', new URL('./assets/booster-dechire.wav', import.meta.url), 'boosterDechireAudio'],
   ['cartes_posees', new URL('./assets/cartes-posees.wav', import.meta.url), 'cartesPoseesAudio'],
+  ['coffre_coup', new URL('./assets/coffre-coup.wav', import.meta.url), 'coffreCoupAudio'],
   ['coffret_ouvre', new URL('./assets/coffret-ouvre.wav', import.meta.url), 'coffretOuvreAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
@@ -242,6 +243,8 @@ const RPG_SFX_TABLE = {
   booster_dechire: [{ kind: 'sample', at: 0, dur: 0.62, g: 0.7 }],
   // Cinq cartes qui claquent sur le bois, une toutes les 110 ms (1,45 s).
   cartes_posees: [{ kind: 'sample', at: 0, dur: 1.45, g: 0.8 }],
+  // Un coup sur un coffre de quête, les pièces sautent dedans (0,6 s).
+  coffre_coup: [{ kind: 'sample', at: 0, dur: 0.6, g: 0.8 }],
   // Le coffret tremble, son fermoir cède, la lumière éclate (2,1 s).
   coffret_ouvre: [{ kind: 'sample', at: 0, dur: 3, g: 0.9 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],

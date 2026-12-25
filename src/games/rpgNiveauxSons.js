@@ -92,6 +92,7 @@ export const RPG_NIVEAUX_ECHANTILLONS = Object.freeze({
   piece_or: [-15.06, -3.00],
   booster_dechire: [-9.66, -1.51],
   cartes_posees: [-14.16, -1.51],
+  coffre_coup: [-17.84, -1.51],
   coffret_ouvre: [-15.75, -1.51],
   montee_niveau: [-15.34, -3.00],
   montee_niveau_creature: [-20.84, -1.19],
