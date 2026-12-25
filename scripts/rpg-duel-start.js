@@ -36,11 +36,8 @@ export function installerDeckMaisonDeTest(cardIds, id = 'maison-test-ui') {
 /**
  * Démarrage d'un duel dans les scénarios de vérification.
  * --------------------------------------------------------
- * Le Sablier ouvre chaque partie sur son volet de mulligan : la main de départ
- * s'affiche en grand, et la table reste close (`inert`) tant que le joueur n'a
- * pas validé son choix. Les scénarios qui décrivent le jeu lui-même n'ont rien
- * à voir avec cette étape : ils la franchissent ici, d'un clic, exactement
- * comme le ferait un joueur qui garde sa main de départ.
+ * Le duel s'ouvre aussitôt sur l'étal, sans mulligan. `passerMulligan` reste
+ * pour les anciens scénarios : il ne trouve plus de volet à refermer.
  */
 
 /** Le volet de mulligan est-il ouvert sur ce conteneur ? */

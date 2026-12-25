@@ -168,8 +168,8 @@ import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
 import './rpg-apercu-lecture.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
-import { etalActif } from './rpgEtal.js';
-import { RpgEtalDecor, RpgEtalPrix, RpgEtalRenouveler } from './RpgEtal.jsx';
+import { etalActif, rpgNiveauEtal } from './rpgEtal.js';
+import { RpgEtalAmeliorer, RpgEtalDecor, RpgEtalPrix, RpgEtalRenouveler } from './RpgEtal.jsx';
 import './rpg-etal.css';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -371,8 +371,8 @@ import {
   rpgChoisirAttaquants,
   rpgContreJouable,
   rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
-  rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA,
-  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgFairePlaceAuBossIA,
+  rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgRefusAmeliorerEtal, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA,
+  rpgRefusAmeliorerStructure, rpgAmeliorerStructure, rpgAmeliorerStructureIA, rpgPreparerBossIA,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -384,7 +384,6 @@ import {
   rpgExcesMainFinDeTour,
   rpgPreparerDefausseFinDeTour,
   rpgChoisirCouleurMana,
-  rpgDemarrerManaEssai,
   rpgEngagerTerrain,
   rpgFermerFenetreReponse,
   rpgFinDeTour,
@@ -403,8 +402,6 @@ import {
   rpgPeutAttaquer,
   rpgSouffreMalInvocation,
   rpgLancerMagie,
-  rpgMulligan,
-  rpgMulliganSorcier,
   rpgNouveauDuel,
   rpgNombreDestructions,
   rpgDestructionsDepuis,
@@ -429,7 +426,6 @@ import {
   rpgEstProtegeeDesSorts,
   rpgPeutBloquerAttaquant,
   rpgBlocageForceValide,
-  rpgPeutMulligan,
   rpgPeutPayer,
   rpgPoserTerrain,
   rpgResoudreArriveeCiblee,
@@ -4495,18 +4491,9 @@ function ApercuCarteCatalogue({
   );
 }
 
-/* ── Le mulligan : la main de départ, nue — l'aperçu dit le reste ─────────────
-   Avant le premier tour, chaque camp voit ses cartes piochées : des **faces
-   4:5** comme sur la table, sans un mot d'interface — l'illustration, la couleur
-   en haut à gauche, le coût en haut à droite, et en bas les plaques d'attaque et
-   de défense du jeu — plus la ligne de type pour les terrains et les sorts, la
-   face d'une créature n'ayant pas besoin de l'annoncer. Le reste du texte (nom, effets) se
-   lit dans l'**aperçu rapide** : au survol d'une carte à la souris, à l'appui
-   long d'une seconde au doigt. Toucher une carte la met de côté : son
-   illustration passe en niveaux de gris et son cadre luit en rouge. La retoucher
-   la reprend : elle repart dans le paquet, qui est battu, et le camp pioche
-   autant de cartes qu'il en a écartées. Un seul échange, et la main ne diminue
-   jamais : c'est une décision, pas une punition. */
+/* ── La carte du mulligan de la Conquête à trois voies ────────────────────────
+   Le duel n'a plus de mulligan : l'étal le remplace. La carte se touche pour
+   être mise de côté ; son texte se lit dans l'aperçu rapide. */
 function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, afficherIcones = true, moba = false }) {
   if (!carte) return null;
   const estCreature = carte.kind === 'creature' || carte.kind === 'hero';
@@ -4554,71 +4541,6 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
         </span>
       )}
     </button>
-  );
-}
-
-function VoletMulligan({
-  main, etape, choix, nouveau, bilan,
-  onBasculer, onValider, onAnnulerSelection, onContinuer,
-}) {
-  const nombre = choix.size;
-  const enChoix = etape === 'choix';
-  const pluriel = (n) => (n > 1 ? 's' : '');
-  return (
-    <div
-      className={`rpg-mulligan rpg-mulligan--${etape}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Mulligan — ${enChoix ? 'choisissez les cartes à changer' : 'votre main après l’échange'}`}
-    >
-      <div className="rpg-mulligan__backdrop" aria-hidden="true" />
-      <div className="rpg-mulligan__panel">
-        <header className="rpg-mulligan__head">
-          <span className="rpg-mulligan__eyebrow">Mulligan · main de départ</span>
-          <h2>{enChoix ? 'Gardez votre main, ou changez des cartes' : (nouveau.length ? 'Voici votre nouvelle main' : 'Main de départ gardée')}</h2>
-          <p>{enChoix
-            ? `Touchez une carte pour la mettre de côté : elle repart dans le paquet battu, et vous en piochez une nouvelle. Un seul échange, ${main.length} cartes en main.`
-            : bilan}</p>
-        </header>
-        {/* La scène donne à la rangée une place mesurable, et c'est elle que
-            les cartes interrogent : les cinq tiennent dans le volet. */}
-        <div className="rpg-mulligan__stage">
-          <div className="rpg-mulligan__cards">
-            {trierCartesMainParCout(main).map(({ carteId, indices: [index] }) => (
-              <CarteMulligan
-                key={`${carteId}-${index}`}
-                carte={cardById(carteId)}
-                index={index}
-                selectionnee={choix.has(index)}
-                nouvelle={nouveau.includes(index)}
-                onBasculer={onBasculer}
-              />
-            ))}
-          </div>
-        </div>
-        <footer className="rpg-mulligan__actions">
-          {enChoix ? (
-            <>
-              <button type="button" autoFocus className="rpg-btn rpg-btn--primary rpg-mulligan__valider" onClick={onValider}>
-                {nombre ? `Changer ${nombre} carte${pluriel(nombre)}` : 'Garder cette main'}
-              </button>
-              {nombre > 0 && (
-                <button type="button" className="rpg-btn rpg-btn--ghost rpg-mulligan__tout" onClick={onAnnulerSelection}>
-                  Annuler la sélection
-                </button>
-              )}
-              <span className="rpg-mulligan__compteur" aria-live="polite">
-                {nombre ? `${nombre} carte${pluriel(nombre)} à changer` : 'Aucune carte choisie'}
-              </span>
-            </>
-          ) : (
-            <button type="button" autoFocus className="rpg-btn rpg-btn--primary rpg-mulligan__commencer" onClick={onContinuer}>
-              Commencer le duel
-            </button>
-          )}
-        </footer>
-      </div>
-    </div>
   );
 }
 
@@ -6708,7 +6630,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       } catch { /* navigateur sans verrou d'orientation */ }
     },
   });
-  // `survol` : le volet du mulligan y lit si la souris sait survoler.
+  // `survol` : la souris sait-elle survoler ?
   const [viewport, setViewport] = useState({ mobile: false, survol: true });
   useEffect(() => {
     const update = () => {
@@ -6771,9 +6693,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         joueur: { deck: entrant.joueur.deckCount ?? entrant.joueur.deck.length, main: entrant.joueur.mainCount ?? entrant.joueur.main.length },
         sorcier: { deck: entrant.sorcier.deckCount ?? entrant.sorcier.deck.length, main: entrant.sorcier.mainCount ?? entrant.sorcier.main.length },
       };
-      setMulligan(rpgPeutMulligan(entrant, 'joueur') && entrant.joueur.main.length
-        ? { etape: 'choix', choix: new Set(), nouveau: [], bilan: '' }
-        : null);
       if (entrant.phase === 'blocage' && entrant.combatDeclare?.cote === 'sorcier') {
         const ids = entrant.combatDeclare.attaquants ?? [];
         setCombatEntrant({
@@ -8248,14 +8167,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // leurs consignes la désignent.
   const [apercuAnnonceDemande, setApercuAnnonceDemande] = useState(null);
   const retourFocusAnnonceRef = useRef(false);
-  // Mulligan : à l'ouverture du duel, la main de départ se découvre en grand
-  // et le joueur choisit les cartes qu'il renvoie dans le paquet. `null` dès
-  // que l'échange est validé (ou impossible) : la partie est à lui.
-  const [mulligan, setMulligan] = useState(null);
   const [apercuSurvol, setApercuSurvol] = useState(null);
   const [survolEntiteId, setSurvolEntiteId] = useState(null);
-  // Le panneau de l'aperçu au survol — celui du duel comme celui du
-  // mulligan : sa boîte réelle sert à le coller à la carte survolée, reposé
+  // Le panneau de l'aperçu au survol — sa boîte réelle
+  // sert à le coller à la carte survolée, reposé
   // avant peinture par `placerApercuSurvol`.
   const panelRef = useRef(null);
   // L'aperçu au survol devient **lisible à la souris** quand on s'attarde sur
@@ -8684,7 +8599,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (deckEssai) duelRef.current.essaiDeckId = deckEssai.id;
     if (modeTutoriel) {
       preparerDuelTutoriel(duelRef.current, tutoriel);
-      rpgDemarrerManaEssai(duelRef.current);
       appliquerManaInitialTutoriel(duelRef.current, tutoriel);
     }
     histoireVictoireMarqueeRef.current = null;
@@ -8692,11 +8606,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       joueur: { deck: duelRef.current.joueur.deck.length + duelRef.current.joueur.main.length, main: 0 },
       sorcier: { deck: duelRef.current.sorcier.deck.length + duelRef.current.sorcier.main.length, main: 0 },
     };
-    // Le volet du mulligan s'ouvre sur la main qui vient d'être piochée — tant
-    // qu'il y a une main à montrer, et tant que le moteur autorise l'échange.
-    setMulligan(!modeTutoriel && rpgPeutMulligan(duelRef.current, 'joueur') && duelRef.current.joueur.main.length
-      ? { etape: 'choix', choix: new Set(), nouveau: [], bilan: '' }
-      : null);
     setAnimationsPioche([]);
     setPhase(false);
     setAttaquants([]);
@@ -8773,91 +8682,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     force();
   };
 
-  /* ── Mulligan : la main de départ se lit en grand, puis s'échange une fois ─ */
-  const basculerCarteMulligan = (index) => {
-    unlockSfx();
-    setMulligan((current) => {
-      if (!current || current.etape !== 'choix') return current;
-      const choix = new Set(current.choix);
-      if (choix.has(index)) choix.delete(index);
-      else choix.add(index);
-      return { ...current, choix };
-    });
-    jouerSfx('hover');
-  };
-  const viderSelectionMulligan = () => {
-    jouerSfx('annuler');
-    setMulligan((current) => (current ? { ...current, choix: new Set() } : current));
-  };
-  const validerMulligan = () => {
-    const duelCourant = duelRef.current;
-    if (!duelCourant || !mulligan || mulligan.etape !== 'choix') return;
-    if (modePvp) {
-      const indices = [...mulligan.choix];
-      masquerApercuSurvol();
-      if (!indices.length) setMulligan(null);
-      pvpEnVolCountRef.current += 1;
-      Promise.resolve(pvpRef.current?.onIntention?.({ type: 'mulligan', index: indices }))
-        .then((reponse) => {
-          if (reponse?.etat) {
-            duelRef.current = structuredClone(reponse.etat);
-            pvpSeqAppliqueRef.current = reponse.seq ?? pvpSeqAppliqueRef.current;
-          }
-          if (!indices.length) {
-            setMulligan(null);
-            force();
-            return;
-          }
-          const pluriel = (n) => (n > 1 ? 's' : '');
-          const mainApres = duelRef.current?.joueur.main.length ?? 0;
-          const nbPiochees = Math.min(indices.length, mainApres);
-          jouerSfx('card_draw', 0.05);
-          setMulligan({
-            etape: 'resultat',
-            choix: new Set(),
-            nouveau: Array.from({ length: nbPiochees }, (_, offset) => Math.max(0, mainApres - nbPiochees) + offset),
-            bilan: `Vous écartez ${indices.length} carte${pluriel(indices.length)} et piochez ${nbPiochees} carte${pluriel(nbPiochees)}.`,
-          });
-          force();
-        })
-        .finally(() => {
-          pvpEnVolCountRef.current = Math.max(0, pvpEnVolCountRef.current - 1);
-          force();
-        });
-      return;
-    }
-    const mainAvant = duelCourant.joueur.main.length;
-    masquerApercuSurvol();
-    const { ecartees, piochees } = rpgMulligan(duelCourant, 'joueur', [...mulligan.choix], rng);
-    // Le sorcier profite du même droit, avec sa propre lecture de sa main.
-    const adverse = rpgMulliganSorcier(duelCourant, rng);
-    const pluriel = (n) => (n > 1 ? 's' : '');
-    force();
-    if (!ecartees.length) {
-      // Rien n'a bougé : pas de nouvelle main à relire, le volet se referme sur
-      // la table. Ce que le sorcier a fait de sa main se lit à son compteur.
-      if (duelCourant.modeMana === RPG_MODE_MANA_ESSAI) rpgDemarrerManaEssai(duelCourant);
-      setMulligan(null);
-      return;
-    }
-    jouerSfx('card_draw', 0.05);
-    // Une étape de résultat : la main neuve se relit en grand, ce qui entre est
-    // signalé, et le geste qui referme le volet est celui qui ouvre le duel.
-    setMulligan({
-      etape: 'resultat',
-      choix: new Set(),
-      // Les cartes qui viennent d'entrer en main : le volet les signale.
-      nouveau: piochees.map((carte, offset) => mainAvant - ecartees.length + offset),
-      bilan: `Vous écartez ${ecartees.length} carte${pluriel(ecartees.length)} et piochez ${piochees.length} carte${pluriel(piochees.length)} · le sorcier ${adverse.ecartees.length ? `en change ${adverse.ecartees.length}` : 'garde sa main'}.`,
-    });
-  };
-  const terminerMulligan = () => {
-    masquerApercuSurvol();
-    // Le volet se ferme après le choix ; le tour 1 démarre seulement alors.
-    if (!modePvp && duelRef.current?.modeMana === RPG_MODE_MANA_ESSAI) rpgDemarrerManaEssai(duelRef.current);
-    setMulligan(null);
-    force();
-  };
   const envoyerIntentionPvp = (intention) => {
     if (!modePvp) return Promise.resolve(null);
     pvpEnVolCountRef.current += 1;
@@ -8890,7 +8714,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       });
   };
   const choisirNouveauManaEssai = (couleur) => {
-    if (mulligan || !duelRef.current?.manaEssaiDemarre) return;
+    if (!duelRef.current?.manaEssaiDemarre) return;
     const resultat = rpgChoisirCouleurMana(duelRef.current, 'joueur', couleur);
     if (!resultat.ok) { jouerSfx('erreur'); return; }
     if (modePvp) void envoyerIntentionPvp({ type: 'choix-mana', couleur });
@@ -9063,19 +8887,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
   //
   // Trois silences possibles : pas de duel, écran autre que la table (menu,
-  // atelier, récit), volet de mulligan ouvert — la table n'est encore à
-  // personne — et duel terminé, où il n'y a plus de tour à annoncer. Le témoin
+  // atelier, récit) et duel terminé, où il n'y a plus de tour à annoncer. Le témoin
   // garde la **session** et le camp déjà annoncés : une partie relancée se
   // signale même si elle s'ouvre sur le camp de la précédente, tandis qu'un
   // aller-retour par le menu ne rejoue pas le bandeau du tour en cours.
   const campDuTour = duel?.tour ?? null;
   const numeroTourActuel = rpgNumeroTour(duel);
   const duelTermine = duel ? Boolean(rpgVainqueur(duel)) : false;
-  // Le volet du mulligan tient la table avant les retours anticipés de la page,
-  // comme `mulliganOuvert` plus bas : deux lectures d'un même état.
-  const voletMulliganOuvert = Boolean(mulligan);
   useEffect(() => {
-    if (!campDuTour || ecran !== 'partie' || voletMulliganOuvert || duelTermine) {
+    if (!campDuTour || ecran !== 'partie' || duelTermine) {
       setAnnonceTour(null);
       return undefined;
     }
@@ -9091,7 +8911,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       setAnnonceTour((courant) => (courant?.token === token ? null : courant));
     }, RPG_ANNONCE_TOUR_DUREE);
     return () => window.clearTimeout(minuterie);
-  }, [campDuTour, numeroTourActuel, ecran, voletMulliganOuvert, duelTermine]);
+  }, [campDuTour, numeroTourActuel, ecran, duelTermine]);
 
   // Chaque nouveau tour d'un deck bicolore demande une couleur. Dans une
   // leçon guidée ce choix n'est pas une étape : le faire avant de reprendre
@@ -9724,7 +9544,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           return;
         }
         const btnPrincipal = coque.querySelector([
-          '.rpg-mulligan__keep:not(:disabled)',
           '.rpg-annonce-sort__pass:not(:disabled)',
           '.rpg-btn--confirmer-attaque:not(:disabled)',
           '.rpg-btn--resolve-combat:not(:disabled)',
@@ -9873,7 +9692,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     clicApresGlisserRef.current = false;
     clicApresGlisserBloqueurRef.current = null;
     setBloqueurGlisse(null);
-    setMulligan(null);
     setTutorielActif(false);
     setHistoireEtageId(null);
     setApercuSurvol(null);
@@ -10163,11 +9981,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour une magie rapide.
   const finTourJoueur = Boolean(duel.finDeTour?.cote === 'joueur' && !vainqueur);
   const fenetreFinTour = Boolean(duel.finDeTour?.cote === 'sorcier' && !duel.effetCreatureEnAttente && !vainqueur);
-  // Tant que le volet de mulligan est ouvert, la table attend : rien ne se
-  // joue, rien ne s'engage, et le tour ne peut pas être rendu.
-  const mulliganOuvert = Boolean(mulligan);
+  // Un duel en ligne ouvert avant l'étal sans mulligan attend encore l'arbitre.
   const mulliganAttenteAdverse = Boolean(
-    modePvp && !mulliganOuvert && !vainqueur && (!duel.mulliganFait?.joueur || !duel.mulliganFait?.sorcier),
+    modePvp && !vainqueur && (!duel.mulliganFait?.joueur || !duel.mulliganFait?.sorcier),
   );
   const attenteBlocageAdverse = Boolean(
     modePvp && !vainqueur && duel.phase === 'blocage' && duel.combatDeclare?.cote === 'joueur',
@@ -10180,7 +9996,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     && !duel.annonce && !duel.effetCreatureEnAttente && !combatEntrant && !duel.finDeTour && !duel.magieGratuite
     && !duel.arriveeEnAttente && !duel.destructionsEnAttente?.length
     && !duel.boualemEnAttente
-    && !duel.defausseEnAttente && !mulliganOuvert);
+    && !duel.defausseEnAttente);
   // Les anciens états peuvent encore porter un choix de mana, désormais ignoré.
   const choixManaEssaiOuvert = false;
   const etapeTutoriel = etapesTutoriel.find((step) => step.id === etapeTutorielId) ?? null;
@@ -10246,7 +10062,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // La preview rapide de la main reste légère : seul un autre aperçu visible
   // (fiche, annonce ou éventuel survol hors main) floute le plateau.
   const apercuSurvolVisible = Boolean(apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
-    && !reserveAscensionOuverte && !mulligan && !apercuAnnonceOuvert);
+    && !reserveAscensionOuverte && !apercuAnnonceOuvert);
   const apercuCarte = (apercuAppui || apercuCatalogue) ? 'fiche'
     : apercuAnnonceOuvert ? 'annonce' : apercuSurvolVisible && !apercuSurvol?.dansMain ? 'survol' : null;
   const passerAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel && etapeTutoriel.on !== 'annonce-passee');
@@ -11595,9 +11411,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   const peutJouerCarte = (carte) => {
     if (!carte || !duel.joueur.main.includes(carte.id)) return false;
-    // Le mulligan d'abord : tant que la main de départ n'est pas validée, rien
-    // ne quitte la main — ni clic, ni glisser, ni sort en réponse.
-    if (mulliganOuvert) return false;
     if (choixManaEssaiOuvert) return false;
     if (retourDeckEnCours || sacrificeEnCours || sacrificeFx) return false;
     if (defausseOuverte) return false;
@@ -11629,7 +11442,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const carteJouable = (carte) => !defausseOuverte && peutJouerCarte(carte)
     && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
   // Plus rien à jouer, à attaquer ni à activer : « Fin du tour » s'allume.
-  const tourEpuise = monTour && !phase && !combatEntrant && !defausseOuverte && !mulliganOuvert
+  const tourEpuise = monTour && !phase && !combatEntrant && !defausseOuverte
     && !(attaqueTousDisponible && !attaqueJouee)
     && !duel.joueur.creatures.some((entite) => rpgPeutActiverCapacite(duel, 'joueur', entite.id)
       || rpgPeutActiverArme(duel, 'joueur', entite.id))
@@ -11641,7 +11454,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return raisonCarteIndisponible({
       jouable: defausseOuverte || (peutJouerCarte(carte) && !sansPorteur),
       terminee: Boolean(vainqueur),
-      attente: mulliganOuvert ? 'Validez votre main de départ.' : choixManaEssaiOuvert ? 'Choisissez d’abord votre ressource.'
+      attente: choixManaEssaiOuvert ? 'Choisissez d’abord votre ressource.'
         : retourDeckEnCours || sacrificeEnCours ? 'Terminez ou annulez le coût d’invocation en cours.'
         : duel.arriveeEnAttente || duel.effetCreatureEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente || carteEnVol || sacrificeFx ? 'Terminez d’abord l’action en cours.' : null,
       horsTour: !monTour && !reponseActive,
@@ -11715,7 +11528,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const poserTerrain = (carteId) => {
-    if (!monTour || reponseApresBlocage || mulliganOuvert) { jouerSfx('erreur'); return; }
+    if (!monTour || reponseApresBlocage) { jouerSfx('erreur'); return; }
     const etatAvantAction = JSON.stringify(duel);
     const res = rpgPoserTerrain(duel, 'joueur', carteId);
     if (res.ok) conserverAnnulation(etatAvantAction);
@@ -11733,7 +11546,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const engager = (terrainId, couleurChoisie = null) => {
-    if ((!monTour && !reponseActive) || mulliganOuvert) { jouerSfx('erreur'); return; }
+    if (!monTour && !reponseActive) { jouerSfx('erreur'); return; }
     const etatAvantAction = monTour ? JSON.stringify(duel) : null;
     const res = rpgEngagerTerrain(duel, 'joueur', terrainId, couleurChoisie);
     if (res.ok) {
@@ -12352,7 +12165,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
    *  du champ après. Un mode qui désigne une proie (le Trait de sable) ne se
    *  résout pas tout de suite : il attend le clic sur la créature adverse. */
   const activerArmePorteur = (entite, mode = null) => {
-    if (!monTour || phase || combatEntrant || cibleEnCours || sacrificeEnCours || mulliganOuvert) { jouerSfx('erreur'); return; }
+    if (!monTour || phase || combatEntrant || cibleEnCours || sacrificeEnCours) { jouerSfx('erreur'); return; }
     const activation = armeById(entite.arme.carteId)?.activation;
     if (mode?.effet?.type === 'degats' || activation?.cible) {
       if (activation?.cible ? !rpgCiblesArmeLegales(duel, 'joueur', entite.id).length : !duel.sorcier.creatures.some((cible) => !rpgEstProtegee(cible, cardColors(armeById(entite.arme.carteId))))) {
@@ -12789,9 +12602,22 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const etalVisible = etalActif(duel);
   const renouvellementGuide = !tutorielActif
     || etapesTutoriel.find((step) => step.id === etapeTutorielId)?.on === 'etal-renouvele';
-  const refusEtal = !renouvellementGuide || !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
-    || poseEnCours || zoneSortEnCours || sacrificeEnCours || retourDeckEnCours || activationEnCours || mulliganOuvert || defausseOuverte
-    ? 'moment-invalide' : rpgRefusRenouvelerEtal(duel, 'joueur');
+  const etalOccupe = !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
+    || poseEnCours || zoneSortEnCours || sacrificeEnCours || retourDeckEnCours || activationEnCours || defausseOuverte;
+  const refusEtal = !renouvellementGuide || etalOccupe ? 'moment-invalide' : rpgRefusRenouvelerEtal(duel, 'joueur');
+  // La leçon du shop présente l'amélioration sans la faire payer.
+  const refusAmeliorerEtal = tutorielActif || etalOccupe ? 'moment-invalide' : rpgRefusAmeliorerEtal(duel, 'joueur');
+  const ameliorerEtal = () => {
+    masquerApercuSurvol();
+    if (refusAmeliorerEtal) { jouerSfx('erreur'); return; }
+    expliquerCarte(null);
+    if (modePvp) void envoyerIntentionPvp({ type: 'ameliorer-etal' });
+    else if (!rpgAmeliorerEtal(duel, 'joueur').ok) { jouerSfx('erreur'); return; }
+    // Comme la Structure : l'or est dépensé, plus de retour en arrière.
+    invaliderAnnulation();
+    jouerSfx('select');
+    force();
+  };
   const renouvelerEtal = () => {
     masquerApercuSurvol();
     if (refusEtal) { jouerSfx('erreur'); return; }
@@ -14051,7 +13877,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Fin de tour du joueur : phase de fin. Le sorcier peut y jouer une magie
   // rapide (il garde son mana d'un tour à l'autre) ; puis le tour se ferme.
   const finDuTour = () => {
-    if (!monTour || combatEntrant || mulliganOuvert) { jouerSfx('erreur'); return; }
+    if (!monTour || combatEntrant) { jouerSfx('erreur'); return; }
     // Le Ghul des cendres attend sa victime : le tour ne se ferme pas tant que
     // le joueur n'a pas cliqué la créature qui encaisse.
     if (duel.destructionsEnAttente?.[0]?.cote === 'joueur' || duel.siteEnAttente?.cote === 'joueur'
@@ -14355,10 +14181,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
-    // Avant ses achats, le sorcier peut faire monter sa Structure, ou ouvrir
-    // le trésor de son boss et lui libérer une case.
+    // Avant ses achats, le sorcier peut faire monter sa Structure, ou préparer
+    // l'arrivée de son boss (étal, trésor, case libre).
     if (!tutorielActif && !sorcierApresCombatRef.current
-      && (rpgAmeliorerStructureIA(duel, 'sorcier').ok || rpgFairePlaceAuBossIA(duel, 'sorcier').ok)) {
+      && (rpgPreparerBossIA(duel, 'sorcier').ok || rpgAmeliorerStructureIA(duel, 'sorcier').ok)) {
       force();
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
       return;
@@ -14382,7 +14208,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     poursuivreAnnonceSorcier(annonce);
   };
   const poursuivreAnnonceSorcier = (annonce) => {
-    if (!annonce && !tutorielActif && rpgRenouvelerEtalIA(duel, 'sorcier').ok) {
+    if (!annonce && !tutorielActif && (rpgAmeliorerEtalIA(duel, 'sorcier').ok || rpgRenouvelerEtalIA(duel, 'sorcier').ok)) {
       force();
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
       return;
@@ -15018,8 +14844,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const feuxKitsune = chiffresDoubleCible(carteCiblee);
   const reserveAscensionDisponible = Boolean(monTour && !phase && !combatEntrant && !carteEnVol
     && !cibleEnCours && !activationEnCours && !poseEnCours && !retourDeckEnCours
-    && !sacrificeEnCours && !sacrificeFx && !mulliganOuvert && !choixManaEssaiOuvert && !defausseOuverte);
-  const inviteActionJoueur = (mulliganOuvert || choixManaEssaiOuvert || Boolean(vainqueur))
+    && !sacrificeEnCours && !sacrificeFx && !choixManaEssaiOuvert && !defausseOuverte);
+  const inviteActionJoueur = (choixManaEssaiOuvert || Boolean(vainqueur))
     ? null
     : retourDeckEnCours
       ? {
@@ -15254,7 +15080,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
       <div
         ref={tableRef}
-        inert={mulliganOuvert || sacrificeFx || selectionAscension.apercuId || duel.renfortChoixEnAttente?.cote === 'joueur' ? true : undefined}
+        inert={sacrificeFx || selectionAscension.apercuId || duel.renfortChoixEnAttente?.cote === 'joueur' ? true : undefined}
         onPointerDownCapture={() => unlockSfx()}
         className={`card-table card-table--plateau-${plateau.id}${plateauDecoupe ? ' card-table--decoupee' : ''}${carteGlissee ? ' is-card-dragging' : ''}${carteGlissee && cartePrendUneCase(cardById(carteGlissee)) ? ' is-dragging-creature' : ''}${poseEnCours ? ' is-choix-emplacement' : ''}${zoneSortEnCours ? ' is-choix-zone' : ''}${surZoneDepot ? ' is-drop-target' : ''}${bloqueurGlisse ? ' is-blocker-dragging' : ''}${carteEnVol ? ' is-card-flight-active' : ''}${impactEcran ? ` ${impactEcran.mode === 'combat' ? 'rpg-combat-screen-shake' : 'rpg-screen-shake'}--${impactEcran.variante}` : ''}${impactEcran?.mode === 'received' ? ` rpg-screen-hit--${impactEcran.variante}` : ''}`}
         data-screen-impact={impactEcran?.mode ?? undefined}
@@ -15333,10 +15159,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {/* Le décor 3D se met en pause sous un aperçu ou un volet : il est
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
-        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         {plateauDecoupe && (
           <RpgTableScene3D plateau={plateauAdverse} cote="adverse" enabled={decor3dVisible}
-            paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+            paused={animReduite || Boolean(effetDeZoneEnCours || carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         )}
         <RpgDecorAnime plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
         {plateauDecoupe && <RpgDecorAnime plateau={plateauAdverse.id} cote="adverse" />}
@@ -15573,7 +15399,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               {pvp?.erreur
                 ? `Action refusée (${pvp.erreur}) — synchronisation en cours…`
                 : mulliganAttenteAdverse
-                  ? `En attente de ${nomSorcierAdverse} (choix de la main de départ)…`
+                  ? `En attente de ${nomSorcierAdverse} (début de la partie)…`
                   : `${nomSorcierAdverse} choisit ses bloqueurs…`}
             </span>
           </div>
@@ -16564,7 +16390,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               data-key-hint="Espace"
               title="Raccourci clavier : Espace"
               onClick={finDuTour}
-              disabled={!monTour || phase || Boolean(cibleEnCours) || Boolean(combatEntrant) || Boolean(sacrificeEnCours) || mulliganOuvert || choixManaEssaiOuvert}>
+              disabled={!monTour || phase || Boolean(cibleEnCours) || Boolean(combatEntrant) || Boolean(sacrificeEnCours) || choixManaEssaiOuvert}>
               <span className="rpg-btn--endturn__label">⧗ Fin du tour</span>
             </button>
           </div>
@@ -16774,7 +16600,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </Fragment>
               );
             })}
-            {etalVisible && (!tutorielActif || tutorielCourant?.economie) && <RpgEtalRenouveler refus={refusEtal} onClick={renouvelerEtal} />}
+            {etalVisible && (!tutorielActif || tutorielCourant?.economie) && <div className="rpg-etal__actions">
+              <RpgEtalRenouveler niveau={rpgNiveauEtal(duel.joueur)} refus={refusEtal} onClick={renouvelerEtal} />
+              <RpgEtalAmeliorer niveau={rpgNiveauEtal(duel.joueur)} refus={refusAmeliorerEtal} onClick={ameliorerEtal} />
+            </div>}
           </div>
         </div>
 
@@ -17014,7 +16843,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       )}
       {/* Le rituel d'invocation possède sa propre fenêtre et sa sélection sur
           le champ : le voile guidé doit leur céder les clics jusqu'à la pose. */}
-      {tutorielActif && etapeTutoriel && !mulliganOuvert
+      {tutorielActif && etapeTutoriel
         && !retourDeckEnCours && !sacrificeEnCours && !sacrificeFx && (
         <RpgTutorialOverlay
           key={etapeTutoriel.id}
@@ -17077,19 +16906,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           onPlaySfx={jouerSfx}
           clicDroit={apercuCatalogueClicDroit}
           onFermer={fermerApercuCatalogue}
-        />
-      )}
-      {mulligan && (
-        <VoletMulligan
-          main={duel.joueur.main}
-          etape={mulligan.etape}
-          choix={mulligan.choix}
-          nouveau={mulligan.nouveau}
-          bilan={mulligan.bilan}
-          onBasculer={basculerCarteMulligan}
-          onValider={validerMulligan}
-          onAnnulerSelection={viderSelectionMulligan}
-          onContinuer={terminerMulligan}
         />
       )}
     </div>

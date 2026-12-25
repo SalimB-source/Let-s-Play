@@ -25,6 +25,11 @@ test('trois cartes piochées pour chaque camp en classique, sans terrains et MOB
       assert.equal(duel[camp].deck.length, 30 - taille, `${mode} : ces cartes quittent son paquet`);
       assert.equal(duel.mainDepart[camp], taille, `${mode} : le mulligan conserve la bonne taille`);
     }
+    if (duel.etal) {
+      assert.equal(duel.manaEssaiDemarre, true, `${mode} : le premier tour s’ouvre sans mulligan`);
+      assert.equal(rpgMulligan(duel, 'joueur', [0, 2], hasard).ok, false);
+      continue;
+    }
     assert.equal(rpgMulligan(duel, 'joueur', [0, 2], hasard).ok, true, `${mode} : mulligan joueur`);
     assert.equal(rpgMulliganSorcier(duel, hasard).ok, true, `${mode} : mulligan adversaire`);
     assert.equal(duel.joueur.main.length, taille, `${mode} : main conservée après mulligan`);

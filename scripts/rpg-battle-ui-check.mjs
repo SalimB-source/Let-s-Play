@@ -439,7 +439,7 @@ assert.match(battlePage, /const resoudreAttaqueJoueur = \(combat = combatEntrant
   'la résolution accepte aussi le combat fraîchement déclaré sans attendre un rendu');
 assert.match(battlePage, /rpg-actions__combat[\s\S]*?rpg-actions__turn[\s\S]*?rpg-btn--endturn/,
   'les actions de combat restent dans la barre, les actions de tour vivent dans le rail');
-assert.match(battlePage, /disabled=\{!monTour \|\| phase \|\| Boolean\(cibleEnCours\) \|\| Boolean\(combatEntrant\) \|\| Boolean\(sacrificeEnCours\) \|\| mulliganOuvert \|\| choixManaEssaiOuvert\}/,
+assert.match(battlePage, /disabled=\{!monTour \|\| phase \|\| Boolean\(cibleEnCours\) \|\| Boolean\(combatEntrant\) \|\| Boolean\(sacrificeEnCours\) \|\| choixManaEssaiOuvert\}/,
   'Fin du tour attend le mulligan, le choix coloré ou la fin des sélections de combat et de cible');
 assert.match(battlePage, /const RPG_PHASE_STEPS = \[[\s\S]*?id: 'debut'[\s\S]*?id: 'principale'[\s\S]*?id: 'attaque'[\s\S]*?id: 'blocage'[\s\S]*?id: 'principale2'[\s\S]*?id: 'fin'/,
   'le rail représente les six phases du tour : début, principale, attaque, blocage, deuxième principale, fin');

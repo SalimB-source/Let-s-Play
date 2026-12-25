@@ -440,8 +440,8 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         await cliquer(containerCampagne.querySelector('.rpg-atlas-fiche__jouer'), 'explorer la première tour');
         await cliquer(containerCampagne.querySelector(`[data-etage="${premierEtage.id}"]`), 'lancer le duel du premier étage');
         await attendre(
-          () => containerCampagne.querySelector('.rpg-mulligan__valider'),
-          'mulligan du duel de campagne après préparation de l’étage',
+          () => containerCampagne.querySelector('[data-scene="duel"]'),
+          'ouverture du duel de campagne après préparation de l’étage',
           8000,
           containerCampagne,
         );

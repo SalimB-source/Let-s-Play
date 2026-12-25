@@ -196,26 +196,15 @@ test('RpgPvpBoard monte la vraie table visuelle RpgDuelPage et pilote un duel co
       assert.equal(hoteDom.querySelector('.rpg-pvp--duel'), null, 'aucun plateau textuel côté hôte');
       assert.equal(inviteDom.querySelector('.rpg-pvp--duel'), null, 'aucun plateau textuel côté invité');
       assert.ok(hoteDom.querySelector('.rpg-duel-nav__pvp')?.textContent.includes(ouverture.code), 'badge EN LIGNE + code affiché');
-      assert.equal(hoteDom.querySelectorAll('.rpg-hand > *').length, 5, 'les 5 vraies cartes de départ de l’hôte sont rendues en éventail');
-      assert.equal(inviteDom.querySelectorAll('.rpg-hand > *').length, 5, 'les 5 vraies cartes de départ de l’invité sont rendues en éventail');
+      assert.equal(hoteDom.querySelectorAll('.rpg-hand .rpg-hand__card').length, 4, 'les 4 vraies cartes de départ de l’hôte sont à l’étal');
+      assert.equal(inviteDom.querySelectorAll('.rpg-hand .rpg-hand__card').length, 4, 'les 4 vraies cartes de départ de l’invité sont à l’étal');
       assert.equal(hoteDom.querySelectorAll('.rpg-hidden-hand > *').length > 0, true, 'main adverse dos-de-carte affichée');
       assert.ok(hoteDom.textContent.includes('Yasmine'), 'le nom de l’adversaire apparaît sur sa plaque');
       assert.ok(inviteDom.textContent.includes('Salim'), 'le nom de l’hôte apparaît sur la plaque adverse côté invité');
 
-      // 2. Volet de mulligan visuel ouvert chez les deux joueurs -> clic sur le vrai bouton de validation.
-      const trouverValiderMulligan = (racine) => [...racine.querySelectorAll('button')]
-        .find((b) => /Garder|Valider|Commencer|main/i.test(b.textContent) && !/Salon|Main ·/i.test(b.textContent));
-      const btnMulliganHote = trouverValiderMulligan(hoteDom);
-      const btnMulliganInvite = trouverValiderMulligan(inviteDom);
-      assert.ok(btnMulliganHote, 'le volet de mulligan visuel est ouvert côté hôte');
-      assert.ok(btnMulliganInvite, 'le volet de mulligan visuel est ouvert côté invité');
-
-      await act(async () => { btnMulliganHote.click(); });
-      await rendreDeuxTables();
-      await act(async () => { btnMulliganInvite.click(); });
-      await rendreDeuxTables();
-
-      assert.equal(vueHote.etat.manaEssaiDemarre, true, 'le duel démarre visuellement dès les deux mulligans validés');
+      // 2. L'étal remplace le mulligan : le duel est déjà lancé.
+      assert.equal(hoteDom.querySelector('.rpg-mulligan'), null);
+      assert.equal(vueHote.etat.manaEssaiDemarre, true, 'le duel démarre dès l’ouverture');
 
       // Le serveur conserve l'autorité : deux vrais plateaux visualisent la
       // déclaration, puis seul le défenseur résout après sa réponse.

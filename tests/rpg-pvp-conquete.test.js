@@ -7,7 +7,6 @@ import { rpgPvpAppliquer, rpgPvpVue, rpgPvpZoneArbitre, rpgPvpAutreCote } from '
 
 function partie() {
   const d = etatInitial(RPG_DECKS_PRECONSTRUITS[0].cardIds, RPG_DECKS_PRECONSTRUITS[1].cardIds, 123);
-  for (const cote of ['joueur', 'sorcier']) assert.ok(rpgPvpAppliquer(d, cote, { type: 'mulligan', index: [] }).ok);
   return d;
 }
 function appliquer(d, cote, intention) {

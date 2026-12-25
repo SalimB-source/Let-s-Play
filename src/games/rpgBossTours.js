@@ -1,5 +1,5 @@
 /**
- * Les boss finaux des Tours : une carte de coût 8 par tour, jouée par la seule
+ * Les boss finaux des Tours : une carte de coût 10 par tour, jouée par la seule
  * IA au dernier étage.
  *
  * Comme le set de la Tour Oubliée, ces cartes sont connues du moteur
@@ -8,7 +8,7 @@
  *
  * Le boss n'est pas dans le paquet. Il attend dans `camp.reserveBoss`, hors de
  * la main et de l'étal : ni pioche, ni mulligan, ni défausse, ni renouvellement
- * ne peut l'écarter. Il se paie 8 or comme toute créature, avec l'aide
+ * ne peut l'écarter. Il se paie 10 or comme toute créature, avec l'aide
  * d'un trésor réservé (`rpgBossIA.js`).
  *
  * `kind: 'hero'` : une figure ne se capture pas, le joueur ne peut donc pas
@@ -19,7 +19,7 @@
  * créatures. Aucun n'a Envol : un Défenseur volant ne retient pas une mêlée.
  */
 export const RPG_BOSS_SET_ID = 'boss-tours';
-export const RPG_BOSS_COUT = 8;
+export const RPG_BOSS_COUT = 10;
 
 const boss = (tour, definition) => Object.freeze({
   kind: 'hero',
@@ -44,7 +44,7 @@ const surRangee = (nom, effet) => ({ nom, cible: 'aucune', zoneCarteId: 'dragon-
 /** De la première tour à la dernière : les statistiques montent avec elles. */
 export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-des-listes', {
-    id: 'titan-des-heures', name: 'Le Titan des Heures', element: 'braise', atk: 9, def: 10,
+    id: 'titan-des-heures', name: 'Le Titan des Heures', element: 'braise', atk: 5, def: 10,
     arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 2, exclutSites: true },
     activation: surRangee('Coup de l’horloge', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Automate',
@@ -52,7 +52,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'La Chambre n’a jamais remonté l’horloge. C’est l’horloge qui remontait la Chambre.',
   }),
   boss('tour-du-souk', {
-    id: 'ogre-des-dettes', name: 'L’Ogre des dettes', element: 'sable', atk: 9, def: 11,
+    id: 'ogre-des-dettes', name: 'L’Ogre des dettes', element: 'sable', atk: 5, def: 11,
     arrivee: { type: 'soin', amount: 8 },
     activation: surCreature('Recouvrement', { type: 'destruction-cible' }),
     typeLine: 'Créature légendaire — Boss · Ogre',
@@ -60,7 +60,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Tout se paie, au Souk. Lui, il vient chercher la monnaie.',
   }),
   boss('tour-des-sables', {
-    id: 'sphinx-du-zenith', name: 'Le Sphinx du Zénith', element: 'sable', atk: 10, def: 11,
+    id: 'sphinx-du-zenith', name: 'Le Sphinx du Zénith', element: 'sable', atk: 5, def: 11,
     contreAttaque: true,
     activation: surCreature('Question du Zénith', { type: 'degats', amount: 5, etourdissement: true }),
     typeLine: 'Créature légendaire — Boss · Sphinx',
@@ -68,7 +68,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Il ne pose qu’une question, et le soleil répond avant vous.',
   }),
   boss('tour-des-abysses', {
-    id: 'gueule-de-l-abime', name: 'La Gueule de l’abîme', element: 'eau', atk: 10, def: 12,
+    id: 'gueule-de-l-abime', name: 'La Gueule de l’abîme', element: 'eau', atk: 5, def: 12,
     fauchage: true,
     activation: surCreature('Engloutir', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Bête marine',
@@ -76,7 +76,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Au fond des citernes, ce n’était pas le fond.',
   }),
   boss('tour-des-corsaires', {
-    id: 'amiral-des-noyes', name: 'L’Amiral des noyés', element: 'eau', atk: 11, def: 11,
+    id: 'amiral-des-noyes', name: 'L’Amiral des noyés', element: 'eau', atk: 6, def: 11,
     arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 2 },
     activation: surRangee('Bordée des noyés', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Pirate',
@@ -84,7 +84,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Son équipage a coulé trois fois. Il n’a jamais manqué l’appel.',
   }),
   boss('tour-du-fjord', {
-    id: 'jotunn-du-premier-hiver', name: 'Le Jötunn du premier hiver', element: 'neige', atk: 11, def: 12,
+    id: 'jotunn-du-premier-hiver', name: 'Le Jötunn du premier hiver', element: 'neige', atk: 6, def: 12,
     arrivee: { type: 'gel', cible: 'toutes-creatures' },
     activation: surRangee('Souffle des neuf hivers', { amount: 2, gel: true }),
     typeLine: 'Créature légendaire — Boss · Géant',
@@ -92,7 +92,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Les neuf hivers des sagas n’étaient que son souffle.',
   }),
   boss('tour-du-soleil-rouge', {
-    id: 'shogun-de-cendre', name: 'Le Shogun de cendre', element: 'braise', atk: 12, def: 11,
+    id: 'shogun-de-cendre', name: 'Le Shogun de cendre', element: 'braise', atk: 6, def: 11,
     overkill: true,
     activation: surCreature('Lame du Mont Ardent', { type: 'degats', selonAttaque: true }),
     typeLine: 'Créature légendaire — Boss · Samouraï',
@@ -100,7 +100,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Il est mort sous le Mont Ardent. Le Mont Ardent s’est relevé avec lui.',
   }),
   boss('tour-de-la-necropole', {
-    id: 'pharaon-sans-coeur', name: 'Le Pharaon sans cœur', element: 'tenebres', atk: 12, def: 12,
+    id: 'pharaon-sans-coeur', name: 'Le Pharaon sans cœur', element: 'tenebres', atk: 6, def: 12,
     volDeVie: true,
     activation: surCreature('Pesée du cœur', { type: 'destruction-cible' }),
     typeLine: 'Créature légendaire — Boss · Momie',
@@ -108,7 +108,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'La balance est restée vide : il n’avait rien à y poser.',
   }),
   boss('tour-du-corbeau', {
-    id: 'roi-des-neuf-nuits', name: 'Le Roi des neuf nuits', element: 'tenebres', atk: 12, def: 13,
+    id: 'roi-des-neuf-nuits', name: 'Le Roi des neuf nuits', element: 'tenebres', atk: 7, def: 13,
     malediction: { atk: 2, def: 0 },
     activation: surRangee('Nuée de corbeaux', { amount: 3 }),
     typeLine: 'Créature légendaire — Boss · Corbeau',
@@ -116,7 +116,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Quand il ouvre les ailes, la dixième nuit commence.',
   }),
   boss('tour-du-sablier-renverse', {
-    id: 'sablier-incarne', name: 'Le Sablier incarné', element: 'sable', atk: 13, def: 13,
+    id: 'sablier-incarne', name: 'Le Sablier incarné', element: 'sable', atk: 7, def: 13,
     arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 3, exclutSites: true },
     activation: surRangee('Retourner le Sablier', { amount: 4 }),
     typeLine: 'Créature légendaire — Boss · Gardien du temps',
@@ -124,7 +124,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Le dernier grain ne tombe pas. Il se lève.',
   }),
   boss('tour-oubliee', {
-    id: 'celui-qui-efface', name: 'Celui qui efface', element: 'tenebres', atk: 13, def: 14,
+    id: 'celui-qui-efface', name: 'Celui qui efface', element: 'tenebres', atk: 7, def: 14,
     arrivee: { type: 'destruction-coutmax', coutMax: 3, cible: 'creatures-adverses' },
     activation: surCreature('Effacer un nom', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Démon d’encre',
@@ -132,7 +132,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     flavor: 'Il tourne la page. Vous étiez dessus.',
   }),
   boss('tour-des-souverains', {
-    id: 'babel-la-tour-vivante', name: 'Babel, la Tour vivante', element: 'sable', atk: 14, def: 15,
+    id: 'babel-la-tour-vivante', name: 'Babel, la Tour vivante', element: 'sable', atk: 7, def: 15,
     tenacite: true,
     activation: surRangee('Effondrement de Babel', { amount: 5 }),
     typeLine: 'Créature légendaire — Boss · Tour',

@@ -8,7 +8,10 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
-import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal, rpgTailleEtal } from './rpgEtal.js';
+import {
+  RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif,
+  rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
+} from './rpgEtal.js';
 import { rpgEffetsSite, rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
@@ -26,7 +29,7 @@ import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension, zoneDeJeu } from './rpgAscension.js';
 import { estBossTour } from './rpgBossTours.js';
-import { bossEnReserve, depensePermiseAvantBoss, orPourBoss, victimePourPlaceDuBoss } from './rpgBossIA.js';
+import { bossEnReserve, bossPayable, depensePermiseAvantBoss, etalDuBossEnRetard, victimePourPlaceDuBoss } from './rpgBossIA.js';
 import { RPG_BOSS_COUT } from './rpgBossTours.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
@@ -713,6 +716,7 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
     // Récompense d'un Site qui attend le choix de sa créature alliée.
     siteEnAttente: null,
     // Mulligan : chaque camp a droit à UN échange, avant le premier tour.
+    // Avec l'étal il n'y en a pas : la fin de la fabrique le consigne comme fait.
     mulliganFait: { joueur: false, sorcier: false },
     log: [],
     combatFeed: [],
@@ -735,7 +739,9 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   crediterProductionSites(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
   // MOBA et PvP). Les éventuels atouts du sorcier s'ajoutent ensuite.
-  const mainDepart = etalActif(duel) ? RPG_ETAL_TAILLE : essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
+  // L'étal, lui, se remplit avec les cartes de son premier niveau de coûts.
+  if (etalActif(duel)) for (const cote of ['joueur', 'sorcier']) remplirEtal(duel, cote, rpgTailleEtal(duel, cote));
+  const mainDepart = etalActif(duel) ? 0 : essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
   for (let i = 0; i < mainDepart; i += 1) {
     rpgPiocher(duel, 'joueur');
     rpgPiocher(duel, 'sorcier');
@@ -743,7 +749,7 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   // Le pacte de l'étage : cartes de départ supplémentaires côté sorcier, puis
   // sources de mana permanentes offertes. Une source offerte compte dans le
   // plafond de dix, exactement comme celles de la rampe.
-  const mainAtout = etalActif(duel) ? rpgPlacesLibresEtal(duel, 'sorcier') : atouts.main;
+  const mainAtout = etalActif(duel) ? 0 : atouts.main;
   for (let i = 0; i < mainAtout; i += 1) rpgPiocher(duel, 'sorcier');
   if (atouts.pv) duel.log.push(`Le pacte de l’étage accorde ${atouts.pv} PV au sorcier.`);
   if (atouts.bouclier) duel.log.push(`Le pacte de l’étage pose un bouclier de ${atouts.bouclier} sur le sorcier.`);
@@ -752,6 +758,11 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   duel.mainDepart = { joueur: duel.joueur.main.length, sorcier: duel.sorcier.main.length };
   // Le premier joueur ne pioche pas de quatrième carte au tour 1. Son premier
   // mana (même en mono) n'arrive qu'après les mulligans des deux camps.
+  // L'étal remplace le mulligan : la partie commence tout de suite.
+  if (etalActif(duel)) {
+    duel.mulliganFait = { joueur: true, sorcier: true };
+    rpgDemarrerManaEssai(duel);
+  }
 
   return duel;
 }
@@ -894,6 +905,28 @@ export function rpgPiocher(duel, cote) {
   camp.main.push(carte);
   presenter(duel, { type: 'pioche', cote, carteId: carte });
   return carte;
+}
+
+/** Tire une carte du paquet pour l'étal, selon son niveau. */
+function tirerCarteEtal(duel, cote, depasser = false) {
+  const camp = duel[cote];
+  const index = rpgTirerIndexEtal(camp.deck, rpgNiveauEtal(camp), hasardParDuel.get(duel) ?? Math.random, depasser);
+  if (index < 0) return null;
+  const [carteId] = camp.deck.splice(index, 1);
+  camp.main.push(carteId);
+  presenter(duel, { type: 'pioche', cote, carteId });
+  return carteId;
+}
+
+/** Remplit l'étal jusqu'à `taille`. Les cartes `sortantes` retournent sous le
+ * paquet : elles ne reviennent en vente que si lui n'a plus rien aux coûts du
+ * niveau. Une carte trop chère pour le niveau n'arrive qu'en dernier recours. */
+function remplirEtal(duel, cote, taille, sortantes = []) {
+  const { main, deck } = duel[cote];
+  while (main.length < taille && tirerCarteEtal(duel, cote));
+  // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
+  deck.unshift(...sortantes);
+  while (main.length < taille && tirerCarteEtal(duel, cote, true));
 }
 
 /**
@@ -7819,11 +7852,46 @@ export function rpgRenouvelerEtal(duel, cote = 'joueur') {
   camp.or -= RPG_ETAL_PRIX_RENOUVELLEMENT;
   camp.etalRenouvele = true;
   camp.main = [];
-  // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
-  camp.deck.unshift(...sortantes);
-  while (camp.main.length < taille && rpgPiocher(duel, cote));
+  remplirEtal(duel, cote, taille, sortantes);
   duel.log.push(`${cote === 'joueur' ? 'Vous renouvelez votre étal' : 'Le sorcier renouvelle son étal'} pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or.`);
   return { ok: true, sortantes: sortantes.length };
+}
+
+/** Pourquoi l'étal ne peut pas être amélioré maintenant ; null s'il le peut. */
+export function rpgRefusAmeliorerEtal(duel, cote = 'joueur') {
+  if (!etalActif(duel) || !duel[cote]) return 'sans-etal';
+  if ((duel.modeMana === RPG_MODE_MANA_ESSAI && !duel.manaEssaiDemarre) || !actionLibre(duel, cote)) return 'moment-invalide';
+  const camp = duel[cote];
+  if (rpgNiveauEtal(camp) >= RPG_ETAL_NIVEAU_MAX) return 'niveau-max';
+  if ((camp.or ?? 0) < RPG_ETAL_PRIX_AMELIORATION) return 'or';
+  return null;
+}
+
+/** Améliore l'étal d'un niveau : les cartes en vente restent, les nouveaux
+ * coûts arrivent au prochain renouvellement. */
+export function rpgAmeliorerEtal(duel, cote = 'joueur') {
+  const refus = rpgRefusAmeliorerEtal(duel, cote);
+  if (refus) return { ok: false, raison: refus };
+  const camp = duel[cote];
+  camp.or -= RPG_ETAL_PRIX_AMELIORATION;
+  camp.etalNiveau = rpgNiveauEtal(camp) + 1;
+  duel.log.push(`${cote === 'joueur' ? 'Vous améliorez votre étal' : 'Le sorcier améliore son étal'} pour ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or : cartes de coût 1 à ${RPG_ETAL_NIVEAUX[camp.etalNiveau - 1].coutMax} au prochain renouvellement.`);
+  return { ok: true, niveau: camp.etalNiveau };
+}
+
+/** L'IA améliore son étal avec l'or que ses achats lui laissent : quand son
+ * paquet a des cartes à y gagner, qu'elle pourra bientôt les payer et que
+ * l'attaque adverse ne la presse pas. Elle garde de quoi renouveler ensuite. */
+export function rpgAmeliorerEtalIA(duel, cote = 'sorcier') {
+  if (rpgRefusAmeliorerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
+  const camp = duel[cote];
+  const prix = RPG_ETAL_PRIX_AMELIORATION + (camp.etalRenouvele ? 0 : RPG_ETAL_PRIX_RENOUVELLEMENT);
+  if (camp.or < prix || !rpgEtalSuivantUtile(camp)) return { ok: false, raison: 'inutile' };
+  // Deux tours de revenu doivent suffire à payer la première carte favorisée.
+  if (camp.or - prix + 2 * rpgProchainRevenuOr(duel, cote) < RPG_ETAL_NIVEAUX[rpgNiveauEtal(camp)].favori) return { ok: false, raison: 'economie' };
+  if (retardAttaque(duel, cote) > 0) return { ok: false, raison: 'defense' };
+  if (!depensePermiseAvantBoss(duel, cote, prix)) return { ok: false, raison: 'boss' };
+  return rpgAmeliorerEtal(duel, cote);
 }
 
 /** L'IA renouvelle quand elle n'a plus rien à jouer : tout de suite si deux
@@ -7899,15 +7967,17 @@ export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
   return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;
 }
 
-/** Le boss devient payable : le gardien ouvre son trésor et, si sa ligne est
- * pleine, sacrifie sa créature la plus faible pour lui faire place. */
-export function rpgFairePlaceAuBossIA(duel, cote = 'sorcier') {
+/** Une étape vers le boss : améliorer l'étal qui le débloque, puis, quand il est
+ * payable, ouvrir son trésor et lui faire place si sa ligne est pleine. À
+ * rappeler tant qu'elle répond `ok`. */
+export function rpgPreparerBossIA(duel, cote = 'sorcier') {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
+  if (etalDuBossEnRetard(duel, cote)) return rpgAmeliorerEtal(duel, cote);
   const victime = victimePourPlaceDuBoss(duel, cote);
   const sacrifice = Boolean(victime && sacrifierCreature(duel, cote, victime));
   const camp = duel[cote];
   const manque = RPG_BOSS_COUT - (camp.or ?? 0);
-  const ouvert = Boolean(bossEnReserve(duel, cote)) && manque > 0 && orPourBoss(duel, cote) >= RPG_BOSS_COUT;
+  const ouvert = bossPayable(duel, cote) && manque > 0;
   if (ouvert) {
     camp.tresorBoss -= manque;
     gagnerOr(duel, cote, manque, 'trésor du boss');
@@ -13918,13 +13988,13 @@ export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, options = 
 export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   const joue = [];
   rpgSorcierPrepareTerrain(duel);
+  while (rpgPreparerBossIA(duel, 'sorcier').ok);
   rpgAmeliorerStructureIA(duel, 'sorcier');
-  rpgFairePlaceAuBossIA(duel, 'sorcier');
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
     if (!rpgSorcierAnnonceSuivante(duel, rng)) {
-      if (rpgRenouvelerEtalIA(duel, 'sorcier').ok) continue;
+      if (rpgAmeliorerEtalIA(duel, 'sorcier').ok || rpgRenouvelerEtalIA(duel, 'sorcier').ok) continue;
       break;
     }
     const res = rpgSorcierResoudreAnnonce(duel);

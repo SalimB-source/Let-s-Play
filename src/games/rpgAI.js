@@ -10,7 +10,7 @@ import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { estBossTour } from './rpgBossTours.js';
-import { depensePermiseAvantBoss, prendPlaceDuBoss } from './rpgBossIA.js';
+import { bossDebloque, depensePermiseAvantBoss, prendPlaceDuBoss } from './rpgBossIA.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
@@ -2542,9 +2542,9 @@ function candidatsCartesIA(duel, cote, options = {}) {
     // jamais un contre — il n'y a rien à contrer.
     if (options.seulementInstants && (!carte.instant || carte.effet?.type === 'contresort')) continue;
     if (!moteur.rpgPeutPayer(camp, carte) || !invocationPossible(duel, cote, carte)) continue;
-    // Le boss passe avant tout : dès qu'il est payable, il est le seul choix.
+    // Le boss passe avant tout : dès qu'il est payable et débloqué, il est le seul choix.
     if (estBossTour(carte)) {
-      if (options.seulementInstants) continue;
+      if (options.seulementInstants || !bossDebloque(duel, cote)) continue;
       return [{ carteId, emplacement: rpgChoisirPlacementIA(duel, cote, carte, { sansIds: [], cibleId: null }), cibleId: null, cibleAllieeId: null, score: 1000 }];
     }
     if (!depensePermiseAvantBoss(duel, cote, Number(carte.cost) || 0) || prendPlaceDuBoss(duel, cote, carte)) continue;

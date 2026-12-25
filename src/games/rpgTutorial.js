@@ -28,7 +28,7 @@ import { RPG_DECKS_ARCHETYPES, cardById } from './rpgCards.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { rpgJouerCreature, rpgResoudreArriveeCiblee } from './rpgDuel.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART } from './rpgManaEssai.js';
-import { RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
+import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
 import { campPoseDe } from './rpgChamp.js';
 import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgOrDuNiveau } from './rpgStructuresNiveaux.js';
 
@@ -567,7 +567,7 @@ export const RPG_TUTORIELS = Object.freeze([
     structureId: 'echoppe-des-dinars',
     openingHand: ['tislit-des-aures', 'chien-du-guet', 'gardienne-des-portes-de-sable'],
     // Quatrième carte de l'étal, trop chère pour la leçon.
-    playerDraws: ['lion-des-salines'],
+    playerDraws: ['vieille-tortue-des-salines'],
     opponentHand: ['gardienne-des-portes-de-sable'],
     opponentDraws: [],
     opponentDeckFill: 'gardienne-des-portes-de-sable',
@@ -690,6 +690,16 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'RÈGLE · RENOUVELLEMENT',
         title: 'De nouveau quatre cartes',
         text: 'L’étal est plein, et les anciennes cartes sont reparties sous votre deck : vous ne pouvez pas en garder. Renouveler coûte toujours 1 or et n’est possible qu’une fois par tour. Achetez donc d’abord ce qui vous intéresse.',
+        nextLabel: 'Voir des cartes plus fortes',
+        side: 'top',
+      },
+      {
+        id: 'ameliorer-etal',
+        kind: 'info',
+        target: '.rpg-etal__ameliorer',
+        eyebrow: 'RÈGLE · AMÉLIORER LE SHOP',
+        title: 'Des cartes plus chères',
+        text: `Votre étal propose d’abord des cartes de coût 1 à ${RPG_ETAL_NIVEAUX[0].coutMax}. « Améliorer » coûte ${RPG_ETAL_PRIX_AMELIORATION} or : au prochain renouvellement, il ira jusqu’au coût ${RPG_ETAL_NIVEAUX[1].coutMax}. Une seconde amélioration l’ouvre jusqu’au coût ${RPG_ETAL_NIVEAUX[2].coutMax}. À chaque fois, les cartes les plus chères sont favorisées.`,
         nextLabel: 'Acheter ou investir ?',
         side: 'top',
       },

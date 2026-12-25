@@ -1244,14 +1244,12 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   --rpg-plaque-taille: clamp(9px, 20cqw, 28px);
   --rpg-cout-taille: calc(var(--rpg-plaque-taille) * 1.12);
 }
-.rpg-battle[data-scene="duel"] .rpg-mulligan .rpg-mulligan__card .rpg-mulligan__stats,
 .moba__mulligan-overlay .rpg-mulligan__card .rpg-mulligan__stats {
   gap: 2px;
   left: 2px;
   right: 2px;
   bottom: 2px;
 }
-.rpg-battle[data-scene="duel"] .rpg-mulligan .rpg-mulligan__card :is(.rpg-card__stat--atk, .rpg-card__pt),
 .moba__mulligan-overlay .rpg-mulligan__card .rpg-card__stat--atk,
 .moba__mulligan-overlay .rpg-mulligan__card .rpg-card__pt {
   gap: 1px;
@@ -1872,13 +1870,11 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 /* Mulligan : les mêmes repères que les cartes en main. Les créatures portent
    les deux statistiques empilées en bas à gauche, et les effets suivent le
    bord droit. Les armes en duel gardent leurs bonus colorés côte à côte. */
-.rpg-battle[data-scene="duel"] .rpg-mulligan .rpg-mulligan__card--type-creature .rpg-mulligan__stats,
 .rpg-battle .moba__mulligan-overlay .rpg-mulligan__card--type-creature .rpg-mulligan__stats {
   left: 5%; right: auto; bottom: 4%; width: max-content;
   grid-template-columns: max-content; grid-template-rows: auto auto;
   grid-auto-flow: row; justify-items: start; align-content: end; gap: 1px;
 }
-.rpg-battle[data-scene="duel"] .rpg-mulligan .rpg-mulligan__card--type-creature .rpg-mulligan__stats > :is(.rpg-card__stat--atk, .rpg-card__pt),
 .rpg-battle .moba__mulligan-overlay .rpg-mulligan__card--type-creature .rpg-mulligan__stats > :is(.rpg-card__stat--atk, .rpg-card__pt) {
   min-width: 0; gap: 1cqw; padding: 2cqw 3cqw; border-radius: 5px;
   font: 900 clamp(9px, 16cqw, 14px)/1.2 Georgia, serif;
@@ -1901,7 +1897,6 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   top: 5%; right: 0; gap: 3px;
 }
 @media (min-width: 721px) and (hover: hover) and (pointer: fine) {
-  .rpg-battle:not(.rpg-battle--touch)[data-scene="duel"] .rpg-mulligan .rpg-mulligan__card--type-creature .rpg-mulligan__stats > :is(.rpg-card__stat--atk, .rpg-card__pt),
   .rpg-battle:not(.rpg-battle--touch) .moba__mulligan-overlay .rpg-mulligan__card--type-creature .rpg-mulligan__stats > :is(.rpg-card__stat--atk, .rpg-card__pt) {
     font-size: clamp(11px, 20cqw, 20px);
   }

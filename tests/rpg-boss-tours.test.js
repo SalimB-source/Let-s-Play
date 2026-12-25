@@ -6,14 +6,15 @@ import jpeg from 'jpeg-js';
 
 import { RPG_DUEL_CARDS, cardById, duelCardById, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { RPG_BOSS_CARTES, RPG_BOSS_COUT, bossDeTour, estBossTour } from '../src/games/rpgBossTours.js';
-import { depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
+import { RPG_ETAL_NIVEAU_MAX, rpgNiveauEtal } from '../src/games/rpgEtal.js';
+import { bossDebloque, depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
 import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
 import { definitionCourtePastille, effetsDetailles } from '../src/games/effetIcons.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgFairePlaceAuBossIA, rpgFinDeTour, rpgMulligan, rpgMulliganSorcier, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgAmeliorerStructureIA, rpgDemarrerManaEssai, rpgPreparerBossIA, rpgFinDeTour, rpgNouveauDuel, rpgPeutAttaquer, rpgSorcierAnnonceSuivante, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
 
 const DECK = deckHistoire(RPG_STORY_TOURS[0].etages.at(-1).deck);
 const nouveau = (options = {}) => rpgNouveauDuel({
@@ -27,13 +28,13 @@ const tourSorcier = (options) => {
   return duel;
 };
 
-test('chaque tour a son boss à 8, au dernier étage seulement', () => {
+test('chaque tour a son boss à 10, au dernier étage seulement', () => {
   assert.equal(RPG_BOSS_CARTES.length, RPG_STORY_TOURS.length);
   for (const tour of RPG_STORY_TOURS) {
     const boss = bossDeTour(tour.id);
     assert.ok(boss, tour.id);
-    assert.equal(boss.cost, RPG_BOSS_COUT);
-    assert.ok(boss.atk + boss.def >= 19, boss.id);
+    assert.equal(boss.cost, 10);
+    assert.ok(boss.atk >= 5 && boss.atk <= 7 && boss.def >= 10, boss.id);
     assert.deepEqual(tour.etages.map((etage) => etage.boss ?? null),
       tour.etages.map((_, i) => (i === tour.etages.length - 1 ? boss.id : null)));
   }
@@ -61,55 +62,70 @@ test('le boss attend hors de la main et du paquet, et y revient', () => {
   assert.deepEqual(sorcier.reserveBoss, ['titan-des-heures']);
 });
 
-test('dès qu’il a 8 or, le gardien annonce son boss', () => {
+test('dès qu’il a 10 or, le gardien annonce son boss', () => {
   const duel = tourSorcier();
-  duel.sorcier.or = RPG_BOSS_COUT;
+  Object.assign(duel.sorcier, { or: RPG_BOSS_COUT, etalNiveau: RPG_ETAL_NIVEAU_MAX });
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
 });
 
 test('avant son boss, le gardien achète et améliore sa Structure normalement', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 3, tresorBoss: 4 });
+  Object.assign(duel.sorcier, { or: 3, tresorBoss: 1 });
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 3), true);
-  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, false);
-  const rng = rngSeme(7);
-  const partie = nouveau({ rng });
-  rpgMulligan(partie, 'joueur', [], rng);
-  rpgMulliganSorcier(partie, rng);
-  rpgDemarrerManaEssai(partie);
+  assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, false);
   let cartes = 0;
-  for (let tour = 1; tour <= 4; tour += 1) {
-    rpgFinDeTour(partie);
-    assert.equal(partie.tour, 'sorcier');
-    assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
-    cartes += rpgTourSorcierPreparationIA(partie, rng).length;
-    rpgFinDeTour(partie);
+  // Plusieurs graines : l'offre du shop, tirée au hasard, décide des achats.
+  for (const graine of [1, 2, 3, 4, 5, 6, 7]) {
+    const rng = rngSeme(graine);
+    const partie = nouveau({ rng });
+    rpgDemarrerManaEssai(partie);
+    for (let tour = 1; tour <= 4; tour += 1) {
+      rpgFinDeTour(partie);
+      assert.equal(partie.tour, 'sorcier');
+      assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
+      cartes += rpgTourSorcierPreparationIA(partie, rng).length;
+      rpgFinDeTour(partie);
+    }
+    assert.ok(partie.sorcier.structure.niveauStructure >= 2, 'aucune amélioration');
   }
-  assert.ok(partie.sorcier.structure.niveauStructure >= 2, 'aucune amélioration');
   assert.ok(cartes >= 1, 'aucune carte jouée');
 });
 
 test('le trésor complète l’or du gardien, puis le boss passe avant tout', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 3, tresorBoss: 5 });
+  Object.assign(duel.sorcier, { or: 3, tresorBoss: 7, etalNiveau: RPG_ETAL_NIVEAU_MAX });
   assert.equal(orPourBoss(duel), RPG_BOSS_COUT);
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), false);
   assert.equal(rpgAmeliorerStructureIA(duel, 'sorcier').ok, false);
-  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, true);
+  assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, true);
   assert.deepEqual([duel.sorcier.or, duel.sorcier.tresorBoss], [RPG_BOSS_COUT, 0]);
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
 });
 
+test('le boss attend un étal amélioré deux fois, que le gardien paie en chemin', () => {
+  const duel = tourSorcier();
+  Object.assign(duel.sorcier, { or: 12, tresorBoss: 1 });
+  assert.notEqual(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
+  duel.annonce = null;
+  duel.fenetreReponse = false;
+  for (const [tresorBoss, niveau] of [[2, 2], [3, 2], [4, 3]]) {
+    Object.assign(duel.sorcier, { or: 2, tresorBoss });
+    rpgPreparerBossIA(duel, 'sorcier');
+    assert.equal(rpgNiveauEtal(duel.sorcier), niveau, `trésor ${tresorBoss}`);
+  }
+  assert.equal(bossDebloque(duel), true);
+});
+
 test('quand sa ligne est pleine, le gardien sacrifie la créature la plus faible', () => {
   const duel = tourSorcier();
-  duel.sorcier.or = RPG_BOSS_COUT;
+  Object.assign(duel.sorcier, { or: RPG_BOSS_COUT, etalNiveau: RPG_ETAL_NIVEAU_MAX });
   duel.sorcier.creatures = Array.from({ length: 8 }, (_, i) => ({
     id: `s${i}`, carteId: 'tarek', name: 'Tarek', atk: 2 + i, pv: 3, pvMax: 3, emplacement: i, ready: true,
   }));
   const avant = duel.sorcier.creatures.length;
-  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, true);
+  assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, true);
   assert.equal(duel.sorcier.creatures.length, avant - 1);
-  assert.equal(rpgFairePlaceAuBossIA(duel, 'sorcier').ok, false);
+  assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, false);
 });
 
 test('chaque boss a son illustration 4:5', () => {
