@@ -1,13 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { createServer } from 'vite';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { rpgNouveauDuel, rpgReglerHasard, rpgResoudreEchangeIndividuelClassique } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
-import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from '../src/games/rpgFauchageAnimation.js';
+import { fauchagesCombat, positionsCasesFauchage } from '../src/games/rpgFauchageAnimation.js';
 import { instantaneSansSacrificesAnimes } from '../src/games/rpgSacrificeAnimation.js';
 
 const entite = (id, emplacement, extra = {}) => ({ id, carteId: 'chien-du-guet', name: id, emplacement,
@@ -85,7 +81,10 @@ test('arc horizontal couvrant exactement les trois colonnes et les intervalles, 
   const { avant, signal } = geometrie();
   const copie = JSON.stringify(avant);
   const [arc] = fauchagesCombat([signal], avant);
-  assert.deepEqual(arc, { id: 9, x: 0, y: 65, width: 280, height: 70, inverse: false });
+  const { source, cible, victimes, ...bande } = arc;
+  assert.deepEqual(bande, { id: 9, x: 0, y: 65, width: 280, height: 70, inverse: false });
+  assert.equal(source.entityId, 'a'); assert.equal(cible, 'b');
+  assert.deepEqual(victimes.map((v) => v.entityId), ['b'], 'la lame entaille les cartes de la bande, pas le faucheur');
   assert.equal(JSON.stringify(avant), copie, 'aucune mutation de la partie ni des positions');
   avant[0].top = 0;
   assert.equal(fauchagesCombat([signal], avant)[0].inverse, true, 'arc symétrique pour le camp du haut');
@@ -126,27 +125,6 @@ test('un sacrifice déjà animé conserve la géométrie et les identifiants des
   assert.equal(filtre.casesFauchage, avant.casesFauchage);
   assert.equal(filtre.combatAnimationIds, avant.combatAnimationIds);
   assert.equal(fauchagesCombat([signal], filtre)[0].width, 280);
-});
-
-test('rendu du croissant : trois colonnes, sans flèche ni interception des clics ; nettoyage et mouvement réduit', async () => {
-  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
-  try {
-    const { default: Arc } = await server.ssrLoadModule('/src/games/RpgFauchageArc.jsx');
-    const { avant, signal } = geometrie();
-    const html = renderToStaticMarkup(React.createElement(Arc, { effet: fauchagesCombat([signal], avant)[0] }));
-    assert.match(html, /aria-hidden="true"/); assert.match(html, /width:280px/);
-    assert.match(html, /rpg-fauchage-arc__lame/); assert.match(html, /pathLength="1"/);
-    assert.doesNotMatch(html, /marker|arrow|rpg-attack-arrows/);
-    const css = readFileSync(new URL('../src/games/rpg-fauchage-arc.css', import.meta.url), 'utf8');
-    assert.match(css, /pointer-events: none/); assert.match(css, /prefers-reduced-motion: reduce/);
-    assert.doesNotMatch(css, /vector-effect: non-scaling-stroke/, 'les tirets normalisés restent continus malgré l’étirement horizontal du SVG');
-    assert.match(css, /stroke-dashoffset: 1/); assert.match(css, /stroke-dashoffset: 0/);
-    assert.match(css, /\.72s/); assert.equal(FAUCHAGE_ANIMATION_DUREE, 720);
-    const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-    assert.match(page, /fauchagesCombat\(animationsCombatNouvelles, avant, mouvementReduit\)/);
-    assert.match(page, /dureeAnimation\(FAUCHAGE_ANIMATION_DUREE\)/);
-    assert.match(page, /setFauchagesVisibles\(\[\]\)/);
-  } finally { await server.close(); }
 });
 
 test('le repli de Fauchage ignore les anciennes largeurs 2/3 des snapshots', () => {

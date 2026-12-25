@@ -47,7 +47,7 @@ export const orageVisuel = (id, victimes, cartes = []) => ({ id, cibles: [], car
 
 const FROIDE = Object.freeze({ halo: [58, 118, 255], lueur: [142, 196, 255], coeur: [246, 251, 255] });
 const ARDENTE = Object.freeze({ halo: [255, 74, 16], lueur: [255, 168, 84], coeur: [255, 247, 228] });
-const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+export const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 /** Une ligne brisée par déplacement du milieu, comme un vrai canal ionisé. */
 export function tracerCanal(r, de, vers, amplitude, niveaux = 6) {
@@ -83,7 +83,7 @@ function ramifier(r, tronc, longueur, niveau = 1) {
   return branches;
 }
 
-function trait(ctx, canal, epaisseur, effile = 1) {
+export function trait(ctx, canal, epaisseur, effile = 1) {
   // Quelques tronçons de moins en moins épais : la décharge s'affine en route.
   const parts = effile < 1 ? 6 : 1;
   for (let k = 0; k < parts; k += 1) {
@@ -96,7 +96,7 @@ function trait(ctx, canal, epaisseur, effile = 1) {
 }
 
 /** Une toile au plus près du dessin : un orage en garde une par éclair. */
-function toileAutour(canaux, marge, { w, h, densite }) {
+export function toileAutour(canaux, marge, { w, h, densite }) {
   const xs = canaux.flat().map((p) => p.x), ys = canaux.flat().map((p) => p.y);
   const x = Math.max(0, Math.min(...xs) - marge), y = Math.max(0, Math.min(...ys) - marge);
   const l = Math.max(1, Math.min(w, Math.max(...xs) + marge) - x), t = Math.max(1, Math.min(h, Math.max(...ys) + marge) - y);
@@ -108,7 +108,7 @@ function toileAutour(canaux, marge, { w, h, densite }) {
 /** Des traits et leur halo, flouté d'un seul coup et en définition réduite :
  * un flou par trait donnait la même image pour des centaines de flous, et
  * figeait la table au lancement du sort. */
-function passeLumineuse(ctx, { toile, x, y, l, t }, densite, flou, ombre, reduction, tracer, haloSeul = false) {
+export function passeLumineuse(ctx, { toile, x, y, l, t }, densite, flou, ombre, reduction, tracer, haloSeul = false) {
   const d = densite / reduction;
   const brouillon = nouvelleToile(toile.width / reduction, toile.height / reduction), b = brouillon.getContext('2d');
   b.scale(d, d); b.translate(-x, -y); b.lineCap = 'round'; b.lineJoin = 'round';
@@ -140,7 +140,7 @@ function peindreFoudre(vue, tronc, branches, epaisseur, teinte) {
 }
 
 /** Les fissures brûlantes de la table : le tracé, tiré avec le reste. */
-function tracerFissures(r, centre, carte) {
+export function tracerFissures(r, centre, carte) {
   const fentes = [];
   const n = 11;
   for (let i = 0; i < n; i += 1) {
@@ -155,7 +155,7 @@ function tracerFissures(r, centre, carte) {
 }
 
 /** Leur peinture, effacée sous les cartes posées. */
-function peindreFissures(vue, fentes, cartes, teinte) {
+export function peindreFissures(vue, fentes, cartes, teinte) {
   const { ctx, calque } = toileAutour(fentes.map((f) => f.canal), 16, vue);
   const tracer = (couleur, e) => (c) => { c.strokeStyle = couleur; for (const f of fentes) trait(c, f.canal, e * f.force, .2); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -169,20 +169,20 @@ function peindreFissures(vue, fentes, cartes, teinte) {
 }
 
 /** Une peinture faite à la première demande, ou un peu avant si on a le temps. */
-function aPeindre(peindre) {
+export function aPeindre(peindre) {
   let calque = null;
   return () => (calque ??= peindre());
 }
 
 /** Le tour d'une carte, d'un point à l'autre de son bord. */
-function bord({ left, top, width, height }, k) {
+export function bord({ left, top, width, height }, k) {
   let d = (((k % 1) + 1) % 1) * 2 * (width + height);
   if (d < width) return { x: left + d, y: top };
   d -= width; if (d < height) return { x: left + width, y: top + d };
   d -= height; if (d < width) return { x: left + width - d, y: top + height };
   return { x: left, y: top + height - (d - width) };
 }
-const milieu = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+export const milieu = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
 
 export function preparerTonnerre(effet, vue) {
   const r = hasard(`tonnerre|${effet.id}`);
