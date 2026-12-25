@@ -1942,7 +1942,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         <div className="moba__pending-copy"><small>{attente.armeMoba ? 'ARME' : 'SORT'} {attente.cote === 'sorcier' ? 'ADVERSE' : 'JOUÉ'} · EN ATTENTE</small><strong title={carteAttendue.name}>{carteAttendue.name}</strong><span title={cibleAttendue}>⌖ {cibleAttendue}</span></div>
       </div>;
     })()}
-    {choixCoutDemande && <RpgChoixCoutInvocation key={choixCoutDemande.carteId} duel={duel} cote={choixCoutDemande.cote} carteId={choixCoutDemande.carteId}
+    {choixCoutDemande && <RpgChoixCoutInvocation key={choixCoutDemande.carteId} duel={duel} cote={choixCoutDemande.cote} carteId={choixCoutDemande.carteId} interactionsApercu={interactionsApercu}
       onAnnuler={() => setChoixCoutDemande(null)}
       onChoisirNormal={rpgInvocationNormalePossible(duel, choixCoutDemande.cote, cardById(choixCoutDemande.carteId))
         ? () => { const demande = choixCoutDemande; setChoixCoutDemande(null); setInvocationNormale(demande.carteId); poser(demande.lane, demande.slot, demande.carteId, demande.sacrificeIds, null, true); }
@@ -2328,7 +2328,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         </div>
       </div>
     </div>}
-    {etape === 'choix' && edition && !annoncePremier && <RpgMobaDeckEditor key={edition} deck={deckPour(edition) ?? { cardIds: [], elements: [] }} joueur={noms[edition]} onCancel={() => setEdition(null)} onSave={(deck) => { setDecksPersonnalises((decks) => ({ ...decks, [edition]: deck })); setEdition(null); }} />}
+    {etape === 'choix' && edition && !annoncePremier && <RpgMobaDeckEditor key={edition} inerte={Boolean(apercu)} onOuvrirCarte={rendu?.ApercuCarteAppuiLong ? (id, source) => ouvrirApercu(id, null, source) : null} interactionsApercu={interactionsApercu} deck={deckPour(edition) ?? { cardIds: [], elements: [] }} joueur={noms[edition]} onCancel={() => setEdition(null)} onSave={(deck) => { setDecksPersonnalises((decks) => ({ ...decks, [edition]: deck })); setEdition(null); }} />}
     {etape === 'mulligan' && <div className="moba__overlay moba__mulligan-overlay" inert={Boolean(apercu)} role="dialog" aria-modal="true" aria-label="Votre main de départ"><div className="moba__modal moba__mulligan"><div className="moba__mulligan-intro"><span>PRÉPARATION · {noms[mulliganSide].toUpperCase()}</span><h2>Votre main de départ</h2><p>Touchez les cartes à échanger, ou gardez votre main.</p></div><div className="moba__mulligan-cards">{duel[mulliganSide].main.map((id, index) => {
       const card = cardById(id), choisi = mulliganIndices.includes(index);
       const toggle = () => setMulliganIndices((ids) => ids.includes(index) ? ids.filter((n) => n !== index) : [...ids, index]);

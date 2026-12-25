@@ -69,14 +69,11 @@ try {
         return { width: r.width, height: r.height, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, art: art.width,
           buttons: [...el.querySelectorAll('button')].map(b => { const v = b.getBoundingClientRect(); return { width: v.width, height: v.height }; }) };
       });
-      const mobile = width <= 720 || (width > height && height <= 760);
       assert.ok(dims.scrollWidth <= dims.clientWidth + 1, `${width}/${etat} : aucun débord horizontal`);
-      if (mobile) {
-        assert.ok(dims.height <= 160, `${width}/${etat} : bandeau compact (${dims.height}px)`);
-        assert.ok(dims.width <= 380 && dims.width <= width, `${width}/${etat} : largeur limitée`);
-        assert.ok(dims.art <= 58, `${width}/${etat} : petite miniature`);
-        for (const b of dims.buttons) assert.ok(b.height >= 44 && b.width >= 44, 'cible tactile conservée');
-      } else assert.ok(dims.art > 100, 'présentation desktop conservée');
+      assert.ok(dims.height <= 160, `${width}/${etat} : bandeau compact (${dims.height}px)`);
+      assert.ok(dims.width <= 380 && dims.width <= width, `${width}/${etat} : largeur limitée`);
+      assert.ok(dims.art <= 58, `${width}/${etat} : petite miniature`);
+      for (const b of dims.buttons) assert.ok(b.height >= 44 && b.width >= 44, 'cible tactile conservée');
       if (etat === 'insuffisant') assert.ok(await vitrine.locator('[data-vitrine-acheter]').isDisabled());
       if (etat === 'manquante') assert.equal(await vitrine.locator('button').count(), 0);
       if (etat === 'achat') {
