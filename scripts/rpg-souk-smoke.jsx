@@ -279,7 +279,7 @@ export async function checkRpgSoukEcran(assert) {
     assert.equal(noeud('[data-souk-direct-rafraichir]').disabled, false, 'le rafraîchissement du jour est disponible');
 
     // ── Les sept cartes de la série : la première porte déjà son cachet ─────
-    const sections = [...document.querySelectorAll('[data-souk] > section')];
+    const sections = [...document.querySelectorAll('[data-souk] section')];
     const rangQuetes = sections.findIndex((section) => section.querySelector('#souk-quetes-titre'));
     const rangRayons = sections.findIndex((section) => section.querySelector('#souk-rayons-titre'));
     const rangDirect = sections.findIndex((section) => section.hasAttribute('data-souk-direct'));

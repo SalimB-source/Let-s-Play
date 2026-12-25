@@ -629,6 +629,14 @@ export default function RpgSouk({
   const [semaineSlam, setSemaineSlam] = useState(false);
   const [etalMessage, setEtalMessage] = useState(null);
   const [boosterIndex, setBoosterIndex] = useState(0);
+  const recompensesRef = useRef(null);
+  const ongletsRef = useRef(null);
+  // L'onglet choisi reste visible dans sa rangée, sans jamais faire bouger la page.
+  useEffect(() => {
+    const rangee = ongletsRef.current, onglet = rangee?.children[boosterIndex];
+    if (!onglet || !rangee.scrollTo) return;
+    rangee.scrollTo({ left: onglet.offsetLeft - (rangee.clientWidth - onglet.offsetWidth) / 2, behavior: reduceMotion.current ? 'auto' : 'smooth' });
+  }, [boosterIndex]);
 
   /** La fête d'une récompense : des pièces du bouton jusqu'au solde, et le
       solde qui fait un pop. Rien ne s'anime si l'utilisateur a demandé le
@@ -731,46 +739,41 @@ export default function RpgSouk({
         />
       )}
       <header className="rpg-souk__header">
-        <div className="rpg-souk__titre">
-          <span className="rpg-mode-menu__eyebrow">LE SABLIER · LE SOUK DE BAB EL</span>
-          <h2>Le Souk</h2>
-          <p>Les étals paient en crédits ce que les Tours paient en histoires. Vos cartes s’y achètent désormais.</p>
-          <p className="rpg-souk__sync" role="status">{sync}</p>
-        </div>
-        <div className="rpg-souk__bourse">
-          <p className={`rpg-souk__solde${soldePop ? ' is-pop' : ''}`} ref={soldeRef} data-souk-solde={credits} aria-label={`Bourse : ${credits} crédits`}>
-            <span className="rpg-souk__solde-signe" aria-hidden="true"><RpgCreditIcon anime /></span>
-            <strong>{creditsLisible(credits)}</strong>
-            <em>crédits</em>
-          </p>
-          <p className="rpg-souk__cycle" data-souk-cycle={restant}>
-            Le cycle se referme dans <strong>{dureeAvantMinuit(restant)}</strong>
-          </p>
-          <p className="rpg-souk__serie">
-            {quetes?.serie > 1 ? `${quetes.serie} jours d’affilée` : 'Premier jour du cycle'}
-          </p>
-        </div>
         <button type="button" className="rpg-menu-button rpg-souk__retour" data-souk-retour onClick={() => { onPlaySfx?.('menu'); onExit?.(); }}>
           <span aria-hidden="true">←</span> Menu
         </button>
+        <div className="rpg-souk__titre">
+          <h2>Le Souk</h2>
+          <p className="rpg-souk__sync" role="status">{sync}</p>
+        </div>
+        {aReclamer > 0 && (
+          <button
+            type="button"
+            className="rpg-souk__attente"
+            data-souk-attente={aReclamer}
+            onClick={() => recompensesRef.current?.scrollIntoView?.({ behavior: reduceMotion.current ? 'auto' : 'smooth', block: 'start' })}
+          >
+            <RpgCreditIcon />{' '}
+            {aReclamer === 1 ? '1 récompense à réclamer' : `${aReclamer} récompenses à réclamer`}
+          </button>
+        )}
+        <p className={`rpg-souk__solde${soldePop ? ' is-pop' : ''}`} ref={soldeRef} data-souk-solde={credits} aria-label={`Bourse : ${credits} crédits`}>
+          <span className="rpg-souk__solde-signe" aria-hidden="true"><RpgCreditIcon anime /></span>
+          <strong>{creditsLisible(credits)}</strong>
+          <em>crédits</em>
+        </p>
       </header>
 
-      {aReclamer > 0 && (
-        <p className="rpg-souk__attente" role="status" data-souk-attente={aReclamer}>
-          <RpgCreditIcon />{' '}
-          {aReclamer === 1 ? 'Une récompense vous attend' : `${aReclamer} récompenses vous attendent`} — elles sont plus bas.
-        </p>
-      )}
-
-      {/* Le Souk ouvre sur ce qu'on y achète : le paquet d'abord, les cartes du
-          jour juste après. Les quêtes et les Cachets suivent plus
-          bas — on vient d'abord ici pour dépenser, pas pour cocher une liste. */}
+      <div className="rpg-souk__etals">
+      {/* À gauche ce qu'on achète : le paquet, son coffret, les cartes du jour.
+          Les quêtes et les Cachets tiennent dans la colonne de droite sur grand
+          écran, et passent dessous sur téléphone. */}
       <section className="rpg-souk__section rpg-souk__section--rayons" aria-labelledby="souk-rayons-titre">
         <div className="rpg-souk__section-tete">
           <h3 id="souk-rayons-titre">Les boosters</h3>
           <p data-souk-rayons={ouverts > 0 ? 'ouvert' : 'ferme'}>
             {ouverts > 0
-              ? 'Toutes les cartes dans chaque booster · les sets favorisent leur thème sans exclure les autres'
+              ? 'Toutes les cartes dans chaque booster'
               : 'Le comptoir ouvrira à votre première victoire'}
           </p>
         </div>
@@ -779,6 +782,21 @@ export default function RpgSouk({
             garantit sont déjà écrits sur le sachet (`PaquetDuRayon`). Aucune
             fiche de détails ne s'étale plus dessous — seul un refus (rayon
             fermé, bourse trop légère) s'explique, parce qu'il empêche un geste. */}
+        <div className="rpg-souk__onglets" role="group" aria-label="Choisir un booster" ref={ongletsRef}>
+          {rayons.map(({ rayon }, index) => (
+            <button
+              key={rayon.id}
+              type="button"
+              className="rpg-souk__onglet"
+              data-souk-onglet-booster={rayon.id}
+              aria-pressed={index === boosterIndex}
+              onClick={() => { onPlaySfx?.('hover'); setBoosterIndex(index); }}
+            >
+              {cardArt && <img src={cardArt(cardById(rayon.vitrine) ?? rayon.vitrine)} alt="" draggable={false} loading="lazy" />}
+              <span>{rayon.nom}</span>
+            </button>
+          ))}
+        </div>
         <div className="rpg-souk__rayons-carrousel" role="region" aria-roledescription="carrousel" aria-label="Les boosters du Souk">
           <button
             type="button"
@@ -803,6 +821,7 @@ export default function RpgSouk({
                   data-souk-rayon={etat.rayon.id}
                 data-souk-rayon-etat={ferme ? 'ferme' : refus ? 'sans-solde' : 'ouvert'}
               >
+                <div className="rpg-souk__offre">
                 <PaquetDuRayon
                   rayon={etat.rayon}
                   index={index}
@@ -813,13 +832,14 @@ export default function RpgSouk({
                   onOuvrir={onOuvrirBooster}
                   onPlaySfx={onPlaySfx}
                 />
-                <footer>
-                  {etat.rayon.id !== 'souk' && <p className="rpg-souk__rayon-info">Toutes les cartes · Thème {etat.rayon.nom} favorisé ×10 à rareté égale</p>}
+                {etat.rayon.id !== 'souk' && <p className="rpg-souk__rayon-info">Thème {etat.rayon.nom} favorisé ×10 à rareté égale</p>}
                   {refus && (
                     <p className="rpg-souk__rayon-refus" data-souk-rayon-refus>
                       {ferme ? refus : <>Il manque {manque} <RpgCreditIcon /></>}
                     </p>
                   )}
+                </div>
+                <footer>
                   {etat.ouvert && etat.mythiques > 0 && (
                     <button
                       type="button"
@@ -831,8 +851,15 @@ export default function RpgSouk({
                         : `Dix paquets pour ${etat.prixCoffret} crédits — une mythique assurée`}
                       onClick={() => { onOuvrirCoffret?.(etat.rayon.id); }}
                     >
-                      Coffret · {creditsLisible(etat.prixCoffret)} <RpgCreditIcon />
-                      <span className="rpg-souk__rayon-remise">−{Math.round(COFFRET.remise * 100)} %</span>
+                      <img className="rpg-souk__coffret-image" src={`${import.meta.env.BASE_URL}coffret-du-souk.webp`} alt="" draggable={false} loading="lazy" />
+                      <span className="rpg-souk__coffret-texte">
+                        <strong>Coffret</strong>
+                        <span>{COFFRET.taille} boosters · 1 mythique assurée</span>
+                      </span>
+                      <span className="rpg-souk__coffret-prix">
+                        <small>Acheter</small> {creditsLisible(etat.prixCoffret)} <RpgCreditIcon />
+                        <span className="rpg-souk__rayon-remise">−{Math.round(COFFRET.remise * 100)} %</span>
+                      </span>
                     </button>
                   )}
                 </footer>
@@ -897,10 +924,15 @@ export default function RpgSouk({
         )}
       </section>
 
+      </div>
+
+      <aside className="rpg-souk__recompenses" aria-label="Les récompenses du Souk" ref={recompensesRef}>
       <section className="rpg-souk__section" aria-labelledby="souk-quetes-titre">
         <div className="rpg-souk__section-tete">
           <h3 id="souk-quetes-titre">Les quêtes du jour</h3>
-          <p>{jour ? `Journée du ${jour}` : 'La journée s’ouvre au premier duel.'}</p>
+          <p className="rpg-souk__cycle" data-souk-cycle={restant}>
+            {jour ? <>Nouvelles quêtes dans <strong>{dureeAvantMinuit(restant)}</strong></> : 'La journée s’ouvre au premier duel.'}
+          </p>
         </div>
         {liste.length ? (
           <ul className="rpg-souk__quetes" data-souk-quetes={liste.length}>
@@ -1013,6 +1045,8 @@ export default function RpgSouk({
           ))}
         </ol>
       </section>
+
+      </aside>
 
       {bursts.map((b) => {
         const dx = b.to.x - b.from.x;
