@@ -163,6 +163,8 @@ import './rpg-duel-paysage.css';
 import './rpg-duel-disposition-pc.css';
 import RpgAccueilVeillee from './RpgAccueilVeillee.jsx';
 import './rpg-interface-moderne.css';
+// L'habillage de la barre passe après le thème, sans toucher à sa disposition.
+import './rpg-navigation-relief.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
