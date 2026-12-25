@@ -214,10 +214,10 @@ const colonnesMarche = [...css.matchAll(/\.rpg-souk__direct-cartes\s*\{([^}]*)\}
   .flatMap(([, corps]) => [...corps.matchAll(/grid-template-columns:\s*([^;]+)/g)].map((regle) => regle[1].trim()));
 assert.deepEqual(colonnesMarche, [
   'repeat(5, minmax(0, 1fr))',
-  'repeat(3, minmax(0, 1fr))',
-], 'le marché garde cinq colonnes sur PC et trois sur les écrans étroits');
-assert.match(css, /@media \(max-width: 980px\), \(orientation: portrait\) \{\s*\.rpg-souk__direct-cartes \{/,
-  'le marché passe à trois colonnes en portrait, quelle que soit la largeur de l’écran');
+  'none',
+], 'le marché garde ses cinq cartes sur une seule rangée');
+assert.match(css, /\.rpg-souk \.rpg-souk__direct-cartes \{[^}]*overflow-x: auto/,
+  'sur téléphone, la rangée se parcourt du doigt au lieu de s’empiler');
 
 // 8. Tactile et mouvement : les règles reprises des autres écrans.
 assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'), 'le mouvement se coupe');
