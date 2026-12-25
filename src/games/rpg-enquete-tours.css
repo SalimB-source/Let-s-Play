@@ -3,18 +3,11 @@
 .rpg-gardien[open] { display: block; }
 .rpg-gardien::backdrop { background: #090f18; }
 .rpg-gardien, .rpg-gardien * { box-sizing: border-box; }
-.rpg-gardien__decor { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.6); transition: filter .5s ease; }
 .rpg-gardien::after { content: ''; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, #04070b9e 48%, #04070bf0); pointer-events: none; }
-.rpg-gardien__figure { position: absolute; bottom: 0; left: 50%; height: min(86%, 900px); max-width: 100%; object-fit: contain; object-position: bottom; transform: translateX(-50%); filter: brightness(.72); transition: filter .3s ease; }
-.rpg-gardien__figure.is-parle { filter: brightness(1.05); }
 .rpg-gardien :is(h2, p, strong, button) { font-family: 'Alegreya Sablier', Georgia, serif !important; }
-/* Un gardien peint : sa carte s'ouvre sur son propre décor, sans cadre. */
-.rpg-gardien--peinture .rpg-gardien__decor { inset: -5%; width: 110%; height: 110%; filter: brightness(.38) blur(18px); }
-.rpg-gardien--peinture .rpg-gardien__figure { top: 0; bottom: auto; height: 100%; width: auto; max-width: none; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
-.rpg-gardien--peinture .rpg-gardien__figure:not(.is-parle) { filter: brightness(.88); }
 /* Une voix sans visage : la salle s'éteint et le gardien n'est plus qu'une silhouette. */
-.rpg-gardien--ombre .rpg-gardien__decor { filter: brightness(.22) sepia(.6); }
-.rpg-gardien--ombre .rpg-gardien__figure { filter: brightness(.22); }
+.rpg-gardien .rpg-visuel { transition: filter .5s ease; }
+.rpg-gardien--ombre .rpg-visuel { filter: brightness(.22) sepia(.6); }
 .rpg-gardien--ombre .rpg-gardien__bulle strong { color: #ff9d5c; }
 .rpg-gardien--ombre .rpg-gardien__bulle p { font-size: clamp(22px, 2.6vw, 32px); }
 .rpg-gardien__tete { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 28px max(18px, env(safe-area-inset-left)); background: linear-gradient(#080d17cc, transparent); }
@@ -28,9 +21,8 @@
 .rpg-gardien button.rpg-gardien__suite { border-color: #f9dfab; background: #e3c389; color: #241a0e; }
 .rpg-gardien button:focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
 @keyframes rpg-gardien-replique { from { opacity: 0; } to { opacity: 1; } }
-@media (orientation: portrait) { .rpg-gardien__figure { bottom: 110px; height: 72%; } .rpg-gardien--peinture .rpg-gardien__figure { top: 0; height: 78%; mask-image: linear-gradient(#000 78%, transparent); -webkit-mask-image: linear-gradient(#000 78%, transparent); } .rpg-gardien__bulle footer button { flex: 1; } }
+@media (orientation: portrait) { .rpg-gardien__bulle footer button { flex: 1; } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .rpg-gardien__figure { height: 96%; }
   .rpg-gardien__bulle p { min-height: 0; margin-top: 3px; font-size: 18px; }
   .rpg-gardien--ombre .rpg-gardien__bulle p { font-size: 20px; }
 }
@@ -54,5 +46,5 @@
 .rpg-enigme li.is-cache { color: #98a5a8; }
 .rpg-enigme button { width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 12px; border: 1px solid #9fd3da; border-radius: 6px; background: #1d3a43; color: #e3f6f8; font: 600 14px/1.2 system-ui; cursor: pointer; }
 .rpg-enigme button:focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .rpg-gardien__bulle p { animation: none; } .rpg-gardien__decor, .rpg-gardien__figure { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rpg-gardien__bulle p { animation: none; } .rpg-gardien .rpg-visuel { transition: none; } }
 .rpg-battle.is-reduced .rpg-gardien__bulle p { animation: none; }

@@ -3,8 +3,9 @@
  * ordre. Les fonctions qui les lisent sont dans `rpgEnqueteTours.js`.
  *
  * - `personnage` : une figure détourée (`rpgStoryCast.js`), devant `decor`.
- * - `peinture` : pour un gardien sans figure détourée, sa carte ou sa scène,
- *   relative à `public/`. Elle sert aussi de décor.
+ * - `peinture` : pour un gardien sans figure détourée, sa carte, relative à
+ *   `public/`. Les deux servent au téléphone debout : ailleurs, l'étage montre
+ *   toujours son illustration 16:9 (`RpgVisuelGardien.jsx`).
  * - `echos` : la réplique que le choix ajoute à une scène plus lointaine.
  * - La Tour des Souverains n'a pas de `choix` : sa dernière scène pose celui
  *   de toute la Conquête.
@@ -760,7 +761,7 @@ export const RPG_ENQUETES_TEXTES = {
         indice: 'Chaque maître n’a demandé de fermer qu’une seule route.',
       },
       'sablier-7': {
-        peinture: 'sablier-conquete/recit/mobile/atlas-10-sommet-01.webp',
+        peinture: 'cards/archonte-du-sablier-noir.jpg',
         avant: [
           { interlocuteur: 'Le Sablier', texte: 'Une demande. Puis une autre. Puis une autre.' },
           { interlocuteur: 'Vous', texte: 'Ils voulaient fermer une route chacun. Tu les as toutes fermées.' },

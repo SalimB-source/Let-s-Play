@@ -95,15 +95,11 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.equal(scene.getAttribute('aria-modal'), 'true', 'le lecteur plein écran est annoncé comme modal accessible');
     assert.equal(document.activeElement, scene.querySelector('h1'), 'le dialogue place le focus sur son titre');
     assert.equal(scene.querySelector('h1')?.textContent, 'La carte vide');
-    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
-      'la scène d’ouverture commence par son illustration narrative haute résolution');
     const couchesImages = [...scene.querySelectorAll('[data-conquete-image-layer]')];
-    assert.equal(couchesImages.length, 2, 'deux illustrations sont superposées pour permettre un fondu');
-    assert.deepEqual(couchesImages.map((image) => image.getAttribute('data-conquete-image-layer-index')), ['1', '2'],
-      'chaque couche garde son repère pour varier le léger zoom');
+    assert.deepEqual(couchesImages.map((couche) => couche.dataset.conqueteImageLayer), ['listes-1'],
+      'la scène s’ouvre sur la créature de son étage');
     assert.ok(couchesImages[0].classList.contains('rpg-conquete-lecture__image--active'));
-    assert.ok(couchesImages[0].getAttribute('src')?.includes('atlas-01-entree-01.webp'));
-    assert.ok(couchesImages[1].getAttribute('src')?.includes('atlas-01-entree-02.webp'));
+    assert.ok(couchesImages[0].querySelector('.rpg-visuel__paysage')?.getAttribute('src')?.includes('cards/landscape/guetteur-du-beffroi.jpg'));
     assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
       'l’Atlas reste derrière le lecteur sans interférer avec lui');
     assert.equal(document.body.style.overflow, 'hidden', 'le fond ne défile pas pendant la lecture immersive');
@@ -153,7 +149,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.deepEqual(sauvegarde.etagesVaincus, [], 'lire une scène ne déblaye aucun étage');
     assert.equal(sauvegarde.recit, null, 'la nouvelle chronique n’écrit pas dans l’archive de l’ancienne campagne');
 
-    // Le sommet ouvre son illustration narrative en premier ; sa lecture ne
+    // Le sommet s'ouvre sur son gardien ; sa lecture ne
     // crée toujours aucune victoire. La scène suivante a sa propre séquence.
     await act(async () => {
       for (const etage of RPG_STORY_TOURS[0].etages) progressionCourante.enregistrerVictoire(etage.id);
@@ -164,8 +160,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await ouvrirProchaineScene();
     scene = lecteur();
     assert.equal(scene.querySelector('h1')?.textContent, 'La première route');
-    assert.match(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src') ?? '',
-      /atlas-01-sommet-0[12]\.webp/, 'la scène conserve une de ses illustrations narratives');
+    assert.equal(scene.querySelector('.rpg-conquete-lecture__image--active')?.dataset.conqueteImageLayer, 'listes-5',
+      'le sommet montre le gardien du dernier étage');
     await act(async () => { await wait(80); });
     assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
       scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
@@ -191,8 +187,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await cliquer(boutonOuvertureRelecture, 'ouverture de la scène suivante');
     scene = lecteur();
     assert.equal(scene.dataset.fragment, 'atlas-02-entree');
-    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-02-entree-01.webp'),
-      'le visuel suivant ouvre sa propre illustration narrative');
+    assert.equal(scene.querySelector('.rpg-conquete-lecture__image--active')?.dataset.conqueteImageLayer, 'souk-1',
+      'la scène suivante montre sa propre créature');
     await act(async () => {
       scene.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });

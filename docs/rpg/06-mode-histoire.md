@@ -71,12 +71,15 @@ partageant les alertes et l’aide. Le texte complet est défini dans
   combats au-delà des conditions de tour déjà en place.
 
 `RpgConqueteRecit.jsx` reste intégré à l’écran `tours`. Chaque scène s’ouvre
-dans un lecteur plein écran : il montre le portrait du personnage associé à
-l’étage lorsqu’il existe, sinon l’image de la tour. L’image reste entière et le
+dans un lecteur plein écran : il montre la créature qui parle, et le gardien de
+la scène tant que personne d’autre qu’un héros ou l’Atlas n’a pris la parole. Le
 texte se pose en bas, une réplique à la fois, sans cadre opaque. « Suite », un
 clic sur l’image, `Entrée`, `Espace` ou la flèche droite finissent la réplique,
 puis passent à la suivante. « Passer » mène à la question de la scène, ou à sa
-dernière réplique. Un téléphone couché montre le panorama 16:9. L’animation respecte la
+dernière réplique. `RpgVisuelGardien.jsx`, partagé avec les
+dialogues d’avant duel, montre l’illustration 16:9 de la créature
+(`cards/landscape/`) sur PC et téléphone couché, et sa figure ou sa carte sur un
+téléphone debout. L’animation respecte la
 préférence de mouvement réduit et ne retarde pas la sauvegarde. `Échap` ou le
 bouton de fermeture ramènent à la Conquête. Les anciennes destinations
 `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin
@@ -96,7 +99,8 @@ absente du registre garderait ses deux scènes habituelles.
   des scènes suivantes et une phrase à l'épilogue final. La Tour des Souverains
   n'a pas de choix propre : sa dernière scène pose celui de toute la Conquête.
 - **Les gardiens sans figure détourée** (Corbeau, Sablier renversé, Oubliée,
-  Souverains) parlent devant leur carte peinte, déclarée par `peinture`.
+  Souverains) montrent leur carte, déclarée par `peinture`, sur un téléphone
+  debout.
 
 `recitConquete` garde `choixTours` et `gardiensVus`. Une sauvegarde sans ces
 champs reste valide. Rien ici ne change un duel, un gain ou un verrou.
