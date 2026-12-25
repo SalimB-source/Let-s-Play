@@ -1,0 +1,167 @@
+/* La barre du menu en relief : un montant de bois laqué bordé d'or, des touches
+   gravées, et le bouton « Jouer » en porte ouverte sur le désert.
+   ─────────────────────────────────────────────────────────────────────────
+   Feuille d'habillage seulement : la place, l'ordre et la taille de la barre
+   viennent de `rpg-navigation-bas.css` et de `rpg-interface-moderne.css`.
+   Seuls `transform` et `opacity` sont animés ; le mouvement réduit est déjà
+   appliqué à tout le menu par `rpg-interface-moderne.css`. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu {
+  --nav-or: #e9b95c;
+  --nav-or-clair: #ffe6a6;
+  --nav-or-sombre: #7a4a16;
+}
+
+/* ── Le montant ───────────────────────────────────────────────────────── */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch {
+  border: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--nav-or) 22%, var(--nav-or-clair) 50%, var(--nav-or) 78%, transparent) 0 0 / 100% 2px no-repeat,
+    linear-gradient(#0a0609, #0a0609) 0 2px / 100% 2px no-repeat,
+    linear-gradient(#e9b95c40, #e9b95c40) 0 4px / 100% 1px no-repeat,
+    radial-gradient(70% 120% at 50% 0, #6b3d2466, transparent 70%),
+    linear-gradient(#2c1e26, #140d15 60%, #0b070c);
+  box-shadow: 0 -10px 26px #000a;
+}
+
+/* ── Les onglets ──────────────────────────────────────────────────────── */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer) {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #d9cdbb;
+  text-shadow: 0 1px 2px #000;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:focus-visible { outline-offset: -2px; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__apprendre { color: #f0cd86; text-decoration: none; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__onglet--groupe-secondaire:not(.is-active) { box-shadow: none; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer):hover {
+  color: #fff4dc;
+  background: radial-gradient(75% 70% at 50% 35%, #e9b95c2e, transparent);
+}
+/* L'onglet ouvert : une plaque creusée et éclairée, l'icône en pleine lumière. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer).is-active {
+  border-color: #e9b95c8c;
+  color: #ffe9b8;
+  background:
+    radial-gradient(85% 75% at 50% 25%, #ffb44a5c, transparent),
+    linear-gradient(#4a2c1c, #22141a);
+  box-shadow: inset 0 1px 0 #ffe6a666, inset 0 0 16px #0008, 0 3px 10px #0009;
+}
+
+/* ── Le bouton « Jouer » ──────────────────────────────────────────────────
+   Le fond est la porte du désert, le libellé une plaque d'or posée dessous.
+   `::before` fait respirer la lumière du seuil, `::after` passe un reflet. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer {
+  align-items: stretch;
+  justify-content: flex-end;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #ffdf94;
+  border-radius: 13px;
+  background: #7a3410 url('./navigation/porte-jouer.webp') 50% 66% / cover no-repeat;
+  box-shadow: 0 3px 0 var(--nav-or-sombre), 0 0 0 1px #2b1408, 0 0 18px #ff9d2e80;
+  animation: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(52% 50% at 50% 40%, #fff6cc, #ffb53c8c 45%, transparent);
+  animation: rpg-nav-seuil 2.8s ease-in-out infinite alternate;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: -20% auto -20% 0;
+  display: block;
+  width: 26%;
+  height: auto;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #fffbe6b0, transparent);
+  box-shadow: none;
+  transform: translateX(-160%) skewX(-18deg);
+  animation: rpg-nav-reflet 4.6s ease-in-out infinite;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer span.rpg-mode-menu__onglet-libelle {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 7px 2px 8px;
+  border-top: 2px solid #fff0b8;
+  background: linear-gradient(#ffe989, #ffb52e 52%, #ec8512);
+  box-shadow: 0 -5px 12px #3b1202a6;
+  color: #3b1c02;
+  font-family: var(--font-gaming, inherit);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .06em;
+  text-align: center;
+  text-shadow: 0 1px #fff6;
+  white-space: nowrap;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer:hover {
+  background-color: #7a3410;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--nav-or-sombre), 0 0 0 1px #2b1408, 0 0 28px #ffae42cc;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--nav-or-sombre), 0 0 0 1px #2b1408, 0 0 14px #ff9d2e80;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer:focus-visible { outline: 3px solid #fff; }
+@keyframes rpg-nav-seuil { from { opacity: 0; } to { opacity: .75; } }
+@keyframes rpg-nav-reflet {
+  0%, 62% { transform: translateX(-160%) skewX(-18deg); }
+  88%, 100% { transform: translateX(520%) skewX(-18deg); }
+}
+
+/* ── Sur ordinateur : la barre latérale ───────────────────────────────── */
+@media (min-width: 1200px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch {
+    padding: 16px 11px 18px 9px;
+    border: 0;
+    background:
+      linear-gradient(transparent, var(--nav-or) 14%, var(--nav-or-clair) 50%, var(--nav-or) 86%, transparent) 100% 0 / 2px 100% no-repeat,
+      linear-gradient(#0a0609, #0a0609) calc(100% - 2px) 0 / 2px 100% no-repeat,
+      linear-gradient(#e9b95c40, #e9b95c40) calc(100% - 4px) 0 / 1px 100% no-repeat,
+      linear-gradient(transparent, #0b070c80) 0 100% / 100% 280px no-repeat,
+      url('./navigation/citadelle-nuit.webp') 0 100% / 112px 280px no-repeat,
+      radial-gradient(90% 240px at 50% 0, #6b3d2480, transparent),
+      linear-gradient(90deg, #120b12, #261a24 55%, #160e16);
+    box-shadow: 6px 0 24px #000a;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer) { padding: 5px 2px; gap: 7px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { flex-basis: 38px; width: 38px; height: 38px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d .rpg-mode-icone { width: 25px; height: 25px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer {
+    flex: 0 0 132px;
+    min-height: 132px;
+    background-position-y: 0;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer span.rpg-mode-menu__onglet-libelle { padding: 10px 2px 11px; font-size: 17px; }
+}
+/* Écran d'ordinateur bas : tout tient sans faire défiler la barre. */
+@media (min-width: 1200px) and (max-height: 800px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch { padding-block: 8px 12px; gap: 3px; background-position: 100% 0, calc(100% - 2px) 0, calc(100% - 4px) 0, 0 100%, 0 calc(100% + 80px), 50% 0, 0 0; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer) { min-height: 60px; padding-block: 3px; gap: 5px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { flex-basis: 32px; width: 32px; height: 32px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer { flex-basis: 96px; min-height: 96px; background-position-y: 55%; }
+}
+
+/* ── Tablette et téléphone ────────────────────────────────────────────── */
+@media (max-width: 1199px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer) span.rpg-mode-menu__onglet-libelle { display: block; }
+}
+/* Téléphone debout : la barre défile, « Jouer » reste sous le pouce, à droite. */
+@media (max-width: 600px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch { scroll-padding-right: 100px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__jouer {
+    position: sticky;
+    right: 0;
+    z-index: 4;
+    box-shadow: 0 3px 0 var(--nav-or-sombre), 0 0 0 1px #2b1408, -20px 0 12px -5px #140d15, 12px 0 0 -2px #1c131b;
+  }
+}
