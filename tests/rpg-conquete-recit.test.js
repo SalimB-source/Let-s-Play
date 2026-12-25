@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
 import { RPG_STORY_TOURS, tousLesEtages, tourHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   RPG_CONQUETE_RECIT_FINS,
@@ -49,17 +50,6 @@ function finirTour(progression, tourId) {
   const tour = tourHistoireParId(tourId);
   assert.ok(tour, `tour connue : ${tourId}`);
   return tour.etages.reduce((etat, etage) => marquerEtageVaincu(etat, etage.id), progression);
-}
-
-function dimensionsWebp(contenu, nom) {
-  assert.equal(contenu.toString('ascii', 0, 4), 'RIFF', `${nom} est un conteneur RIFF`);
-  assert.equal(contenu.toString('ascii', 8, 12), 'WEBP', `${nom} est bien un WebP`);
-  assert.equal(contenu.toString('ascii', 12, 16), 'VP8 ', `${nom} utilise un flux WebP lossy attendu`);
-  assert.deepEqual([...contenu.subarray(23, 26)], [0x9d, 0x01, 0x2a], `${nom} a un en-tête VP8 valide`);
-  return {
-    largeur: contenu.readUInt16LE(26) & 0x3fff,
-    hauteur: contenu.readUInt16LE(28) & 0x3fff,
-  };
 }
 
 test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments aux entrées et sommets', () => {
@@ -213,61 +203,30 @@ test('la fusion distante est monotone pour étages et fragments, sans mélanger 
     'la chronique de Conquête fusionne séparément de l’archive historique');
 });
 
-test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobiles et fondent les couches', () => {
-  const dossierIllustrations = new URL('../public/sablier-conquete/recit/', import.meta.url);
-  const dossierIllustrationsMobiles = new URL('../public/sablier-conquete/recit/mobile/', import.meta.url);
+test('les scènes montrent les créatures peintes, en 16:9 sauf sur un téléphone debout', () => {
+  const visuel = readFileSync(new URL('../src/games/RpgVisuelGardien.jsx', import.meta.url), 'utf8');
+  const stylesVisuel = readFileSync(new URL('../src/games/rpg-visuel-gardien.css', import.meta.url), 'utf8');
   const lecteur = readFileSync(new URL('../src/games/RpgConqueteRecit.jsx', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/games/rpg-conquete-recit.css', import.meta.url), 'utf8');
-  const fichiers = readdirSync(dossierIllustrations);
-  const fichiersWebp = fichiers.filter((nom) => /^atlas-\d{2}-(?:entree|sommet|denouement)-\d{2}\.webp$/.test(nom));
-  const fichiersMobiles = readdirSync(dossierIllustrationsMobiles)
-    .filter((nom) => /^atlas-\d{2}-(?:entree|sommet|denouement)-\d{2}\.webp$/.test(nom));
 
   assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
-  assert.equal(fichiersWebp.length, 48, 'le dossier desktop conserve ses 48 images finales');
-  assert.equal(fichiersMobiles.length, 48, 'chaque image desktop a sa variante mobile dédiée');
-  assert.match(lecteur, /cheminsIllustrationsScene = \(sceneId, nombre = 2\)/,
-    'le lecteur construit deux liens d’illustration pour chaque scène');
-  assert.match(lecteur, /desktop:\s*`\$\{BASE_URL\}sablier-conquete\/recit\/\$\{nom\}`/,
-    'chaque illustration garde sa source desktop historique');
-  assert.match(lecteur, /mobile:\s*`\$\{BASE_URL\}sablier-conquete\/recit\/mobile\/\$\{nom\}`/,
-    'chaque illustration possède une URL portrait mobile distincte');
-  assert.match(lecteur, /ECRAN_PORTRAIT = '\(max-width: 899px\) and \(orientation: portrait\)'[\s\S]*?<source media=\{ECRAN_PORTRAIT\} srcSet=\{image\.mobileSrc\}/,
-    'picture sélectionne la source portrait sur les petits écrans tenus debout');
-  assert.match(styles, /rpg-conquete-lecture__image\s*\{[^}]*transition:\s*opacity\s+1\.8s/s,
-    'les couches des illustrations se fondent progressivement');
-  assert.match(styles, /rpg-conquete-lecture__image--active\s*\{\s*opacity:\s*1;/,
-    'la couche courante reste visible pendant le fondu');
-  assert.match(styles, /@keyframes rpg-conquete-image-zoom-lent[\s\S]*?to\s*\{\s*scale:\s*1\.04;/,
-    'le mouvement de caméra reste limité à un zoom très léger');
-  assert.match(styles, /@media \(max-width: 899px\) and \(orientation: portrait\)[\s\S]*?aspect-ratio:\s*9\s*\/\s*16;[\s\S]*?object-fit:\s*contain;/,
-    'sur mobile, le cadre portrait reste entier en 9:16');
+  for (const scene of RPG_CONQUETE_RECIT_SCENES) {
+    assert.ok(tousLesEtages().some(({ etage }) => etage.id === scene.etageId), `${scene.id} a une créature à montrer`);
+  }
+  for (const { etage } of tousLesEtages()) {
+    const chemin = illustrationChargementEtage(etage).split('?')[0];
+    assert.match(chemin, /\/cards\/landscape\//, `${etage.nom} a une illustration en largeur`);
+    assert.ok(existsSync(new URL(`../public${chemin}`, import.meta.url)), chemin);
+  }
+  assert.equal(existsSync(new URL('../public/sablier-conquete/recit', import.meta.url)), false,
+    'les images photoréalistes ont quitté le jeu');
+  assert.match(visuel, /rpg-visuel__paysage" src=\{illustrationChargementEtage\(etage\)\}/);
+  const [partout, telephoneDebout] = stylesVisuel.split('@media (max-width: 899px) and (orientation: portrait)');
+  assert.match(partout, /rpg-visuel__paysage \{ object-fit: cover/);
+  assert.match(partout, /rpg-visuel__carte \{ display: none; \}/);
+  assert.match(telephoneDebout, /rpg-visuel__paysage \{ display: none; \}/);
+  assert.match(styles, /rpg-conquete-lecture__image\s*\{[^}]*transition:\s*opacity/s, 'les créatures se fondent l’une dans l’autre');
+  assert.match(styles, /@keyframes rpg-conquete-image-zoom-lent[\s\S]*?to\s*\{\s*scale:\s*1\.04;/);
   assert.doesNotMatch(lecteur + styles, /rpg-conquete-lecture__panneau/,
     'aucun bloc de texte ne se pose devant les personnages');
-  assert.match(styles, /@media \(min-width: 900px\), \(orientation: landscape\)[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;[\s\S]*?object-fit:\s*contain;/,
-    'sur PC, le cadre 16:9 historique reste entier, sans recadrage');
-  assert.match(styles, /data-conquete-image-layer-index="2"[^}]*animation-delay:\s*-20s;/,
-    'les deux images ont des mouvements de zoom décalés');
-  for (const scene of RPG_CONQUETE_RECIT_SCENES) {
-    assert.ok(lecteur.includes(`'${scene.id}': cheminsIllustrationsScene('${scene.id}')`),
-      `${scene.id} est reliée aux deux formats`);
-    for (let index = 1; index <= 2; index += 1) {
-      const nom = `${scene.id}-${String(index).padStart(2, '0')}.webp`;
-      assert.ok(fichiersWebp.includes(nom), `${nom} desktop existe`);
-      assert.ok(statSync(new URL(nom, dossierIllustrations)).size > 0, `${nom} desktop n’est pas vide`);
-      assert.ok(fichiersMobiles.includes(nom), `${nom} mobile existe`);
-      const imageMobile = readFileSync(new URL(nom, dossierIllustrationsMobiles));
-      const dimensions = dimensionsWebp(imageMobile, nom);
-      assert.deepEqual(dimensions, { largeur: 765, hauteur: 1360 }, `${nom} est exportée en 9:16 exact`);
-      assert.ok(Math.abs(dimensions.largeur / dimensions.hauteur - 9 / 16) < 0.001,
-        `${nom} conserve le ratio de source 9:16`);
-    }
-  }
-  for (const nom of fichiersMobiles) {
-    assert.ok(RPG_CONQUETE_RECIT_SCENES.some((scene) => nom.startsWith(`${scene.id}-`)),
-      `${nom} correspond à une scène connue`);
-    assert.ok(statSync(new URL(nom, dossierIllustrationsMobiles)).size > 0, `${nom} mobile n’est pas vide`);
-  }
-  assert.equal(fichiersWebp.some((nom) => nom.endsWith('-03.webp')), false,
-    'les anciennes troisièmes images ne restent pas dans le dossier final');
 });

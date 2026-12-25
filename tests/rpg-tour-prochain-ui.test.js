@@ -50,7 +50,7 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
     } else {
       assert.doesNotMatch(fiche.textContent, /PROCHAIN DÉFI/, 'aucun faux prochain défi après conquête');
       assert.match(panneau.textContent, /Tour conquise/);
-      assert.match(fiche.querySelector('button').textContent, /Rejouer/);
+      assert.match(fiche.querySelector('.rpg-etage-fiche__jouer').textContent, /Rejouer/);
     }
     const etages = [...panneau.querySelectorAll('[data-etage]')];
     assert.equal(etages.length, tour.etages.length);
@@ -78,15 +78,19 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
       window.setTimeout = (fn, delai, ...args) => delai === 3000 ? (finirChargement = fn, 987654) : planifier(fn, delai, ...args);
       try {
         await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-etage__image img`));
+        assert.ok(document.querySelector(`[data-dialogue-gardien="${tour.etages[nombre].id}"]`), 'le gardien parle avant son premier duel');
+        await click(document.querySelector('[data-gardien-passer]'));
         assert.ok(document.querySelector(`[data-chargement-etage="${tour.etages[nombre].id}"]`));
         assert.equal(document.querySelector('.rpg-battle[data-scene="duel"]'), null, 'aucun duel avant le chargement');
-        assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
+        const { recitConquete, ...reste } = chargerProgressionHistoire();
+        assert.deepEqual(recitConquete.gardiensVus, [tour.etages[nombre].id], 'il ne se répétera pas');
+        assert.deepEqual(reste.etagesVaincus, JSON.parse(avant).etagesVaincus);
         assert.equal(typeof finirChargement, 'function');
         await act(async () => finirChargement());
       } finally { window.setTimeout = planifier; }
       assert.ok(document.querySelector('.rpg-battle[data-scene="duel"]'));
       assert.match(document.querySelector('.rpg-duel-nav__story-floor').textContent, new RegExp(tour.etages[nombre].nom));
-      assert.equal(JSON.stringify(chargerProgressionHistoire()), avant, 'lancer le duel ne marque pas sa victoire');
+      assert.deepEqual(chargerProgressionHistoire().etagesVaincus, JSON.parse(avant).etagesVaincus, 'lancer le duel ne marque pas sa victoire');
     } else {
       if (nombre === 0) {
         const image = etages[0].querySelector('.rpg-etage__image img');

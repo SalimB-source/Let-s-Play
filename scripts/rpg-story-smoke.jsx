@@ -86,8 +86,8 @@ export async function checkRpgStory(assert) {
   const lecteur = document.body.querySelector('[data-conquete-lecture]');
   assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
     'le fragment d’entrée de la première tour s’ouvre en plein écran');
-  assert.ok(lecteur?.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
-    'le lecteur montre la première illustration narrative en haute résolution');
+  assert.ok(lecteur?.querySelector('.rpg-visuel__paysage')?.getAttribute('src')?.includes('cards/landscape/'),
+    'la scène montre l’illustration 16:9 de sa créature');
   await cliquer(lecteur?.querySelector('[data-conquete-passer-ecriture]'), 'affichage complet du texte');
   await cliquer(lecteur?.querySelector('[data-conquete-sauvegarder]'), 'enregistrement de lecture');
   const apresLecture = progressionSauvee();
@@ -121,6 +121,7 @@ export async function checkRpgStory(assert) {
   // Chaque étage est lancé depuis le détail et prépare un duel dédié à son
   // identifiant, avec le deck et le sorcier prévus pour cet étage.
   await cliquer(etage('listes-1'), 'lancement de listes-1');
+  await cliquer(document.body.querySelector('[data-dialogue-gardien="listes-1"] [data-gardien-passer]'), 'fin du dialogue du gardien');
   const preparation = container.querySelector('.rpg-chargement-etage');
   assert.equal(preparation?.dataset.chargementEtage, 'listes-1',
     'la préparation annonce le duel neuf de l’étage choisi');
