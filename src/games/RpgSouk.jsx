@@ -36,6 +36,7 @@ import RpgBoosterOuverture from './RpgBoosterOuverture.jsx';
 import RpgOffreLancement from './RpgOffreLancement.jsx';
 import { offreLancementActive as estOffreLancementActive } from './rpgOffreLancement.js';
 import RpgCreditIcon from './RpgCreditIcon.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import RpgCardCopyBadge from './RpgCardCopyBadge.jsx';
 
 /** Les paliers, tels que le joueur les lit (le module les nomme en interne). */
@@ -515,7 +516,9 @@ function copieLisible(nombre) {
 }
 
 /**
- * Une carte de l'étal quotidien : sa face, son stock et son prix à l'unité.
+ * Une carte de l'étal quotidien : la vraie carte du jeu, debout sur un socle à
+ * la couleur de sa rareté, avec son stock et son prix à l'unité. La toucher
+ * ouvre sa fiche.
  *
  * L'état de la carte ne se devine pas ici — il se lit dans la règle pure
  * (`vueCarteDeEtal`) : « disponible » veut dire qu'**il manque une copie**, la
@@ -525,7 +528,7 @@ function copieLisible(nombre) {
  * deuxième exemplaire en vente, ou la raison pour laquelle il n'est pas en vente.
  */
 function CarteDeLEtal({
-  id, collection, exemplaires, acheteAujourdhui, credits, cardArt, onAcheter,
+  id, collection, exemplaires, acheteAujourdhui, credits, cardArt, onAcheter, onVoir,
 }) {
   const carte = cardById(id);
   if (!carte) return null;
@@ -555,19 +558,25 @@ function CarteDeLEtal({
       data-souk-direct-etat={etat}
       data-souk-direct-rarete={rarete.key}
       data-souk-direct-prix={prix}
-      title={`${carte.name} — clic droit pour ouvrir la fiche`}
     >
-      <div className="rpg-souk__direct-art">
-        <img src={cardArt?.(carte)} alt={`Illustration de ${carte.name}`} loading="lazy" />
+      <button
+        type="button"
+        className="rpg-souk__direct-face"
+        data-souk-direct-voir={carte.id}
+        title={`Voir la fiche de ${carte.name}`}
+        aria-label={`Voir la fiche de ${carte.name}, ${rarete.label}`}
+        onClick={() => onVoir?.(carte)}
+      >
+        <img src={cardArt?.(carte)} alt="" loading="lazy" draggable={false} />
+        <RpgFaceCarte carte={carte} longue />
+      </button>
+      <div className="rpg-souk__direct-infos">
         <span className="rpg-souk__direct-rarete">{rarete.label}</span>
         <RpgCardCopyBadge
           nombre={acquis}
           limite={limite}
           className="rpg-souk__direct-copies"
         />
-      </div>
-      <div className="rpg-souk__direct-corps">
-        <h4>{carte.name}</h4>
       </div>
       <button
         type="button"
@@ -608,6 +617,7 @@ export default function RpgSouk({
   onOuvrirBooster,
   onOuvrirCoffret,
   onAcheterCarteDirecte,
+  onOuvrirCarte,
   onRafraichirEtal,
   onFermerOuverture,
   onExit,
@@ -911,6 +921,7 @@ export default function RpgSouk({
                 credits={credits}
                 cardArt={cardArt}
                 onAcheter={acheterDansEtal}
+                onVoir={onOuvrirCarte}
               />
             ))}
           </ul>

@@ -201,17 +201,41 @@
   list-style: none;
 }
 .rpg-souk__direct-carte {
+  /* Le socle ne monte qu'au bas de la carte : elle se dresse au-dessus de lui. */
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
   min-width: 0;
   gap: 8px;
-  padding: 8px;
+  margin-top: 104%;
+  padding: 0 8px 8px;
   border: 1px solid rgba(186, 170, 142, .32);
   border-radius: 12px;
   background: linear-gradient(165deg, rgba(30, 26, 22, .9), rgba(13, 12, 15, .96));
   box-shadow: 0 9px 22px rgba(0, 0, 0, .28);
 }
+/* La vraie carte du jeu, à sa forme : 2:3, ou en écu pour un Défenseur. Pas de
+   cadre autour, l'ombre suit la silhouette. */
+.rpg-souk .rpg-souk__direct-face {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: -108% 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 9px rgba(0, 0, 0, .6));
+  transition: transform .2s ease, filter .2s ease;
+}
+.rpg-souk__direct-face > img { display: block; width: 100%; height: 100%; }
+.rpg-souk .rpg-souk__direct-face:focus-visible { outline: 3px solid #ffe2a8; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .rpg-souk .rpg-souk__direct-face:hover { transform: translateY(-6px) scale(1.04); filter: drop-shadow(0 16px 13px rgba(0, 0, 0, .65)) brightness(1.06); }
+}
+.rpg-souk__direct-infos { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 @keyframes rpg-souk-mythique-degrade {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -280,63 +304,12 @@
 /* « complet » = le quota du deck est atteint : rien de plus à acheter. C'est le
    seul état qui voile l'illustration — une carte qu'on ne peut *qu'achever*
    reste lumineuse, sinon l'œil lit « finie » là où il reste un exemplaire. */
-.rpg-souk__direct-carte.is-complet:not(.is-achetee) .rpg-souk__direct-art img { filter: saturate(.55) brightness(.72); }
-.rpg-souk__direct-art {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 2px solid rgba(206, 192, 168, .3);
-  border-radius: 8px;
-  background: #121014;
-}
-.is-inhabituelle .rpg-souk__direct-art { border-color: rgba(110, 160, 222, .38); }
-.is-rare .rpg-souk__direct-art { border-color: rgba(214, 178, 96, .4); }
-.is-mythique .rpg-souk__direct-art { border-color: rgba(154, 110, 206, .38); }
-.rpg-souk__direct-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.rpg-souk__direct-rarete {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 3px 6px;
-  border-radius: 999px;
-  background: rgba(20, 28, 40, .86);
-  color: #bcd3f0;
-  font: 900 10px/1.2 var(--mono, monospace);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 2px #000;
-}
-.is-inhabituelle .rpg-souk__direct-rarete { background: rgba(14, 26, 44, .88); color: #bed6f2; }
-.is-rare .rpg-souk__direct-rarete { background: rgba(42, 30, 10, .88); color: #efd596; }
-.is-mythique .rpg-souk__direct-rarete { background: rgba(30, 17, 46, .88); color: #d8c2f0; }
-.rpg-souk__direct-copies { position: absolute; bottom: 5px; right: 5px; min-width: 30px; min-height: 23px; padding: 3px 6px; font-size: 11px; }
-.rpg-souk__direct-corps {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 2px 0;
-}
-.rpg-souk__direct-corps h4 {
-  margin: 0;
-  color: #eadcc4;
-  font-size: 12.5px;
-  line-height: 1.22;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.rpg-souk__direct-carte.is-inhabituelle .rpg-souk__direct-corps h4 {
-  color: #e2ecf8;
-  text-shadow: 0 1px 3px rgba(6, 12, 22, .75);
-}
-.rpg-souk__direct-carte.is-rare .rpg-souk__direct-corps h4 {
-  color: #f0e5cc;
-  text-shadow: 0 1px 3px rgba(16, 10, 4, .75);
-}
-.rpg-souk__direct-carte.is-mythique .rpg-souk__direct-corps h4 {
-  color: #ebe2f5;
-  text-shadow: 0 1px 3px rgba(10, 5, 18, .75);
-}
+.rpg-souk__direct-carte.is-complet:not(.is-achetee) .rpg-souk__direct-face { filter: saturate(.55) brightness(.72); }
+.rpg-souk__direct-rarete { min-width: 0; color: #bcd3f0; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.is-inhabituelle .rpg-souk__direct-rarete { color: #bed6f2; }
+.is-rare .rpg-souk__direct-rarete { color: #efd596; }
+.is-mythique .rpg-souk__direct-rarete { color: #d8c2f0; }
+.rpg-souk .rpg-souk__direct-copies { position: static; flex: none; min-width: 30px; min-height: 22px; padding: 2px 6px; font-size: 11px; }
 .rpg-souk__direct-acheter {
   display: inline-flex;
   align-items: center;
@@ -1601,6 +1574,7 @@
   .rpg-souk__direct-carte.is-mythique,
   .rpg-souk__paquet-prix,
   .rpg-souk__paquet-prix::after,
+  .rpg-souk__direct-face,
   .rpg-souk__jour.is-aujourdhui,
   .rpg-souk__jour-sceau { animation: none !important; transition: none; }
   /* Les nouveautés : aucune fête animée sous mouvement réduit. */
@@ -1915,7 +1889,7 @@
   .rpg-souk .rpg-souk__direct-cartes {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(42%, 170px);
+    grid-auto-columns: min(54%, 205px);
     margin-inline: calc(clamp(12px, 1.6vw, 18px) * -1);
     padding-inline: clamp(12px, 1.6vw, 18px);
     scroll-padding-inline: clamp(12px, 1.6vw, 18px);

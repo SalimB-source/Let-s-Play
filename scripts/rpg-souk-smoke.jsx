@@ -272,6 +272,10 @@ export async function checkRpgSoukEcran(assert) {
       'les cartes de l’étal ne portent plus de voile de brume');
     assert.ok(offres.every((carte) => carte.dataset.cardId === carte.dataset.soukDirectCarte),
       'chaque offre est reliée à l’aperçu par data-card-id');
+    assert.ok(offres.every((carte) => carte.querySelector('[data-souk-direct-voir] > .rpg-face-moderne[data-format="long"]')),
+      'chaque offre montre la vraie carte du jeu, au format de la main');
+    assert.ok(offres.every((carte) => carte.querySelector('[data-souk-direct-voir]').getAttribute('aria-label').includes(cardById(carte.dataset.cardId).name)),
+      'et son nom reste lu par les lecteurs d’écran');
     assert.ok(offres.every((carte) => carte.querySelector('[data-souk-direct-acheter]').disabled),
       'sans crédits, aucune carte ne peut être facturée');
     assert.match(noeud('[data-souk-direct-cartes="5"]')?.textContent ?? '', /150/, 'la rare annonce 150 crédits');
