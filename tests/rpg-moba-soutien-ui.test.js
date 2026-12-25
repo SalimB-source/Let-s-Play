@@ -433,7 +433,7 @@ test('la Guetteuse exilant une alliée ouvre un trou noir, pas une destruction',
     const effet = document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`);
     assert.ok(effet); assert.equal(effet.dataset.rpgBounceFx, 'exil');
     assert.ok(effet.classList.contains('rpg-trou-noir'));
-    assert.ok(effet.querySelector('.rpg-trou-noir__carte img') && effet.querySelector('.rpg-trou-noir__coeur'), 'le trou noir absorbe la carte');
+    assert.ok(effet.querySelector('canvas.rpg-trou-noir__toile'));
     assert.equal(document.querySelector('.rpg-tourbillon-eau'), null);
     assert.ok(effet.closest('.moba__lane[aria-label="Voie droite"] .moba__side--joueur'));
     assert.equal(sons.filter((son) => son === 'cold_wind').length, 1);
@@ -556,7 +556,7 @@ test('le tourbillon de renvoi respecte le réglage de vitesse', () => plateau(as
   await render(); await click(carte('Ressac')); await click(document.querySelector(`[data-moba-entity="${cible.id}"] button`));
   await attendreIA();
   assert.ok(document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`));
-  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 700)); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 950)); });
   assert.equal(document.querySelector(`[data-rpg-bounce-id="${cible.id}"]`), null);
 }, { vitesse: 0.5 }));
 

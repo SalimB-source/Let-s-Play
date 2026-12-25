@@ -166,3 +166,9 @@ suit le réglage général de volume/sourdine ; il ne se déclenche pas lorsque
 l'animation est réduite.
 
 Vérification reproductible : `node tools/make-typewriter-key.mjs --verifier`.
+
+## Exil : `trou-noir.webp`
+
+Planche de 12 images calculée par `scripts/generer-trou-noir.py` (rayons de
+lumière intégrés autour d'un trou noir de Schwarzschild). Aucune image tierce.
+`TrouNoirExil.jsx` la lit ; toute nouvelle grille doit y être reportée (`VUE`).
