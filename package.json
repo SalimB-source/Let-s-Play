@@ -44,6 +44,7 @@
     "check:rpg-creature-sans-demande": "node --test tests/rpg-creature-adverse-sans-demande.test.js",
     "check:rpg-porteurs": "node --test tests/rpg-porteurs-preconstruits.test.js tests/rpg-porteurs-equipements.test.js tests/rpg-porteurs-capacites.test.js tests/rpg-equipements-portes-art.test.js tests/rpg-armes-flottantes-art.test.js tests/rpg-armes-arrivee-ui.test.js",
     "check:rpg-cartes-plateau": "node --test tests/rpg-plateau-mobile.test.js tests/rpg-duel-portrait.test.js tests/rpg-moba-mobile-cartes.test.js && node scripts/rpg-cartes-plateau-taille-check.mjs",
+    "check:rpg-textes-combat": "node scripts/rpg-textes-combat-check.mjs",
     "check:rpg-rail-identite-pc": "node scripts/rpg-rail-identite-pc-check.mjs",
     "check:rpg-distance-riposte": "node --test tests/rpg-distance-riposte-melee.test.js",
     "check:rpg-attaque-ciblee": "node --test tests/rpg-attaque-ciblee-frappe-directe.test.js tests/rpg-attaque-ciblee-plateau.test.js tests/rpg-priorite-defenseur.test.js",

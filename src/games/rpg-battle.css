@@ -948,7 +948,7 @@
 
 .rpg-terrain-mana-choice {
   position: absolute;
-  z-index: 48;
+  z-index: 60;
   display: grid;
   justify-items: center;
   gap: 7px;
@@ -4903,7 +4903,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    scène reste devant lui. */
 .rpg-annonce-tour {
   position: absolute;
-  z-index: 46;
+  z-index: 59;
   inset: 0;
   display: grid;
   place-content: center;
@@ -4956,7 +4956,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
      sur les cartes du joueur. Cette mesure suit aussi les écrans courts. */
   --rpg-annonce-action-remontee: clamp(18px, 3.5vh, 32px);
   position: absolute;
-  z-index: 46;
+  z-index: 59;
   inset: 0;
   display: grid;
   place-content: center;
@@ -4965,6 +4965,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   transform: translateY(calc(-1 * var(--rpg-annonce-action-remontee)));
   transition: transform 180ms ease;
 }
+/* Les textes du milieu restent devant les créatures en mouvement : fantômes de
+   destruction (55 à 58), montée de niveau (rangée à 101), carte adverse qui
+   vole vers la table (1600). La fin de duel (49) et l'annonce d'un sort (950)
+   restent devant eux. */
+.card-table:not([data-vainqueur]):has(.rpg-card.fx-evolution) > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 103; }
+.card-table:not([data-vainqueur]):has(> .rpg-card-flight) > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 1601; }
+.card-table[data-vainqueur] > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 46; }
 /* Au doigt, la séparation suit la piste du champ adverse, pas le centre
    géométrique de la table (les bandeaux et la main sont asymétriques). */
 .rpg-battle--touch .card-table > .rpg-annonce-action {
@@ -12747,7 +12754,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-critique-fx__anneau { inset: 8% -8%; border: 3px solid #ffe7a0; border-radius: 50%; box-shadow: 0 0 10px #fff1b3, 0 0 30px #ff702b, inset 0 0 18px #ff8a35; animation: rpg-crit-ring calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
 .rpg-critique-fx__rayons { inset: -32%; border-radius: 50%; background: repeating-conic-gradient(from 8deg, transparent 0deg 17deg, rgba(255,211,100,.8) 18deg 19deg, transparent 20deg 30deg); -webkit-mask-image: radial-gradient(ellipse, transparent 24%, #000 38%, transparent 70%); mask-image: radial-gradient(ellipse, transparent 24%, #000 38%, transparent 70%); animation: rpg-crit-rays calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
 /* Le mot « CRITIQUE » suit le style commun de rpg-miss.css. */
-.rpg-critique-disparue { position: absolute; z-index: 28; pointer-events: none; }
+.rpg-critique-disparue { position: absolute; z-index: 59; pointer-events: none; }
 @keyframes rpg-crit-flash { 0% { opacity: 0; transform: scale(.35); } 12% { opacity: 1; transform: scale(1); } 45% { opacity: .4; } 100% { opacity: 0; transform: scale(1.25); } }
 @keyframes rpg-crit-ring { 0% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; } 65% { opacity: .7; } 100% { opacity: 0; transform: scale(1.4); } }
 @keyframes rpg-crit-rays { 0% { opacity: 0; transform: scale(.4) rotate(-15deg); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2) rotate(16deg); } }
