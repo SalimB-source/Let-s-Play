@@ -94,9 +94,9 @@ test('le gardien paie son boss avec son seul or, mis de côté tour après tour'
   const duel = tourSorcier();
   const camp = duel.sorcier;
   Object.assign(camp, { or: 4, etalNiveau: RPG_ETAL_NIVEAU_MAX, epargneBoss: 3 });
-  camp.structure.niveauStructure = 3;
+  camp.structure.niveauStructure = 2;
   assert.equal(epargneDuTour(duel, 'sorcier', 5), 0, 'la Structure passe d’abord');
-  camp.structure.niveauStructure = 4;
+  camp.structure.niveauStructure = 3;
   assert.equal(epargneDuTour(duel, 'sorcier', 5), 5);
   assert.equal(epargneDuTour(duel, 'joueur', 5), 0);
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), true);
@@ -127,13 +127,13 @@ test('au dernier étage, le gardien ne reçoit aucun or de plus que le joueur', 
   }
 });
 
-test('le boss attend un étal amélioré deux fois, que le gardien paie en chemin', () => {
+test('le boss attend un étal amélioré une fois, que le gardien paie en chemin', () => {
   const duel = tourSorcier();
   Object.assign(duel.sorcier, { or: 12, toursRevenuOr: 1 });
   assert.notEqual(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
   duel.annonce = null;
   duel.fenetreReponse = false;
-  for (const [toursRevenuOr, niveau] of [[3, 1], [4, 2], [5, 2], [6, 3]]) {
+  for (const [toursRevenuOr, niveau] of [[3, 1], [4, 2], [6, 2]]) {
     Object.assign(duel.sorcier, { or: 2, toursRevenuOr });
     rpgPreparerBossIA(duel, 'sorcier');
     assert.equal(rpgNiveauEtal(duel.sorcier), niveau, `tour ${toursRevenuOr}`);

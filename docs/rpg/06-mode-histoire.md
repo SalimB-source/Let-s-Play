@@ -52,8 +52,8 @@ ni deck de joueur, ni PvP.
   le joueur.
 - Le gardien paie son boss avec son propre or, gagné selon les règles du joueur
   (`src/games/rpgBossIA.js`). Il joue ses cartes et améliore sa Structure, puis son
-  étal à ses tours 4 et 6 : le boss n’est jouable qu’avec un étal amélioré deux fois.
-- Boss débloqué et Structure au niveau 4 (ou à son 9ᵉ tour), il met de côté deux cinquièmes
+  étal à son tour 4 : le boss n’est jouable qu’avec un étal amélioré une fois.
+- Boss débloqué et Structure au niveau 3 (ou à son 9ᵉ tour), il met de côté deux cinquièmes
   de son revenu à chaque tour (`epargneBoss`) et joue avec le reste. Son or reste
   visible, et il peut l’entamer si l’attaque adverse le tuerait en deux tours.
 - À 8 or, le boss passe avant tout autre achat. Si sa ligne est

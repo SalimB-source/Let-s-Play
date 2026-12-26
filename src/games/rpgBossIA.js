@@ -3,29 +3,30 @@
  *
  * Il paie son boss avec son propre or, gagné comme celui du joueur : aucune
  * réserve, aucun or offert. Il améliore d'abord sa Structure et joue ses cartes,
- * puis améliore son étal deux fois, car le boss n'est jouable qu'avec un étal au
- * niveau maximal. Une fois le boss débloqué et sa Structure au niveau 4, il met de côté une part de son
- * revenu à chaque tour (`camp.epargneBoss`, un simple seuil sur `camp.or`) et
- * dépense le reste. À 8 or, le boss passe avant toute autre dépense. Ce module
+ * puis améliore son étal une fois, car le boss n'est jouable qu'avec un étal au
+ * niveau 2. Une fois le boss débloqué et sa Structure au niveau 3, il met de côté
+ * une part de son revenu à chaque tour (`camp.epargneBoss`, un simple seuil sur
+ * `camp.or`) et dépense le reste. À 8 or, le boss passe avant toute autre dépense. Ce module
  * ne fait que lire le duel.
  */
 import { cardById } from './rpgCards.js';
 import { RPG_BOSS_COUT } from './rpgBossTours.js';
-import { RPG_ETAL_NIVEAU_MAX, etalActif, rpgNiveauEtal } from './rpgEtal.js';
+import { etalActif, rpgNiveauEtal } from './rpgEtal.js';
 import { casesLibresPour, champMax, ligneDePose, lignesActives } from './rpgLignes.js';
 
 /** Part du revenu d'un tour mise de côté une fois le boss débloqué. */
 export const RPG_BOSS_PART_EPARGNE = 0.4;
-/** Tours du gardien où il améliore son étal : le premier niveau, puis le second. */
-export const RPG_BOSS_TOURS_ETAL = Object.freeze([4, 6]);
+/** Niveau d'étal qui débloque le boss, et tour où le gardien l'achète au plus tard. */
+export const RPG_BOSS_NIVEAU_ETAL = 2;
+export const RPG_BOSS_TOUR_ETAL = 4;
 /** L'épargne attend que la Structure rapporte assez, sans dépasser ce tour. */
-export const RPG_BOSS_NIVEAU_STRUCTURE = 4;
+export const RPG_BOSS_NIVEAU_STRUCTURE = 3;
 export const RPG_BOSS_TOUR_EPARGNE = 9;
 
 export const bossEnReserve = (duel, cote = 'sorcier') => cardById(duel?.[cote]?.reserveBoss?.[0]);
 
 /** Le boss sort-il déjà de l'étal ? Une partie sans étal ne demande rien. */
-export const bossDebloque = (duel, cote = 'sorcier') => !etalActif(duel) || rpgNiveauEtal(duel[cote]) >= RPG_ETAL_NIVEAU_MAX;
+export const bossDebloque = (duel, cote = 'sorcier') => !etalActif(duel) || rpgNiveauEtal(duel[cote]) >= RPG_BOSS_NIVEAU_ETAL;
 
 export const bossPayable = (duel, cote = 'sorcier') => Boolean(bossEnReserve(duel, cote)) && bossDebloque(duel, cote)
   && (duel[cote].or ?? 0) >= RPG_BOSS_COUT;
@@ -58,10 +59,10 @@ export function depensePermiseAvantBoss(duel, cote, cout) {
 }
 
 /** Le gardien doit-il améliorer son étal avant ses achats ? À son quatrième
- * tour, puis à son sixième : le boss est débloqué bien avant d'être payé. */
+ * tour : le boss est débloqué bien avant d'être payé. */
 export function etalDuBossEnRetard(duel, cote = 'sorcier') {
   return Boolean(bossEnReserve(duel, cote)) && !bossDebloque(duel, cote)
-    && (duel[cote].toursRevenuOr ?? 0) >= RPG_BOSS_TOURS_ETAL[rpgNiveauEtal(duel[cote]) - 1];
+    && (duel[cote].toursRevenuOr ?? 0) >= RPG_BOSS_TOUR_ETAL;
 }
 
 /** Cette pose prendrait-elle la dernière case où le boss peut arriver ? */
