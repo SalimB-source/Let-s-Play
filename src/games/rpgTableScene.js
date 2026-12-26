@@ -998,7 +998,7 @@ function disposeAbyssFormations(group) {
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
  * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS. Les Abysses ne chargent aucune peinture dans leur scène 3D.
  */
-export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl = null, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
+export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl = null, coarse = false, allegement = 0, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
   // Plateau modelé : une carte de hauteurs donne au plan son vrai volume.
   const hasModeledTerrain = Boolean(theme.terrainModele && terrainUrl);
@@ -1160,7 +1160,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
   };
 
-  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, ultra: profilUltra });
+  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded: Math.max(degraded, allegement), ultra: profilUltra });
 
   const buildParticles = () => {
     if (particles) { scene.remove(particles); particles.geometry.dispose(); particles.material.dispose(); particles = null; }
@@ -1424,6 +1424,13 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
     return {
       dispose,
+      /** Mode fluide : palier d'allègement (0 à 2), appliqué sans recharger la scène. */
+      setAllegement(value) {
+        if (allegement === value || disposed || failed) return;
+        allegement = value;
+        slowSum = 0; slowFrames = 0;
+        resize();
+      },
       /** Suspend la boucle (glisser de carte, vol de carte) sans libérer le contexte. */
       setPaused(value) {
         if (paused === Boolean(value) || disposed || failed) return;
