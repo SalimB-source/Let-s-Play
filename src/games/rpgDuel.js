@@ -134,10 +134,10 @@ export const RPG_MAIN_DEPART = 3;
 export const RPG_ESQUIVE_CHANCE = 0.08;
 export const RPG_COULEURS = RPG_ELEMENTS;
 // Coup critique : 8 % de chances par frappe, et GARANTI contre une créature
-// déjà blessée (voir `frappeUneCreatureBlessee`). ×2 pour presque toutes les
-// cartes, ×4 pour Kagutsuchi et le plafond de repli de ce moteur.
+// déjà blessée (voir `frappeUneCreatureBlessee`). ×2 pour toutes les cartes,
+// sauf Kagutsuchi, qui déclare son ×4.
 export const RPG_COUP_CRITIQUE_CHANCE = 0.08;
-export const RPG_COUP_CRITIQUE_FOIS = 4;
+export const RPG_COUP_CRITIQUE_FOIS = 2;
 
 /**
  * Les six phases d'un tour, dans l'ordre. Le moteur les enregistre dans
