@@ -531,7 +531,7 @@ export async function checkRpgDecks(assert) {
 
   // --- La création assistée : l'invite de texte, puis couleurs et style (aggro / contrôle / mix)
   // L'assistant ne vit plus dans l'atelier : on repasse par le seuil de création.
-  // La demande dictée est jouée dans `scripts/rpg-deck-creation-smoke.jsx` ; ici on
+  // La demande dictée est jouée dans `tests/rpg-deck-atelier.test.js` ; ici on
   // passe l'invite (« Choisir moi-même ») pour vérifier le parcours à la main.
   await atelier.click([...atelier.container.querySelectorAll('.rpg-menu-link')].find((bouton) => texte(bouton).includes('Fermer')), 'fermer l’atelier manuel');
   await atelier.click(atelier.container.querySelector('.rpg-deck-choice--neuf'), 'rouvrir la création');

@@ -5629,9 +5629,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             {!openDeck && (
               <aside className="rpg-deck-catalog__rail">
               <div className="rpg-deck-catalog__intro">
-                <span className="rpg-mode-menu__eyebrow">COLLECTION</span>
-                <h2>Decks de départ et personnels</h2>
-                <p>Choisissez l’un des cinq préconstruits gratuits, ou créez vos propres decks. Cliquez un boîtier pour voir ses cartes ; «{'\u00a0'}Sélectionner{'\u00a0'}» le retient pour vos prochaines parties.</p>
+                <h2>Decks</h2>
                 <p className="rpg-deck-catalog__sync" role="status">
                   {statutSync === 'synchronise'
                     ? '☁ Synchronisé avec votre compte'
@@ -5672,22 +5670,18 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   type="button"
                   className="rpg-deck-choice rpg-deck-choice--neuf"
                   disabled={decksMaison.length >= RPG_DECKS_MAISON_LIMITE}
-                  aria-label={decksMaison.length >= RPG_DECKS_MAISON_LIMITE
-                    ? `Étagère maison pleine (${RPG_DECKS_MAISON_LIMITE} decks) : supprimez un deck pour en créer un autre`
-                    : 'Créer un nouveau deck dans l’atelier'}
                   onClick={() => { play('select'); setAtelier({ mode: 'nouveau' }); }}
                 >
-                  <span className="rpg-deck-choice__neuf-crate" aria-hidden="true"><b>+</b></span>
-                  <span className="rpg-deck-choice__text">
-                    <small>ATELIER</small>
-                    <strong>Nouveau deck</strong>
-                    <span className="rpg-deck-choice__meta">
-                      <b>{decksMaison.length} / {RPG_DECKS_MAISON_LIMITE} maison{decksMaison.length > 1 ? 's' : ''}</b>
-                      <span className="rpg-deck-choice__cta">Composer →</span>
-                    </span>
+                  <span className="rpg-deck-choice__neuf-plus" aria-hidden="true">+</span>
+                  <span>
+                    <strong>Créer un deck</strong>
+                    <small>{decksMaison.length >= RPG_DECKS_MAISON_LIMITE
+                      ? `Vous avez déjà ${RPG_DECKS_MAISON_LIMITE} decks : supprimez-en un pour en créer un autre.`
+                      : 'Choisissez vos éléments, le jeu compose avec vos cartes.'}</small>
                   </span>
                 </button>
-                {decksVisibles.map((deck) => {
+                {/* Les decks du joueur d'abord, puis les decks de départ. */}
+                {[...decksVisibles.filter((deck) => deck.maison), ...decksVisibles.filter((deck) => !deck.maison)].map((deck) => {
                   if (!deckCorrespondCouleur(deck, deckCouleur)) return null; // écarté par le filtre de couleur
                   const ouvert = openDeck?.id === deck.id;
                   const actif = playerDeck?.id === deck.id;
@@ -5727,6 +5721,12 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                       >
                         {!jouable ? 'Indisponible' : actif ? <><span aria-hidden="true">✓</span> Sélectionné</> : 'Sélectionner'}
                       </button>
+                      {deck.maison && (
+                        <button type="button" className="rpg-deck-choice__modifier" aria-label={`Modifier ${deck.name}`}
+                          onClick={() => { play('menu'); setAtelier({ mode: 'edition', id: deck.id }); }}>
+                          Modifier
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -5759,7 +5759,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
 
             {openDeck && (
               <section id="rpg-deck-detail" ref={detailRef} className={`rpg-deck-detail rpg-deck-detail--${deckColorModifier(openDeck)}`} aria-label={`Détails du deck ${openDeck.name}`}>
-                <button type="button" className="rpg-menu-link rpg-deck-detail__close" onClick={() => { play('annuler'); setOpenDeckId(null); }}>✕ Fermer le deck</button>
+                <button type="button" className="rpg-menu-link rpg-deck-detail__close" onClick={() => { play('annuler'); setOpenDeckId(null); }}>← Tous les decks</button>
                 <header className="rpg-deck-detail__header">
                   <DeckBox deck={openDeck} size="showcase" />
                   <div><span className="rpg-mode-menu__eyebrow">{openDeck.maison ? 'DECK PERSONNEL' : 'DECK DE DÉPART'} · {deckColorGlyph(openDeck)} {deckColorLabel(openDeck).toUpperCase()} · {deckColors(openDeck).length > 1 ? 'HYBRIDE' : 'MONO'}</span><h2>{openDeck.name}</h2><p>{openDeck.archetype ?? (openDeck.maison ? 'Composé dans votre atelier.' : null)}</p></div>
@@ -5769,6 +5769,50 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <span><b>{openDeck.cardIds.length}</b><small>cartes</small></span>
                   <span className={openValidation.ok ? 'is-valid' : 'is-invalid'}><b>{openValidation.ok ? '✓' : '!'}</b><small>{openValidation.ok ? 'validé' : (openValidation.raisons ?? [openValidation.raison]).filter(Boolean).join(' · ')}</small></span>
                 </div>
+                <div className="rpg-deck-detail__actions">
+                  {openDeck.maison ? (
+                    <>
+                      <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'edition', id: openDeck.id }); }}>
+                        Modifier
+                      </button>
+                      <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'copie', deck: openDeck }); }}>
+                        Dupliquer
+                      </button>
+                      <button
+                        type="button"
+                        className="rpg-menu-button rpg-deck-detail__delete"
+                        onClick={() => {
+                          if (!suppressionEnCours) { setSuppressionEnCours(true); return; }
+                          play('erreur');
+                          onSupprimerDeckMaison(openDeck.id);
+                          setSuppressionEnCours(false);
+                          setOpenDeckId(null);
+                          setConfirmation({ supprime: true });
+                        }}
+                      >
+                        {suppressionEnCours ? 'Confirmer la suppression' : 'Supprimer'}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'copie', deck: openDeck }); }}>
+                      Copier et modifier
+                    </button>
+                  )}
+                </div>
+                {openDeck.migrationSorts?.length > 0 && (
+                  <p className="rpg-deck-detail__note">
+                    Sorts devenus capacités : {openDeck.migrationSorts.map(({ retire, ajoute }, index) => (
+                      <span key={`${retire}-${index}`}>{index ? ' · ' : ''}{cardById(retire)?.name ?? retire} → {ajoute ? (cardById(ajoute)?.name ?? ajoute) : 'place à compléter dans l’atelier'}</span>
+                    ))}. Les remplacements utilisent uniquement votre collection.
+                  </p>
+                )}
+                {openJouable ? (
+                  <button type="button" className="rpg-menu-button rpg-menu-button--primary rpg-deck-detail__play" onClick={() => { play('select'); jouerAvec(openDeck); }}>
+                    ⚔ Jouer avec ce deck <span aria-hidden="true">→</span>
+                  </button>
+                ) : (
+                  <p className="rpg-deck-detail__note">Ce deck n’est pas jouable ({(openValidation.raisons ?? [openValidation.raison]).filter(Boolean).join(' · ')}) : il ne peut pas être sélectionné ni joué.</p>
+                )}
                 <RpgDeckLecture deck={openDeck} onOpenCard={onOpenCardPreview} />
                 <div className="rpg-deck-detail__list-heading"><h3>Liste des cartes</h3><span>{openCards.length} références · quantités incluses</span></div>
                 <div className="rpg-deck-list-panel">
@@ -5797,50 +5841,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     </section>
                   ))}
                 </div>
-                <div className="rpg-deck-detail__actions">
-                  {openDeck.maison ? (
-                    <>
-                      <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'edition', id: openDeck.id }); }}>
-                        ✎ Modifier dans l'atelier
-                      </button>
-                      <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'copie', deck: openDeck }); }}>
-                        ⧉ Dupliquer
-                      </button>
-                      <button
-                        type="button"
-                        className="rpg-menu-button rpg-deck-detail__delete"
-                        onClick={() => {
-                          if (!suppressionEnCours) { setSuppressionEnCours(true); return; }
-                          play('erreur');
-                          onSupprimerDeckMaison(openDeck.id);
-                          setSuppressionEnCours(false);
-                          setOpenDeckId(null);
-                          setConfirmation({ supprime: true });
-                        }}
-                      >
-                        {suppressionEnCours ? 'Confirmer la suppression' : 'Supprimer'}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" className="rpg-menu-button" onClick={() => { play('menu'); setAtelier({ mode: 'copie', deck: openDeck }); }}>
-                      ⧉ Copier pour l'adapter dans l'atelier
-                    </button>
-                  )}
-                </div>
-                {openDeck.migrationSorts?.length > 0 && (
-                  <p className="rpg-deck-detail__note">
-                    Sorts devenus capacités : {openDeck.migrationSorts.map(({ retire, ajoute }, index) => (
-                      <span key={`${retire}-${index}`}>{index ? ' · ' : ''}{cardById(retire)?.name ?? retire} → {ajoute ? (cardById(ajoute)?.name ?? ajoute) : 'place à compléter dans l’atelier'}</span>
-                    ))}. Les remplacements utilisent uniquement votre collection.
-                  </p>
-                )}
-                {openJouable ? (
-                  <button type="button" className="rpg-menu-button rpg-menu-button--primary rpg-deck-detail__play" onClick={() => { play('select'); jouerAvec(openDeck); }}>
-                    ⚔ Jouer avec ce deck <span aria-hidden="true">→</span>
-                  </button>
-                ) : (
-                  <p className="rpg-deck-detail__note">Ce deck n’est pas jouable ({(openValidation.raisons ?? [openValidation.raison]).filter(Boolean).join(' · ')}) : il ne peut pas être sélectionné ni joué.</p>
-                )}
               </section>
             )}
           </main>
