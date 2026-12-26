@@ -14,7 +14,7 @@ import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
-import RpgFicheVictoire, { LigneCredits } from './RpgFicheVictoire.jsx';
+import RpgFicheVictoire, { LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
 import RpgChargementEtage from './RpgChargementEtage.jsx';
@@ -16768,8 +16768,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 legende={vainqueur === 'joueur'
                   ? 'Cartes posées et victoire'
                   : vainqueur === 'sorcier'
-                    ? 'Duel perdu — les cartes posées comptent quand même.'
-                    : 'Double chute — les cartes posées comptent quand même.'}
+                    ? 'Duel perdu, mais vos cartes posées comptent'
+                    : 'Double chute, mais vos cartes posées comptent'}
               />
             );
           const illustrationsFin = illustrationsGagnees.length > 0 && (
@@ -16816,29 +16816,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </button>
               </div>
             );
+          const vieFin = !victoire && duel.sorcier.pv > 0 && <VieAdverse pv={duel.sorcier.pv} pvMax={duel.sorcier.pvMax} />;
           const tourFin = etageHistoire ? etageHistoireParId(etageHistoire.id)?.tour : null;
           const resumeFin = tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
           return (
-            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win rpg-victoire' : ' rpg-overlay--loss'}${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
-              {victoire ? (
-                <RpgFicheVictoire titre={titreFin} texte={texteFin} etage={etageHistoire}
-                  image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
-                  surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
-                  ascension={resumeFin} actions={actionsFin}>
-                  {(gainsFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{xpFin}</div>}
-                  {illustrationsFin}
-                  {bilanFin}
-                </RpgFicheVictoire>
-              ) : (
-                <>
-                  <h2 id="rpg-fin-duel-titre">{titreFin}</h2>
-                  <p>{texteFin}</p>
-                  {bilanFin}
-                  {xpFin}
-                  {illustrationsFin}
-                  {actionsFin}
-                </>
-              )}
+            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
+              <RpgFicheVictoire defaite={!victoire} titre={titreFin} texte={texteFin} etage={etageHistoire}
+                image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
+                surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
+                ascension={resumeFin} actions={actionsFin}>
+                {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}
+                {illustrationsFin}
+                {bilanFin}
+              </RpgFicheVictoire>
             </div>
           );
         })()}
