@@ -30,11 +30,11 @@ test('Haldor : trois niveaux et trois Furies, images et activation débloquées 
    await page.waitForSelector('[data-niveau="3"] .rpg-evolution-niveau');
    const formes=await page.evaluate(()=>[...document.querySelectorAll('section[data-niveau]')].map(el=>{
     const image=el.querySelector('.rpg-hover-card-preview__face > img');
-    return {niveau:el.querySelector('.rpg-evolution-niveau').textContent,src:image.src,chargee:image.complete&&image.naturalWidth===768,mots:[...el.querySelectorAll('.rpg-hover-card-preview__face [data-effet]')].map(e=>e.dataset.effet).sort(),activation:Boolean(el.querySelector('.rpg-hover-card-preview__face .rpg-eclair-activation')),texte:el.textContent};
+    return {niveau:el.querySelector('.rpg-evolution-niveau')?.textContent??null,src:image.src,chargee:image.complete&&image.naturalWidth===768,mots:[...el.querySelectorAll('.rpg-hover-card-preview__face [data-effet]')].map(e=>e.dataset.effet).sort(),activation:Boolean(el.querySelector('.rpg-hover-card-preview__face .rpg-eclair-activation')),texte:el.textContent};
    }));
    for(let i=0;i<6;i++){
     const n=i%3+1,furie=i>=3;
-    assert.equal(formes[i].niveau,`Niv. ${n}`);assert.ok(formes[i].chargee,formes[i].src);
+    assert.equal(formes[i].niveau,n>1?`Niv. ${n}`:null);assert.ok(formes[i].chargee,formes[i].src);
     assert.match(formes[i].src,new RegExp(`haldor-elu-des-tempetes${n>1?'-niveau-'+n:''}${furie?'-furie':''}\\.jpg`));
     assert.equal(formes[i].activation,n===3);
     assert.deepEqual(formes[i].mots,n===1?['furie']:n===2?['fauchage','furie']:['envol','fauchage','furie','tribut']);

@@ -5,7 +5,7 @@
  * node tools/make-son-montee-niveau.mjs --verifier # vérifie sa reproductibilité
  *
  * Ancien son, gardé à côté de celui que joue l'évolution des créatures
- * (`make-son-evolution-creature.mjs`, `montee_niveau_creature`).
+ * (`evolution-creature.mp3`, `montee_niveau_creature`).
  *
  * Calé sur l'ancienne animation de 2 s :
  *  - 0 → 0,44 s   un souffle d'énergie monte en tourbillonnant (bruit filtré

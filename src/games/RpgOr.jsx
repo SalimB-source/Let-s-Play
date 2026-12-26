@@ -15,10 +15,12 @@ export function rpgCoutCarteAffiche(carte, entite = null) {
 export function ManaCost({ carte, compact = false, entite = null }) {
   if (!carte || carte.cost == null || carte.kind === 'terrain' || carte.structure) return null;
   const cout = rpgCoutCarteAffiche(carte, entite);
-  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${cout} pièce${cout > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}` : ''}`}>
+  const niveau = carte.evolution ? rpgNiveauEvolution(carte, entite) : 0;
+  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${cout} pièce${cout > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${niveau} sur ${carte.evolution.niveaux.length}` : ''}`}>
     <img className="rpg-mana-cost__piece" src={piece} alt="" aria-hidden="true" draggable="false" />
     <b>{cout}</b>
-    {carte.evolution && <span className="rpg-card__niveau-evolution rpg-evolution-niveau" aria-label={`Niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}`}>Niv. {rpgNiveauEvolution(carte, entite)}</span>}
+    {/* Le niveau 1 est l'état de départ : seul un niveau gagné s'affiche. */}
+    {niveau > 1 && <span className="rpg-card__niveau-evolution rpg-evolution-niveau" aria-label={`Niveau ${niveau} sur ${carte.evolution.niveaux.length}`}>Niv. {niveau}</span>}
   </span>;
 }
 
