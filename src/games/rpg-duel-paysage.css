@@ -5,16 +5,16 @@
  * une taille, changer une mesure ci-dessous : ne pas ajouter de bloc plus bas
  * ni dans une autre feuille, c'est ainsi que les blocs se recouvraient.
  *
- *   main adverse │◉ vie : une ligne         │        │ menu
- *   piles, or    │ fond puis front adverses │ Struct.│ actions du moment
+ *   main adverse │┃ distance adverse        │        │ menu
+ *   piles, or    │◉ mêlée adverse           │ Struct.│ actions du moment
  *                │                          │ Site   │
  *   ─────────────┼───── milieu de l'écran ──┼────────┤
- *   piles, etc.  │ front puis fond du joueur│ Struct.│ tour, Fin du tour
- *   main         │◉ vie : une ligne         │ Site   │ Let's Talk
+ *   piles, etc.  │◉ mêlée du joueur         │ Struct.│ tour, Fin du tour
+ *   main         │┃ distance du joueur      │ Site   │ Let's Talk
  *
- * Le champ est centré sur l'écran. Couché, c'est la hauteur qui manque : deux
- * lignes de vie l'encadrent, le reste se partage en deux bandes égales, et
- * chaque bande en deux rangées. Une carte ne peut donc jamais sortir de sa
+ * Le champ est centré sur l'écran. Couché, c'est la hauteur qui manque : la
+ * vie (┃) et le portrait (◉) se dressent à gauche du champ, toute la hauteur se
+ * partage en deux bandes égales, et chaque bande en deux rangées. Une carte ne peut donc jamais sortir de sa
  * bande. Les réserves prennent la taille d'une carte et les mêmes rangées.
  * Le pendant à la souris est `rpg-duel-disposition-pc.css`.
  */
@@ -40,13 +40,12 @@
        largeur d'une main chargée : le reste va au portrait. */
     --pay-identite: min(
       clamp(136px, 24vw, 300px),
-      calc(var(--pay-bandeau-gauche) - var(--pay-bord) - var(--pay-avatar) - 6px),
+      calc(var(--pay-rail-gauche) - var(--pay-bord) - 4px),
       max(160px, calc(var(--pay-face) - var(--pay-bas) + 8px)));
     --pay-actions: clamp(104px, 17vw, 164px);
-    /* La vie de chaque joueur : une ligne fine au bord de l'écran, contre le
-       champ. Le trait est plus mince que la ligne, qui porte le chiffre. */
-    --pay-bandeau: clamp(16px, 4vh, 24px);
-    --pay-trait: clamp(7px, 2vh, 12px);
+    /* La vie : une barre debout, dont le sang est plus mince que la monture. */
+    --pay-bandeau: clamp(17px, 4.8vh, 28px);
+    --pay-trait: clamp(9px, 2.4vh, 14px);
     --pay-marge-haut: max(4px, env(safe-area-inset-top, 0px));
     --pay-marge-bas: max(4px, env(safe-area-inset-bottom, 0px));
     /* Le cimetière et le deck : ils grandissent avec l'écran, et laissent sous
@@ -56,7 +55,7 @@
     --pay-face: calc(var(--pay-hauteur) / 2 - 4px - var(--pay-pile));
     --pay-pile-carte: calc((var(--pay-pile) - 17px) * .8);
     --pay-piles-largeur: max(calc(2 * var(--pay-pile-carte) + 29px), calc(var(--pay-identite) * .64));
-    /* Le portrait : un médaillon au bout de la barre. */
+    /* Le portrait : un médaillon au pied de la barre, sur la rangée de mêlée. */
     --pay-avatar: clamp(40px, 12vh, 64px);
     --rpg-avatar-height: var(--pay-avatar);
     /* La main : deux rangées de trois ; au-delà de six cartes, les rangées
@@ -68,8 +67,8 @@
       calc((var(--pay-face) - var(--pay-bas) - 8px) / 2.5));
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
     --rpg-touch-hand: 0px;
-    --pay-tete: calc(var(--pay-marge-haut) + var(--pay-bandeau) + 4px);
-    --pay-pied: calc(var(--pay-marge-bas) + var(--pay-bandeau) + 4px);
+    --pay-tete: calc(var(--pay-marge-haut) + 3px);
+    --pay-pied: calc(var(--pay-marge-bas) + 3px);
     --pay-mediane: 8px;
     --pay-rangs: 8px;
     /* L'écart entre mêlée et distance, icônes et médaillons compris. Il prend la
@@ -85,13 +84,13 @@
       calc((50vw - var(--pay-droite) - var(--pay-actions) - 24px) / 3)));
     /* Quatre cartes et leurs écarts, au milieu de l'écran. */
     --pay-champ: calc(4 * var(--pay-carte) + 32px);
-    --pay-bandeau-largeur: var(--pay-champ);
-    /* La vie glisse vers le champ, dans le vide que laissent les rangées. */
-    --pay-descente: clamp(0px, calc((var(--pay-bande) - 2.5 * var(--pay-carte) - var(--pay-ecart)) * .4), 14px);
     --pay-bandeau-gauche: calc((100vw - var(--pay-champ)) / 2);
+    /* Le rail de vie, contre le champ : la largeur du médaillon et de sa monture. */
+    --pay-rail: calc(var(--pay-avatar) * 1.24 + 1px);
+    --pay-rail-gauche: calc(var(--pay-bandeau-gauche) - var(--pay-rail));
     /* La colonne de la main, à mi-chemin entre le bord et le portrait. */
-    --pay-gauche: calc((var(--pay-bord) + var(--pay-bandeau-gauche) - var(--pay-avatar) - 4px - var(--pay-identite)) / 2);
-    --pay-colonne: calc(var(--pay-gauche) - var(--pay-bandeau-gauche));
+    --pay-gauche: calc((var(--pay-bord) + var(--pay-rail-gauche) - 4px - var(--pay-identite)) / 2);
+    --pay-colonne: calc(var(--pay-gauche) - var(--pay-rail-gauche));
     /* Les réserves : à mi-chemin entre le champ et les actions. */
     --pay-reserve-ecart: min(24px, calc((50vw - var(--pay-droite) - var(--pay-actions) - var(--pay-champ) / 2 - var(--pay-carte)) / 2));
     --rpg-field-card: var(--pay-carte);
@@ -215,80 +214,34 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small { display: none; }
 
-  /* ── La vie : une barre seule au-dessus du champ, une en dessous ──────── */
+  /* ── La vie : un rail debout à gauche du champ, une moitié par camp ───── */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate {
-    top: var(--pay-marge-haut);
+    /* Le portrait se pose au milieu de la rangée de mêlée ; la barre part de
+       lui et longe la rangée à distance (voir `rpg-vie-dark-fantasy.css`). */
+    --vie-axe: calc(var(--pay-avatar) * .62);
+    --vie-milieu: calc(var(--pay-carte) * .625);
+    --vie-portee: calc(var(--pay-carte) * 2.5 + var(--pay-ecart));
+    top: var(--pay-tete);
     right: auto;
     bottom: auto;
-    left: var(--pay-bandeau-gauche);
+    left: var(--pay-rail-gauche);
     display: block;
-    width: var(--pay-bandeau-largeur);
+    width: var(--pay-rail);
     max-width: none;
-    height: var(--pay-bandeau);
+    height: var(--pay-bande);
     margin: 0;
     transform: none;
     overflow: visible;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur {
     top: auto;
-    bottom: var(--pay-marge-bas);
+    bottom: var(--pay-pied);
   }
-  /* La barre est fine, le doigt ne l'est pas : la zone qui vise l'adversaire
-     déborde autour. Son portrait se touche aussi. */
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after {
-    content: '';
-    position: absolute;
-    inset: -8px -16px -5px;
-  }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie {
-    position: absolute;
-    /* Le bout gauche passe sous le médaillon. */
-    inset: 0 auto 0 calc(var(--pay-avatar) * -.15);
-    width: calc(100% + var(--pay-avatar) * .15);
-    min-width: 0;
-    margin: 0;
-    transform: none;
-    --rpg-vie-bar-width: 100%;
-    --rpg-vie-bar-height: 100%;
-  }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate .rpg-jauge-vie__rond {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate .rpg-jauge-vie__chiffre {
-    font-size: var(--pay-bandeau);
-    text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000, 0 0 6px #000;
-  }
-
-  /* Le bouclier : au bout droit de la barre, loin du chiffre. */
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate .rpg-jauge-vie .rpg-wizard-plate__shield-value {
-    top: 50%;
-    right: 4px;
-    bottom: auto;
-    left: auto;
-    transform: translateY(-50%);
-  }
-
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > :is(.rpg-wizard-plate__pv, .rpg-wizard-plate__cible-adverse) { translate: 0 var(--pay-descente); }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur > .rpg-wizard-plate__pv { translate: 0 calc(-1 * var(--pay-descente)); }
-  /* Le portrait, incrusté au bout gauche de la barre. */
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__avatar {
-    position: absolute;
-    z-index: 3;
-    inset: calc(var(--pay-avatar) * .09 + 1px) auto auto calc(var(--pay-avatar) * -.9);
-    width: var(--pay-avatar);
-    height: var(--pay-avatar);
-    margin: 0;
-    transform: none;
-  }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar { top: auto; bottom: calc(var(--pay-avatar) * .09 + 1px); }
 
   /* ── L'identité : à gauche, sur la rangée des piles ───────────────────── */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
     position: absolute;
-    inset: calc(var(--pay-face) - var(--pay-marge-haut)) auto auto calc(var(--pay-colonne) + var(--pay-piles-largeur) + 4px);
+    inset: calc(var(--pay-face) - var(--pay-tete)) auto auto calc(var(--pay-colonne) + var(--pay-piles-largeur) + 4px);
     box-sizing: border-box;
     height: var(--pay-pile);
     margin: 0;
@@ -296,7 +249,7 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur > .rpg-gold-counter {
     top: auto;
-    bottom: calc(var(--pay-face) - var(--pay-marge-bas));
+    bottom: calc(var(--pay-face) - var(--pay-pied));
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
     display: flex;
@@ -327,7 +280,7 @@
      ceux de l'adversaire au-dessus du milieu, ceux du joueur en dessous. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile {
     position: absolute;
-    top: calc(var(--pay-face) - var(--pay-marge-haut));
+    top: calc(var(--pay-face) - var(--pay-tete));
     bottom: auto;
     left: var(--pay-colonne);
     width: var(--pay-piles-largeur);
@@ -341,7 +294,7 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-zones-mobile__zone > small { bottom: 1px; font-size: 9px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur > .rpg-zones-mobile {
     top: auto;
-    bottom: calc(var(--pay-face) - var(--pay-marge-bas));
+    bottom: calc(var(--pay-face) - var(--pay-pied));
   }
   /* Cimetière, deck et or dans un seul cadre, comme sur PC. Porté par la
      plaque : il passe ainsi derrière les trois. */
@@ -349,7 +302,7 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: calc(var(--pay-face) - var(--pay-marge-haut) - 2px) auto auto calc(var(--pay-colonne) - 3px);
+    inset: calc(var(--pay-face) - var(--pay-tete) - 2px) auto auto calc(var(--pay-colonne) - 3px);
     box-sizing: border-box;
     width: calc(var(--pay-identite) + 6px);
     height: calc(var(--pay-pile) + 4px);
@@ -360,7 +313,7 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur::before {
     top: auto;
-    bottom: calc(var(--pay-face) - var(--pay-marge-bas) - 2px);
+    bottom: calc(var(--pay-face) - var(--pay-pied) - 2px);
     border-color: rgba(224, 184, 111, .8);
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate :is(.rpg-zones-mobile__zone, .rpg-gold-counter) {
@@ -376,7 +329,7 @@
 
   /* « réfléchit… » : juste au-dessus des piles adverses. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__thinking {
-    top: calc(var(--pay-face) - var(--pay-marge-haut) - 20px);
+    top: calc(var(--pay-face) - var(--pay-tete) - 20px);
     right: auto;
     left: var(--pay-colonne);
     white-space: nowrap;

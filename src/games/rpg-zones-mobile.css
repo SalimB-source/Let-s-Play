@@ -92,7 +92,8 @@
 .rpg-zones-mobile__cimetiere:focus-visible { outline: 2px solid #fff0a2; outline-offset: 2px; }
 
 @media (orientation: portrait) {
-  /* Avatar | PV | coffre | cimetière + deck. La réserve conserve sa propre
+  /* Avatar | PV | coffre | cimetière + deck ; au doigt, Structure et Site
+     remplacent l'avatar et les PV (voir en fin de feuille). La réserve conserve sa propre
      cible à droite, compactée sans modifier sa liste ni son fonctionnement. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate {
     grid-template-columns: var(--rpg-avatar-height) minmax(52px, 1fr) max-content minmax(64px, 84px);
@@ -226,4 +227,64 @@
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label strong { font-size: 9px; }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label small { font-size: 8px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-table-zones { display: none; }
+}
+
+/* Au doigt, debout : la vie et le portrait prennent la colonne à gauche des
+   créatures ; la Structure et le Site légendaire montent dans le bandeau, à la
+   place que la barre y libère. Les cartes gardent leur taille. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate {
+    --pay-avatar: calc(var(--rpg-sites-rail) * .98);
+    --pay-bandeau: clamp(17px, 5vw, 26px);
+    --pay-trait: clamp(9px, 2.6vw, 14px);
+    --vie-axe: calc(var(--rpg-sites-rail) / 2);
+    /* De la plaque au bord de la bande tourné vers le milieu du plateau. */
+    --vie-recul: calc(var(--rpg-touch-gap) + var(--rpg-portrait-field-band));
+    --vie-milieu: calc(var(--rpg-portrait-carte) * .625 + 2px - var(--vie-recul));
+    --vie-portee: calc(var(--rpg-portrait-carte) * 2.5 + 17px - var(--vie-recul));
+    grid-template-columns: calc(2 * var(--rpg-sites-rail) + 6px) minmax(0, 1fr) max-content minmax(64px, 84px);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur {
+    --vie-recul: calc(2 * var(--rpg-touch-gap) + var(--rpg-touch-hand) + var(--rpg-portrait-field-band));
+  }
+  /* Le rail adverse se touche aussi, sur toute la hauteur de sa bande. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + var(--rpg-touch-gap));
+    left: -4px;
+    width: calc(var(--rpg-sites-rail) + 6px);
+    height: var(--rpg-portrait-field-band);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux {
+    z-index: 10;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    align-self: center;
+    justify-self: start;
+    gap: 4px;
+    width: calc(2 * var(--rpg-sites-rail) + 4px);
+    height: auto;
+    margin-left: 6px;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux--ennemi { grid-area: haut; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux--joueur { grid-area: bas; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux > .rpg-sites-lateraux__slot {
+    position: relative;
+    display: block;
+    flex: 0 0 var(--rpg-sites-rail);
+    width: var(--rpg-sites-rail);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] .rpg-sites-lateraux__empty { align-content: start; padding-top: 8%; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] .rpg-sites-lateraux__empty > small { display: none; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] .rpg-sites-lateraux__label {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 10%;
+    font-size: clamp(5px, 1.45vw, 8px);
+    overflow-wrap: normal;
+    pointer-events: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] .rpg-sites-lateraux__slot:has(> .rpg-card--site) > .rpg-sites-lateraux__label { display: none; }
 }

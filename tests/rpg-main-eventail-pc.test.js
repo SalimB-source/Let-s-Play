@@ -24,7 +24,7 @@ function fixture(nombre, moba = false, vol = false, piles = true, mana = true) {
     if (!piles) return contenu;
     return `${index === 3 ? '<span class="rpg-hand__ecart"></span>' : ''}<span class="rpg-hand__pile">${contenu}${index === 1 ? '<span class="rpg-hand__pile-count">×3</span>' : ''}</span>`;
   }).join('');
-  const portrait = `<span class="rpg-wizard-plate__avatar"></span><span class="rpg-gold-counter"><img class="rpg-gold-counter__piece" src="" alt=""><strong class="rpg-gold-counter__montant" data-chiffres="2">12</strong><span class="rpg-gold-counter__revenu"><span class="rpg-gold-counter__revenu-long">Tour suivant : +3 or <small>de base</small></span><span class="rpg-gold-counter__revenu-court">Prochain<br>+3 or<br>de base</span><span class="rpg-gold-counter__revenu-portrait">Proch. +3</span></span></span><span class="rpg-wizard-plate__profile-name">Vous</span><span class="rpg-wizard-plate__pv rpg-jauge-vie">20 / 20</span>`;
+  const portrait = `<span class="rpg-wizard-plate__avatar"></span><span class="rpg-gold-counter"><img class="rpg-gold-counter__piece" src="" alt=""><strong class="rpg-gold-counter__montant" data-chiffres="2">12</strong><span class="rpg-gold-counter__revenu"><span class="rpg-gold-counter__revenu-long">Tour suivant : +3 or <small>de base</small></span><span class="rpg-gold-counter__revenu-court">Prochain<br>+3 or<br>de base</span><span class="rpg-gold-counter__revenu-portrait">Proch. +3</span></span></span><span class="rpg-wizard-plate__profile-name">Vous</span><span class="rpg-wizard-plate__pv rpg-jauge-vie"><span class="rpg-jauge-vie__rond"><span class="rpg-jauge-vie__chiffre">20</span></span></span>`;
   const hud = `<div class="rpg-wizard-plate rpg-wizard-plate--joueur">${portrait}</div><button class="rpg-ascension-placement rpg-ascension-placement--joueur rpg-ascension-zone">Ascension</button>${mana ? '<div class="rpg-terrains rpg-terrains--joueur rpg-flux-track rpg-flux-track--joueur"><span class="rpg-flux-track__bar"><b class="rpg-flux-track__reserve">3/5</b><span class="rpg-flux-track__slots">Mana</span></span></div>' : ''}`;
   const zones = `<div class="rpg-card-piles rpg-card-piles--player">${['graveyard', 'deck'].map((variant, i) => {
     const pile = `<div class="rpg-card-pile rpg-card-pile--${variant} is-clickable" role="button" tabindex="0"><span class="rpg-card-pile__stack"><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--top rpg-card-pile__card--back"></span></span><b>${i ? 24 : 3}</b><small>${i ? 'Paquet' : 'Cimetière'}</small></div>`;
@@ -32,7 +32,7 @@ function fixture(nombre, moba = false, vol = false, piles = true, mana = true) {
   }).join('')}</div>`;
   const main = moba
     ? `<div class="moba"><div class="moba__scoreboard"><div class="moba__player moba__player--joueur"><span class="moba__player-emblem">Vous</span><span class="moba__player-name">20 PV</span></div></div><section class="moba__hand"><div class="moba__hand-cards" style="--hand-count:${nombre}">${cartes}</div></section></div>`
-    : `<div class="rpg-battle" data-scene="duel" data-mode-mana="${mana ? 'essai' : 'classique'}"><div class="card-table">${hud}${zones}<div class="rpg-hand-dock"><div class="rpg-hand is-main-impaire" style="--hand-count:${nombre}"><span class="rpg-hand__cale-fantome"></span>${cartes}</div></div></div></div>`;
+    : `<div class="rpg-battle" data-scene="duel" data-mode-mana="${mana ? 'essai' : 'classique'}"><div class="card-table">${hud}${zones}<div class="card-row card-row--equipe" data-lignes="true"></div><div class="rpg-hand-dock"><div class="rpg-hand is-main-impaire" style="--hand-count:${nombre}"><span class="rpg-hand__cale-fantome"></span>${cartes}</div></div></div></div>`;
   return `<style>${css}</style><style>
     body { margin:0; }
     * { box-sizing:border-box; }
@@ -82,11 +82,11 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
         }
         // Le duel sur grand écran suit la disposition du mobile en paysage
         // (rpg-duel-disposition-pc.css) : piles,
-        // et or sur une même rangée au milieu, main en dessous ; la vie sous le champ,
-        // le portrait incrusté à son bout gauche.
+        // et or sur une même rangée au milieu, main en dessous ; la vie debout
+        // entre la main et le champ, le portrait à son pied, vers le milieu.
         if (!moba && width >= 1101) {
           const blocs = await page.evaluate(() => Object.fromEntries(Object.entries({
-            vie: '.rpg-wizard-plate--joueur', piles: '.rpg-card-piles--player', portrait: '.rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar',
+            vie: '.rpg-wizard-plate--joueur .rpg-jauge-vie__rond', champ: '.card-row--equipe', piles: '.rpg-card-piles--player', portrait: '.rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar',
             or: '.rpg-wizard-plate--joueur > .rpg-gold-counter', main: '.rpg-hand-dock',
           }).map(([nom, sel]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [nom, { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height }]; })));
           const detail = `${contexte} ${JSON.stringify(blocs)}`;
@@ -95,11 +95,11 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           // La troisième carte est visée : elle grossit sur place de quelques pixels.
           assert.ok(Math.max(...valeurs.map(c => c.right)) <= blocs.main.right + 8 && blocs.main.right < width * .3, `main dans la colonne gauche : ${detail}`);
           assert.ok(Math.min(...valeurs.map(c => c.top)) > blocs.piles.bottom && blocs.piles.top > height / 2 && blocs.piles.top - height / 2 < 20, `piles sous la ligne centrale, main en dessous : ${detail}`);
-          assert.ok(blocs.vie.w > blocs.vie.h * 12 && blocs.vie.left > blocs.main.right && height - blocs.vie.bottom < 20, `vie en ligne sous le champ : ${detail}`);
-          assert.ok(Math.abs(blocs.vie.left + blocs.vie.right - width) < 2, `champ centré sur l’écran : ${detail}`);
+          assert.ok(blocs.vie.h > blocs.vie.w * 5 && blocs.vie.left > blocs.main.right && blocs.vie.right < blocs.champ.left && blocs.vie.bottom <= height, `vie debout à gauche du champ : ${detail}`);
+          assert.ok(Math.abs(blocs.champ.left + blocs.champ.right - width) < 2, `champ centré sur l’écran : ${detail}`);
           assert.ok(blocs.piles.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, or : ${detail}`);
-          assert.ok(blocs.portrait.left > blocs.main.right && blocs.portrait.left < blocs.vie.left && blocs.portrait.right > blocs.vie.left && blocs.portrait.right - blocs.vie.left < blocs.portrait.w * .2, `portrait au bout gauche de la vie, hors de la main : ${detail}`);
-          assert.ok(Math.abs(blocs.portrait.w - blocs.portrait.h) < 1 && blocs.portrait.top < blocs.vie.top && blocs.portrait.bottom <= height, `médaillon entier : ${detail}`);
+          assert.ok(blocs.portrait.left > blocs.main.right && blocs.portrait.right < blocs.champ.left && Math.abs(blocs.portrait.left + blocs.portrait.right - blocs.vie.left - blocs.vie.right) < 2, `portrait dans l’axe de la vie, entre la main et le champ : ${detail}`);
+          assert.ok(Math.abs(blocs.portrait.w - blocs.portrait.h) < 1 && blocs.portrait.top > height / 2 && blocs.portrait.bottom > blocs.vie.top && blocs.portrait.bottom < blocs.vie.top + blocs.portrait.h * .3, `médaillon entier : ${detail}`);
           // Un seul cadre entoure les trois éléments, et eux seuls.
           const cadre = await page.evaluate(() => {
             const piles = document.querySelector('.rpg-card-piles--player'), r = piles.getBoundingClientRect(), c = getComputedStyle(piles, '::before');

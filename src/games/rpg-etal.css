@@ -160,10 +160,10 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
     /* La hauteur que les cartes peuvent prendre, auvent, étiquettes et boutons ôtés. */
     --etal-haut-carte: calc(var(--pay-face) - var(--pay-bas) - 4px - 11px - 19px - 40px);
-    /* La colonne s'élargit jusqu'au portrait, tant que quatre cartes y grandissent. */
+    /* La colonne s’élargit jusqu’au rail de vie, tant que quatre cartes y grandissent. */
     --pay-identite: min(
       clamp(136px, 28vw, 300px),
-      calc(var(--pay-bandeau-gauche) - var(--pay-bord) - var(--pay-avatar) - 6px),
+      calc(var(--pay-rail-gauche) - var(--pay-bord) - 4px),
       max(160px, calc(var(--etal-haut-carte) * 3.2 + 16px)));
     --rpg-main-largeur: min(calc((var(--pay-identite) - 16px) / 4), calc(var(--etal-haut-carte) / 1.25));
     --pay-pas: calc((var(--pay-identite) - 10px - var(--rpg-main-largeur)) / (var(--etal-cartes, 4) - 1));
