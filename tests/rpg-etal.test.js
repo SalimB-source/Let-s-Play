@@ -262,3 +262,14 @@ test('en ligne, l’amélioration passe par l’arbitre et se lit dans la vue', 
   assert.equal(rpgPvpVue(etat, 'joueur').joueur.etalNiveau, 2);
   assert.equal(etat.joueur.or, 0);
 });
+
+test('à l’étal et en main, l’illustration seule ; la colonne du téléphone couché s’élargit jusqu’au portrait', () => {
+  const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
+  assert.match(lire('RpgDuelPage.jsx'), /className="rpg-hand__img"[\s\S]{0,500}?<RpgCadreCarte carte=\{carte\} table \/>\s*<RpgBadgeEffetPassif carte=\{carte\} \/>/);
+  assert.match(lire('RpgMobaBoard.jsx'), /className="rpg-hand__img"[\s\S]{0,200}?<RpgCadreCarte carte=\{card\} table \/>/);
+  // L'aperçu et les cartes des boosters gardent leur texte.
+  assert.match(lire('RpgDuelPage.jsx'), /<RpgCadreCarte carte=\{carte\} entite=\{entite\} afficherActivation=\{false\} \/>/);
+  assert.match(lire('RpgFaceCarte.jsx'), /<RpgCadreCarte carte=\{carte\} afficherActivation=\{false\} complete \/>/);
+  const css = lire('rpg-etal.css');
+  assert.match(css, /--pay-identite: min\(\s*clamp\(136px, 28vw, 300px\),\s*calc\(var\(--pay-bandeau-gauche\) - var\(--pay-bord\) - var\(--pay-avatar\) - 6px\)/);
+});

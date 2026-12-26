@@ -24,7 +24,7 @@ test('toute carte porte le cadre Sablier, et rien sans carte', async () => {
   } finally { await vite.close(); }
 });
 
-test('la table montre l’illustration entière, le mulligan et les aperçus la carte avec son texte', async () => {
+test('la table et le mulligan montrent l’illustration entière, les aperçus la carte avec son texte', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
     const { TableCard, HoverCardPreview, RPG_RENDU_MOBA } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -45,7 +45,7 @@ test('la table montre l’illustration entière, le mulligan et les aperçus la 
         assert.ok(face.querySelector('.rpg-face-moderne__nom').textContent, id);
       }
       const mulligan = doc(React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte, index: 0, onBasculer: () => {} }));
-      assert.equal(mulligan.querySelector('.rpg-face-moderne').dataset.cadre, 'carte', id);
+      assert.equal(mulligan.querySelector('.rpg-face-moderne').dataset.cadre, 'table', id);
     }
   } finally { await vite.close(); }
 });
