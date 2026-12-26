@@ -504,3 +504,16 @@ test('fusion et chargement ne peuvent pas créer plus de trois coffres', () => {
   const ancien = new Date(Date.parse(debut) - 3600000).toISOString();
   assert.equal(fusionnerQuetes(a, { ...b, debutLe: ancien }).etat.debutLe, ancien, 'une synchronisation ne prolonge pas les 24 heures');
 });
+
+test('aucune quête ne demande une magie : plus aucune carte n’en est une', () => {
+  assert.equal(QUETES.some((quete) => quete.ecoute.type === 'magie-lancee'), false);
+});
+
+test('une fournée déjà tirée échange « Lancez 6 magies » contre une quête faisable', () => {
+  const etat = normaliserEtatQuetes(etatDuJour(['armes-3', 'magies-6', 'etage-1'], { 'magies-6': 2 }));
+  assert.deepEqual(etat.quetes, ['armes-3', 'cartes-20', 'etage-1']);
+  assert.equal(etat.progres['cartes-20'], 2);
+  assert.equal(progresserQuete(etat, { type: 'carte-jouee' }).progres['cartes-20'], 3);
+  const reclamee = normaliserEtatQuetes({ ...etat, quetes: ['armes-3', 'magies-6', 'etage-1'], reclamations: ['magies-6'] });
+  assert.deepEqual(reclamee.reclamations, ['cartes-20'], 'une quête déjà payée ne se paie pas deux fois');
+});

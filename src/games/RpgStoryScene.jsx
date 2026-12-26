@@ -559,7 +559,7 @@ export default function RpgStoryScene({
                       </dd>
                     </div>
                   </dl>
-                  <p className="rpg-narrative__note">Deck complet, PV pleins. Aucune limite de temps. Un duel interrompu par la fermeture de la page recommence ; votre récit reste sauvegardé.</p>
+                  <p className="rpg-narrative__note">Deck complet, PV pleins. Aucune limite de temps. Un duel interrompu par la fermeture de la page se reprend depuis l’accueil ; votre récit reste sauvegardé.</p>
                   {etagesVaincus.includes(etageId) && <p className="rpg-narrative__acquired">Vous avez déjà remporté ce duel. Vous pouvez continuer le récit sans le rejouer.</p>}
                 </>
               ) : (

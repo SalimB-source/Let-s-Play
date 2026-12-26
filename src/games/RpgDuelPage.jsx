@@ -284,6 +284,8 @@ import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgSonActivat
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
+import { effacerDuelSauve, preparerRepriseDuel } from './rpgDuelSauve.js';
+import { useDuelSauve } from './useDuelSauve.js';
 import RpgTonnerre from './RpgTonnerre.jsx';
 import { DUREE_TONNERRE, estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 import { blessureDuMarteau, MAITRE_DU_MARTEAU_ID, rpgFoudreSoundFor } from './rpgFoudreAudio.js';
@@ -8521,6 +8523,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     xpAvantDuelRef.current = { session: sessionDuelRef.current, xp: xpProfilRef.current };
     const tutoriel = options.tutoriel === true ? tutorielParId(options.tutorielId) : null;
     const modeTutoriel = Boolean(tutoriel);
+    // Un duel gardé sur l'appareil reprend sur une table remise à neuf : même
+    // préparation, mais l'état du moteur et les plateaux viennent de la copie.
+    const reprise = options.reprise ?? null;
+    // Une leçon laisse la copie intacte ; tout autre duel la remplace.
+    if (!reprise && !modeTutoriel) effacerDuelSauve();
     const deckEssai = deckManaEssaiParId(options.essaiManaId);
     const adversaireEssai = deckEssai ? adversaireManaEssai(deckEssai) : null;
     const etageId = deckEssai ? null : options.etageId !== undefined ? options.etageId : histoireEtageId;
@@ -8544,7 +8551,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setTutorielActif(modeTutoriel);
     setTutorielId(modeTutoriel ? tutoriel.id : null);
     allerEtapeTutoriel(modeTutoriel ? tutoriel.steps[0]?.id ?? null : null);
-    setDeckDuelId(deckEssai?.id ?? (modeTutoriel ? deckTutorielJoueur?.id ?? null : joueurDeck ? null : deckJoueurSelectionne?.id ?? null));
+    setDeckDuelId(reprise ? reprise.deckId : deckEssai?.id ?? (modeTutoriel ? deckTutorielJoueur?.id ?? null : joueurDeck ? null : deckJoueurSelectionne?.id ?? null));
     setDeckAdverseId(adversaireEssai?.id ?? deckAdverse?.id ?? deckTutorielAdverse?.id ?? null);
     // En Conquête (les étages des Tours), tout le champ utilise le décor de
     // l'adversaire : aucune frontière entre deux peintures, même si le joueur
@@ -8561,9 +8568,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       variantesFantaisistes: variantesPlateaux,
       plateauChoisi: modeTutoriel ? null : plateauChoisiDuProfil,
     });
-    const plateau = etageCourant ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau;
+    const plateau = (reprise && plateauParId(reprise.plateauId))
+      ?? (etageCourant ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau);
     setPlateauId(plateau.id);
-    setPlateauAdverseId(resolutionPlateaux.adversaire.plateau.id);
+    setPlateauAdverseId(((reprise && plateauParId(reprise.plateauAdverseId)) ?? resolutionPlateaux.adversaire.plateau).id);
     // `play()` doit partir directement du geste qui lance le duel : un effet
     // React différé peut être refusé par la politique d'autoplay du navigateur.
     // Toutes les tables ont leur piste — plus d'ambiance de tour pour démarrer
@@ -8599,7 +8607,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       });
     }
 
-    duelRef.current = rpgNouveauDuel({
+    duelRef.current = reprise ? preparerRepriseDuel(reprise) : rpgNouveauDuel({
       joueurDeck: cartesDeckJoueur,
       sorcierDeck: cartesDeckSorcier,
       // La Structure du deck joué ; sans choix, celle de son élément principal.
@@ -8633,7 +8641,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       appliquerManaInitialTutoriel(duelRef.current, tutoriel);
     }
     histoireVictoireMarqueeRef.current = null;
-    instantanePiocheRef.current = {
+    // Un duel repris n'a rien pioché : aucune carte ne vole à l'ouverture.
+    instantanePiocheRef.current = reprise ? null : {
       joueur: { deck: duelRef.current.joueur.deck.length + duelRef.current.joueur.main.length, main: 0 },
       sorcier: { deck: duelRef.current.sorcier.deck.length + duelRef.current.sorcier.main.length, main: 0 },
     };
@@ -8827,6 +8836,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         : 'egalite')
     : null;
   const vainqueur = vainqueurPvp ?? (duel ? rpgVainqueur(duel) : null);
+  const duelSauve = useDuelSauve({
+    duel, vainqueur, ecran, suivi: !modePvp && !tutorielActif, repos: !phase && !cibleEnCours && !combatEntrant,
+    etageId: histoireEtageId, deckId: deckDuelId, plateauId, plateauAdverseId,
+  });
   // Fin de duel : SEUL l'avatar du camp perdant éclate en morceaux. Le
   // gagnant reste intact ; en cas d'égalité les deux éclatent. Mouvement réduit
   // (réglage joueur ou système) : aucun éclat et l'écran de fin arrive de suite.
@@ -9645,6 +9658,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     lancerEtagePrepare(demande.etage.id);
   };
 
+  // « Reprendre » : le duel encore en mémoire, sinon celui gardé sur l'appareil.
+  const reprendreDuel = () => {
+    if ((duel && !vainqueur) || !duelSauve) { reprendrePartie(); return; }
+    unlockSfx();
+    setHistoireEtageId(duelSauve.etageId);
+    nouvellePartie({ etageId: duelSauve.etageId, deckId: duelSauve.deckId ?? undefined, reprise: duelSauve });
+    reprendrePartie();
+    sfxRef.current?.unlock();
+  };
+
   const demarrerPartie = (deckId) => {
     unlockSfx();
     jouerSfx('select');
@@ -9792,7 +9815,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // faire sous l'étagère des tours — « Retour aux tours » ramène au menu, pas
     // à une table finie. Le duel reste en mémoire pour son bilan et sa
     // cérémonie de palier ; il ne se propose simplement plus.
-    const partieReprenable = Boolean(duel) && !vainqueur;
+    const partieReprenable = (Boolean(duel) && !vainqueur) || Boolean(duelSauve);
     return (
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
@@ -9808,7 +9831,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           onStartManaEssai={demarrerEssaiMana}
           onStartTutorial={demarrerTutoriel}
           onStartCardGuide={() => setEcran('guide')}
-          onResumeGame={reprendrePartie}
+          onResumeGame={reprendreDuel}
           hasGame={partieReprenable}
           progressionHistoire={progressionHistoire}
           onStartEtage={demarrerEtage}
@@ -9820,6 +9843,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             // les verrous des tours (la collection locale est sinon dérivée).
             if (!sauverCollectionDistante(collection)) return false;
             libererDuelPourLecture();
+            effacerDuelSauve();
             effacerProgression();
             return true;
           }}
