@@ -854,6 +854,12 @@
       - 2 * var(--rpg-touch-pad) - env(safe-area-inset-bottom, 0px)
       - 6 * var(--rpg-touch-gap) - var(--rpg-touch-nav) - var(--rpg-touch-hand)
       - 2 * var(--rpg-avatar-nav) - 50px) / 2));
+    /* La carte posée : mesurée ici, le rail de vie s'aligne dessus. */
+    --rpg-portrait-carte: min(
+      calc(var(--rpg-field-card) * 1.10),
+      calc((100vw - 16px - var(--rpg-sites-rail) - var(--rpg-sites-field-gap)
+        - 4 * clamp(8px, 1.8vw, 12px)) / 4),
+      max(32px, calc((var(--rpg-portrait-field-band) - 15px - 8px) / 2.5)));
     grid-template-columns: var(--rpg-sites-rail) minmax(0, 1fr);
     grid-template-areas:
       "tete tete"
@@ -921,11 +927,7 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
     --rpg-lignes-card-gap: clamp(8px, 1.8vw, 12px);
-    --essai-colonne: min(
-      calc(var(--rpg-field-card) * 1.10),
-      calc((100vw - 16px - var(--rpg-sites-rail) - var(--rpg-sites-field-gap)
-        - 4 * var(--rpg-lignes-card-gap)) / 4),
-      max(32px, calc((var(--rpg-portrait-field-band) - var(--rpg-lignes-gap) - 8px) / 2.5)));
+    --essai-colonne: var(--rpg-portrait-carte);
   }
 
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {

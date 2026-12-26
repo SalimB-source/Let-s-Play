@@ -53,20 +53,21 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
   assert.match(regle('> .card-row--equipe'), basDuJoueur);
 });
 
-test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
-  assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-marge-haut\);\s*right: auto;\s*bottom: auto;\s*left: var\(--pay-bandeau-gauche\)/);
-  assert.match(regle('> .rpg-wizard-plate--joueur'), /top: auto;\s*bottom: var\(--pay-marge-bas\)/);
+test('un rail de vie par joueur borde le champ à gauche, sur la bande de son camp', () => {
+  assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-tete\);\s*right: auto;\s*bottom: auto;\s*left: var\(--pay-rail-gauche\)/);
+  assert.match(regle('> .rpg-wizard-plate'), /width: var\(--pay-rail\);[\s\S]*height: var\(--pay-bande\)/);
+  assert.match(regle('> .rpg-wizard-plate--joueur'), /top: auto;\s*bottom: var\(--pay-pied\)/);
   // Le cimetière et le deck restent dans la colonne de la main.
   assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /left: var\(--pay-colonne\)/);
-  assert.match(paysage, /--pay-tete: calc\(var\(--pay-marge-haut\) \+ var\(--pay-bandeau\) \+ 4px\)/);
-  assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ var\(--pay-bandeau\) \+ 4px\)/);
+  assert.match(paysage, /--pay-tete: calc\(var\(--pay-marge-haut\) \+ 3px\)/);
+  assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ 3px\)/);
 });
 
 test('le champ est centré sur l’écran, les infos des deux camps se font face au milieu', () => {
   assert.match(paysage, /--pay-bandeau-gauche: calc\(\(100vw - var\(--pay-champ\)\) \/ 2\)/);
   assert.match(regle('> .card-row'), /left: var\(--pay-bandeau-gauche\);\s*right: var\(--pay-bandeau-gauche\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /top: calc\(var\(--pay-face\) - var\(--pay-marge-haut\)\)/);
-  assert.match(regle('> .rpg-wizard-plate--joueur > .rpg-zones-mobile'), /bottom: calc\(var\(--pay-face\) - var\(--pay-marge-bas\)\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /top: calc\(var\(--pay-face\) - var\(--pay-tete\)\)/);
+  assert.match(regle('> .rpg-wizard-plate--joueur > .rpg-zones-mobile'), /bottom: calc\(var\(--pay-face\) - var\(--pay-pied\)\)/);
 });
 
 test('la main tient en bas à gauche, trois cartes par rangée', () => {
@@ -116,15 +117,18 @@ test('l’Ascension et le journal restent masqués en paysage', () => {
   assert.match(paysage, /\.rpg-ascension-zone, \.rpg-ascension-placement\),[^{]*\.rpg-console-log \{\s*display: none;/);
 });
 
-test('la vie est une barre fine, portrait incrusté au bout gauche ; l’or suit les piles', () => {
-  assert.match(paysage, /--pay-trait: clamp\(7px, 2vh, 12px\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /inset: 0 auto 0 calc\(var\(--pay-avatar\) \* -\.15\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__avatar'), /calc\(var\(--pay-avatar\) \* -\.9\);\s*width: var\(--pay-avatar\);\s*height: var\(--pay-avatar\)/);
+test('la vie est une barre debout, portrait sur la rangée de mêlée ; l’or suit les piles', () => {
+  const vie = readFileSync(new URL('../src/games/rpg-vie-dark-fantasy.css', import.meta.url), 'utf8');
+  // Le centre du portrait est celui de la rangée de mêlée : une demi-carte 4:5.
+  assert.match(regle('> .rpg-wizard-plate'), /--vie-milieu: calc\(var\(--pay-carte\) \* \.625\)/);
+  // La barre pivote, le chiffre reste droit, dans les deux camps.
+  assert.match(vie, /__rond\[class\] \{[^}]*rotate: -90deg/);
+  assert.match(vie, /--joueur\[class\] \.rpg-jauge-vie__rond\[class\] \{ rotate: 90deg; \}/);
+  assert.match(vie, /\.rpg-jauge-vie__chiffre \{\s*rotate: 90deg/);
+  assert.match(vie, /--joueur\[class\] \.rpg-jauge-vie__chiffre \{ rotate: -90deg; \}/);
   assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /var\(--pay-colonne\) \+ var\(--pay-piles-largeur\)/);
   // La colonne de la main laisse au médaillon la place qui le sépare du champ.
-  assert.match(paysage, /var\(--pay-bandeau-gauche\) - var\(--pay-bord\) - var\(--pay-avatar\) - 6px/);
-  // Barre fine, cible large : le doigt vise l'adversaire autour du trait.
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after'), /inset: -8px -16px -5px/);
+  assert.match(paysage, /var\(--pay-rail-gauche\) - var\(--pay-bord\) - 4px/);
 });
 
 test('une structure ou un site remplit sa case, à la taille des créatures', () => {
