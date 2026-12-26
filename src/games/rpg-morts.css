@@ -8,9 +8,21 @@
   /* L'horloge du dessin : même durée que DUREE_MORTS. */
   animation: rpg-morts-horloge calc(1.6s * var(--rpg-anim-scale, 1)) linear both;
 }
+.rpg-morts-penombre {
+  position: absolute;
+  z-index: 57;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgb(5, 4, 9);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
 @keyframes rpg-morts-horloge { from { opacity: 1; } to { opacity: .999; } }
 /* La toile peint la carte qui se défait : son fantôme ne sert plus que de
    repère, le temps de l'adieu. */
 .rpg-card-destruction-fx.is-mort-elementaire, .rpg-adieu-autonome.is-mort-elementaire { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .rpg-morts { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rpg-morts { display: none; } .rpg-morts-penombre { display: none; } }
 .rpg-battle.is-reduced .rpg-morts { display: none; }
+.rpg-battle.is-reduced .rpg-morts-penombre { display: none; }
