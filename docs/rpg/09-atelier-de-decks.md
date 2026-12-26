@@ -119,7 +119,8 @@ grille et la liste défilent, les actions restent sous la main.
 
 | Écran | Disposition |
 |---|---|
-| Ordinateur, tablette, téléphone couché | deux colonnes : les cartes, puis le deck et ses actions |
+| Ordinateur, tablette couchée | le même bandeau que sur téléphone (retour, nom, compte, « Enregistrer »), et les deux vues côte à côte |
+| Téléphone couché | deux colonnes serrées ; le bandeau est rangé dans les colonnes |
 | Téléphone et petite tablette debout (`UNE_VUE`, même seuil dans la feuille de style) | une vue à la fois ; en haut le retour, le nom, le compte et « Enregistrer » ; en bas « Voir mon deck » et « Compléter » |
 
 - **Toucher une carte l'ouvre en grand**, sans jamais modifier le deck.

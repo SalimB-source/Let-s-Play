@@ -4,7 +4,8 @@
    Ils couvrent le jeu. Seule la navigation latérale de l'ordinateur reste.
 
    Atelier, deux dispositions :
-   - deux colonnes (ordinateur, tablette ou téléphone couché) ;
+   - deux colonnes sous le même bandeau (ordinateur, tablette couchée) ;
+     le téléphone couché range le bandeau dans les colonnes ;
    - une vue à la fois (téléphone debout). Le seuil est celui de `UNE_VUE`
      dans `RpgDeckAtelier.jsx` : les changer ensemble.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -217,9 +218,18 @@
   .rpg-depart__corps { flex: 0 1 auto; }
 }
 
-/* ═══ L'ATELIER : DEUX COLONNES ═══ */
+/* ═══ L'ATELIER ═══ */
 
-.rpg-atelier__tete,
+/* Le même bandeau sur ordinateur et téléphone : retour, nom, compte, enregistrer. */
+.rpg-atelier__tete { display: flex; align-items: center; gap: 14px; flex: none; padding: 10px 16px; border-bottom: 1px solid var(--trait); background: var(--panneau); }
+.rpg-atelier__tete .rpg-atelier__nom { flex: 1 1 60px; max-width: 460px; margin-right: auto; padding: 0 4px; border-color: transparent; background: none; font-size: 21px; }
+.rpg-atelier__tete .rpg-atelier__nom:hover { border-color: var(--trait); }
+.rpg-atelier__tete .rpg-atelier__total { flex: none; }
+.rpg-atelier__tete :is(.rpg-atelier__total > i, .rpg-atelier__total-mot) { display: none; }
+.rpg-atelier__tete .rpg-atelier__principal { min-height: 44px; padding: 0 22px; }
+/* Tant que le deck est incomplet, l'action attendue est d'ajouter des cartes. */
+.rpg-atelier__tete .rpg-atelier__principal:not(.is-ready):not(:disabled) { border-color: var(--trait); background: #221f2c; }
+.rpg-atelier__toolbar .rpg-atelier__retour,
 .rpg-atelier__mobile-barre { display: none; }
 
 .rpg-atelier__panneaux {
@@ -411,7 +421,7 @@
 
 .rpg-atelier__deck { border-left: 1px solid var(--trait); background: var(--panneau); }
 .rpg-atelier__state { display: grid; gap: 12px; flex: none; padding: 12px 16px; border-bottom: 1px solid var(--trait); }
-.rpg-atelier__identite { display: grid; gap: 8px; }
+.rpg-atelier__identite { display: none; }
 .rpg-atelier__nom {
   width: 100%;
   min-width: 0;
@@ -551,6 +561,8 @@
 
 .rpg-atelier__actions { display: flex; gap: 8px; flex: none; margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--trait); }
 .rpg-atelier__actions > * { flex: 1 1 auto; }
+.rpg-atelier__actions .rpg-atelier__btn-done,
+.rpg-atelier__actions:not(:has(.rpg-atelier__completer)) { display: none; }
 
 .rpg-atelier__vide { grid-column: 1 / -1; display: grid; justify-items: center; gap: 10px; padding: 34px 16px; color: var(--or-doux); text-align: center; }
 .rpg-atelier__vide strong { color: var(--encre); font: 700 18px/1.2 Georgia, serif; }
@@ -630,6 +642,11 @@
 
 /* ═══ TÉLÉPHONE COUCHÉ : deux colonnes serrées, la hauteur va aux cartes ═══ */
 @media (max-height: 520px) and (orientation: landscape) {
+  .rpg-atelier__tete { display: none; }
+  .rpg-atelier__toolbar .rpg-atelier__retour { display: grid; }
+  .rpg-atelier__actions,
+  .rpg-atelier__actions:not(:has(.rpg-atelier__completer)) { display: flex; }
+  .rpg-atelier__actions .rpg-atelier__btn-done { display: block; }
   .rpg-atelier__panneaux { grid-template-columns: minmax(0, 1fr) clamp(250px, 34vw, 310px); }
   .rpg-atelier__toolbar { gap: 6px; padding: 4px 8px; }
   .rpg-atelier__toggles--couleurs { gap: 2px; }
@@ -640,7 +657,7 @@
   .rpg-atelier__filtres-avances ~ .rpg-atelier__cartes { display: none; }
   .rpg-atelier__cartes { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px 10px; padding: 8px 10px 14px !important; }
   .rpg-atelier__state { gap: 0; padding: 4px 8px; }
-  .rpg-atelier__identite { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .rpg-atelier__identite { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .rpg-atelier__nom { height: 40px; font-size: 16px; }
   .rpg-atelier__total > i,
   .rpg-atelier__total-mot,
@@ -661,13 +678,9 @@
 
 /* ═══ TÉLÉPHONE DEBOUT : une vue à la fois ═══ */
 @media (max-width: 560px), (max-width: 900px) and (orientation: portrait) {
-  .rpg-atelier__tete { display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 10px; border-bottom: 1px solid var(--trait); background: var(--panneau); }
-  .rpg-atelier__tete .rpg-atelier__nom { flex: 1 1 60px; padding: 0 4px; border-color: transparent; background: none; font-size: 17px; }
-  .rpg-atelier__tete .rpg-atelier__total { flex: none; }
-  .rpg-atelier__tete :is(.rpg-atelier__total > i, .rpg-atelier__total-mot) { display: none; }
-  .rpg-atelier__tete .rpg-atelier__principal { min-height: 44px; padding: 0 12px; font-size: 13px; }
-  /* Tant que le deck est incomplet, l'action attendue est d'ajouter des cartes. */
-  .rpg-atelier__tete .rpg-atelier__principal:not(.is-ready):not(:disabled) { border-color: var(--trait); background: #221f2c; }
+  .rpg-atelier__tete { display: flex; gap: 10px; padding: 8px 10px; }
+  .rpg-atelier__tete .rpg-atelier__nom { max-width: none; font-size: 17px; }
+  .rpg-atelier__tete .rpg-atelier__principal { padding: 0 12px; font-size: 13px; }
 
   .rpg-atelier__panneaux { grid-template-columns: minmax(0, 1fr); }
   .rpg-atelier[data-mobile-view="cartes"] .rpg-atelier__deck,
@@ -692,7 +705,8 @@
 
   .rpg-atelier__deck { border-left: 0; }
   .rpg-atelier__identite,
-  .rpg-atelier__actions { display: none; }
+  .rpg-atelier__actions,
+  .rpg-atelier__actions:not(:has(.rpg-atelier__completer)) { display: none; }
   .rpg-atelier__ligne { min-height: 52px; }
   .rpg-atelier__ligne-ouvrir > img { height: 52px; }
   .rpg-atelier__ligne-compte button { width: 44px; height: 48px; }
