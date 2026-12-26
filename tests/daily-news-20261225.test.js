@@ -60,7 +60,7 @@ test('édition du 25 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx', 'src/pages/EsportsNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-25'"), `${file}: Dec 25 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2026-12-26'"), `${file}: Dec 26 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/nintendo-pux-filiale-1er-avril-2027"'));
   assert.ok(read('src/main.jsx').includes('path="/news/esports/:slug"'), 'route esports générique');
   assert.ok(!read('public/sitemap.xml').includes('github.io'), 'sitemap : adresse officielle uniquement');

@@ -1,3 +1,4 @@
+import { dailyStories as stories20261226 } from '../news/daily/2026-12-26';
 import { dailyStories as stories20261225 } from '../news/daily/2026-12-25';
 import { dailyStories as stories20261224 } from '../news/daily/2026-12-24';
 import { dailyStories as esportsStories20261224 } from '../news/esports/2026-12-24-rattrapage';
@@ -65,6 +66,7 @@ import { getArticleGallery } from '../articleGalleries';
 import { getArticleTrailerEntry } from '../articleTrailers';
 
 const stories = {
+  ...stories20261226,
   ...stories20261225,
   ...stories20261224,
   // Actus esports ajoutées le 24.12.2026 au lancement de la rubrique.

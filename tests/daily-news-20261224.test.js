@@ -58,7 +58,7 @@ test('édition du 24 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-25'"), `${file}: Dec 25 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2026-12-26'"), `${file}: Dec 26 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/platinumgames-project-gg-en-pause-23-decembre"'));
   assert.ok(read('src/main.jsx').includes('path="/news/nintendo-switch-2-demos-gratuites-fetes-2026"'));
   assert.ok(!read('public/sitemap.xml').includes('github.io'), 'sitemap : adresse officielle uniquement');

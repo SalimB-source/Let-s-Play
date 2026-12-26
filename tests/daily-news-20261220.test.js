@@ -56,7 +56,7 @@ test('édition du 20 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-25'"), `${file}: Dec 25 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2026-12-26'"), `${file}: Dec 26 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/xbox-sorties-21-25-decembre-neuf-jeux"'));
   assert.ok(read('src/main.jsx').includes('path="/news/game-pass-bethesda-dlc-17-decembre"'));
   assert.ok(read('src/articleTrailers.js').includes('Muse Glimmer 1.5') || read('src/articleTrailers.js').includes('MUSE GLIMMER 1.5'));

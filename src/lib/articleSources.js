@@ -162,6 +162,10 @@ const officialDomains = [
   // site du groupe NBCUniversal, maison mère de Focus Features, et nasa.gov le
   // site de la NASA (blog officiel de la Station spatiale internationale).
   'nintendo.co.jp', 'honorofkings.com', 'nbcuniversal.com', 'nasa.gov',
+  // 26 décembre 2026 : iesf.org est le site de la Fédération internationale
+  // d'esport (IESF), organisatrice du World Esports Championship, dont
+  // wec.iesf.org publie les résultats officiels ; aucun contenu utilisateur.
+  'iesf.org',
 ];
 
 export function officialSourceUrl(value) {

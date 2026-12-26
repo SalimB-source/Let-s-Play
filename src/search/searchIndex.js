@@ -1,3 +1,4 @@
+import { dailyNewsListing as news20261226 } from '../news/daily/2026-12-26';
 import { dailyNewsListing as news20261225 } from '../news/daily/2026-12-25';
 import { dailyNewsListing as news20261224 } from '../news/daily/2026-12-24';
 import { dailyNewsListing as esportsNews20261224 } from '../news/esports/2026-12-24-rattrapage';
@@ -60,6 +61,7 @@ import { dailyNewsListing as dailyNewsListing20261016 } from '../news/daily/2026
 import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026-10-17';
 
 const news = [
+  ...news20261226.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...news20261225.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...news20261224.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...esportsNews20261224.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
