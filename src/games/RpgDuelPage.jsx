@@ -16583,7 +16583,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 >
                   <img className="rpg-hand__img" src={cardArt(carte)} alt="" aria-hidden="true" />
                   {rechercheVisuelle?.carteId === carteId && groupe.indices.includes(rechercheVisuelle.index) && <span key={rechercheVisuelle.token} className="rpg-trace-recherche" aria-hidden="true" />}
-                  {/* L'illustration seule, comme sur la table : le texte se lit dans l'aperçu. */}
                   <RpgCadreCarte carte={carte} table />
                   <RpgBadgeEffetPassif carte={carte} />
 
