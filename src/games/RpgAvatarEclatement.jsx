@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './rpg-avatar-eclatement.css';
 import { DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE, MARGE_TOILE, dessinerDestruction } from './rpgAvatarEclats.js';
 import { dureeAnimation } from './rpgAnimations.js';
+import { densiteFluide } from './rpgFluidite.js';
 
 /** Destruction de l'avatar du camp PERDANT, à la fin du duel.
  *
@@ -40,7 +41,7 @@ function ToileDestruction({ image }) {
     const imagePlateau = disque.parentElement?.querySelector(':scope > img');
     const coin = parseFloat(imagePlateau ? getComputedStyle(imagePlateau).borderTopLeftRadius : '') || 6;
     const cote = Math.max(largeur, hauteur) * (1 + 2 * MARGE_TOILE);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = densiteFluide(Math.min(2, window.devicePixelRatio || 1));
     toile.width = Math.round(cote * dpr);
     toile.height = Math.round(cote * dpr);
     toile.style.width = `${cote}px`;

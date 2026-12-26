@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { densiteFluide, mesurerPendantEffet } from './rpgFluidite.js';
 
 /** De combien chaque carte a bougé depuis le relevé : une morte n'a plus
  * d'élément, l'effet garde alors son ancienne place. */
@@ -43,7 +44,8 @@ export default function useToileTable(effet, { duree, pixels, cadrer, penombre, 
     if (plateau) for (const calque of [toile, voile]) if (calque) Object.assign(calque.style, { left: `${-marge.x}px`, top: `${-marge.y}px`, width: `${plateau.width}px`, height: `${plateau.height}px` });
     const w = toile.offsetWidth, h = toile.offsetHeight;
     if (!w || !h) return undefined;
-    const densite = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(pixels / (w * h)));
+    const densite = densiteFluide(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(pixels / (w * h))));
+    mesurerPendantEffet();
     const cadre = cadrer?.(effet, marge, { w, h }) ?? { x: 0, y: 0, w, h };
     if (cadrer) Object.assign(toile.style, { left: `${cadre.x - marge.x}px`, top: `${cadre.y - marge.y}px`, width: `${cadre.w}px`, height: `${cadre.h}px` });
     toile.width = Math.round(cadre.w * densite); toile.height = Math.round(cadre.h * densite);

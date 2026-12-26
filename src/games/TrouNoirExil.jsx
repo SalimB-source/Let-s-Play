@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { cardById, cardFrameColor } from './rpgCards.js';
 import { cardArt } from './rpgCardArt.js';
 import { dureeAnimation } from './rpgAnimations.js';
+import { densiteFluide } from './rpgFluidite.js';
 import { RpgEffetNefaste } from './RpgEffetNefaste.jsx';
 import planche from './assets/trou-noir.webp';
 import './rpg-trou-noir-exil.css';
@@ -159,7 +160,7 @@ export function TrouNoirExil({ effet, onTermine = null, effetNefaste = null }) {
       const largeur = hote.offsetWidth || 100;
       const hauteur = hote.offsetHeight || largeur * 1.25;
       const zone = { largeur: largeur * 3.1, hauteur: Math.max(largeur * 2.3, hauteur * 1.5) };
-      const densite = Math.min(2, window.devicePixelRatio || 1);
+      const densite = densiteFluide(Math.min(2, window.devicePixelRatio || 1));
       const calque = document.createElement('canvas');
       for (const c of [toile, calque]) { c.width = Math.round(zone.largeur * densite); c.height = Math.round(zone.hauteur * densite); }
       Object.assign(toile.style, { width: `${zone.largeur}px`, height: `${zone.hauteur}px` });

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { estErreurDeMorceau } from './chargementJeu.js';
 import { chargerMontageScene } from './rpgSceneModules.js';
+import { useFluidite } from './RpgFluidite.jsx';
+import { NIVEAU_MAX } from './rpgFluidite.js';
 import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
 
 /**
@@ -20,10 +22,15 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
-  const pausedRef = useRef(paused);
+  // Mode fluide : la scène s'allège, puis se fige sur une image.
+  const { niveau } = useFluidite();
+  const enPause = paused || niveau === NIVEAU_MAX;
+  const pausedRef = useRef(enPause);
+  const niveauRef = useRef(niveau);
   const [ready, setReady] = useState(false);
   const [diagnostic, setDiagnostic] = useState('');
-  pausedRef.current = paused;
+  pausedRef.current = enPause;
+  niveauRef.current = niveau;
 
   useEffect(() => {
     setReady(false);
@@ -48,6 +55,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
           terrainUrl: terrainModele ? `${import.meta.env.BASE_URL}${terrainModele.fichier}` : null,
+          allegement: niveauRef.current,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) { setReady(true); setDiagnostic(''); } },
           onUnavailable: (error) => {
@@ -84,7 +92,8 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     };
   }, [plateau.id, plateau.fichier, enabled, peintureFixe]);
 
-  useEffect(() => { sceneRef.current?.setPaused(paused); }, [paused]);
+  useEffect(() => { sceneRef.current?.setAllegement(niveau); }, [niveau]);
+  useEffect(() => { sceneRef.current?.setPaused(enPause); }, [enPause]);
 
   if (!enabled || peintureFixe) return null;
   return (

@@ -101,6 +101,7 @@ import { DUREE_MORTS, elementsDesMorts, mortsVisuelles } from './rpgMorts.js';
 import { DUREE_COUPS, coupsVisuels } from './rpgCoups.js';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import useDecorFige from './useDecorFige.js';
+import { RpgReglageFluidite, RpgReglageFluiditeDuel, useModeFluide } from './RpgFluidite.jsx';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
@@ -6142,6 +6143,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </button>
               </section>
 
+              <RpgReglageFluidite onSon={() => play('menu')} />
+
               <section className="rpg-settings__card" aria-label="Animations de la table">
                 <div className="rpg-settings__card-head">
                   <div>
@@ -8980,6 +8983,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || mortsVisibles.length || tempetesSableZone.length || gelMasseFx
     || projectilesVisibles.some(estTraitFeu));
   useDecorFige(tableRef, effetDeZoneEnCours);
+  useModeFluide(ecran === 'partie' || ecran === 'moba');
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -15431,6 +15435,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   </span>
                 </button>
               </div>
+              <RpgReglageFluiditeDuel />
               <VolumesDuel sonActif={sonActif} volumeSfx={volumeSfx} volumeVoix={volumeVoix} volumeMusique={volumeMusique}
                 changerVolumeSfx={changerVolumeSfx} changerVolumeVoix={changerVolumeVoix} changerVolumeMusique={changerVolumeMusique} />
               <button
