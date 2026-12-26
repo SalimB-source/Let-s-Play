@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { bossParId } from './rpgBossTours.js';
 import { GAINS, creditsLisible } from './rpgCredits.js';
 import { libellePacte } from './rpgDifficulteTours.js';
-import { GAINS_SEMAINE, TOTAL_SEMAINE, etageSemaineOuvert, gainsEtageSemaine, resumeTourSemaine } from './rpgTourSemaine.js';
+import { GAINS_SEMAINE, TOTAL_SEMAINE, creditsRestantsSemaine, etageSemaineOuvert, gainsEtageSemaine, resumeTourSemaine } from './rpgTourSemaine.js';
 import { AtlasIcon, BarreEtages, MonumentCarte } from './RpgConqueteCarte.jsx';
 import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-tour-etages.css';
@@ -16,6 +16,29 @@ export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className 
       <strong>Tour de la semaine</strong>
       {resume.complete ? <small>Conquise<span> · nouvelle tour lundi</span></small>
         : <small><span>{tour.regle.nom} · </span>{`${resume.vaincus}\u00a0/\u00a0${resume.total}`}</small>}
+    </button>
+  );
+}
+
+/** La grande carte de l'accueil : le prochain gardien, la règle, ce qui reste à
+ * gagner. Elle prend la place des adversaires sans figure détourée. */
+export function CarteTourSemaine({ tour, etagesSemaine, cardArt, onOuvrir }) {
+  const { vaincus, total, complete, prochainId } = resumeTourSemaine(tour, etagesSemaine);
+  const gardien = tour.etages.find((etage) => etage.id === prochainId) ?? tour.etages.at(-1);
+  return (
+    <button type="button" className="rpg-semaine-carte" data-tour-semaine={tour.semaine} onClick={onOuvrir}>
+      <img src={cardArt(gardien.avatar)} alt="" draggable="false" />
+      <strong className="rpg-semaine-carte__titre">Tour de la semaine</strong>
+      <span className="rpg-semaine-carte__texte">
+        <b>{complete ? 'Conquise' : tour.regle.nom}</b>
+        <span>{complete ? 'Nouvelle tour lundi' : tour.regle.texte}</span>
+        <span className="rpg-semaine-carte__pied">
+          <span className="rpg-semaine-carte__etages" role="img" aria-label={`${vaincus} étages déblayés sur ${total}`}>
+            {tour.etages.map(({ id }, i) => <i key={id} className={i < vaincus ? 'is-vaincu' : undefined} />)}
+          </span>
+          {!complete && <em>+{creditsLisible(creditsRestantsSemaine(tour, etagesSemaine))} crédits</em>}
+        </span>
+      </span>
     </button>
   );
 }

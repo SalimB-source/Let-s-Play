@@ -12,7 +12,7 @@ import { marquerEtageVaincu, progressionHistoireVide } from '../src/games/rpgSto
 import { RPG_STORY_TOURS, deckHistoire, etageHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   GAINS_SEMAINE, TOTAL_SEMAINE, etageJouableParId, etageSemaineOuvert, etageSemaineParId,
-  prochainEtageJouable, resumeTourSemaine, semaineCourante, tourDeLaSemaine,
+  creditsRestantsSemaine, prochainEtageJouable, resumeTourSemaine, semaineCourante, tourDeLaSemaine,
 } from '../src/games/rpgTourSemaine.js';
 
 const JOUR = 86_400_000;
@@ -170,4 +170,10 @@ test('le gardien joue ses tours sous chaque règle, boss compris', () => {
     }
     assert.ok(d.sorcier.toursRevenuOr >= 3, regle.id);
   });
+});
+
+test('l’accueil annonce ce qui reste à gagner, butin compris', () => {
+  const tour = tourDeLaSemaine(lundi(0));
+  const ids = tour.etages.map(({ id }) => id);
+  assert.deepEqual([0, 1, 2, 3].map((n) => creditsRestantsSemaine(tour, ids.slice(0, n))), [420, 380, 320, 0]);
 });
