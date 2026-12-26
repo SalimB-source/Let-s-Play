@@ -170,10 +170,9 @@ assert.match(readSource('../src/games/RpgDeckAtelier.jsx'), /carteReveleePar/, '
 
 // ── L'aperçu au doigt vaut aussi dans le créateur de deck ───────────────────────────────────
 // Le geste est délégué par la page au menu entier (l’atelier y vit) : il suffit que les
-// cartes de l’atelier portent leur `data-card-id` et que l’astuce annonce le geste au doigt.
+// cartes de l’atelier portent leur `data-card-id`.
 const atelierSource = readSource('../src/games/RpgDeckAtelier.jsx');
 const creationSource = readSource('../src/games/RpgDeckCreation.jsx');
-const choixSource = readSource('../src/games/RpgDeckModeChoice.jsx');
 const assistantSource = readSource('../src/games/RpgDeckAssistant.jsx');
 const autoSource = readSource('../src/games/rpgDeckAuto.js');
 const intentionSource = readSource('../src/games/rpgDeckIntention.js');
@@ -184,31 +183,13 @@ assert.match(atelierStock, /const validation = useMemo\(\(\) => rpgValiderDeckMa
   'la validation de l’atelier consulte le stock, pas le seul quota de rareté');
 assert.equal((atelierStock.match(/peutAjouterCarte\(carte\.id, cardIds, collection, exemplaires\)/g) ?? []).length, 3,
   'les trois portes d’ajout de l’atelier — ajout, grille, liste — lisent le même stock');
-assert.match(atelierStock, /const limite = plafondVisible\(collection, carte\.id, exemplaires\)/,
+assert.match(atelierStock, /plafondVisible\(collection, carte\.id, exemplaires\)/,
   'le plafond affiché dans la grille est celui du deck, pas le quota brut de la carte');
 assert.match(creationSource, /limiteDe: \(carte\) => \(carte \? plafondVisible\(collection, carte\.id, exemplaires\) : 0\)/,
   'la génération assistée compose dans le stock : un deck né assisté doit rester enregistrable');
 assert.match(creationSource, /genererDeckAssiste\(\{[\s\S]*?style,/,
   'le wrapper transmet le style choisi au moteur de génération');
 
-// ── Le seuil de création : deux portes, puis l'atelier ou l'assistant ────────────────────────
-assert.match(choixSource, /rpg-creation__carte--assiste/, 'la porte assistée est identifiée');
-assert.match(choixSource, /rpg-creation__carte--manuel/, 'la porte manuelle est identifiée');
-assert.equal((choixSource.match(/type="button"/g) ?? []).length >= 2, true, 'les deux portes sont de vrais boutons');
-assert.match(creationSource, /useState\(mode === 'nouveau' \? 'choix' : 'manuel'\)/,
-  'une création neuve passe par le seuil ; édition et copie ouvrent directement l’atelier');
-assert.match(creationSource, /onFermer=\{\(\) => setVue\('choix'\)\}/,
-  'annuler l’assistant ramène au seuil, pas à l’étagère');
-
-// ── L'assistant : l'invite de texte, puis les couleurs et le style ──────────────────────────
-assert.match(assistantSource, /id: 'idee'/, 'l’assistant s’ouvre sur l’invite de texte');
-assert.match(assistantSource, /id: 'couleurs'/, 'la deuxième étape reste le choix des couleurs');
-assert.match(assistantSource, /id: 'style'/, 'la troisième étape est le style de jeu');
-assert.doesNotMatch(assistantSource, /RPG_ASSISTANT_CREATURES|cartesPourEtape/,
-  'l’assistant ne fait plus choisir 4 créatures et 4 sorts');
-assert.match(assistantSource, /RPG_STYLES_JEU\.map/, 'les trois styles sont rendus depuis les profils du moteur');
-assert.match(assistantSource, /onGenerer\(\{ couleurs: \[\.\.\.couleurs\], style, intention: intentionCourante\(\) \}\)/,
-  'la génération reçoit les couleurs, le style et l’intention lue');
 assert.match(autoSource, /export const RPG_STYLES_JEU = \[/, 'les profils de style sont déclarés dans le moteur pur');
 assert.match(autoSource, /id: 'aggro'[\s\S]*?id: 'controle'[\s\S]*?id: 'mix'/,
   'les trois styles aggro, contrôle, mix sont déclarés dans cet ordre');
@@ -220,9 +201,7 @@ assert.match(assistantSource, /<textarea/, 'la demande s’écrit dans une zone 
 assert.match(assistantSource, /RPG_DEMANDES_EXEMPLES\.map/, 'des demandes d’exemple sont proposées');
 assert.match(assistantSource, /verifierIntention\(lireIntention\(texte, CATALOGUE\)/,
   'la demande est lue puis confrontée au catalogue et à la collection');
-assert.match(assistantSource, /rpg-assistant__lecture/, 'la lecture est montrée au joueur');
 assert.match(assistantSource, /lecture\.alertes\.map/, 'ce que l’IA n’a pas reconnu est dit, pas deviné');
-assert.match(assistantSource, /Choisir moi-même/, 'l’invite peut être passée : le parcours clic reste entier');
 assert.match(intentionSource, /export function lireIntention/, 'la lecture de la demande est une fonction pure');
 assert.match(intentionSource, /export function verifierIntention/, 'la lecture est vérifiée contre le catalogue');
 assert.match(intentionSource, /export const RPG_THEMES_DECK = \[/, 'le vocabulaire des thèmes est déclaré');
@@ -235,8 +214,6 @@ assert.match(autoSource, /intention = null,/, 'le moteur accepte une intention, 
 // ── L'atelier manuel minimaliste : filtres fins repliés, panneau allégé ─────────────────────
 assert.match(atelierSource, /rpg-atelier__toggle--filtres/, 'un seul bouton déploie les filtres avancés');
 assert.match(atelierSource, /aria-expanded=\{filtresAvances\}/, 'le bouton Filtres annonce son état aux lecteurs d’écran');
-assert.match(atelierSource, /rpg-atelier__mini-stats/, 'les chiffres du deck tiennent sur une ligne ténue');
-assert.match(atelierSource, /rpg-atelier__options/, 'la carte emblème est rangée dans des options repliées');
 assert.doesNotMatch(atelierSource, /RpgDeckAssistant|genererDeckAssiste/,
   'l’atelier manuel ne contient plus l’assistant : le choix se fait en amont');
 const collectionRules = readSource('../src/games/rpgCollection.js');
@@ -270,12 +247,7 @@ assert.equal((atelierSource.match(/data-card-id=/g) ?? []).length, 2,
   'les deux listes de l’atelier — bibliothèque et deck en cours — portent `data-card-id`');
 assert.match(pageSource, /data-scene="menu" onPointerDown=\{demarrerAppuiLongCarte\}/,
   'l’écran de menu — atelier compris — arme l’appui long d’aperçu');
-assert.match(atelierSource, /rpg-atelier__astuce/, 'l’atelier annonce le geste d’aperçu');
-assert.match(atelierCss, /\.rpg-atelier__astuce\s*\{[^}]*display:\s*none/,
-  'l’astuce reste masquée au pointeur fin : le survol ouvre déjà l’aperçu');
-assert.match(atelierCss, /@media \(pointer: coarse\)\s*\{[^{}]*\.rpg-atelier__astuce\s*\{\s*display:\s*block/,
-  'au doigt, l’astuce s’affiche');
 assert.match(battleCss, /\.rpg-battle \[data-card-id\] img,[\s\S]{0,120}\.rpg-battle img\[data-card-id\]\s*\{\s*-webkit-user-drag:\s*none/,
   'toute carte affichée — créateur de deck compris — refuse le drag natif de son illustration');
 
-console.log('✓ Atelier de decks : crate « Nouveau deck » → seuil assistée/manuelle, assistant couleurs → style (aggro, contrôle, mix) générant dans la collection, éditeur manuel minimaliste (filtres repliés, nom, emblème, cartes, validation live collection), brouillons enregistrables, decks maison jouables en duel libre, édition/renommage/suppression en deux temps, copie, compte Supabase et fusion d’appareils');
+console.log('✓ Atelier de decks : crate « Créer un deck » → écran de départ (éléments, style, idée) composant dans la collection, atelier (filtres repliés, nom, emblème, cartes, validation live collection), brouillons enregistrables, decks maison jouables en duel libre, édition/renommage/suppression en deux temps, copie, compte Supabase et fusion d’appareils');
