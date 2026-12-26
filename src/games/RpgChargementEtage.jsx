@@ -40,7 +40,7 @@ export default function RpgChargementEtage({ demande, onPret, onAnnuler }) {
       <div className="rpg-chargement-etage__texte">
         <span className="rpg-chargement-etage__surtitre">PRÉPARATION DU DUEL · 3 SECONDES</span>
         <h2 id={titreId}>{etage.nom}</h2>
-        <p id={conseilId} className="rpg-chargement-etage__conseil"><strong>Conseil de jeu</strong>{conseilChargementEtage(etage.id)}</p>
+        <p id={conseilId} className="rpg-chargement-etage__conseil"><strong>{tour.regle ? `Règle de la semaine : ${tour.regle.nom}` : 'Conseil de jeu'}</strong>{tour.regle?.texte ?? conseilChargementEtage(etage.id)}</p>
         <div className="rpg-chargement-etage__jauge" aria-hidden="true"><span /></div>
         <footer><span role="status">Le duel va commencer…</span><button type="button" onClick={() => callbacks.current.onAnnuler?.()}>Annuler</button></footer>
       </div>

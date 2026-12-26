@@ -1,5 +1,6 @@
 import { duelCardById } from './rpgCards.js';
 import { rpgNumeroTour } from './rpgInvocation.js';
+import { regleDuDuel } from './rpgReglesSemaine.js';
 import { rpgNiveauStructure, rpgOrDuNiveau, structuresEvolutives } from './rpgStructuresNiveaux.js';
 
 /** Revenu de base quand les Structures montent de niveau : il ne grandit pas. */
@@ -32,7 +33,7 @@ export function rpgToursRevenuOr(duel, cote = 'joueur') {
 
 /** Revenu garanti au tour personnel indiqué, hors sources et effets de cartes. */
 export function rpgRevenuDebutTourOr(duel, cote = 'joueur', tourPersonnel = rpgToursRevenuOr(duel, cote)) {
-  return structuresEvolutives(duel) ? RPG_REVENU_FIXE_OR : rpgRevenuBaseOr(tourPersonnel);
+  return (structuresEvolutives(duel) ? RPG_REVENU_FIXE_OR : rpgRevenuBaseOr(tourPersonnel)) + (regleDuDuel(duel).revenu ?? 0);
 }
 
 /** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.

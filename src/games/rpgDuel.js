@@ -13,6 +13,7 @@ import {
   rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
 } from './rpgEtal.js';
 import { rpgEffetsSite, rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { regleDuDuel, regleSemaineParId } from './rpgReglesSemaine.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
@@ -650,7 +651,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
  */
-export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false } = {}) {
+export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false, regle = null } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
   const identiteSorcier = essaiMana ? couleursManaEssai(sorcierDeck, sorcierCouleurs) : null;
@@ -666,6 +667,8 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
     // Les Structures évolutives (`rpgStructuresNiveaux.js`) : même principe.
     ...(essaiMana && structuresAuDepart ? { structuresEvolutives: true } : {}),
     ...(pvp ? { pvp: true } : {}),
+    // La règle de la Tour de la semaine (`rpgReglesSemaine.js`), pour les deux camps.
+    ...(!pvp && regleSemaineParId(regle) ? { regle } : {}),
     tour: 'joueur',
     numeroTour: 1,
     premierTour: true,
@@ -725,10 +728,18 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   // Le boss d'un dernier étage attend hors du paquet : l'IA seule peut le payer.
   if (!pvp && estBossTour(sorcierBoss)) duel.sorcier.reserveBoss = [sorcierBoss];
   hasardParDuel.set(duel, rng);
+  const regleActive = regleDuDuel(duel);
+  for (const camp of [duel.joueur, duel.sorcier]) {
+    camp.pv += regleActive.pv ?? 0;
+    camp.pvMax += regleActive.pv ?? 0;
+    camp.or += regleActive.or ?? 0;
+    if (regleActive.etal && etalActif(duel)) camp.etalNiveau = regleActive.etal;
+  }
+  if (regleActive.id) duel.log.push(`Règle de la semaine, ${regleActive.nom} : ${regleActive.texte}`);
   if (structuresEvolutives(duel)) {
     for (const [cote, deck, choix, couleurs] of [['joueur', joueurDeck, joueurStructure, joueurCouleurs], ['sorcier', sorcierDeck, sorcierStructure, sorcierCouleurs]]) {
       duel[cote].structure = creerEntiteCreature(duelCardById(rpgStructureDuDeck(deck, choix, couleurs)), duel);
-      Object.assign(duel[cote].structure, { emplacement: null, ready: true, niveauStructure: 1 });
+      Object.assign(duel[cote].structure, { emplacement: null, ready: true, niveauStructure: regleActive.structure ?? 1 });
       // Une Structure n'est jamais une carte du paquet.
       duel[cote].deck = duel[cote].deck.filter((id) => !duelCardById(id)?.structure);
     }
@@ -13606,6 +13617,11 @@ function commencerNouveauTour(duel) {
   duel.attaqueJouee = null;
   const camp = duel[duel.tour];
   // Efface aussi les anciennes réserves d'une partie sérialisée.
+  const { usure = 0 } = regleDuDuel(duel);
+  if (usure) {
+    camp.pv -= usure;
+    duel.log.push(`Sable brûlant : ${duel.tour === 'joueur' ? 'vous perdez' : 'le sorcier perd'} ${usure} PV.`);
+  }
   camp.mana = manaVide();
   camp.manaChoixEnAttente = false;
   camp.terrainPose = false;         // un nouveau terrain peut être posé (mode classique)

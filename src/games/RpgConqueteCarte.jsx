@@ -37,7 +37,7 @@ export function MonumentCarte({ tourId }) {
     data-tower-model={tourId} data-tower-detruite="non" />;
 }
 
-export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen }) {
+export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen, raccourci = null }) {
   const tours = bilan?.tours ?? [];
   const prochaine = prochaineTourCarte(tours);
   const active = tours.find(t => t.tour.id === selection) ?? prochaine ?? tours[0];
@@ -253,6 +253,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     <div className="rpg-atlas__barre">
       {pleinEcran && <button type="button" className="rpg-atlas__sortie" aria-label="Retour au menu" onClick={onExit}><AtlasIcon type="retour" /></button>}
       <div className="rpg-atlas__titre"><strong>Les terres de Bab El</strong><small>{bilan.terminees} / {tours.length} tours conquises</small></div>
+      {raccourci}
     </div>
     <div className="rpg-atlas__deblocage-annonce" role="status" aria-live="polite" aria-atomic="true">
       {deblocage && <span key={deblocage} className="rpg-atlas__deblocage-message"><AtlasIcon type="coche" /><span><small>TOUR DÉBLOQUÉE</small><strong>{tours.find(e => e.tour.id === deblocage)?.tour.nom}</strong></span></span>}

@@ -1,0 +1,29 @@
+/* La Tour de la semaine reprend l'écran des étages ; seule sa règle s'ajoute. */
+.rpg-etage-fiche .rpg-tour-semaine__regle { display: grid; gap: 2px; margin-bottom: clamp(8px, 2vh, 20px); padding: clamp(6px, 1.4vh, 12px) 12px; border: 1px solid #6fc7ff88; border-radius: 8px; background: #12303d99; }
+.rpg-tour-semaine__regle b { color: #f8ecd6; font: 500 clamp(16px, 1.5vw, 21px)/1.2 Georgia, serif; }
+.rpg-etage-fiche .rpg-tour-semaine__regle small { color: #a9dcf7; }
+.rpg-tour-semaine__regle span { color: #dfeaf0; font: 400 clamp(13px, 1vw, 15px)/1.4 system-ui; }
+
+/* Sur la carte de Conquête, à côté du titre. */
+.rpg-atlas__barre .rpg-semaine-raccourci { min-height: 44px; padding: 4px 14px; border: 1px solid #6fc7ff99; border-radius: 22px; background: #0c171bd9; color: #f6ecda; text-align: start; cursor: pointer; pointer-events: auto; }
+.rpg-atlas__barre .rpg-semaine-raccourci:hover { background: #2b3a3b; }
+.rpg-atlas__barre .rpg-semaine-raccourci:focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
+.rpg-atlas__barre .rpg-semaine-raccourci strong { display: block; font: 600 13px/1.25 system-ui; }
+.rpg-atlas__barre .rpg-semaine-raccourci small { display: block; color: #bfe3f6; font: 400 12px/1.25 system-ui; }
+
+/* Au téléphone, les modes de l'accueil se cachent : seule la Tour de la semaine
+ * n'a pas d'autre raccourci, elle reste donc sous l'affiche, en pastille. */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 540px) {
+  .rpg-accueil .rpg-accueil__modes:has(.rpg-accueil__mode--semaine) { display: flex; margin-top: calc(10 * var(--u)); }
+  .rpg-accueil .rpg-accueil__modes > :not(.rpg-accueil__mode--semaine) { display: none; }
+  .rpg-accueil .rpg-accueil__mode--semaine { position: relative; display: flex; align-items: baseline; gap: 7px; width: auto; min-width: 0; min-height: 0; padding: 6px 13px; border-radius: 18px; white-space: nowrap; }
+  .rpg-accueil .rpg-accueil__mode--semaine::before { content: ''; position: absolute; inset: -7px 0; }
+  .rpg-accueil .rpg-accueil__mode--semaine strong { font-size: 12px; }
+  .rpg-accueil .rpg-accueil__mode--semaine small { margin: 0; font-size: 12px; }
+}
+@media (orientation: portrait) {
+  .rpg-atlas__barre .rpg-semaine-raccourci { white-space: nowrap; }
+  .rpg-atlas__barre .rpg-semaine-raccourci small span { display: none; }
+  /* L'en-tête compte déjà les étages : la fiche garde la place pour le gain. */
+  .rpg-tour-semaine .rpg-etage-fiche__progression, .rpg-tour-semaine .rpg-etage-fiche__suivi [role="progressbar"] { display: none; }
+}
