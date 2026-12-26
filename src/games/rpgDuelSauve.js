@@ -11,7 +11,7 @@
  */
 import { cardById } from './rpgCards.js';
 import { rpgNoterCompteurEntites, rpgSyncCompteurEntites, rpgVainqueur } from './rpgDuel.js';
-import { etageHistoireParId } from './rpgStoryTours.js';
+import { etageJouableParId } from './rpgTourSemaine.js';
 import { ecrireProgression, effacerProgression, lireProgression } from '../lib/progressionScope.js';
 
 export const RPG_DUEL_SAUVE_STORAGE_KEY = 'letsplay_sablier_duel_v1';
@@ -63,7 +63,7 @@ export function chargerDuelSauve(storage, horloge = Date.now()) {
     const sauve = JSON.parse(brut);
     const valable = sauve?.version === RPG_DUEL_SAUVE_VERSION
       && horloge - sauve.le < DUREE_MAX_MS
-      && (!sauve.etageId || etageHistoireParId(sauve.etageId))
+      && (!sauve.etageId || etageJouableParId(sauve.etageId))
       && cartesConnues(sauve.duel) && duelSauvegardable(sauve.duel);
     return valable ? sauve : null;
   } catch {

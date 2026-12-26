@@ -6,6 +6,7 @@ import {
 import { RPG_DECKS_ARCHETYPES, convertirDeckSansTerrain } from '../src/games/rpgCards.js';
 import { rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { tourDeLaSemaine } from '../src/games/rpgTourSemaine.js';
 
 function casier() {
   const valeurs = new Map();
@@ -82,4 +83,14 @@ test('une copie abîmée, trop vieille ou d’un autre catalogue n’est pas pro
   assert.equal(ecrire((c) => { delete c.duel.sorcier; }), null);
   store.setItem(RPG_DUEL_SAUVE_STORAGE_KEY, '{');
   assert.equal(chargerDuelSauve(store), null);
+});
+
+test('un duel de la Tour de la semaine se reprend avec sa règle spéciale', () => {
+  const store = casier();
+  const tour = tourDeLaSemaine('2026-12-21');
+  const duel = { ...nouveau(), regle: tour.regle.id };
+  sauverDuel({ duel, etageId: tour.etages[0].id }, store);
+  const sauve = chargerDuelSauve(store);
+  assert.equal(sauve.etageId, tour.etages[0].id);
+  assert.equal(sauve.duel.regle, tour.regle.id);
 });
