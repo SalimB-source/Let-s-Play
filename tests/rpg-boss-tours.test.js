@@ -28,12 +28,12 @@ const tourSorcier = (options) => {
   return duel;
 };
 
-test('chaque tour a son boss à 10, au dernier étage seulement', () => {
+test('chaque tour a son boss à 8, au dernier étage seulement', () => {
   assert.equal(RPG_BOSS_CARTES.length, RPG_STORY_TOURS.length);
   for (const tour of RPG_STORY_TOURS) {
     const boss = bossDeTour(tour.id);
     assert.ok(boss, tour.id);
-    assert.equal(boss.cost, 10);
+    assert.equal(boss.cost, 8);
     assert.ok(boss.atk >= 5 && boss.atk <= 7 && boss.def >= 10, boss.id);
     assert.deepEqual(tour.etages.map((etage) => etage.boss ?? null),
       tour.etages.map((_, i) => (i === tour.etages.length - 1 ? boss.id : null)));
@@ -62,7 +62,7 @@ test('le boss attend hors de la main et du paquet, et y revient', () => {
   assert.deepEqual(sorcier.reserveBoss, ['titan-des-heures']);
 });
 
-test('dès qu’il a 10 or, le gardien annonce son boss', () => {
+test('dès qu’il a 8 or, le gardien annonce son boss', () => {
   const duel = tourSorcier();
   Object.assign(duel.sorcier, { or: RPG_BOSS_COUT, etalNiveau: RPG_ETAL_NIVEAU_MAX });
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
@@ -104,7 +104,7 @@ test('le gardien paie son boss avec son seul or, mis de côté tour après tour'
   // Une attaque mortelle en deux tours : l'épargne sert d'abord à survivre.
   duel.joueur.creatures = [entiteDe('dragon-du-brasier', 'joueur', 0, { atk: 40 })];
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 2), true);
-  // À 9 or, rien ne complète la somme ; à 10, le boss passe avant tout.
+  // À 7 or, rien ne complète la somme ; à 8, le boss passe avant tout.
   camp.or = RPG_BOSS_COUT - 1;
   rpgPreparerBossIA(duel, 'sorcier');
   assert.equal(camp.or, RPG_BOSS_COUT - 1);

@@ -4,7 +4,7 @@ import { cardArt } from './rpgCardArt.js';
 import './rpg-boss-reserve.css';
 
 /** Le boss d'un dernier étage, tant qu'il n'est pas en jeu : sa carte à la
- * dernière place de l'étal adverse et l'or du gardien sur les 10 qu'il coûte,
+ * dernière place de l'étal adverse et l'or du gardien sur les 8 qu'il coûte,
  * et les améliorations de l'étal qui le débloquent. Un appui ouvre sa fiche. */
 export default function RpgBossReserve({ duel, onOpen }) {
   const boss = bossEnReserve(duel, 'sorcier');

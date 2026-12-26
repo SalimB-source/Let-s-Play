@@ -6,7 +6,7 @@
  * puis améliore son étal deux fois, car le boss n'est jouable qu'avec un étal au
  * niveau maximal. Une fois le boss débloqué et sa Structure au niveau 4, il met de côté une part de son
  * revenu à chaque tour (`camp.epargneBoss`, un simple seuil sur `camp.or`) et
- * dépense le reste. À 10 or, le boss passe avant toute autre dépense. Ce module
+ * dépense le reste. À 8 or, le boss passe avant toute autre dépense. Ce module
  * ne fait que lire le duel.
  */
 import { cardById } from './rpgCards.js';

@@ -38,7 +38,7 @@ spécifique de la Tour Oubliée après le Sablier renversé.
 
 ### Le boss du dernier étage
 
-Le dernier étage de chaque tour a son boss : une carte de coût 10, 5 à 7
+Le dernier étage de chaque tour a son boss : une carte de coût 8, 5 à 7
 d’attaque et 10 à 15 de défense, jouée par la seule IA. Les douze cartes vivent dans
 `src/games/rpgBossTours.js` ; `ajouterBossTours` pose leur identifiant (`boss`)
 sur l’étage. Elles sont absentes de `RPG_DUEL_CARDS` : ni Souk, ni collection,
@@ -46,7 +46,7 @@ ni deck de joueur, ni PvP.
 
 - Le boss attend dans `duel.sorcier.reserveBoss`, hors du paquet et de l’étal.
   La table le montre, face visible, à la dernière place de l’étal adverse, avec
-  l’or du gardien sur 10.
+  l’or du gardien sur 8.
 - Le boss occupe une des quatre places de l’étal : le gardien a donc trois cartes
   en vente tant qu’il attend, quatre ensuite. Aucun gardien n’a plus de cartes que
   le joueur.
@@ -56,7 +56,7 @@ ni deck de joueur, ni PvP.
 - Boss débloqué et Structure au niveau 4 (ou à son 9ᵉ tour), il met de côté deux cinquièmes
   de son revenu à chaque tour (`epargneBoss`) et joue avec le reste. Son or reste
   visible, et il peut l’entamer si l’attaque adverse le tuerait en deux tours.
-- À 10 or, le boss passe avant tout autre achat. Si sa ligne est
+- À 8 or, le boss passe avant tout autre achat. Si sa ligne est
   pleine, le gardien sacrifie sa créature la plus faible.
 - Tout boss est Défenseur : il n’attaque ni le joueur ni ses créatures. Sa menace
   vient d’un effet activé, rechargé en trois tours. Il pèse sur la partie sans

@@ -253,7 +253,7 @@ test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’
   Object.assign(gardien.sorcier, { or: 5 });
   assert.equal(rpgAmeliorerEtalIA(gardien).ok, true);
   // Une fois débloqué et payable, il passe avant un renouvellement.
-  Object.assign(gardien.sorcier, { or: 10, etalNiveau: 3, main: [] });
+  Object.assign(gardien.sorcier, { or: 8, etalNiveau: 3, main: [] });
   assert.equal(rpgRenouvelerEtalIA(gardien).raison, 'boss');
 });
 
