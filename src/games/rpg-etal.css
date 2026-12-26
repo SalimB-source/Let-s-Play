@@ -63,9 +63,15 @@
 .rpg-etal__prix small { font-size: .62em; font-weight: 700; }
 .rpg-etal__prix.is-trop-cher { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #e0a98c; }
 .rpg-etal__prix.is-trop-cher img { filter: grayscale(.9); }
-/* Attaque et défense suivent la carte, petite à l'étal : le minimum de 20 px
-   des autres faces y couvrirait le texte. */
-:is(body, #carte-moderne) .rpg-etal .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat { --medaillon: max(13px, 23cqw); }
+/* Attaque et défense suivent la carte, petite à l'étal, et se partagent la part
+   que sa voisine laisse visible. */
+:is(body, #carte-moderne) .rpg-etal .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat { --medaillon: max(13px, min(31cqw, var(--pay-vue, 100cqw) * .48)); }
+/* L'éclair, le crâne ou la flèche tient au-dessus de l'étiquette du prix. */
+:is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card--img[class]:has(> .rpg-face-moderne) > .rpg-card__effet-badge { bottom: 1cqw; transform: translate(-50%, 0); }
+/* Serrées, chaque carte garde ses repères dans sa part visible : l'effet monte
+   au-dessus des deux valeurs, et le prix s'arrête où commence la voisine. */
+:is(body, #carte-moderne) .rpg-etal[class]:is([data-etal-cartes="5"], [data-etal-cartes="6"], [data-etal-cartes="7"]) .rpg-hand__card--img[class]:has(> .rpg-face-moderne) > .rpg-card__effet-badge { bottom: 38cqw; left: calc(var(--pay-vue, 100cqw) / 2); }
+.rpg-etal .rpg-hand__card:not(.rpg-card-flight) > .rpg-etal__prix { right: auto; width: min(100%, var(--pay-vue, 100%)); font-size: min(var(--etal-texte), calc(var(--pay-vue, 100px) * .4)); }
 
 /* Le prix est sur l'étiquette : la pièce de la carte ferait doublon. Le niveau
    d'une carte évolutive, rangé dans le même bloc, reste affiché. */
@@ -150,12 +156,17 @@
 }
 /* Téléphone couché : les cartes sur une rangée, le bouton dessous. */
 @media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
-  .rpg-battle--touch .rpg-etal { --etal-auvent: 11px; --etal-prix: 13px; --etal-texte: 11px; }
+  .rpg-battle--touch .rpg-etal { --etal-auvent: 11px; --etal-prix: 15px; --etal-texte: 12px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
-    --rpg-main-largeur: min(
-      calc((var(--pay-identite) - 22px) / 4),
-      calc((var(--pay-face) - var(--pay-bas) - 4px - 11px - 17px - 40px) / 1.25));
-    --pay-pas: calc((var(--pay-identite) - 14px - var(--rpg-main-largeur)) / (var(--etal-cartes, 4) - 1));
+    /* La hauteur que les cartes peuvent prendre, auvent, étiquettes et boutons ôtés. */
+    --etal-haut-carte: calc(var(--pay-face) - var(--pay-bas) - 4px - 11px - 19px - 40px);
+    /* La colonne s'élargit jusqu'au portrait, tant que quatre cartes y grandissent. */
+    --pay-identite: min(
+      clamp(136px, 28vw, 300px),
+      calc(var(--pay-bandeau-gauche) - var(--pay-bord) - var(--pay-avatar) - 6px),
+      max(160px, calc(var(--etal-haut-carte) * 3.2 + 16px)));
+    --rpg-main-largeur: min(calc((var(--pay-identite) - 16px) / 4), calc(var(--etal-haut-carte) / 1.25));
+    --pay-pas: calc((var(--pay-identite) - 10px - var(--rpg-main-largeur)) / (var(--etal-cartes, 4) - 1));
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal .rpg-hand[class] {
     --pay-pas: inherit;
@@ -165,12 +176,12 @@
     align-content: stretch;
     align-items: start;
     gap: 0;
-    padding: calc(var(--etal-auvent) + 2px) 7px 5px;
-    background: var(--etal-tablette) 0 calc(var(--rpg-main-largeur) * 1.25) / 100% 17px no-repeat content-box;
+    padding: calc(var(--etal-auvent) + 2px) 5px;
+    background: var(--etal-tablette) 0 calc(var(--rpg-main-largeur) * 1.25) / 100% 19px no-repeat content-box;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal .rpg-hand[class] > :is(.rpg-hand__card:not(.rpg-card-flight), .rpg-hand__pile, .rpg-hand__flight-placeholder) { margin-bottom: 0; }
   .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-etal__actions { position: absolute; inset: auto 7px 1px; gap: 4px; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-etal__actions { position: absolute; inset: auto 5px 1px; gap: 4px; }
   .rpg-battle--touch .rpg-etal .rpg-etal__bouton { min-height: 34px; padding: 2px 4px; gap: 2px 4px; }
   /* Deux lignes au plus : le prix se range à droite des coûts, sous le nom. */
   .rpg-battle--touch .rpg-etal .rpg-etal__bouton { display: grid; grid-template-columns: auto auto; gap: 1px 5px; }
@@ -206,6 +217,12 @@
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-hand > :is(.rpg-hand__card, .rpg-hand__pile, .rpg-hand__flight-placeholder):not(.rpg-card-flight) { justify-self: start; margin-bottom: calc(var(--etal-prix) + 4px); }
   .rpg-battle--touch .rpg-etal .rpg-hand .rpg-hand__card:not(.rpg-card-flight) { --hand-fan-step: 0deg; --hand-fan-drop: 0px; }
+  /* Au-delà, elles se serrent, et la dernière garde sa largeur : elle ne passe
+     pas sur les boutons. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-etal:is([data-etal-cartes="5"], [data-etal-cartes="6"], [data-etal-cartes="7"]) .rpg-hand[class] { grid-template-columns: repeat(calc(var(--hand-count) - 1), minmax(0, 1fr)) var(--rpg-main-largeur) 74px; }
+  .rpg-battle--touch .rpg-etal:is([data-etal-cartes="5"], [data-etal-cartes="6"], [data-etal-cartes="7"]) .rpg-hand__card { --pay-vue: calc((100vw - 106px - var(--rpg-main-largeur)) / (var(--hand-count) - 1) - 2px); }
+  /* Quatre cartes tiennent côte à côte : la défense reprend le coin droit. */
+  :is(body, #carte-moderne) .rpg-battle--touch .rpg-etal:not([data-etal-cartes="5"], [data-etal-cartes="6"], [data-etal-cartes="7"]) .rpg-hand .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat--def { right: .6cqw; bottom: .6cqw; left: auto; }
   .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
   .rpg-battle--touch .rpg-etal .rpg-etal__actions { flex-direction: column; gap: 3px; align-self: end; margin-bottom: 2px; }
   .rpg-battle--touch .rpg-etal .rpg-etal__bouton { flex: none; min-height: 46px; padding: 2px; gap: 1px 4px; font-size: 11px; text-align: center; }
@@ -234,7 +251,7 @@
   .rpg-battle--touch .rpg-etal-adverse { --etal-auvent: 11px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal-adverse.rpg-etal-adverse {
     --adverse-carte: var(--rpg-main-largeur);
-    --adverse-bord: 7px;
+    --adverse-bord: 5px;
     --adverse-tablette: 14px;
     top: auto;
     bottom: calc(var(--pay-hauteur) - var(--pay-face) + 5px);

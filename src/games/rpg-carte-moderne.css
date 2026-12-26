@@ -1,10 +1,11 @@
 /* ── La face « Sablier » ─────────────────────────────────────────────────────
    Une carte se lit de haut en bas : l'illustration dans la chambre haute, le
    nom au col, le texte sur le sable de la chambre basse. Sur la table, la même
-   silhouette encadre l'illustration entière et le texte disparaît.
+   silhouette encadre l'illustration entière et le texte disparaît ; à l'étal,
+   en main et au mulligan aussi : le texte se lit dans l'aperçu.
    Le dessin vient de `rpgCadreSablier.js`, percé d'une fenêtre au-dessus de
    l'illustration. Toutes les mesures suivent la largeur de la carte (`cqw`) :
-   la même face se lit en main, au mulligan, au catalogue et dans l'aperçu.
+   la même face se lit au catalogue, dans les boosters et dans l'aperçu.
 
    `:is(…, #carte-moderne)` ne désigne aucun élément réel : il donne à ces
    règles la priorité sur les réglages plus anciens. */
@@ -215,8 +216,8 @@
    Sur la table, un petit emblème posé sur l'éclat signale les seules créatures
    qui frappent à distance ; au corps à corps, rien. */
 :is(body, #carte-moderne) :has(> :is(.rpg-face-moderne, .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { display: none; }
-:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne[data-cadre='table'], .rpg-site-cube)) > .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) { --medaillon: max(24px, 31cqw); }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > .rpg-card__stat--atk > .rpg-stat-icon[data-stat-arc] {
+:is(body, #carte-moderne) :has(> :is(.rpg-face-moderne[data-cadre='table'], .rpg-site-cube)) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { --medaillon: max(24px, 31cqw); }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-hand__stat--atk) > .rpg-stat-icon[data-stat-arc] {
   position: absolute;
   /* Au-dessus de l'éclat, sans le toucher. */
   bottom: calc(100% + var(--medaillon) * .05);

@@ -2245,7 +2245,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeaveHoverHand?.(); }}>
           <button type="button" className={`moba__card moba__real-hand rpg-hand__card rpg-hand__card--img${creature ? ' rpg-hand__card--type-creature' : ''} rpg-hand__card--elem-${card.element} ${cardFrameClass(card)} ${cardMotifClass(card)}${mythiqueCreature ? ' is-mythique-creature' : ''}${selected ? ' is-selected is-targeting' : ''}${eteinte ? ' is-unplayable' : ' is-playable'}${specialementJouable ? ' is-special-ambush' : ''}`} style={{ '--rpg-frame-color': cardFrameColor(card) }} data-card-id={id} aria-disabled={disabled || undefined} aria-description={raison ?? undefined} draggable={Boolean(peutGlisserCarte)} onPointerDown={peutGlisserCarte ? (event) => glisserTactile(event, { type: 'creature', id }) : undefined} onDragStart={peutGlisserCarte ? (event) => glisserSouris(event, { type: 'creature', id }) : undefined} onDragEnd={finGlissement} aria-label={`${card.name}${magieFamille(card) ? `, ${magieFamilleInfo(card).label}` : ''}${card.cost != null ? `, coût imprimé ${card.cost}` : ''}, ${card.text || 'aucune capacité'}`}  aria-pressed={selected} onClick={() => { if (disabled) { expliquerCarte(id); return; } expliquerCarte(null); if (cibleRetourMoba) { setRetourMobaChoisi(retourMobaChoisi.includes(id) ? retourMobaChoisi.filter((x) => x !== id) : [...retourMobaChoisi, id]); return; } jouerCarte(id, index); }}>
             <img draggable="false" className="rpg-hand__img" src={cardArt(id)} alt="" aria-hidden="true" />
-            <RpgCadreCarte carte={card} />
+            <RpgCadreCarte carte={card} table />
+            <RpgBadgeEffetPassif carte={card} />
             <span className="rpg-hand__title"><ManaCost carte={card} showElement={false} /></span>
             {magieFamille(card) && <SortSceau carte={card} className="rpg-hand__sceau" />}
             <IconesCarte carte={card} className="rpg-card-icones--colonne rpg-card-icones--main" />
@@ -2353,7 +2354,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           <IconesCarte carte={rpgMobaCartePourApercu(card)} className="rpg-card-icones--colonne rpg-card-icones--mulligan-moba" />
         </div>;
       }
-      return <button type="button" autoFocus={index === 0} key={`${id}-${index}`} aria-pressed={choisi} className={`moba__mulligan-card${choisi ? ' is-selected' : ''}`} onClick={toggle}><img src={cardArt(id)} alt="" /><RpgCadreCarte carte={card} afficherActivation={false} /><RpgBadgeActivation carte={card} /><b>{card.name}</b><small>{choisi ? 'À ÉCHANGER' : card.cost != null ? `COÛT ${card.cost}` : cardTypeLine(card)}</small></button>;
+      return <button type="button" autoFocus={index === 0} key={`${id}-${index}`} aria-pressed={choisi} className={`moba__mulligan-card${choisi ? ' is-selected' : ''}`} onClick={toggle}><img src={cardArt(id)} alt="" /><RpgCadreCarte carte={card} table /><b>{card.name}</b><small>{choisi ? 'À ÉCHANGER' : card.cost != null ? `COÛT ${card.cost}` : cardTypeLine(card)}</small></button>;
     })}</div>{erreur && <p className="moba__error" role="alert">{erreur}</p>}<button type="button" className="moba__primary" onClick={confirmerMulligan}>{mulliganIndices.length ? `Échanger ${mulliganIndices.length} carte(s)` : 'Garder ma main'} →</button></div></div>}
 
     {apercuAnnonceOuvert && <section className={`rpg-annonce-sort moba__card-announcement${carteAnnonce.kind === 'magie' ? ' rpg-annonce-sort--magie' : ''}`} role="dialog" aria-modal="true" aria-label={`L’IA annonce ${carteAnnonce.name}. Cible : ${cibleAnnonce}.`} onKeyDown={clavierAnnonce}>

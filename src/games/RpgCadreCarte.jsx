@@ -16,7 +16,8 @@ import './rpg-cadrage-illustrations.css';
 installerZoomTexte();
 
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
- * carte posée : la silhouette encadre alors l'illustration entière, sans texte.
+ * carte posée, à l'étal ou en main : la silhouette encadre alors l'illustration
+ * entière, sans texte.
  * Toutes les faces sont en 4:5, en main et dans l'aperçu comme sur la table.
  * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin. */
 function RpgFaceModerne({ carte, entite = null, complete = false, table = false }) {
