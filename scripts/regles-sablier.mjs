@@ -34,6 +34,12 @@ if (process.argv.includes('--liste')) {
 } else {
   console.log(`${fichiers.length} fichiers de tests des règles`);
   for (const [nom, raison] of Object.entries(ECARTES)) console.log(`Écarté : ${nom} (${raison})`);
+  // Les mesures d'écran lancent le Chromium de @sparticuz/chromium. On l'extrait
+  // une fois ici : sinon plusieurs tests l'extrairaient en même temps.
+  if (!process.env.PUPPETEER_EXECUTABLE_PATH) {
+    const { default: chromium } = await import('@sparticuz/chromium');
+    await chromium.executablePath();
+  }
   const { status } = spawnSync(process.execPath, ['--test', '--test-reporter=dot', ...fichiers], { cwd: RACINE, stdio: 'inherit' });
   process.exitCode = status ?? 1;
 }

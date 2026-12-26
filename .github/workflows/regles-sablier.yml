@@ -61,5 +61,3 @@ jobs:
 
       - name: Les règles du jeu
         run: npm run check:regles
-        env:
-          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
