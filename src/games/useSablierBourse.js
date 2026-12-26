@@ -449,6 +449,7 @@ export function useSablierBourse({
     return {
       gain: suite.gain,
       butin: suite.butin ?? 0,
+      premiere: suite.premiere === true,
       xp: suite.xp ?? 0,
       niveaux: suite.niveaux ?? 0,
       evenement: suite.evenement,
