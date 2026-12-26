@@ -670,7 +670,7 @@ const RPG_CREATURE_CARDS_BASE = [
     element: 'braise', cost: 3, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Assassin', art: 'assassin-des-braises-voilees',
     infiltration: true, critiqueEnInfiltration: true,
-    text: 'Infiltration. Quand il frappe une créature alors qu’il est infiltré, son coup critique est garanti (100 %).',
+    text: 'Infiltration. Quand il frappe une créature alors qu’il est infiltré, son coup critique ×2 est garanti (100 %).',
     flavor: 'Une étincelle suffit quand personne ne regarde.',
   },
   {

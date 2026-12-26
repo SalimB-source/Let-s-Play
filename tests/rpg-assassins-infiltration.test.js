@@ -43,7 +43,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     test(`${mode} : effet de première frappe, puis aucune répétition hors Infiltration`, () => {
       const p = partie(moba, side, id);
       const r = p.attaque();
-      assert.equal(p.cible.pv, id === BRAISE ? 12 : 18);
+      assert.equal(p.cible.pv, id === BRAISE ? 16 : 18);
       if (id === NEIGE) assert.ok(p.cible.gelToursRestants > 0);
       else assert.ok(r.resume.critiques.some(c => c.entiteId === p.source.id && c.garanti));
       p.cible.gelToursRestants = 0;
@@ -52,7 +52,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
       assert.equal(p.cible.gelToursRestants, 0);
       p.source.infiltration = true;
       p.attaque();
-      assert.equal(p.cible.pv, avant - 2 - (id === BRAISE ? 8 : 2), 'une nouvelle Infiltration réactive la capacité');
+      assert.equal(p.cible.pv, avant - 2 - (id === BRAISE ? 4 : 2), 'une nouvelle Infiltration réactive la capacité');
       if (id === NEIGE) assert.ok(p.cible.gelToursRestants > 0);
     });
     test(`${mode} : aucun bonus contre le sorcier`, () => {
@@ -74,7 +74,7 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une fra
 for (const id of [NEIGE, BRAISE]) test(`entrée historique : ${id} conserve l’Infiltration de la frappe`, () => {
   const p = partie(false, 'joueur', id); p.d.tour = 'joueur';
   assert.ok(e.rpgAttaquerCreature(p.d, 'joueur', p.source.id, p.cible.id).ok);
-  assert.equal(p.cible.pv, id === BRAISE ? 12 : 18);
+  assert.equal(p.cible.pv, id === BRAISE ? 16 : 18);
   if (id === NEIGE) assert.ok(p.cible.gelToursRestants > 0);
 });
 for (const moba of [false, true]) for (const protection of ['bouclierLumiere', 'gel', 'zero']) test(`${moba ? 'Conquête' : 'Duel'} : pas de gel sans blessure (${protection})`, () => {
@@ -107,7 +107,7 @@ for (const id of [NEIGE, BRAISE]) test(`combat collectif historique : ${id} frap
   p.d.tour = 'joueur'; p.d.phase = 'principale'; p.cible.clairvoyance = true;
   const r = e.rpgLancerAttaque(p.d, 'joueur', [p.source.id], { [p.source.id]: [p.cible.id] });
   assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(p.cible.pv, id === BRAISE ? 12 : 18);
+  assert.equal(p.cible.pv, id === BRAISE ? 16 : 18);
   if (id === NEIGE) assert.ok(p.cible.gelToursRestants > 0);
   assert.equal(p.source.infiltration, false);
 });
