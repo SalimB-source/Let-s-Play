@@ -788,23 +788,8 @@
   perspective: 900px;
 }
 
-/* Les cartes simples ont déjà des transforms de combat et des animations :
-   la rotation individuelle ajoute le même rotateX(6deg) sans les remplacer.
-   Pour les piles et les cartes équipées, on incline le wrapper une seule fois
-   afin que la prisonnière, les armes et leurs boutons restent solidaires. */
-.rpg-battle[data-scene="duel"] .card-row > .rpg-card:not(.is-envol),
-.rpg-battle[data-scene="duel"] .card-row > :is(.rpg-card-prison, .rpg-card-stack) {
-  rotate: x 6deg;
-}
-/* L'Envol anime déjà la propriété rotate : utiliser transform pour la seule
-   carte volante sans wrapper, hors inclinaison de combat et cinématiques. */
-.rpg-battle[data-scene="duel"] .card-row > .rpg-card.is-envol:not(
-  [data-combat-tilted="true"], .is-down, .fx-enter, .fx-lunge, .fx-hit,
-  .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge
-) {
-  transform: rotateX(6deg);
-}
-
+/* Au repos, une carte posée reste à plat : inclinée, elle perdait en hauteur et
+   ne paraissait plus au format 4:5 de la main. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* Une carte simple conserve son survol existant ; une pile ou une arme
      monte avec son porteur, y compris lorsque son bouton reçoit le focus. */
@@ -823,39 +808,24 @@
     [data-combat-tilted="true"], .is-down, .fx-enter, .fx-lunge, .fx-hit,
     .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge
   ):is(:hover, :focus-visible) {
-    transform: translateY(-6px) rotateX(6deg);
+    transform: translateY(-6px);
   }
 }
 
 /* Au doigt, il n'y a pas de survol : le relief doit se lire dès le repos.
    Une ombre séparée n'écrase pas les contours de sélection et de combat. */
-.rpg-battle[data-scene="duel"].rpg-battle--touch .card-row > .rpg-card:not(.is-envol),
-.rpg-battle[data-scene="duel"].rpg-battle--touch .card-row > :is(.rpg-card-prison, .rpg-card-stack) {
-  rotate: x 16deg;
-}
-.rpg-battle[data-scene="duel"].rpg-battle--touch .card-row > .rpg-card.is-envol:not(
-  [data-combat-tilted="true"], .is-down, .fx-enter, .fx-lunge, .fx-hit,
-  .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge
-) {
-  transform: rotateX(16deg);
-}
 .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card > .rpg-relief-ombre {
   opacity: .8;
   box-shadow: 0 5px 8px 1px #000c;
   transition: none;
 }
 
-/* Effet 3D léger sur les cartes du plateau (desktop) */
-.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot {
-  perspective: 720px;
-}
+/* Survol d'une carte du plateau (ordinateur) */
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot > .rpg-card {
-  transform: rotateX(6deg);
-  transform-style: preserve-3d;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot:hover > .rpg-card:not(.is-attaquee) {
-  transform: rotateX(0deg) translateY(-6px) scale(1.04);
+  transform: translateY(-6px) scale(1.04);
 }
 
 /* Les piles accompagnent leur portrait sur le rail de gauche, en dehors des
