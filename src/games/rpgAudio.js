@@ -87,11 +87,11 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['card_draw', new URL('./assets/card-draw.wav', import.meta.url), 'cardDrawAudio'],
   // Cliquetis métallique court, produit hors ligne par tools/make-piece-or.mjs.
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
-  // Montée de niveau d'une créature, calée sur son animation (tools/make-son-montee-niveau.mjs).
+  // Ancien son de montée de niveau d'une créature (tools/make-son-montee-niveau.mjs).
   ['montee_niveau', new URL('./assets/montee-niveau.wav', import.meta.url), 'monteeNiveauAudio'],
-  // Évolution d'une créature, des deux camps : son fourni par le joueur
-  // (« level up, adult, fan 4 », MP3 48 kHz stéréo, 1,032 s).
-  ['montee_niveau_creature', new URL('./assets/level-up-creature.mp3', import.meta.url), 'monteeNiveauCreatureAudio'],
+  // Évolution d'une créature, des deux camps, et d'une Structure : quatre notes
+  // pincées qui montent (tools/make-son-evolution-creature.mjs).
+  ['montee_niveau_creature', new URL('./assets/evolution-creature.wav', import.meta.url), 'monteeNiveauCreatureAudio'],
   // Montée de niveau du joueur (profil) : son fourni par le joueur
   // (« level up, adult, fan 3 », MP3 48 kHz stéréo, 2,04 s).
   ['montee_niveau_joueur', new URL('./assets/level-up-joueur.mp3', import.meta.url), 'monteeNiveauJoueurAudio'],
@@ -235,8 +235,8 @@ const RPG_SFX_TABLE = {
   // grave quand la carte retombe (montee-niveau.wav, 2,9 s).
   montee_niveau: [{ kind: 'sample', at: 0, dur: 2.9, g: 1 }],
   // Chaque évolution de créature, la vôtre comme celle de l'adversaire
-  // (level-up-creature.mp3, fourni par le joueur, 1,032 s).
-  montee_niveau_creature: [{ kind: 'sample', at: 0, dur: 1.032, g: 1 }],
+  // (evolution-creature.wav, 1,6 s).
+  montee_niveau_creature: [{ kind: 'sample', at: 0, dur: 1.6, g: 1 }],
   // Montée de niveau du joueur (level-up-joueur.mp3, fourni par le joueur, 2,04 s).
   montee_niveau_joueur: [{ kind: 'sample', at: 0, dur: 2.04, g: 1 }],
   // Le sachet métallisé qui se déchire (0,62 s).

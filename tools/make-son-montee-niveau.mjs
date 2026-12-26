@@ -4,10 +4,10 @@
  * node tools/make-son-montee-niveau.mjs            # écrit le WAV livré
  * node tools/make-son-montee-niveau.mjs --verifier # vérifie sa reproductibilité
  *
- * Gardé à côté du son fourni pour l'évolution des créatures
- * (`level-up-creature.mp3`, `montee_niveau_creature`).
+ * Ancien son, gardé à côté de celui que joue l'évolution des créatures
+ * (`make-son-evolution-creature.mjs`, `montee_niveau_creature`).
  *
- * Calé sur l'animation (`rpg-evolution-levee`, 2 s) :
+ * Calé sur l'ancienne animation de 2 s :
  *  - 0 → 0,44 s   un souffle d'énergie monte en tourbillonnant (bruit filtré
  *                 dont la brillance s'ouvre, glissando discret) ;
  *  - 0,42 s       un tintement doux quand l'énergie atteint la carte ;
