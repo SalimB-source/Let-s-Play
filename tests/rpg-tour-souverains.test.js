@@ -24,7 +24,7 @@ test('six souverains distincts suivent la Tour Oubliée, tous avec l’IA termin
     assert.equal(etage.ia.niveau, 'oubliee');
     assert.equal(etage.atouts.pv, 20);
     assert.equal(etage.atouts.bouclier, undefined);
-    assert.ok(etage.atouts.main >= 2);
+    assert.equal(etage.atouts.main, undefined);
     assert.ok(cardById(etage.avatar));
   }
 });

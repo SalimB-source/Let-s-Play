@@ -7,7 +7,7 @@ import jpeg from 'jpeg-js';
 import { RPG_DUEL_CARDS, cardById, duelCardById, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { RPG_BOSS_CARTES, RPG_BOSS_COUT, bossDeTour, estBossTour } from '../src/games/rpgBossTours.js';
 import { RPG_ETAL_NIVEAU_MAX, rpgNiveauEtal } from '../src/games/rpgEtal.js';
-import { bossDebloque, depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
+import { bossDebloque, depensePermiseAvantBoss, epargneDuTour } from '../src/games/rpgBossIA.js';
 import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
@@ -70,7 +70,7 @@ test('dès qu’il a 10 or, le gardien annonce son boss', () => {
 
 test('avant son boss, le gardien achète et améliore sa Structure normalement', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 3, tresorBoss: 1 });
+  Object.assign(duel.sorcier, { or: 3 });
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 3), true);
   assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, false);
   let cartes = 0;
@@ -82,7 +82,6 @@ test('avant son boss, le gardien achète et améliore sa Structure normalement',
     for (let tour = 1; tour <= 4; tour += 1) {
       rpgFinDeTour(partie);
       assert.equal(partie.tour, 'sorcier');
-      assert.equal(partie.sorcier.tresorBoss ?? 0, tour - 1);
       cartes += rpgTourSorcierPreparationIA(partie, rng).length;
       rpgFinDeTour(partie);
     }
@@ -91,27 +90,53 @@ test('avant son boss, le gardien achète et améliore sa Structure normalement',
   assert.ok(cartes >= 1, 'aucune carte jouée');
 });
 
-test('le trésor complète l’or du gardien, puis le boss passe avant tout', () => {
+test('le gardien paie son boss avec son seul or, mis de côté tour après tour', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 3, tresorBoss: 7, etalNiveau: RPG_ETAL_NIVEAU_MAX });
-  assert.equal(orPourBoss(duel), RPG_BOSS_COUT);
+  const camp = duel.sorcier;
+  Object.assign(camp, { or: 4, etalNiveau: RPG_ETAL_NIVEAU_MAX, epargneBoss: 3 });
+  camp.structure.niveauStructure = 3;
+  assert.equal(epargneDuTour(duel, 'sorcier', 5), 0, 'la Structure passe d’abord');
+  camp.structure.niveauStructure = 4;
+  assert.equal(epargneDuTour(duel, 'sorcier', 5), 5);
+  assert.equal(epargneDuTour(duel, 'joueur', 5), 0);
+  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), true);
+  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 2), false);
+  // Une attaque mortelle en deux tours : l'épargne sert d'abord à survivre.
+  duel.joueur.creatures = [entiteDe('dragon-du-brasier', 'joueur', 0, { atk: 40 })];
+  assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 2), true);
+  // À 9 or, rien ne complète la somme ; à 10, le boss passe avant tout.
+  camp.or = RPG_BOSS_COUT - 1;
+  rpgPreparerBossIA(duel, 'sorcier');
+  assert.equal(camp.or, RPG_BOSS_COUT - 1);
+  assert.notEqual(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
+  Object.assign(duel, { annonce: null, fenetreReponse: false });
+  camp.or = RPG_BOSS_COUT;
   assert.equal(depensePermiseAvantBoss(duel, 'sorcier', 1), false);
-  assert.equal(rpgAmeliorerStructureIA(duel, 'sorcier').ok, false);
-  assert.equal(rpgPreparerBossIA(duel, 'sorcier').ok, true);
-  assert.deepEqual([duel.sorcier.or, duel.sorcier.tresorBoss], [RPG_BOSS_COUT, 0]);
   assert.equal(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
+  assert.equal(rpgSorcierResoudreAnnonce(duel).ok, true);
+  assert.equal(camp.or, 0);
+});
+
+test('au dernier étage, le gardien ne reçoit aucun or de plus que le joueur', () => {
+  const partie = nouveau();
+  for (let tour = 1; tour <= 6; tour += 1) {
+    assert.equal(partie.joueur.or, tour);
+    rpgFinDeTour(partie);
+    assert.equal(partie.sorcier.or, tour);
+    rpgFinDeTour(partie);
+  }
 });
 
 test('le boss attend un étal amélioré deux fois, que le gardien paie en chemin', () => {
   const duel = tourSorcier();
-  Object.assign(duel.sorcier, { or: 12, tresorBoss: 1 });
+  Object.assign(duel.sorcier, { or: 12, toursRevenuOr: 1 });
   assert.notEqual(rpgSorcierAnnonceSuivante(duel, () => 0.42)?.carteId, 'titan-des-heures');
   duel.annonce = null;
   duel.fenetreReponse = false;
-  for (const [tresorBoss, niveau] of [[2, 2], [3, 2], [4, 3]]) {
-    Object.assign(duel.sorcier, { or: 2, tresorBoss });
+  for (const [toursRevenuOr, niveau] of [[3, 1], [4, 2], [5, 2], [6, 3]]) {
+    Object.assign(duel.sorcier, { or: 2, toursRevenuOr });
     rpgPreparerBossIA(duel, 'sorcier');
-    assert.equal(rpgNiveauEtal(duel.sorcier), niveau, `trésor ${tresorBoss}`);
+    assert.equal(rpgNiveauEtal(duel.sorcier), niveau, `tour ${toursRevenuOr}`);
   }
   assert.equal(bossDebloque(duel), true);
 });

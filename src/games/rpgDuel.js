@@ -12,7 +12,7 @@ import {
   RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif,
   rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
 } from './rpgEtal.js';
-import { rpgEffetsSite, rpgNiveauStructure, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { rpgEffetsSite, rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
@@ -29,8 +29,7 @@ import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension, zoneDeJeu } from './rpgAscension.js';
 import { estBossTour } from './rpgBossTours.js';
-import { bossEnReserve, bossPayable, depensePermiseAvantBoss, etalDuBossEnRetard, victimePourPlaceDuBoss } from './rpgBossIA.js';
-import { RPG_BOSS_COUT } from './rpgBossTours.js';
+import { bossEnReserve, depensePermiseAvantBoss, epargneDuTour, etalDuBossEnRetard, victimePourPlaceDuBoss } from './rpgBossIA.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
 import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
@@ -1134,12 +1133,12 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
  * plateau soit vide ou non. La transition sérialisable n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
-  gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
-  // Le trésor du boss : 1 or par tour dès le deuxième, qui ne paie que lui (`rpgBossIA.js`).
   const camp = duel[duel.tour];
-  if (bossEnReserve(duel, duel.tour) && rpgToursRevenuOr(duel, duel.tour) >= 2) {
-    camp.tresorBoss = Math.min(RPG_BOSS_COUT, (camp.tresorBoss ?? 0) + 1);
+  // Un gardien de Tour met de côté une part de ce revenu pour son boss (`rpgBossIA.js`).
+  if (bossEnReserve(duel, duel.tour)) {
+    camp.epargneBoss = epargneDuTour(duel, duel.tour, montant + rpgOrDuNiveau(rpgNiveauStructure(camp.structure)));
   }
+  gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
 }
 /** L'or des Sites éveillés et des Structures du camp qui commence son tour. */
 function crediterProductionSites(duel) {
@@ -7977,24 +7976,16 @@ export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
 }
 
 /** Une étape vers le boss : améliorer l'étal qui le débloque, puis, quand il est
- * payable, ouvrir son trésor et lui faire place si sa ligne est pleine. À
+ * payable, lui faire place si sa ligne est pleine. À
  * rappeler tant qu'elle répond `ok`. */
 export function rpgPreparerBossIA(duel, cote = 'sorcier') {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
   if (etalDuBossEnRetard(duel, cote)) return rpgAmeliorerEtal(duel, cote);
   const victime = victimePourPlaceDuBoss(duel, cote);
-  const sacrifice = Boolean(victime && sacrifierCreature(duel, cote, victime));
-  const camp = duel[cote];
-  const manque = RPG_BOSS_COUT - (camp.or ?? 0);
-  const ouvert = bossPayable(duel, cote) && manque > 0;
-  if (ouvert) {
-    camp.tresorBoss -= manque;
-    gagnerOr(duel, cote, manque, 'trésor du boss');
-  }
-  if (!sacrifice && !ouvert) return { ok: false, raison: 'inutile' };
+  if (!victime || !sacrifierCreature(duel, cote, victime)) return { ok: false, raison: 'inutile' };
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
-  return { ok: true, carteId: sacrifice ? victime.carteId : null };
+  return { ok: true, carteId: victime.carteId };
 }
 
 /** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */

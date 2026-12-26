@@ -81,8 +81,8 @@ elle joue dans leur paquet. Le Sablier, au sommet, n'a pas de visage
 > **Mise à jour.** Les paquets d'étage sont désormais retaillés dans les
 > **listes thématiques communes** (`rpgDecksThematiques.js`) : le joueur peut
 > aligner les mêmes trente cartes. La difficulté de la tour ne vient donc plus
-> du paquet mais de la **pression des Tours** (dossier 33) : +12 à +20 PV,
-> une à deux cartes de plus en main, et le niveau Sablier
+> du paquet mais de la **pression des Tours** (dossier 33) : +12 à +20 PV
+> et le niveau Sablier
 > sur les sept paliers. Les recettes ci-dessous restent l'archive du premier
 > équilibrage.
 

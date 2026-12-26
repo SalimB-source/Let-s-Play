@@ -57,21 +57,21 @@ test('les bornes de la pression sont celles du moteur, et l’ordre d’IA celui
 });
 
 test('un étage de puissance 0 reste une initiation : aucun pacte, l’IA la plus douce', () => {
-  assert.deepEqual(pressionEtage(0), { niveau: 'recit', atouts: { pv: 0, main: 0 } });
+  assert.deepEqual(pressionEtage(0), { niveau: 'recit', atouts: { pv: 0 } });
   assert.equal(libellePacte(atoutsPression(0)), '', 'aucun pacte à afficher');
   assert.equal(niveauPressionIA(undefined), 'recit');
   assert.deepEqual(atoutsPression(-3), atoutsPression(0), 'une puissance illisible vaut zéro');
 });
 
-test('la pression monte sans trou : PV, cartes et niveau d’IA', () => {
+test('la pression monte sans trou : PV et niveau d’IA', () => {
   let precedent = atoutsPression(0);
   let niveauPrecedent = 0;
   for (let puissance = 1; puissance <= 40; puissance += 1) {
     const atouts = atoutsPression(puissance);
     assert.ok(atouts.pv >= precedent.pv, `PV non décroissants à ${puissance}`);
-    assert.ok(atouts.main >= precedent.main, `cartes non décroissantes à ${puissance}`);
+    assert.equal(atouts.main, undefined, `aucune carte de plus à ${puissance}`);
     assert.equal(atouts.bouclier, undefined, `aucun bouclier à ${puissance}`);
-    for (const cle of ['pv', 'main']) {
+    for (const cle of ['pv']) {
       assert.ok(atouts[cle] <= RPG_PRESSION_CAPS[cle], `${cle} borné à ${puissance}`);
     }
     const rang = RPG_PRESSION_ORDRE_IA.indexOf(niveauPressionIA(puissance));
@@ -86,10 +86,8 @@ test('la pression monte sans trou : PV, cartes et niveau d’IA', () => {
   assert.equal(niveauPressionIA(7), 'veilleur');
   assert.equal(niveauPressionIA(8), 'sablier');
   assert.equal(niveauPressionIA(14), 'sablier');
-  // Les sommets du jeu tiennent les deux leviers.
   const sommet = atoutsPression(16);
   assert.equal(sommet.pv, RPG_PRESSION_CAPS.pv);
-  assert.ok(sommet.main >= 1, 'le sommet ouvre large');
 });
 
 test('la pression ne descend jamais un étage et ne retire jamais un atout déclaré', () => {
@@ -192,16 +190,19 @@ test('le pacte d’un étage croît avec lui dans chaque tour', () => {
 
 test('la fiche d’étage annonce le pacte en clair, sans bouclier', () => {
   const sommet = tourHistoireParId('tour-oubliee').etages.at(-1);
-  assert.equal(libellePacte(sommet.atouts), 'Pacte : +20 PV · +2 cartes');
+  assert.equal(libellePacte(sommet.atouts), 'Pacte : +20 PV');
   assert.equal(libellePacte({ pv: 2 }), 'Pacte : +2 PV');
   assert.equal(libellePacte(null), '');
   assert.equal(libellePacte({}), '');
-  for (const { etage } of tousLesEtages()) assert.equal(etage.atouts?.bouclier, undefined, `${etage.id} : aucun bouclier de départ`);
+  for (const { etage } of tousLesEtages()) {
+    assert.equal(etage.atouts?.bouclier, undefined, `${etage.id} : aucun bouclier de départ`);
+    assert.equal(etage.atouts?.main, undefined, `${etage.id} : aucune carte de plus`);
+  }
 });
 
 // ── 3. Le duel ──────────────────────────────────────────────────────────────
 
-test('les atouts d’un étage arrivent dans l’état du duel : PV et main de départ, sans bouclier', () => {
+test('les atouts d’un étage arrivent dans l’état du duel : PV de départ, sans carte ni bouclier', () => {
   const etage = tourHistoireParId('tour-du-sablier-renverse').etages.at(-1);
   const duel = rpgNouveauDuel({
     joueurDeck: deckHistoire('veilleurs-absolus'),
@@ -215,7 +216,7 @@ test('les atouts d’un étage arrivent dans l’état du duel : PV et main de d
   assert.equal(duel.sorcier.pv, rpgSorcierPv(etage.puissance) + pacte.pv, 'les PV du pacte sont posés');
   assert.equal(duel.sorcier.pvMax, duel.sorcier.pv);
   assert.equal(duel.sorcier.bouclier, 0, 'le gardien commence sans bouclier');
-  assert.equal(duel.sorcier.main.length, 5 + pacte.main, 'les cartes du pacte sont en main');
+  assert.equal(duel.sorcier.main.length, duel.joueur.main.length, 'aucune carte de plus que le joueur');
   assert.deepEqual(duel.sorcier.atouts, pacte);
   assert.equal(duel.joueur.pv, rpgSorcierPv(0), 'le joueur garde ses 25 PV');
   assert.equal(duel.joueur.main.length, 5, 'le joueur garde sa main de départ');

@@ -46,13 +46,17 @@ ni deck de joueur, ni PvP.
 
 - Le boss attend dans `duel.sorcier.reserveBoss`, hors du paquet et de l’étal.
   La table le montre, face visible, à la dernière place de l’étal adverse, avec
-  l’or déjà réuni sur 10.
-- Le gardien joue normalement en l’attendant : il achète ses cartes et améliore
-  sa Structure. Un trésor réservé au boss (`tresorBoss`, `src/games/rpgBossIA.js`)
-  reçoit 1 or à chacun de ses tours, dès le deuxième.
-- Le boss n’est jouable qu’avec un étal amélioré deux fois. Le gardien paie ces
-  améliorations en chemin : dès 2 or de trésor, puis dès 4.
-- Dès que ce trésor et son or font alors 10, le boss passe avant tout autre achat. Si sa ligne est
+  l’or du gardien sur 10.
+- Le boss occupe une des quatre places de l’étal : le gardien a donc trois cartes
+  en vente tant qu’il attend, quatre ensuite. Aucun gardien n’a plus de cartes que
+  le joueur.
+- Le gardien paie son boss avec son propre or, gagné selon les règles du joueur
+  (`src/games/rpgBossIA.js`). Il joue ses cartes et améliore sa Structure, puis son
+  étal à ses tours 4 et 6 : le boss n’est jouable qu’avec un étal amélioré deux fois.
+- Boss débloqué et Structure au niveau 4 (ou à son 9ᵉ tour), il met de côté deux cinquièmes
+  de son revenu à chaque tour (`epargneBoss`) et joue avec le reste. Son or reste
+  visible, et il peut l’entamer si l’attaque adverse le tuerait en deux tours.
+- À 10 or, le boss passe avant tout autre achat. Si sa ligne est
   pleine, le gardien sacrifie sa créature la plus faible.
 - Tout boss est Défenseur : il n’attaque ni le joueur ni ses créatures. Sa menace
   vient d’un effet activé, rechargé en trois tours. Il pèse sur la partie sans

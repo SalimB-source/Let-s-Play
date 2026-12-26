@@ -8,8 +8,8 @@
  *
  * Le boss n'est pas dans le paquet. Il attend dans `camp.reserveBoss`, hors de
  * la main et de l'étal : ni pioche, ni mulligan, ni défausse, ni renouvellement
- * ne peut l'écarter. Il se paie 10 or comme toute créature, avec l'aide
- * d'un trésor réservé (`rpgBossIA.js`).
+ * ne peut l'écarter. Il se paie 10 or comme toute créature, avec
+ * l'or que son gardien a économisé (`rpgBossIA.js`).
  *
  * `kind: 'hero'` : une figure ne se capture pas, le joueur ne peut donc pas
  * s'emparer d'un boss.

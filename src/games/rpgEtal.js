@@ -16,8 +16,6 @@
 import { duelCardById } from './rpgCards.js';
 
 export const RPG_ETAL_TAILLE = 4;
-/** Même plafond que la main en fin de tour. */
-export const RPG_ETAL_TAILLE_MAX = 6;
 export const RPG_ETAL_PRIX_RENOUVELLEMENT = 1;
 export const RPG_ETAL_PRIX_AMELIORATION = 2;
 
@@ -35,11 +33,10 @@ export const etalActif = (duel) => Boolean(duel?.etal);
 
 export const rpgNiveauEtal = (camp) => Math.max(1, Math.min(RPG_ETAL_NIVEAU_MAX, Math.trunc(Number(camp?.etalNiveau) || 1)));
 
-/** Un pacte de Tour qui donnait des cartes de départ en plus agrandit l'étal
- * du gardien : sinon elles disparaîtraient au premier renouvellement. */
+/** Quatre cartes pour chaque camp, gardiens de Tour compris. Le boss qui attend
+ * dans l'étal de son gardien occupe une de ces quatre places. */
 export function rpgTailleEtal(duel, cote = 'joueur') {
-  const bonus = Math.max(0, Math.floor(Number(duel?.[cote]?.atouts?.main) || 0));
-  return Math.min(RPG_ETAL_TAILLE_MAX, RPG_ETAL_TAILLE + bonus);
+  return RPG_ETAL_TAILLE - (duel?.[cote]?.reserveBoss?.length ? 1 : 0);
 }
 
 /** Places vides, sans compter le paquet. */
