@@ -108,7 +108,7 @@ test('l’animation utilise les décalages de position, sans toucher à transfor
     { left: '12px', top: '-2px' },
   ]);
   assert.equal(options.duration, 360);
-  assert.equal(options.fill, 'none');
+  assert.equal(options.delay, 0);
   assert.match(options.easing, /cubic-bezier/);
   assert.ok(!('transform' in trames[0]) && !('translate' in trames[0]),
     'les transforms et les propriétés de mouvement des cinématiques ne sont pas animés');
@@ -118,6 +118,21 @@ test('l’animation utilise les décalages de position, sans toucher à transfor
 
   assert.deepEqual(animerDeplacementsCreatures([{ element: {}, dx: 10, dy: 0 }]), [],
     'sans Web Animations, le duel garde simplement son placement normal');
+});
+
+test('pendant les adieux, les survivantes gardent leur place ; une arrivante ouvre la sienne tout de suite', () => {
+  const reglages = [];
+  const element = { animate: (clefs, options) => { reglages.push([clefs[0].left, options.delay, options.fill]); return {}; } };
+  animerDeplacementsCreatures([{ element, dx: 80, dy: 0 }, { element, dx: -40, dy: 0, accueil: true }], 360, 1600);
+  assert.deepEqual(reglages, [['80px', 1600, 'backwards'], ['-40px', 0, 'backwards']]);
+  animerDeplacementsCreatures([{ element, dx: 80, dy: 0 }], 360, -200);
+  assert.equal(reglages[2][1], 0, 'des adieux déjà finis ne retardent rien');
+
+  const equipe = {}, ennemis = {};
+  const place = (rangee, left) => ({ rangee, element: {}, left, top: 0 });
+  const avant = new Map([['a', place(equipe, 100)], ['morte', place(ennemis, 0)], ['b', place(ennemis, 100)]]);
+  const apres = new Map([['a', place(equipe, 0)], ['nouvelle', place(equipe, 100)], ['b', place(ennemis, 50)]]);
+  assert.deepEqual(deplacementsReagencementCreatures(avant, apres).map(({ dx, accueil }) => [dx, accueil]), [[100, true], [50, false]]);
 });
 
 test('la page compare les positions avant/après chaque changement de disposition', async () => {
