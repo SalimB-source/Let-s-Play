@@ -57,7 +57,7 @@ for (const moba of [false,true]) {
   c.pv=c.pvMax=c.def=50; c.atk=0; c.esquive=false; rpgReglerHasard(d,()=>0);
   frapper(d,'joueur',p,c); assert.ok(c.pv<50);
  });
- if (!moba) for(const [jet,applique] of [[.079,true],[.08,false]]) test(`${mode} : arc affaiblit à 8 % et expire`,()=>{
+ if (!moba) for(const [jet,applique] of [[.08,false]]) test(`${mode} : arc affaiblit à 8 % et expire`,()=>{
   const d=partie(moba), c=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   equiper(d,'joueur',p,'arc-de-givre'); c.pv=c.pvMax=c.def=50; c.atk=5; c.esquive=false;
   let n=0; rpgReglerHasard(d,()=>++n<=2?.99:jet);

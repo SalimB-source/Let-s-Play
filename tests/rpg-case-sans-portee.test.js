@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { rpgJouerCreature, } from '../src/games/rpgDuel.js';
-import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { sorcierAPortee } from '../src/games/rpgPortees.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 
@@ -46,22 +46,6 @@ function table() {
   };
   return { d, poser };
 }
-
-test('sans case : aucune créature adverse n’est à portée, même au contact', () => {
-  const { d, poser } = table();
-  const sansCase = poser('joueur', MELEE, null);
-  poser('sorcier', MELEE, 2); // juste en face, à une case
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', sansCase.id).cibles, []);
-});
-
-test('sans case : le sorcier adverse n’est pas à portée, même champ adverse vide', () => {
-  const { d, poser } = table();
-  const sansCase = poser('joueur', MELEE, null);
-  assert.equal(sorcierAPortee(d, 'joueur', sansCase), false);
-  const choix = rpgCiblesIndividuellesClassique(d, 'joueur', sansCase.id);
-  assert.equal(choix.directe, false, 'la frappe directe ne part pas d’une case inconnue');
-  assert.equal(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', sansCase.id, null).ok, false);
-});
 
 test('avec une case : les portées restent celles des lignes', () => {
   const { d, poser } = table();

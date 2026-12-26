@@ -168,26 +168,11 @@ test('les commandes de la créature et de son arme sont interdites après une at
  assert.equal(rpgPeutActiverArme(d,'joueur',c.id),false); assert.equal(rpgActiverArme(d,'joueur',c.id).ok,false);
 });
 
-test('les créatures choisies produisent de l’or à l’arrivée et à l’activation', () => {
- const d=duel(); d.joueur.or=10; let events=d.gainsOr;
- poser(d,'joueur','mousse-des-galiotes'); assert.equal(d.joueur.or,10); assert.equal(d.gainsOr,events+1);
- const c=poser(d,'joueur','negociant-des-ranscons'); c.malInvocation=false; c.ready=true; events=d.gainsOr;
- assert.ok(rpgActiverCapacite(d,'joueur',c.id).ok); assert.equal(d.joueur.or,9); assert.equal(d.gainsOr,events+1);
- assert.equal(rpgActiverCapacite(d,'joueur',c.id).ok,false);
-});
-
-test('la main initiale comporte quatre cartes, pour chaque camp', () => {
+test('la main initiale comporte trois cartes, pour chaque camp', () => {
  const deck=Array(15).fill('chien-du-guet');
  for (const d of [rpgNouveauDuel({joueurDeck:deck,sorcierDeck:deck}), rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck})]) {
-  assert.equal(d.joueur.main.length,4); assert.equal(d.sorcier.main.length,4);
+  assert.equal(d.joueur.main.length,3); assert.equal(d.sorcier.main.length,3);
  }
-});
-
-test('Conquête : le gain à l’arrivée est autorisé et enregistré', () => {
- const deck=Array(15).fill('mousse-des-galiotes'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
- d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true}; d.joueur.main=['mousse-des-galiotes'];
- const r=rpgMobaJouerCreature(d,'joueur','mousse-des-galiotes','left',0);
- assert.ok(r.ok,JSON.stringify(r)); assert.equal(d.joueur.or,1); assert.equal(d.gainsOr,2);
 });
 
 

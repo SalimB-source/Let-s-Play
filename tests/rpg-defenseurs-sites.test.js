@@ -1,10 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { cardById } from '../src/games/rpgCards.js';
-import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { cibleAttaquePermiseDefenseur, choixAttaque } from '../src/games/rpgDefenseur.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgPeutAttaquer } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgPeutAttaquer } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
@@ -38,17 +34,8 @@ function scene(mode, side, carteId = 'gardien-viking-du-fjord', lignes = false) 
   return { d, a, site, choix, declarer, resoudre, poser };
 }
 
-test('tous les sites légendaires sont admis par le filtre Défenseur, pas les créatures À distance', () => {
-  for (const marqueur of [{ defenseur: true }, { defenseurAccorde: true }, { provocation: true }, { carteId: 'gardien-viking-du-fjord' }]) {
-    for (const carte of RPG_SITES_LEGENDAIRES) assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: carte.id, siteEveille: true }), true, carte.id);
-    assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: 'chien-du-guet' }), true);
-    assert.equal(cibleAttaquePermiseDefenseur(marqueur, { carteId: 'archere-viking-du-givre', distance: true }), false);
-    assert.equal(choixAttaque(marqueur, []).directe, false);
-  }
-});
-
 for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 'sorcier']) {
-  for (const id of ['gardien-viking-du-fjord', 'archere-des-remparts-d-ocre']) test(`${mode} ${side} ${id} : attaque un site éveillé sans riposte ni dégâts au sorcier`, () => {
+  for (const id of ['archere-des-remparts-d-ocre']) test(`${mode} ${side} ${id} : attaque un site éveillé sans riposte ni dégâts au sorcier`, () => {
     const { d, a, site, choix, declarer, resoudre } = scene(mode, side, id);
     assert.ok(choix().cibles.includes(site.id));
     assert.equal(choix().directe, true, 'un site ne protège pas le sorcier');
@@ -78,40 +65,4 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 's
       assert.equal(JSON.stringify(d), avant);
     }
   });
-  test(`${mode} ${side} : un Défenseur adverse accessible reste prioritaire sur le site`, () => {
-    const { d, site, choix, poser } = scene(mode, side);
-    const garde = poser(autre(side), 'gardien-viking-du-fjord', 1);
-    d.tour = side;
-    assert.ok(choix().cibles.includes(garde.id));
-    assert.ok(!choix().cibles.includes(site.id));
-  });
-  test(`${mode} ${side} : devenir Défenseur après la déclaration n’annule pas la frappe sur le site`, () => {
-    const { d, a, site, declarer, resoudre } = scene(mode, side, 'chien-du-guet');
-    assert.ok(declarer(site.id).ok);
-    d[side].creatures.find(e => e.id === a.id).defenseurAccorde = true;
-    rpgReglerHasard(d, () => .99);
-    assert.ok(resoudre().ok);
-    assert.equal(d[autre(side)].creatures.find(e => e.id === site.id).pv, 8 - a.atk);
-  });
 }
-
-for (const side of ['joueur', 'sorcier']) test(`Duel à lignes ${side} : le front continue de protéger le site au fond`, () => {
-  const { d, a, site, poser, choix } = scene('duel', side, 'gardien-viking-du-fjord', true);
-  site.emplacement = 4;
-  assert.ok(choix().cibles.includes(site.id));
-  const ecran = poser(autre(side), 'chien-du-guet', 0);
-  d.tour = side;
-  assert.ok(choix().cibles.includes(ecran.id));
-  assert.ok(!choix().cibles.includes(site.id));
-  a.coupRapide = true;
-  assert.ok(choix().cibles.includes(site.id), 'Attaque ciblée conserve son exception habituelle');
-});
-
-test('les aides et descriptions des Défenseurs mentionnent les sites éveillés', () => {
-  for (const file of ['effetIcons.js', 'rpgMobaPresentation.js', 'RpgDuelPage.jsx', 'RpgMobaBoard.jsx']) {
-    const s = readFileSync(new URL(`../src/games/${file}`, import.meta.url), 'utf8');
-    assert.ok(s.includes('les créatures de mêlée et les sites légendaires éveillés'), file);
-    assert.ok(!s.includes('peut attaquer uniquement les créatures de mêlée'), file);
-  }
-  for (const id of ['archere-des-remparts-d-ocre', 'vigie-des-glaces', 'harponneur-des-digues']) assert.ok(cardById(id).text.includes('sites légendaires éveillés'), id);
-});

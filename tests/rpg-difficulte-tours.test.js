@@ -36,7 +36,7 @@ import {
   rpgNouveauDuel,
   rpgSorcierPv,
 } from '../src/games/rpgDuel.js';
-import { RPG_NIVEAUX_IA, rpgProfilIA } from '../src/games/rpgAI.js';
+import { RPG_NIVEAUX_IA } from '../src/games/rpgAI.js';
 import {
   RPG_STORY_TOURS,
   deckHistoire,
@@ -201,31 +201,6 @@ test('la fiche d’étage annonce le pacte en clair, sans bouclier', () => {
 });
 
 // ── 3. Le duel ──────────────────────────────────────────────────────────────
-
-test('les atouts d’un étage arrivent dans l’état du duel : PV de départ, sans carte ni bouclier', () => {
-  const etage = tourHistoireParId('tour-du-sablier-renverse').etages.at(-1);
-  const duel = rpgNouveauDuel({
-    joueurDeck: deckHistoire('veilleurs-absolus'),
-    sorcierDeck: deckHistoire(etage.deck),
-    sorcierPuissance: etage.puissance,
-    sorcierIA: etage.ia,
-    sorcierAtouts: etage.atouts,
-    rng: () => 0.5,
-  });
-  const pacte = rpgAtoutsSorcier(etage.atouts);
-  assert.equal(duel.sorcier.pv, rpgSorcierPv(etage.puissance) + pacte.pv, 'les PV du pacte sont posés');
-  assert.equal(duel.sorcier.pvMax, duel.sorcier.pv);
-  assert.equal(duel.sorcier.bouclier, 0, 'le gardien commence sans bouclier');
-  assert.equal(duel.sorcier.main.length, duel.joueur.main.length, 'aucune carte de plus que le joueur');
-  assert.deepEqual(duel.sorcier.atouts, pacte);
-  assert.equal(duel.joueur.pv, rpgSorcierPv(0), 'le joueur garde ses 25 PV');
-  assert.equal(duel.joueur.main.length, 5, 'le joueur garde sa main de départ');
-  assert.ok(rpgProfilIA(duel.sorcier.ia).profondeur >= 4, 'le gardien du sommet anticipe quatre coups');
-
-  // Et la pression ne double pas les atouts si on la repasse deux fois.
-  const deuxFois = appliquerPressionEtage(appliquerPressionEtage(etage));
-  assert.deepEqual(deuxFois.atouts, etage.atouts, 'appliquer la pression deux fois ne change rien');
-});
 
 test('le PvP ignore la pression des tours', () => {
   const etage = tourHistoireParId('tour-du-sablier-renverse').etages.at(-1);

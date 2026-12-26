@@ -16,6 +16,7 @@ import { vignetteAvatar } from './rpgAvatars.js';
 import {
   adversaireEnScene, boosterDuJour, cartesEnEventail, decorDuCombat, herosEnScene, prochainCombat,
 } from './rpgVeillee.js';
+import { RaccourciTourSemaine } from './RpgTourSemaine.jsx';
 import './rpg-accueil-veillee.css';
 
 const BASE_URL = import.meta.env.BASE_URL;
@@ -25,6 +26,7 @@ export default function RpgAccueilVeillee({
   nomCompte, avatarId = null, barreXp, credits = 0, progression, derniereTour = null,
   indicationConquete, enLigne = false, texteEnLigne, cartesDuDeck = [], nomDuDeck = null,
   boostersOfferts = 0, cardArt, onReprendre = null, onCombattre, onNavigate, onVoix, onPlaySfx, children,
+  tourSemaine = null, etagesSemaine = [], onOuvrirTourSemaine,
 }) {
   const combat = useMemo(() => prochainCombat(progression, derniereTour), [progression, derniereTour]);
   const { tour, etage, rang, total, vaincus, revanche } = combat;
@@ -117,6 +119,7 @@ export default function RpgAccueilVeillee({
           >
             <strong>{texteEnLigne.onlineDuel}</strong><small>{enLigne ? 'PvP · contre un joueur' : 'PvP · bientôt disponible'}</small>
           </a>
+          {tourSemaine && <RaccourciTourSemaine tour={tourSemaine} etagesSemaine={etagesSemaine} onOuvrir={onOuvrirTourSemaine} className="rpg-accueil__mode rpg-accueil__mode--semaine" />}
           {debutant && (
             <button type="button" className="rpg-accueil__mode rpg-accueil__mode--apprendre" onClick={() => onNavigate('tutoriels', 'select')}>
               <strong>Premier duel ?</strong><small>Apprendre en jouant</small>

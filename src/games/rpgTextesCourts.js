@@ -111,7 +111,7 @@ export const TEXTES_COURTS = Object.freeze({
   'chercheuse-des-armes-ensevelies': { regles: [['Arrivée', 'Prenez une Arme au hasard dans votre deck.']] },
   'scribe-des-feuillets': { regles: [['Mort', 'L’adversaire met au cimetière la carte du dessus de son deck.']] },
   'sanguinaire-des-dunes': { regles: [['Arrivée', '1 dégât à une rangée adverse, 2 aux créatures déjà blessées.']] },
-  'assassin-des-braises-voilees': { regles: [[null, 'Infiltré, son Coup critique est garanti.']] },
+  'assassin-des-braises-voilees': { regles: [[null, 'Infiltré, son Coup critique ×2 est garanti.']] },
   'chevaliere-du-baton-sacre': { regles: [[null, '+1 dégât contre les créatures Ténèbres.']] },
   'lestrygon-des-brumes': { regles: [[null, 'À la fin de votre tour : 2 dégâts aux créatures adjacentes.']] },
   'le-brulot': { regles: [['Mort', '2 dégâts à la créature qui l’a détruit et au sorcier adverse.']] },

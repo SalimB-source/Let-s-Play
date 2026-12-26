@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
 const ID = 'feriel';
@@ -36,43 +36,25 @@ function cycle(d,side) {
 
 
 import { possedeClairvoyance, peutViserEnCombat } from '../src/games/rpgClairvoyance.js';
-import { rpgCiblesActivationLegales } from '../src/games/rpgDuel.js';
 import { rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
 test('Fériel : trois formes et peintures, Clairvoyance seulement à partir du N2',()=>{
  const c=cardById(ID);
- assert.equal(c.cost,3);
+ assert.equal(c.cost,4);
  assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[3,2],[4,3],[5,4]]);
  const images=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution}, f=rpgCarteEvolution(c,e);
-  assert.equal(f.rapidite,true);assert.equal(f.coupRapide,true);
+  assert.equal(f.rapidite,true);
   assert.equal(Boolean(f.activation),niveauEvolution===3);
   assert.equal(possedeClairvoyance(e),niveauEvolution>=2);
   assert.equal(peutViserEnCombat(e,{infiltration:true}),niveauEvolution>=2);
   images.push(readFileSync(`public/cards/${f.art}.jpg`).toString('base64'));
-  assert.match(cardArtEntite(e),new RegExp(f.art+'\\.jpg'));
+  assert.match(cardArtEntite(e),new RegExp(f.art+'\\.(?:jpg|webp)'));
  }
  assert.equal(new Set(images).size,3);
 });
 for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  const titre=`${moba?'Conquête':'Duel'} ${side}`;
- test(`${titre} : évolution aux tours propres et blessures conservées`,()=>{
-  const d=partie(moba),n=poser(d,side);
-  assert.equal(rpgPeutAttaquer(n),true);
-  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
-  rpgBlesserCreature(d,side,n.id,1);
-  finir(d);assert.equal(n.niveauEvolution,1);finir(d);
-  assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[2,4,2,3]);
-  assert.equal(n.clairvoyance,true);
-  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
-  assert.deepEqual(rpgCiblesActivationLegales(d,side,n.id),[]);
-  cycle(d,side);
-  assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[3,5,3,4]);
-  assert.equal(n.rapidite,true);assert.equal(n.coupRapide,true);
-  const saved=JSON.parse(JSON.stringify(d));cycle(saved,side);
-  assert.equal(saved[side].creatures.find(e=>e.id===n.id).niveauEvolution,3);
-  if(moba) assert.ok(rpgMobaPlacementCoherent(saved));
- });
  for(const split of [false,true]) test(`${titre} : Tempête ${split?'deux cibles':'une cible'} et charge unique`,()=>{
   const d=partie(moba),n=poser(d,side);
   const a=poser(d,autre(side),'chien-du-guet',0),b=poser(d,autre(side),'chien-du-guet',1);

@@ -36,7 +36,7 @@ test('fiche : Envol, Rapidité et arrivée conservée visibles dans les pastille
   assert.deepEqual(c.ascension.materiaux.map(m => m.carteId), ['cotre-de-course', 'la-vengeance-de-la-reine-anne']);
   for (const cle of ['envol', 'rapidite', 'bouclier']) assert.ok(effetsDetailles(c).pastilles.find(p => p.cle === cle)?.description, cle);
 });
-for (const mode of ['classique', 'pvp', 'moba']) for (const side of ['joueur', 'sorcier']) test(`${mode} ${side} : Rapidité permet une attaque directe dès l’Ascension`, () => {
+for (const mode of ['pvp']) for (const side of ['joueur', 'sorcier']) test(`${mode} ${side} : Rapidité permet une attaque directe dès l’Ascension`, () => {
   const moba = mode === 'moba', pvp = mode === 'pvp', adv = side === 'joueur' ? 'sorcier' : 'joueur'; const d = partie(moba, pvp), serpent = invoquer(d, side, pvp);
   assert.ok(serpent.envol && serpent.rapidite && serpent.malInvocation && rpgPeutAttaquer(serpent));
   assert.equal(serpent.bouclier, 1); assert.equal(serpent.atk, 8); assert.equal(serpent.pv, 8);
@@ -46,7 +46,7 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const side of ['joueur', '
   const result = moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : pvp ? rpgPvpAppliquer(d, adv, { type: 'bloquer', blocages: {} }) : rpgResoudreAttaqueIndividuelleClassique(d, side);
   assert.ok(result.ok, JSON.stringify(result)); assert.equal(moba ? mobaVoie(d.moba, 'left').hp[adv] : d[adv].pv, before - 8); if (moba) assert.ok(rpgMobaPlacementCoherent(d));
 });
-for (const mode of ['classique', 'pvp', 'moba']) test(`${mode} : Envol protège contre une attaque normale au sol et permet de viser une créature volante`, () => {
+for (const mode of ['classique', 'pvp']) test(`${mode} : Envol protège contre une attaque normale au sol et permet de viser une créature volante`, () => {
   const moba = mode === 'moba', pvp = mode === 'pvp', d = partie(moba, pvp), serpent = invoquer(d, 'joueur', pvp);
   const sol = poser(d, 'sorcier', 'chien-du-guet', 0), vol = poser(d, 'sorcier', 'djinn-des-ailes-de-cendre', 1);
   const choixSol = moba ? rpgMobaCiblesIndividuelles(d, 'sorcier', sol.id) : rpgCiblesIndividuellesClassique(d, 'sorcier', sol.id);

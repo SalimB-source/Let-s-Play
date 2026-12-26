@@ -426,7 +426,7 @@ Neige, la Marée pour l'Eau —, donc pas de garde inutile.
 | Facile | « Le prix du passage » | équiper 3 armes | 60 | `arme-jouee` |
 | Facile | « La Montagne au travail » | jouer 8 cartes de Braise | 55 | `carte-jouee` (couleur) |
 | Moyenne | « Deux duels » | gagner 2 duels | 70 | `duel-gagne` |
-| Moyenne | « Le grand jeu » | lancer 6 magies | 65 | `magie-lancee` |
+| Moyenne | « Le grand jeu » | jouer 20 cartes (remplace « lancer 6 magies » : il n'y a plus de carte magie) | 65 | `carte-jouee` |
 | Moyenne | « Le Désert au travail » | jouer 8 cartes de Sable | 65 | `carte-jouee` (couleur) |
 | Moyenne | « La Marée au travail » | jouer 8 cartes d'Eau | 70 | `carte-jouee` (couleur) |
 | Moyenne | « Le Serment au travail » | jouer 8 cartes de Neige | 65 | `carte-jouee` (couleur) |

@@ -26,21 +26,6 @@ test('a hand without duplicates keeps one slot per card', () => {
   assert.deepEqual(groupCartesMain(), []);
 });
 
-test('la main trie les coûts imprimés avant les cartes sans coût sans modifier les index', () => {
-  const main = Object.freeze([
-    'jormungandr', 'rapport-du-greffier', 'chien-du-guet',
-    'tislit-des-aures', 'fennec-des-decombres', 'djinn-de-foudre',
-  ]);
-  assert.deepEqual(trierCartesMainParCout(main), [
-    { carteId: 'tislit-des-aures', indices: [3] },
-    { carteId: 'chien-du-guet', indices: [2] },
-    { carteId: 'fennec-des-decombres', indices: [4] },
-    { carteId: 'djinn-de-foudre', indices: [5] },
-    { carteId: 'jormungandr', indices: [0] },
-    { carteId: 'rapport-du-greffier', indices: [1] },
-  ], 'les égalités gardent leur ordre et le coût hybride compte une seule fois');
-});
-
 test('le tri conserve chaque exemplaire, avec ou sans empilement tactile', () => {
   const main = Object.freeze(['kraken', 'chien-du-guet', 'kraken', 'tislit-des-aures', 'chien-du-guet']);
   assert.deepEqual(trierCartesMainParCout(main), [

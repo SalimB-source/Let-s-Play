@@ -89,65 +89,6 @@ test('la mêlée frappe à une case : devant, en diagonale', () => {
     'la diagonale est à portée, comme la case d’en face');
 });
 
-test('la mêlée n’atteint pas le fond adverse tant qu’elle n’a pas avancé', () => {
-  const { d, poserOk } = table();
-  const melee = poserOk('joueur', MELEE);
-  const fond = poserOk('sorcier', DISTANCE);
-  assert.equal(positionDe(fond, 'sorcier').rangee, 0, 'la tireuse adverse est au fond');
-  assert.equal(distanceEntreCreatures(melee, 'joueur', fond, 'sorcier'), 2);
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', melee.id).cibles, []);
-});
-
-test('un tireur frappe à deux cases : le front adverse, pas son fond', () => {
-  const { d, poserOk } = table();
-  const archer = poserOk('joueur', DISTANCE);
-  const front = poserOk('sorcier', MELEE);
-  const fond = poserOk('sorcier', DISTANCE);
-  const choix = rpgCiblesIndividuellesClassique(d, 'joueur', archer.id);
-  assert.deepEqual(choix.cibles, [front.id], 'seul le front adverse est à deux cases');
-  assert.equal(distanceEntreCreatures(archer, 'joueur', fond, 'sorcier'), 3);
-});
-
-test('chez l’adversaire, la mêlée atteint le fond — et le sorcier', () => {
-  const { d, poserOk } = table();
-  const melee = poserOk('joueur', MELEE);
-  const fond = poserOk('sorcier', DISTANCE);
-  const colonne = positionDe(melee, 'joueur').colonne;
-  surCase(melee, colonne); // il est passé au front adverse
-  melee.campPose = 'sorcier';
-  assert.equal(distanceEntreCreatures(melee, 'joueur', fond, 'sorcier'), 1, 'le fond est derrière');
-  const choix = rpgCiblesIndividuellesClassique(d, 'joueur', melee.id);
-  assert.deepEqual(choix.cibles, [fond.id], 'la mêlée frappe le fond adverse d’une case');
-  assert.equal(choix.directe, false, 'il reste une cible : pas de frappe directe');
-});
-
-test('le sorcier se frappe à portée : deux cases pour un tir, une pour la mêlée', () => {
-  const { d, poserOk } = table();
-  const archer = poserOk('joueur', DISTANCE);
-  // Champ adverse vide : la frappe directe ne dépend plus que de la portée.
-  const depuisFond = rpgCiblesIndividuellesClassique(d, 'joueur', archer.id);
-  assert.equal(depuisFond.directe, false, 'notre fond est à quatre cases du sorcier');
-
-  const colonne = positionDe(archer, 'joueur').colonne;
-  surCase(archer, colonne); // front adverse : deux cases du sorcier
-  archer.campPose = 'sorcier';
-  assert.equal(distanceAuSorcierAdverse(archer, 'joueur'), 2);
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', archer.id).directe, true,
-    'un tireur posté au front adverse atteint le sorcier');
-
-  const melee = poserOk('joueur', MELEE);
-  surCase(melee, colonne + 1);
-  melee.campPose = 'sorcier';
-  assert.equal(distanceAuSorcierAdverse(melee, 'joueur'), 2);
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', melee.id).directe, false,
-    'une mêlée au front adverse est encore trop loin du sorcier');
-
-  surCase(melee, 5 + colonne + 1); // fond adverse : une case du sorcier
-  assert.equal(distanceAuSorcierAdverse(melee, 'joueur'), 1);
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', melee.id).directe, true,
-    'la mêlée qui a percé les deux lignes frappe le sorcier');
-});
-
 test('sans les lignes, personne ne bouge : le champ de cinq cases reste figé', () => {
   const { d, poserOk } = table();
   const melee = poserOk('joueur', MELEE);

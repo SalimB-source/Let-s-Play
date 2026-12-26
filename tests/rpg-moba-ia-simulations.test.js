@@ -13,7 +13,7 @@ function partie(side) {
   return duel;
 }
 
-for (const side of ['joueur', 'sorcier']) for (const type of ['invocation', 'reanimation']) {
+for (const side of ['joueur', 'sorcier']) for (const type of ['invocation']) {
   test(`${side} : la simulation de ${type} ne consomme ni identifiants ni hasard réel`, () => {
     const duel = partie(side);
     duel[side].main = [type === 'invocation' ? 'ashigaru-des-braises' : 'reanimation'];

@@ -43,7 +43,7 @@ test('les fiches et la géométrie décrivent une rangée au choix', () => {
 
 for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
   const mode = `${pvp ? 'protocole PvP' : 'moteur'}, ${cote}`;
-  for (const ligne of ['front', 'fond']) for (const carteId of ['tempete-de-sable', 'tempete-de-foudre-et-de-givre'])
+  for (const ligne of ['front', 'fond']) for (const carteId of ['tempete-de-foudre-et-de-givre'])
     test(`${carteId} : toute la rangée choisie, rien d’autre (${mode}, ${ligne})`, () => {
       const d = partie(), adv = autre(cote);
       const front = [0, 1, 2, 3].map(i => poser(d, adv, i));
@@ -106,15 +106,6 @@ for (const cote of ['joueur', 'sorcier']) test(`Takouba : toucher le sorcier ne 
   assert.ok(d[autre(cote)].pv < pv);
   assert.equal(d[cote].creatures.length, 1);
   assert.equal(d[cote].creatures.some(c => c.carteId === 'chien-de-sable'), false);
-});
-
-for (const cote of ['joueur', 'sorcier']) test(`Sable : la ligne du fond est ciblable sans atteindre le front (${cote})`, () => {
-  const d = partie(), adv = autre(cote);
-  const front = poser(d, adv, 0);
-  const fond = [4, 5, 6, 7].map(i => poser(d, adv, i, 'ashigaru-des-braises'));
-  for (const e of [front, ...fond]) e.pv = e.pvMax = e.def = 10;
-  assert.ok(lancer(d, cote, 'tempete-de-sable', { forme: 'rangee', camp: adv, ligne: 'fond' }).ok);
-  assert.equal(front.pv, 10); assert.deepEqual(fond.map(e => e.pv), [6, 6, 6, 6]);
 });
 
 test('Foudre : une mort conserve son éclair, l’autre rangée reste intacte', () => {

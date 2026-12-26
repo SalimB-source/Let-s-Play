@@ -160,8 +160,8 @@ function coordinateur() {
 }
 test('le résultat classique attend la file de pause du tour avant application', async () => {
   const c = coordinateur(); let coups = 0;
-  c.demander('classique-annonce', () => { coups++; }); c.demander('classique-annonce', () => assert.fail('double calcul'));
-  assert.equal(c.calculs(), 1); await c.livrer(null); assert.equal(coups, 0); assert.equal(c.callbacks.length, 1);
+  c.demander('classique-annonce', () => assert.fail('calcul remplacé')); c.demander('classique-annonce', () => { coups++; });
+  assert.equal(c.calculs(), 2, 'la seconde demande remplace la première'); await c.livrer(null); assert.equal(coups, 0); assert.equal(c.callbacks.length, 1);
   c.callbacks.shift()(); assert.equal(coups, 1); assert.equal(c.calculSorcierRef.current, null);
 });
 test('une mutation après livraison invalide la décision classique et relance la recherche', async () => {

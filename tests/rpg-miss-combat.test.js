@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { rpgNouveauDuel, rpgReglerHasard, rpgLancerAttaque } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
-import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
+import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaCombatFeedback } from '../src/games/rpgMobaCombatFeedback.js';
 import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
@@ -29,29 +29,6 @@ function table(mode, cote) {
   return { d, a, c, declare, resout };
 }
 
-for (const mode of ['classique', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) for (const ciblee of [false, true]) {
-  test(`${mode} ${cote} : ${ciblee ? 'attaque ciblée' : 'attaque à distance'} manquée est signalée une seule fois`, () => {
-    const t = table(mode, cote); t.a.coupRapide = ciblee; t.a.distance = true;
-    rpgReglerHasard(t.d, () => 0);
-    assert.ok(t.declare().ok); assert.equal(t.d.combatAnimations?.some(e => e.type === 'attaque-ratee') ?? false, false);
-    const r = t.resout(); assert.ok(r.ok, JSON.stringify(r));
-    const signaux = t.d.combatAnimations.filter(e => e.type === 'attaque-ratee');
-    assert.equal(signaux.length, 1); assert.equal(signaux[0].entiteId, t.a.id);
-    assert.equal(t.c.pv, 10);
-    if (mode !== 'pvp') {
-      assert.deepEqual(r.resume.attaquesRatees.map(e => e.attaquantId), [t.a.id]);
-      const retour = rpgMobaCombatFeedback(r.resume, [t.a, t.c], 42);
-      assert.deepEqual(retour.miss, { [t.a.id]: { token: 42 } });
-      assert.match(retour.annonce, /attaque (?:ciblée )?manquée/);
-    } else {
-      for (const spectateur of ['joueur', 'sorcier']) {
-        const signal = rpgPvpVue(t.d, spectateur).combatAnimations.find(e => e.type === 'attaque-ratee');
-        assert.equal(signal.entiteId, t.a.id);
-        assert.equal(signal.cote, spectateur === 'joueur' ? cote : autre(cote));
-      }
-    }
-  });
-}
 for (const mode of ['classique', 'pvp', 'conquete']) {
   test(`${mode} : aucune indication si le coup touche ou si l'attaque est annulée`, () => {
     const t = table(mode, 'joueur'); t.a.coupRapide = true; rpgReglerHasard(t.d, () => .99);

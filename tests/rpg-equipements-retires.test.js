@@ -8,7 +8,7 @@ import { COLLECTION_DEPART, cartesReveleesParEtage, collectionJoueur, figerAcqui
 import { normaliserDeckMaison, reparerCasierHorsStock, rpgValiderDeckMaison, peutAjouterCarte } from '../src/games/rpgDeckBuilder.js';
 import { validerDeckManaEssai, RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { MOBA_ARMES, MOBA_CARTES_AUTORISEES, rpgMobaValiderDeck, rpgMobaJouerCreature, rpgMobaJouerArme } from '../src/games/rpgMobaLocal.js';
-import { rpgJouerCreature, rpgJouerArme, rpgMulligan, rpgDemarrerManaEssai, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgJouerArme, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { RAYONS, carteAuVivier, vivierRayon } from '../src/games/rpgBoosters.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { composerDeck } from '../src/games/rpgDeckComposer.js';
@@ -90,15 +90,4 @@ test('Duel et Conquête refusent de jouer les anciens équipements sans mutation
       }
     }
   }
-});
-
-test('un équipement retiré au cimetière ne peut pas être récupéré par la Chercheuse', () => {
-  const deck = Array(30).fill('chien-du-guet'); const d = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, modeMana: RPG_MODE_MANA_ESSAI });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
-  d.joueur.main = ['chercheuse-des-armes-ensevelies']; d.joueur.deck = [];
-  const source = rpgJouerCreature(d, 'joueur', 'chercheuse-des-armes-ensevelies').entite; assert.ok(source);
-  d.premierTour = false; source.interditePremierTour = false; d.joueur.cimetiere = ['masque-du-guetteur', 'jitte-d-amayas'];
-  const before = JSON.stringify(d);
-  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, source.id, { armeCarteId: 'masque-du-guetteur' }).raison, 'arme-cimetiere');
-  assert.equal(JSON.stringify(d), before);
 });

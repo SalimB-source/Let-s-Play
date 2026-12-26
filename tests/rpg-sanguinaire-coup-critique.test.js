@@ -21,15 +21,15 @@ function jouer(d, side, carte) {
 }
 test('Sanguinaire : fiche, pastille et dégâts d’arrivée restent distincts du critique', () => {
   const c = cardById(id);
-  assert.deepEqual(c.coupCritique, { chance: .25, fois: 2 });
-  assert.match(c.text, /Coup critique.*25 %.*doubler/);
+  assert.deepEqual(c.coupCritique, { chance: 0.08, fois: 2 });
+  assert.match(c.text, /Coup critique.*8 %.*doubler/);
   assert.ok(pastillesPourCarte(c).some(p => p.cle === 'coupCritique'));
   const d = classique(); const cible = jouer(d, 'sorcier', 'chien-du-guet');
   cible.pv = cible.pvMax = cible.def = 10;
   rpgReglerHasard(d, () => 0); const a = jouer(d, 'joueur', id);
   assert.equal(cible.pv, 9); assert.deepEqual(a.coupCritique, c.coupCritique);
 });
-for (const [jet, multiple] of [[.249, 2], [.25, 1]]) {
+for (const [jet, multiple] of [[0.079, 2], [0.08, 1]]) {
   test(`Sanguinaire : attaque directe au seuil ${jet}`, () => {
     const d = classique(); const a = jouer(d, 'joueur', id); a.ready = true; a.malInvocation = false;
     rpgReglerHasard(d, () => jet); const pv = d.sorcier.pv;
@@ -42,7 +42,7 @@ for (const [jet, multiple] of [[.249, 2], [.25, 1]]) {
 test('Sanguinaire : critique contre une créature en combat individuel', () => {
   const d = classique(); const cible = jouer(d, 'sorcier', 'chien-du-guet'); cible.pv = cible.pvMax = cible.def = 20;
   const a = jouer(d, 'joueur', id); a.ready = true; a.malInvocation = false;
-  rpgReglerHasard(d, () => .1);
+  rpgReglerHasard(d, () => 0.05);
   assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', a.id, cible.id).ok);
   const r = rpgResoudreAttaqueIndividuelleClassique(d, 'joueur');
   assert.ok(r.ok); assert.equal(cible.pv, 13); // 1 à l'arrivée, puis 6 en combat
@@ -56,7 +56,7 @@ for (const side of ['joueur', 'sorcier']) test(`Sanguinaire : critique direct MO
   d[side].mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 30])); d[side].main = [id];
   const pose = rpgMobaJouerCreature(d, side, id, 'left', 0); assert.ok(pose.ok, JSON.stringify(pose));
   const a = pose.entite; a.ready = true; a.malInvocation = false;
-  rpgReglerHasard(d, () => .1); const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
+  rpgReglerHasard(d, () => 0.05); const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
   const pv = mobaVoie(d.moba, 'left').hp[enemy];
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, side, a.id, null, 'left').ok);
   const r = rpgMobaResoudreAttaqueIndividuelle(d, side);

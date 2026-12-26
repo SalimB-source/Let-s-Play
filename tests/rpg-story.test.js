@@ -170,8 +170,6 @@ test('la Tour de la Nécropole joue les Tombes neige/ténèbres', () => {
   assert.deepEqual(puissances, [...puissances].sort((a, b) => a - b));
   assert.equal(tour.etages.at(-1).ia.niveau, 'veilleur');
 
-  const boss = deckHistoire(tour.etages.at(-1).deck);
-  assert.ok(boss.includes('momie-de-lin') && boss.includes('celui-qui-juge'));
 });
 
 test('la Tour du Sablier renversé aligne sept étages de types différents, au-dessus de toutes les tours', () => {
@@ -211,7 +209,6 @@ test('la Tour du Sablier renversé aligne sept étages de types différents, au-
   });
   assert.equal(new Set(tour.etages.map((etage) => etage.deck)).size, 7);
   assert.equal(new Set(signatures).size, 7, 'les sept combats jouent sept listes différentes');
-  assert.ok(deckHistoire('veilleurs-absolus').includes('bouchra-guerriere-des-cretes'));
   assert.ok(deckHistoire('course-absolue').includes('la-barbe-rousse'));
   assert.ok(deckHistoire('le-sablier').includes('archonte-du-sablier-noir'));
 

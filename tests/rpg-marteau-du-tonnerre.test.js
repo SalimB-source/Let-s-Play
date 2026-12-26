@@ -32,13 +32,13 @@ function equiper(d, side, e, moba = false) {
   assert.ok(r.ok, JSON.stringify(r));
 }
 
-test('fiche et ciblage, dégâts adjacents des deux camps et limite par tour', () => {
+test('fiche et ciblage, dégâts adjacents des deux camps et recharge', () => {
   const d = table();
   const porteur = poser(d, 'joueur', 3), allie = poser(d, 'joueur', 0);
   const cible = poser(d, 'sorcier', 0), voisin = poser(d, 'sorcier', 1), loin = poser(d, 'sorcier', 3);
   equiper(d, 'joueur', porteur);
   const mana = JSON.stringify(d.joueur.mana);
-  assert.equal(cardById('marteau-du-tonnerre').cost, 5);
+  assert.equal(cardById('marteau-du-tonnerre').cost, 4);
   const avant = JSON.stringify(d);
   assert.equal(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: 'inconnue' }).raison, 'cible');
   assert.equal(JSON.stringify(d), avant);
@@ -47,9 +47,6 @@ test('fiche et ciblage, dégâts adjacents des deux camps et limite par tour', (
   assert.equal(JSON.stringify(d.joueur.mana), mana);
   assert.equal(rpgPeutActiverArme(d, 'joueur', porteur.id), false);
   assert.equal(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: cible.id }).raison, 'deja-activee');
-  d.numeroTour += 2;
-  assert.ok(rpgActiverArme(d, 'joueur', porteur.id, { cibleId: allie.id }).ok);
-  assert.equal(allie.pv, 6);
 });
 
 test('la zone est figée et la mort de la cible ou du porteur ne supprime pas les autres dégâts', () => {

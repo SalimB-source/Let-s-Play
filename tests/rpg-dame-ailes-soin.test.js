@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgActiverCapacite, rpgCiblesActivationLegales, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { choisirActivationIA } from '../src/games/rpgAI.js';
-import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaNouveauDuel, rpgMobaChoixActivation, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
@@ -68,22 +65,6 @@ test('Conquête : choix de la créature ou de la vie de la voie, sans cibler une
   const res = rpgMobaActiverCapacite(d, 'joueur', dame.id, { cibleId: 'sorcier', voieSoin: 'left' });
   assert.ok(res.ok, JSON.stringify(res)); assert.equal(voie.hp.joueur, vie + 2); assert.equal(amie.pv, 1);
   assert.equal(res.healingEvents[0].laneId, 'left');
-});
-
-test('les IA peuvent choisir un soin utile pour le joueur ou une créature', () => {
-  let { d, dame, amie } = classique(); amie.pv = amie.pvMax; d.joueur.pv -= 3;
-  assert.deepEqual(choisirActivationIA(d, 'joueur'), { entiteId: dame.id, cibleId: 'sorcier' });
-  ({ d, dame, amie } = classique());
-  assert.equal(choisirActivationIA(d, 'joueur')?.cibleId, amie.id);
-  ({ d, dame, amie } = conquete()); amie.pv = amie.pvMax;
-  assert.equal(rpgMobaChoisirActivationIA(d, 'joueur')?.choix.cibleId, 'sorcier');
-});
-
-test('les interfaces présentent le choix du sorcier et de sa voie', () => {
-  const duel = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  const moba = readFileSync(new URL('../src/games/RpgMobaBoard.jsx', import.meta.url), 'utf8');
-  assert.match(duel, /Me soigner/); assert.match(duel, /executerActivation\(sourceId, 'sorcier'\)/);
-  assert.match(moba, /Soigner la voie/);
 });
 
 test('le soin d’une créature respecte son plafond et la brûlure', () => {

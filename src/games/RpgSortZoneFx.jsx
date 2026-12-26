@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import './rpg-sort-zone-fx.css';
+import { densiteFluide, mesurerPendantEffet } from './rpgFluidite.js';
 import { MARGES, PIXELS_ZONE, adoucirBords, dessinerZone, preparerZone } from './rpgSortZoneCanvas.js';
 
 /**
@@ -43,7 +44,8 @@ function ToileZone({ effet }) {
     const ox = w * MARGES.gauche, oy = h * MARGES.haut;
     const largeur = w * (1 + MARGES.gauche + MARGES.droite);
     const hauteur = h * (1 + MARGES.haut + MARGES.bas);
-    const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS_ZONE / (largeur * hauteur)));
+    const dpr = densiteFluide(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS_ZONE / (largeur * hauteur))));
+    mesurerPendantEffet();
     toile.width = Math.round(largeur * dpr);
     toile.height = Math.round(hauteur * dpr);
     const ctx = toile.getContext?.('2d');

@@ -3,8 +3,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActiverCapacite,
-  rpgResoudreEffetCreatureEnAttente, rpgReprendreActivationApresFlash, rpgFinDeTour, rpgBlesserCreature, rpgDeclencherBlocage, rpgLancerMagie, rpgJouerArme, rpgPeutAttaquer, rpgPeutDefendre, rpgPeutActiverCapacite, rpgReglerHasard, rpgCiblesContresortBoualem, rpgResoudreContresortBoualem } from '../src/games/rpgDuel.js';
+import {
+  rpgNouveauDuel,
+  rpgJouerCreature,
+  rpgCiblesActivationLegales,
+  rpgActiverCapacite,
+  rpgResoudreEffetCreatureEnAttente,
+  rpgReprendreActivationApresFlash,
+  rpgBlesserCreature,
+  rpgDeclencherBlocage,
+  rpgPeutAttaquer,
+  rpgPeutDefendre,
+  rpgPeutActiverCapacite,
+  rpgReglerHasard,
+  rpgCiblesContresortBoualem,
+  rpgResoudreContresortBoualem,
+} from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 
@@ -56,36 +70,3 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     assert.equal(v.furieDeclenchee, true); assert.equal(v.atk, attaque);
   });
 }
-
-test('un renfort temporaire ne soigne pas et son expiration conserve la Furie', () => {
-  const d = partie(), v = poser(d, 'joueur', 'gardien-viking-du-fjord');
-  rpgBlesserCreature(d, 'joueur', v.id, 1);
-  d.joueur.main.push('essor-des-dragons');
-  assert.ok(rpgLancerMagie(d, 'joueur', 'essor-des-dragons', v.id).ok);
-  if (d.effetCreatureEnAttente) rpgResoudreEffetCreatureEnAttente(d, 'sorcier');
-  assert.equal(v.pvMax - v.pv, 1); assert.equal(v.furieDeclenchee, true);
-  rpgFinDeTour(d);
-  assert.equal(v.pvMax - v.pv, 1); assert.equal(v.furieDeclenchee, true);
-});
-
-test('un vrai soin complet éteint la Furie même avec une défense renforcée', () => {
-  const d = partie(), v = poser(d, 'joueur', 'gardien-viking-du-fjord', 1);
-  rpgBlesserCreature(d, 'joueur', v.id, 1);
-  poser(d, 'joueur', 'guerrier-au-bouclier-rond', 0);
-  rpgBlesserCreature(d, 'joueur', v.id, 0);
-  assert.equal(v.furieDeclenchee, true);
-  d.joueur.main.push('festin-des-vaillants');
-  assert.ok(rpgLancerMagie(d, 'joueur', 'festin-des-vaillants').ok);
-  assert.equal(v.pv, v.pvMax); assert.equal(v.furieDeclenchee, false);
-});
-
-test('une arme n’éteint pas la Furie et les dégâts absorbés seuls ne la déclenchent pas', () => {
-  for (const blesse of [true, false]) {
-    const d = partie(), v = poser(d, 'joueur', 'gardien-viking-du-fjord');
-    if (blesse) rpgBlesserCreature(d, 'joueur', v.id, 1);
-    d.joueur.main.push('cuirasse-de-sel');
-    assert.ok(rpgJouerArme(d, 'joueur', 'cuirasse-de-sel', v.id).ok);
-    if (!blesse) rpgBlesserCreature(d, 'joueur', v.id, 1);
-    assert.equal(v.furieDeclenchee, blesse);
-  }
-});

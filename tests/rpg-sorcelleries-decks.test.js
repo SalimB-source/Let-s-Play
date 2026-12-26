@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { RPG_DECKS_DEBUTANTS } from '../src/games/rpgDecksDebutants.js';
-import { cardById, cardColors, cardCopyLimit, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
+import { cardById, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel } from '../src/games/rpgDuel.js';
-import { rpgMobaCreerPartie, rpgMobaValiderDeck, MOBA_DECKS } from '../src/games/rpgMobaLocal.js';
-import { RPG_MANA_ESSAI_DECKS, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
+import { rpgMobaCreerPartie, MOBA_DECKS } from '../src/games/rpgMobaLocal.js';
+import { RPG_MANA_ESSAI_DECKS } from '../src/games/rpgManaEssai.js';
 import { RPG_STORY_DECKS } from '../src/games/rpgStoryTours.js';
 import { planRenfortAscension } from '../src/games/rpgRenforts.js';
 import { combinaisonsAscension } from '../src/games/rpgAscension.js';
@@ -19,21 +19,6 @@ const compte = (ids, id) => ids.filter(c => c === id).length;
 
 for (const deck of listes) {
   const nombreSorts = RPG_DECKS_DEBUTANTS.includes(deck) ? 4 : 2;
-  test(`${deck.id} : 20 cartes dont ${nombreSorts} sorcelleries adaptées aux couleurs, sans magies rapides`, () => {
-    assert.equal(deck.cardIds.length, 20);
-    assert.ok(Object.isFrozen(deck.cardIds));
-    assert.equal(sortsDe(deck).length, nombreSorts);
-    assert.ok(sortsDe(deck).every(c => !c.instant && c.effet.type !== 'contresort'));
-    assert.ok(deck.cardIds.filter(id => ['creature', 'hero'].includes(cardById(id).kind)).length >= 12, 'la liste conserve une armée suffisante');
-    for (const id of deck.cardIds) {
-      const c = cardById(id);
-      assert.ok(cardColors(c).every(couleur => deck.elements.includes(couleur)), id);
-      assert.ok(compte(deck.cardIds, id) <= cardCopyLimit(c), id);
-    }
-    assert.ok(rpgValiderDeck(deck.cardIds).ok);
-    assert.deepEqual(validerDeckManaEssai(deck), { ok: true });
-    assert.deepEqual(rpgMobaValiderDeck(deck), { ok: true });
-  });
   for (const moba of [false, true]) test(`${deck.id} : les sorcelleries sont réellement mélangées pour les deux camps (${moba ? 'Conquête' : 'Duel'})`, () => {
     const source = [...deck.cardIds];
     const partie = moba ? rpgMobaCreerPartie(deck, deck, { rng: () => .5 }).duel
@@ -47,12 +32,6 @@ for (const deck of listes) {
     assert.deepEqual(deck.cardIds, source, 'aucune mutation de la recette au démarrage');
   });
 }
-
-for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : quatre sorts complémentaires pour apprendre leurs effets`, () => {
-  const sorts = sortsDe(deck);
-  const repartition = [...new Set(sorts.map(c => c.id))].map(id => compte(deck.cardIds, id)).sort();
-  assert.deepEqual(repartition, [1, 1, 1, 1]);
-});
 
 test('les sites et les matériaux nommés des Ascensions sont conservés', () => {
   for (const deck of RPG_DECKS_THEMATIQUES) assert.equal(deck.cardIds.filter(id => cardById(id).kind === 'site' && !cardById(id).structure).length, 2, deck.id);

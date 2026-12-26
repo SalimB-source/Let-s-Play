@@ -27,7 +27,7 @@ test('la ligne d’exil est visible dans les aperçus duel et Conquête', () => 
   }
 });
 
-for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) for (const methode of ['degats', 'etat', 'sacrifice']) {
+for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) for (const methode of ['degats', 'etat']) {
   test(`la Valkyrie meurt et s’exile avant son choix (${moba ? 'Conquête' : 'PvP'}, ${cote}, ${methode})`, () => {
     const { d, e } = scene(moba, cote); const avant = rpgNombreDestructions(d);
     if (methode === 'degats') assert.ok(rpgBlesserCreature(d, cote, e.id, 10).ok);

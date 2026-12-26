@@ -22,6 +22,8 @@ function placer(d, cote, id) {
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) {
   for (const id of ['rapport-du-greffier', 'offrande-de-lin', 'gardienne-des-portes-de-sable', 'dune-marchante']) {
+    // Les anciens sorts ne se jouent plus en Conquête.
+    if (mode === 'conquete' && cardById(id).kind === 'magie') continue;
     test(`${mode} ${cote} : ${id} contrée rembourse la moitié du coût imprimé`, () => {
       let d = partie(mode, cote);
       const carte = cardById(id), creature = carte.kind === 'creature';
@@ -108,4 +110,3 @@ test('contrer seulement un effet de créature ne rembourse pas sa carte', () => 
   assert.equal(d.animationsOr?.length ?? 0, 0);
   assert.ok(d.sorcier.creatures.includes(source));
 });
-

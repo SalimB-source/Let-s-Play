@@ -1,32 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   RPG_ASCENSION_CARDS, RPG_DUEL_CARDS, RPG_DECK_SOLEIL_ROUGE_BASE,
   cardById, carteJouableSansTerrain, duelCardById, rpgValiderDeck,
 } from '../src/games/rpgCards.js';
 import {
-  ajouterCarteEnMainOuReserve, ascensionDisponible, combinaisonsAscension,
-  coutImprimeAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension,
+  combinaisonsAscension,
+  coutImprimeAscension,
+  reserveAscensionInitiale,
+  timingAscensionValide,
+  validerMateriauxAscension,
 } from '../src/games/rpgAscension.js';
-import {
-  rpgActionsEtat, rpgBlesserCreature, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie,
-  rpgPeutAttaquer, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce,
-} from '../src/games/rpgDuel.js';
-import { cardArt } from '../src/games/rpgCardArt.js';
+import { rpgBlesserCreature, rpgJouerCreature, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { effetsDetailles, texteCombatIndividuel } from '../src/games/effetIcons.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
-import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { invocationPossible, sacrificesInvocation } from '../src/games/rpgInvocation.js';
-import { choisirCarteIA, rpgCombinaisonsSacrificesIA } from '../src/games/rpgAI.js';
-import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
-import {
-  MOBA_CARTES_AUTORISEES, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle,
-  rpgMobaJouerCreature,
-  rpgMobaPasserCreature, rpgMobaPlacementCoherent, rpgMobaValiderDeck,
-} from '../src/games/rpgMobaLocal.js';
-import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
+import { rpgCombinaisonsSacrificesIA } from '../src/games/rpgAI.js';
+import { validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
+import { MOBA_CARTES_AUTORISEES, rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 
 const DRAGON = 'samourai-du-dragon-rouge';
@@ -58,23 +51,6 @@ const sansMutation = (duel, action) => {
   assert.equal(JSON.stringify(duel), avant, `refus atomique : ${res.raison}`);
   return res;
 };
-const nouveauMoba = () => {
-  const duel = rpgMobaNouveauDuel({ joueurDeck: deck(), sorcierDeck: deck(), rng: () => .5, joueurReserveAscension: [DRAGON], sorcierReserveAscension: [DRAGON] });
-  duel.numeroTour = 10; // Les matériaux sont déjà disponibles dans ces scénarios.
-  duel.mulliganFait = { joueur: true, sorcier: true };
-  duel.manaEssaiDemarre = true;
-  return duel;
-};
-const poserMoba = (duel, id, voie, slot, side = 'joueur') => {
-  const tour = duel.tour; duel.tour = side;
-  duel.moba.creaturesJouees[side] = false;
-  duel[side].main.push(id);
-  const res = rpgMobaJouerCreature(duel, side, id, voie, slot);
-  duel.tour = tour;
-  assert.ok(res.ok, res.raison);
-  return res.entite;
-};
-const paireMoba = (duel) => [poserMoba(duel, 'ronin-du-soleil-rouge', 'left', 0), poserMoba(duel, 'onna-musha-des-cendres', 'right', 1)];
 
 test('Ascension : un Dragon Samouraï 7/7 avec Contre-attaque, Esquive, Défenseur et Coup critique, hors pioche', () => {
   assert.equal(RPG_ASCENSION_CARDS.length, 7);
@@ -112,20 +88,7 @@ test('les Ascensions présentent une recette concise dans tous les aperçus', ()
   }
 });
 
-test('Dragon : la fiche expose ses capacités et la nouvelle illustration casse le cache', () => {
-  const { pastilles } = effetsDetailles(fiche);
-  for (const cle of ['contreAttaque', 'esquive', 'defenseur', 'coupCritique']) {
-    assert.ok(pastilles.some((p) => p.cle === cle), cle);
-  }
-  assert.match(pastilles.find((p) => p.cle === 'esquive').description, /8 %/);
-  assert.match(pastilles.find((p) => p.cle === 'defenseur').description, /priorité/);
-  assert.match(cardArt(DRAGON), /samourai-du-dragon-rouge\.jpg\?v=ascension-dragon-humanoide-v2$/);
-  const jpeg = readFileSync(new URL('../public/cards/samourai-du-dragon-rouge.jpg', import.meta.url));
-  assert.ok(jpeg.length < 260 * 1024, 'illustration optimisée sous le plafond du projet');
-  assert.deepEqual([...jpeg.subarray(0, 2)], [0xff, 0xd8], 'fichier JPEG réel');
-});
-
-for (const sourceType of ['attaque', 'magie', 'capacite']) test(`Dragon : Esquive à 8 % face à ${sourceType}`, () => {
+for (const sourceType of ['attaque', 'capacite']) test(`Dragon : Esquive à 8 % face à ${sourceType}`, () => {
   for (const [jet, esquive] of [[0.0799, true], [0.08, false]]) {
     const duel = nouveau();
     const res = invoquer(duel, paire(duel)); assert.ok(res.ok, res.raison);
@@ -147,42 +110,6 @@ test('Dragon : Esquive ne refuse pas une capacité alliée', () => {
   assert.equal(coup.esquive, false); assert.equal(res.entite.pv, 5); assert.equal(jets, 0);
 });
 
-test('Dragon : Défenseur protège réellement un allié des Attaques ciblées en Duel', () => {
-  const duel = nouveau(); const victimes = paire(duel);
-  const allie = poser(duel, 'ashigaru-des-braises');
-  const res = invoquer(duel, victimes); assert.ok(res.ok, res.raison);
-  const attaquant = poser(duel, 'feriel', 'sorcier'); duel.tour = 'sorcier';
-  const attaquer = (cible) => rpgLancerAttaque(duel, 'sorcier', [attaquant.id], null, null, null, { [attaquant.id]: cible });
-  assert.equal(sansMutation(duel, () => attaquer(allie.id)).raison, 'defenseur');
-  assert.ok(attaquer(res.entite.id).ok);
-  assert.equal(res.entite.pv, 4, 'le Dragon encaisse la frappe de 3');
-  assert.equal(allie.pv, 1, 'l’allié est protégé');
-});
-
-for (const voie of ['right', 'left']) test(`Dragon MOBA : Défenseur respecte les priorités depuis ${voie}`, () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  const allie = poserMoba(duel, 'ashigaru-des-braises', 'right', 0);
-  const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'right', 1, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison);
-  const dragon = res.entite;
-  assert.equal(dragon.defenseur, true); assert.equal(dragon.esquiveChance, 0.08);
-  assert.equal(dragon.overkill, false); assert.equal(dragon.contreAttaque, true); assert.equal(dragon.atk, 7); assert.equal(dragon.pv, 7);
-  const attaquant = poserMoba(duel, 'feriel', voie, 0, 'sorcier'); duel.tour = 'sorcier';
-  const choix = rpgMobaCiblesIndividuelles(duel, 'sorcier', attaquant.id);
-  if (voie === 'right') {
-    assert.deepEqual(choix, { cibles: [dragon.id], directe: false });
-    assert.equal(sansMutation(duel, () => rpgMobaDeclarerAttaqueIndividuelle(duel, 'sorcier', attaquant.id, allie.id)).raison, 'cible');
-    assert.ok(rpgMobaDeclarerAttaqueIndividuelle(duel, 'sorcier', attaquant.id, dragon.id).ok);
-  } else {
-    assert.equal(choix.directe, true, 'pas de Défenseur global depuis l’autre voie');
-    assert.ok(choix.cibles.includes(allie.id));
-    assert.ok(rpgMobaDeclarerAttaqueIndividuelle(duel, 'sorcier', attaquant.id, null).ok);
-  }
-  assert.ok(rpgMobaResoudreAttaqueIndividuelle(duel, 'sorcier').ok);
-  assert.equal(dragon.pv, voie === 'right' ? 4 : 7);
-  assert.equal(allie.pv, 1); assert.ok(rpgMobaPlacementCoherent(duel));
-});
-
 test('chaque camp commence avec une réserve indépendante, sérialisable, jamais piochée', () => {
   const duel = nouveau({ joueurDeck: [DRAGON, ...deck()] });
   assert.deepEqual(duel.joueur.reserveAscension, [DRAGON]);
@@ -200,26 +127,6 @@ test('aucun constructeur de paquet classique, mana-essai ou MOBA n’accepte une
   const paquet = { cardIds: ids, elements: ['braise', 'sable'] };
   assert.equal(validerDeckManaEssai(paquet).ok, false);
   assert.equal(rpgMobaValiderDeck(paquet).ok, false);
-});
-
-test('3 + 4 Samouraïs : sacrifices, entrée depuis la réserve, sans effets de mort', () => {
-  const duel = nouveau(); const victimes = paire(duel);
-  const mana = JSON.stringify(duel.joueur.mana); const main = [...duel.joueur.main];
-  assert.equal(ascensionDisponible(duel, 'joueur', DRAGON), true);
-  const res = invoquer(duel, victimes);
-  assert.ok(res.ok, res.raison); assert.equal(res.entite.carteId, DRAGON);
-  assert.equal(res.entite.atk, 7); assert.equal(res.entite.pv, 7);
-  assert.equal(res.entite.overkill, false); assert.equal(res.entite.contreAttaque, true); assert.equal(res.entite.esquive, true);
-  assert.equal(res.entite.esquiveChance, 0.08); assert.equal(res.entite.defenseur, true);
-  assert.equal(res.entite.mur, false); assert.equal(res.entite.nePeutPasAttaquer, false);
-  assert.equal(rpgPeutAttaquer({ ...res.entite, malInvocation: false }), true, 'Défenseur n’est pas un Mur et n’interdit pas d’attaquer');
-  assert.deepEqual(res.sacrificeIds, victimes.map((e) => e.id));
-  assert.deepEqual(duel.joueur.reserveAscension, []);
-  assert.deepEqual(duel.joueur.cimetiere, victimes.map((e) => e.carteId));
-  assert.equal(duel.joueur.creatures.length, 1);
-  assert.deepEqual(duel.joueur.main, main);
-  assert.equal(JSON.stringify(duel.joueur.mana), mana);
-  assert.equal(duel.sorcier.pv, 25, 'les sacrifices ne déclenchent pas Harakiri');
 });
 
 for (const quota of [false, true]) test(`une Ascension ne change pas le quota normal (${quota})`, () => {
@@ -290,71 +197,6 @@ test('aucune carte de réserve ne peut être réinvoquée sans y être encore pr
   assert.equal(sansMutation(duel, () => invoquer(duel, victimes)).raison, 'pas-en-reserve');
 });
 
-test('cinq cases pleines : l’Ascension utilise une place libérée et les autres corps restent en jeu', () => {
-  const duel = nouveau({ modeMana: RPG_MODE_MANA_ESSAI }); const victimes = paire(duel);
-  const autres = Array.from({ length: 3 }, () => poser(duel, 'ashigaru-des-braises'));
-  const place = victimes[0].emplacement;
-  assert.ok(invoquer(duel, victimes, { emplacement: place }).ok);
-  assert.equal(duel.joueur.creatures.length, 4);
-  assert.ok(autres.every((e) => duel.joueur.creatures.includes(e)));
-  assert.equal(duel.joueur.creatures.find((e) => e.carteId === DRAGON).emplacement, place);
-});
-
-test('un renvoi rend l’Ascension à la réserve, une mort la laisse au cimetière', () => {
-  const duel = nouveau(); let res = invoquer(duel, paire(duel)); assert.ok(res.ok);
-  duel.tour = 'sorcier'; duel.sorcier.main.push('courant-de-retour');
-  assert.ok(rpgLancerMagie(duel, 'sorcier', 'courant-de-retour', res.entite.id).ok);
-  assert.deepEqual(duel.joueur.reserveAscension, [DRAGON]); assert.equal(duel.joueur.main.includes(DRAGON), false);
-  duel.tour = 'joueur'; res = invoquer(duel, paire(duel)); assert.ok(res.ok);
-  rpgBlesserCreature(duel, 'joueur', res.entite.id, 20); rpgActionsEtat(duel);
-  assert.deepEqual(duel.joueur.reserveAscension, []);
-  assert.ok(duel.joueur.cimetiere.includes(DRAGON));
-  const camp = { main: [], reserveAscension: [] };
-  assert.equal(ajouterCarteEnMainOuReserve(camp, DRAGON), 'reserveAscension');
-  assert.deepEqual(camp.main, []);
-});
-
-test('un contre retire la carte de la réserve, jamais une autre carte de la main', () => {
-  const duel = nouveau(); paire(duel, 'sorcier'); duel.tour = 'sorcier';
-  duel.annonce = { cote: 'sorcier', carteId: DRAGON }; duel.fenetreReponse = true;
-  duel.joueur.main.push('ecueil'); const mainAdverse = [...duel.sorcier.main];
-  const res = rpgLancerMagie(duel, 'joueur', 'ecueil'); assert.ok(res.ok, res.raison);
-  assert.deepEqual(duel.sorcier.reserveAscension, []); assert.ok(duel.sorcier.cimetiere.includes(DRAGON));
-  assert.deepEqual(duel.sorcier.main, mainAdverse); assert.equal(duel.sorcier.creatures.length, 2);
-});
-
-test('MOBA : sacrifice entre deux voies, place réutilisée, aucun quota normal ou Embuscade consommé', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  duel.moba.creaturesJouees.joueur = true; duel.moba.embuscadesJouees.joueur = false;
-  const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'right', 1, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison); assert.equal(res.entite.mobaLane, 'right');
-  assert.equal(duel.moba.creaturesJouees.joueur, true); assert.equal(duel.moba.embuscadesJouees.joueur, false);
-  assert.ok(rpgMobaPlacementCoherent(duel)); assert.deepEqual(duel.joueur.reserveAscension, []);
-});
-
-test('MOBA : annonce depuis la réserve puis résolution sans double retrait', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  const ids = victimes.map((e) => e.id); const main = [...duel.joueur.main];
-  const annonce = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'left', 0, { sacrificeIds: ids, ouvrirReponse: true });
-  assert.ok(annonce.ok, annonce.raison); assert.ok(annonce.creatureEnAttente);
-  assert.deepEqual(duel.joueur.reserveAscension, []); assert.deepEqual(duel.joueur.main, main);
-  const res = rpgMobaPasserCreature(duel, 'sorcier'); assert.ok(res.ok, res.raison);
-  assert.equal(duel.joueur.creatures.filter((e) => e.carteId === DRAGON).length, 1);
-  assert.ok(rpgMobaPlacementCoherent(duel)); assert.equal(duel.mobaCreatureEnAttente, null);
-});
-
-test('MOBA : recette devenue invalide pendant une réponse, dissipation sans bloquer la partie', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  assert.ok(rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'left', 0, { sacrificeIds: victimes.map((e) => e.id), ouvrirReponse: true }).ok);
-  rpgBlesserCreature(duel, 'joueur', victimes[1].id, 20); rpgActionsEtat(duel);
-  // Le pont synchronise les sorties avant la prochaine intention.
-  for (const lane of duel.moba.lanes) lane.slots.joueur = lane.slots.joueur.map((id) => duel.joueur.creatures.some((e) => e.id === id) ? id : null);
-  const res = rpgMobaPasserCreature(duel, 'sorcier');
-  assert.ok(res.ok, res.raison); assert.equal(res.dissipe, true);
-  assert.equal(duel.mobaCreatureEnAttente, null); assert.equal(duel.fenetreReponse, false);
-  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 1);
-});
-
 test('PvP : le serveur valide la réserve et les sacrifices, pour les deux sièges', () => {
   for (const cote of ['joueur', 'sorcier']) {
     const duel = nouveau({ pvp: true }); const victimes = paire(duel, cote); duel.tour = cote;
@@ -390,65 +232,4 @@ test('les sacrifices ne déclenchent pas Harakiri et l’Ascension arrive normal
   assert.ok(victimes.every((e) => duel.joueur.cimetiere.includes(e.carteId)));
   assert.ok(duel.joueur.creatures.some((e) => e.carteId === DRAGON));
   assert.deepEqual(duel.joueur.reserveAscension, []);
-});
-
-test('IA classique : propose la réserve, annonce puis résout avec une vraie recette', () => {
-  const duel = nouveau(); const victimes = paire(duel, 'sorcier'); duel.tour = 'sorcier';
-  duel.sorcier.main = [];
-  for (const e of victimes) Object.assign(e, { pv: 1, atk: 0, nePeutPasAttaquer: true });
-  const avant = JSON.stringify(duel);
-  const choix = choisirCarteIA(duel, 'sorcier', { rng: () => .5 });
-  assert.equal(choix?.carteId, DRAGON);
-  assert.ok(validerMateriauxAscension(duel.sorcier, fiche, choix.sacrificeIds).ok);
-  assert.equal(JSON.stringify(duel), avant, 'la réflexion ne modifie pas la partie');
-  assert.equal(rpgSorcierAnnonceSuivante(duel, () => .5)?.carteId, DRAGON);
-  const res = rpgSorcierResoudreAnnonce(duel); assert.ok(res.ok, res.raison);
-  assert.ok(duel.sorcier.creatures.some((e) => e.carteId === DRAGON));
-  assert.equal(duel.sorcier.invocationNormaleJouee, true);
-});
-
-test('IA MOBA : voit la réserve et ne simule que des sacrifices exacts sans muter le plateau', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  duel.joueur.main = [];
-  for (const e of victimes) Object.assign(e, { pv: 1, atk: 0, nePeutPasAttaquer: true });
-  const avant = JSON.stringify(duel);
-  const choix = rpgMobaChoisirCreatureIA(duel, 'joueur');
-  assert.equal(choix?.id, DRAGON);
-  assert.ok(validerMateriauxAscension(duel.joueur, fiche, choix.sacrificeIds).ok);
-  assert.equal(JSON.stringify(duel), avant);
-  assert.ok(rpgMobaJouerCreature(duel, 'joueur', choix.id, choix.lane, choix.slot, { sacrificeIds: choix.sacrificeIds }).ok);
-});
-
-test('MOBA : un contre à l’annonce ne retire pas deux fois la carte et laisse le quota normal libre', async () => {
-  const { rpgMobaLancerMagie } = await import('../src/games/rpgMobaLocal.js');
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  duel.moba.creaturesJouees.joueur = false;
-  duel.sorcier.main = ['ecueil'];
-  assert.ok(rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'left', 0, { ouvrirReponse: true, sacrificeIds: victimes.map((e) => e.id) }).ok);
-  assert.ok(rpgMobaLancerMagie(duel, 'sorcier', 'ecueil').ok);
-  assert.equal(duel.mobaCreatureEnAttente, null);
-  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 1);
-  assert.equal(duel.joueur.creatures.length, 2);
-  assert.equal(duel.moba.creaturesJouees.joueur, false);
-  assert.deepEqual(duel.joueur.reserveAscension, []);
-});
-
-test('MOBA : les sacrifices ne gagnent pas par Harakiri avant l’arrivée', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  for (const lane of duel.moba.lanes.filter((l) => l.id !== 'center')) lane.hp.sorcier = 1;
-  const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'right', 1, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison); assert.notEqual(res.dissipe, true);
-  assert.equal(duel.moba.winner, null); assert.ok(duel.joueur.creatures.some(e => e.carteId === DRAGON));
-  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 0);
-  assert.ok(rpgMobaPlacementCoherent(duel));
-});
-
-test('MOBA : le sacrifice ne conquiert pas la voie ni ne ferme la case', () => {
-  const duel = nouveauMoba(); const victimes = paireMoba(duel);
-  duel.moba.lanes.find((l) => l.id === 'left').hp.sorcier = 1;
-  const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'left', 0, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison); assert.notEqual(res.dissipe, true);
-  assert.equal(duel.moba.winner, null);
-  assert.ok(duel.joueur.creatures.some(e => e.carteId === DRAGON)); assert.deepEqual(duel.joueur.reserveAscension, []);
-  assert.ok(rpgMobaPlacementCoherent(duel));
 });

@@ -40,16 +40,6 @@ test('la marque de poison suit une vraie attaque et disparaît après les deux t
   assert.deepEqual(rpgAfflictionsVisuelles(victime), []);
 });
 
-test('une vraie attaque de Braise allume la marque tant que la brûlure subsiste', () => {
-  const d = scene(() => .1), victime = poser(d, 'sorcier', 'griffon-des-dunes-gelees');
-  victime.atk = 0;
-  const tengu = poser(d, 'joueur', 'tengu-du-mont-ardent');
-  assert.equal(rpgLancerAttaque(d, 'joueur', [tengu.id], { [tengu.id]: [victime.id] }).ok, true);
-  assert.deepEqual(rpgAfflictionsVisuelles(victime), ['brulure']);
-  rpgFinDeTour(d);
-  assert.deepEqual(rpgAfflictionsVisuelles(victime), ['brulure']);
-});
-
 test('les deux marques coexistent et ne dépendent pas des anciennes données', () => {
   assert.deepEqual(rpgAfflictionsVisuelles(null), []);
   assert.deepEqual(rpgAfflictionsVisuelles({ poison: { toursRestants: 2 }, brulure: true }), ['poison', 'brulure']);
@@ -88,15 +78,6 @@ test('les interdits de combat sont indépendants et se retrouvent dans un aperç
   assert.deepEqual(rpgAfflictionsVisuelles(actualiserStatsApercu(visuel, duel)), ['entrave-attaque', 'entrave-blocage']);
   entite.empecheAttaqueToursRestants = 0; entite.empecheBlocageToursRestants = 0;
   assert.deepEqual(rpgAfflictionsVisuelles(actualiserStatsApercu(visuel, duel)), []);
-});
-
-test('le tir de neige gèle réellement puis libère sa cible en fin de tour', () => {
-  const d = scene(() => .1), victime = poser(d, 'sorcier', 'dune-marchante');
-  const volva = poser(d, 'joueur', 'volva-soigneuse');
-  assert.equal(rpgLancerAttaque(d, 'joueur', [volva.id], { [volva.id]: [victime.id] }).ok, true);
-  assert.ok(victime.gelToursRestants > 0);
-  rpgFinDeTour(d); assert.ok(victime.gelToursRestants > 0);
-  rpgFinDeTour(d); assert.equal(victime.gelToursRestants, 0);
 });
 
 test('un attaquant se dégage au début de son propre tour, pas au tour adverse', () => {

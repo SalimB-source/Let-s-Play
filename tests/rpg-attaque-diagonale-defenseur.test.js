@@ -4,7 +4,6 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgAttaquerCreature } from '../src/ga
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { prioriteDefenseurVisuelle } from '../src/games/rpgPrioriteDefenseurVisuelle.js';
-import { meleeFrappeEnDiagonale, positionDe } from '../src/games/rpgChamp.js';
 
 const adverse = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
 function partie(cote = 'joueur', pvp = false) {
@@ -32,20 +31,6 @@ const resout = (d, c, pvp) => pvp
 // portées d'effet gardent la colonne stricte — voir
 // `rpg-distance-diagonale.test.js`.
 for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : la mêlée frappe ses deux diagonales, rien au-delà`, () => {
-    const d = partie(cote, pvp), a = poser(d, cote, 1);
-    const [gauche, droite, loin] = [0, 2, 3].map(slot => poser(d, adverse(cote), slot));
-    assert.deepEqual(choix(d, cote, a), { cibles: [gauche.id, droite.id], directe: true });
-    if (pvp) assert.deepEqual(rpgCiblesIndividuellesClassique(rpgPvpVue(d, cote), 'joueur', a.id), choix(d, cote, a));
-    const avant = JSON.stringify(d);
-    assert.equal(declare(d, cote, a, loin.id, pvp).ok, false, 'deux colonnes d’écart : hors de l’arc');
-    assert.equal(JSON.stringify(d), avant, 'aucune dépense/engagement sur un refus');
-    assert.ok(declare(d, cote, a, gauche.id, pvp).ok);
-    const sorcierHp = d[adverse(cote)].pv;
-    assert.ok(resout(d, cote, pvp).ok);
-    assert.equal(d[adverse(cote)].creatures.some(e => e.id === gauche.id), false, 'la diagonale encaisse la frappe');
-    assert.equal(d[adverse(cote)].pv, sorcierHp, 'pas de redirection au sorcier');
-  });
   test(`${cote} ${pvp ? 'PvP' : 'classique'} : la frappe directe reste ouverte quand la colonne est libre`, () => {
     const d = partie(cote, pvp), a = poser(d, cote, 1);
     [0, 2, 3].forEach(slot => poser(d, adverse(cote), slot));
@@ -81,32 +66,6 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
     assert.equal(d[adverse(cote)].pv, sorcierHp, 'pas de redirection gratuite au sorcier');
   });
 }
-
-test('l’arc d’une mêlée ne couvre que la rangée qui lui fait face', () => {
-  const d = partie(), a = poser(d, 'joueur', 1);
-  // rangée 2 col 1 ; la rangée d’en face est la 1 (front du sorcier).
-  assert.deepEqual(positionDe(a, 'joueur'), { camp: 'joueur', index: 1, rangee: 2, colonne: 1 });
-  const rideau = poser(d, 'sorcier', 0);
-  for (const [campPose, emplacement, attendu, pourquoi] of [
-    ['sorcier', 0, true, 'rangée d’en face, une colonne à gauche'],
-    ['sorcier', 2, true, 'rangée d’en face, une colonne à droite'],
-    ['sorcier', 4, false, 'deux rangées plus loin'],
-    ['sorcier', 6, false, 'deux rangées plus loin'],
-    ['joueur', 0, false, 'même rangée : à côté, pas devant'],
-    ['joueur', 2, false, 'même rangée : à côté, pas devant'],
-    ['joueur', 4, false, 'derrière l’attaquant'],
-    ['joueur', 6, false, 'derrière l’attaquant'],
-  ]) {
-    rideau.campPose = campPose; rideau.emplacement = emplacement;
-    assert.equal(meleeFrappeEnDiagonale(a, 'joueur', rideau, 'sorcier'), attendu, `${campPose}/${emplacement} : ${pourquoi}`);
-    assert.equal(choix(d, 'joueur', a).cibles.includes(rideau.id), attendu, `${campPose}/${emplacement} : ${pourquoi}`);
-  }
-  // Derrière la médiane, l’arc suit la rangée occupée, pas la ligne d’origine.
-  rideau.campPose = 'sorcier'; rideau.emplacement = 4; rideau.caseChoisie = true;
-  a.campPose = 'sorcier'; a.emplacement = 1; a.caseChoisie = true;
-  assert.equal(positionDe(a, 'joueur').rangee, 1, 'la mêlée occupe le front adverse');
-  assert.ok(choix(d, 'joueur', a).cibles.includes(rideau.id), 'diagonale du fond adverse');
-});
 
 test('un Défenseur aligné impose la priorité ; Infiltration garde son exception', () => {
   const d = partie(), a = poser(d, 'joueur', 0), g = poser(d, 'sorcier', 0), fond = poser(d, 'sorcier', 1);

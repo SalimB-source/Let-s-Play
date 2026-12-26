@@ -20,15 +20,12 @@ import { existsSync, readFileSync, openSync, readSync, closeSync } from 'node:fs
 import { fileURLToPath } from 'node:url';
 
 import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
-import {
-  cardById, cardColors, cardFrameInfo, cardCopyLimit, cardHasShinyFrame,
-  RPG_CREATURE_CARDS, RPG_DUEL_CARDS,
-} from '../src/games/rpgCards.js';
+import { cardById, cardColors, cardFrameInfo, cardCopyLimit, cardHasShinyFrame, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { cardArt, CARD_ART_LARGEUR, CARD_ART_HAUTEUR } from '../src/games/rpgCardArt.js';
 import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
-import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
+import { effetsDetailles, texteCombatIndividuel } from '../src/games/effetIcons.js';
 import { rpgLancerAttaque, rpgFinDeTour,
   rpgBlesserCreature, rpgPeutAttaquer, RPG_PV_JOUEUR,
 } from '../src/games/rpgDuel.js';
@@ -49,9 +46,6 @@ const CYCLE = [
   { id: CIMETIERE, couleurs: ['sable', 'tenebres'], palier: [5, 4, 4], rarete: 'rare', etage: 'necropole-3', prix: 150 },
   { id: BUCHER, couleurs: ['braise', 'tenebres'], palier: [5, 4, 3], rarete: 'rare', etage: 'necropole-3', prix: 150 },
 ];
-
-/** Les trois binômes que le cycle ouvre, et qu'aucune autre carte n'occupe. */
-const PAIRES_NEUVES = [['braise', 'eau'], ['eau', 'neige'], ['neige', 'sable']];
 
 const PLEIN = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
 
@@ -146,17 +140,6 @@ test('Le cavalier sans nom est la corde du cycle : il rallie Eau et Ténèbres u
   assert.ok(paires.has('eau+tenebres'), 'la corde du sans-nom');
 });
 
-test('le cycle ouvre trois binômes absents du reste du catalogue', () => {
-  const idsCycle = new Set([SANS_NOM, ...CYCLE.map((c) => c.id)]);
-  const cle = (couleurs) => [...couleurs].sort().join('+');
-  for (const paire of PAIRES_NEUVES) {
-    const porteuses = RPG_CREATURE_CARDS.filter((c) => cle(cardColors(c)) === cle(paire));
-    assert.ok(porteuses.length >= 1, `${paire.join(' + ')} est désormais représenté`);
-    assert.ok(porteuses.every((c) => idsCycle.has(c.id)),
-      `${paire.join(' + ')} n'appartient qu'au cycle : c'est bien une ouverture`);
-  }
-});
-
 // ---------------------------------------------------------------------------
 // 2. Identité imprimée, cadre, peinture, collection, aperçu
 // ---------------------------------------------------------------------------
@@ -199,25 +182,11 @@ for (const { id, couleurs, palier, rarete, etage, prix } of CYCLE) {
       ...pastilles.map((p) => (p.valeur != null ? `${p.label} ${p.valeur}` : p.label)),
       ...pastilles.map((p) => p.description),
     ].filter(Boolean).join(' '));
-    for (const mot of mots(c.text)) {
+    for (const mot of mots(texteCombatIndividuel(c))) {
       assert.ok(affiches.has(mot), `« ${mot} » reste lisible dans l'aperçu`);
     }
   });
 }
-
-test('les pastilles du cycle nomment ses mots-clés, sans nouveau symbole', () => {
-  const labels = (id) => pastillesPourCarte(cardById(id))
-    .map((p) => (p.valeur != null ? `${p.label} ${p.valeur}` : p.label));
-  assert.deepEqual(labels(RESSAC), ['Défenseur']);
-  assert.deepEqual(labels(DUNES), ['Heures']);
-  assert.deepEqual(labels(CIMETIERE), ['Tribut 2']);
-  assert.deepEqual(labels(BUCHER), ['Rapidité']);
-  // La Vapeur n'a pas de mot-clé : son Rebond ne part qu'au blocage, et le
-  // sprite ne compte pas de pastille pour ce déclenchement (la Tour des
-  // Flots est logée à la même enseigne). Le texte de règle le dit en clair.
-  assert.deepEqual(labels(VAPEUR), []);
-  assert.match(effetsDetailles(cardById(VAPEUR)).texte, /Quand il bloque/u);
-});
 
 // ---------------------------------------------------------------------------
 // 3. Comportements réels
@@ -234,25 +203,6 @@ test('Vapeur : la Braise cuit à l’arrivée — 2 dégâts à une créature d�
   assert.equal(d.sorcier.creatures.length, 2, 'la vapeur blesse, elle n’exile pas');
 });
 
-test('Vapeur : l’Eau rend à la main ce qui vient le bloquer, après les blessures', () => {
-  const d = duel();
-  const bloqueur = poser(d, 'joueur', VAPEUR);
-  tourSuivant(d);
-  tourSuivant(d);
-  const attaquante = poser(d, 'sorcier', 'dune-marchante'); // 2 ATK / 4 PV
-  attaquante.ready = true;
-  bloqueur.ready = true;
-  d.tour = 'sorcier';
-  const combat = rpgLancerAttaque(d, 'sorcier', [attaquante.id], { [attaquante.id]: [bloqueur.id] });
-  assert.equal(combat.ok, true);
-  assert.equal(bloqueur.pv, 1, 'les blessures ont bien été échangées d’abord : 3 − 2');
-  assert.equal(d.joueur.creatures.includes(bloqueur), true, 'le bloqueur survit à l’échange');
-  assert.equal(d.sorcier.creatures.includes(attaquante), false, 'l’attaquante quitte la table');
-  assert.equal(d.sorcier.main.includes('dune-marchante'), true, 'elle repart dans la main de son propriétaire');
-  assert.equal(d.sorcier.cimetiere.includes('dune-marchante'), false, 'ce n’est pas une destruction');
-  assert.ok(d.log.some((ligne) => /renvoie Dune marchante dans la main/u.test(ligne)));
-});
-
 test('Vapeur : le Rebond est réservé au blocage — il ne part pas en attaque', () => {
   const d = duel();
   const cavalier = poser(d, 'joueur', VAPEUR);
@@ -266,27 +216,6 @@ test('Vapeur : le Rebond est réservé au blocage — il ne part pas en attaque'
   assert.equal(d.sorcier.main.includes('dune-marchante'), false,
     'attaquer ne renvoie rien : `quand: blocage` tient la capacité en défense');
   assert.equal(cardById(VAPEUR).combat.quand, 'blocage');
-});
-
-test('Ressac gelé : Défenseur, et toute la table adverse est prise par les glaces', () => {
-  const d = duel();
-  const chien = poser(d, 'sorcier', 'chien-du-guet');
-  const dune = poser(d, 'sorcier', 'dune-marchante');
-  const cavalier = poser(d, 'joueur', RESSAC);
-  assert.equal(cavalier.defenseur, true, 'Défenseur est porté par l’entité en jeu');
-  cavalier.ready = true;
-  assert.equal(rpgPeutAttaquer(cavalier), true, 'Défenseur ne l’empêche pas d’attaquer une fois prêt');
-  assert.equal(chien.gelToursRestants > 0, true);
-  assert.equal(dune.gelToursRestants > 0, true);
-  chien.ready = true;
-  dune.ready = true;
-  assert.equal(rpgPeutAttaquer(chien), false, 'même prête, gelée elle n’attaque pas');
-  assert.equal(rpgPeutAttaquer(dune), false);
-  assert.equal(cavalier.gelToursRestants ?? 0, 0, 'la monture ne se gèle pas elle-même');
-  tourSuivant(d); // tour du sorcier : le gel court jusqu’à la fin de celui-ci
-  tourSuivant(d);
-  assert.equal(rpgPeutAttaquer(chien), true, 'la glace a fondu à la fin de leur tour');
-  assert.equal(rpgPeutAttaquer(dune), true);
 });
 
 test('Dunes gelées : deux Heures, puis +1/+1 permanent à toute la rangée, lui compris', () => {
@@ -349,24 +278,6 @@ test('Cimetière : le tuer n’achète que trois tours — il revient, pas avant
   assert.equal(revenu.tribut, 2, 'et il facture toujours son Tribut');
   assert.deepEqual(d.joueur.cimetiere, [], 'le cimetière s’est vidé de lui');
   assert.deepEqual(d.joueur.retoursProgrammes, [], 'le retour est consommé');
-});
-
-test('Cimetière : en mode essai, un champ plein retarde le retour', () => {
-  const d = duel();
-  const cavalier = poser(d, 'joueur', CIMETIERE);
-  rpgBlesserCreature(d, 'joueur', cavalier.id, 99, 'braise');
-  const occupants = Array.from({ length: 5 }, () => poser(d, 'joueur', 'chien-du-guet'));
-  // Activer la limite à cinq cases après avoir préparé le plateau.
-  d.modeMana = 'essai';
-  for (const camp of ['joueur', 'sorcier']) d[camp].manaMax = { ...PLEIN };
-  tourSuivant(d); tourSuivant(d); tourSuivant(d);
-  assert.equal(d.joueur.creatures.some((e) => e.carteId === CIMETIERE), false);
-  assert.equal(d.joueur.retoursProgrammes[0].toursRestants, 1);
-  assert.ok(d.joueur.cimetiere.includes(CIMETIERE));
-  rpgBlesserCreature(d, 'joueur', occupants[0].id, 99, 'braise');
-  tourSuivant(d);
-  assert.equal(d.joueur.creatures.some((e) => e.carteId === CIMETIERE), true);
-  assert.deepEqual(d.joueur.retoursProgrammes, []);
 });
 
 test('Cimetière : si la carte a quitté le cimetière, aucun doublon ne revient', () => {

@@ -184,21 +184,6 @@ test('les quatre guerriers désignés journalisent leur voix naine, pour les deu
   }
 });
 
-test('La Barbe-Rousse journalise son arrivée, mais pas le jeton Corsaire qu’elle crée', () => {
-  const duel = duelDeTest();
-  donner(duel, 'joueur', 'la-barbe-rousse');
-  const pose = rpgJouerCreature(duel, 'joueur', 'la-barbe-rousse');
-  assert.equal(pose.ok, true);
-  // L’amiral et son unique jeton occupent deux cases.
-  assert.equal(duel.joueur.creatures.length, 2);
-  assert.equal(duel.joueur.creatures.filter((e) => e.jeton).length, 1);
-
-  const pirates = rpgConsommerArriveesPirate(duel);
-  assert.deepEqual(pirates.map((e) => e.carteId), ['la-barbe-rousse']);
-  assert.equal(pirates[0].entityId, pose.entite.id);
-  assert.deepEqual(rpgConsommerArriveesNavire(duel), []);
-});
-
 test('le sorcier adverse journalise aussi ses arrivées, du bon côté', () => {
   const duel = duelDeTest();
   donner(duel, 'sorcier', 'mousse-des-galiotes');

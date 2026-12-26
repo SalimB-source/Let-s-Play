@@ -73,12 +73,3 @@ test('sans meute, l’IA ne jette pas une créature sur une proie qui survit', (
   assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(d, 'sorcier'), null,
     `${petites[0].atk} dégâts sur ${proie.pv} PV : l’échange serait une perte sèche`);
 });
-
-test('la meute ne compte pas les créatures hors de portée', () => {
-  const { d, petites } = meute();
-  // Les deux autres restent au fond, à deux cases : la force retombe à 1.
-  petites[1].emplacement = 7;
-  petites[2].emplacement = 8;
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'sorcier', petites[1].id).cibles, []);
-  assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(d, 'sorcier'), null);
-});

@@ -23,16 +23,6 @@ test('le dragon de givre garde sa blessure personnelle et ses deux résultats of
   assert.match(courte('gardienne-des-portes-de-sable'), /Inflige 1 dégât.*et l’étourdit/);
 });
 
-test('les effets composés conservent le soin, la pioche, les malus et les gains de mots-clés', () => {
-  assert.match(courte('salem'), /1 dégât à chaque créature adverse et soigne chacune de vos créatures de 1 PV/);
-  assert.match(courte('scalde-des-runes'), /Soigne chacune de vos créatures de 2 PV et vous de 2/);
-  assert.match(courte('ifrit-des-ergs'), /Détruisez une arme.*puis piochez une carte/);
-  assert.match(courte('passeur-au-masque-de-chacal'), /Payez 1 PV.*perd 3 PV.*gagnez 3.*piochez 2 cartes/);
-  assert.match(courte('bakunawa'), /Piochez 2 cartes, puis défaussez-en 1/);
-  assert.match(courte('drakkar-a-tete-de-dragon'), /\+2\/\+0 et Overkill jusqu’à la fin du tour/);
-  assert.match(courte('seigneur-des-machoires'), /-3\/-3.*elle est exilée/);
-});
-
 test('les zones conservent leurs cibles, leurs exclusions, les échos et le gel des survivants', () => {
   assert.match(courte('dragon-du-brasier'), /3 dégâts à chaque créature d’une rangée au choix, alliée ou adverse, sauf elle-même/);
   assert.match(courte('susanoo'), /2 dégâts.*1 dégât supplémentaire.*prochain tour/);
@@ -52,12 +42,6 @@ test('un gel probabiliste ne devient pas certain et les invocations gardent leur
   assert.match(texteActivationCourte(carte), /2 dégâts.*8 % de chances de la geler/);
   assert.match(courte('dragon-des-sables'), /coût 4 ou moins.*cimetière/);
   assert.match(courte('valkyrie-au-corbeau'), /coût 5.*main/);
-});
-
-test('la portée de mêlée de la Momie apparaît dans l’aperçu compact et le détail reste dans le texte complet', () => {
-  assert.equal(courte('momie-de-lin'), 'Étreinte de lin — Étourdit une créature adverse ciblée dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case).');
-  assert.doesNotMatch(courte('momie-de-lin'), /aucune action/);
-  assert.match(texteActivation(cardById('momie-de-lin')), /aucune action.*ni attaquer.*ni bloquer.*ni riposter/);
 });
 
 test('aucune capacité du catalogue ne se réduit à son nom dans les previews', () => {

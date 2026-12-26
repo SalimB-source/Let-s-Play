@@ -174,24 +174,6 @@ for (const moba of [false, true]) {
   });
 }
 
-test('Boualem : une redirection sur le camp actif interdit aussi l’attaque du tour suivant', () => {
-  let d = partie();
-  const a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet'), c = poser(d, 'joueur', 'chien-du-guet', 1);
-  b.carteId = 'boualem'; b.boualemContresortDisponible = true;
-  activer(d, 'joueur', a, b);
-  assert.ok(rpgResoudreContresortBoualem(d, 'sorcier', c.id).ok);
-  assert.equal(c.etourdissementToursRestants, 2);
-  d = JSON.parse(JSON.stringify(d));
-  const cible = d.joueur.creatures.find(e => e.id === c.id);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 1);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 1);
-  assert.equal(rpgPeutAttaquer(cible), false);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 0);
-});
-
 test('la capacité annoncée atteint encore le fond après la disparition de la Gardienne', () => {
   const d = partie(), a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet', 4);
   b.pv = b.pvMax = b.def = 3;

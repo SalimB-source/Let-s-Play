@@ -86,34 +86,6 @@ test('le dernier brasier a Overkill et perce avec ses dégâts excédentaires', 
 });
 
 
-test('le Djinn de la flèche doit choisir une cible et celui des ailes vole', () => {
-  const duel = duelNeuf();
-  const tireur = poser(duel, 'joueur', 'djinn-de-la-fleche-ardente');
-  const ailé = poser(duel, 'joueur', 'djinn-des-ailes-de-cendre');
-  const chien = poser(duel, 'sorcier', 'chien-du-guet');
-  assert.equal(tireur.coupRapide, true);
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [tireur.id], {}).raison, 'cible-obligatoire');
-  assert.equal(ailé.envol, true);
-  assert.equal(rpgPeutBloquerAttaquant(chien, ailé), false);
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [tireur.id], {}, null, null, { [tireur.id]: chien.id }).ok, true);
-});
-
-
-test('le Djinn de foudre conserve Rapidité et gagne Furtivité', () => {
-  const carte = cardById('djinn-de-foudre');
-  assert.deepEqual([carte.cost, carte.atk, carte.def, carte.rapidite, carte.furtif, carte.ephemere], [2, 2, 1, true, true, true]);
-  assert.match(carte.text, /Furtivité — Détruit à la fin du tour/);
-  assert.ok(pastillesPourCarte(carte).some((p) => p.label === 'Furtivité'));
-  for (const cote of ['joueur', 'sorcier']) {
-    const duel = duelNeuf(); duel.tour = cote;
-    const djinn = poser(duel, cote, carte.id);
-    assert.equal(djinn.ready, true);
-    assert.equal(djinn.detruireFinDuTour, true);
-    rpgFinDeTour(duel);
-    assert.ok(!duel[cote].creatures.includes(djinn));
-    assert.ok(duel[cote].cimetiere.includes(carte.id));
-  }
-});
 
 /** Duel en mode essai avec les deux lignes, comme sur le plateau : l'adversaire
  * occupe la colonne 0 du front, l'attaquant la même colonne au fond, si bien

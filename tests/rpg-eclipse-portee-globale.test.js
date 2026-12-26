@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { porteeEffetCarte } from '../src/games/rpgPorteesCartes.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgCibleArriveeAPortee, rpgLancerMagie, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent, rpgMobaLancerMagie, rpgMobaResoudreRecherche } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgCibleArriveeAPortee } from '../src/games/rpgDuel.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 
-import { placerRetoursEnAttente } from './helpers/rpgPlacementRetour.js';
 
 const ID = 'eclipse-silencieuse';
 const autre = s => s === 'joueur' ? 'sorcier' : 'joueur';
@@ -86,27 +85,5 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const s of ['joueur', 'sor
       assert.equal(cibler(d, mode, s, cible.id).ok, false);
     }
     assert.equal(cible.gelToursRestants ?? 0, 0);
-  });
-}
-
-for (const mode of ['Duel', 'PvP', 'Conquête']) for (const s of ['joueur', 'sorcier']) {
-  test(`${mode} ${s} : réanimation et arrivée automatique atteignent aussi l'autre côté`, () => {
-    const d = partie(mode), adv = autre(s);
-    const cible = poser(d, mode, adv, 'chasseur-des-epreuves', 3);
-    d.tour = s; d[s].cimetiere = [ID]; d[s].main = ['reanimation'];
-    const r = d.moba ? rpgMobaLancerMagie(d, s, 'reanimation', null, 'left', null, { emplacementReanimation: 0 })
-      : rpgLancerMagie(d, s, 'reanimation');
-    assert.ok(r.ok, JSON.stringify(r));
-    const choix = rpgCartesRenfortChoisi(d, s).find(c => c.id === ID);
-    assert.ok(choix, 'le cimetière propose Éclipse');
-    const choisi = d.moba ? rpgMobaResoudreRecherche(d, s, ID, choix.index)
-      : rpgResoudreRenfortChoisi(d, s, choix.index);
-    assert.ok(choisi.ok, JSON.stringify(choisi));
-    placerRetoursEnAttente(d);
-    assert.ok(d[s].creatures.some(e => e.carteId === ID));
-    if (d.arriveeEnAttente) assert.ok(cibler(d, mode, s, cible.id).ok);
-    resoudre(d, mode, s);
-    assert.equal(cible.atk, 1);
-    if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
 }

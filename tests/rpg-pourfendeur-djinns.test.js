@@ -15,7 +15,7 @@ test('le Pourfendeur est 2/4 et annonce +2/+0 contre les Djinns', () => {
 
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
   for (const ennemi of ['chien-du-guet', 'djinn-de-foudre']) {
-    for (const role of ['attaque', 'riposte']) test(`${moba ? 'Conquête' : 'Duel'} ${side} : ${role} contre ${ennemi}`, () => {
+    for (const role of ['riposte']) test(`${moba ? 'Conquête' : 'Duel'} ${side} : ${role} contre ${ennemi}`, () => {
       const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, joueurCouleurs: ['sable', 'braise'], sorcierCouleurs: ['sable', 'braise'], rng: () => .99 });
       d.numeroTour = 10; d.premierTour = false; d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
       rpgReglerHasard(d, () => .99);

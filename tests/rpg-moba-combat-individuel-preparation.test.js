@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mobaNouveau } from '../src/games/rpgMoba.js';
 import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale, rpgMobaExcedentOverkill } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan } from '../src/games/rpgDuel.js';
 import { rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaPeutEmbuscade, rpgMobaLancerMagie, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
-import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const entite = (id, lane, attrs = {}) => ({ id, carteId: 'ashigaru-des-braises', mobaLane: lane, atk: 3, def: 2, pv: 2, pvMax: 2, ...attrs });
 function position(attackerAttrs = {}, targets = []) {
@@ -114,12 +114,6 @@ test('Traqueur conserve son effet d’arrivée en invocation normale', () => {
   assert.ok(resultat.ok, JSON.stringify(resultat));
   assert.equal(resultat.arriveeEnAttente, true);
   assert.ok(rpgMobaResoudreArrivee(d, 'sorcier', victime.id).ok);
-});
-
-test('le sort Embuscade reste utilisable en classique', () => {
-  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
-  d.joueur.main = ['embuscade']; d.joueur.or = 20;
-  assert.ok(rpgLancerMagie(d, 'joueur', 'embuscade').ok);
 });
 
 for (const side of ['joueur', 'sorcier']) {

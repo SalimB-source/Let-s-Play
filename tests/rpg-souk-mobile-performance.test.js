@@ -11,7 +11,6 @@ test('le Souk tactile évite les animations et reflets permanents coûteux', () 
   assert.match(mobile, /paquet-scene[\s\S]*?direct-carte\.is-mythique\s*\{\s*animation:\s*none/);
   assert.match(mobile, /paquet-face--avant::before[\s\S]*?paquet::before\s*\{\s*display:\s*none/);
   assert.match(mobile, /paquet-ombre\s*\{\s*filter:\s*none/);
-  assert.doesNotMatch(mobile, /ceremonie/);
   assert.match(jsx, /onOuvrir\?\.\(rayon\.id\)/);
   assert.match(jsx, /onOuvrirCoffret\?\.\(etat\.rayon\.id\)/);
   assert.match(jsx, /onPointerDown=\{appuyer\}/);

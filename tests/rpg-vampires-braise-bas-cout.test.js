@@ -56,23 +56,3 @@ test('les deux nouveaux Vampires volent de la vie sans Embuscade', () => {
   assert.equal(d.sorcier.pv, 22, '1 + 2 dégâts au sorcier');
   assert.equal(d.joueur.pv, 12, 'les deux coups soignent séparément de 1 PV chacun');
 });
-
-test('sept anciens porteurs perdent entièrement Embuscade et le Souverain est 5/5', () => {
-  for (const id of [
-    'danseuse-des-ombres-de-dune', 'vampire-des-braises', 'general-du-croissant-noir',
-    'fleau-de-la-lune-noire', 'archonte-du-sablier-noir',
-    'veilleur-du-dernier-crepuscule', 'souverain-de-la-lune-noire',
-  ]) {
-    const carte = cardById(id);
-    assert.equal(carte.reactionTourAdverse, undefined, id);
-    assert.equal(carte.conditionEmbuscade, undefined, id);
-    assert.doesNotMatch(carte.text, /Embuscade/u, id);
-    assert.ok(!pastillesPourCarte(carte).some((pastille) => pastille.cle === 'reactionTourAdverse'), id);
-  }
-  const souverain = cardById('souverain-de-la-lune-noire');
-  assert.deepEqual([souverain.atk, souverain.def], [5, 5]);
-  assert.equal(cardById('veilleur-du-dernier-crepuscule').interceptionAttaque, undefined,
-    'le Veilleur ne conserve pas une interception réservée au jeu pendant le tour adverse');
-  assert.equal(cardById('sentinelle-des-sables').reactionTourAdverse, true,
-    'les autres cartes portant Embuscade la gardent');
-});

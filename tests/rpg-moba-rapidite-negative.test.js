@@ -68,26 +68,3 @@ for (const [label, entries, condition] of [
     assert.ok((entries[id].texte ?? entries[id]).length > 15, `texte ${id}`);
   }
 });
-
-test('main et cimetière : seuils et catégories sont distincts et réévalués', () => {
-  const d = nue();
-  const arme = (id) => rpgMobaConditionRapidite(d, 'joueur', id);
-  assert.equal(arme('bouchra-guerriere-des-cretes'), false, 'un cimetière vide ne suffit pas');
-  d.joueur.cimetiere = ['takouba-des-pistes'];
-  assert.equal(arme('bouchra-guerriere-des-cretes'), true, 'une arme au cimetière');
-  d.joueur.cimetiere = ['ecueil'];
-  assert.equal(arme('bouchra-guerriere-des-cretes'), false, 'une Magie Rapide n’est pas une arme');
-  assert.equal(rpgMobaConditionImprimee(d, 'joueur', 'sorcier-du-ressac-noir'), true,
-    'la Magie Rapide se lit, elle, dans le cimetière');
-  assert.equal(rpgMobaConditionImprimee(d, 'joueur', 'momie-de-lin'), false,
-    'aucune créature à exiler');
-  d.joueur.cimetiere = ['chien-du-guet', 'ashigaru-des-braises'];
-  assert.equal(rpgMobaConditionSpeciale(d, 'joueur', 'pretre-de-la-bouche'), true, 'deux créatures');
-  d.joueur.cimetiere = ['chien-du-guet'];
-  assert.equal(rpgMobaConditionSpeciale(d, 'joueur', 'pretre-de-la-bouche'), false, 'une seule créature');
-  d.joueur.main = ['sabre-maudit'];
-  assert.equal(rpgMobaConditionImprimee(d, 'joueur', 'tojiro-le-pourfendeur'), true, 'le coût est en main');
-  d.joueur.main = ['cotre-de-course'];
-  assert.equal(rpgMobaConditionImprimee(d, 'joueur', 'tojiro-le-pourfendeur'), false, 'sans Sabre maudit');
-  assert.equal(rpgMobaConditionSpeciale(d, 'joueur', 'pilote-de-la-carreira'), false, 'un Navire en main');
-});

@@ -350,9 +350,7 @@ idempotentes, comme le reste des scènes.
 |---|---|
 | `tests/rpg-mouvement.test.js` | 12 |
 | `tests/rpg-aura-adjacence.test.js` | 7 (voisinage de case, rangée, franchissement) |
-| `tests/rpg-sacrifice-emplacement.test.js` | 4 (arrivée à l'arrière, colonne de la victime) |
 | `tests/rpg-recul.test.js` | 9 (recul, chaîne, bord, Site, symétrie, frappe réelle) |
-| `tests/rpg-invocation-poussee.test.js` | 6 (case envahie, chaîne, arrière plein, bord, allié, sans lignes) |
 | `tests/rpg-mouvement-blocage.test.js` | 5 (case tenue, envahisseur, chemin, refus du pas, Envol) |
 | `tests/rpg-avancee-scenario.test.js` | 4 (traversée en deux tours puis frappe, tireur au sorcier, trouée fermée, pas de franchissement diagonal) |
 | `tests/rpg-avancee-ui.test.js` | 7 (page, styles, IA câblée, propriétaire d'une carte) |

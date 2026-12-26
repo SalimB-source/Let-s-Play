@@ -7,9 +7,9 @@ import { cardArt } from '../src/games/rpgCardArt.js';
 import { texteActivation, texteActivationCourte } from '../src/games/rpgActivationTexte.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import { choisirSourceContreIA } from '../src/games/rpgAI.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgActiverCapacite, rpgLancerMagie, rpgPeutActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgActiverCapacite, rpgPeutActiverCapacite } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverEffetReponse, rpgMobaLancerMagie, rpgMobaActiverCapacite, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 const ID = 'dragon-des-profondeurs';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, side) {
@@ -42,12 +42,12 @@ test('catalogue, texte complet, illustration et Conquête', () => {
   for (const texte of [texteActivation(c), texteActivationCourte(c)]) assert.match(texte, /sort ou un effet de créature adverse qui cible spécifiquement cette créature/);
 });
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
-  test(`${mode} ${side} : contre un vrai sort ciblé dès son arrivée, puis recharge`, () => {
+  // Les anciens sorts ne se lancent plus en Conquête : le contre y vise les capacités, testées juste après.
+  if (mode !== 'Conquête') test(`${mode} ${side} : contre un vrai sort ciblé dès son arrivée, puis recharge`, () => {
     const d = partie(mode, side), e = poser(d, side, ID), adv = autre(side);
     assert.equal(rpgPeutActiverCapacite(d, side, e.id), false);
     d.tour = adv; d[adv].main = ['courant-de-retour'];
-    if (d.moba) assert.ok(rpgMobaLancerMagie(d, adv, 'courant-de-retour', e.id, null, null, { ouvrirReponse: true }).ok);
-    else { d.annonce = { cote: adv, carteId: 'courant-de-retour', cibleId: e.id }; d.fenetreReponse = true; }
+    d.annonce = { cote: adv, carteId: 'courant-de-retour', cibleId: e.id }; d.fenetreReponse = true;
     assert.equal(choisirSourceContreIA(d, side)?.id, e.id);
     assert.ok(repondre(d, mode, side, e).ok);
     assert.equal(e.pv, 5); assert.ok(e.activationUtiliseeMatch);
@@ -87,12 +87,6 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.equal(repondre(d, mode, side, e).ok, false); assert.equal(JSON.stringify(d), avant);
   });
 }
-for (const side of ['joueur', 'sorcier']) test(`solo ${side} : la réponse automatique conserve la cible annoncée`, () => {
-  const d = partie('Duel', side), e = poser(d, side, ID), adv = autre(side);
-  d.pvp = false; d.tour = adv; d[adv].main = ['courant-de-retour'];
-  const r = rpgLancerMagie(d, adv, 'courant-de-retour', e.id);
-  assert.ok(r.contre, JSON.stringify(r)); assert.equal(e.pv, 5); assert.ok(e.activationUtiliseeMatch);
-});
 for (const champ of ['cibleSecondaireId', 'cibleAllieeId']) test(`un sort à deux cibles vise aussi personnellement sa ${champ}`, () => {
   const d = partie('Duel', 'joueur'), e = poser(d, 'joueur', ID);
   d.tour = 'sorcier'; d.fenetreReponse = true; d.sorcier.main = ['feux-de-kitsune'];

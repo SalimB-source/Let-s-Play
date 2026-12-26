@@ -102,7 +102,7 @@ test('le Bestiaire oublié compte dix-huit cartes jouables et un jeton, toutes e
     assert.equal(carte.element, 'tenebres', `${carte.id} est une carte Ténèbres`);
     assert.equal(carte.set, RPG_TOUR_OUBLIEE_SET_ID, `${carte.id} : set de la tour`);
     assert.ok(Object.hasOwn(carte, 'rarity'), `${carte.id} : rareté absente`);
-    if (carte.jeton) continue;
+    if (carte.jeton || carte.kind === 'magie') continue; // les anciens sorts ne se paient plus
     assert.ok(Number.isFinite(carte.cost) && carte.cost >= 0, `${carte.id} : coût`);
     if (['creature', 'hero'].includes(carte.kind ?? 'creature')) {
       assert.ok(carte.atk >= 0 && carte.def >= 1, `${carte.id} : attaque et défense`);
@@ -255,7 +255,7 @@ test('les six listes historiques restent valides ; la campagne joue des Vampires
     assert.notDeepEqual(deckHistoire(deckId), vampires.cardIds, `${deckId} reçoit des renforts`);
     assert.equal(rpgValiderDeck(deckHistoire(deckId)).ok, true);
     assert.ok(deckHistoire(deckId).every(id => cardColors(id).every(c => vampires.elements.includes(c))));
-    assert.equal(liste.length, 30, `${deckId} : trente cartes`);
+    assert.equal(liste.length, 20, `${deckId} : vingt cartes`);
     const validation = rpgValiderDeck(liste);
     assert.equal(validation.ok, true, `${deckId} : ${validation.raison}`);
     for (const id of liste) {

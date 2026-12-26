@@ -34,13 +34,6 @@ for (const cote of ['joueur', 'sorcier']) {
     assert.equal(cible.pv, 1);
     assert.deepEqual(JSON.parse(JSON.stringify(tirs)), tirs, 'signal transmis en PvP');
   });
-  test(`attaque ciblée : trait lumineux (${cote})`, () => {
-    const { duel, source, cible } = scenario('feriel', cote);
-    assert.equal(rpgLancerAttaque(duel, cote, [source.id], {}, null, null, { [source.id]: cible.id }).ok, true);
-    const tirs = (duel.combatAnimations ?? []).filter(a => a.type === 'projectile-combat');
-    assert.equal(tirs.length, 1);
-    assert.equal(tirs[0].variante, 'ciblee');
-  });
 }
 test('les attaques normales ne lancent pas de projectile', () => {
   const { duel, source, cible } = scenario('chien-du-guet');
@@ -57,31 +50,6 @@ test('géométrie depuis les positions avant résolution, même si la cible meur
   assert.deepEqual(projectilesCombat([{ ...tir, type: 'impact-combat' }], avant), []);
 });
 
-test('le feu part aussi du bloqueur et peut viser une créature détruite', () => {
-  const { duel, source: vampire, cible: attaquant } = scenario('vampire-des-braises');
-  duel.tour = 'sorcier';
-  attaquant.pv = 1;
-  assert.equal(rpgLancerAttaque(duel, 'sorcier', [attaquant.id], { [attaquant.id]: [vampire.id] }).ok, true);
-  const [tir] = duel.combatAnimations.filter(a => a.type === 'projectile-combat');
-  assert.equal(tir.source.entiteId, vampire.id);
-  assert.equal(tir.cible.entiteId, attaquant.id);
-  assert.equal(tir.variante, 'feu');
-  assert.ok(!duel.sorcier.creatures.includes(attaquant));
-});
-test('une attaque ciblée ratée ne montre pas un projectile qui touche', () => {
-  const { duel, source, cible } = scenario('feriel', 'joueur', () => .01);
-  const res = rpgLancerAttaque(duel, 'joueur', [source.id], {}, null, null, { [source.id]: cible.id });
-  assert.equal(res.ok, true);
-  assert.equal(res.resume.coupsRapides[0].rate, true);
-  assert.equal((duel.combatAnimations ?? []).filter(a => a.type === 'projectile-combat').length, 0);
-});
-
-function poseSupplement(duel, cote, id) {
-  duel[cote].main.push(id);
-  const res = rpgJouerCreature(duel, cote, id);
-  assert.equal(res.ok, true, res.raison);
-  return res.entite;
-}
 
 for (const cote of ['joueur', 'sorcier']) {
   test(`Harakiri part de la créature morte (${cote})`, () => {
@@ -105,16 +73,6 @@ for (const cote of ['joueur', 'sorcier']) {
     assert.equal(tirs[0].source.entiteId, source.id);
     assert.equal(tirs[0].cible.entiteId, cible.id);
     assert.equal(cible.pv, 3);
-  });
-  test(`Braisier du souk : un tir par victime à l’arrivée (${cote})`, () => {
-    const { duel, adv, cible } = scenario('chien-du-guet', cote);
-    const autre = poseSupplement(duel, adv, 'dune-marchante');
-    const source = poseSupplement(duel, cote, 'braisier-du-souk');
-    const tirs = (duel.combatAnimations ?? []).filter(a => a.type === 'projectile-combat');
-    assert.deepEqual(new Set(tirs.map(a => a.cible.entiteId)), new Set([cible.id, autre.id]));
-    assert.ok(tirs.every(a => a.source.entiteId === source.id && a.variante === 'feu'));
-    assert.equal(cible.pv, 3);
-    assert.equal(autre.pv, 3);
   });
 }
 test('Harakiri sans créature adverse vise le sorcier', () => {

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { densiteFluide } from './rpgFluidite.js';
 import { adoucirBords } from './rpgSortZoneCanvas.js';
 import { DUREE_EVOLUTION_MS, MARGES_EVOLUTION, dessinerEvolution, preparerEvolution } from './rpgEvolutionCanvas.js';
 
@@ -25,7 +26,7 @@ export default function RpgEvolutionToile({ couche, niveau, cle }) {
     const w = Math.max(1, calque.offsetWidth), h = Math.max(1, calque.offsetHeight);
     const m = MARGES_EVOLUTION;
     // Un peu plus de définition pour les étincelles fines.
-    const dpr = Math.min(2.5, (window.devicePixelRatio || 1) * 1.6);
+    const dpr = densiteFluide(Math.min(2.5, (window.devicePixelRatio || 1) * 1.6));
     toile.width = Math.round(w * (1 + m.gauche + m.droite) * dpr);
     toile.height = Math.round(h * (1 + m.haut + m.bas) * dpr);
     const ctx = toile.getContext?.('2d');

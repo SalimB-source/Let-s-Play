@@ -24,7 +24,7 @@ function poser(d, cote, carteId, emplacement = 0) {
   d.tour = cote; d[cote].invocationNormaleJouee = false; d[cote].main.push(carteId);
   if (d.moba) { d.moba.creaturesJouees[cote] = false; if (d.moba.creaturesJoueesLignes) d.moba.creaturesJoueesLignes[cote] = []; }
   const r = d.moba ? rpgMobaJouerCreature(d, cote, carteId, 'left', emplacement)
-    : rpgJouerCreature(d, cote, carteId);
+    : rpgJouerCreature(d, cote, carteId, null, { emplacement });
   assert.ok(r.ok, JSON.stringify(r));
   Object.assign(r.entite, { ready: true, malInvocation: false, interditePremierTour: false });
   if (!d.moba) r.entite.emplacement = emplacement;
@@ -65,13 +65,12 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('Duel : une case vide coupe l’aura, quitter le voisinage retire le bonus', () => {
+test('Duel : une case vide coupe l’aura, la case voisine la reçoit', () => {
   const d = partie(), g = poser(d, 'joueur', ID), c = poser(d, 'joueur', 'chien-du-guet', 2);
   actualiser(d, 'joueur', g);
   assert.deepEqual(stats(c), [2, 2, 2, 2]);
-  c.emplacement = 1; actualiser(d, 'joueur', g);
-  assert.deepEqual(stats(c), [2, 3, 3, 3]);
-  c.emplacement = 2; actualiser(d, 'joueur', g);
+  const voisin = poser(d, 'joueur', 'chien-du-guet', 1);
+  assert.deepEqual(stats(voisin), [2, 3, 3, 3]);
   assert.deepEqual(stats(c), [2, 2, 2, 2]);
 });
 

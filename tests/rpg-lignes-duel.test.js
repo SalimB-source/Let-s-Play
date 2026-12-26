@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_ELEMENTS, RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
+import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { rpgEmplacementsChamp } from '../src/games/rpgDuel.js';
-import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { champMax, ligneDe, ligneDeCase, ligneObligee, RPG_LIGNE_FRONT, RPG_LIGNE_FOND, RPG_LIGNES_CASES } from '../src/games/rpgLignes.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { etatInitial } from '../src/server/sablierArbitre.js';
@@ -48,15 +47,6 @@ function table(lignes = true) {
   };
   return { d, poser, poserOk };
 }
-
-/** Table de laboratoire : poser une créature au front, ce que le jeu ne fait
- *  plus (le front se gagne case par case, `rpgMouvement.js`). */
-const auFront = (entite, index, camp = 'joueur') => {
-  entite.emplacement = index;
-  entite.avancee = true;
-  if (camp !== 'joueur') entite.campPose = camp;
-  return entite;
-};
 
 test('les deux lignes ouvrent huit cases ; chaque carte entre par sa ligne', () => {
   const { d, poserOk } = table();
@@ -108,26 +98,6 @@ test('une carte avec Envol entre par l’arrière comme les autres', () => {
   assert.ok(d);
 });
 
-test('la portée vaut pour tous : l’Infiltration ne traverse plus la ligne', () => {
-  const { d, poserOk } = table();
-  d.tour = 'joueur';
-  const mur = poserOk('joueur', MELEE);
-  auFront(mur, 2);
-  const archiere = poserOk('joueur', DISTANCE);
-  d.tour = 'sorcier';
-  const attaquant = poserOk('sorcier', MELEE);
-  auFront(attaquant, 2, 'sorcier');
-  // Une mêlée infiltrée reste une mêlée : le trait ignore la priorité des
-  // Défenseurs, pas la distance. Le fond est à deux cases.
-  attaquant.infiltration = true;
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'sorcier', attaquant.id).cibles.includes(archiere.id), false,
-    'l’Infiltration ne donne pas de portée');
-  // L'Attaque ciblée, elle, est un tir : deux cases, comme « À distance ».
-  attaquant.coupRapide = true;
-  assert.ok(rpgCiblesIndividuellesClassique(d, 'sorcier', attaquant.id).cibles.includes(archiere.id),
-    'l’Attaque ciblée porte à deux cases');
-});
-
 
 test('un Défenseur entre devant, comme sa fiche le dit', () => {
   const { d, poserOk } = table();
@@ -172,28 +142,6 @@ test('le duel en ligne ouvre aussi les deux lignes, dès l’état initial', () 
   assert.equal(champMax(etat), 8);
 });
 
-test('deux cases pour tout tir : le front adverse, jamais son fond sans avancer', () => {
-  const { d, poserOk } = table();
-  d.tour = 'joueur';
-  const mur = poserOk('joueur', MELEE);
-  auFront(mur, 2);
-  const fond = poserOk('joueur', DISTANCE);
-  d.tour = 'sorcier';
-  // Un tireur « À distance » qui n'a **pas** l'Attaque ciblée : c'est la
-  // portée seule qui est jugée ici.
-  const tireur = poserOk('sorcier', 'ashigaru-des-braises');
-  assert.equal(tireur.distance, true);
-  assert.equal(tireur.coupRapide, false);
-  const cibles = () => rpgCiblesIndividuellesClassique(d, 'sorcier', tireur.id).cibles;
-  assert.ok(cibles().includes(mur.id), 'le tireur voit le front, à deux cases');
-  assert.equal(cibles().includes(fond.id), false,
-    'le fond est à trois cases de son fond : la distance le protège');
-  // L'Attaque ciblée ne change plus rien à la distance : elle frappe avant,
-  // pas plus loin.
-  tireur.coupRapide = true;
-  assert.equal(cibles().includes(fond.id), false, 'l’Attaque ciblée ne porte pas plus loin');
-});
-
 test('une créature retrouvée au front, sans avoir avancé, se redessine à l’arrière', () => {
   const { d, poserOk } = table();
   d.tour = 'joueur';
@@ -231,36 +179,9 @@ test('hors deux lignes, une créature garde sa case, quel que soit son trait', (
   assert.equal(cases.filter(Boolean).length, 2);
 });
 
-test('Attaque ciblée = tir : tous ces tireurs se rangent au fond, Salem compris', () => {
-  // Frapper sans recevoir de coup en retour, c'est frapper de loin. Toute fiche
-  // qui porte l'Attaque ciblée tient donc le fond, qu'elle imprime ou non le
-  // mot-clé « À distance ».
-  const rapides = RPG_DUEL_CARDS.filter((carte) => carte.coupRapide);
-  assert.ok(rapides.length >= 22, `le privilège est répandu (${rapides.length} fiches)`);
-  const devant = rapides.filter((carte) => !estDefenseur(carte) && ligneObligee(carte) !== RPG_LIGNE_FOND);
-  assert.deepEqual(devant.map((carte) => carte.id), [], 'aucun tireur devant');
-  assert.equal(ligneObligee(cardById('salem')), RPG_LIGNE_FOND, 'Salem tire, Salem recule');
-});
-
 test('la Chevalière à l’arbalète est à distance et se range au fond', () => {
   const chevaliere = cardById('chevaliere-du-baton-sacre');
   assert.equal(estDefenseur(chevaliere), false);
   assert.equal(chevaliere.distance, true);
   assert.equal(ligneObligee(chevaliere), RPG_LIGNE_FOND);
-});
-
-test('Salem posé derrière : la case du front est refusée, aucune mêlée ne le voit', () => {
-  const { d, poserOk } = table();
-  d.tour = 'joueur';
-  const garde = poserOk('joueur', MELEE);
-  auFront(garde, 2);
-  const salem = poserOk('joueur', 'salem');
-  assert.equal(ligneDe(garde), RPG_LIGNE_FRONT);
-  assert.equal(ligneDe(salem), RPG_LIGNE_FOND, 'il entre au fond, comme tout le monde');
-  const intrus = poserOk('sorcier', MELEE);
-  auFront(intrus, 2, 'sorcier');
-  d.tour = 'sorcier';
-  const cibles = rpgCiblesIndividuellesClassique(d, 'sorcier', intrus.id).cibles;
-  assert.ok(cibles.includes(garde.id), 'la mêlée voit le front');
-  assert.equal(cibles.includes(salem.id), false, 'la mêlée n’atteint pas Salem derrière');
 });

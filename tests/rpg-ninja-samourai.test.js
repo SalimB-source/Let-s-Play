@@ -30,7 +30,7 @@ function partie() {
   for (const cote of ['joueur', 'sorcier']) {
     duel[cote].mana = Object.fromEntries(RPG_ELEMENTS.map((element) => [element, 40]));
   }
-  duel.moba = false;
+  duel.moba = null;
   duel.lignes = false;
   // Ni coup critique, ni esquive, ni raté : les dégâts mesurés sont ceux des fiches.
   rpgReglerHasard(duel, () => 0.99);
@@ -102,19 +102,19 @@ test('un deck Braise + Ténèbres l’accepte, deux exemplaires au plus', () => 
   // une troisième couleur. Le deck se compose donc du set et de lui.
   const deck = [ID, ID];
   for (const carte of RPG_SOLEIL_ROUGE_CARDS) {
-    if (carte.id === ID || deck.length >= 30) continue;
+    if (carte.id === ID || deck.length >= 20) continue;
     const max = Math.min(2, cardCopyLimit(carte));
-    for (let copie = 0; copie < max && deck.length < 30; copie += 1) deck.push(carte.id);
+    for (let copie = 0; copie < max && deck.length < 20; copie += 1) deck.push(carte.id);
   }
   assert.deepEqual(rpgValiderDeck(deck), { ok: true, terrains: 0 });
   assert.deepEqual([...new Set(deck.flatMap((id) => cardColors(id)))], ['braise', 'tenebres'],
     'deux couleurs, la Braise du set et les Ténèbres du ninja');
 
   const starter = RPG_DECKS_ARCHETYPES.find((deckArchetype) => deckArchetype.id === RPG_SOLEIL_ROUGE_SET_ID);
-  const melange = [...starter.cardIds.slice(0, 28), ID, ID];
+  const melange = [...starter.cardIds.slice(0, 18), ID, ID];
   assert.equal(rpgValiderDeck(melange).ok, false, 'Braise + Neige + Ténèbres : trois couleurs refusées');
 
-  const trois = [...deck.slice(0, 27), ID, ID, ID];
+  const trois = [...deck.slice(0, 17), ID, ID, ID];
   assert.equal(rpgValiderDeck(trois).ok, false, 'la limite de copies reste celle des inhabituelles');
 });
 
@@ -145,15 +145,6 @@ test('… même quand la créature attaquée porte Contre-attaque', () => {
   assert.equal(presente(duel, 'sorcier', cible.id), false, 'la cible tombe sous les 3 dégâts');
   assert.equal(pvDe(duel, 'joueur', ninja.id), 1,
     'la Contre-attaque de la victime ne part pas : le ninja garde son unique PV');
-});
-
-test('témoin : un autre corps à corps, lui, encaisse le coup en retour', () => {
-  const duel = partie();
-  const gardien = poser(duel, 'joueur', 'gardien-de-la-porte-ardente');
-  const bloqueur = poser(duel, 'sorcier', 'viking-des-neiges');
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [gardien.id], { [gardien.id]: [bloqueur.id] }).ok, true);
-  assert.equal(presente(duel, 'sorcier', bloqueur.id), false, 'le bloqueur 2/1 tombe');
-  assert.equal(pvDe(duel, 'joueur', gardien.id), 2, 'mais le Gardien 2/4 encaisse les 2 dégâts en retour');
 });
 
 test('sa peinture est livrée en 768 × 960 et reste légère', () => {

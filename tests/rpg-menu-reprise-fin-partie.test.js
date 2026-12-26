@@ -258,6 +258,20 @@ test('un duel classique démarre depuis le menu et reste accessible après un re
     assert.ok(container.querySelector('[data-scene="menu"]'));
     await cliquer(container.querySelector('.rpg-menu-button--resume'));
     assert.ok(container.querySelector('[data-scene="duel"]'), 'le duel reprend sans plantage');
+
+    // La page se ferme en plein duel, puis se rouvre : le duel est toujours là.
+    const { RPG_DUEL_SAUVE_STORAGE_KEY } = await vite.ssrLoadModule('/src/games/rpgDuelSauve.js');
+    await act(async () => { await wait(600); });
+    const main = () => [...container.querySelectorAll('.rpg-hand__card')].map((carte) => carte.dataset.cardId);
+    const mainAvant = main();
+    await act(async () => root.unmount());
+    assert.ok(window.localStorage.getItem(RPG_DUEL_SAUVE_STORAGE_KEY), 'le duel est gardé sur l’appareil');
+    root = createRoot(container);
+    await act(async () => root.render(React.createElement(Page, { joueurDeck: deck, rng: () => .9 })));
+    assert.ok(container.querySelector('[data-scene="menu"]'), 'la page rouverte montre l’accueil');
+    await cliquer(container.querySelector('[data-accueil-reprendre], .rpg-menu-button--resume'));
+    assert.ok(container.querySelector('[data-scene="duel"]'), 'Reprendre ramène sur la table');
+    assert.deepEqual(main(), mainAvant, 'avec les mêmes cartes');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

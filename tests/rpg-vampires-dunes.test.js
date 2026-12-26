@@ -50,9 +50,9 @@ test('L’Archonte ne renforce plus les Vampires à son arrivée', () => {
   const chien = rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite;
   d.tour = 'sorcier'; const ennemi = rpgJouerCreature(d, 'sorcier', 'sentinelle-des-sables').entite; d.tour = 'joueur';
   const archonte = jouerArchonte(d).entite;
-  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
+  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 3]);
   rpgFinDeTour(d);
-  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
+  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 4], 'seule la Sentinelle a monté de niveau');
 });
 test('La Danseuse rend la moitié des dégâts qu’elle inflige en points de vie', () => {
   const d = duel(); d.joueur.main.push(ids[1]); d.joueur.pv = 10;

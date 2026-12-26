@@ -51,7 +51,7 @@ export const QUETES = Object.freeze([
   { id: 'cartes-braise-8', palier: 'facile', titre: 'La Montagne au travail', texte: 'Jouez 8 cartes de Braise.', objectif: 8, recompense: 55, ecoute: { type: 'carte-jouee', couleur: 'braise' } },
   // ── Moyennes : la journée d'un duelliste ───────────────────────────────────
   { id: 'duels-2', palier: 'moyenne', titre: 'Deux duels', texte: 'Gagnez 2 duels.', objectif: 2, recompense: 70, ecoute: { type: 'duel-gagne' } },
-  { id: 'magies-6', palier: 'moyenne', titre: 'Le grand jeu', texte: 'Lancez 6 magies.', objectif: 6, recompense: 65, ecoute: { type: 'magie-lancee' } },
+  { id: 'cartes-20', palier: 'moyenne', titre: 'Le grand jeu', texte: 'Jouez 20 cartes.', objectif: 20, recompense: 65, ecoute: { type: 'carte-jouee' } },
   { id: 'cartes-sable-8', palier: 'moyenne', titre: 'Le Désert au travail', texte: 'Jouez 8 cartes de Sable.', objectif: 8, recompense: 65, ecoute: { type: 'carte-jouee', couleur: 'sable' } },
   { id: 'cartes-eau-8', palier: 'moyenne', titre: 'La Marée au travail', texte: 'Jouez 8 cartes d’Eau.', objectif: 8, recompense: 70, ecoute: { type: 'carte-jouee', couleur: 'eau' } },
   { id: 'cartes-neige-8', palier: 'moyenne', titre: 'Le Serment au travail', texte: 'Jouez 8 cartes de Neige.', objectif: 8, recompense: 65, ecoute: { type: 'carte-jouee', couleur: 'neige' } },
@@ -63,6 +63,12 @@ export const QUETES = Object.freeze([
 ]);
 
 const QUETE_PAR_ID = new Map(QUETES.map((quete) => [quete.id, quete]));
+
+/** Les quêtes retirées et celle qui prend leur place : plus aucune carte n'est
+ *  une magie, « Lancez 6 magies » ne pouvait plus se terminer. Une fournée déjà
+ *  tirée (ou venue d'un appareil pas encore à jour) garde ainsi ses trois quêtes. */
+const QUETES_REMPLACEES = Object.freeze({ 'magies-6': 'cartes-20' });
+const idActuel = (id) => (Object.hasOwn(QUETES_REMPLACEES, id) ? QUETES_REMPLACEES[id] : id);
 
 /** Durée de vie d'une fournée de quêtes — 24 heures. Au-delà, les non-terminées sont retirées. */
 export const QUETE_DUREE_MS = 24 * 60 * 60 * 1000;
@@ -207,15 +213,17 @@ export function quetesDuJour(jour, graine = null, progression = null) {
 export function normaliserEtatQuetes(value) {
   const brut = value && typeof value === 'object' ? value : {};
   const jour = typeof brut.jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(brut.jour) ? brut.jour : null;
-  const quetes = (Array.isArray(brut.quetes) ? brut.quetes : []).filter((id) => QUETE_PAR_ID.has(id)).filter((id, index, liste) => liste.indexOf(id) === index).slice(0, 3);
+  const quetes = (Array.isArray(brut.quetes) ? brut.quetes : []).map(idActuel).filter((id) => QUETE_PAR_ID.has(id)).filter((id, index, liste) => liste.indexOf(id) === index).slice(0, 3);
   const progres = {};
-  const brutProgres = brut.progres && typeof brut.progres === 'object' ? brut.progres : {};
+  const brutProgres = Object.fromEntries(Object.entries(brut.progres && typeof brut.progres === 'object' ? brut.progres : {})
+    .map(([id, valeur]) => [idActuel(id), valeur]));
   for (const id of quetes) {
     const quete = QUETE_PAR_ID.get(id);
     const valeur = Math.floor(Number(brutProgres[id]));
     progres[id] = Number.isFinite(valeur) ? Math.min(quete.objectif, Math.max(0, valeur)) : 0;
   }
   const reclamations = (Array.isArray(brut.reclamations) ? brut.reclamations : [])
+    .map(idActuel)
     .filter((id) => quetes.includes(id))
     .filter((id, index, liste) => liste.indexOf(id) === index);
   const serie = Math.max(0, Math.floor(Number(brut.serie)) || 0);
@@ -225,7 +233,8 @@ export function normaliserEtatQuetes(value) {
   // Le remplacement du jour : un seul, et il doit raconter la même histoire
   // que la fournée — l'ancienne quête a bien quitté le tirage, la nouvelle y
   // est bien. Sans ce contrôle, un état bricolé rendrait le reroll infini.
-  const brutRemplacement = brut.remplacement && typeof brut.remplacement === 'object' ? brut.remplacement : null;
+  const brutRemplacement = brut.remplacement && typeof brut.remplacement === 'object'
+    ? { de: idActuel(brut.remplacement.de), vers: idActuel(brut.remplacement.vers) } : null;
   const remplacement = brutRemplacement
     && QUETE_PAR_ID.has(brutRemplacement.de) && QUETE_PAR_ID.has(brutRemplacement.vers)
     && quetes.includes(brutRemplacement.vers) && !quetes.includes(brutRemplacement.de)

@@ -4,12 +4,9 @@ import { RPG_DUEL_CARDS, RPG_ASCENSION_CARDS, cardById } from '../src/games/rpgC
 import { pastillesPourCarte, texteCombatIndividuel } from '../src/games/effetIcons.js';
 import { conditionEmbuscadeCourtePourApercu } from '../src/games/rpgCardResume.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
-import { invocationPossible, limiteInvocationMoba, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour } from '../src/games/rpgInvocation.js';
+import { marquerInvocationMoba } from '../src/games/rpgInvocation.js';
 import { rpgCarteEmbuscade } from '../src/games/rpgEmbuscade.js';
 import { rpgJouerCreature, rpgNouveauDuel, rpgFinDeTour, rpgActiverCapacite, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
-import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
-import { rpgMobaInvocationSpecialeDisponible, rpgMobaJouerCreature, rpgMobaNouveauDuel, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
 import { RPG_TUTORIELS, paquetDeLaLecon, preparerDuelTutoriel } from '../src/games/rpgTutorial.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
@@ -42,40 +39,12 @@ test('toutes les fiches et leurs aperçus ne montrent plus l’étoile ni sa con
  assert.equal(conditionEmbuscadeCourtePourApercu(ancienne),null);
 });
 
-test('duel et PvP : quota normal respecté même avec les anciennes options forcées', () => {
- for (const id of ['ronin-du-soleil-rouge','tojiro-le-pourfendeur','ninja-samourai-des-toits']) {
-  const d=duel(); d.joueur.main=['chien-du-guet',id,'sabre-maudit'];
-  assert.ok(rpgJouerCreature(d,'joueur','chien-du-guet').ok);
-  const avant=JSON.stringify(d);
-  assert.equal(rpgInvocationSpecialeSurSonTour(d,'joueur',cardById(id)),false);
-  assert.equal(limiteInvocationMoba(d,'joueur',cardById(id),true,true),'creature-limite');
-  assert.equal(invocationPossible(d,'joueur',cardById(id),true,true),false);
-  assert.equal(rpgJouerCreature(d,'joueur',id,null,{invocationSpecialeMoba:true,choixCoutInvocation:'sabre-maudit'}).ok,false);
-  assert.equal(rpgPvpAppliquer(d,'joueur',{type:'jouer-carte',carteId:id,choixCoutInvocation:'sabre-maudit'}).ok,false);
-  assert.equal(JSON.stringify(d),avant,id);
- }
-});
-
 test('une ancienne carte spéciale se joue normalement et paie son or sans défausse', () => {
  const d=duel(); d.joueur.main=['tojiro-le-pourfendeur','sabre-maudit'];
  const avant=d.joueur.or; const res=rpgJouerCreature(d,'joueur','tojiro-le-pourfendeur');
  assert.ok(res.ok,JSON.stringify(res)); assert.equal(d.joueur.or,avant-cardById('tojiro-le-pourfendeur').cost);
  assert.deepEqual(d.joueur.main,['sabre-maudit']); assert.equal(d.joueur.invocationNormaleJouee,true);
  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(d.joueur.invocationNormaleJouee,false);
-});
-
-test('Conquête : même quota, même prix et aucun choix de coût spécial', () => {
- const deck=Array(30).fill('ronin-du-soleil-rouge');
- const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
- d.premierTour=false; d.numeroTour=8; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true};
- d.joueur.or=20; d.joueur.main=['ronin-du-soleil-rouge','ninja-samourai-des-toits'];
- assert.equal(rpgMobaInvocationSpecialeDisponible(d,'joueur','ronin-du-soleil-rouge'),false);
- const pose=rpgMobaJouerCreature(d,'joueur','ronin-du-soleil-rouge','left',0); assert.ok(pose.ok,JSON.stringify(pose));
- assert.equal(d.joueur.or,17); assert.equal(d.moba.creaturesJouees.joueur,true);
- const avant=JSON.stringify(d);
- assert.equal(rpgMobaPeutPayer(d,'joueur',cardById('ninja-samourai-des-toits')),false);
- assert.equal(rpgMobaJouerCreature(d,'joueur','ninja-samourai-des-toits','left',1,{choixCoutAuto:true}).ok,false);
- assert.equal(JSON.stringify(d),avant);
 });
 
 test('les arrivées, Rapidité, Ascension et l’Embuscade activée restent distinctes', () => {
@@ -100,19 +69,6 @@ test('la leçon vampire reste jouable sans mécanique supprimée', () => {
  assert.ok(d.joueur.creatures.some(e=>e.carteId==='porte-etendard-de-leclipse'));
 });
 
-
-test('une annonce ancienne déjà payée se résout et consomme le quota normal', () => {
- const deck=Array(30).fill('ronin-du-soleil-rouge');
- const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
- d.premierTour=false; d.numeroTour=8; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true};
- d.joueur.or=20; d.joueur.main=['ronin-du-soleil-rouge','ninja-samourai-des-toits'];
- assert.ok(rpgMobaJouerCreature(d,'joueur','ronin-du-soleil-rouge','left',0,{ouvrirReponse:true}).ok);
- const or=d.joueur.or; d.moba.creaturesJouees.joueur=false;
- d.mobaCreatureEnAttente.invocationSpecialeMoba=true;
- const res=rpgMobaPasserCreature(d,'sorcier'); assert.ok(res.ok,JSON.stringify(res));
- assert.equal(d.joueur.or,or); assert.equal(d.moba.creaturesJouees.joueur,true);
- assert.equal(rpgMobaJouerCreature(d,'joueur','ninja-samourai-des-toits','left',1).ok,false);
-});
 
 test('un ancien marqueur forcé ne permet plus de contourner le quota', () => {
  const d=duel(); marquerInvocationMoba(d,'joueur',cardById('ronin-du-soleil-rouge'),true,true);
@@ -167,12 +123,4 @@ test('même lorsque son ancien déclencheur est satisfait, le Ninja utilise le q
   d[side].or=2; const r=rpgJouerCreature(d,side,'ninja-samourai-des-toits'); assert.ok(r.ok,JSON.stringify(r));
   assert.equal(d[side].or,0); assert.equal(d[side].invocationNormaleJouee,true);
  }
-});
-
-test('Conquête : l’IA ne propose pas de seconde créature au titre de l’ancien effet', () => {
- const deck=Array(30).fill('ronin-du-soleil-rouge');
- const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
- d.tour='sorcier'; d.premierTour=false; d.numeroTour=8; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true};
- d.sorcier.or=20; d.sorcier.main=['ronin-du-soleil-rouge']; d.moba.creaturesJouees.sorcier=true;
- const avant=JSON.stringify(d); assert.equal(rpgMobaChoisirCreatureIA(d,'sorcier'),null); assert.equal(JSON.stringify(d),avant);
 });

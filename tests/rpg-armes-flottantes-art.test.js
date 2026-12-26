@@ -45,6 +45,6 @@ test('les armes repeintes livrent une image optimisée avec une URL de cache ren
     assert.ok(image.length < 260 * 1024, id);
     const revision = portes.has(id) ? portes.get(id) : id === 'arc-de-givre' ? 'arc-de-givre-unique-v2'
       : id === 'javelot-du-beffroi' ? 'javelot-beffroi-abstrait-v3' : 'armes-flottantes-v1';
-    assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg\\?v=${revision}$`), id);
+    assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg\\?v=${id === 'armure-de-cendres' ? 'armure-sans-casque-v3' : revision}$`), id);
   }
 });

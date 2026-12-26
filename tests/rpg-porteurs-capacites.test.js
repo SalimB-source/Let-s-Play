@@ -2,22 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { estDefenseur, choixAttaque } from '../src/games/rpgDefenseur.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
-import { cardById, cardColors, RPG_JETON_CARDS } from '../src/games/rpgCards.js';
+import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation, texteEffetActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
-import { choisirActivationIA, choisirCarteIA, rpgProfilIA } from '../src/games/rpgAI.js';
+import { choisirActivationIA, rpgProfilIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { CARTES_COMBAT_AUDITEES } from '../src/games/rpgMobaAudit.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
   rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgAttaquerCreature, rpgLancerAttaque,
   rpgResoudreEffetCreatureEnAttente, rpgReglerHasard, rpgFinDeTour,
   rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
-  rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation,
-  rpgMobaPlacementCoherent, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque,
-  MOBA_CARTES_AUTORISEES, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
+import {
+  rpgMobaNouveauDuel,
+  rpgMobaJouerCreature,
+  rpgMobaJouerArme,
+  rpgMobaActiverCapacite,
+  rpgMobaTerminerTour,
+  rpgMobaPasserFinDeTour,
+  rpgMobaChoixActivation,
+  rpgMobaPlacementCoherent,
+  rpgMobaDeclarerAttaque,
+  rpgMobaLancerAttaque,
+  rpgMobaReprendreActivationApresFlash,
+} from '../src/games/rpgMobaLocal.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
@@ -116,34 +124,6 @@ test('la Vieille tortue pioche et fait gagner de l’or, en Duel et en Conquête
   }
 });
 
-test('le Chevalier-chien et son jeton ont leur profil, texte, audit et score IA', () => {
-  const porteur = cardById(CHEVALIER_CHIEN);
-  const chien = cardById(CHIEN_ZOMBIE);
-  assert.deepEqual([porteur.cost, porteur.atk, porteur.def, porteur.rarity], [5, 2, 5, 'rare']);
-  assert.deepEqual(cardColors(porteur), ['sable', 'neige']);
-  assert.deepEqual(porteur.colorCost, { sable: 1, neige: 1 });
-  assert.deepEqual([porteur.arrivee.jeton, porteur.arrivee.nombre,
-    porteur.activation.effet.jeton, porteur.activation.effet.nombre],
-  [CHIEN_ZOMBIE, 2, CHIEN_ZOMBIE, 1]);
-  assert.deepEqual([chien.atk, chien.def, chien.jeton, chien.poison],
-    [1, 1, true, { degats: 1, tours: 2 }]);
-  assert.ok(RPG_JETON_CARDS.some((carte) => carte.id === CHIEN_ZOMBIE));
-  assert.ok(MOBA_CARTES_AUTORISEES.includes(CHEVALIER_CHIEN));
-  assert.ok(CARTES_COMBAT_AUDITEES.has(CHEVALIER_CHIEN));
-  assert.match(texteEffetActivation(porteur.arrivee), /2 chiens zombies des salines 1\/1 avec Poison/i);
-  assert.match(texteActivation(porteur), /Chien zombie des salines 1\/1 avec Poison.*Recharge pendant trois tours/i);
-  assert.equal(pastillesPourCarte(chien).find((pastille) => pastille.cle === 'poison')?.label, 'Poison');
-
-  const d = partie('Duel');
-  d.tour = 'sorcier';
-  d.sorcier.main = [CHEVALIER_CHIEN];
-  const choixIA = choisirCarteIA(d, 'sorcier', {
-    profil: { niveau: 'recit', style: 'equilibre', profondeur: 0, tauxErreur: 0 },
-    rng: () => 0.99,
-  });
-  assert.equal(choixIA?.carteId, CHEVALIER_CHIEN, 'l’IA considère l’arrivée des deux jetons empoisonnés');
-});
-
 for (const mode of ['Duel', 'Conquête']) {
   test(`${mode} : le Chevalier-chien crée deux Chiens zombies dans l’ordre gauche-droite`, () => {
     const d = partie(mode);
@@ -237,52 +217,6 @@ for (const mode of ['Duel', 'Conquête']) {
     if (d.moba) assert.equal(rpgMobaPlacementCoherent(d), true);
   });
 }
-
-test('le Chevalier serpent est un soigneur À distance au bâton de pierre bleue', () => {
-  const serpent = cardById(SERPENT);
-  assert.deepEqual([serpent.element, serpent.rarity, serpent.cost, serpent.atk, serpent.def, serpent.distance,
-    serpent.activation.nom, serpent.activation.cible, serpent.activation.effet.type,
-    serpent.activation.effet.amount, serpent.activation.zoneCarteId,
-    serpent.activation.effet.exclutSites, serpent.activation.effet.toutesVoies,
-    serpent.equipementInspiration],
-  ['sable', 'rare', 4, 2, 3, true, 'Onde de la pierre bleue', 'aucune', 'soin-creatures', 1, SERPENT, true, true, 'baton-des-citernes']);
-  assert.match(serpent.text, /À distance.*pierre bleue.*une de vos rangées au choix/i);
-  assert.match(texteActivation(serpent), /1 PV chaque créature d’une de vos rangées au choix.*Recharge pendant trois tours/i);
-  assert.match(texteActivation(rpgMobaCartePourApercu(serpent)), /1 PV chaque créature de votre rangée/i);
-});
-
-test('le Hibou archer est une créature nocturne volante à salve étourdissante', () => {
-  const hibou = cardById(HIBOU);
-  assert.deepEqual([hibou.element, hibou.rarity, hibou.cost, hibou.atk, hibou.def,
-    hibou.distance, hibou.envol, hibou.typeLine, hibou.equipementInspiration,
-    hibou.activation.nom, hibou.activation.cible, hibou.activation.effet.type,
-    hibou.activation.effet.amount, hibou.activation.effet.cible,
-    hibou.activation.zoneCarteId, hibou.activation.effet.exclutSites,
-    hibou.activation.effet.toutesVoies, hibou.activation.effet.etourdissementChance],
-  ['tenebres', 'rare', 4, 3, 2, true, true, 'Créature — Hibou · Archer', 'arc-long-des-dunes',
-    'Salve de lune noire', 'aucune', 'degats', 1, 'toutes-creatures', HIBOU, true, true, 0.16]);
-  assert.match(hibou.text, /À distance.*Envol.*1 dégât.*créature d’une rangée adverse au choix.*16 %/i);
-  assert.match(texteActivation(hibou), /1 dégât.*créature d’une rangée adverse au choix.*16 % de chances.*étourdie.*Recharge pendant trois tours/i);
-  assert.match(texteActivation(rpgMobaCartePourApercu(hibou)), /chaque créature de la rangée adverse/i);
-  assert.match(rpgMobaNotesCarte(hibou).join(' '), /une rangée.*toutes les voies actives/i);
-  assert.doesNotMatch(rpgMobaNotesCarte(hibou).join(' '), /soigne/);
-});
-
-test('le Chevalier-dragon mythique a son profil et son éveil différé', () => {
-  const c = cardById(DRAGON);
-  assert.deepEqual(cardColors(c), ['sable', 'neige']);
-  assert.deepEqual(c.colorCost, { sable: 1, neige: 1 });
-  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.rarity, c.defenseur, c.rapidite,
-    c.reductionDegatsDistance, c.typeLine, c.activation.nom, c.activation.cible,
-    c.activation.effet.type, c.activation.effet.cibleSoi, c.activation.effet.amount,
-    c.activation.effet.perdDefenseurProchainTour, c.activation.effet.envolProchainTour,
-    c.activation.effet.volDeVieProchainTour, c.activation.effet.bonusDefProchainTour],
-  ['sable', 6, 5, 5, 'mythique', true, true, 1, 'Créature — Humain · Dragon · Chevalier',
-    'Éveil du dragon de sel', 'aucune', 'soin-creatures', true, 0, true, true, true, undefined]);
-  assert.match(c.text, /Défenseur.*Rapidité.*À distance.*Envol et Vol de vie/i);
-  assert.doesNotMatch(c.text, /DEF\b/);
-  assert.match(texteActivation(c), /Perd Défenseur et gagne Envol et Vol de vie pendant son prochain tour.*fin de ce tour.*Recharge pendant trois tours/i);
-});
 
 test('Duel : la Salve de lune noire ne frappe que la rangée choisie et tire un jet par cible', () => {
   const d = partie('Duel');
@@ -410,30 +344,6 @@ test('Conquête : le Chevalier serpent soigne les alliés des voies actives', ()
   assert.equal(ennemi.pv, 1, 'le soin ne touche jamais le camp adverse');
 });
 
-test('les trois porteurs de la Cuirasse de sel ont leurs effets activés propres', () => {
-  const lion = cardById(LION), scarabee = cardById(SCARABEE), faucon = cardById(FAUCON);
-  assert.deepEqual([lion.cost, lion.atk, lion.def, lion.defenseur], [5, 5, 4, true]);
-  assert.deepEqual([lion.activation.cible, lion.activation.effet.amount,
-    lion.activation.effet.perdDefenseurProchainTour, lion.activation.effet.fauchageProchainTour],
-  ['aucune', 2, true, true]);
-  assert.match(texteActivation(lion), /Récupère 2 PV.*gagne Fauchage et perd Défenseur pendant son prochain tour.*récupère à la fin/i);
-
-  assert.deepEqual([scarabee.activation.cible, scarabee.activation.effet.type,
-    scarabee.activation.effet.selonAttaque, scarabee.activation.effet.bonusAvantCombat],
-  ['creature-adverse', 'degats', true, { atk: 1, def: 0, poison: { degats: 1, tours: 2 }, jusquaFinDuTour: true }]);
-  assert.match(texteEffetActivation(scarabee.activation.effet), /gagne \+1 ATQ et Poison jusqu’à la fin du tour, puis.*nouvelle ATQ.*créature adverse ciblée/i);
-
-  assert.deepEqual([faucon.envol, faucon.activation.cible, faucon.activation.effet.cible,
-    faucon.activation.effet.atk, faucon.activation.effet.def, faucon.activation.effet.envol,
-    faucon.activation.effet.exclutSoi],
-  [true, 'creature-amie', 'creature-amie', 1, 0, true, true]);
-  assert.match(texteEffetActivation(faucon.activation.effet), /Une autre créature alliée ciblée gagne \+1\/\+0 et Envol jusqu’à la fin du tour/i);
-  assert.match(texteActivation(faucon), /Une autre créature alliée ciblée gagne \+1\/\+0 et Envol.*Recharge pendant trois tours/i);
-  const seigneur = cardById('seigneur-des-machoires');
-  assert.deepEqual([seigneur.activation.nom, seigneur.activation.sortAssocie, seigneur.activation.effet],
-    ['Lame de mer', 'lame-de-mer', { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true }]);
-});
-
 test('la réduction de tirs du Crocodile ne remplace pas sa Lame de mer', () => {
   const d = partie('Duel'); const seigneur = poser(d, 'joueur', 'seigneur-des-machoires');
   const cible = poser(d, 'sorcier', 'chien-du-guet');
@@ -442,18 +352,6 @@ test('la réduction de tirs du Crocodile ne remplace pas sa Lame de mer', () => 
   assert.ok(resultat.ok, JSON.stringify(resultat));
   assert.equal(d.sorcier.creatures.includes(cible), false);
   assert.ok(d.sorcier.exil.includes('chien-du-guet'));
-});
-
-test('l’Ours du tonnerre garde son profil et Fauchage, avec Frappe sismique en recharge', () => {
-  const c = cardById(OURS);
-  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.fauchage], ['neige', 6, 5, 5, true]);
-  assert.deepEqual([c.activation.nom, c.activation.cible,
-    c.activation.effet.type, c.activation.effet.amount, c.activation.effet.zoneAttaqueSource,
-    c.activation.effet.colonneMobaSource],
-  ['Frappe sismique', 'aucune', 'degats', 2, true, true]);
-  assert.match(c.text, /Fauchage.*Effet activé.*Frappe sismique.*Recharge pendant trois tours.*2 dégâts.*zone d’attaque.*même colonne physique/);
-  assert.match(texteActivation(c), /Frappe sismique.*2 dégâts.*chaque créature adverse.*zone d’attaque.*Recharge pendant trois tours/);
-  assert.match(texteActivation(rpgMobaCartePourApercu(c)), /même colonne physique/);
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {

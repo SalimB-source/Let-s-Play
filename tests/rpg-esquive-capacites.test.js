@@ -4,7 +4,6 @@ import { rpgJouerCreature, rpgJouerArme,
   rpgReglerHasard, rpgBlesserCreature, rpgFinDeTour,
 } from '../src/games/rpgDuel.js';
 import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
-import { degatsApresEsquive } from '../src/games/rpgAI.js';
 
 function duelVide() {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
@@ -64,19 +63,6 @@ test('le gel de zone sans dégâts est aussi esquivé, sans perdre la cible non 
   assert.ok(touchee.gelToursRestants > 0);
 });
 
-test('une vague qui frappe les deux camps peut être esquivée aussi par les alliés touchés', () => {
-  const duel = duelVide();
-  const alliee = poser(duel, 'sorcier', 'onna-musha-des-cendres');
-  const adversaire = poser(duel, 'joueur', 'onna-musha-des-cendres');
-  const sacrifice = poser(duel, 'sorcier', 'ashigaru-des-braises');
-  let jets = 0;
-  rpgReglerHasard(duel, () => { jets += 1; return 0; });
-  poser(duel, 'sorcier', 'valkyrie-des-glaces', null, { sacrificeId: sacrifice.id });
-  assert.equal(jets, 2, 'chaque créature touchée, alliée ou adverse, tente son propre jet');
-  assert.equal(alliee.pv, 3);
-  assert.equal(adversaire.pv, 3);
-});
-
 test('un effet allié ne s’esquive pas, y compris la blessure du porteur de la Hache', () => {
   const duel = duelVide();
   const porteur = poser(duel, 'joueur', 'onna-musha-des-cendres');
@@ -91,12 +77,6 @@ test('un effet allié ne s’esquive pas, y compris la blessure du porteur de la
     'neige', null, 'capacite', null, null, 'joueur');
   assert.equal(blessureAlliee.esquive, false);
   assert.equal(jets, 0);
-});
-
-test('l’IA estime aussi les capacités et la chance cumulée d’Esquive', () => {
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'capacite'), 7);
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'magie'), 7);
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'poison'), 10);
 });
 
 

@@ -6,7 +6,7 @@ import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune, rpgTexteConditionEmbus
 import { MOBA_EMBUSCADES_CONDITIONS } from '../src/games/rpgMobaEmbuscades.js';
 import { MOBA_RAPIDITE_EMBUSCADES } from '../src/games/rpgMobaRapidite.js';
 import { MOBA_EMBUSCADES_IMPRIMEES } from '../src/games/rpgMobaEmbuscadesImprimees.js';
-import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgOuvrirFinDeTour, rpgPeutRepondre, rpgSorcierMagieRapide } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgPeutRepondre, rpgSorcierMagieRapide } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { conditionEmbuscadePourApercu } from '../src/games/rpgCardResume.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
@@ -46,20 +46,6 @@ test('tous les registres MOBA sont reconnus avec leur condition dans les deux ca
 });
 
 for (const defenseur of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
-  test(`les trois catégories ne répondent pas pendant le tour adverse (${defenseur}, ${pvp ? 'PvP' : 'solo'})`, () => {
-    const d = partie(pvp); const actif = defenseur === 'joueur' ? 'sorcier' : 'joueur';
-    const allie = poser(d, defenseur, 'gardienne-des-portes-de-sable'); allie.pv--;
-    const ennemi = poser(d, actif, 'chien-du-guet'); ennemi.pv--;
-    d[defenseur].main = ['pilote-de-la-carreira', 'fennec-des-decombres', 'sentinelle-des-sables'];
-    assert.equal(rpgPeutRepondre(d, defenseur), false);
-    assert.ok(rpgOuvrirFinDeTour(d));
-    for (const id of d[defenseur].main) {
-      const avant = JSON.stringify(d);
-      const res = pvp ? rpgPvpAppliquer(d, defenseur, { type: 'jouer-carte', carteId: id }) : rpgJouerCreature(d, defenseur, id);
-      assert.equal(res.ok, false, id);
-      assert.equal(JSON.stringify(d), avant);
-    }
-  });
   test(`condition non remplie refuse sans mutation (${defenseur}, ${pvp ? 'PvP' : 'solo'})`, () => {
     const d = partie(pvp); d.tour = defenseur === 'joueur' ? 'sorcier' : 'joueur';
     d[defenseur].main = ['ronin-du-soleil-rouge']; d.fenetreReponse = true;
@@ -69,17 +55,6 @@ for (const defenseur of ['joueur', 'sorcier']) for (const pvp of [false, true]) 
     assert.equal(res.ok, false); assert.equal(JSON.stringify(d), avant);
   });
 }
-
-test('le Sorcier du ressac ne peut plus répondre pendant le tour adverse', () => {
-  const d = partie(true);
-  poser(d, 'sorcier', 'sentinelle-des-sables');
-  poser(d, 'joueur', 'chien-du-guet');
-  d.sorcier.cimetiere = ['trait-de-braise']; d.sorcier.main = ['sorcier-du-ressac-noir'];
-  d.fenetreReponse = true;
-  const avant = JSON.stringify(d);
-  assert.equal(rpgPvpAppliquer(d, 'sorcier', { type: 'jouer-carte', carteId: 'sorcier-du-ressac-noir' }).ok, false);
-  assert.equal(JSON.stringify(d), avant);
-});
 
 test('IA solo ne répond plus avec une créature Invocation spéciale', () => {
   const d = partie(); const ennemi = poser(d, 'joueur', 'chien-du-guet'); ennemi.pv--;
@@ -96,18 +71,6 @@ test('les aperçus ne montrent plus de condition ni de pastille Invocation spéc
     assert.equal(lecture.pastilles.some(p => p.cle === 'rapidite'), Boolean(carte.rapidite));
     assert.ok(!lecture.texte.includes('pendant le tour adverse seulement'));
   }
-});
-
-test('une Embuscade reste une invocation normale à son tour, même si sa condition manque', () => {
-  const d = partie(true);
-  d.joueur.main = ['tojiro-le-pourfendeur'];
-  assert.equal(rpgJouerCreature(d, 'joueur', 'tojiro-le-pourfendeur').raison, 'sacrifice-requis');
-  const victime = poser(d, 'joueur', 'gardienne-des-portes-de-sable');
-  d.joueur.invocationNormaleJouee = false; d.joueur.main = ['tojiro-le-pourfendeur'];
-  const res = rpgJouerCreature(d, 'joueur', 'tojiro-le-pourfendeur', null, { sacrificeIds: [victime.id] });
-  assert.ok(res.ok, JSON.stringify(res));
-  assert.equal(d.joueur.invocationNormaleJouee, true);
-  assert.ok(!d.joueur.creatures.includes(victime));
 });
 
 test('une créature sans Embuscade ne peut pas être invoquée pendant le tour adverse', () => {

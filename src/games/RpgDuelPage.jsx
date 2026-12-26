@@ -101,6 +101,7 @@ import { DUREE_MORTS, elementsDesMorts, mortsVisuelles } from './rpgMorts.js';
 import { DUREE_COUPS, coupsVisuels } from './rpgCoups.js';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import useDecorFige from './useDecorFige.js';
+import { RpgReglageFluidite, RpgReglageFluiditeDuel, useModeFluide } from './RpgFluidite.jsx';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
@@ -175,6 +176,7 @@ import './rpg-interface-moderne.css';
 import './rpg-navigation-relief.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgTourEtages from './RpgTourEtages.jsx';
+import RpgTourSemaine, { RaccourciTourSemaine } from './RpgTourSemaine.jsx';
 import './rpg-conquete-profil-moderne.css';
 import './rpg-apercu-lecture.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
@@ -236,15 +238,25 @@ import {
   etageEstVaincu,
   resumeTourHistoire,
   tourEstDebloquee,
+  tourEstTerminee,
 } from './rpgStory.js';
 import {
   deckHistoire,
   etageHistoireParId,
-  prochainEtage,
   RPG_STORY_TOURS,
   tourHistoireParId,
   tourPrecedente,
 } from './rpgStoryTours.js';
+import {
+  RPG_TOUR_SEMAINE_ID,
+  RPG_TOUR_SEMAINE_PREREQUIS,
+  etageJouableParId,
+  etageSemaineOuvert,
+  etageSemaineParId,
+  prochainEtageJouable,
+  resumeTourSemaine,
+  tourDeLaSemaine,
+} from './rpgTourSemaine.js';
 import { useRpgStory } from './useRpgStory.js';
 import { rpgIndicationsModes } from './rpgModeAccueil.js';
 import { enregistrerDerniereTour, lireDerniereTour, resumeConquete } from './rpgConqueteAccueil.js';
@@ -284,6 +296,8 @@ import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgSonActivat
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
+import { effacerDuelSauve, preparerRepriseDuel } from './rpgDuelSauve.js';
+import { useDuelSauve } from './useDuelSauve.js';
 import RpgTonnerre from './RpgTonnerre.jsx';
 import { DUREE_TONNERRE, estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 import { blessureDuMarteau, MAITRE_DU_MARTEAU_ID, rpgFoudreSoundFor } from './rpgFoudreAudio.js';
@@ -5038,6 +5052,15 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     setDerniereTour(id);
     setTourLibreOuverteId(id);
   };
+  // La Tour de la semaine s'ouvre dans le même écran, une fois la première
+  // tour conquise. Elle n'entre ni dans la carte ni dans sa progression.
+  const tourSemaine = tourEstTerminee(RPG_TOUR_SEMAINE_PREREQUIS, progressionHistoire) ? tourDeLaSemaine() : null;
+  const etagesSemaine = portefeuille?.etagesSemaine ?? [];
+  const ouvrirTourSemaine = () => {
+    play('select');
+    onChangeScreen('tours');
+    setTourLibreOuverteId(RPG_TOUR_SEMAINE_ID);
+  };
   const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille) : null;
   const [confirmerResetConquete, setConfirmerResetConquete] = useState(false);
   const [erreurResetConquete, setErreurResetConquete] = useState(false);
@@ -5515,6 +5538,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             onNavigate={(destination, son = 'menu') => { play(son); onChangeScreen(destination); }}
             onVoix={onJouerVoix}
             onPlaySfx={play}
+            tourSemaine={tourSemaine}
+            etagesSemaine={etagesSemaine}
+            onOuvrirTourSemaine={ouvrirTourSemaine}
           >
             {/* Les quêtes du jour gardent leurs coffres, leurs jalons et leurs gestes. */}
             <RpgQuetesDuJour
@@ -5540,7 +5566,16 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               onPlaySfx={play}
               sauvegardeOk={sauvegardeHistoireOk}
             />
-            {tourLibreOuverteId ? (
+            {tourLibreOuverteId === RPG_TOUR_SEMAINE_ID && tourSemaine ? (
+              <RpgTourSemaine
+                key={tourSemaine.semaine}
+                tour={tourSemaine}
+                etagesSemaine={etagesSemaine}
+                onRetour={() => { play('menu'); setTourLibreOuverteId(null); }}
+                onChoisir={() => play('select')}
+                onJouer={(etageId) => { play('select'); onStartEtage(etageId); }}
+              />
+            ) : tourHistoireParId(tourLibreOuverteId) ? (
               <RpgTourEtages
                 key={tourLibreOuverteId}
                 tour={tourHistoireParId(tourLibreOuverteId)}
@@ -5581,6 +5616,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
                   onExit={() => { play('menu'); onChangeScreen('jouer'); }}
                   bilan={bilanConquete}
+                  raccourci={tourSemaine && <RaccourciTourSemaine tour={tourSemaine} etagesSemaine={etagesSemaine} onOuvrir={ouvrirTourSemaine} />}
                   selection={derniereTour}
                   onSelect={(id) => { play('select'); setDerniereTour(id); }}
                   onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
@@ -6106,6 +6142,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <span className="rpg-settings__toggle-pill" aria-hidden="true">{decor3dActif ? 'ON' : 'OFF'}</span>
                 </button>
               </section>
+
+              <RpgReglageFluidite onSon={() => play('menu')} />
 
               <section className="rpg-settings__card" aria-label="Animations de la table">
                 <div className="rpg-settings__card-head">
@@ -6868,6 +6906,22 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const session = sessionDuelRef.current;
     if (histoireVictoireMarqueeRef.current === session) return;
     histoireVictoireMarqueeRef.current = session;
+    // La Tour de la semaine : la victoire vit dans le portefeuille avec son
+    // gain, jamais dans la progression de la Conquête.
+    if (etageSemaineParId(histoireEtageId)) {
+      const paiement = noterEvenementDuel({ type: 'duel-gagne', mode: 'semaine', etageId: histoireEtageId });
+      setAnnonceGain({
+        session,
+        gain: paiement?.gain ?? 0,
+        butin: paiement?.butin ?? 0,
+        xp: paiement?.xp ?? 0,
+        niveaux: paiement?.niveaux ?? 0,
+        premiere: Boolean(paiement?.premiere),
+        libre: false,
+      });
+      if (paiement?.premiere) noterEvenementDuel({ type: 'etage-deblaye', etageId: histoireEtageId, premiere: true });
+      return;
+    }
     // Le premier déblayage est celui qui paie : l'état de la tour est lu AVANT
     // `enregistrerVictoire`, sinon tout étage paraîtrait déjà conquis.
     const premiere = !etageEstVaincu(progressionHistoireRef.current, histoireEtageId);
@@ -8521,10 +8575,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     xpAvantDuelRef.current = { session: sessionDuelRef.current, xp: xpProfilRef.current };
     const tutoriel = options.tutoriel === true ? tutorielParId(options.tutorielId) : null;
     const modeTutoriel = Boolean(tutoriel);
+    // Un duel gardé sur l'appareil reprend sur une table remise à neuf : même
+    // préparation, mais l'état du moteur et les plateaux viennent de la copie.
+    const reprise = options.reprise ?? null;
+    // Une leçon laisse la copie intacte ; tout autre duel la remplace.
+    if (!reprise && !modeTutoriel) effacerDuelSauve();
     const deckEssai = deckManaEssaiParId(options.essaiManaId);
     const adversaireEssai = deckEssai ? adversaireManaEssai(deckEssai) : null;
     const etageId = deckEssai ? null : options.etageId !== undefined ? options.etageId : histoireEtageId;
-    const etageCourant = etageId ? etageHistoireParId(etageId)?.etage ?? null : null;
+    const ficheCourante = etageId ? etageJouableParId(etageId) : null;
+    const etageCourant = ficheCourante?.etage ?? null;
     const deckChoisiId = modeTutoriel ? tutoriel.deckId : options.deckId ?? deckSelectionneId;
     // Les leçons prêtent leur deck : il ne dépend pas de la collection du
     // joueur. Le plateau et les couleurs se lisent donc dans le catalogue.
@@ -8544,7 +8604,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setTutorielActif(modeTutoriel);
     setTutorielId(modeTutoriel ? tutoriel.id : null);
     allerEtapeTutoriel(modeTutoriel ? tutoriel.steps[0]?.id ?? null : null);
-    setDeckDuelId(deckEssai?.id ?? (modeTutoriel ? deckTutorielJoueur?.id ?? null : joueurDeck ? null : deckJoueurSelectionne?.id ?? null));
+    setDeckDuelId(reprise ? reprise.deckId : deckEssai?.id ?? (modeTutoriel ? deckTutorielJoueur?.id ?? null : joueurDeck ? null : deckJoueurSelectionne?.id ?? null));
     setDeckAdverseId(adversaireEssai?.id ?? deckAdverse?.id ?? deckTutorielAdverse?.id ?? null);
     // En Conquête (les étages des Tours), tout le champ utilise le décor de
     // l'adversaire : aucune frontière entre deux peintures, même si le joueur
@@ -8561,9 +8621,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       variantesFantaisistes: variantesPlateaux,
       plateauChoisi: modeTutoriel ? null : plateauChoisiDuProfil,
     });
-    const plateau = etageCourant ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau;
+    const plateau = (reprise && plateauParId(reprise.plateauId))
+      ?? (etageCourant ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau);
     setPlateauId(plateau.id);
-    setPlateauAdverseId(resolutionPlateaux.adversaire.plateau.id);
+    setPlateauAdverseId(((reprise && plateauParId(reprise.plateauAdverseId)) ?? resolutionPlateaux.adversaire.plateau).id);
     // `play()` doit partir directement du geste qui lance le duel : un effet
     // React différé peut être refusé par la politique d'autoplay du navigateur.
     // Toutes les tables ont leur piste — plus d'ambiance de tour pour démarrer
@@ -8599,7 +8660,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       });
     }
 
-    duelRef.current = rpgNouveauDuel({
+    duelRef.current = reprise ? preparerRepriseDuel(reprise) : rpgNouveauDuel({
       joueurDeck: cartesDeckJoueur,
       sorcierDeck: cartesDeckSorcier,
       // La Structure du deck joué ; sans choix, celle de son élément principal.
@@ -8615,6 +8676,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       sorcierAtouts: modeTutoriel ? null : etageCourant?.atouts ?? null,
       // Le dernier étage d'une tour : son boss attend dans sa propre réserve.
       sorcierBoss: modeTutoriel ? null : etageCourant?.boss ?? null,
+      // La règle spéciale de la Tour de la semaine, valable pour les deux camps.
+      regle: modeTutoriel ? null : ficheCourante?.tour?.regle?.id ?? null,
       modeMana: RPG_MODE_MANA_ESSAI,
       // Les deux lignes du champ (`rpgLignes.js`) : huit cases, une ligne de
       // front et une ligne du fond, dessinées l'une devant l'autre.
@@ -8633,7 +8696,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       appliquerManaInitialTutoriel(duelRef.current, tutoriel);
     }
     histoireVictoireMarqueeRef.current = null;
-    instantanePiocheRef.current = {
+    // Un duel repris n'a rien pioché : aucune carte ne vole à l'ouverture.
+    instantanePiocheRef.current = reprise ? null : {
       joueur: { deck: duelRef.current.joueur.deck.length + duelRef.current.joueur.main.length, main: 0 },
       sorcier: { deck: duelRef.current.sorcier.deck.length + duelRef.current.sorcier.main.length, main: 0 },
     };
@@ -8827,6 +8891,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         : 'egalite')
     : null;
   const vainqueur = vainqueurPvp ?? (duel ? rpgVainqueur(duel) : null);
+  const duelSauve = useDuelSauve({
+    duel, vainqueur, ecran, suivi: !modePvp && !tutorielActif, repos: !phase && !cibleEnCours && !combatEntrant,
+    etageId: histoireEtageId, deckId: deckDuelId, plateauId, plateauAdverseId,
+  });
   // Fin de duel : SEUL l'avatar du camp perdant éclate en morceaux. Le
   // gagnant reste intact ; en cas d'égalité les deux éclatent. Mouvement réduit
   // (réglage joueur ou système) : aucun éclat et l'écran de fin arrive de suite.
@@ -8915,6 +8983,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || mortsVisibles.length || tempetesSableZone.length || gelMasseFx
     || projectilesVisibles.some(estTraitFeu));
   useDecorFige(tableRef, effetDeZoneEnCours);
+  useModeFluide(ecran === 'partie' || ecran === 'moba');
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -9592,9 +9661,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return () => window.removeEventListener('keydown', surRaccourciDuel);
   }, [ecran, apercuAppui, apercuCatalogue, reserveAscensionOuverte, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert, monteeNiveau, phase]);
 
+  const etageOuvert = (etageId) => (etageSemaineParId(etageId)
+    ? etageSemaineOuvert(etageId, portefeuilleSouk?.etagesSemaine)
+    : etageEstDebloque(progressionHistoireRef.current, etageId));
   const lancerEtagePrepare = (etageId) => {
     try {
-      if (!etageEstDebloque(progressionHistoireRef.current, etageId)) {
+      if (!etageOuvert(etageId)) {
         window.alert?.(`Étage verrouillé : ${etageId}`);
         return;
       }
@@ -9616,8 +9688,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // règles de duel, de victoire et d'automatisation restent inchangées.
   const demarrerEtage = (etageId) => {
     if (preparationEtageRef.current) return; // Double clic : un seul délai/duel.
-    const fiche = etageHistoireParId(etageId);
-    if (!fiche || !etageEstDebloque(progressionHistoireRef.current, etageId)) return;
+    const fiche = etageJouableParId(etageId);
+    if (!fiche || !etageOuvert(etageId)) return;
     unlockSfx(); // Déverrouillage audio dans le geste utilisateur, avant le délai.
     sfxRef.current?.unlock();
     setTourARouvrirId(null);
@@ -9643,6 +9715,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setPreparationEtage(null);
     // Le lanceur relit le verrou après les trois secondes.
     lancerEtagePrepare(demande.etage.id);
+  };
+
+  // « Reprendre » : le duel encore en mémoire, sinon celui gardé sur l'appareil.
+  const reprendreDuel = () => {
+    if ((duel && !vainqueur) || !duelSauve) { reprendrePartie(); return; }
+    unlockSfx();
+    setHistoireEtageId(duelSauve.etageId);
+    nouvellePartie({ etageId: duelSauve.etageId, deckId: duelSauve.deckId ?? undefined, reprise: duelSauve });
+    reprendrePartie();
+    sfxRef.current?.unlock();
   };
 
   const demarrerPartie = (deckId) => {
@@ -9696,7 +9778,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const revenirALaTour = () => {
     setNavMenuOuvert(false);
     setNavParametresOuvert(false);
-    setTourARouvrirId(etageHistoireParId(histoireEtageId)?.tour?.id ?? null);
+    setTourARouvrirId(etageJouableParId(histoireEtageId)?.tour?.id ?? null);
     setEcran('tours');
   };
 
@@ -9792,7 +9874,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // faire sous l'étagère des tours — « Retour aux tours » ramène au menu, pas
     // à une table finie. Le duel reste en mémoire pour son bilan et sa
     // cérémonie de palier ; il ne se propose simplement plus.
-    const partieReprenable = Boolean(duel) && !vainqueur;
+    const partieReprenable = (Boolean(duel) && !vainqueur) || Boolean(duelSauve);
     return (
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
@@ -9808,7 +9890,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           onStartManaEssai={demarrerEssaiMana}
           onStartTutorial={demarrerTutoriel}
           onStartCardGuide={() => setEcran('guide')}
-          onResumeGame={reprendrePartie}
+          onResumeGame={reprendreDuel}
           hasGame={partieReprenable}
           progressionHistoire={progressionHistoire}
           onStartEtage={demarrerEtage}
@@ -9820,6 +9902,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             // les verrous des tours (la collection locale est sinon dérivée).
             if (!sauverCollectionDistante(collection)) return false;
             libererDuelPourLecture();
+            effacerDuelSauve();
             effacerProgression();
             return true;
           }}
@@ -10007,9 +10090,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ?? (deployee ? null : pile.entites
       .map((membre) => boucliersVisibles[membre.id])
       .find(Boolean) ?? null);
-  const etageHistoire = histoireEtageId ? etageHistoireParId(histoireEtageId)?.etage ?? null : null;
-  const etageSuivant = histoireEtageId ? prochainEtage(histoireEtageId) : null;
-  const tourEtageId = histoireEtageId ? etageHistoireParId(histoireEtageId)?.tour?.id ?? null : null;
+  const ficheEtage = histoireEtageId ? etageJouableParId(histoireEtageId) : null;
+  const etageHistoire = ficheEtage?.etage ?? null;
+  const etageSuivant = ficheEtage ? prochainEtageJouable(histoireEtageId) : null;
+  const tourEtageId = ficheEtage?.tour?.id ?? null;
+  const regleSemaine = ficheEtage?.tour?.regle ?? null;
   const tourDuJoueur = duel.tour === 'joueur' && !vainqueur;
   // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour un sort de réponse.
   const finTourJoueur = Boolean(duel.finDeTour?.cote === 'joueur' && !vainqueur);
@@ -10110,7 +10195,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ?? deckAdverseAffiche.cardIds.find((id) => cardById(id)?.kind !== 'terrain')
       ?? 'ifrit-des-ergs'
     );
-  const personnageSorcier = personnageEtage(histoireEtageId);
+  const personnageSorcier = personnageEtage(etageHistoire?.source ?? histoireEtageId);
   const portraitSorcierAdverse = (personnageSorcier && portraitHistoire(personnageSorcier, import.meta.env.BASE_URL, cardArt))
     || (etageHistoire ? cardArt(etageHistoire.avatar ?? 'ifrit-al-ahmar') : (deckBoxArtUrl(deckAdverseAffiche) || cardArt(sorcierArtId)));
   // Le plateau et ses éclats partagent un carré recadré sur le visage.
@@ -15258,8 +15343,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           )}
           {tutorielActif && <span className="rpg-duel-nav__tutorial">PARTIE D’ENTRAÎNEMENT</span>}
           {etageHistoire && (
-            <span className="rpg-duel-nav__story">
-              <span className="rpg-duel-nav__story-mode">CONQUÊTE</span><span className="rpg-duel-nav__story-floor"> · {etageHistoire.nom}</span>
+            <span className="rpg-duel-nav__story" title={regleSemaine?.texte}>
+              <span className="rpg-duel-nav__story-mode">{regleSemaine ? regleSemaine.nom.toUpperCase() : 'CONQUÊTE'}</span>{!regleSemaine && <span className="rpg-duel-nav__story-floor"> · {etageHistoire.nom}</span>}
             </span>
           )}
           <div
@@ -15350,6 +15435,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   </span>
                 </button>
               </div>
+              <RpgReglageFluiditeDuel />
               <VolumesDuel sonActif={sonActif} volumeSfx={volumeSfx} volumeVoix={volumeVoix} volumeMusique={volumeMusique}
                 changerVolumeSfx={changerVolumeSfx} changerVolumeVoix={changerVolumeVoix} changerVolumeMusique={changerVolumeMusique} />
               <button
@@ -16722,7 +16808,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 })()
                 : etageHistoire
                   ? vainqueur === 'joueur'
-                    ? `${etageHistoire.nom} ne tient plus son palier. La suite de la tour vous attend.`
+                    ? `${etageHistoire.nom} ne tient plus son palier. ${regleSemaine && !etageSuivant ? 'Vous avez conquis la Tour de la semaine, la prochaine ouvre lundi.' : 'La suite de la tour vous attend.'}`
                     : `${etageHistoire.nom} vous attend au même étage : chaque duel repart à zéro.`
                   : vainqueur === 'joueur'
                       ? 'Le passage est ouvert : un nouveau trait rejoint votre Atlas.'
@@ -16808,7 +16894,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 verite={tourAttendChoix(tourEtageId, progressionHistoire)}
                 onSuivant={() => demarrerEtage(etageSuivant.id)}
                 onRejouer={() => demarrerEtage(etageHistoire.id)}
-                onRetour={() => { if (vainqueur === 'joueur' && !etageSuivant && gardienDeLEnquete(etageHistoire.id)) setTourARouvrirId(tourEtageId); setEcran('tours'); }} />
+                onRetour={() => { if (regleSemaine || (vainqueur === 'joueur' && !etageSuivant && gardienDeLEnquete(etageHistoire.id))) setTourARouvrirId(tourEtageId); setEcran('tours'); }} />
             ) : (
               <div className="rpg-overlay__actions">
                 <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
@@ -16817,8 +16903,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               </div>
             );
           const vieFin = !victoire && duel.sorcier.pv > 0 && <VieAdverse pv={duel.sorcier.pv} pvMax={duel.sorcier.pvMax} />;
-          const tourFin = etageHistoire ? etageHistoireParId(etageHistoire.id)?.tour : null;
-          const resumeFin = tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
+          const tourFin = ficheEtage?.tour ?? null;
+          const resumeFin = regleSemaine ? resumeTourSemaine(tourFin, portefeuilleSouk?.etagesSemaine) : tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
           return (
             <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
               <RpgFicheVictoire defaite={!victoire} titre={titreFin} texte={texteFin} etage={etageHistoire}

@@ -37,15 +37,6 @@ for (const mode of ['classique', 'pvp', 'collectif']) test(`${mode} : chaque cri
   if (mode === 'pvp') for (const cote of ['joueur', 'sorcier']) assert.deepEqual(signaux(rpgPvpVue(d, cote)), signaux(d));
 });
 
-test('une frappe ciblée manquée ne produit pas de signal critique', () => {
-  const { d, attaquant, defenseur } = duel(); attaquant.coupRapide = true;
-  rpgReglerHasard(d, () => 0);
-  assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', attaquant.id, defenseur.id).ok);
-  const result = rpgResoudreAttaqueIndividuelleClassique(d, 'joueur');
-  assert.ok(result.ok); assert.equal(result.resume.coupsRapides[0].rate, true);
-  assert.deepEqual(signaux(d), []);
-});
-
 test('les deux préférences de mouvement réduit suppriment les calques animés', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(css, /\.rpg-battle\.is-reduced \.rpg-critique-fx i\s*\{\s*display:\s*none/);

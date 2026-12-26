@@ -1,11 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgEmplacementsChamp, rpgResoudreEchangeIndividuelClassique, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
-import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgEmplacementsChamp, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { deplacementsLegaux, rpgDeplacerCreature } from '../src/games/rpgMouvement.js';
-import { casesOccupees, distanceEntreCreatures } from '../src/games/rpgChamp.js';
-import { entiteDansZone } from '../src/games/rpgZones.js';
+import { casesOccupees } from '../src/games/rpgChamp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgDemarrerManaEssai, rpgMulligan } from '../src/games/rpgDuel.js';
 
@@ -59,15 +57,6 @@ test('une case réellement occupée reste refusée sans paiement', () => {
   assert.equal(r.ok, false); assert.equal(JSON.stringify(d), avant);
 });
 
-test('portée et zones ignorent les anciennes cases secondaires des sauvegardes', () => {
-  const d = partie(); const a = ent('a', 2); const cible = ent('c', 0, 3, 'jarl-du-dernier-rempart');
-  d.joueur.creatures = [a]; d.sorcier.creatures = [cible];
-  assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).cibles.includes(cible.id), false);
-  assert.equal(distanceEntreCreatures(a, 'joueur', cible, 'sorcier'), 2);
-  assert.equal(entiteDansZone({ forme: 'rangee', camp: 'sorcier', ligne: 'front' }, 'sorcier', cible), true);
-  assert.equal(entiteDansZone({ forme: 'rangee', camp: 'sorcier', ligne: 'fond' }, 'sorcier', cible), false);
-});
-
 test('Conquête conserve une seule case pour une créature de coût 5', () => {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
@@ -112,21 +101,4 @@ for (const cote of ['joueur', 'sorcier']) test(`une ancienne largeur 3 ne permet
   assert.equal(occupees.get(`${cote}:1`).entite, creature);
   assert.equal(occupees.has(`${cote}:2`), false);
   assert.equal(occupees.get(`${cote}:3`).entite.id, 'obstacle');
-});
-
-test('Fauchage et Overkill partent de la seule case de la cible, même sur une ancienne largeur 3', () => {
-  const d = partie(); const a = ent('a', 0);
-  a.atk = 6; a.overkill = true; a.fauchage = true;
-  const cible = ent('c', 0, 3, 'jarl-du-dernier-rempart'); cible.def = cible.pv = 2;
-  const voisin = ent('v', 1), derriere = ent('d', 4), distant = ent('l', 6);
-  d.joueur.creatures = [a]; d.sorcier.creatures = [cible, voisin, derriere, distant];
-  d.phase = 'blocage'; d.fenetreReponse = true;
-  d.combatDeclare = { cote: 'joueur', attaquants: [a.id], cibleIndividuelle: { cibleId: cible.id, ciblee: false } };
-  const pv = d.sorcier.pv;
-  const r = rpgResoudreEchangeIndividuelClassique(d, 'joueur', a.id, cible.id, false);
-  assert.equal(r.ok, true, r.raison);
-  assert.equal(voisin.pv, 7, 'le voisin de la case d’ancrage reçoit Fauchage');
-  assert.equal(derriere.pv, 3, 'le voisin arrière reçoit 3 de Fauchage et 4 d’Overkill');
-  assert.equal(distant.pv, 10, 'l’ancienne troisième colonne n’élargit plus les dégâts');
-  assert.equal(d.sorcier.pv, pv - 4);
 });

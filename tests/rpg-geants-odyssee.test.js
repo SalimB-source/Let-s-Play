@@ -232,15 +232,15 @@ test('les pastilles du cycle nomment ses mots-clés, sans nouveau symbole', () =
 // 3. Comportements réels
 // ---------------------------------------------------------------------------
 
-test('Polyphème : le pan de falaise — 3 dégâts à une créature désignée, l’autre épargnée', () => {
+test('Polyphème : le pan de falaise — 3 dégâts à chaque créature adverse', () => {
   const d = duel();
   const cible = poser(d, 'sorcier', 'dune-marchante'); // 2/4
-  const intacte = poser(d, 'sorcier', 'chien-du-guet');
+  const voisine = poser(d, 'sorcier', 'chien-du-guet');
   const geant = poser(d, 'joueur', POLYPHEME, cible.id);
   assert.ok(d.joueur.creatures.includes(geant));
   assert.equal(cible.pv, 1, '4 PV − 3 dégâts');
-  assert.equal(intacte.pv, 2, 'la frappe est ciblée : la voisine est épargnée');
-  assert.equal(d.sorcier.creatures.length, 2, 'le pan de falaise blesse, il n’exile pas');
+  assert.ok(!d.sorcier.creatures.includes(voisine), 'la voisine 2/2 tombe sous la même falaise');
+  assert.ok(d.sorcier.creatures.includes(cible));
 });
 
 test('Antiphatès : les rocs pleuvent — la coque visée repart en main, puis une carte piochée', () => {
@@ -263,6 +263,7 @@ test('Lestrygon des brumes : défenseur qui inflige 2 dégâts autour de lui en 
   brumes.emplacement = 1;
   const adv = poser(d, 'sorcier', 'dune-marchante'); // 2/4, emplacement 1 (front sorcier, adjacent à front joueur 1)
   adv.emplacement = 1;
+  d.tour = 'joueur';
   tourSuivant(d); // fin de tour joueur -> passe au sorcier, déclenche finTour de BRUMES
   assert.equal(allie.pv, 0, 'l’allié adjacent subit 2 dégâts');
   assert.equal(adv.pv, 2, 'l’adversaire adjacent subit 2 dégâts (4 − 2)');

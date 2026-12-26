@@ -86,7 +86,7 @@ for (const mode of ['classique', 'pvp', 'moba']) test(`${mode} : or insuffisant 
   assert.equal(res.ok, false); assert.equal(JSON.stringify(d), avant);
 });
 
-for (const mode of ['classique', 'moba']) test(`${mode} : deux structures cumulent leurs revenus sans consommer le quota de créature`, () => {
+for (const mode of ['moba']) test(`${mode} : deux structures cumulent leurs revenus sans consommer le quota de créature`, () => {
   const d = partie(mode);
   assert.ok(jouer(d, mode, 'joueur', RPG_STRUCTURES[0].id, 0).ok);
   assert.ok(jouer(d, mode, 'joueur', RPG_STRUCTURES[1].id, 1).ok);

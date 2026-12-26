@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardColors, cardHasPrintedType, cardCopyLimit, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgPeutPayer, rpgLancerAttaque, rpgBlesserCreature, rpgActionsEtat } from '../src/games/rpgDuel.js';
+import { rpgLancerAttaque } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { sacrificesInvocation } from '../src/games/rpgInvocation.js';
 import { carteReveleePar } from '../src/games/rpgCollection.js';
@@ -32,24 +32,6 @@ test('Le Fléau est une créature mythique bicolore et illustrée coûtant huit'
   assert.deepEqual(cardColors(c), ['braise', 'tenebres']); assert.equal(c.reactionTourAdverse, undefined);
   assert.equal(cardCopyLimit(c), 1); assert.equal(carteReveleePar(id).etageId, 'necropole-4');
   assert.ok(cardHasPrintedType(c, 'Vampire')); assert.ok(existsSync(new URL(`../public/cards/${id}.jpg`, import.meta.url)));
-});
-test('Le coût exige huit manas dont au moins une Braise et une Ténèbres', () => {
-  const d = duel(); const c = cardById(id);
-  d.joueur.mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 0]));
-  d.joueur.mana.braise = 1; d.joueur.mana.tenebres = 1; d.joueur.mana.sable = 5;
-  assert.equal(rpgPeutPayer(d.joueur, c), false); d.joueur.mana.sable += 1;
-  assert.equal(rpgPeutPayer(d.joueur, c), true);
-  d.joueur.mana.tenebres = 0; d.joueur.mana.sable += 1;
-  assert.equal(rpgPeutPayer(d.joueur, c), false);
-});
-test('Résonance vampire renforce les deux camps et le Fléau, sans dégâts à son arrivée', () => {
-  const d = duel(); const amie = poser(d, 'joueur', 'danseuse-des-ombres-de-dune');
-  d.tour = 'sorcier'; const ennemi = poser(d, 'sorcier', 'sentinelle-des-sables'); d.tour = 'joueur'; const chien = poser(d, 'sorcier', 'chien-du-guet');
-  const fleau = poser(d, 'joueur', id);
-  assert.ok(fleau.volDeVie && fleau.overkill);
-  assert.deepEqual([fleau.atk, fleau.pv, amie.atk, amie.pv, ennemi.atk, ennemi.pv, chien.atk, chien.pv], [8, 8, 3, 3, 4, 3, 2, 2]);
-  rpgBlesserCreature(d, 'joueur', fleau.id, 20); rpgActionsEtat(d);
-  assert.deepEqual([amie.atk, amie.pv, ennemi.atk, ennemi.pv, chien.atk, chien.pv], [2, 2, 3, 2, 2, 2]);
 });
 test('Overkill et Vol de vie soignent la moitié des dégâts infligés', () => {
   const d = duel(); const fleau = poser(d, 'joueur', id); const chien = poser(d, 'sorcier', 'chien-du-guet');

@@ -29,18 +29,11 @@ import {
   rpgRetoursTenaciteEntreEtats,
 } from '../src/games/rpgArrivalVoices.js';
 import { cardById } from '../src/games/rpgCards.js';
-import {
-  rpgConsommerArriveesCreature,
-  rpgConsommerArriveesDwarf,
-  rpgConsommerArriveesNavire,
-  rpgConsommerArriveesPirate,
-  rpgJouerCreature,
-  rpgBlesserCreature,
-  rpgFinDeTour,
-  rpgNouveauDuel,
-} from '../src/games/rpgDuel.js';
+import { rpgConsommerArriveesCreature, rpgBlesserCreature, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { RpgAudioPlayer } from '../src/games/rpgAudio.js';
 import { gainVoixArrivee } from '../src/games/rpgNiveauxSons.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 
@@ -254,7 +247,7 @@ test('l’adresse publique encode le nom du fichier sans toucher à la base', ()
   assert.equal(rpgACarteUneVoix('susanoo-n-est-pas-une-carte'), false);
 });
 
-test('le moteur journalise toute entrée en jeu, voix ou non', () => {
+test('le moteur journalise toute entrée en jeu, dans les deux camps', () => {
   const duel = duelDeTest();
   donner(duel, 'joueur', 'susanoo');
   const pose = rpgJouerCreature(duel, 'joueur', 'susanoo');
@@ -266,13 +259,13 @@ test('le moteur journalise toute entrée en jeu, voix ou non', () => {
   }]);
   assert.deepEqual(rpgConsommerArriveesCreature(duel), [], 'le journal se vide à la consommation');
 
-  // Une carte sans voix passe par le même journal : la page décide.
+  // L'autre camp passe par le même journal.
   donner(duel, 'sorcier', 'fennec-des-decombres');
   assert.equal(rpgJouerCreature(duel, 'sorcier', 'fennec-des-decombres').ok, true);
-  const sansVoix = rpgConsommerArriveesCreature(duel);
-  assert.equal(sansVoix.length, 1);
-  assert.equal(sansVoix[0].cote, 'sorcier');
-  assert.equal(rpgACarteUneVoix(sansVoix[0].carteId), false);
+  const autreCamp = rpgConsommerArriveesCreature(duel);
+  assert.equal(autreCamp.length, 1);
+  assert.equal(autreCamp[0].cote, 'sorcier');
+  assert.equal(autreCamp[0].carteId, 'fennec-des-decombres');
 });
 
 test('Une voix de la Lune est journalisée à l’arrivée, même en réponse adverse', () => {
@@ -330,29 +323,6 @@ test('les instantanés PvP détectent uniquement les retours de Tenacité effect
   ]);
   assert.deepEqual(rpgRetoursTenaciteEntreEtats(apres, apres), [], 'une mise à jour identique ne rejoue rien');
   assert.deepEqual(rpgRetoursTenaciteEntreEtats(avant, avant), [], 'pas de voix si le retour attend');
-});
-
-test('La Barbe-Rousse et le Berserk du crépuscule entrent en jeu avec leur propre voix', () => {
-  const duel = duelDeTest();
-  donner(duel, 'joueur', 'la-barbe-rousse');
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'la-barbe-rousse').ok, true);
-  const arrivees = rpgConsommerArriveesCreature(duel);
-  assert.deepEqual(arrivees.map((entree) => entree.carteId), ['la-barbe-rousse']);
-  // Le jeton Corsaire créé par l'amiral n'est pas une arrivée : il ne parle pas.
-  assert.equal(duel.joueur.creatures.length, 2);
-  assert.deepEqual(rpgConsommerArriveesCreature(duel), []);
-  // Les journaux génériques existent toujours : la page les tait, pas le moteur.
-  assert.equal(rpgConsommerArriveesPirate(duel).length, 1);
-  assert.deepEqual(rpgConsommerArriveesNavire(duel), []);
-
-  donner(duel, 'sorcier', 'berserk-du-crepuscule');
-  assert.equal(rpgJouerCreature(duel, 'sorcier', 'berserk-du-crepuscule').ok, true);
-  assert.deepEqual(rpgConsommerArriveesCreature(duel).map((entree) => entree.carteId),
-    ['berserk-du-crepuscule']);
-  // Le Berserk garde sa réplique naine dans le journal générique — la voix
-  // propre de la carte la remplace à l'écoute.
-  assert.deepEqual(rpgConsommerArriveesDwarf(duel).map((entree) => entree.carteId),
-    ['berserk-du-crepuscule']);
 });
 
 class FakeAudio {

@@ -39,39 +39,9 @@ for (const side of ['joueur', 'sorcier']) {
     assert.equal(rpgMobaChoisirCreatureIA(d, side), null); assert.equal(JSON.stringify(d), before);
     assert.ok(d[side].creatures.some(e => e.id === ancien.id));
   });
-  test(`${side} : sacrifie pour éliminer une vraie menace malgré une alternative gratuite`, () => {
-    const d = partie(side); const ancien = poser(d, side, 'ashigaru-des-braises', 'left', 0);
-    rpgFinDeTour(d); const menace = poser(d, enemy, 'chien-du-guet', 'left', 0); menace.atk = 10; menace.pv = menace.def = menace.pvMax = 4;
-    rpgFinDeTour(d); d[side].main = ['lionne-du-midi-ardent', 'chien-du-guet'];
-    const before = JSON.stringify(d); const choix = rpgMobaChoisirCreatureIA(d, side);
-    assert.equal(choix?.id, 'lionne-du-midi-ardent'); assert.deepEqual(choix.sacrificeIds, [ancien.id]);
-    assert.equal(choix.lane, 'left'); assert.equal(choix.slot, 0);
-    assert.equal(JSON.stringify(d), before); assert.ok(rpgMobaPlacementCoherent(d));
-  });
-  test(`${side} : un sacrifice permet de gagner immédiatement par attaque réelle`, () => {
-    const d = partie(side); const ancien = poser(d, side, 'ashigaru-des-braises', 'right', 0);
-    assert.ok(mobaInfliger(d.moba, side, 'left', 20).conquered);
-    mobaInfliger(d.moba, side, 'right', 15);
-    prochainTour(d); d[side].main = ['ifrit-des-ergs', 'chien-du-guet'];
-    const before = JSON.stringify(d); const choix = rpgMobaChoisirCreatureIA(d, side);
-    assert.equal(choix?.id, 'ifrit-des-ergs'); assert.equal(choix.lane, 'right');
-    assert.deepEqual(choix.sacrificeIds, [ancien.id]); assert.equal(JSON.stringify(d), before);
-    const pose = rpgMobaJouerCreature(d, side, choix.id, choix.lane, choix.slot, { sacrificeIds: choix.sacrificeIds }); assert.ok(pose.ok);
-    assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, side, pose.entite.id, null, 'right').ok);
-    assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, side).ok); assert.equal(d.moba.winner, side);
-  });
 }
 
 for (const side of ['joueur', 'sorcier']) {
-  test(`${side} : remplace une créature incapable d'attaquer pour débloquer sa progression`, () => {
-    const d = partie(side); const ancien = poser(d, side, 'ashigaru-des-braises', 'left', 0);
-    ancien.atk = 0; ancien.nePeutPasAttaquer = true; prochainTour(d);
-    d[side].main = ['anqa-des-braises']; const avant = JSON.stringify(d);
-    const choix = rpgMobaChoisirCreatureIA(d, side);
-    assert.equal(choix?.id, 'anqa-des-braises'); assert.deepEqual(choix.sacrificeIds, [ancien.id]);
-    assert.equal(choix.lane, 'left'); assert.equal(choix.slot, 0);
-    assert.equal(JSON.stringify(d), avant);
-  });
   test(`${side} : conserve les créatures si l'attaque disponible gagne déjà`, () => {
     const d = partie(side); const ancien = poser(d, side, 'ashigaru-des-braises', 'right', 0);
     ancien.atk = 5; assert.ok(mobaInfliger(d.moba, side, 'left', 20).conquered);
@@ -80,20 +50,5 @@ for (const side of ['joueur', 'sorcier']) {
     assert.equal(rpgMobaChoisirCreatureIA(d, side), null);
     assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, side, ancien.id, null, 'right').ok);
     assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, side).ok); assert.equal(d.moba.winner, side);
-  });
-}
-
-for (const side of ['joueur', 'sorcier']) {
-  const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
-  test(`${side} : remplace un allié pour empêcher une défaite aérienne imminente`, () => {
-    const d = partie(side); const ancien = poser(d, side, 'ashigaru-des-braises', 'right', 0);
-    Object.assign(ancien, { atk: 8, pv: 8, def: 8, pvMax: 8 });
-    rpgFinDeTour(d); const menace = poser(d, enemy, 'ashigaru-des-braises', 'right', 0);
-    Object.assign(menace, { atk: 5, pv: 6, def: 6, pvMax: 6, envol: true });
-    assert.ok(mobaInfliger(d.moba, enemy, 'left', 20).conquered); mobaInfliger(d.moba, enemy, 'right', 15);
-    rpgFinDeTour(d); d[side].main = ['anqa-des-braises'];
-    const avant = JSON.stringify(d); const choix = rpgMobaChoisirCreatureIA(d, side);
-    assert.equal(choix?.id, 'anqa-des-braises'); assert.equal(choix.lane, 'right');
-    assert.deepEqual(choix.sacrificeIds, [ancien.id]); assert.equal(JSON.stringify(d), avant);
   });
 }

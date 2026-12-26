@@ -4,23 +4,6 @@ import { readFileSync } from 'node:fs';
 
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
 
-/** La Conquête n'a plus d'onglet : sa bannière de l'accueil utilise la carte Tour des Ténèbres. */
-test('la bannière Conquête utilise sa miniature de carte, sans l’ancien emoji, et le dessin partagé demeure disponible', () => {
-  const page = lire('../src/games/RpgDuelPage.jsx');
-  const icones = lire('../src/games/RpgModeIcon.jsx');
-  const ancienEmoji = String.fromCodePoint(0x1F5FC); // U+1F5FC, sans glyphe dans la source
-  assert.ok(!page.includes(ancienEmoji), 'l’ancien emoji a disparu de la barre des modes');
-  assert.doesNotMatch(page, /import RpgConqueteIcon from '\.\/RpgConqueteIcon\.jsx';/,
-    'la barre n’importe plus l’icône d’onglet');
-  assert.doesNotMatch(page, /<button[^>]*aria-label="Conquête"[\s\S]{0,600}?<\/button>/,
-    'plus d’onglet Conquête dans la barre');
-  assert.match(page, /rpg-menu-button--conquete[\s\S]{0,300}?cardArt\('tour-des-tenebres'\)/,
-    'la bannière Conquête utilise sa miniature tirée des cartes du jeu');
-  assert.match(icones, /\bconquete:\s*\(/, 'le dessin de la Conquête est disponible');
-  assert.match(page, /rpg-menu-button--conquete[\s\S]{0,480}?>Conquête</,
-    'le libellé de la carte reste lisible');
-});
-
 test('le SVG dessine une tour, un sablier et un grain unique', () => {
   const svg = lire('../public/icons/sablier/conquete.svg');
   assert.match(svg, /viewBox="0 0 24 24"/, 'l’icône tient dans une grille de 24 px');

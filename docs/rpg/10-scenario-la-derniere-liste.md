@@ -307,9 +307,9 @@ mutations vers une version 2 qui garde `etagesVaincus` au même endroit :
 - Marquer une scène vue à sa validation, pas à son ouverture. Conserver le
   choix et la position avant de passer à la scène suivante. Normaliser aussi
   les identifiants de scènes/options et les positions hors limites.
-- La reprise d'un dialogue est persistante. **La sauvegarde du plateau de
-  duel n'entre pas dans ce périmètre** : un duel interrompu par fermeture de
-  page recommence, comme aujourd'hui.
+- La reprise d'un dialogue est persistante. Le plateau de duel a la sienne
+  (`rpgDuelSauve.js`) : un duel interrompu par la fermeture de la page se
+  reprend depuis l’accueil.
 - Stockage indisponible : la session reste jouable et un message indique que
   la progression n'est pas conservée. Aucun compte n'est nécessaire.
 - Les transitions restent idempotentes : double clic, remontage React ou

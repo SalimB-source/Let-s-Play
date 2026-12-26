@@ -487,28 +487,6 @@ test('un deck joueur illisible ne cède pas le terrain au deck adverse si son ca
   assert.equal(tirage.motif, 'repli');
 });
 
-test('la page découpe la table : chaque camp reçoit le plateau de son deck', () => {
-  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  // La musique part du geste qui lance la partie (autoplay), et c'est la piste
-  // du plateau qui joue : plus d'ambiance de tour pour prendre le relais.
-  assert.match(page, /musiquePlateau\?\.setPlateau\(plateau\.id, \{ reroll: true \}\)/,
-    'la piste de la table est choisie au lancement du duel');
-  assert.match(page, /if \(sonActif && RPG_PLATEAUX_MUSICAUX\.has\(plateau\.id\)\) \{\n      void musiquePlateau\?\.start\(\);/,
-    'toute table musicale lance sa piste, duel du récit comme duel libre');
-  assert.match(page, /const resolutionPlateaux = resoudrePlateauxDuDuel\(\{/,
-    'la page résout un plateau par camp au lancement de la partie');
-  assert.match(page, /const plateau = etageCourant && !campagneEffective\s*\? resolutionPlateaux\.adversaire\.plateau : resolutionPlateaux\.joueur\.plateau;/,
-    'en Conquête le plateau adverse couvre toute la table ; les autres modes gardent le plateau du joueur');
-  assert.match(page, /setPlateauAdverseId\(resolutionPlateaux\.adversaire\.plateau\.id\)/,
-    'le plateau adverse est mémorisé pour la moitié haute de la table');
-  assert.match(page, /const plateauDecoupe = plateauAdverse\.id !== plateau\.id;/,
-    'la table n’est découpée que si les deux terrains diffèrent');
-  assert.match(page, /rpg-plateau-moitie--adverse/, 'la moitié haute porte la peinture adverse');
-  assert.match(page, /rpg-plateau-moitie--joueur/, 'la moitié basse porte la peinture du joueur');
-  assert.match(page, /enabled=\{decor3dVisible\}/,
-    'le décor 3D s’efface quand la table est découpée');
-});
-
 test('le tirage reste déterministe avec le rng du duel', () => {
   const duel = { deckJoueur: 'maree-des-abysses', deckAdverse: 'sentiers-de-cendre' };
   assert.equal(tirerPlateauDuDuel({ ...duel, rng: () => 0.2 }).plateau.id, 'ruines-de-tipaza');

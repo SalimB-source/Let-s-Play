@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  rpgNouveauDuel, rpgJouerCreature, rpgSorcierAnnonceSuivante,
-  rpgSorcierResoudreAnnonce,
-} from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { deckHistoire, tousLesEtages } from '../src/games/rpgStoryTours.js';
 
 const etage = tousLesEtages().find(({ etage }) => etage.id === 'sablier-3').etage;
@@ -25,31 +22,6 @@ function partie(cote = 'sorcier', caseAllie = null) {
   }
   Object.assign(duel[cote], { or: 12, invocationNormaleJouee: false, main: ['guetteuse-des-marees'] });
   return { duel, allie };
-}
-
-for (const caseAllie of [0, 1, 2, 3, null]) {
-  test(`Sablier étage 3 : « Laisser passer » pose la Guetteuse sans boucle (allié case ${caseAllie})`, () => {
-    assert.ok(deckHistoire(etage.deck).includes('guetteuse-des-marees'));
-    const { duel, allie } = partie('sorcier', caseAllie);
-    const atteignable = caseAllie === 0 || caseAllie === 1;
-    const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-    assert.equal(annonce?.carteId, 'guetteuse-des-marees');
-    assert.equal(annonce.cibleId, atteignable ? allie.id : null);
-    assert.equal(duel.sorcier.or, 12, 'l’annonce ne paie pas encore');
-    const resultat = rpgSorcierResoudreAnnonce(duel);
-    assert.equal(resultat.ok, true, JSON.stringify(resultat));
-    assert.equal(duel.sorcier.creatures.filter(e => e.carteId === 'guetteuse-des-marees').length, 1);
-    assert.equal(duel.sorcier.or, 10, 'coût payé une seule fois');
-    assert.equal(duel.sorcier.main.includes('guetteuse-des-marees'), false);
-    assert.equal(duel.annonce, null);
-    assert.equal(duel.arriveeEnAttente ?? null, null);
-    assert.equal(duel.effetCreatureEnAttente ?? null, null);
-    assert.equal(rpgSorcierAnnonceSuivante(duel, () => .5), null, 'la carte posée n’est pas reproposée');
-    if (allie) {
-      assert.equal(duel.sorcier.creatures.some(e => e.id === allie.id), !atteignable);
-      assert.equal((duel.sorcier.exil ?? []).includes(allie.carteId), atteignable);
-    }
-  });
 }
 
 for (const cote of ['joueur', 'sorcier']) {

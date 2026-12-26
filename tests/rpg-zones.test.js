@@ -16,7 +16,6 @@ import {
   libelleZone, meilleureZone, rangeeZone, zoneDepuisAncre, zoneValide,
 } from '../src/games/rpgZones.js';
 import { RPG_ZONE_CARTES, zoneFormeCarte } from '../src/games/rpgZoneCartes.js';
-import { positionDe } from '../src/games/rpgChamp.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
@@ -153,27 +152,6 @@ test('la table des zones ne nomme que des cartes qui existent', () => {
   assert.equal(zoneFormeCarte('dune-marchante'), null);
 });
 
-test('une tempête de sable ne frappe plus qu’une rangée : les autres créatures tiennent', () => {
-  const d = scene();
-  const frontAdverse = poser(d, 'sorcier', { caseVoulue: 0 });
-  const allieeAuFront = poser(d, 'joueur', { caseVoulue: 0 });
-  const res = lancer(d, 'tempete-de-sable');
-  assert.equal(res.ok, true);
-  assert.equal(frontAdverse.pv, 6, 'la rangée du front adverse encaisse 3 dégâts, 4 avec le Lien du Faucon');
-  assert.equal(allieeAuFront.pv, 10, 'notre front n’est pas dans la zone');
-  assert.deepEqual(positionDe(frontAdverse, 'sorcier'), { camp: 'sorcier', index: 0, rangee: 1, colonne: 0 });
-});
-
-test('la zone choisie par le lanceur est celle qui se résout', () => {
-  const d = scene();
-  const front = poser(d, 'sorcier', { carte: 'novice-des-cendres', caseVoulue: 0 });
-  const fond = poser(d, 'sorcier', { carte: 'ashigaru-des-braises', caseVoulue: 4 });
-  const res = lancer(d, 'tempete-de-sable', 'joueur', { forme: 'rangee', camp: 'sorcier', ligne: 'fond' });
-  assert.equal(res.ok, true);
-  assert.equal(front.pv, 10);
-  assert.equal(fond.pv, 6);
-});
-
 test('une zone d’une autre forme que la carte est refusée sans rien dépenser', () => {
   const d = scene();
   poser(d, 'sorcier', { caseVoulue: 0 });
@@ -181,20 +159,6 @@ test('une zone d’une autre forme que la carte est refusée sans rien dépenser
   assert.equal(res.ok, false);
   assert.equal(res.raison, 'zone');
   assert.ok(!d.joueur.creatures[0].activationUtiliseeMatch);
-});
-
-test('le Grand Hiver couvre une seule rangée, alliée ou adverse', () => {
-  for (const camp of ['joueur', 'sorcier']) {
-    const d = scene();
-    const monFront = poser(d, 'joueur', { carte: 'novice-des-cendres', caseVoulue: 0 });
-    const sonFront = poser(d, 'sorcier', { carte: 'novice-des-cendres', caseVoulue: 3 });
-    const sonFond = poser(d, 'sorcier', { carte: 'ashigaru-des-braises', caseVoulue: 6 });
-    const res = lancer(d, 'grand-hiver', 'joueur', { forme: 'rangee', camp, ligne: 'front' });
-    assert.equal(res.ok, true);
-    assert.equal(monFront.pv, camp === 'joueur' ? 8 : 10);
-    assert.equal(sonFront.pv, camp === 'sorcier' ? 8 : 10);
-    assert.equal(sonFond.pv, 10, 'l’autre rangée n’est pas dans la zone');
-  }
 });
 
 test('le Verglas d’une créature ne touche que la rangée choisie, dans un seul camp', () => {

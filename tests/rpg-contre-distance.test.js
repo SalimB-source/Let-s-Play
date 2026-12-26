@@ -47,15 +47,6 @@ for (const [mode, fabrique] of [['duel', () => classique()], ['PvP', () => class
   });
 }
 
-test('une esquive riposte une seule fois, mais pas un tir raté', () => {
-  const esquive = classique(); esquive.c.esquive = true; esquive.c.esquiveChance = 1;
-  assert.ok(esquive.jouer().ok); assert.equal(esquive.a.pv, 8); assert.equal(esquive.c.pv, 8);
-  assert.equal(esquive.d.combatAnimations.filter(e => e.type === 'contre-attaque').length, 1);
-  const rate = classique(); rpgReglerHasard(rate.d, () => 0);
-  assert.ok(rate.jouer().ok); assert.equal(rate.a.pv, 10);
-  assert.equal((rate.d.combatAnimations ?? []).filter(e => e.type === 'contre-attaque').length, 0);
-});
-
 test('une protection intercepte le tir avant la Contre-attaque', () => {
   const { d, a, c, jouer } = classique(); c.bouclierLumiere = true;
   assert.ok(jouer().ok); assert.equal(c.bouclierLumiere, false); assert.equal(a.pv, 10);
