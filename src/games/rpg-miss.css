@@ -34,7 +34,7 @@
 /* Leurs minuteurs suivent le réglage de vitesse des animations. */
 .rpg-card__critique, .rpg-texte-etat__mot { animation-duration: calc(1.35s * var(--rpg-anim-scale, 1)); }
 .rpg-texte-etat { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
-.rpg-texte-etat-disparu { position: absolute; z-index: 30; pointer-events: none; container-type: inline-size; }
+.rpg-texte-etat-disparu { position: absolute; z-index: 59; pointer-events: none; container-type: inline-size; }
 /* Trop long pour une carte de téléphone : le mot tient sur deux lignes. */
 .rpg-texte-etat__mot.is-contreAttaque { bottom: calc(100% - 10px - 1em); font-size: clamp(12px, 15cqw, 23px); white-space: pre; text-align: center; }
 .rpg-texte-etat__mot.is-poison { color: #8df05a; --mot-contour: #12380a; --mot-relief-1: #4fb525; --mot-relief-2: #358417; --mot-relief-3: #22590e; --mot-relief-4: #0f2e06; --mot-lueur: rgba(96, 220, 40, .85); }
@@ -50,7 +50,25 @@
 .rpg-card.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
 .moba .moba__slot.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)),
 .moba .moba__real-slot .rpg-card.moba__slot.is-attacked:has(> :is(.rpg-critique-fx, .rpg-texte-etat)) { filter: none !important; }
-.rpg-miss-disparue { position: absolute; z-index: 28; pointer-events: none; }
+/* En duel, la rangée empile ses cartes au même niveau : celle de mêlée, écrite
+   après, couvrait le mot d'une créature à distance. La carte qui parle (ou la
+   boîte qui la porte : arme, cale, pile) passe devant ses voisines, même
+   devant celle qui monte de niveau (`z-index: 200 !important`). */
+.card-row > :is(.rpg-card, .rpg-card-prison, .rpg-card-stack):has(:is(.rpg-card__miss, .rpg-critique-fx, .rpg-texte-etat, .rpg-pop, .rpg-soin__montant)) { z-index: 201 !important; }
+/* Plusieurs mots à la fois : votre rangée à distance, sous la mêlée, reste devant. */
+.card-row--equipe > [data-ligne="fond"]:has(:is(.rpg-card__miss, .rpg-critique-fx, .rpg-texte-etat, .rpg-pop, .rpg-soin__montant)) { z-index: 202 !important; }
+/* Téléphone couché : la rangée du haut touche le bord, son mot descend sur la carte. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .rpg-battle--touch .card-row--ennemi > [data-ligne="fond"] :is(.rpg-card__miss, .rpg-card__critique, .rpg-texte-etat__mot) { translate: 0 22px; }
+  /* … et passe sous le médaillon de l'arme. */
+  .rpg-battle--touch .card-row--ennemi > .rpg-card-avec-arme[data-ligne="fond"] :is(.rpg-card__miss, .rpg-card__critique, .rpg-texte-etat__mot) { translate: 0 42px; }
+}
+/* Pendant une montée de niveau, l'autre rangée passe sous le voile (100). */
+.card-table:has(.rpg-card.fx-evolution) > .card-row:has(:is(.rpg-card__miss, .rpg-critique-fx, .rpg-texte-etat, .rpg-pop, .rpg-soin__montant)) { z-index: 102; }
+/* En Conquête, la barre de vie (3) mordait sur le mot. */
+.moba .moba__side:has(:is(.rpg-card__miss, .rpg-critique-fx, .rpg-texte-etat)) > .moba__slots { position: relative; z-index: 4; }
+/* Devant le fantôme de la créature détruite (55 à 58). */
+.rpg-miss-disparue { position: absolute; z-index: 59; pointer-events: none; }
 @keyframes rpg-card-miss-pop {
   0% { opacity: 0; transform: translate(-50%, 10px) scale(.55); }
   16% { opacity: 1; transform: translate(-50%, -2px) scale(1.18); }

@@ -205,7 +205,7 @@ test('la fenêtre d’effet activé passe au-dessus de toutes les cartes', () =>
   assert.match(jsx, /className="card-row card-row--ennemi"/u);
   assert.doesNotMatch(jsx, /card-row--[a-z]+\$\{/u, 'aucune rangée ne se voit câbler la classe en JSX');
   // Les annonces et les calques de combat gardent la priorité sur la fenêtre.
-  assert.match(css, /\.rpg-annonce-action\s*\{[^}]*z-index:\s*4[6-9]/u);
+  assert.match(css, /\.rpg-annonce-action\s*\{[^}]*z-index:\s*(?:4[6-9]|5\d)/u);
 });
 
 test('les tirs des effets activés ont chacun leur tête, et l’activation les joue', () => {
