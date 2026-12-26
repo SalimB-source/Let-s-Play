@@ -6,6 +6,7 @@ import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution, rpgTransitionEvolutionAnimee } from './rpgEvolution.js';
 import RpgEvolutionToile from './RpgEvolutionToile.jsx';
+import { DUREE_EVOLUTION_MS } from './rpgEvolutionCanvas.js';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -92,7 +93,7 @@ import { SACRIFICE_ANIMATION, instantaneSansSacrificesAnimes } from './rpgSacrif
 import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnimation.js';
 import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, limiteTourSite, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
-import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
+import { projectilesCombat, estTraitFeu, DUREE_PROJECTILES_COMBAT, DUREE_TRAIT_FEU } from './rpgProjectilesCombat.js';
 import { ORBE_CHAOS_IMPACT_MS } from './rpgOrbeChaosTiming.js';
 import RpgCoups from './RpgCoups.jsx';
 import RpgMorts from './RpgMorts.jsx';
@@ -3454,7 +3455,7 @@ export function TableCard({
       data-card-id={carte?.id}
       data-niveau-evolution={entite.niveauEvolution}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[etatAction?.description, auraGarde && (cibleAttaquePermiseDefenseur(entite) ? 'Défenseur, mais peut attaquer' : 'Défenseur : ne peut pas attaquer'), descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[etatAction?.description, auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -8911,7 +8912,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const decor3dVisible = decor3dActif;
   // Un effet qui couvre la table a besoin de toute la machine : le décor animé
   // se fige le temps de l'effet, puis reprend là où il en était.
-  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || mortsVisibles.length || tempetesSableZone.length || gelMasseFx);
+  const effetDeZoneEnCours = Boolean(sortsZoneVisibles.length || tonnerres.length || coupsVisibles.length || mortsVisibles.length || tempetesSableZone.length || gelMasseFx
+    || projectilesVisibles.some(estTraitFeu));
   useDecorFige(tableRef, effetDeZoneEnCours);
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
@@ -10969,10 +10971,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         const tirs = projectilesCombat(animationsCombatNouvelles.filter(e => !contactOrbe || e.variante !== 'orbe-chaos'), avant, [...actuelles, ...historique]);
         if (!tirs.length || animationsReduites()) return;
         setProjectilesVisibles((courant) => [...courant, ...tirs].slice(-32));
-        const ids = new Set(tirs.map((tir) => tir.id));
-        programmerNettoyageVisuel(() => {
-          setProjectilesVisibles((courant) => courant.filter((tir) => !ids.has(tir.id)));
-        }, dureeAnimation(DUREE_PROJECTILES_COMBAT));
+        const retirer = (partants, duree) => {
+          if (!partants.length) return;
+          const ids = new Set(partants.map((tir) => tir.id));
+          programmerNettoyageVisuel(() => {
+            setProjectilesVisibles((courant) => courant.filter((tir) => !ids.has(tir.id)));
+          }, dureeAnimation(duree));
+        };
+        retirer(tirs.filter(estTraitFeu), DUREE_TRAIT_FEU);
+        retirer(tirs.filter((tir) => !estTraitFeu(tir)), DUREE_PROJECTILES_COMBAT);
       }, 0);
     }
     const idsEsquives = new Set(animationsCombatNouvelles
@@ -11415,13 +11422,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         (positions.get(String(a.entityId)) ?? Number.MAX_SAFE_INTEGER)
         - (positions.get(String(b.entityId)) ?? Number.MAX_SAFE_INTEGER),
       );
-      const duree = dureeAnimation(2000);
+      const duree = dureeAnimation(DUREE_EVOLUTION_MS);
       const intervalle = duree + 180;
       // Le tour de l'adversaire attend la fin des montées de niveau.
       dureeEvolutionsRef.current = ordreEvolution.length ? ordreEvolution.length * intervalle : 0;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
-          // Le son fourni par le joueur, pour chaque créature qui évolue, des deux camps.
+          // Un son pour chaque créature qui évolue, des deux camps.
           jouerSfx('montee_niveau_creature');
           animerEntites(
             [evolution.entityId],

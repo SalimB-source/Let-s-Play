@@ -2964,7 +2964,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         > allies.reduce((total, allie) => total + valeurEntite(allie), 0);
     case 'souffle-drain':
     case 'transfert':
-      return duel[adv].pv <= montant || duel[cote].pv < duel[adv].pv;
+      // Un boss n'attaque jamais : il n'a rien de mieux à faire de son tour.
+      return estBossTour(entite.carteId) || duel[adv].pv <= montant || duel[cote].pv < duel[adv].pv;
     case 'soin':
       return duel[cote].pvMax - duel[cote].pv >= montant;
     case 'soin-tout':

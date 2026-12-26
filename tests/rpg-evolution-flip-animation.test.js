@@ -7,9 +7,10 @@ import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgTransitionEvolutionAnimee } from '../src/games/rpgEvolution.js';
+import { DUREE_EVOLUTION_MS, FRONT } from '../src/games/rpgEvolutionCanvas.js';
 
 
-test('la montée avance vers le joueur, change d’illustration à plat puis revient', async () => {
+test('la montée se joue sur place : une ligne de lumière révèle la nouvelle illustration', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -44,7 +45,7 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       // La carte monte de niveau sur place : aucune profondeur, une levée de
       // quelques pixels et un agrandissement à peine visible.
       const levee = css.match(/@keyframes rpg-evolution-levee \{([\s\S]*?)\n\}/)[1];
-      assert.match(levee, /translate: 0 -5px;/);
+      assert.match(levee, /translate: 0 -3px;/);
       for (const [, , y, z] of levee.matchAll(/translate: (-?[\d.]+px|0) (-?[\d.]+)(?:px)?( -?[\d.]+px)?;/g)) {
         assert.equal(z, undefined, 'aucune translation vers l’écran');
         assert.ok(Math.abs(Number(y)) <= 6, `levée de ${y}px`);
@@ -60,7 +61,13 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       assert.doesNotMatch(css, /backdrop-filter: blur\(2\.2px\)/, 'la table reste nette');
       assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);
       assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
-      assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
+      assert.doesNotMatch(css, /rpg-evolution-plateau-impact/, 'le plateau ne tremble pas');
+      // Le dessin, le masque et le minuteur partagent la même durée et la même ligne.
+      const durees = [...css.matchAll(/animation: rpg-evolution-[\w-]+ calc\(([\d.]+)s/g)].map(([, s]) => Number(s) * 1000);
+      assert.equal(durees.length, 5);
+      assert.ok(durees.every((d) => d === DUREE_EVOLUTION_MS), `durées : ${durees}`);
+      const ancienne = css.match(/@keyframes rpg-evolution-face-ancienne \{([\s\S]*?)\n\}/)[1];
+      assert.ok(ancienne.includes(`0%, ${FRONT.debut * 100}% {`) && ancienne.includes(`\n  ${FRONT.fin * 100}% {`));
       assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
       assert.match(css, /\.rpg-card\.fx-evolution \{\n  will-change: auto;\n  filter: none !important;/);
       assert.match(css, /will-change: auto/);
@@ -83,6 +90,7 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       // L'instantané du champ nomme la carte `cardId` : l'ancienne peinture doit
       // tout de même être retrouvée (sinon la face d'avant reste noire).
       assert.match(page, /artAvant: cardArtEntite\(\{ \.\.\.entite, carteId: entite\.carteId \?\? entite\.cardId/);
+      assert.match(page, /dureeAnimation\(DUREE_EVOLUTION_MS\)/);
       assert.match(page, /RpgEvolutionToile key=\{`arriere-/);
       assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?mask-size: 100% 250%/);
       assert.match(page, /RpgCadreCarte carte=\{carte\} entite=\{entite\} afficherActivation=\{false\} table/);

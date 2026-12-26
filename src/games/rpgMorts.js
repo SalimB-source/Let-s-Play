@@ -50,6 +50,19 @@ export function mortsVisuelles(id, animations, disparues, elements) {
 /** Décale tout l'effet : en Conquête, la toile déborde du terrain. */
 export const decalerMorts = (effet, dx, dy) => ({ ...effet, morts: effet.morts.map((m) => ({ ...m, left: m.left + dx, top: m.top + dy })) });
 
+/** La région de la table où les morts se jouent, `marge` comprise : fumées,
+ * grains et halos restent à moins de `PORTEE` tailles de carte de leur centre.
+ * Hors d'elle il n'y a que la pénombre, qui a son propre calque. */
+const PORTEE = 2.3;
+export function cadreMorts({ morts }, marge, { w, h }) {
+  const bords = morts.map((m) => {
+    const x = m.left + marge.x + m.width / 2, y = m.top + marge.y + m.height / 2, r = Math.max(m.width, m.height) * PORTEE;
+    return [x - r, y - r, x + r, y + r];
+  });
+  const x = Math.max(0, Math.floor(Math.min(...bords.map((b) => b[0])))), y = Math.max(0, Math.floor(Math.min(...bords.map((b) => b[1]))));
+  return { x, y, w: Math.max(1, Math.min(w, Math.ceil(Math.max(...bords.map((b) => b[2])))) - x), h: Math.max(1, Math.min(h, Math.ceil(Math.max(...bords.map((b) => b[3])))) - y) };
+}
+
 // ── Les palettes ────────────────────────────────────────────────────────────
 const LISIERES = {
   braise: { bande: .3, table: degrade([[0, 255, 250, 222, 1], [.1, 255, 206, 96, 1], [.26, 242, 96, 22, 1], [.42, 110, 22, 6, .96], [.62, 18, 8, 6, .9], [1, 12, 6, 6, 0]]) },
@@ -172,7 +185,8 @@ function visageDe(m) {
   const pied = c.createLinearGradient(0, h * .6, 0, h); pied.addColorStop(0, 'rgba(6,4,6,0)'); pied.addColorStop(1, 'rgba(6,4,6,.6)');
   c.fillStyle = pied; c.fillRect(0, 0, l, h);
   c.strokeStyle = 'rgba(196,158,98,.85)'; c.lineWidth = Math.max(1.5, l * .018); c.stroke();
-  m.complet = prete; m.pixels = prete ? echantillonner(visage) : null;
+  m.complet = prete; // Relire des pixels fige l'image : seul le sable s'en sert, pour ses grains.
+  m.pixels = prete && m.element === 'sable' ? echantillonner(visage) : null;
   return (m.visage = visage);
 }
 const GRILLE = 20;
@@ -353,13 +367,17 @@ function dessinerMatiere(ctx, m, ms) {
   if (p.etincelles) { ctx.save(); ctx.translate(m.x, m.y); dessinerEtincelles(ctx, p.etincelles, ms, teinte); ctx.restore(); }
 }
 
+/** La table s'assombrit autour des morts : l'opacité de la pénombre. */
+export const penombreMorts = ({ morts }, temps) => .3 * Math.max(...morts.map((m) => {
+  const ms = temps - m.retard;
+  return lisse(0, PRISE_MORT, ms) * (1 - lisse(PRISE_MORT + DEFAITE * .7, 1100, ms));
+}));
+
 export function dessinerMorts(ctx, etat, temps) {
   const { vue: { w, h, densite }, morts, eclat } = etat;
   ctx.setTransform(densite, 0, 0, densite, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, w, h);
   const actives = morts.map((m) => [m, temps - m.retard]);
-  const nuit = .3 * Math.max(...actives.map(([, ms]) => lisse(0, PRISE_MORT, ms) * (1 - lisse(PRISE_MORT + DEFAITE * .7, 1100, ms))));
-  if (nuit > .004) { ctx.fillStyle = `rgba(5,4,9,${nuit})`; ctx.fillRect(0, 0, w, h); }
   if (temps >= DUREE_MORTS) return;
   enBasseDefinition(ctx, etat, 'fond', (c) => { for (const [m, ms] of actives) dessinerFond(c, m, ms); });
   ctx.globalCompositeOperation = 'lighter';

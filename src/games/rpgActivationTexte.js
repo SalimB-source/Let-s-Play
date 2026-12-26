@@ -42,7 +42,9 @@ function signe(valeur) {
 /** La phrase qui dit ce que fait l'effet, sans la fréquence ni le coût. */
 export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const montant = Math.max(0, Number(effet.amount) || 0);
-  const zone = CIBLES_ZONE[effet.cible];
+  // Une vague de dégâts épargne le camp de sa source, sauf `inclutAllies`.
+  const zone = CIBLES_ZONE[effet.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies
+    ? 'creatures-adverses' : effet.cible];
   switch (effet.type) {
     case 'etourdissement': {
       if (effet.zoneAttaqueSource) return `Étourdit toutes les créatures adverses de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case) jusqu’à la fin de leur prochain tour : elles ne peuvent effectuer aucune action. Ne cible pas.`;
@@ -227,7 +229,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       if (effet.envolSeulement) return 'Détruisez une créature ciblée avec Envol.';
       if (Number.isFinite(effet.coutMax)) return `Détruisez une créature ciblée de coût ${effet.coutMax} ou moins.`;
       if (Number.isFinite(effet.coutMin)) return `Détruisez une créature ciblée de coût ${effet.coutMin} ou plus.`;
-      return 'Détruisez une créature ciblée.';
+      return `Détruisez une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée.`;
     case 'combat': {
       const portee = effet.zoneAttaque
         ? (moba ? ' dans la même colonne physique'
@@ -251,7 +253,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'exil':
       return Number.isFinite(effet.coutMax)
         ? `Exilez une créature ciblée de coût ${effet.coutMax} ou moins.`
-        : 'Exilez une créature ciblée.';
+        : `Exilez une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée.`;
     case 'brouillard':
       return 'Aucune créature ne peut infliger de dégâts de combat ce tour.';
     default:

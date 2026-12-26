@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import { adoucirBords } from './rpgSortZoneCanvas.js';
-import { MARGES_EVOLUTION, dessinerEvolution, preparerEvolution } from './rpgEvolutionCanvas.js';
+import { DUREE_EVOLUTION_MS, MARGES_EVOLUTION, dessinerEvolution, preparerEvolution } from './rpgEvolutionCanvas.js';
 
 /**
  * Une couche (`arriere` ou `avant`) de la montée de niveau, dessinée sur un
- * canevas qui déborde largement de la carte. L'horloge est l'animation CSS
+ * canevas qui déborde de la carte. L'horloge est l'animation CSS
  * `rpg-evolution-horloge` du calque `.rpg-card__evolution-fx` : le dessin suit
  * donc la vitesse des animations et la pause du plateau.
  */
@@ -13,7 +13,7 @@ function progression(calque, debut) {
   const duree = Number(anim?.effect?.getComputedTiming?.().duration) || 0;
   const t = Number(anim?.currentTime);
   if (anim && duree && Number.isFinite(t)) return Math.max(0, Math.min(1, t / duree));
-  return Math.min(1, (performance.now() - debut) / 2000);
+  return Math.min(1, (performance.now() - debut) / DUREE_EVOLUTION_MS);
 }
 
 export default function RpgEvolutionToile({ couche, niveau, cle }) {
