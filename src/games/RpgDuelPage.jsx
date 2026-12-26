@@ -6,6 +6,7 @@ import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution, rpgTransitionEvolutionAnimee } from './rpgEvolution.js';
 import RpgEvolutionToile from './RpgEvolutionToile.jsx';
+import { DUREE_EVOLUTION_MS } from './rpgEvolutionCanvas.js';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -11389,13 +11390,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         (positions.get(String(a.entityId)) ?? Number.MAX_SAFE_INTEGER)
         - (positions.get(String(b.entityId)) ?? Number.MAX_SAFE_INTEGER),
       );
-      const duree = dureeAnimation(2000);
+      const duree = dureeAnimation(DUREE_EVOLUTION_MS);
       const intervalle = duree + 180;
       // Le tour de l'adversaire attend la fin des montées de niveau.
       dureeEvolutionsRef.current = ordreEvolution.length ? ordreEvolution.length * intervalle : 0;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
-          // Le son fourni par le joueur, pour chaque créature qui évolue, des deux camps.
+          // Un son pour chaque créature qui évolue, des deux camps.
           jouerSfx('montee_niveau_creature');
           animerEntites(
             [evolution.entityId],

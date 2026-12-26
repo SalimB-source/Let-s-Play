@@ -19,9 +19,11 @@ test('la montée de niveau livre un son reproductible, mesuré et calé sur l’
   assert.ok(RPG_NIVEAUX_ECHANTILLONS.montee_niveau, 'le fichier est mesuré (niveau commun)');
 });
 
-test('l’évolution des créatures joue le son fourni par le joueur, mesuré au niveau commun', () => {
-  assert.ok(existsSync(new URL('../src/games/assets/level-up-creature.mp3', import.meta.url)));
-  assert.deepEqual(rpgSfx('montee_niveau_creature'), [{ kind: 'sample', at: 0, dur: 1.032, g: 1 }]);
+test('l’évolution des créatures joue son propre son, mesuré au niveau commun', () => {
+  assert.ok(existsSync(new URL('../src/games/assets/evolution-creature.mp3', import.meta.url)));
+  assert.deepEqual(rpgSfx('montee_niveau_creature'), [{ kind: 'sample', at: 0, dur: 2.2, g: 1 }]);
+  const audio = readFileSync(new URL('../src/games/rpgAudio.js', import.meta.url), 'utf8');
+  assert.match(audio, /'montee_niveau_creature', new URL\('\.\/assets\/evolution-creature\.mp3'/);
   assert.ok(RPG_NIVEAUX_ECHANTILLONS.montee_niveau_creature);
 });
 
