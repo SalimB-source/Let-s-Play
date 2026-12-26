@@ -93,6 +93,7 @@ import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnima
 import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, limiteTourSite, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
+import { ORBE_CHAOS_IMPACT_MS } from './rpgOrbeChaosTiming.js';
 import RpgCoups from './RpgCoups.jsx';
 import RpgMorts from './RpgMorts.jsx';
 import { DUREE_MORTS, elementsDesMorts, mortsVisuelles } from './rpgMorts.js';
@@ -7379,6 +7380,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
   const tableRef = useRef(null);
   const reagencementCreaturesEnAttenteRef = useRef(null);
+  const glissementsCreaturesRef = useRef([]);
+  // L'instant où les adieux en cours se terminent : jusque-là, les survivantes
+  // gardent leur place au lieu de glisser sur des mortes encore visibles.
+  const finAdieuxRef = useRef(0);
+  const retenirReagencement = (duree) => {
+    finAdieuxRef.current = Math.max(finAdieuxRef.current, performance.now() + duree);
+  };
   // Le relevé avant action sert de première image du FLIP. Après le commit,
   // toute carte déjà présente qui a réellement changé de place (arrivée,
   // départ, déplacement ou dépliage d'une pile) glisse vers sa nouvelle case.
@@ -7390,11 +7398,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     reagencementCreaturesEnAttenteRef.current = null;
     if (!tableRef.current || rpgAnimationsReduites(animReduite)) return;
 
+    // Un glissement en cours fausserait la mesure (`offsetLeft` l'inclut) : on le
+    // retire, et le nouveau repart de la place où la carte se voyait.
+    glissementsCreaturesRef.current.forEach((animation) => animation.cancel());
     const positionsApres = positionsReagencementCreatures(tableRef.current);
     const mouvements = deplacementsReagencementCreatures(attente.avant, positionsApres);
-    if (mouvements.length) {
-      animerDeplacementsCreatures(mouvements, dureeAnimation(DUREE_REAGENCEMENT_CREATURE_MS));
-    }
+    glissementsCreaturesRef.current = animerDeplacementsCreatures(mouvements,
+      dureeAnimation(DUREE_REAGENCEMENT_CREATURE_MS), finAdieuxRef.current - performance.now());
   });
   const touchDragRef = useRef(null);
   // Aperçu au doigt : sur écran tactile le survol n'existe pas, un appui long
@@ -10586,6 +10596,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setProjectilesVisibles([]);
     setCoupsVisibles([]);
     setMortsVisibles([]);
+    // Les adieux sont rangés : la place de l'arrivante s'ouvre tout de suite.
+    finAdieuxRef.current = 0;
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
@@ -10840,7 +10852,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       },
       () => animerModificationsChamp(avant, attaquantsIds, debutJournalDestructions, entitesRenvoyees, entitesDejaAnimees, true,
         blessuresPourOrbe, autoriserEvolution),
-    )) return;
+    )) {
+      // Le duel est déjà résolu, mais la cible reste affichée jusqu'au contact.
+      const enJeu = new Set([...duel.joueur.creatures, ...duel.sorcier.creatures].map((entite) => entite.id));
+      if (avant?.some((entite) => !entite.isTerrain && !enJeu.has(entite.entityId))) {
+        retenirReagencement(dureeAnimation(ORBE_CHAOS_IMPACT_MS + 500));
+      }
+      return;
+    }
     // Le Maître frappe à chaque arrivée réelle, y compris sa renaissance par
     // Tenacité. Comparer les identifiants d'entité couvre ces retours sans
     // confondre son effet avec une créature déjà installée.
@@ -10994,6 +11013,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       disparues.filter((entite) => !prises.has(entite.entityId))
         .map((entite) => ({ ...entite, face: entite.faceTable })), elementsMorts);
     if (morts) {
+      retenirReagencement(dureeAnimation(DUREE_MORTS));
       setMortsVisibles((courants) => [...courants, morts].slice(-4));
       programmerNettoyageVisuel(() => {
         setMortsVisibles((courants) => courants.filter((effet) => effet !== morts));
@@ -11121,6 +11141,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Le souffle de feu du coup vient peut-être de sonner (le sort qui vient
       // d'être lancé) : une carte consumée par la roue ne le rejoue pas.
       const feuVientDeSonner = Date.now() - dernierSonFeuRef.current < 700;
+      // Une prise n'est pas une mort, et une emportée a déjà réservé son temps.
+      if (disparues.some((entite) => !entite.isTerrain && !prises.has(entite.entityId) && !emportees.has(entite.entityId))) {
+        retenirReagencement(duree);
+      }
       const delaiNettoyage = duree + (disparues.some((entite) => prises.has(entite.entityId)) ? 1400 : 0);
       const effets = disparues.map((entite) => {
         const capteurId = prises.get(entite.entityId);
@@ -11277,6 +11301,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       if (!mouvementReduit) {
         const token = ++sequenceAnimationRef.current;
         const duree = dureeAnimation(DUREE_TROU_NOIR);
+        // Le trou noir occupe la place : une mort peut aussi finir en exil.
+        retenirReagencement(duree);
         const effets = exileesSurTable.map((entite) => ({
           ...entite,
           token,
