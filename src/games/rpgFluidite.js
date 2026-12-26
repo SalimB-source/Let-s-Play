@@ -30,6 +30,11 @@ const GRACE_MS = 2500;
 const TROU_MS = 1500;
 /** Fenêtres fluides de suite avant de tenter de rendre un palier (environ une minute). */
 const FENETRES_AVANT_REMONTEE = 10;
+/** Écart moyen (ms) au-delà duquel une table est lente, par palier. Le décor
+ * s'allège sous 50 images/s ; il ne se fige que sous 38. Repère : 42 images/s
+ * relevées en décor complet sur un vrai téléphone Android. */
+const SEUILS_MS = [20, 26, 26];
+const SEUIL_ECRAN_BRIDE_MS = 38;
 const FINESSE = [1, 0.72, 0.5];
 
 // ── Le jugement, pur ────────────────────────────────────────────────────────
@@ -50,9 +55,12 @@ export function jugerFenetre(etat, ecarts) {
   const gardes = tries.slice(0, -1);
   const moyenne = gardes.reduce((somme, ecart) => somme + ecart, 0) / gardes.length;
   const cadence = Math.min(etat.cadence, tries[Math.floor(tries.length * 0.1)]);
-  const lente = moyenne > (cadence < 22 ? 26 : 38);
+  const ecranRapide = cadence < 22;
+  const lente = moyenne > (ecranRapide ? SEUILS_MS[etat.niveau] : SEUIL_ECRAN_BRIDE_MS);
+  // Rendre un palier demande la cadence exigée du décor complet.
+  const aisee = !lente && !(ecranRapide && moyenne > SEUILS_MS[0]);
   const recentes = [...etat.recentes, lente].slice(-4);
-  const suite = { ...etat, ips: Math.round(1000 / moyenne), cadence, recentes, fluides: lente ? 0 : etat.fluides + 1 };
+  const suite = { ...etat, ips: Math.round(1000 / moyenne), cadence, recentes, fluides: aisee ? etat.fluides + 1 : 0 };
   // Deux fenêtres lentes sur quatre, ou une seule si la table est presque arrêtée.
   if (lente && etat.niveau < NIVEAU_MAX && (moyenne > 66 || recentes.filter(Boolean).length > 1)) {
     // Une remontée qui échoue n'est pas retentée : le décor ne clignote pas.
