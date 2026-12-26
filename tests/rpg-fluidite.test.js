@@ -29,6 +29,15 @@ test('une table presque arrêtée descend dès la première fenêtre, jamais sou
   assert.equal(passer(nouveauJuge(), fenetre(200), 9).niveau, 2);
 });
 
+test('42 images/s : le décor s’allège sans se figer, et ne remonte pas à cette cadence', () => {
+  // 60 Hz irrégulier : 16,7 et 33,3 ms mêlés, 23,8 ms en moyenne.
+  const irreguliere = Array.from({ length: 84 }, (_, i) => (i % 7 < 3 ? 33.3 : 16.7));
+  const etat = passer(nouveauJuge(), irreguliere, 2);
+  assert.equal(etat.ips, 42);
+  assert.equal(etat.niveau, 1);
+  assert.equal(passer(etat, irreguliere, 40).niveau, 1);
+});
+
 test('un écran bridé à 30 images/s n’est pas pris pour un appareil lent', () => {
   assert.equal(passer(nouveauJuge(), fenetre(33.3), 20).niveau, 0);
 });
