@@ -3454,7 +3454,7 @@ export function TableCard({
       data-card-id={carte?.id}
       data-niveau-evolution={entite.niveauEvolution}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[etatAction?.description, auraGarde && (cibleAttaquePermiseDefenseur(entite) ? 'Défenseur, mais peut attaquer' : 'Défenseur : ne peut pas attaquer'), descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[etatAction?.description, auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}

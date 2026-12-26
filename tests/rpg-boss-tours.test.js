@@ -10,7 +10,7 @@ import { RPG_ETAL_NIVEAU_MAX, rpgNiveauEtal } from '../src/games/rpgEtal.js';
 import { bossDebloque, depensePermiseAvantBoss, orPourBoss } from '../src/games/rpgBossIA.js';
 import { ajouterCarteEnMainOuReserve } from '../src/games/rpgAscension.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
-import { definitionCourtePastille, effetsDetailles } from '../src/games/effetIcons.js';
+import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
@@ -155,12 +155,12 @@ const faceAuBoss = (tour, pvColosse) => {
 
 for (const tour of RPG_STORY_TOURS) {
   const { boss } = tour.etages.at(-1);
-  test(`${boss} : garde son camp, attaque, et l’IA active son effet`, () => {
+  test(`${boss} : garde son camp sans attaquer, et l’IA active son effet`, () => {
     const duel = faceAuBoss(tour, 5);
     const [gardien] = duel.sorcier.creatures;
-    assert.match(cardById(boss).text, /^Défenseur\. Peut quand même attaquer, y compris une volante\./);
+    assert.match(cardById(boss).text, /^Défenseur\./);
     assert.ok(!cardById(boss).envol, 'un Défenseur volant ne retient pas une mêlée');
-    assert.equal(rpgPeutAttaquer(gardien), true);
+    assert.equal(rpgPeutAttaquer(gardien), false);
     duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
     duel.tour = 'joueur';
     const face = rpgCiblesIndividuellesClassique(duel, 'joueur', 'joueur-1');
@@ -184,24 +184,22 @@ test('un Défenseur ordinaire ne peut toujours pas attaquer', () => {
   assert.equal(rpgPeutAttaquer(entiteDe('rempart-des-sables-eternels', 'sorcier', 0)), false);
 });
 
-test('un boss atteint les volantes et frappe une créature avant le joueur', () => {
+test('un boss n’attaque jamais, même un joueur sans défense', () => {
   for (const tour of RPG_STORY_TOURS) {
     const duel = faceAuBoss(tour, 5);
-    duel.joueur.creatures = [{ ...entiteDe('chien-du-guet', 'joueur', 0), envol: true }];
-    const cibles = rpgCiblesIndividuellesClassique(duel, 'sorcier', 'sorcier-0');
-    assert.deepEqual([cibles.directe, cibles.cibles], [true, ['joueur-0']], tour.id);
-    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, 'joueur-0', tour.id);
-    // Un coup gagnant passe avant ; sans créature, il frappe le joueur.
     duel.joueur.pv = 1;
-    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
-    duel.joueur.pv = 35;
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'), null, tour.id);
     duel.joueur.creatures = [];
-    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier').cibleId, null, tour.id);
+    assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'), null, tour.id);
+    assert.deepEqual(rpgCiblesIndividuellesClassique(duel, 'sorcier', 'sorcier-0'), { cibles: [], directe: false }, tour.id);
   }
 });
 
-test('la fiche d’un boss ne dit pas qu’il ne peut pas attaquer', () => {
-  const bulle = (carte) => definitionCourtePastille(effetsDetailles(carte).pastilles.find((p) => p.cle === 'defenseur'));
-  for (const boss of RPG_BOSS_CARTES) assert.doesNotMatch(bulle(boss), /ne peut pas attaquer/iu, boss.id);
-  assert.match(bulle(cardById('rempart-des-sables-eternels')), /^Ne peut pas attaquer/u);
+test('l’effet de zone d’un boss touche tout le camp adverse et épargne le sien', () => {
+  const duel = faceAuBoss(RPG_STORY_TOURS.at(-1), 14);
+  duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
+  assert.equal(rpgActiverCapacite(duel, 'sorcier', 'sorcier-0').ok, true);
+  assert.deepEqual(duel.joueur.creatures.map((e) => e.pv), [8]);
+  assert.equal(duel.sorcier.creatures[1].pv, cardById('chien-du-guet').def);
+  assert.match(texteActivation(cardById('babel-la-tour-vivante')), /6 dégâts à toutes les créatures adverses/u);
 });
