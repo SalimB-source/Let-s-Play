@@ -2,7 +2,7 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { attaqueEnDefenseur, choixAttaque, cibleAttaquePermiseDefenseur, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
+import { choixAttaque, cibleAttaquePermiseDefenseur, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
 import { champMax, nombreCorps, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -676,15 +676,6 @@ function mortAnnoncee(duel, cote) {
   return force >= duel[cote].pv + (duel[cote].bouclier ?? 0);
 }
 
-/** Un boss des tours frappe une créature avant le sorcier, même si l'échange
- * rapporte moins. Seul un coup gagnant passe avant (`premiereAttaqueDeVictoire`). */
-function prioriteAuxCreatures(choix, boss, adverses) {
-  const surCreature = choix.filter((c) => c.attaquantId === boss.id && creature(adverses.find((e) => e.id === c.cibleId)));
-  if (!surCreature.length) return;
-  for (const c of surCreature) c.score = Math.max(c.score, 0.01);
-  choix.splice(0, choix.length, ...choix.filter((c) => c.attaquantId !== boss.id || surCreature.includes(c)));
-}
-
 /** Choix déterministe de l'IA : privilégier une victoire directe puis les
  * échanges favorables. La légalité est recalculée avant chaque déclaration. */
 export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier', attaquantImpose = null) {
@@ -735,7 +726,6 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
         + (enDanger && abattue && cibleAttaquePermiseDefenseur(cible) ? 2 * Math.max(0, Number(cible.atk) || 0) : 0);
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
-    if (attaqueEnDefenseur(attaquant)) prioriteAuxCreatures(choix, attaquant, duel[adversaire].creatures);
   }
   choix.sort((a, b) => b.score - a.score);
   let meilleur = choix[0];

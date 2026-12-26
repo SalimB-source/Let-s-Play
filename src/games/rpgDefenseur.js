@@ -43,18 +43,10 @@ export function estDefenseur(entite) {
     || defenseurImprime);
 }
 
-/** Les boss des tours : ils gardent leur camp, attaquent quand même et
- * atteignent les volantes. */
-export function attaqueEnDefenseur(entite) {
-  return Boolean((entite?.carteId ? duelCardById(entite.carteId) : entite)?.attaqueEnDefenseur);
-}
-
 /** Défenseur interdit toute déclaration d’attaque, sans empêcher blocages,
- * ripostes ou effets. La suspension temporaire du mot-clé reste respectée.
- * Seuls les boss des tours gardent leur camp tout en attaquant
- * (`attaqueEnDefenseur`). */
+ * ripostes ou effets. La suspension temporaire du mot-clé reste respectée. */
 export function cibleAttaquePermiseDefenseur(attaquant) {
-  return !estDefenseur(attaquant) || attaqueEnDefenseur(attaquant);
+  return !estDefenseur(attaquant);
 }
 
 /** Ce que cet attaquant peut frapper, pour toutes les attaques du jeu.
@@ -84,9 +76,8 @@ export function choixAttaque(attaquant, accessibles = []) {
   return { cibles: defenseurs, prioritaires: defenseurs, survoles: [], directe: false };
 }
 
-/** Une mêlée au sol ne peut pas viser une volante. Envol, À distance,
- * Attaque ciblée et les boss des tours l'atteignent. */
+/** Une mêlée au sol ne peut pas viser une volante. Envol, À distance et
+ * Attaque ciblée l'atteignent. */
 export function volanteHorsDePortee(attaquant, cible) {
-  return Boolean(cible?.envol && !attaquant?.envol && !attaquant?.distance && !attaquant?.coupRapide
-    && !attaqueEnDefenseur(attaquant));
+  return Boolean(cible?.envol && !attaquant?.envol && !attaquant?.distance && !attaquant?.coupRapide);
 }
