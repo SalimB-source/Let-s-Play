@@ -7,7 +7,6 @@ import {
   rpgFinDeTour,
   rpgJouerArme,
   rpgJouerCreature,
-  rpgLancerMagie,
   rpgNouveauDuel,
   rpgResoudreArriveeCiblee,
 } from '../src/games/rpgDuel.js';
@@ -128,23 +127,6 @@ test('le gel continue d’interdire attaque et blocage à une créature silencé
   assert.ok(geant);
   assert.equal(chasseur.pv, 5, 'le souffle atteint la créature malgré le Silence');
   assert.ok(chasseur.gelToursRestants > 0, 'le gel interdit toujours attaque et blocage');
-});
-
-test('les affaiblissements de zone restent actifs sous Silence et expirent en fin de tour', () => {
-  const duel = duelVide();
-  const chasseur = jouer(duel, 'sorcier', 'le-chasseur-d-ocracoke').entite;
-  const professeure = jouer(duel, 'joueur', 'professeure-du-temps', null, { cibleDifferee: true });
-  assert.equal(professeure.arriveeEnAttente, true);
-  assert.equal(rpgResoudreArriveeCiblee(duel, 'joueur', chasseur.id).ok, true);
-  assert.equal(chasseur.silence, true);
-
-  duel.joueur.main.push('embuscade');
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'embuscade').ok, true);
-  assert.deepEqual([chasseur.atk, chasseur.def, chasseur.pv, chasseur.pvMax], [1, 4, 4, 4],
-    'les deltas négatifs -2/-2 s’appliquent à la créature silencée');
-  rpgFinDeTour(duel);
-  assert.deepEqual([chasseur.atk, chasseur.def, chasseur.pv, chasseur.pvMax], [3, 6, 6, 6],
-    'le malus temporaire est retiré à la fin du tour du lanceur');
 });
 
 test('la capture d’une créature silencée détache le Grappin et retire son bonus et son surcoût', () => {

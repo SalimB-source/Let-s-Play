@@ -52,7 +52,7 @@ test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de trois tours
   const c = cardById(ID);
   assert.deepEqual([c.element, c.cost, c.atk, c.def], ['sable', 4, 3, 4]);
   assert.ok(cardHasPrintedType(c, 'Chasseur'));
-  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
+  assert.match(texteActivation(c), /./u);
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
 });
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {

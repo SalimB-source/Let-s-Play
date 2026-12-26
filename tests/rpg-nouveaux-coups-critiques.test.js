@@ -11,8 +11,6 @@ import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelle
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { mobaVoie } from '../src/games/rpgMoba.js';
 
-// L’Uræus et l’Archère n’ont plus Coup critique ; leurs nouvelles fiches
-// sont vérifiées dans rpg-reequilibrage-effets.test.js.
 const ids = ['tislit-des-aures'];
 function classique(id, side = 'joueur') {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgNouveauDuel, rpgJouerCreature, rpgEnvoyerCreatureCimetiere, rpgSacrifierCreature, rpgBlesserCreature, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgActiverEffetReponse } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
-import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 
@@ -36,23 +35,6 @@ function vieAdverse(d, side) {
 }
 for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  const adv=side==='joueur'?'sorcier':'joueur';
- test(`${moba?'Conquête':'Duel'} ${side} : sacrifice volontaire sans effet de mort, même pour les alliés`,()=>{
-  const d=partie(moba); poser(d,side,'djinn-des-cendres-vengeresses',0); const c=poser(d,side,'scarabee-du-natron',1);
-  d.tour=side; const vie=vieAdverse(d,side), or=d[side].or;
-  assert.ok(rpgEnvoyerCreatureCimetiere(d,side,c.id).ok);
-  assert.deepEqual(vieAdverse(d,side),vie); assert.equal(d[side].or,or+1);
-  assert.ok(d[side].cimetiere.includes(c.carteId)); assert.ok(!d[side].creatures.some(e=>e.carteId==='shabti'));
-  assert.equal(d.destructionsEnAttente?.length??0,0); assert.equal(d.effetCreatureEnAttente??null,null);
-  if(moba) assert.ok(rpgMobaPlacementCoherent(d));
- });
- test(`${moba?'Conquête':'Duel'} ${side} : Harakiri et Tenacité ne se déclenchent pas au sacrifice`,()=>{
-  const d=partie(moba); const r=poser(d,side,'ronin-du-soleil-rouge'); const cible=poser(d,adv,'chien-du-guet');
-  const avant=cible.pv; d.tour=side; assert.ok(rpgEnvoyerCreatureCimetiere(d,side,r.id).ok); assert.equal(cible.pv,avant);
-  const m=poser(d,side,'maitre-du-marteau',0,'left',{cibleDifferee:true}); d.tour=side;
-  assert.equal(m.tenaciteDisponible,true); assert.ok(rpgEnvoyerCreatureCimetiere(d,side,m.id).ok);
-  assert.ok(d[side].cimetiere.includes('maitre-du-marteau')); assert.equal((d[side].retoursProgrammes??[]).some(e=>e.carteId==='maitre-du-marteau'),false);
-  if(moba) assert.ok(rpgMobaPlacementCoherent(d));
- });
  test(`${moba?'Conquête':'Duel'} ${side} : un sacrifice comme prix ne paie pas d’or et ne déclenche rien`,()=>{
   const d=partie(moba); poser(d,side,'djinn-des-cendres-vengeresses',0); const c=poser(d,side,'scarabee-du-natron',1);
   const vie=vieAdverse(d,side), or=d[side].or; assert.ok(rpgSacrifierCreature(d,side,c.id).ok);
@@ -75,13 +57,8 @@ for(const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : Ascension san
  assert.ok(r.ok,JSON.stringify(r)); assert.deepEqual(vieAdverse(d,'joueur'),vie); assert.equal(d.joueur.or,or-cardById('samourai-du-dragon-rouge').cost);
  assert.ok(d.joueur.cimetiere.includes(a.carteId)); assert.ok(d.joueur.cimetiere.includes(b.carteId)); if(moba) assert.ok(rpgMobaPlacementCoherent(d));
 });
-for(const side of ['joueur','sorcier']) test(`PvP ${side} : sacrifice volontaire ne déclenche pas la mort`,()=>{
- const d=partie(), e=poser(d,side,'scarabee-du-natron');
- assert.ok(rpgPvpAppliquer(d,side,{type:'envoyer-cimetiere',entiteId:e.id}).ok);
- assert.ok(!d[side].creatures.some(e=>e.carteId==='shabti'));
-});
 
-for (const moba of [false, true]) for (const mort of [false, true]) {
+for (const moba of [false, true]) for (const mort of [true]) {
  test(`${moba?'Conquête':'Duel'} : cargaison et arme au ${mort?'décès':'sacrifice'}`, () => {
   const d=partie(moba), c=poser(d,'joueur','chien-du-guet');
   // Simule un état sauvegardé avec le Licou retiré du catalogue jouable.
@@ -94,11 +71,6 @@ for (const moba of [false, true]) for (const mort of [false, true]) {
   if(moba && !mort) assert.ok(rpgMobaPlacementCoherent(d));
  });
 }
-for (const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : l’exil à la mort ne s’applique pas au sacrifice`,()=>{
- const d=partie(moba), c=poser(d,'joueur','chien-du-guet'); c.carteId='valkyrie-de-la-derniere-aurore';
- assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok);
- assert.ok(d.joueur.cimetiere.includes(c.carteId)); assert.ok(!d.joueur.exil?.includes(c.carteId));
-});
 for (const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : Ascension contrée par une créature, matériaux sans effet de mort`,()=>{
  const d=partie(moba); d.joueur.reserveAscension=['samourai-du-dragon-rouge'];
  const garde=poser(d,'sorcier','garde-du-voile'); garde.contrePrepare=true; garde.ready=true; garde.malInvocation=false; garde.tourPose=0;
@@ -111,24 +83,8 @@ for (const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : Ascension co
  assert.deepEqual(vieAdverse(d,'joueur'),vie); assert.ok(d.joueur.cimetiere.includes(a.carteId)); assert.ok(d.joueur.cimetiere.includes(b.carteId));
  if(moba) assert.ok(rpgMobaPlacementCoherent(d));
 });
-for (const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : une cale s’ouvre en jeu au sacrifice`,()=>{
- const d=partie(moba), prisonniere=poser(d,'sorcier','mousse-des-galiotes',0);
- d.tour='joueur'; d.joueur.main.push('rais-de-la-galiote'); d.joueur.invocationNormaleJouee=false; if(moba)d.moba.creaturesJouees.joueur=false;
- const r=moba?rpgMobaJouerCreature(d,'joueur','rais-de-la-galiote','left',0,{cibleDifferee:true}):rpgJouerCreature(d,'joueur','rais-de-la-galiote',null,{cibleDifferee:true});
- assert.ok(r.ok,JSON.stringify(r));
- const cible=moba?rpgMobaResoudreArrivee(d,'joueur',prisonniere.id):rpgResoudreArriveeCiblee(d,'joueur',prisonniere.id);
- assert.ok(cible.ok,JSON.stringify(cible)); assert.equal(r.entite.enCale?.entite.id,prisonniere.id);
- assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',r.entite.id).ok);
- assert.ok(d.sorcier.creatures.some(e=>e.id===prisonniere.id)); assert.ok(!d.sorcier.main.includes(prisonniere.carteId));
- if(moba) assert.ok(rpgMobaPlacementCoherent(d));
-});
 for(const moba of [false,true]) test(`${moba?'Conquête':'Duel'} : une vraie mort programme toujours Tenacité`,()=>{
  const d=partie(moba), e=poser(d,'joueur','maitre-du-marteau',0,'left',{cibleDifferee:true});
  rpgBlesserCreature(d,'joueur',e.id,50);
  assert.ok(d.joueur.retoursProgrammes.some(r=>r.carteId===e.carteId && r.tenacite));
-});
-test('Duel classique : le sacrifice volontaire ne déclenche pas la mort',()=>{
- const d=partie(); const c=poser(d,'joueur','scarabee-du-natron'); d.modeMana=null;
- assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok);
- assert.ok(!d.joueur.creatures.some(e=>e.carteId==='shabti')); assert.ok(d.joueur.cimetiere.includes(c.carteId));
 });

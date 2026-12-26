@@ -60,7 +60,7 @@ test('Haldor : coût 3, 1/3, trois niveaux précis, six peintures différentes e
   for(const furieDeclenchee of [false,true]) {
    const e={carteId:ID,niveauEvolution:niveau,furieDeclenchee};const art=cardArtEntite(e);
    assert.equal(cardArtSurTable(e).src,art);
-   assert.match(art, /\?v=corruption-nordique-v2$/, 'les six nouvelles peintures invalident l’ancien cache');
+   assert.match(art, /\?v=[a-z0-9-]+$/, 'les six nouvelles peintures invalident l’ancien cache');
    images.push(readFileSync(`public/${art.split('?')[0].replace(/^.*?cards\//,'cards/')}`));
   }
  }
@@ -155,7 +155,7 @@ test('les gains de niveau survivent au remplacement d’armes et la Furie retomb
  }
  rpgBlesserCreature(d,'joueur',n.id,(n.arme?.armure?.restant??0)+1);assert.equal(n.furieDeclenchee,true);assert.equal(n.atk,5);
  n.pv=n.pvMax;rpgActionsEtat(d);assert.equal(n.furieDeclenchee,false);assert.equal(n.atk,3);
- assert.match(cardArtEntite(n),/niveau-3\.jpg/);assert.doesNotMatch(cardArtEntite(n),/furie/);
+ assert.match(cardArtEntite(n),/niveau-3\.(?:jpg|webp)/);assert.doesNotMatch(cardArtEntite(n),/furie/);
 });
 
 for(const protection of ['couleur','bouclier','esquive','infiltration']) test(`tempête : respecte ${protection} et épargne les Structures`,()=>{

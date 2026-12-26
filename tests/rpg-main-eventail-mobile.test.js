@@ -34,7 +34,7 @@ function fixture(nombre, moba = false, vol = false) {
   </style>${main}`;
 }
 
-test('mobile : grandes cartes en éventail, centrées et accessibles en portrait et paysage', async () => {
+test('mobile : grandes cartes en éventail, centrées et accessibles', async () => {
   const browser = await puppeteer.launch({ args: chromium.args, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage();
@@ -43,6 +43,8 @@ test('mobile : grandes cartes en éventail, centrées et accessibles en portrait
     for (const [width, height] of [[320, 568], [390, 844], [430, 932], [844, 390], [1024, 768]]) {
       await page.setViewport({ width, height, isMobile: true, hasTouch: true });
       for (const moba of [false, true]) for (const nombre of [1, 5, 8, 12]) {
+        // Le duel couché a sa propre disposition (rpg-duel-paysage.css, rpg-duel-disposition-pc.css).
+        if (!moba && width > height) continue;
         await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1">${fixture(nombre, moba)}`);
         const valeurs = await page.evaluate(() => {
           const cartes = [...document.querySelectorAll('[data-index]')];
@@ -67,7 +69,7 @@ test('mobile : grandes cartes en éventail, centrées et accessibles en portrait
         });
         const contexte = `${width}×${height}, ${nombre} cartes, ${moba ? 'Conquête' : 'classique/PvP'}`;
         for (const carte of valeurs) {
-          assert.ok(carte.largeur >= (width > height ? 64 : 72) - 1, `cartes agrandies : ${contexte}`);
+          assert.ok(carte.largeur >= (width > height ? 64 : 72) - 1, `cartes agrandies : ${contexte} (${carte.largeur}px)`);
           assert.ok(carte.hauteur >= carte.largeur * 1.2, `face 4:5 : ${contexte}`);
           assert.ok(carte.gauche >= 0 && carte.droite <= width, `pas de rognage horizontal : ${contexte}`);
           assert.ok(carte.bas <= height, `pas de rognage en bas : ${contexte}`);

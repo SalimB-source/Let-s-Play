@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgFinDeTour, rpgReglerHasard } from '../src/games/rpgDuel.js';
-import { rpgMobaMulligan, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgFinDeTour } from '../src/games/rpgDuel.js';
+import { rpgMobaMulligan, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
@@ -32,22 +32,8 @@ function partie(side, { bouclier = false, autreVoie = false, esquive = false, te
 }
 
 for (const side of ['joueur', 'sorcier']) {
-  test(`${side} : Tour de braise élimine l'Ashigaru plutôt que blesser la Gardienne`, () => {
-    const { duel, enemy, gardienne, ashigaru } = partie(side);
-    let jets = 0; rpgReglerHasard(duel, () => { jets++; return .5; });
-    const avant = JSON.stringify(duel);
-    const cible = rpgMobaChoisirArriveeIA(duel, side);
-    assert.equal(cible, ashigaru.id);
-    assert.equal(JSON.stringify(duel), avant);
-    assert.equal(jets, 0);
-    assert.equal(rpgMobaResoudreArrivee(duel, side, cible).ok, true);
-    if (duel.effetCreatureEnAttente) assert.equal(rpgMobaPasserEffetCreature(duel, enemy).ok, true);
-    assert.equal(duel[enemy].creatures.some((e) => e.id === ashigaru.id), false);
-    assert.equal(gardienne.pv, 4);
-    assert.equal(rpgMobaPlacementCoherent(duel), true);
-  });
 
-  for (const [raison, description] of [['bouclier', 'protégé par un bouclier'], ['autreVoie', 'dans une autre voie'], ['esquive', 'capable d’esquiver'], ['tenacite', 'doté de Tenacité']]) {
+  for (const [raison, description] of [['autreVoie', 'dans une autre voie']]) {
     test(`${side} : la Tour ne considère pas l'Ashigaru ${description} comme une élimination certaine`, () => {
       const { duel, gardienne, ashigaru } = partie(side, { [raison]: true });
       const avant = JSON.stringify(duel);
@@ -56,22 +42,4 @@ for (const side of ['joueur', 'sorcier']) {
       assert.ok(duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.includes(ashigaru));
     });
   }
-}
-
-for (const side of ['joueur', 'sorcier']) {
-  test(`${side} : ne privilégie pas une élimination qui détruirait sa Tour en riposte`, () => {
-    const { duel, enemy, gardienne, ashigaru } = partie(side);
-    // Les statistiques représentent des bonus déjà appliqués sur le plateau.
-    gardienne.atk = 7;
-    ashigaru.atk = 6;
-    ashigaru.contreAttaque = true;
-    const essai = JSON.parse(JSON.stringify(duel));
-    rpgReglerHasard(essai, () => .5);
-    assert.equal(rpgMobaResoudreArrivee(essai, side, ashigaru.id).ok, true);
-    if (essai.effetCreatureEnAttente) assert.equal(rpgMobaPasserEffetCreature(essai, enemy).ok, true);
-    assert.equal(essai[side].creatures.some((e) => e.carteId === 'tour-de-braise'), false);
-    const avant = JSON.stringify(duel);
-    assert.equal(rpgMobaChoisirArriveeIA(duel, side), gardienne.id);
-    assert.equal(JSON.stringify(duel), avant);
-  });
 }

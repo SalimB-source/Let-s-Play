@@ -12,10 +12,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { RPG_SOLEIL_ROUGE_CARDS, RPG_SOLEIL_ROUGE_SET_ID } from '../src/games/rpgSoleilRouge.js';
-import { RPG_DECKS_ARCHETYPES, RPG_DUEL_CARDS, cardById, cardColors, cardCost, cardArtId, rpgValiderDeck } from '../src/games/rpgCards.js';
+import { RPG_DUEL_CARDS, cardById, cardColors, cardCost, cardArtId } from '../src/games/rpgCards.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgReglerHasard, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const ID = 'archer-samourai-des-cendres';
 
@@ -73,15 +74,6 @@ test('la carte appartient au Serment du Soleil rouge et se collectionne', () => 
   assert.ok(RPG_DUEL_CARDS.some((candidate) => candidate.id === ID), 'présente au catalogue du duel');
   assert.ok(COLLECTION_DEPART.includes(ID), 'offerte dans la dotation de départ, comme les autres communes');
   assert.equal(cardArtId(carte), ID, 'sa peinture porte son identifiant');
-});
-
-test('il entre dans le deck préconstruit du Soleil rouge, deux exemplaires au plus', () => {
-  const starter = RPG_DECKS_ARCHETYPES.find((deck) => deck.id === RPG_SOLEIL_ROUGE_SET_ID);
-  // Commune : deux copies maximum dans un deck de 30 cartes sans terrain.
-  const variante = [...starter.cardIds.slice(0, 28), ID, ID];
-  assert.deepEqual(rpgValiderDeck(variante), { ok: true, terrains: 0 });
-  const trois = [...starter.cardIds.slice(0, 27), ID, ID, ID];
-  assert.equal(rpgValiderDeck(trois).ok, false, 'la limite de copies reste celle des communes');
 });
 
 test('« À distance » et Contre-attaque ne se cumulent pas', () => {

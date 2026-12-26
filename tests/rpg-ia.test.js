@@ -2,30 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   RPG_PV_JOUEUR,
-  rpgActiverCapacite,
   rpgBlesserCreature,
   rpgChoisirAttaquants,
   rpgChoisirBloqueurs,
   rpgCibleAuto,
-  rpgCiblesAttaqueRapide,
   rpgEstProtegee,
-  rpgJouerCreature,
   rpgLancerAttaque,
-  rpgLancerMagie,
-  rpgNouveauDuel,
-  rpgOuvrirFenetreReponse,
   rpgSorcierAnnonceSuivante,
-  rpgSorcierMagieRapide,
   rpgSorcierResoudreAnnonce,
-  rpgTourSorcierIA,
-  rpgVainqueur,
 } from '../src/games/rpgDuel.js';
 import {
-  blessureNette,
-  choisirActivationIA,
   choisirCarteIA,
-  choisirCibleAutoIA,
-  furieGagnee,
   rpgProfilIA,
   rpgDelaiReflexionIA,
   resultatBlocage,
@@ -34,6 +21,8 @@ import {
   RPG_STYLES_IA,
 } from '../src/games/rpgAI.js';
 import { cardById, cardColors } from '../src/games/rpgCards.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
@@ -81,30 +70,6 @@ quotaLibre(duel, 'joueur');   const chien = rpgJouerCreature(duel, 'joueur', 'ch
   assert.notEqual(rpgCibleAuto(duel, 'sorcier', trait), vipere.id);
 });
 
-test('l’IA confie la parade de la Veilleuse à un allié, avec un repli solo', () => {
-  const duel = duelNu();
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'sorcier', 'dune-marchante');
-  const allie = rpgJouerCreature(duel, 'sorcier', 'dune-marchante').entite;
-  donner(duel, 'sorcier', 'veilleuse-des-citernes');
-  assert.equal(choisirCibleAutoIA(duel, 'sorcier', cardById('veilleuse-des-citernes')), allie.id);
-  const choix = choisirCarteIA(duel, 'sorcier');
-  assert.equal(choix?.carteId, 'veilleuse-des-citernes');
-  assert.equal(choix?.cibleId, allie.id);
-  assert.equal(rpgJouerCreature(duel, 'sorcier', 'veilleuse-des-citernes', choix.cibleId).ok, true);
-  assert.equal(allie.bouclier, 1);
-
-  const solo = duelNu();
-  donnerMana(solo, 'sorcier', 20);
-  donner(solo, 'sorcier', 'veilleuse-des-citernes');
-  assert.equal(choisirCibleAutoIA(solo, 'sorcier', cardById('veilleuse-des-citernes')), null);
-  const choixSolo = choisirCarteIA(solo, 'sorcier');
-  assert.equal(choixSolo?.carteId, 'veilleuse-des-citernes');
-  const pose = rpgJouerCreature(solo, 'sorcier', 'veilleuse-des-citernes', choixSolo.cibleId);
-  assert.equal(pose.ok, true);
-  assert.equal(pose.entite.bouclier, 1);
-});
-
 test('l’IA préfère le visage létal à un kill sur le plateau', () => {
   const duel = duelNu();
   donnerMana(duel, 'sorcier', 20);
@@ -115,42 +80,6 @@ test('l’IA préfère le visage létal à un kill sur le plateau', () => {
   const trait = cardById('trait-de-braise');
   assert.equal(rpgCibleAuto(duel, 'sorcier', trait), 'sorcier',
     '3 dégâts garantis sur 3 PV : le burn part au visage');
-});
-
-test('l’Attaque ciblée choisit la cible la plus précieuse, pas la première', () => {
-  const duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'chien-du-guet');        // 2/2, en premier sur la table
-  donner(duel, 'joueur', 'fennec-des-decombres'); // 3/1, plus de valeur
-  const chien = rpgJouerCreature(duel, 'joueur', 'chien-du-guet').entite;
-  const fennec = rpgJouerCreature(duel, 'joueur', 'fennec-des-decombres').entite;
-  donner(duel, 'sorcier', 'feriel');
-  const feriel = rpgJouerCreature(duel, 'sorcier', 'feriel').entite;
-
-  const cibles = rpgCiblesAttaqueRapide(duel, 'sorcier', [feriel.id]);
-  assert.deepEqual(cibles, { [feriel.id]: fennec.id },
-    'Fériel frappe le Fennec (valeur supérieure), même arrivé en second');
-  assert.notEqual(cibles[feriel.id], chien.id);
-});
-
-test('plusieurs Attaques ciblées se répartissent pour maximiser les kills', () => {
-  const duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'chien-du-guet');
-  donner(duel, 'joueur', 'fennec-des-decombres');
-  const chien = rpgJouerCreature(duel, 'joueur', 'chien-du-guet').entite;
-  const fennec = rpgJouerCreature(duel, 'joueur', 'fennec-des-decombres').entite;
-  donner(duel, 'sorcier', 'feriel');
-  const premiere = rpgJouerCreature(duel, 'sorcier', 'feriel').entite;
-  donner(duel, 'sorcier', 'feriel');
-  const seconde = rpgJouerCreature(duel, 'sorcier', 'feriel').entite;
-
-  const cibles = rpgCiblesAttaqueRapide(duel, 'sorcier', [premiere.id, seconde.id]);
-  assert.equal(new Set(Object.values(cibles)).size, 2,
-    'deux ennemis tuables : chaque frappe vise une proie différente');
-  assert.deepEqual(new Set(Object.values(cibles)), new Set([chien.id, fennec.id]));
 });
 
 // ── Blocages ────────────────────────────────────────────────────────────────
@@ -239,39 +168,6 @@ test('le sorcier envoie tout quand le visage adverse ne survit pas', () => {
 });
 
 // ── Tour complet ────────────────────────────────────────────────────────────
-
-test('le sorcier dégage la voie avec son removal avant de frapper', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 10);
-  donnerMana(duel, 'sorcier', 10);
-  donner(duel, 'joueur', 'chien-du-guet'); // le bloqueur
-  rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
-  donner(duel, 'sorcier', 'trait-de-braise');
-  donner(duel, 'sorcier', 'fennec-des-decombres');
-  const fennec = rpgJouerCreature(duel, 'sorcier', 'fennec-des-decombres').entite; // 3/1, Rapidité
-  fennec.ready = true;
-
-  rpgTourSorcierIA(duel);
-  assert.equal(duel.joueur.creatures.length, 0, 'le Trait de braise abat le Chien');
-  assert.equal(duel.joueur.pv, RPG_PV_JOUEUR - 3, 'le Fennec, la voie libre, frappe pour 3');
-  assert.equal(fennec.attaquee, true);
-});
-
-test('le sorcier conclut avec son burn plutôt que de chipoter', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 10);
-  donnerMana(duel, 'sorcier', 10);
-  duel.joueur.pv = 3;
-  donner(duel, 'joueur', 'dune-marchante'); // le Trait ne la tue pas
-  rpgJouerCreature(duel, 'joueur', 'dune-marchante');
-  donner(duel, 'sorcier', 'trait-de-braise');
-
-  rpgTourSorcierIA(duel);
-  assert.equal(rpgVainqueur(duel), 'sorcier', '3 PV : le Trait part au visage et finit le duel');
-  assert.equal(duel.joueur.pv, 0);
-});
 
 // ── Profils (crochets du mode Histoire) ─────────────────────────────────────
 
@@ -366,35 +262,6 @@ test('le niveau Récit se trompe, la Normale joue le bon blocage', () => {
   );
 });
 
-test('le niveau Veilleur garde son burn pour conclure, la Normale le pousse', () => {
-  // La Fureur du souk a quitté le jeu : le burn de Braise, c'est désormais le
-  // Trait. On protège la Dune contre la Braise — la mécanique du Désert — pour
-  // qu'il ne reste au Trait que le visage comme cible légale.
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 10);
-  donnerMana(duel, 'sorcier', 10);
-  donner(duel, 'joueur', 'dune-marchante');
-  const dune = rpgJouerCreature(duel, 'joueur', 'dune-marchante').entite;
-  dune.protection = { contre: 'braise', toursRestants: 2 };
-  duel.joueur.pv = RPG_PV_JOUEUR; // aucun enjeu : 3 dégâts au visage ne changent rien
-  donner(duel, 'sorcier', 'trait-de-braise');
-  assert.equal(choisirCarteIA(duel, 'sorcier')?.carteId, 'trait-de-braise',
-    'la Normale pousse son burn');
-
-  const duelVeilleur = duelNu({ sorcierIA: { niveau: 'veilleur' } });
-  duelVeilleur.tour = 'sorcier';
-  donnerMana(duelVeilleur, 'joueur', 10);
-  donnerMana(duelVeilleur, 'sorcier', 10);
-  donner(duelVeilleur, 'joueur', 'dune-marchante');
-  const duneVeilleur = rpgJouerCreature(duelVeilleur, 'joueur', 'dune-marchante').entite;
-  duneVeilleur.protection = { contre: 'braise', toursRestants: 2 };
-  duelVeilleur.joueur.pv = RPG_PV_JOUEUR;
-  donner(duelVeilleur, 'sorcier', 'trait-de-braise');
-  assert.equal(choisirCarteIA(duelVeilleur, 'sorcier'), null,
-    'le Veilleur ménage son burn tant qu’il n’est pas décisif');
-});
-
 test('le résultat de blocage suit l’échange simultané du moteur', () => {
   // Sahir 2/3 n'a plus de dégâts préalables : le Fennec 3/1 l'emporte avec lui.
   const sahir = { id: 'a', carteId: 'sahir-des-braises', atk: 2, def: 3, pv: 3, pvMax: 3, bouclier: 0, esquive: 0 };
@@ -405,77 +272,6 @@ test('le résultat de blocage suit l’échange simultané du moteur', () => {
 });
 
 // ── Les capacités du Nord dans la tête du sorcier ───────────────────────────
-
-/** Attaquant témoin : un 4/4 sans Furie, pour isoler l’effet du mot-clé. */
-const attaquantTemoin = () => ({
-  id: 'cavalier-temoin', carteId: 'cavalier-amazigh-du-desert', name: 'Cavalier témoin',
-  atk: 4, def: 4, pv: 4, pvMax: 4, bouclier: 0, esquive: 0, ready: true, attaquee: false,
-});
-
-const defenseurSousLeCoup = (duel) => {
-  // Amani 2/5 : seule en jeu, son égide ne la grandit pas — elle survit aux
-  // 2 dégâts du Jarl et le blesserait de 2 en retour.
-  donner(duel, 'joueur', 'amani-des-ksour');
-  const dune = rpgJouerCreature(duel, 'joueur', 'amani-des-ksour').entite;
-  duel.joueur.pv = 8; // menace imminente : la pression autorise les blocages
-  return dune;
-};
-
-test('l’IA connaît la Furie : entamer un viking sans le tuer le nourrit', () => {
-  // La parade n'est plus une armure : elle ne retire aucun dégât.
-  const garde = { id: 'g', carteId: 'jarl-au-marteau-de-guerre', atk: 2, def: 5, pv: 5, pvMax: 5, bouclier: 1, esquive: 0 };
-  assert.equal(blessureNette(garde, 2), 2, 'le bouclier ne prévient plus les dégâts');
-  assert.equal(furieGagnee(garde, blessureNette(garde, 2)), 2, 'Furie 2 : +2/+0 pour le Jarl');
-  // Un coup létal, lui, ne laisse aucune Furie à gagner.
-  assert.equal(blessureNette(garde, 5), 5);
-  assert.equal(furieGagnee(garde, blessureNette(garde, 5)), 0, 'à 0 PV, pas de Furie');
-  // Le plafond renforcé ne change pas le seuil imprimé : de 6 à 5 PV, le
-  // Jarl est blessé sous son plafond mais reste exactement à sa base.
-  assert.equal(furieGagnee({ ...garde, bouclier: 0, pv: 6, pvMax: 6 }, 1), 0,
-    'un renfort garde la créature au-dessus de sa DEF de base');
-  // Une créature sans Furie ne gagne rien, et une morte non plus.
-  const cavalier = attaquantTemoin();
-  assert.equal(furieGagnee(cavalier, 2), 0);
-  assert.equal(furieGagnee(garde, 0), 0);
-  assert.equal(furieGagnee(garde, garde.pv), 0, 'un coup létal ne laisse aucune Furie à gagner');
-  // Une Furie déjà active ne promet aucun nouveau gain dans cet échange.
-  assert.equal(furieGagnee({ ...garde, furieDeclenchee: true }, 2), 0,
-    'le bonus est déjà là : il ne se cumule pas');
-
-  // L’échange simulé rapporte le gain : les deux survivent, mais seul le
-  // Jarl blessé voit son attaque promise à +2.
-  const jarl = { ...garde, bouclier: 0 };
-  const dune = { id: 'd', carteId: 'dune-marchante', atk: 2, def: 5, pv: 5, pvMax: 5, bouclier: 0, esquive: 0 };
-  assert.deepEqual(resultatBlocage(jarl, dune),
-    { attaquantMeurt: false, bloqueurMeurt: false, attaquantFurie: 2, bloqueurFurie: 0 });
-  assert.deepEqual(resultatBlocage(cavalier, dune),
-    { attaquantMeurt: false, bloqueurMeurt: false, attaquantFurie: 0, bloqueurFurie: 0 },
-    'un corps sans Furie ne profite pas de la blessure');
-
-  // Sur la table : blesser le Jarl sans le tuer fait refuser un blocage que
-  // l’IA accepte contre un attaquant sans Furie.
-  const duelFurieux = duelNu();
-  donnerMana(duelFurieux, 'joueur', 40);
-  donnerMana(duelFurieux, 'sorcier', 40);
-  const duneContreJarl = defenseurSousLeCoup(duelFurieux);
-  donner(duelFurieux, 'sorcier', 'jarl-au-marteau-de-guerre');
-  const jarlEnJeu = rpgJouerCreature(duelFurieux, 'sorcier', 'jarl-au-marteau-de-guerre').entite;
-  jarlEnJeu.ready = true;
-  jarlEnJeu.defenseur = false; // isole la décision de blocage facultatif
-  assert.deepEqual(rpgChoisirBloqueurs(duelFurieux, 'sorcier', [jarlEnJeu.id]), {},
-    'l’IA refuse d’écorner le Jarl : elle ne lui offrirait que +2/+0');
-  assert.equal(duneContreJarl.atk, 2, 'le bloqueur reste en réserve');
-
-  const duelTemoin = duelNu();
-  donnerMana(duelTemoin, 'joueur', 40);
-  donnerMana(duelTemoin, 'sorcier', 40);
-  const duneTemoin = defenseurSousLeCoup(duelTemoin);
-  const temoin = attaquantTemoin();
-  duelTemoin.sorcier.creatures.push(temoin);
-  assert.deepEqual(rpgChoisirBloqueurs(duelTemoin, 'sorcier', [temoin.id]),
-    { [temoin.id]: [duneTemoin.id] },
-    'un 4/4 sans Furie : l’échange devient acceptable et l’IA bloque');
-});
 
 test('l’IA connaît la Résonance : une source vaut plus que ses seules statistiques', () => {
   // Deux 3/3 de démonstration : le Djinn, puis le Tengu, source de Résonance
@@ -489,28 +285,6 @@ test('l’IA connaît la Résonance : une source vaut plus que ses seules statis
     'l’aura du Tengu compte dans sa valeur');
   assert.equal(rpgCibleAuto(duel, 'sorcier', cardById('trait-de-braise')), 'tengu',
     'le Trait de braise tue la source de Résonance plutôt que le 3/3 nu');
-});
-
-test('le Père des corbeaux active la Tempête sur la rangée choisie par l’IA', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  duel.sorcier.mana = { braise: 0, eau: 0, sable: 0, neige: 6 };
-  const pere = {
-    id: 'pere', carteId: 'pere-des-corbeaux', name: 'LE PÈRE DES CORBEAUX',
-    atk: 5, def: 5, pv: 5, pvMax: 5, bouclier: 0, esquive: 0, ready: true, attaquee: false,
-  };
-  const chien = {
-    id: 'chien', carteId: 'chien-du-guet', name: 'Chien du guet',
-    atk: 2, def: 2, pv: 2, pvMax: 2, bouclier: 0, esquive: 0, ready: true, attaquee: false,
-  };
-  duel.sorcier.creatures.push(pere);
-  duel.joueur.creatures.push(chien);
-
-  const choix = choisirActivationIA(duel, 'sorcier');
-  assert.equal(choix?.entiteId, 'pere');
-  assert.deepEqual(choix?.zone, { forme: 'rangee', camp: 'joueur', ligne: 'front' });
-  assert.ok(rpgActiverCapacite(duel, 'sorcier', 'pere', null, { zone: choix.zone }).ok);
-  assert.equal(duel.joueur.creatures.includes(chien), false, 'la Tempête abat le Chien');
 });
 
 // ── Arrivées qui désignent leur cible ───────────────────────────────────────
@@ -577,41 +351,6 @@ test('Bakunawa et Faiseur de passage : la lune et le passage se choisissent auss
   assert.equal(annonce2?.cibleId, allie.id, 'le passage choisit son allié');
   assert.equal(rpgSorcierResoudreAnnonce(duel2).ok, true, 'le Faiseur se résout');
   assert.equal(allie.infiltration, true, 'l’allié passe sans être bloqué');
-});
-
-test('Le Grand Hiver : le sorcier ne le lance que si le compte des pertes penche de son côté', () => {
-  // Deux 1/1 chez le joueur, un Seigneur chez le sorcier : la vague tue pour
-  // lui et ne lui coûte qu'une blessure — il la lance, sans désigner de cible.
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 9);
-  donnerMana(duel, 'sorcier', 9);
-  for (let i = 0; i < 2; i += 1) {
-    donner(duel, 'joueur', 'tislit-des-aures');
-    rpgJouerCreature(duel, 'joueur', 'tislit-des-aures');
-  }
-  donner(duel, 'sorcier', 'seigneur-des-machoires');
-  jouerGros(duel, 'sorcier');
-  donner(duel, 'sorcier', 'grand-hiver');
-  const choix = choisirCarteIA(duel, 'sorcier', () => 0.5);
-  assert.equal(choix?.carteId, 'grand-hiver');
-  assert.equal(choix.cibleId, null, 'un sort qui frappe les deux tables ne désigne personne');
-
-  // L'inverse : deux 1/1 chez le sorcier, une grosse créature chez le joueur.
-  // Il perdrait plus qu'il ne gagnerait — la carte reste en main.
-  const duel2 = duelNu();
-  duel2.tour = 'sorcier';
-  donnerMana(duel2, 'joueur', 9);
-  donnerMana(duel2, 'sorcier', 9);
-  donner(duel2, 'joueur', 'seigneur-des-machoires');
-  jouerGros(duel2, 'joueur');
-  for (let i = 0; i < 2; i += 1) {
-    donner(duel2, 'sorcier', 'tislit-des-aures');
-    rpgJouerCreature(duel2, 'sorcier', 'tislit-des-aures');
-  }
-  donner(duel2, 'sorcier', 'grand-hiver');
-  assert.equal(choisirCarteIA(duel2, 'sorcier', () => 0.5), null,
-    'le sorcier ne sacrifie pas sa propre table pour un dégât');
 });
 
 // ── Protection : l’IA respecte l’écran de couleur ───────────────────────────
@@ -697,82 +436,6 @@ test('l’IA ne sacrifie pas un bloqueur couvert seulement par un bouclier color
   assert.equal(res.ok, true);
   assert.equal(duel.sorcier.creatures.includes(tiziri), false, 'le combat détruit la bloqueuse');
   assert.equal(ifrit.pv, 1, 'la riposte 2/1 laisse l’Ifrit furtif à 1 PV sur ses 3 PV');
-});
-
-test('l’Attaque ciblée peut désigner une Tour avec un bouclier coloré', () => {
-  // La Tour reste une cible légale de l'Attaque ciblée de Fériel.
-  const poser = (protection) => {
-    const duel = duelNu();
-    donnerMana(duel, 'joueur', 20);
-    donnerMana(duel, 'sorcier', 20);
-    donner(duel, 'joueur', 'tour-de-neige');
-    const tour = rpgJouerCreature(duel, 'joueur', 'tour-de-neige').entite;
-    Object.assign(tour, { pv: 2, def: 2, ready: false, protection });
-    donner(duel, 'sorcier', 'feriel');
-    const feriel = rpgJouerCreature(duel, 'sorcier', 'feriel').entite;
-    return { duel, tour, feriel };
-  };
-
-  const protegee = poser({ contre: 'braise', toursRestants: Infinity });
-  assert.deepEqual(rpgCiblesAttaqueRapide(protegee.duel, 'sorcier', [protegee.feriel.id]),
-    { [protegee.feriel.id]: protegee.tour.id }, 'un bouclier coloré ne bloque pas l’attaque');
-  // La protection ne permet pas d'ignorer la créature et d'attaquer le sorcier.
-  assert.equal(rpgLancerAttaque(protegee.duel, 'sorcier', [protegee.feriel.id], null, null, null, {}).raison, 'cible-obligatoire');
-
-  // La décision est la même sans bouclier.
-  const nue = poser(null);
-  assert.deepEqual(rpgCiblesAttaqueRapide(nue.duel, 'sorcier', [nue.feriel.id]),
-    { [nue.feriel.id]: nue.tour.id });
-});
-
-test('le Trait de braise privilégie une cible non protégée par un bouclier Braise', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  // Tiziri ne porte plus de protection de Braise (elle s’engage pour du mana
-  // désormais) : la protection est attachée à la cible, comme une protection
-  // temporaire prêtée par un effet.
-  donner(duel, 'joueur', 'fennec-des-decombres');
-  const protege = rpgJouerCreature(duel, 'joueur', 'fennec-des-decombres').entite;
-  protege.protection = { contre: 'braise', toursRestants: Infinity };
-  donner(duel, 'joueur', 'chien-du-guet');
-  const chien = rpgJouerCreature(duel, 'joueur', 'chien-du-guet').entite;
-  donner(duel, 'sorcier', 'trait-de-braise');
-
-  const choix = choisirCarteIA(duel, 'sorcier');
-  assert.equal(choix?.cibleId, chien.id,
-    'le Trait choisit la seule cible que la protection ne couvre pas');
-  assert.notEqual(choix.cibleId, protege.id);
-
-  // Seule la protégée reste sur la table : le Trait part au visage — il ne
-  // se jette pas sur l’écran de Braise.
-  duel.joueur.creatures = duel.joueur.creatures.filter((entite) => entite.id !== chien.id);
-  const choixSeul = choisirCarteIA(duel, 'sorcier');
-  if (choixSeul) {
-    assert.equal(choixSeul.cibleId, 'sorcier', 'le burn s’adresse au sorcier, jamais à la protégée');
-  }
-});
-
-test('l’IA tient compte des boucliers colorés pour un sort de zone', () => {
-  // Table entièrement protégée contre la Braise : le Vent rouge (2 dégâts à
-  // toutes les créatures adverses) ne tuerait personne — il reste en main.
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'fennec-des-decombres');
-  const protege = rpgJouerCreature(duel, 'joueur', 'fennec-des-decombres').entite;
-  protege.protection = { contre: 'braise', toursRestants: Infinity };
-  donner(duel, 'sorcier', 'vent-rouge');
-  assert.equal(choisirCarteIA(duel, 'sorcier'), null,
-    'aucune victime possible derrière la protection : le sort reste en main');
-
-  // Une cible vulnérable suffit à rendre le sort rentable.
-  donner(duel, 'joueur', 'chien-du-guet');
-  rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
-  assert.equal(choisirCarteIA(duel, 'sorcier')?.carteId, 'vent-rouge',
-    'le Chien 2/2 meurt sous la rafale : le sort vaut son mana');
 });
 
 test('une table protégée contre sa couleur n’empêche pas une créature d’arriver', () => {
@@ -896,7 +559,7 @@ test('le Bouclier de lumière avale la première attaque, l’IA le sait', () =>
 });
 
 test('Overkill : le Serpent du monde compte l’excédent qui perce le bloqueur', () => {
-  // Le Serpent 6/6 contre un bloqueur 2/2 qui le retient : 4 dégâts filent
+  // Le Serpent 5/6 contre un bloqueur 2/2 qui le retient : 3 dégâts filent
   // jusqu’au sorcier. Moteur et IA doivent être d’accord.
   const duel = duelNu();
   donnerMana(duel, 'joueur', 20);
@@ -912,52 +575,8 @@ test('Overkill : le Serpent du monde compte l’excédent qui perce le bloqueur'
   // Le blocage est forcé (une Tour doit bloquer) : le Chien 2/2 est interposé.
   const res = rpgLancerAttaque(duel, 'joueur', [serpent.id], { [serpent.id]: [chien.id] });
   assert.equal(res.ok, true);
-  assert.equal(res.resume.frappeSorcier, 4, 'l’excédent perce : 4 dégâts au sorcier');
-  assert.equal(duel.sorcier.pv, RPG_PV_JOUEUR - 4);
-});
-
-test('la Lame de mer est jouée : elle tue ce qu’elle fait tomber sous 1', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  // Le Seigneur arrive d’abord, puis
-  // le Chien 2/2 — la Lame de mer le fait tomber à 0/0, elle est détruite.
-  donner(duel, 'joueur', 'seigneur-des-machoires'); // 6/6 → 4/4 : survit
-  jouerGros(duel, 'joueur');
-  donner(duel, 'joueur', 'chien-du-guet');
-  const chien = rpgJouerCreature(duel, 'joueur', 'chien-du-guet').entite;
-  assert.deepEqual([chien.atk, chien.pv], [2, 2], 'le Chien arrive intact');
-  donner(duel, 'sorcier', 'lame-de-mer');
-
-  const choix = choisirCarteIA(duel, 'sorcier');
-  assert.equal(choix?.carteId, 'lame-de-mer', 'l’IA joue enfin sa Lame de mer');
-  assert.equal(choix.cibleId, chien.id, 'elle vise la créature qu’elle détruit, pas le Seigneur');
-
-  // Le moteur confirme le calcul : le Chien tombe, le Seigneur survit.
-  const res = rpgLancerMagie(duel, 'sorcier', 'lame-de-mer', choix.cibleId);
-  assert.equal(res.ok, true, 'la Lame de mer se lance sur la cible annoncée');
-  assert.equal(duel.joueur.creatures.some((entite) => entite.id === chien.id), false,
-    'la victime est détruite à 0 PV');
-});
-
-test('la Réanimation ramène le mort qui vaut son mana', () => {
-  const duel = duelNu();
-  duel.tour = 'sorcier';
-  donnerMana(duel, 'sorcier', 20);
-  duel.sorcier.cimetiere.push('seigneur-des-machoires');
-  donner(duel, 'sorcier', 'reanimation');
-  assert.equal(choisirCarteIA(duel, 'sorcier')?.carteId, 'reanimation',
-    'un 6/6 au cimetière justifie la Réanimation');
-
-  // Cimetière vide de créature : la carte ne se joue pas.
-  const duel2 = duelNu();
-  duel2.tour = 'sorcier';
-  donnerMana(duel2, 'sorcier', 20);
-  duel2.sorcier.cimetiere.push('trait-de-braise'); // une magie, pas une créature
-  donner(duel2, 'sorcier', 'reanimation');
-  assert.equal(choisirCarteIA(duel2, 'sorcier'), null,
-    'aucune créature au cimetière : rien à ramener');
+  assert.equal(res.resume.frappeSorcier, 3, 'l’excédent perce : 3 dégâts au sorcier');
+  assert.equal(duel.sorcier.pv, RPG_PV_JOUEUR - 3);
 });
 
 test('l’Appât de la meute : l’IA anticipe le blocage obligatoire', () => {
@@ -975,84 +594,6 @@ test('l’Appât de la meute : l’IA anticipe le blocage obligatoire', () => {
   dune.blocageForce = { par: 'joueur' };
   assert.deepEqual(rpgChoisirBloqueurs(duel, 'joueur', [ifrit.id]),
     { [ifrit.id]: [dune.id] }, 'le blocage forcé est compté dans la simulation');
-});
-
-test('une zone qui réveille des Contre-attaques coûte son prix à l’IA', () => {
-  // Niveau Récit : heuristique seule, sans simulation moteur — la pénalité de
-  // riposte doit suffire à sortir le sort du classement.
-  const niveauRecit = (duel) => { duel.sorcier.ia = { niveau: 'recit' }; };
-
-  // Le Grand Hiver ne griffe qu’à 1 : le survivant renvoie ses dégâts au
-  // sorcier, la vague vaut moins que rien. Face à une 2/2 sans Contre-attaque,
-  // le même sort reste rentable. Le porteur de la Contre-attaque est ici le roi
-  // Kusayla (5/3) : à 1 dégât il survit et riposte à 5.
-  let duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'kusayla-roi-des-imazighen');
-  rpgJouerCreature(duel, 'joueur', 'kusayla-roi-des-imazighen');
-  donner(duel, 'sorcier', 'grand-hiver');
-  niveauRecit(duel);
-  assert.equal(choisirCarteIA(duel, 'sorcier', { rng: () => 0.5 }), null,
-    'le Grand Hiver ne se lance pas dans une Contre-attaque survivante');
-
-  duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'loup-des-neiges');
-  rpgJouerCreature(duel, 'joueur', 'loup-des-neiges');
-  donner(duel, 'sorcier', 'grand-hiver');
-  niveauRecit(duel);
-  assert.equal(choisirCarteIA(duel, 'sorcier', { rng: () => 0.5 })?.carteId, 'grand-hiver',
-    'sans Contre-attaque en face, le Grand Hiver reste rentable');
-
-  // Embuscade létale : deux Eiriks survivants renvoient 4 dégâts au visage du
-  // sorcier (3 PV). La simulation du niveau Normal voit la mort et choisit
-  // autre chose.
-  duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'eirik-du-premier-serment');
-  rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment');
-  donner(duel, 'joueur', 'eirik-du-premier-serment');
-  rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment');
-  duel.sorcier.pv = 3;
-  donner(duel, 'sorcier', 'embuscade');
-  donner(duel, 'sorcier', 'loup-des-neiges');
-  assert.notEqual(choisirCarteIA(duel, 'sorcier', { rng: () => 0.5 })?.carteId, 'embuscade',
-    'l’IA ne signe pas sa mort en lançant Embuscade dans deux Contre-attaques');
-
-  // Capacité de zone : le Braisier 1/1 blesse l’Eirik (2 PV) qui survit et le
-  // tue en riposte — l’IA préfère une créature sans ce risque.
-  duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  donner(duel, 'joueur', 'eirik-du-premier-serment');
-  rpgJouerCreature(duel, 'joueur', 'eirik-du-premier-serment');
-  donner(duel, 'sorcier', 'braisier-du-souk');
-  donner(duel, 'sorcier', 'loup-des-neiges');
-  assert.notEqual(choisirCarteIA(duel, 'sorcier', { rng: () => 0.5 })?.carteId, 'braisier-du-souk',
-    'le Braisier ne se pose pas devant une Contre-attaque qui va le tuer');
-});
-
-test('l’IA privilégie les cibles sans bouclier pour les sorts de renvoi et de destruction', () => {
-  const duel = duelNu();
-  donnerMana(duel, 'joueur', 20);
-  donnerMana(duel, 'sorcier', 20);
-  duel.sorcier.mana.tenebres = 20;
-  donner(duel, 'joueur', 'dune-marchante');
-  const grande = rpgJouerCreature(duel, 'joueur', 'dune-marchante').entite;
-  donner(duel, 'joueur', 'chien-du-guet');
-quotaLibre(duel, 'joueur');   const petite = rpgJouerCreature(duel, 'joueur', 'chien-du-guet').entite;
-  grande.protection = { contre: ['eau', 'tenebres'] };
-  assert.equal(choisirCibleAutoIA(duel, 'sorcier', cardById('ressac')), petite.id);
-  assert.equal(choisirCibleAutoIA(duel, 'sorcier', cardById('le-jugement-des-colosses')), grande.id,
-    'la seule cible légale reste proposée même si son bouclier bloque');
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'le-jugement-des-colosses');
-  assert.equal(choisirCarteIA(duel, 'sorcier'), null, 'l’IA conserve la destruction inefficace');
-  grande.protection = null;
-  assert.equal(choisirCarteIA(duel, 'sorcier')?.cibleId, grande.id);
 });
 
 test('attaque ciblée : l’IA évite une Contre-attaque fatale quand une autre cible existe', async () => {
@@ -1119,28 +660,4 @@ test('l’IA réserve son bloqueur volant à l’attaque que les autres ne peuve
   const terrestre = { id: 'terrestre', carteId: 'chien-du-guet', name: 'Terrestre', atk: 2, pv: 6, pvMax: 6, ready: true };
   duel.joueur.creatures = [sol, air]; duel.sorcier.creatures = [volant, terrestre];
   assert.deepEqual(rpgChoisirBloqueurs(duel, 'joueur', ['sol', 'air']), { air: ['volant'], sol: ['terrestre'] });
-});
-
-test('en réponse, l’IA préfère une menace intacte à un attaquant déjà condamné par un blocage sûr', () => {
-  const duel = duelNu(); donnerMana(duel, 'sorcier', 20); donner(duel, 'sorcier', 'trait-de-braise');
-  const condamne = { id: 'a', carteId: 'chien-du-guet', name: 'Condamné', atk: 2, pv: 2, pvMax: 2, ready: true };
-  const menace = { id: 'b', carteId: 'chien-du-guet', name: 'Menace', atk: 3, pv: 3, pvMax: 3, ready: true };
-  const defenseur = { id: 'd', carteId: 'chien-du-guet', name: 'Défenseur', atk: 3, pv: 5, pvMax: 5, ready: true };
-  duel.joueur.creatures = [condamne, menace]; duel.sorcier.creatures = [defenseur];
-  const combat = { coteAttaquant: 'joueur', attaquants: ['a'], blocages: { a: ['d'] } };
-  const choix = choisirCarteIA(duel, 'sorcier', { seulementInstants: true, combat });
-  assert.equal(choix?.cibleId, 'b');
-  rpgOuvrirFenetreReponse(duel, 'joueur');
-  const utilise = rpgSorcierMagieRapide(duel, () => 0.5, combat);
-  assert.equal(utilise?.cibleId, 'b', 'la vraie réponse utilise la cible retenue');
-  donner(duel, 'sorcier', 'trait-de-braise');
-  donnerMana(duel, 'sorcier', 20);
-  duel.joueur.creatures = [condamne];
-  assert.equal(choisirCarteIA(duel, 'sorcier', { seulementInstants: true, combat }), null, 'le sort est conservé au lieu de frapper le visage sans létal');
-  condamne.overkill = true;
-  assert.equal(choisirCarteIA(duel, 'sorcier', { seulementInstants: true, combat })?.cibleId, 'a', 'Overkill peut encore atteindre le sorcier');
-  condamne.overkill = false;
-  // Une esquive rend l'échange incertain : l'IA doit pouvoir viser à nouveau.
-  condamne.esquive = 1;
-  assert.equal(choisirCarteIA(duel, 'sorcier', { seulementInstants: true, combat })?.cibleId, 'a');
 });

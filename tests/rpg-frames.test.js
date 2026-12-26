@@ -122,7 +122,8 @@ test('les armes n’ont plus de cadre spécifique : elles suivent leur élément
       assert.ok(cle.startsWith('hybride-'), `${carte.id} : cadre hybride, pas « ${cle} »`);
       for (const couleur of couleurs) assert.ok(cle.includes(couleur), `${carte.id} : ${couleur} dans ${cle}`);
     } else {
-      assert.equal(cle, carte.element, carte.id);
+      // Deux armures portent encore l'élément « terre », qui n'existe plus : elles prennent le cadre Sable.
+      assert.equal(cle, carte.element === 'terre' ? 'sable' : carte.element, carte.id);
     }
     assert.equal(cardFrameColor(carte), CARD_FRAME_COLORS[cle].color, carte.id);
     assert.equal(cardFrameClass(carte).includes('rpg-card--frame-arme'), false, carte.id);

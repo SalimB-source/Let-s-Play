@@ -35,7 +35,7 @@ test('les six slides ont un décor plein cadre et un sachet séparé aux bonnes 
       assert.deepEqual([visuel.readUInt16LE(26) & 0x3fff, visuel.readUInt16LE(28) & 0x3fff], dimensions, fichier);
       assert.ok(visuel.byteLength < 500_000, `visuel léger : ${fichier}`);
     }
-    assert.ok(slide.description.includes(['Embuscade', 'Abordage', 'Furie', 'Harakiri', 'Butin', 'Tribut'][index]), slide.id);
+    assert.ok(slide.description.includes(['Vol de vie', 'Abordage', 'Furie', 'Harakiri', 'Butin', 'Tribut'][index]), slide.id);
     assert.ok(slide.titre.length === 2 && slide.capacite && slide.texte && slide.accent, `texte du slide ${slide.id}`);
   }
 });

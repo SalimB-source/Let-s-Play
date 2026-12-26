@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
 import {
-  rpgMobaNouveauDuel, rpgMobaJouerCreature,
+  rpgMobaNouveauDuel,
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle,
 } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 function partie(side) {
   const deck = Array(30).fill('ashigaru-des-braises');

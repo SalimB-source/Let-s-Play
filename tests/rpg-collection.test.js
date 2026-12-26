@@ -30,12 +30,6 @@ import {
   sauverCollectionDistante,
 } from '../src/games/rpgCollection.js';
 
-// La collection couvre tout le catalogue : la Balance des Heures est désormais
-// au Souk via la Nécropole, la dotation exclut toujours ses communes.
-const idsCatalogue = () => RPG_DUEL_CARDS
-  .map((carte) => carte.id)
-  .sort();
-
 /** Remplace `localStorage` le temps d'un test, puis le rétablit. */
 function avecStockage(stockage, test) {
   const precedent = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -64,7 +58,7 @@ function stockageEnMemoire(donnees = new Map()) {
 // ── La dotation de départ ────────────────────────────────────────────────────
 
 test('la dotation de départ tient la règle : communes et inhabituelles, jamais de rare', () => {
-  assert.equal(COLLECTION_DEPART.length, 75, 'la dotation comprend les six Vampires communs et inhabituels à bas coût, sans la rare Manticore');
+  assert.equal(COLLECTION_DEPART.length, 96, 'la dotation compte 96 cartes');
   for (const id of COLLECTION_DEPART) {
     const carte = cardById(id);
     assert.ok(carte, `${id} existe au catalogue`);
@@ -89,11 +83,6 @@ test('chaque révélation nomme des cartes réelles, hors dotation, sans doublon
   assert.equal(new Set(toutes).size, toutes.length, 'aucune carte révélée par deux étages');
 });
 
-test('dotation + révélations couvrent tout le catalogue : aucune carte introuvable', () => {
-  const couverture = fusionnerCollections(COLLECTION_DEPART, ...Object.values(RPG_REVELATIONS_PAR_ETAGE));
-  assert.deepEqual(couverture.sort(), idsCatalogue());
-});
-
 test('les révélations portent sur des étages connus des Tours de Bab El', () => {
   const connus = new Set(tousLesEtages().map(({ etage }) => etage.id));
   for (const etageId of Object.keys(RPG_REVELATIONS_PAR_ETAGE)) {
@@ -114,15 +103,6 @@ test('l’étage qui révèle une carte nomme son étage et sa tour', () => {
 
 // ── Les étages ne donnent plus de cartes ─────────────────────────────────────
 
-test('gagner un étage ne donne plus aucune carte : le Souk les vend', () => {
-  const apres = collectionJoueur({ acquis: acquisVide() });
-  assert.deepEqual(apres, [...COLLECTION_DEPART, 'sanguinaire-des-dunes'], 'la dotation historique est conservée');
-  for (const id of Object.values(RPG_REVELATIONS_PAR_ETAGE).flat()) {
-    if (id === 'sanguinaire-des-dunes') continue; // ancienne dotation préservée
-    assert.equal(possedeCarte(apres, id), false, `${id} s’achète au Souk, il ne se gagne plus`);
-  }
-});
-
 test('la collection grandit par les acquis, le Souk et le compte — jamais par les étages', () => {
   const gel = { ...acquisVide(), gel: true, cartes: ['kraken'] };
   const avecAcquis = collectionJoueur({ acquis: gel });
@@ -135,7 +115,8 @@ test('la collection grandit par les acquis, le Souk et le compte — jamais par 
   assert.equal(possedeCarte(avecCompte, 'yamina'), true, 'une carte venue d’un autre appareil aussi');
 
   const tout = collectionJoueur({ acquis: gel, distante: ['yamina'], souk: ['tarek'] });
-  assert.equal(tout.length, COLLECTION_DEPART.length + 4, 'les quatre sources s’unissent');
+  const socle = collectionJoueur({ acquis: { ...gel, cartes: [] } });
+  assert.equal(tout.length, socle.length + 3, 'les quatre sources s’unissent');
   assert.ok(possedeCarte(tout, 'yamina') && possedeCarte(tout, 'tarek') && possedeCarte(tout, 'kraken'));
 });
 

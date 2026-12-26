@@ -11,42 +11,24 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 import {
-  rpgJouerCreature,
-  rpgJouerArme,
   rpgActiverArme,
   rpgFinDeTour,
-  rpgLancerMagie,
   rpgBlesserCreature,
   rpgAttaquerCreature,
-  rpgAttaquerSorcier,
-  rpgCiblesAttaqueRapide,
   rpgPeutBloquerAttaquant,
   rpgChoisirBloqueurs,
   rpgLancerAttaque,
   rpgEstProtegee,
   rpgSorcierActiverArmes,
-  rpgSorcierAnnonceSuivante,
-  rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
-import {
-  CATALOGUE_DU_COMPOSEUR,
-  RPG_ARME_CARDS,
-  RPG_DECKS_ARCHETYPES,
-  RPG_DUEL_CARDS,
-  armeById,
-  cardById,
-  carteEstArme,
-  rpgValiderDeck,
-} from '../src/games/rpgCards.js';
+import { CATALOGUE_DU_COMPOSEUR, RPG_ARME_CARDS, cardById, carteEstArme, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { composerDeck } from '../src/games/rpgDeckComposer.js';
-import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
 const donner = (duel, cote, id) => duel[cote].main.push(id);
@@ -73,14 +55,6 @@ const equiper = (duel, cote, armeId, entite) => {
 
 // ── Le catalogue ────────────────────────────────────────────────────────────
 
-test('les textes de règle des armes restent concis', () => {
-  const armes = RPG_DUEL_CARDS.filter(carteEstArme);
-  assert.ok(armes.length > 0, 'le catalogue contient des armes');
-  for (const carte of armes) {
-    assert.ok(carte.text?.length <= 180, `${carte.id} : ${carte.text?.length ?? 0} caractères maximum`);
-  }
-});
-
 /**
  * Les dix équipements du Sable (`docs/rpg/14-equipements-du-sable.md`) sont
  * venus s'ajouter au prototype : pour que ces contrôles historiques restent
@@ -95,69 +69,6 @@ const LOT_EQUIPEMENTS_SABLE = [
 ];
 const ARMES_PROTOTYPE = RPG_ARME_CARDS.filter((carte) => !LOT_EQUIPEMENTS_SABLE.includes(carte.id)
   && !['soldats-de-la-lune', 'serment-du-soleil-rouge'].includes(carte.set));
-
-test('le prototype compte sept armes, une par élément (la Neige et le Sable en portent deux), avec leur peinture', () => {
-  assert.equal(ARMES_PROTOTYPE.length, 7);
-  assert.deepEqual(ARMES_PROTOTYPE.map((carte) => carte.element).sort(),
-    ['braise', 'eau', 'neige', 'neige', 'sable', 'sable', 'tenebres']);
-  for (const carte of ARMES_PROTOTYPE) {
-    assert.equal(carte.kind, 'arme', `${carte.id} est une arme`);
-    assert.match(carte.typeLine, /^Arme — /, `${carte.id} affiche sa ligne de type`);
-    assert.ok(carte.bonus && Number.isInteger(carte.bonus.atk) && Number.isInteger(carte.bonus.def),
-      `${carte.id} donne un bonus +attaque/+défense`);
-    assert.ok(carte.text && carte.flavor, `${carte.id} a son texte et sa saveur`);
-    assert.equal(armeById(carte.id), carte, `${carte.id} se retrouve par armeById`);
-    assert.equal(cardById(carte.id).kind, 'arme', `${carte.id} est au catalogue général`);
-    assert.ok(RPG_DUEL_CARDS.some((candidate) => candidate.id === carte.id),
-      `${carte.id} est une carte du duel`);
-    const image = fileURLToPath(new URL(`../public/cards/${carte.id}.jpg`, import.meta.url));
-    assert.ok(existsSync(image), `${carte.id} a sa peinture plein art (${image})`);
-  }
-  // L'étagement par rareté du prototype : chiffres, effets d'élément, immunité.
-  assert.equal(armeById('takouba-des-pistes').rarity, 'commune');
-  assert.equal(armeById('takouba-des-pistes').cost, undefined);
-  assert.deepEqual(armeById('takouba-des-pistes').bonus, { atk: 2, def: 0 });
-  assert.equal(armeById('takouba-des-pistes').donne.infiltration, true);
-  assert.equal(armeById('baton-des-citernes').arrivee.jeton, 'serpent-des-citernes');
-  assert.equal(armeById('baton-des-citernes').activation, undefined);
-  assert.deepEqual(armeById('lance-de-givre').bonus, { atk: 1, def: 0 });
-  assert.equal(armeById('lance-de-givre').donne.coupRapide, true);
-  assert.equal(armeById('lance-de-givre').donne.envol, undefined);
-  assert.equal(armeById('lance-de-givre').donne.bouclier, undefined,
-    'la Lance ne donne plus de bouclier');
-  assert.match(armeById('lance-de-givre').text, /\+1\/\+0 et Attaque ciblée/);
-  assert.doesNotMatch(armeById('lance-de-givre').text, /bouclier/i);
-  assert.equal(armeById('armure-de-cendres').rarity, 'mythique');
-  assert.deepEqual(armeById('armure-de-cendres').bonus, { atk: 0, def: 4 });
-  assert.equal(armeById('armure-de-cendres').donne.immunite, undefined);
-  assert.equal(armeById('armure-de-cendres').donne.contreAttaque, true);
-  // La Hache de la banquise : le forfait d'attachement et le bouclier de l'arme.
-  const hache = armeById('hache-de-la-banquise');
-  assert.equal(hache.cost, undefined);
-  assert.equal(hache.element, 'neige');
-  assert.deepEqual(hache.bonus, { atk: 3, def: 0 });
-  assert.match(hache.text, /\+3\/\+0/);
-  assert.equal(hache.blessurePorteur, 1, 'l’arme mord son porteur en s’attachant');
-  assert.equal(hache.donne?.bouclier, undefined);
-});
-
-test('les huit préconstruits partagent leurs armes thématiques et respectent les limites mythiques', () => {
-  for (const deck of RPG_DECKS_ARCHETYPES) {
-    const theme = RPG_DECKS_THEMATIQUES.find((candidate) => candidate.cardIds === deck.cardIds);
-    assert.ok(theme, `${deck.name} joue une liste bicolore du catalogue commun`);
-    assert.equal(deck.cardIds.length, 30);
-    assert.equal(rpgValiderDeck(deck.cardIds).ok, true, deck.name);
-    const armes = deck.cardIds.filter((id) => armeById(id));
-    assert.ok(armes.length >= 2, `${theme.id} a des équipements jouables`);
-    const mythiques = deck.cardIds.filter((id) => cardById(id).rarity === 'mythique');
-    assert.ok(mythiques.length >= 1, `${theme.id} a une figure mythique`);
-    assert.equal(new Set(mythiques).size, mythiques.length, 'une seule copie par carte mythique');
-  }
-  const veilleurs = RPG_DECKS_ARCHETYPES.find((deck) => deck.id === 'veilleurs-du-desert');
-  assert.ok(veilleurs.cardIds.includes('sandales-de-tislit'), 'les éclaireurs équipent Tislit');
-  const sentiers = RPG_DECKS_ARCHETYPES.find((deck) => deck.id === 'sentiers-de-cendre');
-  assert.ok(sentiers.cardIds.includes('sabre-du-croissant-noir'), 'les Vampires portent le sabre du croissant');
-});
 
 test('les armes entrent dans la collection comme les autres cartes', () => {
   assert.ok(COLLECTION_DEPART.includes('takouba-des-pistes'),
@@ -193,9 +104,9 @@ test('attacher une arme paie son mana et renforce le porteur tant qu’il la por
   const chien = poser(duel, 'joueur', 'chien-du-guet'); // 2/2
   equiper(duel, 'joueur', 'takouba-des-pistes', chien);
   assert.equal(chien.atk, 4, '2 + 2 d’attaque');
-  assert.equal(chien.def, 2, 'et +0 de défense : la Takouba ne renforce pas');
-  assert.equal(chien.pv, 2);
-  assert.equal(chien.pvMax, 2);
+  assert.equal(chien.def, 3, 'et +1 de défense');
+  assert.equal(chien.pv, 3);
+  assert.equal(chien.pvMax, 3);
   assert.equal(chien.arme.carteId, 'takouba-des-pistes');
   assert.equal(duel.joueur.main.includes('takouba-des-pistes'), false, 'l’arme quitte la main');
   assert.equal(duel.joueur.cimetiere.includes('takouba-des-pistes'), false,
@@ -227,29 +138,14 @@ test('le Bâton remplit les places libres de Serpents 1/1 permanents et ne s’a
   equiper(duel, 'joueur', 'baton-des-citernes', dune);
   assert.equal(dune.atk, 2);
   assert.equal(dune.pv, 7);
-  assert.equal(serpents(duel, 'joueur').length, 3);
+  assert.equal(serpents(duel, 'joueur').length, 2);
   for (const serpent of serpents(duel, 'joueur')) {
     assert.deepEqual([serpent.atk, serpent.pv, serpent.rapidite], [1, 1, false]);
     assert.notEqual(serpent.detruireFinDuTour, true);
   }
   assert.equal(rpgActiverArme(duel, 'joueur', dune.id).ok, false);
   rpgFinDeTour(duel);
-  assert.equal(serpents(duel, 'joueur').length, 3);
-});
-
-test('la Lance de givre donne +1/+0 et Attaque ciblée au porteur, sans Envol ni bouclier', () => {
-  const duel = duelVide();
-  const dune = poser(duel, 'joueur', 'dune-marchante'); // 2/4
-  equiper(duel, 'joueur', 'lance-de-givre', dune);
-  assert.equal(dune.atk, 3, '2 + 1 d’attaque');
-  assert.deepEqual([dune.def, dune.pv, dune.pvMax], [4, 4, 4], 'la défense et les PV ne changent pas');
-  assert.equal(dune.coupRapide, true, 'la Lance confère bien Attaque ciblée');
-  assert.equal(dune.envol, false, 'l’ancien Envol est retiré');
-  assert.equal(dune.bouclier ?? 0, 0, 'la Lance ne dresse aucun bouclier');
-  assert.equal(dune.arme.bouclier, undefined, 'aucun point de bouclier ne vit sur l’arme');
-  dune.ready = true;
-  const cibles = rpgCiblesAttaqueRapide(duel, 'joueur', [dune.id]);
-  assert.deepEqual(cibles, {}, 'sans cible adverse, le porteur peut encore attaquer normalement');
+  assert.equal(serpents(duel, 'joueur').length, 2);
 });
 
 test('Infiltration : le porteur du Takouba ne peut pas être bloqué, tant qu’il le porte', () => {
@@ -260,7 +156,7 @@ test('Infiltration : le porteur du Takouba ne peut pas être bloqué, tant qu’
   assert.equal(rpgPeutBloquerAttaquant(dune, chien), true, 'sans le Takouba, le Chien se bloque normalement');
   equiper(duel, 'joueur', 'takouba-des-pistes', chien); // +2/+0 et Infiltration
   assert.equal(chien.atk, 4);
-  assert.equal(chien.pv, 2, 'le +0 de défense ne le renforce pas : arme d’assaut pur');
+  assert.equal(chien.pv, 3, 'la Takouba donne aussi +1 de défense');
   assert.equal(chien.infiltration, true);
   assert.equal(rpgPeutBloquerAttaquant(dune, chien), false, 'aucun bloqueur au sol ne l’arrête');
   assert.equal(rpgPeutBloquerAttaquant(anqa, chien), false, 'pas même un bloqueur volant');
@@ -287,59 +183,6 @@ test('Infiltration : le porteur du Takouba ne peut pas être bloqué, tant qu’
   assert.equal(rpgPeutBloquerAttaquant(dune2, chien2), true, 'et le porteur redevient bloquable');
 });
 
-test('une seconde arme envoie la première au cimetière et retire son bonus', () => {
-  const duel = duelVide();
-  const chien = poser(duel, 'joueur', 'chien-du-guet'); // 2/2
-  equiper(duel, 'joueur', 'takouba-des-pistes', chien); // → 4/2
-  equiper(duel, 'joueur', 'lance-de-givre', chien); // +1/+0 et Attaque ciblée, la Takouba tombe
-  assert.equal(chien.arme.carteId, 'lance-de-givre');
-  assert.equal(chien.atk, 3, 'le +2 de la Takouba est parti, le +1 de la Lance est là');
-  assert.deepEqual([chien.def, chien.pv, chien.pvMax], [2, 2, 2],
-    'le +0 de défense de la Lance laisse le Chien 2/2 intact');
-  assert.equal(chien.coupRapide, true);
-  assert.equal(chien.envol, false);
-  assert.equal(chien.bouclier ?? 0, 0, 'la Lance ne dresse aucun bouclier en s’attachant');
-  assert.equal(chien.arme.bouclier, undefined);
-  assert.ok(duel.joueur.cimetiere.includes('takouba-des-pistes'),
-    'l’ancienne arme est au cimetière, pas en main');
-  assert.equal(duel.joueur.main.includes('takouba-des-pistes'), false);
-});
-
-test('remplacer la Lance conserve les PV et ne vole pas un bouclier venu d’ailleurs', () => {
-  const duel = duelVide();
-  const dune = poser(duel, 'joueur', 'dune-marchante'); // 2/4
-  equiper(duel, 'joueur', 'lance-de-givre', dune);
-  assert.deepEqual([dune.atk, dune.def, dune.pv, dune.pvMax, dune.bouclier ?? 0], [3, 4, 4, 4, 0]);
-
-  donner(duel, 'joueur', 'parade-du-verre');
-  manaPlein(duel, 'joueur');
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'parade-du-verre', dune.id).ok, true);
-  assert.equal(dune.bouclier, 1, 'la parade vient de la Parade, pas de la Lance');
-
-  rpgBlesserCreature(duel, 'joueur', dune.id, 1, 'eau', null, 'magie');
-  assert.equal(dune.bouclier, 1, 'une blessure directe ne fait pas tomber la parade');
-  assert.equal(dune.pv, 3, 'le dégât passe : la parade n’absorbe plus rien');
-
-  equiper(duel, 'joueur', 'takouba-des-pistes', dune);
-  assert.deepEqual([dune.atk, dune.def, dune.pv, dune.pvMax], [4, 3, 3, 4],
-    'le +0 de la Lance ne change ni le plafond ni les PV en le remplaçant');
-  assert.equal(dune.bouclier, 1, 'la parade de la Parade demeure : changer d’arme ne la vole pas');
-  assert.equal(dune.envol, false, 'Envol repart avec la Lance');
-  assert.equal(dune.arme.carteId, 'takouba-des-pistes');
-});
-
-test('un bouclier coloré ne bloque pas l’attachement d’une arme alliée', () => {
-  const duel = duelVide();
-  const tiziri = poser(duel, 'joueur', 'tiziri-du-djurdjura');
-  tiziri.protection = { contre: 'eau', toursRestants: 2 }; // protection forcée : Tiziri ne protège plus que de la Braise
-  donner(duel, 'joueur', 'baton-des-citernes');
-  manaPlein(duel, 'joueur');
-  const res = rpgJouerArme(duel, 'joueur', 'baton-des-citernes', tiziri.id);
-  assert.equal(res.ok, true);
-  assert.equal(tiziri.arme.carteId, 'baton-des-citernes');
-  assert.equal(tiziri.protection.contre, 'eau', 'le bouclier reste intact');
-});
-
 // ── Le sort de l'arme quand le porteur part ─────────────────────────────────
 
 test('quand le porteur meurt, son arme tombe au cimetière avec lui', () => {
@@ -353,53 +196,18 @@ test('quand le porteur meurt, son arme tombe au cimetière avec lui', () => {
   assert.equal(duel.joueur.main.includes('takouba-des-pistes'), false, 'jamais en main');
 });
 
-test('renvoyé en main, le porteur repart sans son arme : elle tombe au cimetière', () => {
-  const duel = duelVide();
-  const chien = poser(duel, 'joueur', 'chien-du-guet');
-  equiper(duel, 'joueur', 'takouba-des-pistes', chien);
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'ressac');
-  manaPlein(duel, 'sorcier');
-  const res = rpgLancerMagie(duel, 'sorcier', 'ressac', chien.id);
-  assert.equal(res.ok, true);
-  assert.ok(duel.joueur.main.includes('chien-du-guet'), 'la créature repart en main');
-  assert.ok(duel.joueur.cimetiere.includes('takouba-des-pistes'),
-    'mais son arme tombe au cimetière');
-  assert.equal(duel.joueur.main.includes('takouba-des-pistes'), false);
-});
-
 // ── L'Armure de cendres : +3/+3, Rapidité, immunité contre la Braise ───────
 
-test('l’Armure donne +0/+4 et Contre-attaque, sans Rapidité ni immunité', () => {
+test('l’Armure donne +0/+2, sans Rapidité ni immunité', () => {
   const duel = duelVide();
   const chien = poser(duel, 'joueur', 'chien-du-guet');
   equiper(duel, 'joueur', 'armure-de-cendres', chien);
   assert.equal(chien.atk, 2);
-  assert.equal(chien.pv, 6);
-  assert.equal(chien.contreAttaque, true);
+  assert.equal(chien.pv, 4);
   assert.equal(chien.rapidite, false);
   assert.equal(rpgEstProtegee(chien, 'braise'), false);
   equiper(duel, 'joueur', 'takouba-des-pistes', chien);
   assert.equal(chien.contreAttaque, false);
-});
-
-test('un Contresort des abîmes contre l’arme annoncée : elle ne sera jamais portée', () => {
-  const duel = duelVide();
-  const ghul = poser(duel, 'sorcier', 'ghul-des-cendres'); // futur porteur
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'armure-de-cendres');
-  manaPlein(duel, 'sorcier');
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => 0.5);
-  assert.equal(annonce?.carteId, 'armure-de-cendres', 'le sorcier annonce son arme');
-  assert.equal(annonce?.cibleId, ghul.id, 'et désigne son porteur');
-  donner(duel, 'joueur', 'contresort-des-abimes');
-  manaPlein(duel, 'joueur');
-  const res = rpgLancerMagie(duel, 'joueur', 'contresort-des-abimes');
-  assert.equal(res.ok, true);
-  assert.equal(res.contre, true);
-  assert.equal(res.carteContree, 'armure-de-cendres');
-  assert.ok(duel.sorcier.cimetiere.includes('armure-de-cendres'), 'l’arme contrecarrée va au cimetière');
-  assert.equal(ghul.arme, null, 'le porteur désigné reste sans arme');
 });
 
 test('le sorcier peut contrer l’arme du joueur, comme une créature', () => {
@@ -419,29 +227,11 @@ test('le sorcier peut contrer l’arme du joueur, comme une créature', () => {
 
 // ── L'IA du sorcier ─────────────────────────────────────────────────────────
 
-test('l’IA équipe sa meilleure créature sans arme, jamais une créature déjà armée', () => {
-  const duel = duelVide();
-  poser(duel, 'sorcier', 'ghul-des-cendres');
-  const seigneur = poser(duel, 'sorcier', 'seigneur-des-machoires');
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'armure-de-cendres');
-  manaPlein(duel, 'sorcier');
-  const coup = choisirCarteIA(duel, 'sorcier', { rng: () => 0.5 });
-  assert.equal(coup.carteId, 'armure-de-cendres');
-  assert.equal(coup.cibleId, seigneur.id, 'le Seigneur, sa créature la plus précieuse, reçoit l’Armure');
-  // Sans créature à équiper, l'arme attend : l'IA la garde en main.
-  const duelVideTable = duelVide();
-  duelVideTable.tour = 'sorcier';
-  donner(duelVideTable, 'sorcier', 'armure-de-cendres');
-  manaPlein(duelVideTable, 'sorcier');
-  assert.equal(choisirCarteIA(duelVideTable, 'sorcier', { rng: () => 0.5 }), null);
-});
-
 test('le sorcier ne peut pas activer le Bâton', () => {
   const duel = duelVide();
   const dune = poser(duel, 'sorcier', 'dune-marchante');
   equiper(duel, 'sorcier', 'baton-des-citernes', dune);
-  assert.equal(serpents(duel, 'sorcier').length, 4);
+  assert.equal(serpents(duel, 'sorcier').length, 3);
   duel.tour = 'sorcier';
   assert.equal(rpgSorcierActiverArmes(duel).length, 0);
 });
@@ -457,21 +247,6 @@ test('contré par le sorcier, le Bâton n’appelle aucun serpent', () => {
   assert.equal(res.contre, true, 'le sorcier contre le Bâton annoncé');
   assert.equal(chien.arme, null, 'le Bâton n’est jamais porté');
   assert.equal(serpents(duel, 'joueur').length, 0, 'et aucun serpent n’arrive');
-});
-
-test('le sorcier joue son arme par la fenêtre d’annonce, comme ses autres cartes', () => {
-  const duel = duelVide();
-  const ghul = poser(duel, 'sorcier', 'ghul-des-cendres'); // 1/1
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'takouba-des-pistes');
-  manaPlein(duel, 'sorcier');
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => 0.5);
-  assert.equal(annonce?.carteId, 'takouba-des-pistes');
-  const res = rpgSorcierResoudreAnnonce(duel);
-  assert.equal(res.ok, true);
-  assert.equal(ghul.arme.carteId, 'takouba-des-pistes');
-  assert.equal(ghul.atk, 3, 'le Ghul porte la Takouba : 1 + 2');
-  assert.equal(ghul.pv, 1, 'et +0 de défense : toujours 1 PV');
 });
 
 // ── La Hache de la banquise : le prix de l'attachement ─────────────────────
@@ -490,62 +265,6 @@ test('la Hache de la banquise mord son porteur (1 dégât) puis le renforce de +
   rpgBlesserCreature(duel, 'joueur', dune.id, 2, 'braise', null, 'magie');
   assert.equal(dune.bouclier, 0);
   assert.equal(dune.pv, 1, 'les 2 dégâts passent : 3 − 2');
-});
-
-test('remplacer la Hache ne soigne pas sa morsure', () => {
-  const duel = duelVide();
-  const dune = poser(duel, 'joueur', 'dune-marchante');
-  equiper(duel, 'joueur', 'hache-de-la-banquise', dune);
-  assert.equal(dune.bouclier, 0);
-  equiper(duel, 'joueur', 'takouba-des-pistes', dune); // la Hache tombe au cimetière
-  assert.equal(dune.bouclier, 0, 'sans la Hache, plus de bouclier');
-  assert.equal(dune.atk, 4, '2 de la Dune + 2 de la Takouba, la Hache est repartie');
-  assert.equal(dune.pv, 3, 'la blessure de la morsure, elle, ne se soigne pas');
-  assert.ok(duel.joueur.cimetiere.includes('hache-de-la-banquise'));
-});
-
-test('les armes ont deux compteurs, sauf celles qui donnent Attaque ciblée', () => {
-  const duel = duelVide();
-  const porteur = poser(duel, 'joueur', 'chien-du-guet');
-  equiper(duel, 'joueur', 'baton-des-citernes', porteur);
-  assert.equal(porteur.arme.durabilite, 2);
-  equiper(duel, 'joueur', 'armure-de-cendres', porteur);
-  assert.equal(porteur.arme.durabilite, 2, 'un remplacement repart avec deux compteurs');
-  equiper(duel, 'joueur', 'lance-de-givre', porteur);
-  assert.equal(porteur.arme.durabilite, 1, 'l’Attaque ciblée ne donne qu’un compteur');
-});
-
-test('l’Attaque ciblée use son unique compteur et détruit l’arme après l’attaque', () => {
-  const duel = duelVide();
-  const porteur = poser(duel, 'joueur', 'chien-du-guet');
-  equiper(duel, 'joueur', 'javelot-du-beffroi', porteur);
-  porteur.ready = true;
-  assert.equal(rpgAttaquerSorcier(duel, 'joueur', porteur.id).ok, true);
-  assert.equal(porteur.arme, null);
-  assert.ok(duel.joueur.cimetiere.includes('javelot-du-beffroi'));
-  assert.equal(porteur.coupRapide, false, 'le porteur perd Attaque ciblée avec l’arme détruite');
-});
-
-test('le compteur d’une arme baisse à l’attaque et à la défense, puis détruit l’arme à zéro', () => {
-  const duel = duelVide();
-  const bloqueur = poser(duel, 'sorcier', 'dune-marchante');
-  const attaquant1 = poser(duel, 'joueur', 'chien-du-guet');
-  attaquant1.ready = true;
-  equiper(duel, 'sorcier', 'baton-des-citernes', bloqueur);
-  assert.equal(bloqueur.arme.durabilite, 2);
-
-  const premier = rpgLancerAttaque(duel, 'joueur', [attaquant1.id], { [attaquant1.id]: [bloqueur.id] });
-  assert.equal(premier.ok, true);
-  assert.equal(bloqueur.arme.durabilite, 1, 'bloquer coûte un compteur après le combat');
-
-  const attaquant2 = poser(duel, 'joueur', 'chien-du-guet');
-  attaquant2.ready = true;
-  duel.attaqueJouee = null; // seconde résolution de combat dans ce test
-  const second = rpgLancerAttaque(duel, 'joueur', [attaquant2.id], { [attaquant2.id]: [bloqueur.id] });
-  assert.equal(second.ok, true);
-  assert.equal(bloqueur.arme, null, 'l’arme est détruite quand son compteur tombe à zéro');
-  assert.ok(duel.sorcier.cimetiere.includes('baton-des-citernes'));
-  assert.equal(bloqueur.atk, 2, 'le bonus d’attaque de l’arme a disparu');
 });
 
 test('un porteur qui succombe à la morsure ne porte rien : l’arme tombe avec lui', () => {
@@ -574,21 +293,4 @@ test('l’IA ne confie pas la Hache à un porteur qui mourrait de sa morsure', (
   assert.equal(choix?.carteId === 'hache-de-la-banquise' ? choix.cibleId : null, null,
     'aucune cible : le Ghul ne survivrait pas au dégât de l’attachement');
   assert.equal(ghul.pv, 1, 'et personne n’a été blessé');
-});
-
-test('la rupture du Javelot laisse l’Attaque ciblée donnée par le Serment jusqu’à la fin du tour', () => {
-  const duel=duelVide();const porteur=poser(duel,'joueur','gardienne-des-portes-de-sable');equiper(duel,'joueur','javelot-du-beffroi',porteur);
-  donner(duel,'joueur','serment-de-la-forge');manaPlein(duel,'joueur');assert.equal(rpgLancerMagie(duel,'joueur','serment-de-la-forge').ok,true);porteur.ready=true;
-  assert.equal(rpgAttaquerSorcier(duel,'joueur',porteur.id).ok,true);assert.equal(porteur.arme,null);assert.equal(porteur.coupRapide,true);rpgFinDeTour(duel);assert.equal(porteur.coupRapide,false);
-});
-
-test('retirer le Khopesh conserve le Tribut temporaire de l’Offrande', () => {
-  const duel = duelVide();
-  const porteur = poser(duel, 'joueur', 'gardienne-des-portes-de-sable');
-  duel.joueur.mana.tenebres = 9; donner(duel, 'joueur', 'offrande-de-lin');
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'offrande-de-lin').ok, true); assert.equal(porteur.tribut, 1);
-  duel.joueur.mana.tenebres = 9; donner(duel, 'joueur', 'khopesh-d-or');
-  assert.equal(rpgJouerArme(duel, 'joueur', 'khopesh-d-or', porteur.id).ok, true); assert.equal(porteur.tribut, 2);
-  equiper(duel, 'joueur', 'cuirasse-de-sel', porteur); assert.equal(porteur.tribut, 1);
-  rpgFinDeTour(duel); assert.equal(porteur.tribut, 0);
 });

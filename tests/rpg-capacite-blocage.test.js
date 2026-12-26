@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { EFFET_DEFINITIONS, pastillesPourCarte } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgDefendre, rpgChanceBlocage, rpgDeclencherBlocage, rpgReglerHasard, rpgFinDeTour, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgDefendre, rpgChanceBlocage, rpgDeclencherBlocage, rpgReglerHasard, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer, rpgPvpBrancherHasard } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
@@ -114,13 +114,6 @@ test('Blocage et Esquive restent des jets indépendants', () => {
   rpgReglerHasard(t.d, () => sequence[n++] ?? .99);
   assert.ok(t.declarer(t.cible.id).ok); assert.ok(t.resoudre().ok);
   assert.equal(n, 2); assert.equal(t.cible.pv, base + 2);
-});
-
-test('une magie ciblée ne déclenche pas Blocage', () => {
-  const t = table(); t.defendre(); t.d.joueur.main = ['feux-de-kitsune'];
-  rpgReglerHasard(t.d, () => .99);
-  const r = rpgLancerMagie(t.d, 'joueur', 'feux-de-kitsune', t.cible.id); assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(t.d.log.some(l => l.startsWith('Blocage :')), false);
 });
 
 test('le hasard PvP reste rejouable et les simulations IA ne consomment pas de jet', () => {

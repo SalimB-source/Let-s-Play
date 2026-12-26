@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardColors, cardHasPrintedType, RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { carteReveleePar } from '../src/games/rpgCollection.js';
-import { rpgJouerCreature, rpgNouveauDuel, rpgLancerAttaque, rpgBlesserCreature, rpgActionsEtat } from '../src/games/rpgDuel.js';
+import { rpgLancerAttaque, rpgBlesserCreature, rpgActionsEtat } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { sacrificesInvocation } from '../src/games/rpgInvocation.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 const id = 'general-du-croissant-noir';
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.5 });
@@ -35,11 +37,11 @@ test('Le Général est un Vampire 3/2 coût 4, illustré et disponible au Souk',
 test('Résonance renforce tous les Vampires, Général compris, et se cumule avec le Fléau', () => {
   const d = duel(); d.tour = 'sorcier'; const ennemi = poser(d, 'sorcier', 'sentinelle-des-sables'); d.tour = 'joueur';
   const chien = poser(d, 'joueur', 'chien-du-guet'); const general = poser(d, 'joueur', id);
-  assert.deepEqual([general.atk, general.pv, ennemi.atk, ennemi.pv, chien.atk], [4, 3, 4, 3, 2]);
+  assert.deepEqual([general.atk, general.pv, ennemi.atk, ennemi.pv, chien.atk], [4, 3, 4, 4, 2]);
   const fleau = poser(d, 'joueur', 'fleau-de-la-lune-noire');
-  assert.deepEqual([general.atk, general.pv, ennemi.atk, ennemi.pv, fleau.atk, fleau.pv], [5, 4, 5, 4, 9, 9]);
+  assert.deepEqual([general.atk, general.pv, ennemi.atk, ennemi.pv, fleau.atk, fleau.pv], [5, 4, 5, 5, 9, 9]);
   rpgBlesserCreature(d, 'joueur', general.id, 20); rpgActionsEtat(d);
-  assert.deepEqual([ennemi.atk, ennemi.pv, fleau.atk, fleau.pv], [4, 3, 8, 8]);
+  assert.deepEqual([ennemi.atk, ennemi.pv, fleau.atk, fleau.pv], [4, 4, 8, 8]);
 });
 test('Le Général gagne de la vie en attaquant', () => {
   const d = duel(); const general = poser(d, 'joueur', id); general.ready = true; d.joueur.pv = 10;

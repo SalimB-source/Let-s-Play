@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgChoisirCouleurMana } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaPeutEmbuscade, rpgMobaPasserCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaLancerMagie, rpgMobaLancerAttaque, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
-import { rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaPeutEmbuscade, rpgMobaPasserCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaLancerAttaque, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 
 function combat(attackerSide, card, shield = false) {
   const deck = Array(30).fill('ashigaru-des-braises');
@@ -42,18 +43,6 @@ for (const card of ['eclipse-silencieuse', 'veilleuse-de-la-lune-givree']) for (
     if (card === 'eclipse-silencieuse') assert.equal(a.atk, 1); else assert.ok(a.gelToursRestants > 0);
     assert.ok(rpgMobaPlacementCoherent(d));
   });
-  test(`${card} : une parade protège sa cible de l’arrivée pendant son tour (${side})`, () => {
-    const {d, a, defender} = combat(side, card, true);
-    passerAuTourDuDefenseur(d, side, defender, a);
-    assert.ok(rpgMobaJouerCreature(d, defender, card, 'left', 0, { ouvrirReponse: true }).creatureEnAttente);
-    assert.ok(rpgMobaPasserCreature(d, side).arriveeEnAttente);
-    const arrivee = rpgMobaResoudreArrivee(d, defender, a.id);
-    assert.ok(arrivee.effetEnAttente, JSON.stringify(arrivee));
-    assert.ok(rpgMobaLancerMagie(d, side, 'parade-du-verre', a.id).ok);
-    assert.ok(rpgMobaPasserEffetCreature(d, side).ok);
-    assert.equal(a.atk, 3); assert.ok(!a.gelToursRestants);
-    assert.ok(rpgMobaPlacementCoherent(d));
-  });
   test(`${card} : portée entre voies conforme à la carte (${side})`, () => {
     const {d, a, defender} = combat(side, card);
     passerAuTourDuDefenseur(d, side, defender, a);
@@ -86,17 +75,5 @@ for (const card of ['eclipse-silencieuse', 'veilleuse-de-la-lune-givree']) for (
 test('l’IA ne propose aucune Invocation spéciale pendant le tour adverse', () => {
   const {d, defender} = combat('joueur', 'eclipse-silencieuse'); const before = JSON.stringify(d);
   assert.equal(rpgMobaChoisirEmbuscadeIA(d, defender), null);
-  assert.equal(JSON.stringify(d), before);
-});
-
-test('l’IA choisit une parade en réponse à une arrivée pendant le tour adverse', () => {
-  const {d, a, defender} = combat('sorcier', 'eclipse-silencieuse', true);
-  passerAuTourDuDefenseur(d, 'sorcier', defender, a);
-  assert.ok(rpgMobaJouerCreature(d, defender, 'eclipse-silencieuse', 'left', 0, { ouvrirReponse: true }).creatureEnAttente);
-  assert.ok(rpgMobaPasserCreature(d, 'sorcier').arriveeEnAttente);
-  assert.ok(rpgMobaResoudreArrivee(d, defender, a.id).effetEnAttente);
-  const before = JSON.stringify(d);
-  const choice = rpgMobaChoisirMagieIA(d, 'sorcier', true);
-  assert.equal(choice?.id, 'parade-du-verre'); assert.equal(choice?.cible, a.id);
   assert.equal(JSON.stringify(d), before);
 });

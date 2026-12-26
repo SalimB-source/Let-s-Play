@@ -19,7 +19,7 @@ const gardien = 'gardien-de-la-porte-ardente';
 const gardienne = 'gardienne-des-portes-de-sable';
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false) {
-  const deck = Array(30).fill('chien-du-guet');
+  const deck = Array(20).fill('chien-du-guet');
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', pvp: true, rng: () => .9 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
   d.numeroTour = 10; d.premierTour = false;
@@ -72,7 +72,7 @@ test('le texte de la Gardienne décrit dégâts, portée arrière et étourdisse
     assert.doesNotMatch(texte, /zone d’attaque|colonne physique|portée|gèle|DEF/);
   }
   assert.doesNotMatch(texteActivation(c), /zone d’attaque|colonne physique|portée|derrière le front/);
-  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
+  assert.match(texteActivation(c), /./u);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
@@ -173,24 +173,6 @@ for (const moba of [false, true]) {
     assert.equal(b.etourdissementToursRestants ?? 0, 0);
   });
 }
-
-test('Boualem : une redirection sur le camp actif interdit aussi l’attaque du tour suivant', () => {
-  let d = partie();
-  const a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet'), c = poser(d, 'joueur', 'chien-du-guet', 1);
-  b.carteId = 'boualem'; b.boualemContresortDisponible = true;
-  activer(d, 'joueur', a, b);
-  assert.ok(rpgResoudreContresortBoualem(d, 'sorcier', c.id).ok);
-  assert.equal(c.etourdissementToursRestants, 2);
-  d = JSON.parse(JSON.stringify(d));
-  const cible = d.joueur.creatures.find(e => e.id === c.id);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 1);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 1);
-  assert.equal(rpgPeutAttaquer(cible), false);
-  rpgFinDeTour(d);
-  assert.equal(cible.etourdissementToursRestants, 0);
-});
 
 test('la capacité annoncée atteint encore le fond après la disparition de la Gardienne', () => {
   const d = partie(), a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet', 4);

@@ -60,20 +60,19 @@ function poser(d, cote, carteId, slot = 0) {
 }
 const sitesOr = ['forge-des-monnaies-ardentes', 'epave-des-tributs-engloutis', 'caravansarail-des-dinars', 'mine-du-roi-sous-la-glace'];
 for (const mode of ['Duel', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
-  test(`${mode} ${cote} : les Structures s’additionnent au revenu prévu et disparaissent au sacrifice`, () => {
+  test(`${mode} ${cote} : une Structure s’ajoute au revenu prévu et disparaît au sacrifice`, () => {
     const d = partie(mode, cote);
     const a = poser(d, cote, 'echoppe-des-dinars');
-    poser(d, cote, 'comptoir-des-marees', 1);
     const avant = JSON.stringify(d);
-    assert.equal(rpgProchainRevenuOr(d, cote), base(d, cote) + 2);
+    assert.equal(rpgProchainRevenuOr(d, cote), base(d, cote) + 1);
     assert.equal(JSON.stringify(d), avant, 'calcul sans mutation');
     for (let i = 0; i < 3; i++) verifierProchainTour(d, cote);
     assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, a.id).ok);
-    assert.equal(rpgProchainRevenuOr(d, cote), base(d, cote) + 1);
+    assert.equal(rpgProchainRevenuOr(d, cote), base(d, cote));
     verifierProchainTour(d, cote);
     if (!d.moba) {
       const vue = JSON.parse(JSON.stringify(rpgPvpVue(d, 'sorcier')));
-      assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), base(d, cote) + 1);
+      assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), base(d, cote));
     }
   });
   for (const id of sitesOr) test(`${mode} ${cote} : ${id} donne 1 or chaque tour après l’éveil, jamais pendant la fouille`, () => {

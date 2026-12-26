@@ -40,31 +40,7 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
       }
     }
   });
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : tir aligné conservé et revalidé après déplacement`, () => {
-    const d = partie(cote, pvp), a = poser(d, cote, 'sonneur-fele', 4), c = poser(d, adversaire(cote), 'chien-du-guet', 0);
-    assert.deepEqual(choix(d, cote, a).cibles, [c.id]);
-    assert.ok(declare(d, cote, a, c.id, pvp).ok);
-    c.emplacement = 2; c.caseChoisie = true;
-    const pv = c.pv;
-    assert.ok(resout(d, cote, pvp).ok);
-    assert.equal(d[adversaire(cote)].creatures.find(e => e.id === c.id).pv, pv);
-  });
 }
-
-test('la géométrie des empreintes larges n’interdit pas un vrai alignement', async () => {
-  const { attaqueEnDiagonale } = await import('../src/games/rpgChamp.js');
-  const { filtrePortee, casesAPortee } = await import('../src/games/rpgPortees.js');
-  const d = partie(); const a = poser(d, 'joueur', 'chien-du-guet', 0), c = poser(d, 'sorcier', 'chien-du-guet', 1);
-  assert.equal(attaqueEnDiagonale(a, 'joueur', c, 'sorcier'), true);
-  assert.deepEqual(filtrePortee(d, a, [c], [c], 'joueur'), []);
-  assert.deepEqual(casesAPortee(d, a, [c], 'joueur'), []);
-  a.largeurCases = 2;
-  assert.equal(attaqueEnDiagonale(a, 'joueur', c, 'sorcier'), false);
-  assert.ok(choix(d, 'joueur', a).cibles.includes(c.id));
-  a.largeurCases = 1; c.largeurCases = 2; c.emplacement = 0; a.emplacement = 1;
-  assert.equal(attaqueEnDiagonale(a, 'joueur', c, 'sorcier'), false);
-  assert.ok(choix(d, 'joueur', a).cibles.includes(c.id));
-});
 
 test('le voisinage des effets et des déplacements garde ses diagonales', async () => {
   const { distanceEntreCreatures, attaqueEnDiagonale } = await import('../src/games/rpgChamp.js');

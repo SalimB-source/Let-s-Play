@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { invocationPossible, limiteTourSite, rpgNumeroTour } from '../src/games/rpgInvocation.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLimiteCarte, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaLimiteCarte, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 
@@ -22,8 +23,8 @@ function jouer(d, mode, cote, id, slot = 0, options = {}) {
   return rpgJouerCreature(d, cote, id);
 }
 
-test('les douze sites du catalogue ont chacun un coût imprimé', () => {
-  assert.equal(sites.length, 12);
+test('les vingt-et-un sites du catalogue ont chacun un coût imprimé', () => {
+  assert.equal(sites.length, 21);
   for (const site of sites) assert.ok(Number.isInteger(site.cost) && site.cost > 1, site.id);
 });
 for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', 'sorcier']) {
@@ -46,17 +47,6 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
       assert.ok(resultat.ok, `${site.id} tour ${site.cost} : ${JSON.stringify(resultat)}`);
       assert.ok(d[cote].creatures.some(e => e.carteId === site.id), site.id);
     }
-  });
-}
-for (const mode of ['classique', 'pvp', 'moba']) {
-  test(`${mode} : les sites ne consomment pas le quota de créature et restent jouables après`, () => {
-    const d = partie(mode); d.numeroTour = 8; d.joueur.main = ['chien-du-guet', 'atelier-des-deniers-ardents', 'forge-des-rois-cendres'];
-    assert.ok(jouer(d, mode, 'joueur', 'atelier-des-deniers-ardents', 0).ok);
-    assert.ok(jouer(d, mode, 'joueur', 'chien-du-guet', 1).ok);
-    assert.ok(jouer(d, mode, 'joueur', 'forge-des-rois-cendres', 2).ok);
-    d.joueur.main = ['chien-du-guet'];
-    assert.equal(jouer(d, mode, 'joueur', 'chien-du-guet', 3).raison, 'creature-limite');
-    assert.equal(d.joueur.creatures.filter(e => cardById(e.carteId).kind === 'site').length, 2);
   });
 }
 

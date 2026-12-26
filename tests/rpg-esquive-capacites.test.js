@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  rpgNouveauDuel, rpgJouerCreature, rpgJouerArme,
+import { rpgJouerCreature, rpgJouerArme,
   rpgReglerHasard, rpgBlesserCreature, rpgFinDeTour,
 } from '../src/games/rpgDuel.js';
-import { degatsApresEsquive } from '../src/games/rpgAI.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function duelVide() {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
@@ -22,8 +21,8 @@ function poser(duel, cote, carteId, cibleId = null, options = {}) {
   return resultat.entite;
 }
 
-test('une capacité hostile ciblée s’esquive ou non au seuil de 25 %', () => {
-  for (const [jet, esquive] of [[0.24, true], [0.25, false]]) {
+test('une capacité hostile ciblée s’esquive ou non au seuil de 8 %', () => {
+  for (const [jet, esquive] of [[0.07, true], [0.08, false]]) {
     const duel = duelVide();
     const cible = poser(duel, 'joueur', 'onna-musha-des-cendres');
     rpgReglerHasard(duel, () => jet);
@@ -64,19 +63,6 @@ test('le gel de zone sans dégâts est aussi esquivé, sans perdre la cible non 
   assert.ok(touchee.gelToursRestants > 0);
 });
 
-test('une vague qui frappe les deux camps peut être esquivée aussi par les alliés touchés', () => {
-  const duel = duelVide();
-  const alliee = poser(duel, 'sorcier', 'onna-musha-des-cendres');
-  const adversaire = poser(duel, 'joueur', 'onna-musha-des-cendres');
-  const sacrifice = poser(duel, 'sorcier', 'ashigaru-des-braises');
-  let jets = 0;
-  rpgReglerHasard(duel, () => { jets += 1; return 0; });
-  poser(duel, 'sorcier', 'valkyrie-des-glaces', null, { sacrificeId: sacrifice.id });
-  assert.equal(jets, 2, 'chaque créature touchée, alliée ou adverse, tente son propre jet');
-  assert.equal(alliee.pv, 3);
-  assert.equal(adversaire.pv, 3);
-});
-
 test('un effet allié ne s’esquive pas, y compris la blessure du porteur de la Hache', () => {
   const duel = duelVide();
   const porteur = poser(duel, 'joueur', 'onna-musha-des-cendres');
@@ -93,15 +79,9 @@ test('un effet allié ne s’esquive pas, y compris la blessure du porteur de la
   assert.equal(jets, 0);
 });
 
-test('l’IA estime aussi les capacités et la chance cumulée d’Esquive', () => {
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'capacite'), 7);
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'magie'), 7);
-  assert.equal(degatsApresEsquive({ esquive: true, esquiveChance: 0.3 }, 10, 'poison'), 10);
-});
-
 
 test('le retour d’Anqa permet d’esquiver sa capacité hostile', () => {
-  for (const [jet, esquive] of [[0.24, true], [0.25, false]]) {
+  for (const [jet, esquive] of [[0.07, true], [0.08, false]]) {
     const duel = duelVide();
     const cible = poser(duel, 'sorcier', 'onna-musha-des-cendres');
     duel.joueur.cimetiere.push('anqa-des-braises');

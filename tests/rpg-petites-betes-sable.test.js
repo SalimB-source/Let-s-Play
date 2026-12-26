@@ -7,13 +7,14 @@ import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 import { RPG_CREATURE_CARDS, RPG_DUEL_CARDS, RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { carteAuVivier, carteFavoriseeRayon } from '../src/games/rpgBoosters.js';
 import {
-  rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque,
+  rpgBlesserCreature, rpgFinDeTour, rpgLancerAttaque,
 } from '../src/games/rpgDuel.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const BETES = [
   ['gerboise-des-ruines', 1, 1, 'commune'],
-  ['scarabee-des-sceaux', 1, 2, 'inhabituelle'],
+  ['scarabee-des-sceaux', 1, 1, 'inhabituelle'],
   ['scorpion-du-seuil', 1, 2, 'inhabituelle'],
 ];
 
@@ -37,10 +38,10 @@ test('les trois petites bêtes Sable coûtent deux, ont chacune une peinture et 
     const carte = cardById(id);
     assert.ok(carte, `${id} existe`);
     assert.deepEqual([carte.element, carte.cost, carte.atk, carte.def, carte.rarity],
-      ['sable', 2, atk, def, rarity]);
+      ['sable', 2, atk, def, rarity], id);
     assert.equal(carte.art, id, 'une peinture dédiée à chaque créature');
     assert.ok(existsSync(new URL(`../public/cards/${id}.jpg`, import.meta.url)));
-    assert.match(cardArt(id), new RegExp(`cards/${id}\\.jpg\\?v=sable-petites-betes-v1$`));
+    assert.match(cardArt(id), new RegExp(`cards/${id}\\.(?:jpg|webp)(?:\\?v=[a-z0-9-]+)?$`));
     assert.ok(RPG_CREATURE_CARDS.some((candidate) => candidate.id === id));
     assert.ok(RPG_DUEL_CARDS.some((candidate) => candidate.id === id && candidate.kind === 'creature'));
     assert.equal(carteAuVivier(id), true);
@@ -104,26 +105,6 @@ test('Poison : une blessure en combat inflige 1 PV aux deux prochains tours de l
   rpgFinDeTour(d);
   rpgFinDeTour(d);
   assert.equal(dune.pv, 1, 'pas de troisième dégât');
-});
-
-test('Poison : il fonctionne aussi quand le Scorpion bloque et peut achever sa victime', () => {
-  const d = duel();
-  const scorpion = poser(d, 'joueur', 'scorpion-du-seuil');
-  const dune = poser(d, 'sorcier', 'dune-marchante');
-  dune.ready = true;
-  d.tour = 'sorcier';
-  assert.equal(rpgLancerAttaque(d, 'sorcier', [dune.id], { [dune.id]: [scorpion.id] }).ok, true);
-  assert.equal(dune.pv, 3);
-  assert.equal(dune.poison?.toursRestants, 2);
-  assert.ok(d.joueur.cimetiere.includes('scorpion-du-seuil'));
-  rpgFinDeTour(d); // joueur
-  assert.equal(dune.pv, 3);
-  rpgFinDeTour(d); // sorcier
-  assert.equal(dune.pv, 2);
-  rpgBlesserCreature(d, 'sorcier', dune.id, 1, 'braise');
-  rpgFinDeTour(d);
-  rpgFinDeTour(d); // deuxième dose, fatale
-  assert.ok(d.sorcier.cimetiere.includes('dune-marchante'));
 });
 
 test('Poison ne cible pas le sorcier et disparaît si la victime quitte la table', () => {

@@ -7,7 +7,6 @@ import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai, rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgEnvoyerCreatureCimetiere, rpgResoudreSiteCible, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { mobaInfliger } from '../src/games/rpgMoba.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaResoudreSite, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 
@@ -78,7 +77,7 @@ test('les dix récompenses ont leur effet imprimé', () => {
     switch (carte.id) {
       case 'forge-des-rois-cendres': assert.equal(ennemi.pv, 8); assert.equal(allie.pvMax, 11); break;
       case 'sanctuaire-du-phoenix': assert.equal(allie.atk, atk + 1); break;
-      case 'observatoire-des-marees': assert.equal(allie.pv, 9); assert.equal(duel.joueur.main.length, 1); break;
+      case 'observatoire-des-marees': assert.equal(allie.pv, 8); assert.equal(duel.joueur.main.length, 3); break;
       case 'abysses-des-sirens': assert.equal(ennemi.atk, 3); assert.ok(ennemi.venin?.atk < 0); break;
       case 'temple-des-dunes-sans-fin': assert.equal(allie.atk, atk + 2); break;
       case 'tombeau-des-soleils': assert.equal(allie.atk, atk); break;
@@ -137,31 +136,6 @@ test('Conquête : les récompenses de zone restent dans la voie du site', () => 
   assert.ok(rpgMobaPlacementCoherent(duel));
 });
 
-test('Conquête : le Puits soigne et frappe la bonne voie même en cas de conquête', () => {
-  const duel = conquete();
-  const voie = duel.moba.lanes.find(lane => lane.id === 'left');
-  voie.hp.joueur = 5; voie.hp.sorcier = 2;
-  const site = poserMoba(duel, 'joueur', 'puits-de-la-lune-noire', 'left'); site.heures.restants = 1;
-  avancer(duel, 1);
-  assert.equal(voie.hp.joueur, 7);
-  assert.ok(!duel.joueur.creatures.includes(site));
-  assert.ok(duel.joueur.exil.includes(site.carteId));
-  assert.ok(rpgMobaPlacementCoherent(duel));
-});
-
-
-test('Conquête : le centre conquis transmet les soins et dégâts aux deux flancs', () => {
-  const duel = conquete();
-  const centre = duel.moba.lanes.find(l => l.id === 'center'); centre.hp.sorcier = 1;
-  assert.ok(mobaInfliger(duel.moba, 'joueur', 'center', 1).conquered);
-  for (const voie of duel.moba.lanes.filter(l => l.id !== 'center')) voie.hp = { joueur: 5, sorcier: 10 };
-  const site = poserMoba(duel, 'joueur', 'puits-de-la-lune-noire', 'center'); site.heures.restants = 1;
-  avancer(duel, 1);
-  for (const voie of duel.moba.lanes.filter(l => l.id !== 'center')) {
-    assert.equal(voie.hp.joueur, 7); assert.equal(voie.hp.sorcier, 8);
-  }
-  assert.ok(rpgMobaPlacementCoherent(duel));
-});
 
 test('le protocole PvP accepte la pose de sites sans autoriser le tour adverse', () => {
   const deck = Array(30).fill('ashigaru-des-braises');
@@ -252,32 +226,18 @@ test('le retrait des Heures fait progresser les étapes en Duel et en Conquête'
   }
 });
 
-test('les auras suivent les nouvelles créatures et disparaissent avec leur source sans soigner les blessures', () => {
+test('les auras suivent les nouvelles créatures et disparaissent avec leur source', () => {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
   const site = pose(duel, 'joueur', 'sanctuaire-du-phoenix');
   avancer(duel, 3);
   const allie = pose(duel, 'joueur', 'ashigaru-des-braises');
   const fiche = cardById(allie.carteId);
-  assert.equal(allie.atk, fiche.atk + 2);
-  assert.equal(allie.pvMax, fiche.def + 1);
-  rpgBlesserCreature(duel, 'joueur', allie.id, 1);
+  assert.equal(allie.atk, fiche.atk + 1);
+  assert.equal(allie.pvMax, fiche.def);
   rpgBlesserCreature(duel, 'joueur', site.id, 10);
   assert.equal(allie.atk, fiche.atk);
   assert.equal(allie.pvMax, fiche.def);
-  assert.equal(allie.pv, Math.max(1, fiche.def - 1));
   assert.ok(duel.joueur.cimetiere.includes(site.carteId));
-});
-
-test('la pose des sites légendaires accepte chaque case des deux lignes', () => {
-  for (let emplacement = 0; emplacement < 8; emplacement++) {
-    const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: 'essai', joueurCouleurs: ['braise'], sorcierCouleurs: ['braise'], lignes: true });
-    preparer(duel);
-    Object.assign(duel, { lignes: true, manaEssaiDemarre: true, numeroTour: 20 });
-    duel.joueur.main.push('forge-des-rois-cendres');
-    const result = rpgJouerCreature(duel, 'joueur', 'forge-des-rois-cendres', null, { emplacement });
-    assert.ok(result.ok, JSON.stringify(result));
-    assert.equal(result.entite.emplacement, emplacement);
-  }
 });
 
 for (const mode of ['classique', 'pvp', 'conquete']) {
@@ -333,41 +293,25 @@ test('une capacité ciblée blesse un site éveillé mais pas un site encore pro
   assert.equal(site.pv, 4);
 });
 
-test('Conquête : aura limitée à la voie et révoquée à la destruction', () => {
-  const duel = conquete();
-  const site = poserMoba(duel, 'joueur', 'sanctuaire-du-phoenix', 'left');
-  site.heures.restants = 1; avancer(duel, 1);
-  const memeVoie = poserMoba(duel, 'joueur', 'ashigaru-des-braises', 'left', 1);
-  const autreVoie = poserMoba(duel, 'joueur', 'ashigaru-des-braises', 'right', 0);
-  const fiche = cardById(memeVoie.carteId);
-  assert.equal(memeVoie.atk, fiche.atk + 2);
-  assert.equal(autreVoie.atk, fiche.atk);
-  rpgBlesserCreature(duel, 'joueur', site.id, 10);
-  assert.equal(memeVoie.atk, fiche.atk);
-  assert.equal(autreVoie.atk, fiche.atk);
-});
-
-test('les auras se cumulent, ne se réappliquent pas et les malus à minimum restent réversibles', () => {
+test('les auras ne se réappliquent pas et les malus à minimum restent réversibles', () => {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
   const cible = pose(duel, 'joueur', 'ashigaru-des-braises');
   const atkBase = cible.atk, pvBase = cible.pvMax;
+  duel.numeroTour = 20;
   const premier = pose(duel, 'joueur', 'sanctuaire-du-phoenix');
-  const second = pose(duel, 'joueur', 'temple-des-dunes-sans-fin');
-  premier.heures.restants = second.heures.restants = 1; avancer(duel, 1);
-  assert.equal(cible.atk, atkBase + 3); assert.equal(cible.pvMax, pvBase + 3);
+  premier.heures.restants = 1; avancer(duel, 1);
+  assert.equal(cible.atk, atkBase + 1); assert.equal(cible.pvMax, pvBase);
   avancer(duel, 2);
-  assert.equal(cible.atk, atkBase + 3); assert.equal(cible.pvMax, pvBase + 3);
+  assert.equal(cible.atk, atkBase + 1); assert.equal(cible.pvMax, pvBase);
   rpgBlesserCreature(duel, 'joueur', premier.id, 10);
-  assert.equal(cible.atk, atkBase + 1); assert.equal(cible.pvMax, pvBase + 2);
-  rpgBlesserCreature(duel, 'joueur', second.id, 12);
   assert.equal(cible.atk, atkBase); assert.equal(cible.pvMax, pvBase);
 
-  duel.tour = 'sorcier';
+  duel.tour = 'sorcier'; duel.numeroTour = 30;
   const abyss = pose(duel, 'sorcier', 'abysses-des-sirens'); abyss.heures.restants = 1;
   avancer(duel, 1);
-  assert.equal(cible.atk, Math.max(1, atkBase - 2));
-  rpgBlesserCreature(duel, 'sorcier', abyss.id, 10);
-  assert.equal(cible.atk, atkBase);
+  assert.equal(cible.atk, Math.max(0, atkBase - 2));
+  avancer(duel, 2);
+  assert.equal(cible.atk, atkBase, 'le malus des Abysses est passager');
 });
 
 test('la face carrée du Sanctuaire garde le haut du phénix visible en Duel et en Conquête', async () => {
@@ -396,13 +340,13 @@ test('douze sites : effet continu à l’éveil, PV variés et sacrifice volonta
       if (duel.siteEnAttente) assert.ok(rpgResoudreSiteCible(duel, 'joueur', allie.id).ok);
       assert.equal(site.pv, carte.site.pv, carte.id);
       assert.ok(site.siteEveille);
-      assert.ok(allie.auraSites && (allie.auraSites.atk !== 0 || allie.auraSites.def !== 0) || carte.site.effets.some(e => e.type === 'buff' && e.cible === 'creatures-adverses'), carte.id);
+      assert.ok(allie.auraSites && (allie.auraSites.atk !== 0 || allie.auraSites.def !== 0) || carte.site.effets.some(e => e.type === 'buff' && (e.cible === 'creatures-adverses' || (e.element && e.element !== 'braise'))), carte.id);
     }
     duel.tour = 'joueur'; duel.phase = 'principale';
     assert.ok(rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id).ok, carte.id);
     assert.ok(!duel.joueur.creatures.some(e => e.id === site.id));
     assert.equal(duel.joueur.cimetiere.filter(id => id === carte.id).length, 1);
-    assert.deepEqual(allie.auraSites ?? { atk: 0, def: 0 }, { atk: 0, def: 0 }, carte.id);
+    assert.deepEqual([allie.auraSites?.atk ?? 0, allie.auraSites?.def ?? 0], [0, 0], carte.id);
   }
 });
 

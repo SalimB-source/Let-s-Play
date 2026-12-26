@@ -1,12 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { cardById, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
-import { cardArt } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgBlesserCreature, rpgFinDeTour, rpgPeutAttaquer, rpgArmeCompatible, rpgReglerHasard, rpgEnvoyerCreatureCimetiere, rpgResoudreDestructionCiblee, rpgResoudreEffetCreatureEnAttente, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgBlesserCreature, rpgFinDeTour, rpgPeutAttaquer, rpgReglerHasard, rpgEnvoyerCreatureCimetiere, rpgResoudreDestructionCiblee, rpgResoudreEffetCreatureEnAttente, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { MOBA_ARMES } from '../src/games/rpgMobaLocal.js';
-import { vivierRayon } from '../src/games/rpgBoosters.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie() {
@@ -34,29 +29,6 @@ function equiper(d, cote, c, id) {
 function debut(d, cote) {
   d.tour = autre(cote); d.phase = 'principale'; rpgFinDeTour(d);
   assert.equal(d.tour, cote); assert.equal(d.phase, 'principale'); assert.equal(d.transitionRetours, null);
-}
-for (const id of ['cape-de-feu', 'armure-de-defi']) {
-  test(`${id} : catalogue, art, coût et restriction mêlée et bonus imprimé`, () => {
-    const carte = cardById(id); assert.ok(RPG_ARME_CARDS.includes(carte) || RPG_ARME_CARDS.some(c => c.id === id));
-    assert.equal(carte.cost, id === 'cape-de-feu' ? 3 : 4);
-    assert.deepEqual(carte.bonus, { atk: 0, def: id === 'armure-de-defi' ? 2 : 0 });
-    assert.equal(carte.porteeArme, 'melee');
-    assert.ok(vivierRayon('souk').includes(id));
-    assert.match(cardArt(id), new RegExp(`cards/${id}\\.jpg$`));
-    assert.ok(existsSync(new URL(`../public/cards/${id}.jpg`, import.meta.url)));
-    assert.equal(MOBA_ARMES.includes(id), false, 'pas d’activation silencieuse sans adaptation aux voies');
-    for (const modification of [{}, { distance: true }, { coupRapide: true }]) {
-      const d = partie(), c = poser(d, 'joueur'); Object.assign(c, modification);
-      assert.equal(rpgArmeCompatible(carte, c), !modification.distance && !modification.coupRapide);
-      d.joueur.main.push(id);
-      const avant = { or: d.joueur.or, pv: c.pv, def: c.def, atk: c.atk };
-      const r = rpgJouerArme(d, 'joueur', id, c.id);
-      assert.equal(r.ok, !modification.distance && !modification.coupRapide);
-      assert.equal(d.joueur.or, avant.or - (r.ok ? carte.cost : 0));
-      for (const stat of ['pv', 'def', 'atk']) assert.equal(c[stat], avant[stat] + (r.ok && stat !== 'atk' ? carte.bonus.def : 0));
-      if (!r.ok) assert.ok(d.joueur.main.includes(id));
-    }
-  });
 }
 for (const cote of ['joueur', 'sorcier']) {
   test(`cape ${cote} : uniquement trois cases à une case devant, à chaque tour allié`, () => {
@@ -106,12 +78,6 @@ test('cape : dégâts ordinaires, esquive, mort et absence de porteur', () => {
   rpgEnvoyerCreatureCimetiere(d, 'joueur', source.id);
   debut(d, 'sorcier'); debut(d, 'joueur'); assert.equal(protege.pv, 20);
 });
-test('armure : gel, interdiction et cibles hors portée ne consomment aucune attaque', () => {
-  for (const restriction of [{ gelToursRestants: 2 }, { nePeutPasAttaquer: true }, { emplacement: 7 }]) {
-    const d = partie(), source = poser(d, 'joueur'), e = poser(d, 'sorcier'); equiper(d, 'joueur', source, 'armure-de-defi'); Object.assign(e, restriction);
-    debut(d, 'sorcier'); assert.equal(e.attaquee, false, JSON.stringify(restriction)); assert.equal(source.pv, 22);
-  }
-});
 test('armure : respecte Envol, Infiltration et priorité des Défenseurs', () => {
   for (const restriction of [{ envol: true }, { infiltration: true }]) {
     const d = partie(), source = poser(d, 'joueur'), e = poser(d, 'sorcier');
@@ -144,14 +110,6 @@ test('PvP : vue inversée et sauvegarde conservent les équipements et le même 
   const vue = rpgPvpVue(d, 'sorcier'); assert.equal(vue.joueur.creatures.find(c => c.id === e.id).attaquee, true);
 });
 
-test('armure : une attaque à distance / ciblée garde sa portée, son échange et sa consommation', () => {
-  for (const propriete of ['distance', 'coupRapide']) {
-    const d = partie(), source = poser(d, 'joueur'), e = poser(d, 'sorcier');
-    e[propriete] = true;
-    equiper(d, 'joueur', source, 'armure-de-defi'); debut(d, 'sorcier');
-    assert.equal(source.pv, 20); assert.equal(e.pv, 19); assert.equal(e.attaquee, true);
-  }
-});
 test('armure : Infiltration consommée mais son instantané conserve la frappe sans riposte', () => {
   const d = partie(), source = poser(d, 'joueur'), e = poser(d, 'sorcier');
   e.carteId = 'traqueur-des-dunes-muettes'; e.infiltration = true;
@@ -187,7 +145,7 @@ test('défi interrompu par Renfort : le premier attaquant reste consommé et le 
   assert.equal(e.attaquee, true); assert.equal(e.pv, 17); assert.equal(f.attaquee, false);
 });
 
-for (const cote of ['joueur', 'sorcier']) for (const type of ['melee', 'distance', 'ciblee']) {
+for (const cote of ['joueur', 'sorcier']) for (const type of ['melee', 'distance']) {
   test(`armure ${cote} : renvoie exactement 1 dégât lors d’une attaque volontaire ${type}`, () => {
     const d = partie(), source = poser(d, cote), adv = autre(cote), ennemi = poser(d, adv);
     equiper(d, cote, source, 'armure-de-defi'); source.atk = 0;

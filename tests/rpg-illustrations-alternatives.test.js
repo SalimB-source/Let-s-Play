@@ -20,6 +20,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { equipementRetire } from '../src/games/rpgEquipementsRetires.js';
+import { sortTransfere } from '../src/games/rpgSortsTransferes.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -93,7 +95,7 @@ test('le catalogue des illustrations alternatives : une entrée par carte, aucun
   }
   // Le catalogue des cartes jouables ne contient aucune alternative en double.
   const ids = new Set(RPG_DUEL_CARDS.map((carte) => carte.id));
-  for (const carteId of vues) assert.ok(ids.has(carteId), `${carteId} est une carte jouable`);
+  for (const carteId of vues) assert.ok(ids.has(carteId) || sortTransfere(carteId) || equipementRetire(carteId), `${carteId} est une carte jouable, ou retirée du jeu`);
 });
 
 test('l’ancien Tojiro du jeu reste archivé comme illustration achetable, sans retoucher sa peinture', () => {
@@ -136,7 +138,11 @@ test('l’échelle : une illustration tous les quatre niveaux, de 4 au plafond',
 
 test('la boutique : tout le reste, au prix de la rareté de la carte', () => {
   const total = RPG_ILLUSTRATIONS_ALTERNATIVES.length;
-  assert.equal(ALTERNATIVES_DE_L_ECHELLE.length + ALTERNATIVES_DE_BOUTIQUE.length, total,
+  // Une carte retirée du jeu garde sa peinture en réserve, mais ne se vend plus.
+  const retirees = RPG_ILLUSTRATIONS_ALTERNATIVES.filter((entree) => entree.source === 'boutique'
+    && (sortTransfere(entree.carteId) || equipementRetire(entree.carteId))).length;
+  assert.ok(ALTERNATIVES_DE_BOUTIQUE.every((entree) => !sortTransfere(entree.carteId) && !equipementRetire(entree.carteId)));
+  assert.equal(ALTERNATIVES_DE_L_ECHELLE.length + ALTERNATIVES_DE_BOUTIQUE.length, total - retirees,
     'chaque illustration a une source, et une seule');
   assert.ok(ALTERNATIVES_DE_BOUTIQUE.length > 0, 'la boutique a de quoi vendre');
 
@@ -226,33 +232,6 @@ test('la fiche se relit par identifiant de carte, et son URL pointe sous public/
   assert.equal(nomDeLaCarte(entree.carteId), cardById(entree.carteId).name);
 });
 
-test('le Catalogue monte la vignette alternative et la fiche ouvre sa vitrine', () => {
-  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  assert.match(page, /function CarteIllustrationAlternative\(/,
-    'le composant de la vignette existe');
-  assert.match(page, /<CarteIllustrationAlternative[\s\S]{0,120}niveau=\{niveauOnglet\}/,
-    'la fiche du catalogue le monte avec le niveau du joueur');
-  assert.match(page, /data-alternative-source=\{alternative\.source\}/,
-    'la vignette dit d’où vient la peinture : échelle ou boutique');
-  assert.match(page, /alternativesRestantes\(niveauOnglet\)/,
-    'l’en-tête du catalogue compte les illustrations gagnées');
-  assert.match(page, /ALTERNATIVES_DE_BOUTIQUE\.filter/,
-    'l’en-tête compte aussi les acquisitions de la boutique');
-  // Le libellé demandé pour l'échelle, mot pour mot.
-  assert.match(page, /Gagnez cette carte en montant au niveau/,
-    'l’échelle s’annonce « Gagnez cette carte en montant au niveau N »');
-  // Aucune image n'est chargée pour une tuile d'échelle non gagnée : la
-  // récompense se mérite. La boutique, elle, est une devanture.
-  assert.match(page, /const montreImage = alternative\.source === 'boutique' \|\| ouverte;/,
-    'la boutique montre ce qu’elle vend, l’échelle cache ce qu’elle donnera');
-
-  // La vitrine vit dans la fiche, avec son bouton d'achat et sa bascule.
-  assert.match(page, /function VitrineIllustration\(/, 'la vitrine existe');
-  assert.match(page, /data-vitrine-acheter=\{alternative\.prix\}/, 'la vitrine porte le bouton d’achat');
-  assert.match(page, /data-vitrine-basculer=\{affichee \? 'retirer' : 'afficher'\}/, 'la vitrine bascule l’affichage sur la carte');
-  assert.match(page, /<VitrineIllustration[\s\S]{0,200}niveau=\{niveau\}/, 'la fiche passe le niveau à la vitrine');
-});
-
 test('la preview en jeu ne montre aucune vitrine d’illustration alternative', () => {
   const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
 
@@ -271,15 +250,15 @@ test('la preview en jeu ne montre aucune vitrine d’illustration alternative', 
   const blocJeu = page.match(
     /\{apercuCatalogue && \(\s*<ApercuCarteCatalogue[\s\S]*?\/>\s*\)\}/g,
   ) ?? [];
-  assert.equal(blocJeu.length, 3, 'trois fiches : catalogue, collection et table');
+  assert.equal(blocJeu.length, 2, 'deux fiches : la collection et la table');
   const ficheEnJeu = blocJeu.filter((bloc) => bloc.includes('avecVitrine={false}'));
   assert.equal(ficheEnJeu.length, 1, 'une seule fiche tourne en jeu, et elle coupe la vitrine');
   assert.doesNotMatch(ficheEnJeu[0], /onAcheterIllustration/, 'la fiche en jeu ne reçoit pas le rappel d’achat');
   assert.doesNotMatch(ficheEnJeu[0], /onBasculerIllustration/, 'la fiche en jeu ne reçoit pas le rappel de bascule');
 
-  // Les fiches hors jeu — catalogue et collection — gardent la leur.
+  // La fiche hors jeu garde la sienne.
   const fichesHorsJeu = blocJeu.filter((bloc) => !bloc.includes('avecVitrine={false}'));
-  assert.equal(fichesHorsJeu.length, 2, 'catalogue et collection gardent la vitrine');
+  assert.equal(fichesHorsJeu.length, 1, 'la collection garde la vitrine');
   for (const fiche of fichesHorsJeu) {
     assert.match(fiche, /onAcheterIllustration=\{acheterIllustration\}/,
       'hors jeu, la fiche garde son bouton d’achat');

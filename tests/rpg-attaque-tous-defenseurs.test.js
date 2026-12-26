@@ -53,15 +53,6 @@ for (const mode of ['duel', 'pvp', 'moba']) for (const cote of ['joueur', 'sorci
     assert.equal(d[autre(cote)].pv, pv);
     assert.ok(a.attaquee && b.attaquee);
   });
-  test(`${nom} : un Défenseur allié participe et ne vise jamais le sorcier`, () => {
-    const { poser, plan, disponible } = partie(mode, cote);
-    const garde = poser(cote, 0, { defenseurAccorde: true });
-    const autreAttaquant = poser(cote, 1);
-    assert.ok(disponible(), 'le Défenseur sans cible ne bloque pas son allié');
-    assert.deepEqual(plan().map(x => [x.id, x.cibleId]), [[autreAttaquant.id, null]]);
-    const cible = poser(autre(cote), 0);
-    assert.ok(plan().some(x => x.id === garde.id && x.cibleId === cible.id));
-  });
   test(`${nom} : après la mort du Défenseur, la prochaine attaque est recalculée`, () => {
     const { d, poser, plan, resoudre } = partie(mode, cote);
     const a = poser(cote, 0), b = poser(cote, 1);

@@ -17,7 +17,7 @@ import { carteEnPlayset } from '../src/games/rpgCollection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cardById, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
+import { RPG_DUEL_CARDS, cardById, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
 import { creerArbitre, etatInitial, OUBLIS_AVANT_ABANDON } from '../src/server/sablierArbitre.js';
 import { RPG_PVP_HORLOGES } from '../src/games/rpgPvp.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
@@ -175,7 +175,9 @@ test('un deck invalide ou non possédé est refusé à l’ouverture', async () 
   assert.equal(catalogue.ok, true);
 
   // Un deck composé de cartes non possédées est refusé…
-  const compose = [...DECK_A.slice(0, DECK_A.length - 1), DECK_B.at(-1)];
+  const intrus = RPG_DUEL_CARDS.find((carte) => !DECK_A.includes(carte.id) && !carteEnPlayset(carte.id)
+    && rpgValiderDeck([...DECK_A.slice(0, -1), carte.id]).ok);
+  const compose = [...DECK_A.slice(0, -1), intrus.id];
   const vole = await api(monde, HOTE, { action: 'ouvrir', deck: compose, visibilite: 'lien' });
   assert.equal(vole.ok, false);
   assert.equal(vole.raison, 'deck-non-possede');
@@ -569,8 +571,8 @@ test('expiration PvP : le défenseur passe l’effet ciblé, puis la fenêtre de
   const d = ligne.etat;
   d.joueur.manaChoixEnAttente = false;
   d.sorcier.manaChoixEnAttente = false;
-  d.joueur.creatures.push({ id: 'source-test', carteId: 'maitre-du-marteau', atk: 3, pv: 3, pvMax: 3 });
-  d.sorcier.creatures.push({ id: 'cible-test', carteId: 'chien-du-guet', atk: 1, pv: 8, pvMax: 8 });
+  d.joueur.creatures.push({ id: 'source-test', carteId: 'maitre-du-marteau', atk: 3, pv: 3, pvMax: 3, emplacement: 0 });
+  d.sorcier.creatures.push({ id: 'cible-test', carteId: 'chien-du-guet', atk: 1, pv: 8, pvMax: 8, emplacement: 0 });
   d.effetCreatureEnAttente = {
     cote: 'joueur', carteId: 'maitre-du-marteau', entiteId: 'source-test', cibleId: 'cible-test', type: 'arrivee',
   };
@@ -633,30 +635,13 @@ test('le serveur refuse les decks tricolores à l’ouverture et à la jonction'
   assert.equal(ancienRefuse.raison, 'deck-invalide');
 });
 
-for (const camp of ['joueur', 'sorcier']) test(`expiration PvP : choix de renfort obligatoire résolu pour ${camp}`, async () => {
-  const monde = creerMonde();
-  const { code } = await duelEnCours(monde);
-  const ligne = monde.magasin.duels.get(code), d = ligne.etat;
-  d.tour = camp; d[camp].main = ['appel-des-marees']; d[camp].deck = ['chien-du-guet','cotre-de-course'];
-  d[camp].manaChoixEnAttente = false;
-  const { rpgPvpAppliquer } = await import('../src/games/rpgPvp.js');
-  assert.ok(rpgPvpAppliquer(d, camp, { type: 'jouer-carte', carteId: 'appel-des-marees' }).ok);
-  const seq = ligne.seq;
-  monde.horloge.t += RPG_PVP_HORLOGES.live + 1000;
-  const resultat = await api(monde, camp === 'joueur' ? HOTE : INVITE, { action: 'etat', code });
-  assert.equal(resultat.seq, seq + 1);
-  assert.equal(monde.magasin.duels.get(code).etat.renfortChoixEnAttente, null);
-  assert.equal(monde.magasin.duels.get(code).etat[camp].creatures[0].carteId, 'cotre-de-course');
-  assert.equal(monde.magasin.duels.get(code).etat.retards[camp], 1);
-});
-
 test('expiration PvP : un ancien combat collectif avec blocage obligatoire ne bloque pas la partie', async () => {
   const { rpgJouerCreature } = await import('../src/games/rpgDuel.js');
   const monde=creerMonde(); const {code}=await duelEnCours(monde);
   await jouerTour(monde,HOTE,code); await jouerTour(monde,INVITE,code);
   const ligne=monde.magasin.duels.get(code), d=ligne.etat;
   for (const cote of ['joueur','sorcier']) {
-    d.tour=cote;d[cote].manaChoixEnAttente=null;d[cote].main=['chien-du-guet'];d[cote].invocationNormaleJouee=false;
+    d.tour=cote;d[cote].manaChoixEnAttente=null;d[cote].main=['chien-du-guet'];d[cote].or=10;
     const r=rpgJouerCreature(d,cote,'chien-du-guet');assert.ok(r.ok,JSON.stringify(r));r.entite.ready=true;r.entite.malInvocation=false;
   }
   d.tour='joueur';d.phase='blocage';d.fenetreReponse=true;
@@ -729,7 +714,7 @@ test('PvP : le ring du Défi du Jarl prolonge la pause de son activation', async
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
   for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
   const poser = (camp, carteId) => {
-    d.tour = camp; d[camp].main = [carteId]; d[camp].invocationNormaleJouee = false;
+    d.tour = camp; d[camp].main = [carteId]; d[camp].or = 10;
     const r = rpgJouerCreature(d, camp, carteId);
     assert.ok(r.ok, JSON.stringify(r)); r.entite.malInvocation = false; return r.entite;
   };

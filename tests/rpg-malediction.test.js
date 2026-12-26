@@ -13,9 +13,9 @@ import {
   rpgBlesserCreature,
   rpgEmplacementsChamp,
   rpgFinDeTour,
-  rpgJouerCreature,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature } from './helpers/rpg-scene.js';
 import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import {
@@ -55,10 +55,8 @@ test('La Barbe Noire est un 4/5 fixe qui imprime Malédiction -2/-0', () => {
   assert.deepEqual([noire.cost, noire.atk, noire.def], [5, 4, 5]);
   assert.equal(noire.defenseur, true, 'elle garde le rempart');
   assert.equal(noire.abordage, 4, 'et son Abordage 4');
-  assert.equal(noire.insaisissable, true, 'et le dédoublement');
   assert.equal(noire.alternance, undefined, 'les Deux Visages ont quitté la fiche');
   assert.deepEqual(noire.malediction, { atk: 2, def: 0 });
-  assert.match(noire.name, /malédiction/i, 'le nom ne parle plus des deux visages');
   assert.match(noire.text, /Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2\/-0/);
   assert.doesNotMatch(noire.text, /Deux Visages|change de visage|l’homme|la légende/,
     'plus aucune trace de l’ancien effet');
@@ -66,7 +64,7 @@ test('La Barbe Noire est un 4/5 fixe qui imprime Malédiction -2/-0', () => {
 
 test('le mot-clé Malédiction remplace Deux Visages dans les pastilles et le glossaire', () => {
   const noire = cardById('la-barbe-noire');
-  assert.deepEqual(libelles(), ['Défenseur', 'Abordage 4', 'Malédiction 2']);
+  assert.deepEqual(libelles(), ['Défenseur', 'Abordage 4', 'Contre-attaque', 'Malédiction 2', 'Bouclier']);
   assert.equal(iconePourLigne(noire,
     'Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0.'),
     'malediction');
@@ -87,7 +85,7 @@ test('la Malédiction ignore les cases vides : tout le camp adverse est touché'
   // Deux créatures adverses aux deux bouts de la rangée, trois cases vides
   // entre elles — l'Aura ne les verrait pas, la Malédiction si.
   const gauche = poser(duel, 'sorcier', 'faucon-du-zenith', 0);
-  const droite = poser(duel, 'sorcier', 'anqa-des-braises', 4);
+  const droite = poser(duel, 'sorcier', 'anqa-des-braises', 3);
   gauche.bouclier = 0; // isoler la Malédiction sans la parade native du Faucon
   const atkGauche = gauche.atk;
   const atkDroite = droite.atk;
@@ -98,7 +96,7 @@ test('la Malédiction ignore les cases vides : tout le camp adverse est touché'
   const noire = poser(duel, 'joueur', 'la-barbe-noire', 2);
   assert.equal(noire.enCale, null, 'coût 5 : personne n’est pris par l’Abordage 4');
   assert.equal(gauche.atk, atkGauche - 2, 'la créature de la case 0 est maudite');
-  assert.equal(droite.atk, atkDroite - 2, 'celle de la case 4 aussi, malgré la distance');
+  assert.equal(droite.atk, atkDroite - 2, 'celle de la case 3 aussi, malgré la distance');
   assert.equal(mien.atk, atkMien, 'le camp de la source est épargné');
   assert.equal(noire.atk, 4, 'la source ne se maudit pas elle-même');
   assert.ok(duel.log.some((ligne) => ligne.startsWith('Malédiction :')),
@@ -111,7 +109,7 @@ test('une arrivée après la source est maudite ; la mort de la source lève tou
   ancien.bouclier = 0;
   const noire = poser(duel, 'joueur', 'la-barbe-noire', 0);
   assert.equal(ancien.atk, 1, '3/3 → 1/3');
-  const nouveau = poser(duel, 'sorcier', 'ifrit-des-ergs', 4);
+  const nouveau = poser(duel, 'sorcier', 'ifrit-des-ergs', 3);
   assert.equal(nouveau.atk, 3, '5/3 → 3/3 : l’arrivée est maudite dès la pose');
   // Un petit corps : le plancher de 0 est respecté, la défense ne bouge pas.
   const petit = poser(duel, 'sorcier', 'tercio-de-cuivre', 2);
@@ -131,7 +129,7 @@ test('deux sources cumulent ; en retirer une ne rend que son malus', () => {
   adverse.bouclier = 0;
   const premiere = poser(duel, 'joueur', 'la-barbe-noire', 0);
   assert.equal(adverse.atk, 1, 'une source : -2');
-  const seconde = poser(duel, 'joueur', 'la-barbe-noire', 4);
+  const seconde = poser(duel, 'joueur', 'la-barbe-noire', 3);
   assert.equal(adverse.atk, 0, 'deux sources : -4, plancher à 0');
   assert.equal(premiere.atk, 4, 'les deux sources restent intactes dans leur camp');
   assert.equal(seconde.atk, 4);

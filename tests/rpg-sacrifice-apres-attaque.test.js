@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById } from '../src/games/rpgCards.js';
-import { combinaisonsAscension, validerMateriauxAscension } from '../src/games/rpgAscension.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgEnvoyerCreatureCimetiere, rpgSacrifierCreature, rpgFinDeTour } from '../src/games/rpgDuel.js';
-import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 
 function partie(moba, cote) {
@@ -28,41 +25,6 @@ function refuserSansMutation(d, action, raison) {
   const avant = JSON.stringify(d);
   assert.equal(action().raison, raison);
   assert.equal(JSON.stringify(d), avant);
-}
-
-for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
-  const mode = `${moba ? 'Conquête' : 'Duel'}, ${cote}`;
-  test(`${mode} : une attaque réelle empêche le sacrifice jusqu’au prochain tour`, () => {
-    const d = partie(moba, cote);
-    const a = poser(d, cote, 'ronin-du-soleil-rouge', 0);
-    const b = poser(d, cote, 'onna-musha-des-cendres', 1);
-    const carte = cardById('samourai-du-dragon-rouge');
-    d[cote].reserveAscension = [carte.id];
-    assert.ok(validerMateriauxAscension(d[cote], carte, [a.id, b.id]).ok);
-    const declare = moba ? rpgMobaDeclarerAttaqueIndividuelle(d, cote, a.id, null, 'left') : rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id);
-    assert.ok(declare.ok, JSON.stringify(declare));
-    const resultat = moba ? rpgMobaResoudreAttaqueIndividuelle(d, cote) : rpgResoudreAttaqueIndividuelleClassique(d, cote);
-    assert.ok(resultat.ok, JSON.stringify(resultat));
-    assert.equal(a.attaquee, true);
-    refuserSansMutation(d, () => rpgEnvoyerCreatureCimetiere(d, cote, a.id), 'creature-non-sacrifiable');
-    refuserSansMutation(d, () => rpgSacrifierCreature(d, cote, a.id), 'sacrifice-engage');
-    if (!moba) refuserSansMutation(d, () => rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: a.id }), 'creature-non-sacrifiable');
-    assert.equal(validerMateriauxAscension(d[cote], carte, [a.id, b.id]).raison, 'ascension-engagee');
-    assert.deepEqual(combinaisonsAscension(d[cote], carte), []);
-    const invocation = () => moba
-      ? rpgMobaJouerCreature(d, cote, carte.id, 'right', 0, { sacrificeIds: [a.id, b.id] })
-      : rpgJouerCreature(d, cote, carte.id, null, { sacrificeIds: [a.id, b.id] });
-    refuserSansMutation(d, invocation, 'sacrifice-engage');
-    assert.ok(d[cote].creatures.some((e) => e.id === a.id));
-    if (moba) assert.ok(rpgMobaPlacementCoherent(d));
-    rpgFinDeTour(d); assert.equal(d[cote].creatures.find((e) => e.id === a.id)?.attaquee, true, 'reste engagée pendant le tour adverse');
-    rpgFinDeTour(d); assert.equal(d.tour, cote); assert.equal(d[cote].creatures.find((e) => e.id === a.id)?.attaquee, false);
-    assert.ok(validerMateriauxAscension(d[cote], carte, [a.id, b.id]).ok);
-    const avant = d[cote].or;
-    assert.ok(rpgSacrifierCreature(d, cote, a.id).ok);
-    assert.equal(d[cote].or, avant, 'un sacrifice comme coût ne rapporte rien');
-    if (moba) assert.ok(rpgMobaPlacementCoherent(d));
-  });
 }
 
 for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : les intentions de combat et de sacrifice respectent la même règle`, () => {

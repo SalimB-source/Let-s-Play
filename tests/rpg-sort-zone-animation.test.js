@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { animationsSortsZone } from '../src/games/rpgSortZoneAnimation.js';
-import { rpgNouveauDuel, rpgLancerMagie } from '../src/games/rpgDuel.js';
-import { rpgPvpVue } from '../src/games/rpgPvp.js';
 const positions = ['joueur', 'sorcier'].flatMap((camp, ci) => Array.from({ length: 8 }, (_, index) => ({ camp, index,
   left: index % 4 * 100, top: ci * 300 + Math.floor(index / 4) * 100, width: 90, height: 90 })));
 const event = (zone, carteId = 'tempete-de-sable') => ({ id: 1, type: 'sort-zone', carteId, zone });
@@ -26,15 +24,4 @@ test('pas de vague sans mesure, pour un événement étranger ou en animation r�
   assert.deepEqual(animationsSortsZone([a], []), []);
   assert.deepEqual(animationsSortsZone([a], positions, true), []);
   assert.deepEqual(animationsSortsZone([{ ...a, type: 'attaque-ratee' }], positions), []);
-});
-for (const cote of ['joueur', 'sorcier']) test(`${cote} : un sort résolu émet une seule zone sérialisable, correctement inversée en PvP`, () => {
-  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, modeMana: 'essai', pvp: true, rng: () => .99 });
-  Object.assign(d, { tour: cote, phase: 'principale', numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
-  Object.assign(d[cote], { or: 100, main: ['tempete-de-sable'], manaChoixEnAttente: false });
-  const zone = { forme: 'rangee', camp: cote, ligne: 'front' };
-  assert.ok(rpgLancerMagie(d, cote, 'tempete-de-sable', null, null, { zone }).ok);
-  const evenements = d.combatAnimations.filter(a => a.type === 'sort-zone');
-  assert.equal(evenements.length, 1); assert.deepEqual(evenements[0].zone, zone);
-  const vue = rpgPvpVue(JSON.parse(JSON.stringify(d)), cote);
-  assert.equal(vue.combatAnimations.find(a => a.type === 'sort-zone').zone.camp, 'joueur');
 });

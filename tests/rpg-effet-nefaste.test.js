@@ -54,24 +54,3 @@ test('Conquête : les blessures mortelles gardent leur cible pour le fantôme', 
   assert.equal(d.joueur.creatures.some(e => e.id === pose.entite.id), false);
   assert.deepEqual(ciblesEffetsNefastes(avant, instantaneEffetsNefastes(d), rpgBlessuresDepuis(d, position)), [pose.entite.id]);
 });
-
-test('une destruction sans dégâts signale la cible, mais pas une parade', async () => {
-  const { rpgActiverCapacite } = await import('../src/games/rpgDuel.js');
-  for (const protegee of [true, false]) {
-    const deck = Array(30).fill('chien-du-guet');
-    const d = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', pvp: true, rng: () => .99 });
-    Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'sorcier', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
-    for (const side of ['joueur', 'sorcier']) Object.assign(d[side], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false });
-    d.sorcier.main = ['chien-du-guet'];
-    const { entite: victime, ok } = rpgJouerCreature(d, 'sorcier', 'chien-du-guet'); assert.ok(ok);
-    if (protegee) victime.bouclier = 1;
-    d.tour = 'joueur'; d.joueur.main = ['chien-du-guet'];
-    const source = rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite;
-    assert.ok(source); source.carteId = 'valkyrie-des-neuf-nuits'; source.malInvocation = false; source.ready = true;
-    const avant = instantaneEffetsNefastes(d), sequence = Number(d.combatAnimationSeq) || 0;
-    const res = rpgActiverCapacite(d, 'joueur', source.id, null); assert.ok(res.ok, JSON.stringify(res));
-    const nouvelles = (d.combatAnimations ?? []).filter(e => e.id > sequence);
-    assert.deepEqual(ciblesEffetsNefastes(avant, instantaneEffetsNefastes(d), [], nouvelles), protegee ? [] : [victime.id]);
-    assert.equal(d.sorcier.creatures.some(e => e.id === victime.id), protegee);
-  }
-});

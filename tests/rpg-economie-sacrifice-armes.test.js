@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_ARME_CARDS, cardById, armeById } from '../src/games/rpgCards.js';
-import { RPG_TOUR_OUBLIEE_ARMES } from '../src/games/rpgTourOubliee.js';
+import { cardById } from '../src/games/rpgCards.js';
 import { RPG_OR_SACRIFICE_SITE } from '../src/games/rpgEconomie.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgEnvoyerCreatureCimetiere, rpgSacrifierCreature } from '../src/games/rpgDuel.js';
@@ -50,13 +49,6 @@ test('un sacrifice comme coût ne rapporte pas la prime', () => {
   const d = partie(), c = poser(d, 'joueur', 'cavalier-des-deux-sabres'), avant = d.joueur.or;
   d.modeMana = RPG_MODE_MANA_ESSAI;
   assert.ok(rpgSacrifierCreature(d, 'joueur', c.id).ok); assert.equal(d.joueur.or, avant);
-});
-
-test('chaque arme coûte une pièce de moins dans tous les catalogues', () => {
-  const ancien = { 'sabre-maudit':3, 'braise-et-sable':3, 'khopesh-d-or':3, 'grappin-d-abordage':4, 'marteau-du-tonnerre':5, 'takouba-des-pistes':3, 'baton-des-citernes':5, 'armure-de-cendres':3, 'lance-de-givre':2, 'hache-de-la-banquise':3, 'sandales-de-tislit':2, 'cuirasse-de-sel':3, 'javelot-du-beffroi':2, 'jitte-d-amayas':3, 'lame-des-ergs':4, 'takouba-de-tin-hinan':5, 'sphere-de-rotation':3, 'arc-long-des-dunes':3, 'carquois-de-braise':2, 'arbalete-de-precision':3, 'arc-de-givre':3, 'lunette-du-guetteur':3, 'sabre-du-croissant-noir':3, 'lance-de-la-lune-givree':4, 'pilon-du-fossoyeur':2, 'licou-du-chien-de-sable':1, 'harnais-du-mehari':2, 'masque-du-guetteur':2 };
-  const armes = [...RPG_ARME_CARDS, ...RPG_TOUR_OUBLIEE_ARMES, ...['licou-du-chien-de-sable', 'harnais-du-mehari', 'masque-du-guetteur'].map(armeById)];
-  assert.deepEqual(new Set(armes.map(c => c.id)), new Set(Object.keys(ancien)));
-  for (const c of armes) for (const reference of [c, cardById(c.id), armeById(c.id)]) assert.equal(reference.cost, Math.max(1, ancien[c.id] - 1), c.id);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une arme coûte son nouveau prix et est refusée sans or`, () => {

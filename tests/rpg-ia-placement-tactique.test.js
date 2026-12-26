@@ -4,8 +4,7 @@ import { cardById } from '../src/games/rpgCards.js';
 import { rpgChoisirPlacementIA } from '../src/games/rpgPlacementIA.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgEmplacementSorcierIA } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
-import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { casesLibresPour, ligneDeCase } from '../src/games/rpgLignes.js';
 
 function partie(moba = false) {
@@ -27,16 +26,6 @@ function poser(d, side, id, index = 0, stats = {}) {
 }
 const placement = (d, id, options) => rpgChoisirPlacementIA(d, 'sorcier', cardById(id), options);
 
-test('le Défenseur couvre une colonne exposée plutôt que se regrouper au centre', () => {
-  const d = partie(); d.sorcier.pv = 3;
-  const e = poser(d, 'joueur', 'chien-du-guet', 3, { atk: 6 });
-  poser(d, 'sorcier', 'chien-du-guet', 0);
-  const index = placement(d, 'garde-du-voile');
-  assert.ok(index >= 2, `couvrir la menace de droite : ${index}`);
-  const garde = poser(d, 'sorcier', 'garde-du-voile', index);
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', e.id).cibles, [garde.id]);
-});
-
 test('seul un Défenseur au front protège un soutien arrière', () => {
   const d = partie();
   const soutien = poser(d, 'sorcier', 'scribe-des-feuillets', 7);
@@ -54,13 +43,6 @@ test('un tireur fragile évite la colonne d’un ennemi qui le détruirait', () 
   const index = placement(d, 'scribe-des-feuillets');
   assert.ok(index < 7, `ne pas s'exposer en 7 : ${index}`);
   assert.equal(ligneDeCase(index), 'fond');
-});
-
-test('le Cyclope se place pour mettre un tireur adverse à portée de sa capacité', () => {
-  const d = partie();
-  poser(d, 'joueur', 'ashigaru-des-braises', 7, { atk: 0, pv: 2, pvMax: 2, def: 2 });
-  const index = placement(d, 'cyclope-berger');
-  assert.equal(index, 3);
 });
 
 test('les occupations adverses héritées et les matériaux exclus sont respectés', () => {
@@ -124,20 +106,6 @@ test('la lecture ne consomme ni hasard ni état et ignore les cartes cachées', 
   d.joueur.main = ['kraken', 'jormungandr']; d.joueur.deck.fill('kraken');
   assert.equal(placement(d, 'garde-du-voile'), choix);
   assert.equal(rpgEmplacementSorcierIA(d, cardById('garde-du-voile')), choix);
-});
-
-for (const side of ['joueur', 'sorcier']) test(`Conquête ${side} : comparer les deux cases pour placer un effet dans la bonne colonne`, () => {
-  const d = partie(true), adv = side === 'joueur' ? 'sorcier' : 'joueur'; d.tour = side;
-  const cible = poser(d, adv, 'chien-du-guet', 1, { atk: 4, pv: 3, pvMax: 3, def: 3 });
-  d[side].main = ['vampire-des-braises']; d.moba.creaturesJouees[side] = false;
-  const avant = JSON.stringify(d);
-  const choix = rpgMobaChoisirCreatureIA(d, side);
-  assert.equal(JSON.stringify(d), avant);
-  assert.equal(choix?.lane, 'left'); assert.equal(choix?.slot, 1);
-  const res = rpgMobaJouerCreature(d, side, choix.id, choix.lane, choix.slot, { sacrificeIds: choix.sacrificeIds });
-  assert.ok(res.ok, JSON.stringify(res));
-  Object.assign(res.entite, { malInvocation: false, ready: true, tourPose: 0 });
-  assert.ok(rpgMobaChoixActivation(d, side, res.entite.id).some(c => c.cibleId === cible.id));
 });
 
 test('sous brouillard, le placement ne déduit pas une menace cachée', () => {

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { decouperLien, estLigneDeLien } from '../src/games/rpgLienTexte.js';
-import { EFFETS_SPRITE, iconePourLigne } from '../src/games/effetIcons.js';
+import { EFFETS_SPRITE } from '../src/games/effetIcons.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rulesCss = fs.readFileSync(path.join(ROOT, 'src/games/rpg-card-rules.css'), 'utf8');
@@ -45,42 +45,6 @@ test('le découpage isole la phrase de Lien, et rien d’autre', () => {
   assert.deepEqual(decouperLien('Piochez une carte.'), [{ texte: 'Piochez une carte.', lien: false }]);
   assert.equal(estLigneDeLien('Avec Le Kraken en jeu : -2/-3 au lieu de -1/-2.'), true);
   assert.equal(estLigneDeLien('Avec un sourire, il pioche.'), false);
-});
-
-test('les trente Liens se découpent, en une seule phrase, à la fin du texte', () => {
-  assert.equal(cartesLiees.length, 30, 'le catalogue porte trente Liens');
-  for (const carte of cartesLiees) {
-    const morceaux = decouperLien(carte.text);
-    const liens = morceaux.filter((morceau) => morceau.lien);
-    assert.equal(liens.length, 1, `${carte.id} : une seule phrase de Lien`);
-    assert.equal(
-      carte.text.trim().endsWith(liens[0].texte),
-      true,
-      `${carte.id} : la phrase de Lien ferme le texte imprimé`,
-    );
-    assert.equal(
-      morceaux.map((morceau) => morceau.texte).join(' ').replace(/\s+/gu, ' '),
-      carte.text.trim().replace(/\s+/gu, ' '),
-      `${carte.id} : le découpage ne perd aucun mot`,
-    );
-  }
-});
-
-test('une phrase de Lien porte les deux maillons, jamais l’icône d’un effet', () => {
-  for (const carte of cartesLiees) {
-    const ligne = decouperLien(carte.text).find((morceau) => morceau.lien)?.texte;
-    assert.equal(
-      iconePourLigne(carte, ligne),
-      'lien',
-      `${carte.id} : la phrase du Lien a son propre symbole, pas celui d’un effet`,
-    );
-  }
-  // Le reste du texte garde ses icônes : elles ne disent que ce que la carte
-  // fait d'elle-même.
-  const braisier = RPG_DUEL_CARDS.find((carte) => carte.id === 'braisier-du-souk');
-  assert.equal(iconePourLigne(braisier, braisier.text), 'degats');
-  const blizzard = RPG_DUEL_CARDS.find((carte) => carte.id === 'hurlement-du-blizzard');
-  assert.equal(iconePourLigne(blizzard, blizzard.text.split(' Avec ')[0]), 'degats');
 });
 
 test('la phrase de Lien est grise, puis or et grasse quand elle est vraie', () => {

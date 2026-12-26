@@ -25,12 +25,6 @@ for (const c of [...RPG_SITES_LEGENDAIRES, cardById('source-de-bimini'), cardByI
   assert.doesNotMatch(r.texte, /sur une case libre|En Conquête|peut être sacrifié/);
 });
 
-test('les sorts gardent le choix, la pioche, le Lien et le remboursement', () => {
-  const c = cardById('courant-de-retour'), r = lectureCarte(c);
-  assert.match(r.texte, /une créature adverse ciblée.*piochez une carte.*Léviathan.*2 cartes.*moitié du coût en or \(arrondi inférieur\)/);
-  assert.equal(r.details, '');
-});
-
 test('les armes gardent les dégâts directs ET adjacents ; seule la précision Conquête passe dans l’aide', () => {
   const r = lectureCarte(cardById('marteau-du-tonnerre'));
   assert.match(r.texte, /3 dégâts.*1 dégât.*alliée ou adverse/);

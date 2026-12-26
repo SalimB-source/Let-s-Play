@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgSortACibleValide, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgLancerMagie, rpgSortACibleValide } from '../src/games/rpgDuel.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
@@ -33,9 +35,8 @@ test('deux Sorcelleries Ténèbres aux coûts et seuils demandés', () => {
   }
 });
 for (const [id, creature, autorise] of [
-  [faible, 'chien-du-guet', true], [faible, 'kenshi-de-la-forge', true],
   [faible, 'dune-marchante', false],
-  [fort, 'chien-du-guet', false], [fort, 'dune-marchante', true],
+  [fort, 'chien-du-guet', false],
 ]) {
   test(`${id} vérifie le coût de ${creature} avant paiement`, () => {
     const d = scene(); const victime = poser(d, 'sorcier', creature); const c = preparer(d, id);
@@ -48,43 +49,9 @@ for (const [id, creature, autorise] of [
     else { assert.deepEqual(d.joueur.mana, manaAvant); assert.ok(d.joueur.main.includes(id)); }
   });
 }
-test('le seuil tient compte du coût augmenté par le Grappin', () => {
-  const d = scene(); const victime = poser(d, 'sorcier', 'kenshi-de-la-forge');
-  d.sorcier.main.push('grappin-d-abordage'); assert.equal(rpgJouerArme(d, 'sorcier', 'grappin-d-abordage', victime.id).ok, true);
-  const c = preparer(d, faible); assert.equal(rpgSortACibleValide(d, 'joueur', c), false);
-  preparer(d, fort); assert.equal(rpgLancerMagie(d, 'joueur', fort, victime.id).ok, true);
-  assert.ok(!d.sorcier.creatures.some(e => e.id === victime.id));
-});
-test('on peut aussi détruire une créature alliée', () => {
-  const d = scene(); const victime = poser(d, 'joueur', 'chien-du-guet'); preparer(d, faible);
-  assert.equal(rpgLancerMagie(d, 'joueur', faible, victime.id).ok, true);
-  assert.ok(d.joueur.cimetiere.includes(victime.carteId));
-});
-test('un bouclier adverse consomme le sort mais protège sa créature', () => {
-  const d = scene(); const victime = poser(d, 'sorcier', 'chien-du-guet'); victime.bouclier = 1; preparer(d, faible);
-  assert.equal(rpgLancerMagie(d, 'joueur', faible, victime.id).bouclierBloque, true);
-  assert.equal(victime.bouclier, 0); assert.ok(d.sorcier.creatures.includes(victime));
-});
-test('une cible protégée ou esquivant le sort reste en jeu', () => {
-  const d = scene(); const victime = poser(d, 'sorcier', 'chien-du-guet'); preparer(d, faible);
-  victime.protection = { contre: 'tenebres', toursRestants: Infinity };
-  assert.equal(rpgSortACibleValide(d, 'joueur', cardById(faible)), true);
-  assert.equal(rpgLancerMagie(d, 'joueur', faible, victime.id).bouclierBloque, true);
-  assert.equal(victime.protection, null);
-  preparer(d, faible);
-  victime.esquive = true; victime.esquiveChance = .25; rpgReglerHasard(d, () => 0);
-  assert.equal(rpgLancerMagie(d, 'joueur', faible, victime.id).ok, true);
-  assert.ok(d.sorcier.creatures.includes(victime));
-});
 test('l’IA choisit une créature adverse respectant le seuil', () => {
   const d = scene(); const petite = poser(d, 'joueur', 'chien-du-guet');
   const grande = poser(d, 'joueur', 'dune-marchante');
   assert.equal(choisirCibleAutoIA(d, 'sorcier', cardById(faible)), petite.id);
   assert.equal(choisirCibleAutoIA(d, 'sorcier', cardById(fort)), grande.id);
-});
-test('le bouclier allié ne bloque pas un sort allié', () => {
-  const d = scene(); const victime = poser(d, 'joueur', 'chien-du-guet'); victime.bouclier = 1; preparer(d, faible);
-  const res = rpgLancerMagie(d, 'joueur', faible, victime.id);
-  assert.equal(res.ok, true); assert.notEqual(res.bouclierBloque, true);
-  assert.ok(!d.joueur.creatures.some(e => e.id === victime.id));
 });

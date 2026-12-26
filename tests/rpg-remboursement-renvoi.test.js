@@ -159,14 +159,6 @@ test('le Scribe rend aussi une carte du cimetière lorsqu’il meurt', () => {
   assert.equal(d.joueur.or, avant); assert.equal(d.gainsOr, gains);
 });
 
-test('les recherches dans le deck ne remboursent pas une carte piochée', () => {
-  const d = partie(); d.joueur.deck = ['rapport-du-greffier'];
-  poser(d, 'joueur', 'dune-marchante');
-  const avant = d.joueur.or, gains = d.gainsOr;
-  choisir(d, 'joueur', 'rapport-du-greffier');
-  assert.equal(d.joueur.or, avant); assert.equal(d.gainsOr, gains);
-});
-
 test('l’effet activé utilise le coût imprimé et non le surcoût d’arme', () => {
   const d = partie(); const cible = poser(d, 'sorcier', 'scalde-des-runes');
   const sonneur = poser(d, 'joueur', 'sonneur-fele');

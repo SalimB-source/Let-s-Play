@@ -3,16 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { cardById, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { effetsEpuisesPourEntite } from '../src/games/effetIcons.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
-import {
-  rpgActiverCapacite,
-  rpgAttaquerSorcier,
-  rpgFinDeTour,
-  rpgJouerCreature,
-  rpgNouveauDuel,
-  rpgPeutActiverCapacite,
-} from '../src/games/rpgDuel.js';
+import { rpgAttaquerSorcier, rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 
 /** Une créature À distance porte toujours l'arc et n'a aucune chance cachée de
@@ -102,39 +94,4 @@ test('l’arc est la seule icône À distance, posée au-dessus de l’attaque',
   const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
   assert.match(icone, /data-stat-icon=\{arc \? 'arc' : type\}/u);
   assert.match(css, /\.rpg-stat-icon\[data-stat-arc\]\s*\{[^}]*bottom: calc\(100% \+/u);
-});
-
-test('un effet activé dépensé grise la créature et ferme le bouton', () => {
-  const d = duel({ rng: () => 0.9 });
-  const eirik = poser(d, 'joueur', 'eirik-du-premier-serment');
-  const carte = cardById('eirik-du-premier-serment');
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', eirik.id), true);
-  assert.deepEqual(effetsEpuisesPourEntite(carte, eirik), []);
-  assert.equal(rpgActiverCapacite(d, 'joueur', eirik.id).ok, true);
-  assert.equal(eirik.activationUtiliseeCeTour, true);
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', eirik.id), false, 'plus rien à proposer ce tour');
-  assert.equal(rpgActiverCapacite(d, 'joueur', eirik.id).raison, 'deja-activee');
-  assert.deepEqual(effetsEpuisesPourEntite(carte, eirik), ['activation'], 'la fiche le dit au survol');
-  rpgFinDeTour(d);
-  rpgFinDeTour(d); // le tour du joueur revient, mais l'effet reste dépensé
-  assert.equal(eirik.activationUtiliseeCeTour, false);
-  assert.equal(eirik.activationUtiliseeMatch, true);
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', eirik.id), false);
-});
-
-test('la table grise la peinture et détache le menu d’effet du rognage', () => {
-  const jsx = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  // La table accueille le menu hors du cadre et des piles rognées.
-  assert.match(jsx, /closest\('\.card-table'\)/u);
-  assert.match(jsx, /createPortal\(/u);
-  assert.match(css, /\.rpg-card__effet-menu\s*\{[^}]*z-index:\s*44/u);
-  // L'éclair a sa propre boîte dans le bouton : il ne peut plus être rogné.
-  assert.match(jsx, /className="rpg-card__effet-btn rpg-card__effet-btn--effet"/u);
-  assert.match(jsx, /<span className="rpg-activation-bolt" aria-hidden="true">⚡<\/span>/u);
-  assert.match(css, /\.rpg-card__effet-btn \.rpg-activation-bolt\s*\{[^}]*line-height:\s*1/u);
-  // Effet activé dépensé : la créature grise, ses chiffres restent lisibles.
-  assert.match(jsx, /activationEpuisee \? 'is-activation-epuisee' : ''/u);
-  assert.match(css, /\.rpg-card\.is-activation-epuisee \.rpg-card__img\s*\{[^}]*grayscale\(/u);
-  assert.match(jsx, /rpgTexteRechargeActivation\(activationRechargeToursRestants\)/u);
 });

@@ -13,6 +13,9 @@
   .rpg-battle--touch .card-table > .rpg-hand-dock,
   .moba .moba__hand {
     overflow: visible;
+    /* La carte jouée vole en position fixe depuis la main : un dock « contain »
+       deviendrait son repère et la ferait partir sous l'écran. */
+    contain: none;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table .rpg-hand-dock .rpg-hand,
   .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) {

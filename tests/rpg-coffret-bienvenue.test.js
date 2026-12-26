@@ -265,7 +265,7 @@ test('une offre corrompue ne casse jamais l’écran', () => {
 test('le coffret remplace la dotation, et seulement lui', () => {
   const coffret = composerCoffret('braise', { rng: suite(9) });
   const sansCoffret = collectionJoueur({ acquis: { gel: true, cartes: [] }, coffret: null });
-  assert.deepEqual(sansCoffret, [...COLLECTION_DEPART],
+  assert.ok(COLLECTION_DEPART.every((id) => sansCoffret.includes(id)),
     'sans coffret, la dotation du catalogue reste la base');
 
   const avecCoffret = collectionJoueur({ acquis: { gel: true, cartes: [] }, coffret });

@@ -1,4 +1,5 @@
 import { equipementRetire } from './rpgEquipementsRetires.js';
+import { sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Les illustrations **alternatives** — les anciennes peintures, gagnées à
  * l'échelle d'XP **ou achetées à la boutique du Catalogue**.
@@ -304,9 +305,11 @@ export const ALTERNATIVES_DE_L_ECHELLE = Object.freeze(
   RPG_ILLUSTRATIONS_ALTERNATIVES.filter((entree) => entree.source === 'echelle'),
 );
 
-/** Les illustrations qui s'achètent, dans l'ordre de la table. */
+/** Les illustrations qui s'achètent, dans l'ordre de la table. Une carte retirée
+ * du jeu n'a plus de fiche où acheter la sienne : elle ne compte pas non plus. */
 export const ALTERNATIVES_DE_BOUTIQUE = Object.freeze(
-  RPG_ILLUSTRATIONS_ALTERNATIVES.filter((entree) => entree.source === 'boutique' && !equipementRetire(entree.carteId)),
+  RPG_ILLUSTRATIONS_ALTERNATIVES.filter((entree) => entree.source === 'boutique'
+    && !equipementRetire(entree.carteId) && !sortTransfere(entree.carteId)),
 );
 
 /** L'index des alternatives par carte : une seule par carte, par construction. */

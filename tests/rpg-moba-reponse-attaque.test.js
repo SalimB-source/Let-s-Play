@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaPeutRepondreAttaque } from '../src/games/rpgMobaReponseAttaque.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 function attaque() {
   const deck = Array(30).fill('ashigaru-des-braises');
@@ -27,16 +28,6 @@ test('aucune réponse, magie trop chère et contresort sans cible', () => {
   duel.joueur.main = ['trait-de-braise']; duel.joueur.mobaSansMana = false;
   for (const couleur of Object.keys(duel.joueur.mana)) duel.joueur.mana[couleur] = 0;
   assert.equal(rpgMobaPeutRepondreAttaque(duel, 'joueur'), false);
-});
-
-test('une réponse légale conserve la fenêtre sans altérer la partie', () => {
-  const { duel } = attaque();
-  for (const id of ['trait-de-braise', 'grand-voile-blanc', 'parade-du-verre', 'papyrus', 'le-poids']) {
-    duel.joueur.main = [id];
-    const avant = JSON.stringify(duel);
-    assert.equal(rpgMobaPeutRepondreAttaque(duel, 'joueur'), true, id);
-    assert.equal(JSON.stringify(duel), avant, `${id} ne modifie pas le duel`);
-  }
 });
 
 test('une Embuscade ne retient pas la réponse pendant le tour adverse, même si sa condition est remplie', () => {

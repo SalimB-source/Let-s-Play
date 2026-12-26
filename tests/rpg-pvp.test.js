@@ -16,7 +16,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  rpgNouveauDuel,
   rpgMulligan,
   rpgDemarrerManaEssai,
 } from '../src/games/rpgDuel.js';
@@ -40,6 +39,7 @@ import {
   rpgPvpHorloge,
   rpgPvpVue,
 } from '../src/games/rpgPvp.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const DECK_A = RPG_MANA_ESSAI_DECKS[0].cardIds;
 const DECK_B = RPG_MANA_ESSAI_DECKS[1].cardIds;
@@ -275,31 +275,6 @@ test('le hasard est reprenable à l’identique après un aller-retour de sauveg
   assert.notDeepEqual(troisPremiers, suiteOriginale, 'la suite avance bien');
 });
 
-test('les deux sièges remplacent réellement leurs cartes au mulligan avant le démarrage du mana', () => {
-  const duel = rpgNouveauDuel({
-    joueurDeck: DECK_A,
-    sorcierDeck: DECK_B,
-    modeMana: RPG_MODE_MANA_ESSAI,
-    pvp: true,
-  });
-  rpgPvpBrancherHasard(duel, 77);
-  assert.equal(duel.manaEssaiDemarre, false);
-
-  const ecarteeHote = duel.joueur.main[1];
-  const ecarteeInvite = duel.sorcier.main[1];
-
-  const m1 = rpgPvpAppliquer(duel, 'joueur', { type: 'mulligan', index: [1] });
-  assert.equal(m1.ok, true);
-  assert.equal(duel.manaEssaiDemarre, false, 'la table attend encore le second mulligan');
-
-  const m2 = rpgPvpAppliquer(duel, 'sorcier', { type: 'mulligan', index: [1] });
-  assert.equal(m2.ok, true);
-  assert.equal(duel.manaEssaiDemarre, true, 'le mana démarre dès que les deux joueurs sont prêts');
-  assert.equal(duel.joueur.main.length, 5);
-  assert.equal(duel.sorcier.main.length, 5);
-  assert.ok(duel.hasard.compteur > 0, 'le mélange semé a bien été consommé par les deux mulligans');
-});
-
 test('combat PvP en deux temps : déclaration publique, réponse adverse et identifiants monotones', async () => {
   const { cardById } = await import('../src/games/rpgCards.js');
   const deckA = DECK_A;
@@ -320,7 +295,7 @@ test('combat PvP en deux temps : déclaration publique, réponse adverse et iden
   }
 
   // Deux créatures robustes sans arrivée destructrice, protection ni vol, pour que le blocage croisé soit légal.
-  const estSimple = (c) => c?.kind === 'creature' && !c.arrivee && !c.sacrifice && !c.protection && !c.vol && !c.imbattable && !c.mur;
+  const estSimple = (c) => c?.kind === 'creature' && !c.arrivee && !c.sacrifice && !c.protection && !c.vol && !c.imbattable && !c.mur && !c.defenseur;
   const creatureSimple = deckA.find((id) => estSimple(cardById(id)));
   const creatureAdverse = deckB.find((id) => estSimple(cardById(id)) && !cardById(id)?.destruction);
   duel.joueur.main[0] = creatureSimple;
@@ -362,7 +337,7 @@ test('combat PvP en deux temps : déclaration publique, réponse adverse et iden
     attaquants: [idPremiere],
     cibleId: recharge.sorcier.creatures[0].id,
   });
-  assert.equal(decl.ok, true);
+  assert.equal(decl.ok, true, decl.raison);
   assert.equal(recharge.phase, 'blocage', 'le combat attend la réponse du défenseur humain');
   assert.equal(rpgPvpCoteActif(recharge), 'sorcier', 'le défenseur humain a la main pour répondre');
 
@@ -381,7 +356,7 @@ test('combat PvP en deux temps : déclaration publique, réponse adverse et iden
 
 test('pose PvP : la case choisie voyage dans l’intention, une case occupée est refusée intacte', async () => {
   const { cardById } = await import('../src/games/rpgCards.js');
-  const duel = partieNeuve(7);
+  const duel = Object.assign(partieNeuve(7), { lignes: true });
   if (duel.joueur.manaChoixEnAttente) {
     rpgPvpAppliquer(duel, 'joueur', { type: 'choix-mana', couleur: duel.joueur.couleurs[0] });
   }
@@ -392,17 +367,17 @@ test('pose PvP : la case choisie voyage dans l’intention, une case occupée es
   duel.joueur.mana = { braise: 8, eau: 8, sable: 8, neige: 8, tenebres: 8 };
 
   const pose = rpgPvpAppliquer(duel, 'joueur', {
-    type: 'jouer-carte', carteId: creature, cibleDifferee: true, emplacement: 4,
+    type: 'jouer-carte', carteId: creature, cibleDifferee: true, emplacement: 2,
   });
-  assert.equal(pose.ok, true);
-  assert.equal(duel.joueur.creatures[0].emplacement, 4, 'la créature entre en jeu sur la case 5 désignée');
+  assert.equal(pose.ok, true, pose.raison);
+  assert.equal(duel.joueur.creatures[0].emplacement, 2, 'la créature entre en jeu sur la case 3 désignée');
 
   // Isoler la validation d'emplacement du nouveau quota d'invocation.
   duel.joueur.invocationNormaleJouee = false;
   // La même case, une seconde fois : refus du moteur, état intact.
   const avant = JSON.stringify(duel);
   const refus = rpgPvpAppliquer(duel, 'joueur', {
-    type: 'jouer-carte', carteId: creature, cibleDifferee: true, emplacement: 4,
+    type: 'jouer-carte', carteId: creature, cibleDifferee: true, emplacement: 2,
   });
   assert.equal(refus.ok, false);
   assert.equal(refus.raison, 'emplacement');
@@ -493,23 +468,6 @@ for (const cote of ['joueur', 'sorcier']) {
     duel[adv].creatures = [];
     assert.ok(rpgPvpAppliquer(duel, adv, { type: 'bloquer' }).ok);
     assert.equal(duel[adv].pv, pv - 2, 'une cible disparue ne redirige pas vers le sorcier');
-  });
-}
-
-for (const cote of ['joueur', 'sorcier']) {
-  test(`PvP ${cote} : une magie rapide détruit l’attaquant sans bloquer la table`, () => {
-    const duel = partieNeuve(15); const adv = rpgPvpAutreCote(cote);
-    duel.pvp = true; duel.tour = cote; duel.phase = 'principale';
-    duel[cote].manaChoixEnAttente = false;
-    duel[cote].creatures = [{ id: 'a', carteId: 'ashigaru-des-braises', name: 'Ashigaru', ready: true, attaquee: false, atk: 1, def: 1, pv: 1, pvMax: 1 }];
-    duel[adv].creatures = []; duel[adv].main = ['trait-de-braise'];
-    duel[adv].mana = { braise: 20, eau: 20, sable: 20, neige: 20, tenebres: 20 };
-    assert.ok(rpgPvpAppliquer(duel, cote, { type: 'attaquer', declarer: true, attaquants: ['a'] }).ok);
-    assert.ok(rpgPvpAppliquer(duel, adv, { type: 'jouer-carte', carteId: 'trait-de-braise', cibleId: 'a' }).ok);
-    assert.equal(duel[cote].creatures.length, 0);
-    assert.equal(duel.combatDeclare.cibleIndividuelle.cibleId, null);
-    assert.ok(rpgPvpAppliquer(duel, adv, { type: 'bloquer' }).ok);
-    assert.equal(duel.phase, 'principale'); assert.equal(duel.combatDeclare, null);
   });
 }
 

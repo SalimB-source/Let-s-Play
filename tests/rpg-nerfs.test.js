@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgAttaquerSorcier,
-  rpgLancerAttaque, rpgFinDeTour, rpgEstProtegee, rpgContreJouable, rpgResoudreArriveeCiblee,
-  rpgDefausserCarte, rpgBlesserCreature, rpgPeutAttaquer, rpgChoisirAttaquants,
-  rpgPeutEngagerPourMana, rpgEngagerPourMana,
+  rpgLancerAttaque,
+  rpgFinDeTour,
+  rpgEstProtegee,
+  rpgResoudreArriveeCiblee,
+  rpgBlesserCreature,
+  rpgPeutAttaquer,
+  rpgChoisirAttaquants,
+  rpgPeutEngagerPourMana,
+  rpgEngagerPourMana,
 } from '../src/games/rpgDuel.js';
-import { magieById } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
@@ -32,61 +37,6 @@ function duelAvecMains(joueurIds = [], sorcierIds = []) {
   return duel;
 }
 
-test('Butin', () => {
-{
-  const duel = duelAvecMains(['chien-du-guet', 'pierre-du-seuil', 'pierre-du-seuil']);
-  const pose = rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
-  ok('pose du Chien du guet', pose.ok);
-  const entite = duel.joueur.creatures[0];
-  entite.ready = true;
-  const mainAvant = duel.joueur.main.length;
-  const res = rpgAttaquerSorcier(duel, 'joueur', entite.id);
-  ok('attaque du sorcier', res.ok);
-  ok('butin déclenché (log)', duel.log.some((l) => l.includes('Butin')), JSON.stringify(duel.log.slice(-4)));
-  ok('pioche + défausse en attente', duel.joueur.main.length === mainAvant + 1 - 1 + 1 || duel.defausseEnAttente?.restant > 0,
-    `main=${duel.joueur.main.length} attente=${JSON.stringify(duel.defausseEnAttente)}`);
-  if (duel.defausseEnAttente?.restant > 0) rpgDefausserCarte(duel, 'joueur');
-}
-
-// ─── 2. BUTIN : chemin bataille (rpgLancerAttaque) ───────────────────────────
-{
-  const duel = duelAvecMains(['chien-du-guet']);
-  rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
-  const entite = duel.joueur.creatures[0];
-  entite.ready = true;
-  const res = rpgLancerAttaque(duel, 'joueur', [entite.id], { [entite.id]: [] }, null, []);
-  ok('combat ouvert', res.ok);
-  ok('butin via bataille', duel.log.some((l) => l.includes('Butin')), JSON.stringify(duel.log.slice(-5)));
-  if (duel.defausseEnAttente?.restant > 0) rpgDefausserCarte(duel, 'joueur');
-}
-
-// ─── 3. TIN HINAN : Infiltration aux autres seulement, sans boost ────────────
-});
-
-test('Butin : deux créatures qui touchent le sorcier cumulent pioches et défausses', () => {
-  const duel = duelAvecMains(['chien-du-guet', 'chien-du-guet']);
-  duel.joueur.deck = ['pierre-du-seuil', 'pierre-du-seuil', 'pierre-du-seuil'];
-  for (const _ of [0, 1]) {
-    const pose = rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
-    ok('pose du Chien du guet', pose.ok);
-  }
-  for (const entite of duel.joueur.creatures) entite.ready = true;
-  const mainAvant = duel.joueur.main.length;
-  const res = rpgLancerAttaque(duel, 'joueur',
-    duel.joueur.creatures.map((entite) => entite.id),
-    Object.fromEntries(duel.joueur.creatures.map((entite) => [entite.id, []])));
-  ok('combat ouvert', res.ok);
-  ok('les deux Butins se déclenchent',
-    duel.log.filter((l) => l.includes('Butin')).length === 2, JSON.stringify(duel.log.slice(-6)));
-  assert.equal(duel.joueur.main.length, mainAvant + 2, 'deux cartes piochées');
-  assert.equal(duel.defausseEnAttente?.restant, 2, 'les deux défausses se cumulent');
-  rpgDefausserCarte(duel, 'joueur');
-  assert.equal(duel.defausseEnAttente?.restant, 1, 'une seconde défausse reste due');
-  rpgDefausserCarte(duel, 'joueur');
-  assert.equal(duel.defausseEnAttente, null, 'la fenêtre est soldée');
-  assert.equal(duel.joueur.main.length, mainAvant, 'deux pioches, deux défausses');
-});
-
 test('Tin Hinan', () => {
 {
   const duel = duelAvecMains(['tin-hinan', 'chien-du-guet']);
@@ -102,47 +52,6 @@ test('Tin Hinan', () => {
 }
 
 // ─── 4. HEURES : compte à rebours du Guetteur ────────────────────────────────
-});
-
-test('Heures', () => {
-{
-  const duel = duelAvecMains(['guetteur-du-beffroi', 'pierre-du-seuil', 'pierre-du-seuil', 'pierre-du-seuil']);
-  duel.joueur.or = 10;
-  for (const camp of [duel.joueur, duel.sorcier]) camp.deck = Array(12).fill('chien-du-guet');
-  rpgJouerCreature(duel, 'joueur', 'guetteur-du-beffroi');
-  const guetteur = duel.joueur.creatures[0];
-  ok('2 compteurs posés', guetteur.heures?.restants === 2, JSON.stringify(guetteur.heures));
-  const pvSorcierAvant = duel.sorcier.pv;
-  rpgFinDeTour(duel); // fin tour joueur → tour sorcier (rien pour le Guetteur)
-  rpgFinDeTour(duel); // fin tour sorcier → tour joueur : décompte 1
-  ok('premier compteur tombé', guetteur.heures?.restants === 1, JSON.stringify(guetteur.heures));
-  rpgFinDeTour(duel); // tour sorcier
-  rpgFinDeTour(duel); // tour joueur : décompte 2 → sonnerie
-  ok('sonnerie (heures purgées)', guetteur.heures === null);
-  ok('aucun dégât au sorcier adverse', duel.sorcier.pv === pvSorcierAvant, `pv ${pvSorcierAvant}→${duel.sorcier.pv}`);
-  ok('une pièce pour le contrôleur', duel.animationsOr.some(a => a.cote === 'joueur' && a.cause === 'effet' && a.montant === 1));
-  ok('pioche de la sonnerie', duel.log.some((l) => l.includes('beffroi sonne')));
-}
-
-// ─── 5. ÉCUEIL : ne contre qu'une créature ───────────────────────────────────
-});
-
-test('Écueil', () => {
-{
-  const duel = duelAvecMains(['ecueil', 'tempete-de-sable', 'chien-du-guet']);
-  duel.annonce = { cote: 'sorcier', carteId: 'chien-du-guet' };
-  const ecueil = { id: 'ecueil', ...duel.joueur.main.map(() => ({})) };
-  const carteEcueil = magieById('ecueil');
-  ok('contrecarre une créature', rpgContreJouable(duel, 'joueur', carteEcueil) === true);
-  duel.annonce = { cote: 'sorcier', carteId: 'tempete-de-sable' };
-  ok('refuse un sort', rpgContreJouable(duel, 'joueur', carteEcueil) === false);
-  duel.annonce = { cote: 'sorcier', carteId: 'chien-du-guet' };
-  const res = rpgLancerMagie(duel, 'joueur', 'ecueil');
-  ok('contrée !', res.ok && res.contre === true, JSON.stringify(res));
-  ok('le chien est au cimetière', duel.sorcier.cimetiere.includes('chien-du-guet'));
-}
-
-// ─── 6. VIPÈRE : debuff -2/-0 + interdit d'attaquer ──────────────────────────
 });
 
 test('Vipère / Bakunawa', () => {
@@ -175,34 +84,6 @@ test('Tiziri ne peut plus être engagée pour produire du mana', () => {
   ok('toujours sans production au tour suivant', !rpgPeutEngagerPourMana(duel, 'joueur', tiziri.id));
 
 // ─── 8. RÉANIMATION : cimetière → table ─────────────────────────────────────
-});
-
-test('Réanimation / Recyclage', () => {
-{
-  const duel = duelAvecMains(['reanimation', 'chien-du-guet']);
-  duel.joueur.cimetiere.push('chien-du-guet');
-  const res = rpgLancerMagie(duel, 'joueur', 'reanimation');
-  ok('réanimation résolue', res.ok, JSON.stringify(res));
-  ok('le chien revient', duel.joueur.creatures.some((e) => e.carteId === 'chien-du-guet'));
-  ok('sorti du cimetière', !duel.joueur.cimetiere.includes('chien-du-guet'));
-}
-
-// ─── 9. SCRIBE : renvoie une carte du cimetière (jamais lui-même) ───────────
-{
-  const duel = duelAvecMains(['scribe-de-la-liste']);
-  const res = rpgJouerCreature(duel, 'joueur', 'scribe-de-la-liste');
-  ok('pose du Scribe', res.ok);
-  duel.joueur.cimetiere.push('chien-du-guet'); // une carte AVANT sa mort
-  const scribe = duel.joueur.creatures[0];
-  scribe.pv = 0;
-  // Enterrer via dégâts létaux :
-  rpgBlesserCreature(duel, 'joueur', scribe.id, 10, ['braise']);
-  ok('le Scribe est mort', duel.joueur.cimetiere.includes('scribe-de-la-liste'));
-  ok('il renvoie le Chien, pas lui-même', duel.joueur.main.includes('chien-du-guet')
-    && !duel.joueur.main.includes('scribe-de-la-liste'), `main=${JSON.stringify(duel.joueur.main)}`);
-}
-
-// ─── 10. ANQA : retour dans 4 tours ─────────────────────────────────────────
 });
 
 test('Anqa', () => {

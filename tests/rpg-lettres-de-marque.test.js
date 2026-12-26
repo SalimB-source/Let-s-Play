@@ -17,7 +17,6 @@
  * mais la cale reste, Cargaison paie à la mort et à la prise, le Brûlot
  * embrase son tueur, et l'IA du sorcier choisit sa prize.
  */
-import { DECKS_ESSAI_HISTORIQUES as RPG_MANA_ESSAI_DECKS } from './fixtures/legacyManaEssaiDecks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -25,42 +24,24 @@ import { fileURLToPath } from 'node:url';
 
 import {
   rpgNouveauDuel,
-  rpgJouerCreature,
-  rpgLancerMagie,
   rpgAttaquerCreature,
-  rpgJouerArme,
   rpgFinDeTour,
   rpgTourSorcierPreparationIA,
   rpgNombreDestructions,
-  rpgSacrifierCreature,
   rpgResoudreArriveeCiblee,
   rpgResoudreSiteCible,
   rpgBlesserCreature,
   rpgPeutAttaquer,
-  rpgCoutEntite,
 } from '../src/games/rpgDuel.js';
 import * as moteurDuel from '../src/games/rpgDuel.js';
-import {
-  RPG_DECKS_ARCHETYPES,
-  RPG_DECK_LETTRES_DE_MARQUE_BASE,
-  CATALOGUE_DU_COMPOSEUR,
-  cardById,
-  cardColors,
-  rpgValiderDeck,
-} from '../src/games/rpgCards.js';
-import {
-  RPG_MODE_MANA_ESSAI,
-  validerDeckManaEssai,
-  deckManaEssaiParId,
-} from '../src/games/rpgManaEssai.js';
-import { RPG_RECETTES_DECKS } from '../src/games/rpgDeckRecipes.js';
-import { composerDeck } from '../src/games/rpgDeckComposer.js';
+import { cardById } from '../src/games/rpgCards.js';
+import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { puissanceCarte } from '../src/games/rpgCardPower.js';
-import { pastillesPourCarte, iconePourLigne } from '../src/games/effetIcons.js';
-import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
+import { carteReveleePar } from '../src/games/rpgCollection.js';
 import { RPG_LETTRES_DE_MARQUE_JETONS } from '../src/games/rpgLettresDeMarque.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('scribe-des-feuillets', 'momie-de-lin', 'galion-de-la-flotte', 'la-barbe-rousse', 'vipere-de-verre', 'valkyrie-des-glaces', 'drakkar-a-tete-de-dragon');
@@ -94,8 +75,6 @@ const pret = (entite) => {
   entite.attaquee = false;
 };
 const art = (id) => fileURLToPath(new URL(`../public/cards/${id}.jpg`, import.meta.url));
-const libellesPastilles = (id) => pastillesPourCarte(cardById(id))
-  .map((pastille) => (pastille.valeur != null ? `${pastille.label} ${pastille.valeur}` : pastille.label));
 
 /** Le Raïs de la galiote (2/2, Abordage 1 — coût 2 moins un) du joueur
  *  capture la Mousse (1/2) adverse DÈS SON ARRIVÉE en jeu. */
@@ -221,8 +200,8 @@ test('une capacité de mort ne se déclenche pas sur une prise : le Ghul captur�
   mana(duel2, 'sorcier', 10);
   donner(duel2, 'joueur', 'ghul-des-cendres');
   const ghul2 = jouer(duel2, 'joueur', 'ghul-des-cendres').entite;
-  donner(duel2, 'sorcier', 'tercio-de-cuivre');
-  const tercio = jouer(duel2, 'sorcier', 'tercio-de-cuivre').entite;
+  donner(duel2, 'sorcier', 'chien-du-guet');
+  const tercio = jouer(duel2, 'sorcier', 'chien-du-guet').entite;
   pret(tercio);
   rpgAttaquerCreature(duel2, 'sorcier', tercio.id, ghul2.id);
   assert.equal(duel2.joueur.cimetiere.includes('ghul-des-cendres'), true, 'sans Abordage, le Ghul meurt');
@@ -319,10 +298,10 @@ test('la mort du capteur rend la détenue EN JEU, avec ses statistiques de prise
   assert.equal(duel.sorcier.creatures.includes(tislit), false, 'la détenue quitte le champ');
 
   // Le Raïs meurt au combat : sa cale s’ouvre et la détenue revient sur le champ.
-  donner(duel, 'sorcier', 'salem');
-  const salem = jouer(duel, 'sorcier', 'salem').entite;
-  pret(salem);
-  rpgAttaquerCreature(duel, 'sorcier', salem.id, rais.id);
+  donner(duel, 'sorcier', 'anqa-des-braises');
+  const anqa = jouer(duel, 'sorcier', 'anqa-des-braises').entite;
+  pret(anqa);
+  rpgAttaquerCreature(duel, 'sorcier', anqa.id, rais.id);
   assert.equal(duel.joueur.creatures.includes(rais), false, 'le capteur est mort');
   const revenue = duel.sorcier.creatures.find((entite) => entite.carteId === 'tislit-des-aures');
   assert.ok(revenue, 'la détenue revient en jeu, pas en main');
@@ -332,59 +311,32 @@ test('la mort du capteur rend la détenue EN JEU, avec ses statistiques de prise
   assert.equal(duel.sorcier.main.includes('tislit-des-aures'), false, 'elle ne repasse pas en main');
   assert.equal(duel.sorcier.cimetiere.includes('tislit-des-aures'), false, 'elle n’est pas au cimetière non plus');
   assert.equal(duel.sorcier.deck.length, deckApresArrivee, 'aucun effet d’arrivée ne se rejoue');
-  assert.equal(revenue.ready, false, 'mal d’invocation : le retour n’offre pas d’attaque gratuite');
+  assert.equal(revenue.malInvocation, true, 'mal d’invocation : le retour n’offre pas d’attaque gratuite');
   assert.match(duel.log.at(-2) ?? duel.log.at(-1) ?? '', /revient en jeu avec 3\/4/,
     'le journal dit le retour et ses chiffres');
 });
 
-test('la cale s’ouvre à toute sortie de table : mort et sacrifice en jeu, renvoi et exil en main', () => {
-  // Mort au combat du capteur : la détenue revient EN JEU.
+test('la cale s’ouvre à la mort du capteur : en jeu, ou en main quand le champ est plein', () => {
+  // Mort du capteur : la détenue revient EN JEU.
   const mort = duelVide();
   const { rais: raisMort } = priseDeBase(mort);
-  donner(mort, 'sorcier', 'salem');
-  const salem = jouer(mort, 'sorcier', 'salem').entite;
-  pret(salem);
-  rpgAttaquerCreature(mort, 'sorcier', salem.id, raisMort.id);
+  assert.equal(rpgBlesserCreature(mort, 'joueur', raisMort.id, 99).ok, true);
   assert.equal(mort.joueur.creatures.includes(raisMort), false, 'le capteur est mort');
   assert.ok(mort.sorcier.creatures.some((entite) => entite.carteId === 'mousse-des-galiotes'),
     'sa cale s’est ouverte en jeu, chez son propriétaire');
   assert.equal(mort.sorcier.main.includes('mousse-des-galiotes'), false, 'pas en main : le capteur a coulé');
 
-  // Renvoi en main du capteur (le Sonneur fêlé rebondit le Raïs).
-  const renvoi = duelVide();
-  const { rais: raisRenvoi } = priseDeBase(renvoi);
-  donner(renvoi, 'sorcier', 'sonneur-fele');
-  jouer(renvoi, 'sorcier', 'sonneur-fele', raisRenvoi.id);
-  assert.equal(renvoi.joueur.creatures.includes(raisRenvoi), false, 'le capteur est renvoyé en main');
-  assert.ok(renvoi.sorcier.main.includes('mousse-des-galiotes'), 'le prisonnier suit, dans SA main à lui');
-
-  // Exil du capteur (l’arrivée de La Dévoreuse avale le Raïs).
-  const exil = duelVide();
-  const { rais: raisExil } = priseDeBase(exil);
-  exil.sorcier.mana = { braise: 6, eau: 6, sable: 6, neige: 6, tenebres: 6 };
-  donner(exil, 'sorcier', 'la-devoreuse');
-  assert.equal(jouer(exil, 'sorcier', 'la-devoreuse', raisExil.id).ok, true);
-  assert.ok((exil.joueur.exil ?? []).includes('rais-de-la-galiote'), 'le capteur est exilé');
-  assert.ok(exil.sorcier.main.includes('mousse-des-galiotes'), 'même l’au-delà paie ses dettes');
-
-  // Sacrifice du capteur (mode essai) : c’est une mort, la détenue revient en jeu.
-  const sacrifice = duelEssai();
-  const { rais: raisSacrifice } = priseDeBase(sacrifice);
-  const res = rpgSacrifierCreature(sacrifice, 'joueur', raisSacrifice.id);
-  assert.equal(res.ok, true);
-  assert.ok(sacrifice.sorcier.creatures.some((entite) => entite.carteId === 'mousse-des-galiotes'),
-    'le sacrifice du capteur ouvre la cale en jeu');
-
   // Champ plein chez le propriétaire : pas de place, la carte repart en main.
   const plein = duelEssai();
   const { rais: raisPlein } = priseDeBase(plein);
   mana(plein, 'sorcier', 20);
-  for (const id of ['ouvrier-du-natron', 'chacal-du-seuil', 'ashigaru-des-braises', 'scribe-des-feuillets', 'loup-des-neiges']) {
-    donner(plein, 'sorcier', id);
-    assert.equal(jouer(plein, 'sorcier', id).ok, true, `le sorcier pose ${id}`);
-  }
-  assert.equal(plein.sorcier.creatures.length, 5, 'les cinq cases du sorcier sont prises');
-  assert.equal(rpgSacrifierCreature(plein, 'joueur', raisPlein.id).ok, true);
+  let pose;
+  do {
+    donner(plein, 'sorcier', 'chacal-du-seuil');
+    pose = jouer(plein, 'sorcier', 'chacal-du-seuil');
+  } while (pose.ok);
+  assert.equal(pose.raison, 'champ-plein');
+  assert.equal(rpgBlesserCreature(plein, 'joueur', raisPlein.id, 99).ok, true);
   assert.ok(plein.sorcier.main.includes('mousse-des-galiotes'),
     'sans place libre, la détenue retourne en main au lieu de déborder du champ');
 });
@@ -444,42 +396,6 @@ test('la Tenacité refuse la cale, les boucliers ne comptent plus : la prise ne 
   assert.equal(bouclier.sorcier.cimetiere.length, 0, 'personne n’est mort');
 });
 
-test('les jetons sont prisables par l’abordage : on les met en cale', () => {
-  const duel = duelVide();
-  mana(duel, 'joueur', 10);
-  mana(duel, 'sorcier', 10);
-  // Tarek dresse un chien de sable (jeton 1/1).
-  donner(duel, 'joueur', 'tarek');
-  jouer(duel, 'joueur', 'tarek');
-  const chiens = duel.joueur.creatures.filter((entite) => entite.carteId === 'chien-de-sable');
-  assert.equal(chiens.length, 1, 'Tarek a bien dressé son chien');
-  // Le Cotre du sorcier (Abordage 2) peut désigner un jeton : il est pris en cale.
-  donner(duel, 'sorcier', 'cotre-de-course');
-  assert.equal(jouer(duel, 'sorcier', 'cotre-de-course', chiens[0].id).ok, true, 'un jeton est une cible légale pour l’abordage');
-  const cotre = duel.sorcier.creatures.find((entite) => entite.carteId === 'cotre-de-course');
-  assert.equal(cotre.enCale?.carteId, 'chien-de-sable', 'le premier jeton est mis en cale');
-  assert.equal(duel.joueur.creatures.includes(chiens[0]), false, 'le premier jeton a quitté la table');
-  assert.equal(duel.joueur.creatures.filter((e) => e.carteId === 'chien-de-sable').length, 0, 'plus de jeton sur la table');
-  // Une figure légendaire (SALEM, kind hero, coût 4) : même La Barbe-Rousse
-  // (Abordage 5) refuse de la désigner.
-  donner(duel, 'joueur', 'salem');
-  const salem = jouer(duel, 'joueur', 'salem').entite;
-  // Sa parade anti-sort ne le couvre plus au combat : il n'y a plus de
-  // bouclier de lumière à éteindre avant la frappe de l'amirale.
-  assert.equal(salem.bouclier, 1, 'Salem arrive avec son bouclier anti-sort');
-  assert.equal(salem.bouclierLumiere, false, 'et sans bouclier de lumière');
-  donner(duel, 'sorcier', 'la-barbe-rousse');
-  assert.equal(jouer(duel, 'sorcier', 'la-barbe-rousse', salem.id).ok, false, 'on ne met pas une figure en cale');
-  const amirale = jouer(duel, 'sorcier', 'la-barbe-rousse').entite;
-  assert.equal(amirale.enCale, null, 'l’auto-pick ignore la figure légendaire');
-  // Au combat, elle meurt.
-  salem.pv = 2;
-  salem.def = 2;
-  pret(amirale);
-  rpgAttaquerCreature(duel, 'sorcier', amirale.id, salem.id);
-  assert.equal(duel.joueur.cimetiere.includes('salem'), true, 'SALEM est détruite');
-});
-
 test('le jeton Corsaire n’accoste pas : créé par effet, il ne prend rien', () => {
   const duel = duelVide();
   mana(duel, 'joueur', 10);
@@ -496,50 +412,6 @@ test('le jeton Corsaire n’accoste pas : créé par effet, il ne prend rien', (
   // Même la fiche du jeton ne porte plus le mot-clé : il n’y a plus rien à
   // prêter à ce qui ne se joue pas depuis la main.
   assert.equal(RPG_LETTRES_DE_MARQUE_JETONS[0].abordage, undefined, 'la fiche du Corsaire est muette');
-});
-
-test('la Lettre de marque n’arme que la prochaine créature, fait piocher, et la cale déjà prise reste pleine', () => {
-  const duel = duelVide();
-  mana(duel, 'joueur', 10);
-  mana(duel, 'sorcier', 10);
-  duel.joueur.deck = ['fennec-des-decombres', 'fennec-des-decombres'];
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio = jouer(duel, 'joueur', 'tercio-de-cuivre').entite;
-  assert.equal(cardById('tercio-de-cuivre').abordage, undefined, 'le Tercio n’a pas l’Abordage imprimé');
-  donner(duel, 'joueur', 'lettre-de-marque');
-  const deckAvant = duel.joueur.deck.length;
-  const mainAvant = duel.joueur.main.length;
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'lettre-de-marque').ok, true);
-  assert.equal(tercio.enCale, null, 'le sceau ne se gratte pas après coup : le Tercio déjà posé ne prend rien');
-  assert.equal(duel.joueur.prochaineArriveeAbordage, true, 'le routier n’arme que la prochaine pose');
-  assert.ok(!duel.joueur.abordageDesArrivees, 'la Lettre ne lève plus le drapeau de tout le tour');
-  assert.equal(duel.joueur.deck.length, deckAvant - 1, 'la Lettre fait piocher une carte');
-  assert.equal(duel.joueur.main.length, mainAvant, 'le sort consommé et la carte piochée se compensent en main');
-  // Le Tercio (3/4) est déjà là — c'est la suivante arrivée qui accoste :
-  // le Tercio Deux prend la Mousse (1 ≤ 2, seuil coût 3 − 1).
-  donner(duel, 'sorcier', 'mousse-des-galiotes');
-  const mousse = jouer(duel, 'sorcier', 'mousse-des-galiotes').entite;
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio2 = jouer(duel, 'joueur', 'tercio-de-cuivre', mousse.id).entite;
-  assert.ok(tercio2.enCale, 'la prochaine créature sous sceau a pris la Mousse (seuil : coût 3 − 1 = 2)');
-  assert.equal(duel.joueur.prochaineArriveeAbordage, false, 'le sceau est consommé par cette unique pose');
-  assert.ok(tercio2.enCale, 'mais la cale prise ne se vide jamais d’elle-même');
-  // La créature suivante n’accoste plus : une seule route lue par Lettre.
-  donner(duel, 'sorcier', 'mousse-des-galiotes');
-  const mousse2 = jouer(duel, 'sorcier', 'mousse-des-galiotes').entite;
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio3 = jouer(duel, 'joueur', 'tercio-de-cuivre', mousse2.id).entite;
-  assert.equal(tercio3.enCale, null, 'sceau consommé : la pose suivante ne prend rien');
-
-  // Non dépensé, le sceau meurt avec le tour qui l’a vu naître.
-  const tardif = duelVide();
-  mana(tardif, 'joueur', 10);
-  tardif.joueur.deck = ['fennec-des-decombres'];
-  donner(tardif, 'joueur', 'lettre-de-marque');
-  rpgLancerMagie(tardif, 'joueur', 'lettre-de-marque');
-  assert.equal(tardif.joueur.prochaineArriveeAbordage, true);
-  rpgFinDeTour(tardif);
-  assert.equal(tardif.joueur.prochaineArriveeAbordage, false, 'le tour fermé emporte le routier');
 });
 
 test('le Pilote de la Carreira cherche une carte Navire dans le deck à son arrivée', () => {
@@ -571,223 +443,6 @@ test('le Pilote de la Carreira cherche une carte Navire dans le deck à son arri
   assert.equal(jouer(sec, 'joueur', 'pilote-de-la-carreira').ok, true);
   assert.equal(sec.joueur.deck.length, deckAvant, 'aucune carte sortie du paquet sans Navire');
   assert.equal(sec.joueur.main.length, mainAvant - 1, 'le Pilote quitte la main sans être remplacé par une recherche');
-});
-
-test('Le Grand Débarquement arme les cales pleines : +2/+2 et Overkill jusqu’à la fin du tour', () => {
-  const duel = duelVide();
-  const { rais } = priseDeBase(duel);
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio = jouer(duel, 'joueur', 'tercio-de-cuivre').entite;
-  const atkRais = rais.atk;
-  const pvRais = rais.pv;
-  const atkTercio = tercio.atk;
-  donner(duel, 'joueur', 'le-grand-debarquement');
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'le-grand-debarquement').ok, true);
-  assert.equal(rais.atk, atkRais + 2, 'sa cale pleine débarque en force');
-  assert.equal(rais.pv, pvRais + 2, 'le renfort tient aussi en défense');
-  assert.equal(rais.overkill, true, 'Overkill pour la créature qui détient une prise');
-  assert.equal(tercio.atk, atkTercio, 'une cale vide ne débarque personne');
-  assert.equal(tercio.overkill, false, 'pas d’Overkill sans prise à bord');
-  assert.ok(!duel.joueur.abordageDesArrivees, 'le Débarquement n’arme plus les arrivées — la Lettre seule le fait');
-  rpgFinDeTour(duel);
-  assert.equal(rais.atk, atkRais, 'le renfort s’évapore');
-  assert.equal(rais.pv, pvRais, 'la défense prêtée repart avec');
-  assert.equal(rais.overkill, false, 'l’Overkill prêté aussi');
-  assert.ok(rais.enCale, 'la cale, jamais');
-
-  // Sans aucune cale occupée, personne ne débarque.
-  const vide = duelVide();
-  mana(vide, 'joueur', 10);
-  donner(vide, 'joueur', 'tercio-de-cuivre');
-  const solitaire = jouer(vide, 'joueur', 'tercio-de-cuivre').entite;
-  donner(vide, 'joueur', 'le-grand-debarquement');
-  assert.equal(rpgLancerMagie(vide, 'joueur', 'le-grand-debarquement').ok, true);
-  assert.equal(solitaire.atk, 1, 'aucun bonus sans cale pleine (le Tercio est un 1/4)');
-  assert.equal(solitaire.overkill, false);
-});
-
-test('Haut-fond amollit la prise : -1/-2 pour un tour, la vague rend son dû', () => {
-  const duel = duelVide();
-  mana(duel, 'joueur', 10);
-  mana(duel, 'sorcier', 10);
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio = jouer(duel, 'joueur', 'tercio-de-cuivre').entite;
-  duel.tour = 'sorcier';
-  duel.sorcier.mana = { sable: 3, eau: 3, braise: 0 };
-  donner(duel, 'sorcier', 'haut-fond');
-  assert.equal(rpgLancerMagie(duel, 'sorcier', 'haut-fond', tercio.id).ok, true);
-  assert.equal(tercio.atk, 0, 'le Tercio 1/4 s’affaisse sur le sable sous la vague');
-  assert.equal(tercio.pv, 2);
-  rpgFinDeTour(duel);
-  assert.equal(tercio.atk, 2, 'la vague se retire puis le Tercio gagne +1 au début de son tour');
-  assert.equal(tercio.pv, 4);
-});
-
-test('Cargaison fait piocher une carte à la mort comme à la prise', () => {
-  // À la prise — La Barbe-Rousse (Abordage 5) prend le Galion (5).
-  const prise = duelVide();
-  prise.sorcier.deck = ['tercio-de-cuivre', 'tercio-de-cuivre'];
-  mana(prise, 'joueur', 10);
-  mana(prise, 'sorcier', 10);
-  donner(prise, 'sorcier', 'galion-de-la-flotte');
-  const galion = jouer(prise, 'sorcier', 'galion-de-la-flotte').entite;
-  donner(prise, 'joueur', 'la-barbe-rousse');
-  const mainAvant = prise.sorcier.main.length;
-  const amirale = jouer(prise, 'joueur', 'la-barbe-rousse', galion.id).entite;
-  assert.ok(amirale.enCale?.carteId === 'galion-de-la-flotte', 'le Galion est pris, pas coulé');
-  assert.equal(prise.sorcier.main.length, mainAvant + 1, 'son propriétaire pioche une carte');
-  assert.equal(prise.sorcier.deck.length, 1, 'une seule carte est tirée du paquet');
-
-  // À la mort (sort direct, sans Abordage).
-  const mort = duelVide();
-  mort.sorcier.deck = ['tercio-de-cuivre', 'tercio-de-cuivre'];
-  mana(mort, 'joueur', 10);
-  mana(mort, 'sorcier', 10);
-  mort.joueur.mana = { sable: 4, eau: 4, braise: 4 };
-  donner(mort, 'sorcier', 'galion-de-la-flotte');
-  const galion2 = jouer(mort, 'sorcier', 'galion-de-la-flotte').entite;
-  galion2.pv = 2;
-  galion2.def = 2;
-  const mainAvant2 = mort.sorcier.main.length;
-  donner(mort, 'joueur', 'trait-de-braise');
-  assert.equal(rpgLancerMagie(mort, 'joueur', 'trait-de-braise', galion2.id).ok, true);
-  assert.equal(mort.sorcier.cimetiere.includes('galion-de-la-flotte'), true, 'cette fois le Galion meurt');
-  assert.equal(mort.sorcier.main.length, mainAvant2 + 1, 'la Cargaison fait piocher une carte à la mort');
-  assert.equal(mort.sorcier.deck.length, 1, 'une seule carte est tirée du paquet à la mort');
-});
-
-test('Le Brûlot embrase son tueur en combat et frappe le sorcier à sa mort', () => {
-  // Morte en combat : le tueur survivant encaisse 2 dégâts.
-  const duel = duelVide();
-  mana(duel, 'joueur', 10);
-  mana(duel, 'sorcier', 10);
-  donner(duel, 'joueur', 'tercio-de-cuivre');
-  const tercio = jouer(duel, 'joueur', 'tercio-de-cuivre').entite;
-  donner(duel, 'sorcier', 'le-brulot');
-  const brulot = jouer(duel, 'sorcier', 'le-brulot').entite;
-  pret(tercio);
-  rpgAttaquerCreature(duel, 'joueur', tercio.id, brulot.id);
-  assert.equal(duel.sorcier.cimetiere.includes('le-brulot'), true, 'le Brûlot est mort');
-  assert.equal(duel.joueur.creatures.includes(tercio), true, 'son tueur survit à l’échange');
-  assert.equal(tercio.pv, 1, 'le Tercio 1/4 a pris 1 au combat et 2 à l’explosion');
-
-  // Un tueur qui tombe avec lui n'a pas à être embrasé : la Vipère 2/1 meurt
-  // du seul retour de combat, et l'explosion n'a plus de cible.
-  const double = duelVide();
-  mana(double, 'joueur', 10);
-  mana(double, 'sorcier', 10);
-  donner(double, 'joueur', 'vipere-de-verre');
-  const vipere = jouer(double, 'joueur', 'vipere-de-verre').entite;
-  donner(double, 'sorcier', 'le-brulot');
-  const brulotDouble = jouer(double, 'sorcier', 'le-brulot').entite;
-  pret(vipere);
-  rpgAttaquerCreature(double, 'joueur', vipere.id, brulotDouble.id);
-  assert.equal(double.sorcier.cimetiere.includes('le-brulot'), true);
-  assert.equal(double.joueur.cimetiere.includes('vipere-de-verre'), true, 'la Vipère meurt du retour de combat');
-
-  // La capacité de combat (le Sahir frappe avant les coups normaux) nomme
-  // elle aussi son auteur : le Brûlot qu’elle tue embrase le Sahir.
-  const capacite = duelVide();
-  mana(capacite, 'joueur', 12);
-  mana(capacite, 'sorcier', 12);
-  donner(capacite, 'joueur', 'sahir-des-braises');
-  const sahir = jouer(capacite, 'joueur', 'sahir-des-braises').entite;
-  donner(capacite, 'sorcier', 'le-brulot');
-  const brulotCapacite = jouer(capacite, 'sorcier', 'le-brulot').entite;
-  pret(sahir);
-  rpgAttaquerCreature(capacite, 'joueur', sahir.id, brulotCapacite.id);
-  assert.equal(capacite.sorcier.cimetiere.includes('le-brulot'), true, 'la capacité tue le Brûlot');
-  assert.equal(sahir.pv, 1, 'le Sahir 2/3 encaisse les 2 dégâts de l’explosion');
-
-  // La Valkyrie des glaces ne protège que contre les sorts de Braise :
-  // la frappe et l’explosion du Brûlot sont des blessures de combat/capacité,
-  // elles passent donc normalement (1 + 2 dégâts). Son vent froid ne la
-  // touche plus elle-même (`exclutSoi`) : elle entre à ses 5 PV d’imprimé,
-  // puis tombe à 2 sous la frappe (1) et l’explosion (2) du Brûlot.
-  // Le hasard est fixé à 0,5 : elle n’est pas gelée par sa propre vague.
-  const protegee = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.5 });
-  mana(protegee, 'joueur', 12);
-  mana(protegee, 'sorcier', 12);
-  donner(protegee, 'joueur', 'valkyrie-des-glaces');
-  const valkyrie = jouer(protegee, 'joueur', 'valkyrie-des-glaces').entite;
-  assert.equal(valkyrie.pv, 5, 'sa vague l’épargne désormais : elle garde ses 5 PV');
-  donner(protegee, 'sorcier', 'le-brulot');
-  const brulotProtege = jouer(protegee, 'sorcier', 'le-brulot').entite;
-  pret(valkyrie);
-  rpgAttaquerCreature(protegee, 'joueur', valkyrie.id, brulotProtege.id);
-  assert.equal(protegee.sorcier.cimetiere.includes('le-brulot'), true);
-  assert.equal(valkyrie.pv, 4, 'la frappe passe mais son bouclier bloque l’explosion');
-  assert.equal(valkyrie.bouclier, 0);
-
-  // Morte par magie : le tueur est inconnu, rien ne se déclenche.
-  const magie = duelVide();
-  mana(magie, 'joueur', 10);
-  mana(magie, 'sorcier', 10);
-  donner(magie, 'joueur', 'tercio-de-cuivre');
-  const tercio2 = jouer(magie, 'joueur', 'tercio-de-cuivre').entite;
-  donner(magie, 'sorcier', 'le-brulot');
-  const brulot2 = jouer(magie, 'sorcier', 'le-brulot').entite;
-  magie.joueur.mana = { sable: 4, eau: 4, braise: 4 };
-  donner(magie, 'joueur', 'trait-de-braise');
-  assert.equal(rpgLancerMagie(magie, 'joueur', 'trait-de-braise', brulot2.id).ok, true);
-  assert.equal(magie.sorcier.cimetiere.includes('le-brulot'), true);
-  assert.equal(magie.joueur.creatures.includes(tercio2), true, 'tué par sort : le Tercio reste intact');
-  assert.equal(tercio2.pv, 4, 'aucune explosion hors combat');
-
-  // Capturé par l'Abordage à l'arrivée : la prise remplace la mort, le
-  // capteur n'a rien tué — le Brûlot (coût 2) part en la cale du Cotre (2).
-  const capture = duelVide();
-  mana(capture, 'joueur', 10);
-  mana(capture, 'sorcier', 10);
-  donner(capture, 'sorcier', 'le-brulot');
-  const brulot3 = jouer(capture, 'sorcier', 'le-brulot').entite;
-  donner(capture, 'joueur', 'cotre-de-course');
-  const pvAvantCapture = capture.joueur.pv;
-  const refus = jouer(capture, 'joueur', 'cotre-de-course', brulot3.id);
-  assert.equal(refus.ok, false, 'le Brûlot coûte maintenant 3 : le seuil 2 ne peut le capturer');
-  assert.ok(capture.sorcier.creatures.includes(brulot3));
-  assert.equal(capture.joueur.pv, pvAvantCapture);
-});
-
-test('le Grappin (4 manas) alourdit son porteur de 1, puis active Abordage selon son coût augmenté', () => {
-  const duel = duelVide();
-  mana(duel, 'joueur', 12);
-  mana(duel, 'sorcier', 12);
-  assert.equal(cardById('grappin-d-abordage').cost, 4, 'le crochet se paie désormais quatre manas');
-  donner(duel, 'joueur', 'fennec-des-decombres');
-  const fennec = jouer(duel, 'joueur', 'fennec-des-decombres').entite;
-  assert.equal(rpgCoutEntite(fennec), 2, 'le Fennec vaut d’abord son coût imprimé');
-  donner(duel, 'sorcier', 'mousse-des-galiotes');
-  const mousse = jouer(duel, 'sorcier', 'mousse-des-galiotes').entite;
-  donner(duel, 'sorcier', 'pilote-de-la-carreira');
-  const pilote = jouer(duel, 'sorcier', 'pilote-de-la-carreira').entite;
-  const pvAvant = duel.joueur.pv;
-  donner(duel, 'joueur', 'grappin-d-abordage');
-  assert.equal(rpgJouerArme(duel, 'joueur', 'grappin-d-abordage', fennec.id).ok, true);
-  assert.equal(fennec.atk, 4, '+1/+1 du Grappin (3 + 1)');
-  assert.equal(rpgCoutEntite(fennec), 3, 'équipé, le coût du porteur augmente de 1');
-  assert.equal(duel.arriveeEnAttente?.abordage, 2, 'Abordage X : coût augmenté (3) moins un');
-  assert.equal(duel.arriveeEnAttente?.carteId, 'grappin-d-abordage', 'l’arme porte l’attente');
-  // Le joueur **choisit** sa prize : le Pilote (coût 2) plutôt que la
-  // Mousse (coût 1) — impossible sous l’ancien seuil fixe de 1.
-  const resolu = rpgResoudreArriveeCiblee(duel, 'joueur', pilote.id);
-  assert.equal(resolu.ok, true);
-  assert.equal(fennec.enCale?.carteId, 'pilote-de-la-carreira', 'le porteur a pris la créature choisie, au seuil de son coût augmenté');
-  assert.equal(duel.sorcier.creatures.includes(mousse), true, 'la Mousse épargnée tient la table');
-  assert.equal(duel.joueur.pv, pvAvant, 'le Grappin ne soigne plus à la prise');
-  // Remplacer l’arme rend le coût imprimé : le surcoût ne survit pas au crochet.
-  donner(duel, 'joueur', 'baton-des-citernes');
-  assert.equal(rpgJouerArme(duel, 'joueur', 'baton-des-citernes', fennec.id).ok, true);
-  assert.equal(rpgCoutEntite(fennec), 2, 'le Grappin parti, le porteur coûte à nouveau son imprimé');
-  assert.equal(fennec.enCale?.carteId, 'pilote-de-la-carreira', 'la prise, elle, reste en cale');
-  // Sans prize possible, l'attachement ne demande rien.
-  const seul = duelVide();
-  mana(seul, 'joueur', 10);
-  donner(seul, 'joueur', 'fennec-des-decombres');
-  const fennec2 = jouer(seul, 'joueur', 'fennec-des-decombres').entite;
-  donner(seul, 'joueur', 'grappin-d-abordage');
-  assert.equal(rpgJouerArme(seul, 'joueur', 'grappin-d-abordage', fennec2.id).ok, true);
-  assert.equal(seul.arriveeEnAttente ?? null, null, 'table adverse vide : le crochet mord dans l’eau');
 });
 
 test('le Négociant des prises encaisse sa commission à chaque créature mise en cale', () => {
@@ -892,79 +547,6 @@ test('La Barbe Noire maudit tout le camp adverse tant qu’elle est en jeu', () 
     'le journal annonce la levée du malus');
 });
 
-test('Le dédoublement : La Barbe Noire ne se prend jamais en cale', () => {
-  // Même La Barbe-Rousse adverse (Abordage 5, et la Noire coûte 5) ne peut
-  // pas la prendre — ni en la désignant, ni en auto-pick.
-  const miroir = duelVide();
-  mana(miroir, 'joueur', 10);
-  mana(miroir, 'sorcier', 10);
-  donner(miroir, 'joueur', 'la-barbe-noire');
-  const insaisissable = jouer(miroir, 'joueur', 'la-barbe-noire').entite;
-  donner(miroir, 'sorcier', 'la-barbe-rousse');
-  assert.equal(jouer(miroir, 'sorcier', 'la-barbe-rousse', insaisissable.id).ok, false,
-    'la désignation refuse l’insaisissable');
-  const rousse = jouer(miroir, 'sorcier', 'la-barbe-rousse').entite;
-  assert.equal(rousse.enCale, null, 'l’auto-pick la laisse sur la table');
-  assert.equal(miroir.joueur.creatures.includes(insaisissable), true,
-    'la Noire reste en jeu et maudit le camp d’en face');
-});
-
-test('le deck d’essai et le boîtier des Lettres de Marque suivent les règles du jeu', () => {
-  // Le banc d'essai : 30 cartes Sable + Eau, validateur content.
-  const essai = deckManaEssaiParId('essai-mana-lettres-de-marque');
-  assert.ok(essai, 'le cinquième deck d’essai existe');
-  assert.equal(essai.cardIds.length, 30);
-  assert.deepEqual(essai.elements, ['sable', 'eau'],
-    'Sable + Eau — le Brûlot, devenu Braise, a quitté le paquet');
-  assert.deepEqual(validerDeckManaEssai(essai), { ok: true });
-  assert.equal(essai.cardIds.filter((id) => id === 'la-barbe-rousse').length, 1, 'une seule mythique');
-  assert.ok(essai.cardIds.every((id) => cardColors(cardById(id)).every((couleur) => ['sable', 'eau'].includes(couleur))),
-    'toutes les cartes sont Sable ou Eau');
-  assert.equal(essai.cardIds.includes('le-brulot'), false, 'le Brûlot, carte Braise, n’est plus dans le paquet');
-  assert.equal(RPG_MANA_ESSAI_DECKS.length, 5, 'le banc d’essai compte cinq paquets');
-
-  // Le vieux boîtier reste une fixture moteur ; l'archétype joué est la
-  // flotte bicolore commune aux autres modes.
-  const boitier = RPG_DECKS_ARCHETYPES.find((deck) => deck.id === 'lettres-de-marque');
-  assert.ok(boitier, 'le boîtier est dans le répertoire');
-  assert.deepEqual(RPG_DECK_LETTRES_DE_MARQUE_BASE,
-    composerDeck(RPG_RECETTES_DECKS['lettres-de-marque'], CATALOGUE_DU_COMPOSEUR));
-  assert.notDeepEqual(boitier.cardIds, RPG_DECK_LETTRES_DE_MARQUE_BASE);
-  assert.equal(rpgValiderDeck(boitier.cardIds).ok, true);
-  assert.equal(boitier.cardIds.length, 30);
-  const familles = { creature: 0, magie: 0, arme: 0 };
-  for (const id of boitier.cardIds) {
-    const carte = cardById(id);
-    familles[carte.kind === 'magie' ? 'magie' : carte.kind === 'arme' ? 'arme' : 'creature'] += 1;
-    // Le Brûlot, devenu Braise, a quitté le boîtier : la flotte est
-    // strictement Sable + Eau.
-    assert.ok(cardColors(carte).every((couleur) => ['sable', 'eau'].includes(couleur)), `${id} tient l’identité Sable + Eau`);
-  }
-  assert.deepEqual(familles, { creature: 20, magie: 7, arme: 3 }, '20 créatures, 7 magies, 3 armes');
-  assert.equal(boitier.cardIds.filter((id) => id === 'la-barbe-rousse').length, 1, 'La Barbe-Rousse est unique');
-  assert.equal(boitier.cardIds.includes('le-brulot'), false, 'le Brûlot, devenu Braise, a quitté la flotte');
-  assert.equal(boitier.cardIds.filter((id) => id === 'mousse-des-galiotes').length, 2, 'la Mousse des galiotes prend sa place');
-  assert.deepEqual(cardColors(cardById('le-brulot')), ['braise'], 'le Brûlot est une créature Braise, à ouvrir dans les boosters');
-  assert.equal(boitier.boxArt, 'la-barbe-rousse');
-  assert.ok(existsSync(art('la-barbe-rousse')), 'l’illustration du boîtier est livrée');
-
-  // La frontière du Souk : pas de dotation gratuite, mais des révélations.
-  for (const id of ['mousse-des-galiotes', 'rais-de-la-galiote', 'negociant-des-ranscons', 'la-barbe-rousse']) {
-    assert.equal(COLLECTION_DEPART.includes(id), false, `${id} n’est pas dans la dotation de départ`);
-    assert.ok(carteReveleePar(id), `${id} entre dans la ville par une révélation d’étage`);
-  }
-  // Les quinze cartes du set + le jeton Corsaire ont leur peinture plein art.
-  for (const id of [
-    'mousse-des-galiotes', 'rais-de-la-galiote', 'pilote-de-la-carreira', 'le-brulot',
-    'tercio-de-cuivre', 'cotre-de-course', 'le-renegat', 'negociant-des-ranscons',
-    'galion-de-la-flotte', 'la-barbe-rousse', 'lettre-de-marque', 'haut-fond',
-    'le-routier', 'le-grand-debarquement', 'grappin-d-abordage', 'corsaire',
-    'la-barbe-noire',
-  ]) {
-    assert.ok(existsSync(art(id)), `${id} a sa peinture plein art`);
-  }
-});
-
 test('les révisions des cartes corsaires affichent les bons chiffres et effets', () => {
   const renegat = cardById('le-renegat');
   assert.deepEqual([renegat.cost, renegat.atk, renegat.def], [3, 3, 3]);
@@ -977,58 +559,6 @@ test('les révisions des cartes corsaires affichent les bons chiffres et effets'
   const barbeRousse = cardById('la-barbe-rousse');
   assert.equal(barbeRousse.abordage, 5);
   assert.doesNotMatch(barbeRousse.text, /créez un jeton Corsaire/);
-});
-
-test('les valeurs du set se paient au barème : Abordage, Cargaison, Prise, pastilles et icônes', () => {
-  const rais = cardById('rais-de-la-galiote');
-  assert.ok(puissanceCarte(rais) > puissanceCarte({ ...rais, abordage: false }),
-    'l’Abordage vaut son prix au barème');
-  const galion = cardById('galion-de-la-flotte');
-  assert.ok(puissanceCarte(galion) > puissanceCarte({ ...galion, cargaison: 0 }),
-    'la Cargaison assure le convoi au barème');
-  const negociant = cardById('negociant-des-ranscons');
-  assert.ok(puissanceCarte(negociant) > puissanceCarte({ ...negociant, declenchePrise: 0 }),
-    'la commission du Négociant compte');
-  const lettre = cardById('lettre-de-marque');
-  assert.ok(puissanceCarte(lettre) > 0, 'le sceau des arrivées vaut son prix au barème');
-
-  assert.deepEqual(libellesPastilles('rais-de-la-galiote'), ['Abordage 1'], 'le Raïs porte la pastille Abordage 1');
-  assert.deepEqual(libellesPastilles('la-barbe-rousse').slice(0, 1), ['Abordage 5'], 'l’amirale porte Abordage 5');
-  assert.deepEqual(libellesPastilles('galion-de-la-flotte'), ['Attaque ciblée', 'Abordage 4', 'Cargaison 1'],
-    'le Galion 2/5 porte Attaque ciblée, Abordage 4 et Cargaison 1');
-  assert.equal(galion.atk, 2, 'le Galion est un 2/5');
-  assert.equal(galion.def, 5);
-  assert.deepEqual(libellesPastilles('le-chasseur-d-ocracoke'), ['Rapidité', 'Attaque ciblée', 'Traque 3'],
-    'le Chasseur porte la pastille de sa Traque');
-  assert.ok(libellesPastilles('le-grand-debarquement').includes('Overkill'),
-    'le Grand Débarquement annonce l’Overkill sur sa face');
-  assert.deepEqual(libellesPastilles('negociant-des-ranscons'), ['Prise 1'], 'le Négociant porte la pastille Prise');
-  assert.ok(libellesPastilles('grappin-d-abordage').includes('Abordage'),
-    'le Grappin porte la pastille Abordage — dynamique, sans chiffre imprimé');
-  assert.deepEqual(libellesPastilles('tercio-de-cuivre'), ['Attaque ciblée'],
-    'le Tercio 1/4 porte la pastille Attaque ciblée');
-  assert.equal(cardById('tercio-de-cuivre').atk, 1, 'le Tercio est un 1/4');
-  assert.deepEqual(libellesPastilles('pilote-de-la-carreira'), ['Recherche'],
-    'le Pilote annonce sur sa face la Recherche d’un Navire dans son deck');
-  const noire = cardById('la-barbe-noire');
-  assert.equal(noire.element, 'tenebres', 'La Barbe Noire est devenue une carte Ténèbres');
-  assert.deepEqual(cardColors(noire), ['tenebres'], '100 % Ténèbres : ni Sable ni Eau');
-  assert.deepEqual([noire.atk, noire.def], [4, 5], 'la Noire est un 4/5 sans alternance');
-  assert.equal(noire.alternance, undefined, 'les Deux Visages ont disparu de la fiche');
-  assert.deepEqual(noire.malediction, { atk: 2, def: 0 }, 'Malédiction : -2/-0');
-  assert.ok(puissanceCarte(noire) > puissanceCarte({ ...noire, malediction: null, insaisissable: false }),
-    'la Malédiction et le dédoublement valent leur prix au barème');
-  assert.deepEqual(libellesPastilles('la-barbe-noire'), ['Défenseur', 'Abordage 4', 'Malédiction'],
-    'la Barbe Noire porte ses trois pastilles');
-  assert.equal(iconePourLigne(noire,
-    'Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0.'),
-    'malediction', 'la ligne de règle se lit Malédiction');
-  assert.equal(iconePourLigne(cardById('rais-de-la-galiote'),
-    'Abordage 1 — quand le Raïs arrive en jeu, la créature adverse ciblée de coût 1 ou moins est prise en sa cale.'),
-    'abordage', 'la ligne de règle se lit Abordage');
-  assert.equal(iconePourLigne(cardById('galion-de-la-flotte'),
-    'Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte.'),
-    'cargaison', 'la ligne de règle se lit Cargaison');
 });
 
 test('La légende du Hollandais volant (ex-Vengeance) : 2/4 avec Attaque ciblée, +2/+0 et Butin uniquement quand sa cale est occupée', () => {

@@ -22,8 +22,9 @@ function partie(mode, cote, contreAttaquant, contreBloqueur, fatal, carteBloqueu
     assert.ok(r.ok, JSON.stringify(r));
     return r.entite;
   };
-  const a = poser(cote, contreAttaquant), b = poser(adv, contreBloqueur, carteBloqueur);
-  Object.assign(a, { atk: fatal ? 10 : 3, pv: 10, pvMax: 10, def: 10, ready: true, malInvocation: false });
+  // Les porteurs imprimés de Contre-attaque sont Défenseurs et n'attaquent pas : on la prête à un Chien.
+  const a = poser(cote, false), b = poser(adv, contreBloqueur, carteBloqueur);
+  Object.assign(a, { atk: fatal ? 10 : 3, pv: 10, pvMax: 10, def: 10, ready: true, malInvocation: false, contreAttaque: contreAttaquant });
   if (!carteBloqueur) Object.assign(b, { atk: 2, pv: 8, pvMax: 8, def: 8 });
   Object.assign(b, { ready: true, malInvocation: false });
   d.tour = cote;
@@ -37,7 +38,8 @@ function partie(mode, cote, contreAttaquant, contreBloqueur, fatal, carteBloqueu
       return rpgPvpAppliquer(d, adv, { type: 'bloquer', blocages: {} });
     }
     if (mode === 'Blocages assignés') return rpgLancerAttaque(d, cote, [a.id], { [a.id]: [b.id] });
-    assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, b.id).ok);
+    const decl = rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, b.id);
+    assert.ok(decl.ok, JSON.stringify(decl));
     return rpgResoudreAttaqueIndividuelleClassique(d, cote);
   };
   return { d, a, b, adv, jouer };
@@ -93,7 +95,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) {
         assert.ok(jouer().ok);
         assert.equal(d.combatAnimations.filter(e => e.type === 'blocage').length, 1, 'Blocage réellement déclenché');
         assert.equal(d[cote].creatures.some(e => e.id === a.id), false, 'l’attaquant disparaît du plateau');
-        assert.ok(d[cote].cimetiere.includes('lestrygon-en-armure'), 'l’attaquant est bien au cimetière');
+        assert.ok(d[cote].cimetiere.includes(a.carteId), 'l’attaquant est bien au cimetière');
         if (fatal) {
           assert.equal(d[adv].creatures.some(e => e.id === b.id), false);
           assert.ok(d[adv].cimetiere.includes('gardienne-des-portes-de-sable'));

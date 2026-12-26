@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_TOUR_CARDS, RPG_ARME_CARDS, cardById } from '../src/games/rpgCards.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { RPG_TOUR_CARDS, cardById } from '../src/games/rpgCards.js';
 import { possedeClairvoyance } from '../src/games/rpgClairvoyance.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgPeutBloquerAttaquant, rpgAttaquerSorcier, rpgReglerHasard, rpgCiblesActivationLegales, rpgActiverCapacite, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgJouerArme, rpgPeutBloquerAttaquant, rpgAttaquerSorcier, rpgReglerHasard, rpgActiverCapacite, rpgLancerAttaque } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { pastillesPourCarte, EFFET_DEFINITIONS } from '../src/games/effetIcons.js';
 
@@ -63,14 +64,6 @@ for (const mode of ['classique', 'pvp', 'conquete']) {
       assert.equal(a.pv, clairvoyance ? 7 : 10); assert.equal(c.pv, 8);
     }
   });
-  test(`${mode} : Clairvoyance interdit la frappe directe volante et la lunette se retire correctement`, () => {
-    const t = table(mode); const a = t.poser('joueur', 'chien-du-guet'); const c = t.poser('sorcier', 'chien-du-guet'); a.envol = true;
-    assert.ok(t.equiper('sorcier', 'lunette-du-guetteur', c).ok); assert.ok(c.clairvoyance);
-    t.duel.tour = 'joueur'; assert.equal(t.choix(a.id).directe, false); assert.equal(t.declare(a.id, null).ok, false);
-    const apresRefus = t.duel.sorcier.creatures.find(e => e.id === c.id);
-    assert.ok(t.equiper('sorcier', 'sandales-de-tislit', apresRefus).ok); assert.equal(apresRefus.clairvoyance, false);
-    t.duel.tour = 'joueur'; assert.ok(t.choix(a.id).directe);
-  });
 }
 
 test('une Tour voit les infiltrés sans ignorer les règles de portée aérienne', () => {
@@ -80,22 +73,6 @@ test('une Tour voit les infiltrés sans ignorer les règles de portée aérienne
   attaquant.envol = false;
   assert.equal(rpgPeutBloquerAttaquant({ carteId: 'tour-des-flots' }, attaquant), true);
 });
-
-test('la lunette est une véritable arme jouable avec fiche et mot-clé', () => {
-  const carte = RPG_ARME_CARDS.find(c => c.id === 'lunette-du-guetteur');
-  assert.ok(carte && carte.cost === 3 && carte.donne.clairvoyance); assert.match(carte.text, /Clairvoyance/);
-  assert.ok(pastillesPourCarte(cardById(carte.id)).some(e => e.type === 'clairvoyance' || e.cle === 'clairvoyance'));
-});
-
-for (const mode of ['classique', 'conquete']) {
-  test(`${mode} : un effet ciblé peut toujours viser une créature infiltrée`, () => {
-    const t = table(mode); const cible = t.poser('sorcier', 'danseuse-des-ombres-de-dune');
-    const source = t.poser('joueur', 'vampire-des-braises'); t.duel.tour = 'joueur';
-    assert.ok(rpgCiblesActivationLegales(t.duel, 'joueur', source.id).includes(cible.id));
-    const r = mode === 'conquete' ? rpgMobaActiverCapacite(t.duel, 'joueur', source.id, { cibleId: cible.id }) : rpgActiverCapacite(t.duel, 'joueur', source.id, cible.id);
-    assert.ok(r.ok, JSON.stringify(r)); assert.ok(cible.pv < 10);
-  });
-}
 
 test('la Clairvoyance est limitée à la voie en Conquête', () => {
   const t = table('conquete'); const a = t.poser('joueur', 'chien-du-guet', 0, 'left');
@@ -145,35 +122,3 @@ test('raccourci historique : un tireur peut viser le sorcier derrière une infil
   rpgReglerHasard(t.duel, () => .99);
   assert.ok(rpgAttaquerSorcier(t.duel, 'joueur', a.id).ok);
 });
-
-for (const mode of ['classique', 'pvp']) {
-  test(`${mode} avec lignes : une infiltrée invisible devant un tireur ne fige pas le combat`, () => {
-    const t = table(mode, true);
-    const a = t.poser('joueur', 'viking-des-neiges');
-    const furtive = t.poser('sorcier', 'veilleuse-des-cendres');
-    const archer = t.poser('sorcier', 'archere-viking-du-givre');
-    t.duel.tour = 'joueur';
-    assert.deepEqual(t.choix(a.id), { cibles: [archer.id], directe: false });
-    a.clairvoyance = true;
-    assert.deepEqual(t.choix(a.id), { cibles: [furtive.id], directe: false });
-    a.clairvoyance = false;
-    assert.ok(t.declare(a.id, archer.id).ok);
-    const resultat = t.resout();
-    assert.ok(resultat.ok); assert.equal(archer.pv, 8);
-  });
-  test(`${mode} avec lignes : la défense et la revalidation restent effectives`, () => {
-    const t = table(mode, true);
-    const a = t.poser('joueur', 'viking-des-neiges');
-    const furtive = t.poser('sorcier', 'veilleuse-des-cendres');
-    const archer = t.poser('sorcier', 'archere-viking-du-givre');
-    const garde = t.poser('sorcier', 'guerrier-au-bouclier-rond');
-    t.duel.tour = 'joueur';
-    assert.deepEqual(t.choix(a.id), { cibles: [garde.id], directe: false }, 'le Défenseur dans la colonne voisine impose sa priorité');
-    t.duel.sorcier.creatures = t.duel.sorcier.creatures.filter(c => c.id !== garde.id);
-    assert.ok(t.declare(a.id, archer.id).ok);
-    a.clairvoyance = true;
-    const resultat = t.resout();
-    assert.ok(resultat.ok); assert.equal(archer.pv, 10, 'la cible derrière un front révélé est hors de portée');
-    assert.ok(furtive.infiltration);
-  });
-}

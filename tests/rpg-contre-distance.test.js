@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreature, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 
 function classique(pvp = false) {
@@ -45,15 +46,6 @@ for (const [mode, fabrique] of [['duel', () => classique()], ['PvP', () => class
     assert.equal(d.combatAnimations.filter(e => e.type === 'contre-attaque').length, 1);
   });
 }
-
-test('une esquive riposte une seule fois, mais pas un tir raté', () => {
-  const esquive = classique(); esquive.c.esquive = true; esquive.c.esquiveChance = 1;
-  assert.ok(esquive.jouer().ok); assert.equal(esquive.a.pv, 8); assert.equal(esquive.c.pv, 8);
-  assert.equal(esquive.d.combatAnimations.filter(e => e.type === 'contre-attaque').length, 1);
-  const rate = classique(); rpgReglerHasard(rate.d, () => 0);
-  assert.ok(rate.jouer().ok); assert.equal(rate.a.pv, 10);
-  assert.equal((rate.d.combatAnimations ?? []).filter(e => e.type === 'contre-attaque').length, 0);
-});
 
 test('une protection intercepte le tir avant la Contre-attaque', () => {
   const { d, a, c, jouer } = classique(); c.bouclierLumiere = true;

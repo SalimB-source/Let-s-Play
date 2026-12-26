@@ -7,10 +7,10 @@ import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES]) test(`${deck.id} : l’analyse compte chaque exemplaire sans mutation`, () => {
   const avant = JSON.stringify(deck);
   const lecture = lectureDeck(deck);
-  assert.equal(lecture.total, 30);
+  assert.equal(lecture.total, 20);
   assert.equal(lecture.inconnues, 0);
-  assert.equal(Object.values(lecture.repartition).reduce((a,b) => a+b,0), 30);
-  assert.equal(lecture.courbe.reduce((a,b) => a+b,0), 30);
+  assert.equal(Object.values(lecture.repartition).reduce((a,b) => a+b,0), 20);
+  assert.equal(lecture.courbe.reduce((a,b) => a+b,0), 20);
   assert.equal(lecture.repartition.armes, 2, 'armes-sort comprises');
   for (const { porteur, arme } of lecture.associations) {
     assert.ok(deck.cardIds.includes(porteur.id));

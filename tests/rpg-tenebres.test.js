@@ -1,39 +1,15 @@
 import { DECKS_ESSAI_HISTORIQUES as RPG_MANA_ESSAI_DECKS } from './fixtures/legacyManaEssaiDecks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 
-import {
-  CARD_FRAME_COLORS,
-  RPG_CREATURE_CARDS,
-  RPG_ELEMENTS,
-  RPG_JETON_CARDS,
-  RPG_MAGIE_CARDS,
-  MYTHIQUE_VITRINE_PAR_ELEMENT,
-  cardById,
-  cardColorCost,
-  cardCopyLimit,
-} from '../src/games/rpgCards.js';
-import {
-  RPG_TENEBRES_ARMES,
-  RPG_TENEBRES_CREATURES,
-  RPG_TENEBRES_FIGURES,
-  RPG_TENEBRES_JETONS,
-  RPG_TENEBRES_MAGIES,
-} from '../src/games/rpgTenebres.js';
-import {
-  RPG_MODE_MANA_ESSAI,
-  adversaireManaEssai,
-  validerDeckManaEssai,
-} from '../src/games/rpgManaEssai.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { CARD_FRAME_COLORS, RPG_ELEMENTS, MYTHIQUE_VITRINE_PAR_ELEMENT, cardById, cardCopyLimit } from '../src/games/rpgCards.js';
+import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import {
   arriveeCiblePortee,
   rpgAttaquerSorcier,
   rpgDemarrerManaEssai,
-  rpgDefausserCarte,
-  rpgFinDeTour,
   rpgLancerAttaque,
-  rpgLancerMagie,
   rpgJouerCreature,
   rpgJouerArme,
   rpgAttaquerCreature,
@@ -41,14 +17,10 @@ import {
   rpgBlesserCreature,
   rpgMulligan,
   rpgMulliganSorcier,
-  rpgNombreTransferts,
   rpgNombreTributs,
-  rpgNouveauDuel,
-  rpgPeutPayer,
   rpgTributsDepuis,
   rpgTransfertsDepuis,
 } from '../src/games/rpgDuel.js';
-import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { EFFETS_SPRITE, effetIcon, effetDeLigne, iconePourLigne, pastillesPourCarte } from '../src/games/effetIcons.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 
@@ -74,47 +46,6 @@ test('la cinquième couleur existe partout où l’élément se nomme', () => {
     'aucune couleur de cadre spécifique aux armes ne subsiste, y compris pour Ténèbres');
   assert.equal(MYTHIQUE_VITRINE_PAR_ELEMENT.tenebres, 'la-devoreuse');
   assert.ok(cardById('la-devoreuse'));
-});
-
-test('les fiches de base sont en Ténèbres, les 5 grandes figures couvrent les éléments, et les limites de copies tiennent', () => {
-  const fiches = [...RPG_TENEBRES_CREATURES, ...RPG_TENEBRES_MAGIES, ...RPG_TENEBRES_ARMES, ...RPG_TENEBRES_JETONS];
-  assert.equal(RPG_TENEBRES_CREATURES.length, 22, 'cinq renforts mono-Ténèbres complètent le set');
-  assert.equal(RPG_TENEBRES_FIGURES.length, 5);
-  assert.equal(RPG_TENEBRES_MAGIES.length, 9);
-  assert.equal(RPG_TENEBRES_ARMES.length, 1);
-  assert.equal(RPG_TENEBRES_JETONS.length, 1);
-  assert.equal(RPG_TENEBRES_JETONS[0].id, 'shabti');
-  const baseFiches = [
-    ...RPG_TENEBRES_CREATURES.slice(0, -RPG_TENEBRES_FIGURES.length),
-    ...RPG_TENEBRES_MAGIES,
-    ...RPG_TENEBRES_ARMES,
-    ...RPG_TENEBRES_JETONS,
-  ];
-  for (const carte of baseFiches) {
-    assert.equal(carte.element, 'tenebres', carte.id);
-  }
-  for (const carte of fiches) {
-    assert.equal(cardById(carte.id)?.id, carte.id, `${carte.id} est dans le catalogue`);
-    assert.ok(existsSync(`public/cards/${carte.art || carte.id}.jpg`), `illustration présente pour ${carte.id}`);
-  }
-  for (const figure of RPG_TENEBRES_FIGURES) {
-    assert.equal(figure.rarity, 'mythique', `${figure.id} est mythique`);
-    assert.equal(cardCopyLimit(cardById(figure.id)), 1, `${figure.id} est limitée à 1 exemplaire`);
-    assert.match(figure.typeLine, /^Créature légendaire — /);
-    assert.doesNotMatch(`${figure.name} ${figure.typeLine} ${figure.text} ${figure.flavor}`, /\bdieu(x)?\b/iu,
-      `${figure.id} est nommée par son attribut, jamais « dieu »`);
-  }
-  assert.deepEqual(RPG_TENEBRES_FIGURES.map((f) => f.element),
-    ['tenebres', 'sable', 'braise', 'sable', 'eau']);
-  assert.deepEqual(cardColorCost(cardById('maitre-des-hieroglyphes')), { tenebres: 1 });
-  assert.deepEqual(cardColorCost(cardById('faucon-du-zenith')), { sable: 1 });
-  const ids = fiches.map((carte) => carte.id);
-  assert.equal(new Set(ids).size, ids.length, 'aucun id dupliqué dans le set');
-  const catalogue = [...RPG_CREATURE_CARDS, ...RPG_MAGIE_CARDS, ...RPG_JETON_CARDS].map((carte) => carte.id);
-  assert.equal(new Set(catalogue).size, catalogue.length, 'aucun id dupliqué dans le catalogue entier');
-  assert.equal(cardCopyLimit(cardById('la-devoreuse')), 1, 'la mythique se joue en exemplaire unique');
-  assert.equal(cardCopyLimit(cardById('momie-de-lin')), 2);
-  assert.deepEqual(cardColorCost(cardById('momie-de-lin')), { tenebres: 1 });
 });
 
 test('les mécaniques du moteur sont posées sur les fiches qui les servent', () => {
@@ -154,16 +85,6 @@ test('les pastilles et les lignes de règle lisent le Tribut et la défausse', (
     'sans motif imprimé, l’effet principal de la fiche tranche');
 });
 
-test('La Balance des Heures tient dans le banc d’essai', () => {
-  const deck = RPG_MANA_ESSAI_DECKS.find((candidate) => candidate.id === 'essai-mana-tenebres');
-  assert.ok(deck, 'le quatrième deck est enregistré');
-  assert.equal(deck.cardIds.length, 30);
-  assert.deepEqual(deck.elements, ['tenebres']);
-  assert.deepEqual(validerDeckManaEssai(deck), { ok: true }, deck.name);
-  assert.equal(adversaireManaEssai(deck).id, 'essai-mana-vikings',
-    'la rotation du catalogue commun enchaîne sur les Vikings');
-});
-
 const rng = () => 0.5;
 const deck = RPG_MANA_ESSAI_DECKS.find((candidate) => candidate.id === 'essai-mana-tenebres');
 const nouveau = () => rpgNouveauDuel({
@@ -181,26 +102,6 @@ const installerMana = (duel) => {
   duel.joueur.mana.tenebres = 50;
   duel.joueur.manaMax.tenebres = Math.max(duel.joueur.manaMax.tenebres ?? 0, 50);
 };
-
-test('moteur : le transfert déplace des PV, jamais des dégâts', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.main.push('le-poids');
-  duel.joueur.pv = 20;
-  const sorcierAvant = duel.sorcier.pv;
-  const res = rpgLancerMagie(duel, 'joueur', 'le-poids');
-  assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.sorcier.pv, sorcierAvant - 2, 'le sorcier perd 2 PV');
-  assert.equal(duel.joueur.pv, 22, 'le joueur en gagne 2');
-  assert.ok(duel.log.some((ligne) => /Transfert :/u.test(ligne)));
-  // Le journal hors-état nomme le camp qui reçoit la vie et la carte source,
-  // pour que la table allume sa balance des Heures.
-  assert.equal(rpgNombreTransferts(duel), 1);
-  assert.deepEqual(rpgTransfertsDepuis(duel), [
-    { coteSource: 'joueur', montant: 2, sourceCarteId: 'le-poids' },
-  ]);
-  assert.deepEqual(rpgTransfertsDepuis(duel, 1), [], 'la position de lecture borne le journal');
-});
 
 test('moteur : le Tribut au combat remplit le même journal, sans carte source', () => {
   const duel = nouveau();
@@ -233,63 +134,6 @@ test('moteur : le Tribut au combat remplit le même journal, sans carte source',
   assert.equal(transferts[0].coteSource, 'joueur');
   assert.equal(transferts[0].montant, 1);
   assert.equal(transferts[0].sourceCarteId, null, 'un Tribut au combat n’a pas de carte sort source');
-});
-
-test('moteur : le Prix en PV refuse la carte sous le seuil, rien n’est payé', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.main.push('papyrus');
-  duel.joueur.pv = 1;
-  const papyrus = cardById('papyrus');
-  assert.equal(rpgPeutPayer(duel.joueur, papyrus), false, '2 PV de Prix, 1 PV en main : refus');
-  const mainAvant = duel.joueur.main.length;
-  const res = rpgLancerMagie(duel, 'joueur', 'papyrus');
-  assert.equal(res.ok, false);
-  assert.equal(duel.joueur.pv, 1, 'aucun PV dépensé');
-  assert.equal(duel.joueur.main.length, mainAvant, 'la carte reste en main');
-  duel.joueur.pv = 3;
-  assert.equal(rpgPeutPayer(duel.joueur, papyrus), true, 'au-dessus du seuil, la carte se paie');
-  const res2 = rpgLancerMagie(duel, 'joueur', 'papyrus');
-  assert.equal(res2.ok, true, JSON.stringify(res2));
-  assert.equal(duel.joueur.pv, 1, '2 PV de Prix payés');
-  assert.ok(!duel.joueur.main.includes('papyrus'), 'la carte a quitté la main');
-});
-
-test('moteur : Nom effacé au choix de la victime, Les feuillets raccourcissent le paquet', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.main.push('nom-efface', 'les-feuillets');
-
-  // Le sorcier est la victime : l’IA épargne sa meilleure carte.
-  duel.sorcier.main = ['papyrus', 'khopesh-d-or'];
-  const avantSorcier = duel.sorcier.main.length;
-  const res = rpgLancerMagie(duel, 'joueur', 'nom-efface');
-  assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.sorcier.main.length, avantSorcier - 1, 'une seule carte adverse part');
-
-  // Les feuillets : trois cartes du dessus du paquet adverse au cimetière.
-  const deckAvant = duel.sorcier.deck.length;
-  const cimetiereAvant = duel.sorcier.cimetiere.length;
-  const res2 = rpgLancerMagie(duel, 'joueur', 'les-feuillets');
-  assert.equal(res2.ok, true, JSON.stringify(res2));
-  assert.equal(duel.sorcier.deck.length, deckAvant - 3, 'trois feuillets tombent');
-  assert.equal(duel.sorcier.cimetiere.length, cimetiereAvant + 3);
-});
-
-test('moteur : quand le sorcier efface, c’est au joueur de choisir (écran de défausse)', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.sorcier.main.push('nom-efface');
-  duel.sorcier.manaSources = ['tenebres'];
-  duel.sorcier.mana.tenebres = 50;
-  duel.sorcier.manaMax.tenebres = Math.max(duel.sorcier.manaMax.tenebres ?? 0, 50);
-  duel.tour = 'sorcier';
-  const mainAvant = duel.joueur.main.length;
-  const res = rpgLancerMagie(duel, 'sorcier', 'nom-efface');
-  assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.defausseEnAttente?.cote, 'joueur', 'l’écran de défausse s’ouvre pour le joueur');
-  assert.equal(duel.defausseEnAttente?.restant, 1);
-  assert.equal(duel.joueur.main.length, mainAvant, 'rien n’est enlevé tant que le joueur n’a pas choisi');
 });
 
 test('moteur : le Tribut transfère la vie au contact du sorcier', () => {
@@ -394,44 +238,6 @@ test('moteur : deux Tributs qui touchent le sorcier au même combat se cumulent'
   assert.equal(duel.joueur.pv, avant.joueur, 'les deux transferts rendent les deux prix payés');
 });
 
-test('moteur : le journal de Tribut nomme la créature collectrice, sans les pesées', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.pv = 18;
-  duel.joueur.creatures.push({
-    id: 'tribut-fil-test',
-    carteId: 'chacal-du-seuil',
-    name: 'Chacal du seuil',
-    atk: 1,
-    pv: 1,
-    pvMax: 1,
-    tribut: 1,
-    ready: true,
-    attaquee: false,
-    jeton: false,
-    armes: [],
-    emplacement: 0,
-  });
-  const attaque = rpgAttaquerSorcier(duel, 'joueur', 'tribut-fil-test');
-  assert.equal(attaque.ok, true, JSON.stringify(attaque));
-  assert.equal(rpgNombreTributs(duel), 1, 'un contact au sorcier = un Tribut journalisé');
-  assert.deepEqual(rpgTributsDepuis(duel), [
-    { entityId: 'tribut-fil-test', cote: 'joueur', montant: 1 },
-  ]);
-  assert.deepEqual(rpgTributsDepuis(duel, 1), [], 'la position de lecture borne le journal');
-
-  // Une pesée lancée depuis la main remplit bien le journal des transferts,
-  // mais jamais celui des Tributs : aucun fil ne doit partir d'une créature.
-  const duelPesee = nouveau();
-  installerMana(duelPesee);
-  duelPesee.joueur.main.push('le-poids');
-  duelPesee.joueur.pv = 20;
-  const pesee = rpgLancerMagie(duelPesee, 'joueur', 'le-poids');
-  assert.equal(pesee.ok, true, JSON.stringify(pesee));
-  assert.equal(rpgNombreTransferts(duelPesee), 1, 'la pesée reste un transfert de vie');
-  assert.equal(rpgNombreTributs(duelPesee), 0, 'une pesée n’a pas de créature source : pas de Tribut');
-});
-
 test('moteur : chaque créature qui touche le sorcier laisse son propre Tribut', () => {
   const duel = nouveau();
   installerMana(duel);
@@ -490,44 +296,6 @@ test('moteur : un Tribut du sorcier nomme le camp adverse', () => {
   ], 'le fil se trace aussi quand c’est le sorcier qui encaisse le Tribut');
 });
 
-test('moteur : deux « Nom effacé » cumulent leurs défausses pour le joueur', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.sorcier.main.push('nom-efface', 'nom-efface');
-  duel.sorcier.mana.tenebres = 50;
-  duel.sorcier.manaMax.tenebres = Math.max(duel.sorcier.manaMax.tenebres ?? 0, 50);
-  duel.tour = 'sorcier';
-  const mainAvant = duel.joueur.main.length;
-  assert.equal(rpgLancerMagie(duel, 'sorcier', 'nom-efface').ok, true);
-  assert.equal(rpgLancerMagie(duel, 'sorcier', 'nom-efface').ok, true);
-  assert.equal(duel.defausseEnAttente?.cote, 'joueur', 'l’écran de défausse est ouvert');
-  assert.equal(duel.defausseEnAttente?.restant, 2, 'les deux défausses se cumulent');
-  assert.equal(duel.joueur.main.length, mainAvant, 'rien n’est enlevé tant que le joueur n’a pas choisi');
-  rpgDefausserCarte(duel, 'joueur');
-  assert.equal(duel.defausseEnAttente?.restant, 1, 'il reste la défausse du second effacement');
-  rpgDefausserCarte(duel, 'joueur');
-  assert.equal(duel.defausseEnAttente, null, 'la fenêtre est soldée');
-  assert.equal(duel.joueur.main.length, mainAvant - 2, 'deux cartes sont bien parties');
-});
-
-
-test('Ténèbres : Tribut reste minoritaire et les quatre rôles révisés sont distincts', () => {
-  const creatures = RPG_TENEBRES_CREATURES.filter((c) => c.element === 'tenebres');
-  assert.equal(creatures.length, 18);
-  assert.deepEqual(creatures.filter((c) => c.tribut).map((c) => c.id), ['chacal-du-seuil', 'ibis-des-comptes', 'celui-qui-juge', 'veuve-des-urnes']);
-  for (const id of ['ureus-du-seuil', 'celle-qui-pese', 'passeur-au-masque-de-chacal', 'maitre-des-hieroglyphes']) {
-    const carte = cardById(id);
-    assert.equal(carte.tribut, undefined);
-    assert.doesNotMatch(carte.text, /tribut/iu);
-    assert.ok(!pastillesPourCarte(carte).some((p) => p.label === 'Tribut'));
-  }
-  assert.equal(cardById('ureus-du-seuil').coupRapide, undefined, 'l’Uraeus ne vise plus : trop de créatures portaient l’Attaque ciblée');
-  assert.equal(cardById('ureus-du-seuil').atk, 2);
-  assert.equal(cardById('ureus-du-seuil').def, 1);
-  assert.equal(cardById('celle-qui-pese').arrivee.type, 'defausse-adverse');
-  assert.equal(cardById('passeur-au-masque-de-chacal').arrivee.type, 'reanimation');
-  assert.deepEqual(cardById('maitre-des-hieroglyphes').arrivee, { type: 'pioche', amount: 2 });
-});
 
 const poserTenebres = (duel, id) => {
   duel.joueur.main.push(id);
@@ -536,49 +304,6 @@ const poserTenebres = (duel, id) => {
   assert.equal(resultat.ok, true, JSON.stringify(resultat));
   return resultat.entite;
 };
-
-test('moteur : Celle qui pèse fait défausser à son arrivée, même sans combat', () => {
-  for (const main of [[], ['papyrus', 'khopesh-d-or']]) {
-    const duel = nouveau();
-    installerMana(duel);
-    duel.sorcier.main = [...main];
-    const pv = duel.sorcier.pv;
-    const cimetiere = duel.sorcier.cimetiere.length;
-    poserTenebres(duel, 'celle-qui-pese');
-    assert.equal(duel.sorcier.main.length, Math.max(0, main.length - 1));
-    assert.equal(duel.sorcier.cimetiere.length, cimetiere + (main.length ? 1 : 0));
-    assert.equal(duel.sorcier.pv, pv);
-  }
-});
-
-test('moteur : le Passeur réanime et le Maître pioche sans Tribut', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.cimetiere = ['ouvrier-du-natron', 'momie-de-lin', 'papyrus'];
-  poserTenebres(duel, 'passeur-au-masque-de-chacal');
-  assert.ok(duel.joueur.creatures.some((c) => c.carteId === 'momie-de-lin'));
-  assert.deepEqual(duel.joueur.cimetiere, ['ouvrier-du-natron', 'papyrus']);
-  const main = duel.joueur.main.length;
-  const paquet = duel.joueur.deck.length;
-  poserTenebres(duel, 'maitre-des-hieroglyphes');
-  assert.equal(duel.joueur.main.length, main + 2);
-  assert.equal(duel.joueur.deck.length, paquet - 2);
-});
-
-test('moteur : l’Uræus frappe une créature sans riposte et sans transférer de PV', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  const ureus = poserTenebres(duel, 'ureus-du-seuil');
-  const cible = poserTenebres(duel, 'momie-de-lin');
-  duel.joueur.creatures = duel.joueur.creatures.filter((c) => c.id !== cible.id);
-  duel.sorcier.creatures.push(cible);
-  ureus.ready = true;
-  const pv = [duel.joueur.pv, duel.sorcier.pv, ureus.pv];
-  assert.equal(rpgAttaquerSorcier(duel, 'joueur', ureus.id, cible.id).ok, true);
-  assert.equal(cible.pv, cible.pvMax - ureus.atk);
-  assert.deepEqual([duel.joueur.pv, duel.sorcier.pv, ureus.pv], pv);
-  assert.equal(ureus.attaquee, true);
-});
 
 test('moteur : le Chacal du seuil 2/1 attaque dès son arrivée avec Rapidité et Tribut', () => {
   const carte = cardById('chacal-du-seuil');
@@ -652,56 +377,7 @@ test('la Momie crée un Shabti à sa mort, pas à son arrivée', () => {
   for (const shabti of shabtis) {
     assert.equal(shabti.atk, 1);
     assert.equal(shabti.pv, 1);
-    assert.equal(shabti.ready, false);
-  }
-});
-
-test('les textes de défausse adverse restent concis sans préciser le choix', () => {
-  assert.equal(cardById('nom-efface').text, 'L’adversaire défausse une carte.');
-  assert.equal(cardById('celle-qui-pese').text, 'Quand Celle qui pèse arrive : l’adversaire défausse une carte.');
-});
-
-test('La Dévoreuse est une 4/4 pour 6 mana et conserve son exil à l’arrivée', () => {
-  const carte = cardById('la-devoreuse');
-  assert.equal(carte.atk, 4);
-  assert.equal(carte.def, 4);
-  assert.equal(carte.cost, 6);
-  assert.deepEqual(carte.arrivee, { type: 'exil', cible: 'creature' });
-});
-
-test('Celui qui juge 3/5 détruit les créatures à 3 mana ou moins à l’arrivée', () => {
-  const carte = cardById('celui-qui-juge');
-  assert.equal(carte.atk, 3);
-  assert.equal(carte.def, 5);
-  assert.equal(carte.cost, 6);
-  assert.equal(carte.tribut, 2);
-  assert.ok(!carte.infiltration);
-  assert.deepEqual(carte.arrivee, { type: 'destruction-coutmax', coutMax: 3, cible: 'toutes-autres' });
-  assert.equal(arriveeCiblePortee(carte), null);
-  for (const cote of ['joueur', 'sorcier']) {
-    const duel = nouveau();
-    installerMana(duel);
-    const momie = poserTenebres(duel, 'momie-de-lin');
-    const gardienne = poserTenebres(duel, 'gardienne-de-la-balance');
-    const ennemi = poserTenebres(duel, 'momie-de-lin');
-    duel.joueur.creatures = duel.joueur.creatures.filter((c) => c.id !== ennemi.id);
-    duel.sorcier.creatures.push(ennemi);
-    duel.tour = cote;
-    duel[cote].mana.tenebres = 50;
-    duel[cote].manaMax.tenebres = 50;
-    duel[cote].manaSources = ['tenebres'];
-    duel[cote].main.push(carte.id);
-    const pv = [duel.joueur.pv, duel.sorcier.pv];
-    const resultat = rpgJouerCreature(duel, cote, carte.id);
-    assert.equal(resultat.ok, true, JSON.stringify(resultat));
-    assert.equal(resultat.entite.pv, 5, 'la source est épargnée');
-    assert.ok(!duel.joueur.creatures.some((c) => c.id === momie.id), 'la momie du joueur est détruite (3 mana)');
-    assert.ok(!duel.joueur.creatures.some((c) => c.id === gardienne.id), 'la gardienne du joueur est détruite (2 mana)');
-    assert.ok(!duel.sorcier.creatures.some((c) => c.id === ennemi.id), 'la momie ennemie est détruite (3 mana)');
-    // La Gardienne de la balance, détruite par la vague, soigne son contrôleur
-    // de 3 PV (son déclencheur de destruction) ; le sorcier adverse ne prend rien.
-    assert.equal(duel.joueur.pv, pv[0] + 3, 'la Gardienne morte soigne le joueur de 3 PV');
-    assert.equal(duel.sorcier.pv, pv[1], 'aucun dégât au sorcier adverse');
+    assert.equal(shabti.malInvocation, true);
   }
 });
 
@@ -716,168 +392,6 @@ test('La Dernière Pesée est une sorcellerie mythique Ténèbres à 8 mana', ()
   assert.equal(cardCopyLimit(carte), 1);
   assert.equal(carte.text, 'Détruisez toutes les créatures.');
   assert.ok(pastillesPourCarte(carte).some((p) => p.label === 'Destruction totale'));
-});
-
-const lancerDernierePesee = (duel, cote = 'joueur') => {
-  duel[cote].main.push('la-derniere-pesee');
-  return rpgLancerMagie(duel, cote, 'la-derniere-pesee');
-};
-
-test('La Dernière Pesée détruit les deux camps sans dégâts ni exil et paie 8 mana', () => {
-  for (const cote of ['joueur', 'sorcier']) {
-    const duel = nouveau();
-    installerMana(duel);
-    const allie = poserTenebres(duel, 'chacal-du-seuil');
-    const ennemi = poserTenebres(duel, 'ibis-des-comptes');
-    duel.joueur.creatures = duel.joueur.creatures.filter((c) => c.id !== ennemi.id);
-    duel.sorcier.creatures.push(ennemi);
-    // Ni les PV élevés, ni la prévention des dégâts (bouclier de lumière)
-    // ne bloquent une destruction. La parade anti-sort, elle, épargne
-    // désormais des sorts de zone : voir le test dédié plus bas.
-    Object.assign(allie, { pv: 100, pvMax: 100, def: 100, bouclierLumiere: true });
-    const pv = [duel.joueur.pv, duel.sorcier.pv];
-    duel.tour = cote;
-    duel[cote].mana.tenebres = 8;
-    duel[cote].manaSources = ['tenebres'];
-    duel[cote].main = [];
-    duel[cote === 'joueur' ? 'sorcier' : 'joueur'].main = [];
-    assert.equal(lancerDernierePesee(duel, cote).ok, true);
-    assert.equal(duel[cote].mana.tenebres, 0);
-    assert.equal(duel.joueur.creatures.length, 0);
-    assert.equal(duel.sorcier.creatures.length, 0);
-    assert.ok(duel.joueur.cimetiere.includes(allie.carteId));
-    assert.ok(duel.sorcier.cimetiere.includes(ennemi.carteId));
-    assert.ok(duel[cote].cimetiere.includes('la-derniere-pesee'));
-    assert.deepEqual([duel.joueur.pv, duel.sorcier.pv], pv);
-  }
-});
-
-test('La Dernière Pesée épargne la créature adverse dont la parade est prête, puis la fait tomber', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  const protege = poserTenebres(duel, 'chacal-du-seuil');
-  protege.bouclier = 1;
-  protege.bouclierEpuise = false;
-  const seconde = poserTenebres(duel, 'ibis-des-comptes');
-  // Le sorcier lance la Pesée : les deux créatures sont alors dans le camp
-  // adverse du lanceur, seule celle qui porte la parade doit survivre.
-  duel.tour = 'sorcier';
-  duel.sorcier.mana.tenebres = 8;
-  duel.sorcier.manaSources = ['tenebres'];
-  duel.joueur.main = [];
-  duel.sorcier.main = ['la-derniere-pesee'];
-  assert.equal(rpgLancerMagie(duel, 'sorcier', 'la-derniere-pesee').ok, true);
-  assert.equal(duel.joueur.creatures.length, 1, 'seule la créature à parade survit à la vague');
-  assert.equal(duel.joueur.creatures[0].id, protege.id);
-  assert.equal(protege.bouclier, 0, 'la parade tombe en encaissant la destruction de zone');
-  assert.equal(protege.bouclierEpuise, true);
-  assert.ok(duel.joueur.cimetiere.includes(seconde.carteId), 'la créature sans parade est détruite');
-  assert.ok(duel.sorcier.cimetiere.includes('la-derniere-pesee'));
-});
-
-test('La Dernière Pesée libère tout le champ avant les déclenchements de mort', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  for (let i = 0; i < 5; i++) poserTenebres(duel, 'chacal-du-seuil');
-  assert.equal(duel.joueur.creatures.length, 5);
-  assert.equal(lancerDernierePesee(duel).ok, true);
-  assert.equal(duel.joueur.creatures.length, 0, 'toutes les créatures sont détruites');
-});
-
-test('La Dernière Pesée détruit aussi les créatures alliées avec un bouclier coloré', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  const tenace = poserTenebres(duel, 'chacal-du-seuil');
-  tenace.tenaciteDisponible = true;
-  const protege = poserTenebres(duel, 'chacal-du-seuil');
-  protege.protection = { contre: 'tenebres', toursRestants: 2 };
-  assert.equal(lancerDernierePesee(duel).ok, true);
-  // Tenacité ne refuse plus la destruction : la vague l'emporte, mais sa carte
-  // est promise à un retour au prochain tour du joueur.
-  assert.ok(!duel.joueur.creatures.includes(tenace));
-  assert.ok(duel.joueur.cimetiere.includes('chacal-du-seuil'));
-  assert.equal(duel.joueur.retoursProgrammes.filter((retour) => retour.tenacite).length, 1,
-    'un seul retour promis pour la créature tenace');
-  // Le bouclier coloré ne bloque pas le sort de son propre camp.
-  assert.ok(!duel.joueur.creatures.includes(protege));
-});
-
-test('La Dernière Pesée exige son tour et son mana, mais aucune cible', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.mana.tenebres = 7;
-  duel.joueur.main = ['la-derniere-pesee'];
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'la-derniere-pesee').raison, 'mana');
-  assert.equal(duel.joueur.mana.tenebres, 7);
-  duel.joueur.mana.tenebres = 8;
-  duel.tour = 'sorcier';
-  duel.fenetreReponse = true;
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'la-derniere-pesee').raison, 'timing');
-  duel.tour = 'joueur';
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'la-derniere-pesee').ok, true, 'jouable sur champ vide');
-});
-
-test('l’IA préfère la destruction totale quand le champ adverse domine', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  duel.joueur.main = ['la-derniere-pesee'];
-  assert.equal(choisirCarteIA(duel, 'joueur', { rng }), null, 'pas sur champ vide');
-  const creature = poserTenebres(duel, 'chacal-du-seuil');
-  assert.equal(choisirCarteIA(duel, 'joueur', { rng }), null, 'pas pour détruire seulement son camp');
-  duel.joueur.creatures = [];
-  duel.sorcier.creatures = [creature];
-  assert.equal(choisirCarteIA(duel, 'joueur', { rng })?.carteId, 'la-derniere-pesee');
-});
-
-test('Offrande de lin : 2 mana et 1 PV pour +1/+0 et Tribut 1 jusqu’à la fin du tour', () => {
-  const carte = cardById('offrande-de-lin');
-  assert.equal(carte.prixPv, 1, 'le lin se paie d’une goutte de vie');
-  assert.equal(carte.cost, 2);
-  assert.equal(carte.text, 'Payez 1 PV : vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour. Leur Tribut ajoute aussi +1/+0 lorsqu’elles frappent directement le sorcier adverse.');
-  assert.deepEqual(carte.effet, { type: 'buff', atk: 1, def: 0, tribut: 1, tours: 1 });
-  const duel = nouveau();
-  installerMana(duel);
-  const chacal = poserTenebres(duel, 'chacal-du-seuil');
-  duel.joueur.pv = 5;
-  duel.joueur.mana.tenebres = 2;
-  duel.joueur.main.push(carte.id);
-  assert.equal(rpgPeutPayer(duel.joueur, carte), true);
-  assert.equal(rpgLancerMagie(duel, 'joueur', carte.id).ok, true);
-  assert.equal(duel.joueur.pv, 4, 'le Prix de 1 PV est payé');
-  assert.equal(duel.joueur.mana.tenebres, 0);
-  assert.equal(chacal.atk, 3);
-  assert.equal(chacal.def, 1);
-  assert.equal(chacal.tribut, 2, 'son Tribut 1 imprimé monte à 2 jusqu’à la fin du tour');
-  rpgFinDeTour(duel);
-  assert.equal(chacal.atk, 2, 'le lin se défait à la fin du tour');
-  assert.equal(chacal.tribut, 1, 'le Tribut retombe à sa valeur imprimée');
-});
-
-test('le Maître des hiéroglyphes gagne Envol et Attaque ciblée sans perdre sa pioche', () => {
-  const carte = cardById('maitre-des-hieroglyphes');
-  assert.equal(carte.envol, true);
-  assert.match(carte.text, /Envol/);
-  assert.ok(pastillesPourCarte(carte).some((p) => p.label === 'Envol'));
-  assert.equal(carte.coupRapide, true);
-  assert.equal(carte.cost, 5);
-  assert.equal(carte.atk, 3);
-  assert.equal(carte.def, 5);
-  assert.match(carte.text, /Attaque ciblée/);
-  const duel = nouveau();
-  installerMana(duel);
-  const cible = poserTenebres(duel, 'momie-de-lin');
-  duel.joueur.creatures = duel.joueur.creatures.filter((c) => c.id !== cible.id);
-  duel.sorcier.creatures.push(cible);
-  const main = duel.joueur.main.length;
-  const maitre = poserTenebres(duel, carte.id);
-  assert.equal(duel.joueur.main.length, main + 2);
-  assert.equal(maitre.coupRapide, true);
-  assert.equal(maitre.envol, true);
-  maitre.ready = true;
-  assert.equal(rpgAttaquerSorcier(duel, 'joueur', maitre.id, cible.id).ok, true);
-  assert.equal(cible.pv, 1);
-  assert.equal(maitre.pv, 5, 'aucune riposte');
-  assert.equal(maitre.attaquee, true);
 });
 
 
@@ -895,16 +409,4 @@ test('Khopesh : le porteur et son arme vont au cimetière sans résurrection', (
   assert.ok(!duel.joueur.creatures.some((c) => c.carteId === porteur.carteId));
   assert.ok(duel.joueur.cimetiere.includes('khopesh-d-or'));
   assert.ok(duel.joueur.cimetiere.includes(porteur.carteId));
-});
-
-test('Khopesh : exiler le porteur ne le réanime pas', () => {
-  const duel = nouveau();
-  installerMana(duel);
-  const porteur = poserTenebres(duel, 'chacal-du-seuil');
-  equiperKhopesh(duel, porteur);
-  duel.joueur.main.push('la-devoreuse');
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'la-devoreuse', porteur.id).ok, true);
-  assert.ok(!duel.joueur.creatures.some((c) => c.carteId === porteur.carteId));
-  assert.ok(duel.joueur.exil.includes(porteur.carteId));
-  assert.ok(duel.joueur.cimetiere.includes('khopesh-d-or'));
 });
