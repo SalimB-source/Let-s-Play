@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import {rpgMulligan,rpgDemarrerManaEssai,rpgFinDeTour} from '../src/games/rpgDuel.js';
-import {rpgMobaNouveauDuel,rpgMobaJouerCreature,rpgMobaDeclarerAttaque,rpgMobaDeclarerBlocages,rpgMobaLancerAttaque,rpgMobaPeutEmbuscade,rpgMobaPasserCreature,rpgMobaLancerMagie,MOBA_CARTES_AUTORISEES} from '../src/games/rpgMobaLocal.js';
+import {rpgMobaJouerCreature,rpgMobaDeclarerAttaque,rpgMobaDeclarerBlocages,rpgMobaLancerAttaque,rpgMobaPeutEmbuscade,rpgMobaPasserCreature,rpgMobaLancerMagie,MOBA_CARTES_AUTORISEES} from '../src/games/rpgMobaLocal.js';
 
 function partie(side, cibleRapide = false){
  const deck=Array(30).fill('ashigaru-des-braises'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck,rng:()=>.5});

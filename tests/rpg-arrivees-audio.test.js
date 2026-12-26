@@ -33,9 +33,9 @@ import {
   rpgConsommerArriveesNavire,
   rpgConsommerArriveesPirate,
   rpgConsommerArriveesDwarf,
-  rpgJouerCreature,
 } from '../src/games/rpgDuel.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function duelDeTest() {
   const deck = Array.from({ length: 30 }, () => 'mousse-des-galiotes');

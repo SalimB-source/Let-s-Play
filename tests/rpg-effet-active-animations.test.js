@@ -8,9 +8,9 @@ import {
   rpgActiverCapacite,
   rpgConsommerSoins,
   rpgFinDeTour,
-  rpgJouerCreature,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Un effet activé se voit : l'élément de la carte signe le tir (le feu de la
  *  Braise, la tempête de la Neige, le tourbillon du renvoi, l'égide du

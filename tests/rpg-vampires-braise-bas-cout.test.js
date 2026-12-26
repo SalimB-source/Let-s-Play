@@ -6,8 +6,9 @@ import { cardById, cardHasPrintedType, RPG_CREATURE_CARDS, RPG_DUEL_CARDS, RPG_E
 import { cardArt } from '../src/games/rpgCardArt.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
-import { rpgJouerCreature, rpgLancerAttaque, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgLancerAttaque, rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const nouveaux = [
   ['novice-des-cendres', 1, 1, 1, 'commune'],

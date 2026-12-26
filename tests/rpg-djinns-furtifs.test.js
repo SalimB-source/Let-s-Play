@@ -5,9 +5,10 @@ import { cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { carteReveleePar, COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgChoisirAttaquants } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgChoisirAttaquants } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const cartes = [
   ['djinn-des-braises-voilees', 2, 2, 1, 'souk-1'],

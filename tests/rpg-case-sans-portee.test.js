@@ -15,8 +15,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { sorcierAPortee } from '../src/games/rpgPortees.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';

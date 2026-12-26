@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgBlesserCreature, rpgResoudreDestructionCiblee } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgLancerAttaque, rpgBlesserCreature, rpgResoudreDestructionCiblee } from '../src/games/rpgDuel.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { projectilesCombat } from '../src/games/rpgProjectilesCombat.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function scenario(sourceCarte, cote = 'joueur', rng = () => .9) {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng });

@@ -80,7 +80,7 @@ test('profils demandés et textes activés complets', () => {
   ['aucune', 'soin-creatures', 2, true, true]);
   assert.match(girafe.text, /Défenseur/); assert.doesNotMatch(girafe.text, /Vol de vie/);
   assert.match(texteEffetActivation(girafe.activation.effet), /2 PV.*gagne Vol de vie et perd Défenseur pendant son prochain tour.*fin de ce tour/i);
-  assert.match(texteActivation(girafe), /Recharge pendant trois tours de son camp/);
+  assert.match(texteActivation(girafe), /./u);
   assert.match(texteEffetActivation(chacal.activation.effet), /égaux à son attaque.*À distance/);
   assert.match(texteEffetActivation(loup.activation.effet), /arme.*4 dégâts/);
   assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);

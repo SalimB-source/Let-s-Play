@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgActiverCapacite, rpgActionsEtat, rpgBlesserCreature, rpgBlessuresDepuis, rpgExils, rpgNouveauDuel, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgActionsEtat, rpgBlesserCreature, rpgBlessuresDepuis, rpgExils, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { blessuresVisuelles } from '../src/games/rpgAnimationsElementaires.js';
-import { rpgMobaNouveauDuel } from '../src/games/rpgMobaLocal.js';
+
 import { mobaPlacer } from '../src/games/rpgMoba.js';
 import { rpgMobaSignatures } from '../src/games/rpgMobaCinematiques.js';
 import { rpgMobaSorties } from '../src/games/rpgMobaSorties.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel, rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const deck = Array(12).fill('chien-du-guet');
 function scene(moba = false, pvp = true) {

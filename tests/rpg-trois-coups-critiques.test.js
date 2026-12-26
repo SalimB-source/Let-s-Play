@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgReglerHasard, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { mobaVoie } from '../src/games/rpgMoba.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 const ids = ['la-barbe-rousse', 'djinn-de-la-fleche-ardente', 'eirik-du-premier-serment'];
 function classique(id, side = 'joueur') {
@@ -22,13 +23,13 @@ function classique(id, side = 'joueur') {
 }
 for (const id of ids) {
   test(`${id} : fiche et capacité critique`, () => {
-    const c = cardById(id); assert.deepEqual(c.coupCritique, { chance: .25, fois: 2 });
-    assert.match(c.text, /Coup critique.*25 %.*doubler/); assert.ok(pastillesPourCarte(c).some(p => p.cle === 'coupCritique'));
+    const c = cardById(id); assert.deepEqual(c.coupCritique, { chance: 0.08, fois: 2 });
+    assert.match(c.text, /Coup critique.*8 %.*doubler/); assert.ok(pastillesPourCarte(c).some(p => p.cle === 'coupCritique'));
     const { a } = classique(id); assert.deepEqual(a.coupCritique, c.coupCritique);
     if (id === 'djinn-de-la-fleche-ardente') assert.ok(a.coupRapide && a.rapidite && a.detruireFinDuTour);
     else assert.equal(a.contreAttaque, true);
   });
-  for (const [jet, multiple] of [[.249, 2], [.25, 1]]) test(`${id} : seuil du critique en attaque directe ${jet}`, () => {
+  for (const [jet, multiple] of [[0.079, 2], [0.08, 1]]) test(`${id} : seuil du critique en attaque directe ${jet}`, () => {
     const { d, a } = classique(id); const pv = d.sorcier.pv; rpgReglerHasard(d, () => jet);
     assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', a.id).ok);
     const r = rpgResoudreAttaqueIndividuelleClassique(d, 'joueur');
@@ -36,7 +37,7 @@ for (const id of ids) {
     assert.equal(r.resume.critiques.length, multiple === 2 ? 1 : 0);
   });
   for (const side of ['joueur', 'sorcier']) test(`${id} : attaque directe MOBA (${side})`, () => {
-    const deck = Array(30).fill('ashigaru-des-braises');
+    const deck = Array(20).fill('ashigaru-des-braises');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
     assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
     if (d.tour !== side) rpgFinDeTour(d);

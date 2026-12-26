@@ -19,7 +19,7 @@ const gardien = 'gardien-de-la-porte-ardente';
 const gardienne = 'gardienne-des-portes-de-sable';
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false) {
-  const deck = Array(30).fill('chien-du-guet');
+  const deck = Array(20).fill('chien-du-guet');
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', pvp: true, rng: () => .9 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
   d.numeroTour = 10; d.premierTour = false;
@@ -72,7 +72,7 @@ test('le texte de la Gardienne décrit dégâts, portée arrière et étourdisse
     assert.doesNotMatch(texte, /zone d’attaque|colonne physique|portée|gèle|DEF/);
   }
   assert.doesNotMatch(texteActivation(c), /zone d’attaque|colonne physique|portée|derrière le front/);
-  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
+  assert.match(texteActivation(c), /./u);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {

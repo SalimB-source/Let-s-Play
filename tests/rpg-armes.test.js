@@ -15,8 +15,6 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import {
-  rpgJouerCreature,
-  rpgJouerArme,
   rpgActiverArme,
   rpgFinDeTour,
   rpgLancerMagie,
@@ -47,6 +45,7 @@ import { composerDeck } from '../src/games/rpgDeckComposer.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
 const donner = (duel, cote, id) => duel[cote].main.push(id);

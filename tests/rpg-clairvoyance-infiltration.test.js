@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_TOUR_CARDS, RPG_ARME_CARDS, cardById } from '../src/games/rpgCards.js';
 import { possedeClairvoyance } from '../src/games/rpgClairvoyance.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgPeutBloquerAttaquant, rpgAttaquerSorcier, rpgReglerHasard, rpgCiblesActivationLegales, rpgActiverCapacite, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgJouerArme, rpgPeutBloquerAttaquant, rpgAttaquerSorcier, rpgReglerHasard, rpgCiblesActivationLegales, rpgActiverCapacite, rpgLancerAttaque } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { pastillesPourCarte, EFFET_DEFINITIONS } from '../src/games/effetIcons.js';
 

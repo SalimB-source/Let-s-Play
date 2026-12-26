@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgBlesserCreature, rpgConsommerSoins, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgBlesserCreature, rpgConsommerSoins, rpgLancerAttaque } from '../src/games/rpgDuel.js';
 import { armureArme, defenseSansArmure, plafondSoinCreature } from '../src/games/rpgArmure.js';
 import { furieGagnee } from '../src/games/rpgAI.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.9 });
 const mana = (duel, cote) => { duel[cote].mana = { sable: 20, eau: 20, neige: 20, braise: 20, tenebres: 20 }; };
 const poser = (duel, cote, id) => { duel[cote].main.push(id); mana(duel, cote); const r = rpgJouerCreature(duel, cote, id); assert.equal(r.ok, true); return r.entite; };

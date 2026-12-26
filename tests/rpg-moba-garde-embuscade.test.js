@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgChoisirCouleurMana } from '../src/games/rpgDuel.js';
 import { mobaVoie } from '../src/games/rpgMoba.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaPasserCreature, rpgMobaPeutEmbuscade, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaPasserCreature, rpgMobaPeutEmbuscade, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirMagieIA, rpgMobaChoisirBlocagesIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 const garde = 'garde-du-trone-givre';
 function combat(attackerSide) {

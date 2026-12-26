@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_DUEL_CARDS, RPG_ELEMENTS, cardById, duelCardById, cardHasPrintedType } from '../src/games/rpgCards.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature, rpgConditionEmbuscadeRemplie, rpgResoudreEffetCreatureEnAttente, rpgSorcierResoudreAnnonce, rpgResonanceEnJeu, rpgBonusResonance } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgConditionEmbuscadeRemplie, rpgResoudreEffetCreatureEnAttente, rpgSorcierResoudreAnnonce, rpgResonanceEnJeu, rpgBonusResonance } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { sacrificesInvocation } from '../src/games/rpgInvocation.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 function partie() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.9 }); for (const c of ['joueur','sorcier']) d[c].mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 40])); return d; }
 function poser(d,c,id) { d[c].main.push(id); const r=rpgJouerCreature(d,c,id); assert.ok(r.ok,r.raison); return r.entite; }
 test('seuls les Vampires portant réellement Embuscade en affichent la pastille', () => {

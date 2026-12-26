@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgActiverArme, rpgPeutActiverArme, rpgSorcierActiverArmes } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgActiverArme, rpgPeutActiverArme, rpgSorcierActiverArmes } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirMarteauIA } from '../src/games/rpgMobaAI.js';
 
 function table(moba = false, pvp = false) {

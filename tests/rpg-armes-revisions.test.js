@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgLancerMagie, rpgReglerHasard, rpgAttaquerCreature, rpgFinDeTour } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgLancerMagie, rpgReglerHasard, rpgAttaquerCreature, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { armeById } from '../src/games/rpgCards.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et

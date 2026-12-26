@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgJouerCreature, rpgResoudreArriveeCiblee, rpgResoudreRenfortChoisi, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgResoudreArriveeCiblee, rpgResoudreRenfortChoisi, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaResoudreArrivee, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
@@ -12,6 +12,7 @@ import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('guetteuse-des-marees', 'dune-marchante');
@@ -89,7 +90,7 @@ test('en PvP l’arrivée ciblée donne Défenseur à une alliée', () => {
 });
 
 test('en MOBA la Veilleuse donne Défenseur à travers les voies, priorité limitée à celle du gardien', () => {
-  const deck = Array(30).fill('ashigaru-des-braises');
+  const deck = Array(20).fill('ashigaru-des-braises');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
   assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
   d.joueur.main = ['ashigaru-des-braises'];
@@ -171,7 +172,7 @@ test('les anciennes sauvegardes des quatre cartes retrouvent leur Défenseur imp
 
 
 test('la Veilleuse seule en MOBA reçoit Défenseur et Bouclier', () => {
-  const deck = Array(30).fill('ashigaru-des-braises');
+  const deck = Array(20).fill('ashigaru-des-braises');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
   assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
   d.joueur.main = ['veilleuse-des-citernes']; d.joueur.mana.eau = 20;
@@ -218,7 +219,7 @@ test('ces gardiens attirent les attaques ciblées en classique et PvP', () => {
 
 test('ces gardiens attirent les attaques ciblées dans leur voie en MOBA', () => {
   for (const id of autresGardiens) {
-    const deck = Array(30).fill('ashigaru-des-braises');
+    const deck = Array(20).fill('ashigaru-des-braises');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
     assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
     for (const camp of ['joueur', 'sorcier']) d[camp].mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 40]));
@@ -267,7 +268,7 @@ test('les cinq cartes perdent seulement leur Défenseur imprimé, même dans les
   const hatamoto = cardById('hatamoto-des-cendres');
   assert.equal(hatamoto.honneur, 1);
   assert.match(hatamoto.text, /Harakiri/);
-  assert.deepEqual(hatamoto.coupCritique, { chance: .25, fois: 2 });
+  assert.deepEqual(hatamoto.coupCritique, { chance: 0.08, fois: 2 });
   const berserk = cardById('berserk-du-crepuscule');
   assert.equal(berserk.furie, 2);
   assert.equal(berserk.overkill, true);
@@ -277,7 +278,7 @@ test('les cinq cartes perdent seulement leur Défenseur imprimé, même dans les
 for (const mode of ['Classique', 'PvP', 'Conquête']) test(`${mode} : les cinq cartes n’imposent plus leur ciblage`, () => {
   const moba = mode === 'Conquête';
   const recrue = 'ashigaru-des-braises';
-  const deck = Array(30).fill(recrue);
+  const deck = Array(20).fill(recrue);
   for (const id of sansDefenseur) {
     const d = moba ? rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 }) : partie();
     if (!moba) d.pvp = mode === 'PvP';

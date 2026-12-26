@@ -25,10 +25,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   rpgNouveauDuel,
-  rpgJouerCreature,
   rpgLancerMagie,
   rpgAttaquerCreature,
-  rpgJouerArme,
   rpgFinDeTour,
   rpgTourSorcierPreparationIA,
   rpgNombreDestructions,
@@ -61,6 +59,7 @@ import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.j
 import { RPG_LETTRES_DE_MARQUE_JETONS } from '../src/games/rpgLettresDeMarque.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('scribe-des-feuillets', 'momie-de-lin', 'galion-de-la-flotte', 'la-barbe-rousse', 'vipere-de-verre', 'valkyrie-des-glaces', 'drakkar-a-tete-de-dragon');

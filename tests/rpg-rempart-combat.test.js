@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { cardById, cardCopyLimit } from '../src/games/rpgCards.js';
 import { RPG_REVELATIONS_PAR_ETAGE } from '../src/games/rpgCollection.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgLancerAttaque, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function creer(rng = () => 0.9) {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng });

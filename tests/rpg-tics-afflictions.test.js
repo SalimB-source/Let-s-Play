@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { instantaneTicsAfflictions, nouveauxTicsAfflictions, ticsPourPile } from '../src/games/rpgTicsAfflictions.js';
 

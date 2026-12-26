@@ -53,7 +53,7 @@ test('seules les 19 magies rapides et contresorts restent retirés', () => {
 test('les douze préconstruits restent jouables en classique, essai et Conquête', () => {
   assert.ok(validerDeckManaEssai({ cardIds: MOBA_DECK_ESSAI, elements: ['braise', 'sable'] }).ok);
   for (const deck of RPG_DECKS_THEMATIQUES) {
-    assert.equal(deck.cardIds.length, 30, deck.id);
+    assert.equal(deck.cardIds.length, 20, deck.id);
     assert.ok(deck.cardIds.every(id => !ids.has(id)), deck.id);
     assert.ok(rpgValiderDeck(deck.cardIds).ok, deck.id);
     assert.ok(validerDeckManaEssai(deck).ok, deck.id);
@@ -63,7 +63,7 @@ test('les douze préconstruits restent jouables en classique, essai et Conquête
 
 test('campagne, recettes historiques et leçons ne distribuent aucun sort transféré', () => {
   for (const [id, cartes] of Object.entries(RPG_STORY_DECKS)) {
-    assert.equal(cartes.length, 30, id); assert.ok(cartes.every(c => !ids.has(c)), id);
+    assert.equal(cartes.length, 20, id); assert.ok(cartes.every(c => !ids.has(c)), id);
     assert.ok(rpgValiderDeck(cartes).ok, id);
   }
   for (const [id, recette] of [...Object.entries(RPG_RECETTES_DECKS), ...Object.entries(RPG_RECETTES_HISTOIRE)]) {
@@ -84,7 +84,7 @@ test('campagne, recettes historiques et leçons ne distribuent aucun sort transf
 
 test('les cartes retirées ne peuvent pas être lancées, même présentes en main', () => {
   const classique = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
-  const moba = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), rng: () => .5 });
+  const moba = rpgMobaNouveauDuel({ joueurDeck: Array(20).fill('chien-du-guet'), sorcierDeck: Array(20).fill('chien-du-guet'), rng: () => .5 });
   for (const id of ids) {
     classique.joueur.main = [id]; moba.joueur.main = [id];
     const avant = JSON.stringify(classique);
@@ -116,7 +116,7 @@ test('les anciens decks sont remplacés avec le stock, sans modifier les autres 
   const result = reparerCasierHorsStock({ decks: [deck], supprimes: [] }, collection, exemplaires);
   const migre = result.casier.decks[0];
   assert.equal(result.modifie, true); assert.equal(result.retires, 1); assert.equal(result.ajoutes, 1);
-  assert.equal(migre.cardIds.length, 30); assert.ok(migre.cardIds.every(id => !ids.has(id)));
+  assert.equal(migre.cardIds.length, 20); assert.ok(migre.cardIds.every(id => !ids.has(id)));
   assert.deepEqual(migre.cardIds.slice(1), original.slice(1), 'les autres cartes sont conservées dans leur ordre');
   assert.ok(rpgValiderDeckMaison(migre.cardIds, collection, exemplaires).ok);
   assert.ok(rpgMobaValiderDeck(migre).ok);

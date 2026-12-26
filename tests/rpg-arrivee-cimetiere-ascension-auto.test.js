@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelAvance as rpgNouveauDuel, rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { sacrificesAutomatiquesAscension, validerMateriauxAscension } from '../src/games/rpgAscension.js';
-import { rpgCartesRenfortChoisi, rpgNouveauDuel, rpgJouerCreature, rpgLancerMagie, rpgActionsEtat, rpgBlesserCreature, rpgAttaquerCreature, rpgAttaquerSorcier, rpgReglerHasard, rpgFinDeTour } from '../src/games/rpgDuel.js';
+import { rpgCartesRenfortChoisi, rpgLancerMagie, rpgActionsEtat, rpgBlesserCreature, rpgAttaquerCreature, rpgAttaquerSorcier, rpgReglerHasard, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaResoudreRecherche, rpgMobaResoudreArrivee, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaLancerMagie, rpgMobaResoudreRecherche, rpgMobaResoudreArrivee, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 function partie(moba = false) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), pvp: true, modeMana: 'essai', rng: () => .5 });

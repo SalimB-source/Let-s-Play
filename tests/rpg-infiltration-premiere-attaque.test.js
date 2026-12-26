@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgAttaquerSorcier, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgFinDeTour, rpgAttaquerSorcier, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { effetsEpuisesPourEntite, EFFET_DEFINITIONS } from '../src/games/effetIcons.js';
 import { cardById } from '../src/games/rpgCards.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature, rpgJouerArmeEnScene as rpgJouerArme, rpgMobaJouerArmeEnScene as rpgMobaJouerArme } from './helpers/rpg-scene.js';
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function table(mode, cote = 'joueur') {

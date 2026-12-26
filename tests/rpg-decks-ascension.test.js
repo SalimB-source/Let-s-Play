@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { RPG_DECKS_PRECONSTRUITS, cardById, cardHasPrintedType, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { RPG_MANA_ESSAI_DECKS, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
 import { carteCorrespondMateriau, combinaisonsAscension, materiauAscensionValide, validerMateriauxAscension } from '../src/games/rpgAscension.js';
 import { planRenfortAscension } from '../src/games/rpgRenforts.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerMagie, rpgFinDeTour, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
-import { MOBA_DECKS, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent, rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
+import { rpgJouerCreature, rpgLancerMagie, rpgFinDeTour, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { MOBA_DECKS, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent, rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
 
 const THEMES = ['ascension-dragon', 'ascension-rempart', 'ascension-eclipse', 'ascension-verre'];
 const deck = id => RPG_DECKS_THEMATIQUES.find(d => d.id === id);

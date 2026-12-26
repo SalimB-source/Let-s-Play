@@ -19,8 +19,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   rpgNouveauDuel,
-  rpgJouerCreature,
-  rpgJouerArme,
   rpgActiverArme,
   rpgPeutActiverArme,
   rpgPeutBloquerAttaquant,
@@ -32,6 +30,7 @@ import {
   rpgSorcierActiverArmes,
 } from '../src/games/rpgDuel.js';
 import { RPG_ARME_CARDS, RPG_DUEL_CARDS, armeById, cardById } from '../src/games/rpgCards.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 /** Les sept cartes du lot encore jouables, dans l'ordre du catalogue. */
 const LOT = [

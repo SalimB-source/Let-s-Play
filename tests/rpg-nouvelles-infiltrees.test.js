@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardArtId, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
 import { rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgDefausserCarte } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgReglerHasard, rpgDefausserCarte } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { MOBA_CARTES_AUTORISEES, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { MOBA_CARTES_AUTORISEES, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 

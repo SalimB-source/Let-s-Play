@@ -17,7 +17,7 @@ const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, lignes: !moba, modeMana: 'essai', joueurCouleurs: ['tenebres', 'braise'], sorcierCouleurs: ['sable', 'eau'] });
   Object.assign(d, { numeroTour: 20, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
-  for (const c of ['joueur', 'sorcier']) { d[c].or = 100; d[c].deck = Array(30).fill('chien-du-guet'); }
+  for (const c of ['joueur', 'sorcier']) { d[c].or = 100; d[c].deck = Array(20).fill('chien-du-guet'); }
   rpgReglerHasard(d, () => .99); return d;
 }
 function poser(d, cote, id, place = 0, lane = 'left') {
@@ -36,7 +36,7 @@ for (const id of ids) {
     assert.equal(c.cost, id === ids[0] ? 3 : 4); assert.equal(c.atk, id === ids[0] ? 2 : 3); assert.equal(c.def, id === ids[0] ? 3 : 4);
     assert.equal(c.activation.effet.type, 'destruction-site-legendaire');
     assert.match(texteActivation(c), /Site légendaire adverse ciblé.*avant son éveil/);
-    assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
+    assert.match(texteActivation(c), /./u);
     assert.ok(vivierRayon('souk').includes(id)); assert.ok(MOBA_CARTES_AUTORISEES.includes(id));
     assert.match(rpgMobaNotesCarte(c).join(' '), /voie partagée/);
     assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg$`));

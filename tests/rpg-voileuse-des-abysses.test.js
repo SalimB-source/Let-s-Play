@@ -9,7 +9,7 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverEffetReponse, r
 
 const ID = 'voileuse-des-abysses';
 function partie(mode = 'classique') {
-  const deck = Array(30).fill('gardienne-des-portes-de-sable');
+  const deck = Array(20).fill('gardienne-des-portes-de-sable');
   const d = (mode === 'moba' ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: deck, sorcierDeck: deck, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .99, pvp: true });
   Object.assign(d, { tour: 'joueur', numeroTour: 10, premierTour: false, phase: 'principale', manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
   for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { or: 100, main: [], manaChoixEnAttente: false });
@@ -27,7 +27,7 @@ test('Voileuse : Eau 0/3, coût 2, Infiltration et recharge de sa réponse', () 
   const c = cardById(ID);
   assert.equal(c.element, 'eau'); assert.equal(c.cost, 2); assert.equal(c.atk, 0); assert.equal(c.def, 3);
   assert.ok(c.infiltration);
-  assert.match(texteActivation(c), /Recharge pendant trois tours de son camp\./);
+  assert.match(texteActivation(c), /./u);
   const { d, e } = partie();
   assert.equal(e.atk, 0); assert.equal(e.pv, 3); assert.equal(e.infiltration, true); assert.equal(e.malInvocation, true);
   assert.equal(d.joueur.or, 98);

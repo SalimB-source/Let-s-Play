@@ -9,13 +9,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_SOLEIL_ROUGE_CARDS, RPG_SOLEIL_ROUGE_SET_ID } from '../src/games/rpgSoleilRouge.js';
 import { RPG_DUEL_CARDS, RPG_ELEMENTS, cardById, cardColors, cardCost, cardArtId } from '../src/games/rpgCards.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt } from '../src/games/rpgCardArt.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { rpgCarteEmbuscade } from '../src/games/rpgEmbuscade.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 
 const ID = 'ninja-samourai-des-toits';
 

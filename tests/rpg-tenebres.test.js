@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   CARD_FRAME_COLORS,
   RPG_CREATURE_CARDS,
@@ -43,7 +44,6 @@ import {
   rpgMulliganSorcier,
   rpgNombreTransferts,
   rpgNombreTributs,
-  rpgNouveauDuel,
   rpgPeutPayer,
   rpgTributsDepuis,
   rpgTransfertsDepuis,

@@ -34,9 +34,10 @@ import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
 import { tribusDeCarte } from '../src/games/rpgDeckAuto.js';
-import {
-  rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgFinDeTour,
+import { rpgLancerAttaque, rpgFinDeTour,
 } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const BERGER = 'cyclope-berger';
 const POLYPHEME = 'polypheme-le-cyclope';

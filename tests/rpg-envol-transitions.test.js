@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { releverEnvol, transitionsEnvol } from '../src/games/rpgEnvolTransitions.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgBlesserCreature } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 
 test('seules les transitions d’un même exemplaire présent sont animées', () => {

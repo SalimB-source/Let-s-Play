@@ -1,8 +1,9 @@
 /** Géométrie et portées conservées pour la lecture des anciennes positions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { deplacementsLegaux, rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { distanceAuSorcierAdverse, distanceEntreCreatures, positionDe } from '../src/games/rpgChamp.js';

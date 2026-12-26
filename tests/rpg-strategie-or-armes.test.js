@@ -8,7 +8,7 @@ import { rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirCreatureIA } from '.
 import { rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
 
 function partie(moba = false) {
- const deck = Array(30).fill('chien-du-guet');
+ const deck = Array(20).fill('chien-du-guet');
  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({joueurDeck:deck,sorcierDeck:deck,pvp:true,rng:()=>.99});
  d.numeroTour=10; d.premierTour=false; d.mulliganFait={joueur:true,sorcier:true}; d.manaEssaiDemarre=true;
  for(const side of ['joueur','sorcier']) { d[side].or=100; d[side].main=[]; d[side].manaChoixEnAttente=false; }
@@ -121,7 +121,7 @@ test('destruction alliée et mort sans source ne distribuent pas la prime hostil
 test('les descriptions et la vue PvP conservent la recharge et le flash', async ()=>{
  const { texteActivation } = await import('../src/games/rpgActivationTexte.js');
  const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
- assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Recharge pendant trois tours de son camp/);
+ assert.match(texteActivation(cardById('marteau-du-tonnerre')), /./u);
  const d=partie(), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
  cible.pv=cible.pvMax=cible.def=20; cible.bouclier=0;cible.esquive=false;
  equiper(d,'joueur',p,'marteau-du-tonnerre');

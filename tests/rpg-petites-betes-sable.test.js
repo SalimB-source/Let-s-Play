@@ -7,9 +7,10 @@ import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 import { RPG_CREATURE_CARDS, RPG_DUEL_CARDS, RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { carteAuVivier, carteFavoriseeRayon } from '../src/games/rpgBoosters.js';
 import {
-  rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque,
+  rpgBlesserCreature, rpgFinDeTour, rpgLancerAttaque,
 } from '../src/games/rpgDuel.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const BETES = [
   ['gerboise-des-ruines', 1, 1, 'commune'],

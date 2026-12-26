@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
-import { rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque, rpgNouveauDuel, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
+import { rpgFinDeTour, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
 import { actualiserStatsApercu } from '../src/games/rpgApercuStatistiques.js';
 import { rpgAfflictionsVisuelles } from '../src/games/rpgAfflictionsVisuelles.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function scene(rng = () => .9) {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng });

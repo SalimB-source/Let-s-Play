@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   cardById, cardColors, cardFrameInfo, cardCopyLimit, cardHasShinyFrame,
   RPG_CREATURE_CARDS, RPG_DUEL_CARDS,
@@ -28,10 +29,10 @@ import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.j
 import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import {
-  rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgFinDeTour,
+import { rpgLancerAttaque, rpgFinDeTour,
   rpgBlesserCreature, rpgPeutAttaquer, RPG_PV_JOUEUR,
 } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const SANS_NOM = 'le-cavalier-sans-nom';
 const VAPEUR = 'le-cavalier-de-vapeur';

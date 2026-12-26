@@ -9,7 +9,8 @@ import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt } from '../src/games/rpgCardArt.js';
 import { EFFET_DEFINITIONS, EFFET_ICONE, EFFET_LIBELLES, pastillesPourCarte } from '../src/games/effetIcons.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgLancerAttaque, rpgAttaquerCreature } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgReglerHasard, rpgLancerAttaque, rpgAttaquerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const ID = 'ninja-samourai-des-ombres';
 

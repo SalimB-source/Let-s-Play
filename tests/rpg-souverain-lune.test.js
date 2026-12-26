@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, cardColors, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 const id = 'souverain-de-la-lune-noire';
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.5 });

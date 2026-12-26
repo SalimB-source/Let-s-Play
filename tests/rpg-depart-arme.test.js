@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { armesRetirees, retraitsArmesVue } from '../src/games/rpgOrnements.js';
 import { armesPortees } from '../src/games/rpgCardStacks.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgFinDeTour } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 

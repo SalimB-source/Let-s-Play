@@ -2,14 +2,16 @@
  * reste en face, y compris quand cette volante est aussi un tireur. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgAttaquerSorcier } from '../src/games/rpgDuel.js';
+import { rpgAttaquerSorcier } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgAttaqueTousDisponible, rpgVagueDirecteClassique } from '../src/games/rpgAttaqueTous.js';
 import {
   rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique,
   rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA,
 } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function table(cote, pvp = false) {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], lignes: true,

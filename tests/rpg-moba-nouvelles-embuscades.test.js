@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan } from '../src/games/rpgDuel.js';
 import { sacrificesInvocation } from '../src/games/rpgInvocation.js';
 import { MOBA_EMBUSCADES_CONDITIONS, rpgMobaConditionSpeciale } from '../src/games/rpgMobaEmbuscades.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaPeutEmbuscade, rpgMobaPeutPayer, rpgMobaPlacementCoherent, rpgMobaSacrificesInvocation } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaPeutEmbuscade, rpgMobaPeutPayer, rpgMobaPlacementCoherent, rpgMobaSacrificesInvocation } from '../src/games/rpgMobaLocal.js';
 
 function partie() {
   const deck = Array(30).fill('ashigaru-des-braises');

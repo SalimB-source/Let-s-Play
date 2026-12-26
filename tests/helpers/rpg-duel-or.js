@@ -11,3 +11,20 @@ const doter = (creer) => (...options) => {
 };
 export const rpgNouveauDuel = doter(nouveauDuel);
 export const rpgMobaNouveauDuel = doter(nouveauDuelMoba);
+
+/** Un duel où l'or ne manque jamais : 100 pièces pour chaque camp. Pour les
+ * tests qui posent un plateau et vérifient un effet, pas le prix des cartes. */
+const enrichir = (creer) => (...options) => {
+  const duel = creer(...options);
+  duel.joueur.or = 100;
+  duel.sorcier.or = 100;
+  return duel;
+};
+export const rpgNouveauDuelRiche = enrichir(nouveauDuel);
+export const rpgMobaNouveauDuelRiche = enrichir(nouveauDuelMoba);
+
+/** Un duel riche et déjà bien entamé (tour 10) : les Sites et les effets
+ * activés, refusés au tout début de la partie, y sont permis. */
+const avancer = (creer) => (...options) => Object.assign(creer(...options), { premierTour: false, numeroTour: 10 });
+export const rpgNouveauDuelAvance = avancer(rpgNouveauDuelRiche);
+export const rpgMobaNouveauDuelAvance = avancer(rpgMobaNouveauDuelRiche);

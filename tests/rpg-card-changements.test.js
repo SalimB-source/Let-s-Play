@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, RPG_CREATURE_CARDS, RPG_HERO_CARDS, RPG_TOUR_CARDS, RPG_MAGIE_CARDS, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
-import {
-  rpgNouveauDuel, rpgJouerCreature, rpgLancerMagie, rpgLancerAttaque,
+import { rpgLancerMagie, rpgLancerAttaque,
   rpgBlesserCreature, rpgFinDeTour, rpgReglerHasard, rpgResoudreContresortBoualem,
   rpgResoudreArriveeCiblee, arriveeCiblePortee, rpgConsommerPresentations,
 } from '../src/games/rpgDuel.js';
@@ -13,6 +13,7 @@ import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { cardArt, cardArtFurie } from '../src/games/rpgCardArt.js';
 import { ligneDePose, RPG_LIGNE_FOND } from '../src/games/rpgLignes.js';
 import { porteeDe, RPG_PORTEE_DISTANCE } from '../src/games/rpgPortees.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

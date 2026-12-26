@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import {rpgDemarrerManaEssai,rpgFinDeTour,rpgMulligan} from '../src/games/rpgDuel.js';
-import {rpgMobaNouveauDuel,rpgMobaJouerCreature,rpgMobaPeutEmbuscade,rpgMobaPasserCreature,rpgMobaLancerMagie,rpgMobaPlacementCoherent,MOBA_CARTES_AUTORISEES} from '../src/games/rpgMobaLocal.js';
+import { rpgMobaPeutEmbuscade,rpgMobaPasserCreature,rpgMobaLancerMagie,rpgMobaPlacementCoherent,MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 const id='sorcier-du-ressac-noir';
 function annonce(side, avecAllie = false){
  const deck=Array(30).fill('ashigaru-des-braises'),d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck,rng:()=>.5});

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS, cardById, cardHasPrintedType } from '../src/games/rpgCards.js';
 import {
-  rpgConditionEmbuscadeRemplie, rpgContreJouable, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie,
-  rpgNouveauDuel, rpgPeutRepondre, rpgSorcierResoudreAnnonce,
+  rpgConditionEmbuscadeRemplie, rpgContreJouable, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie, rpgPeutRepondre, rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
 import { conditionEmbuscadePourApercu, conditionEmbuscadeCourtePourApercu } from '../src/games/rpgCardResume.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';

@@ -1,3 +1,4 @@
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_TOUR_OUBLIEE_JETONS } from '../src/games/rpgTourOubliee.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,12 +11,11 @@ import { indexReanimation, planRenfortAscension } from '../src/games/rpgRenforts
 import { cardArt, cardArtFurie } from '../src/games/rpgCardArt.js';
 import {
   cibleRespecteCoutMax, rpgActionsEtat, rpgAttaquerCreature, rpgBlesserCreature,
-  rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie, rpgNouveauDuel, rpgPeutAttaquer,
+  rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie, rpgPeutAttaquer,
   rpgResoudreArriveeCiblee, rpgResoudreDestructionCiblee, rpgSortACibleValide, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi,
 } from '../src/games/rpgDuel.js';
 import {
-  MOBA_CARTES_AUTORISEES, rpgMobaCiblesDestruction, rpgMobaJouerCreature, rpgMobaLancerMagie,
-  rpgMobaNouveauDuel, rpgMobaPasserCreature, rpgMobaPasserEffetCreature, rpgMobaPasserSort,
+  MOBA_CARTES_AUTORISEES, rpgMobaCiblesDestruction, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaPasserCreature, rpgMobaPasserEffetCreature, rpgMobaPasserSort,
   rpgMobaPlacementCoherent, rpgMobaResoudreArrivee, rpgMobaResoudreDestruction, rpgMobaResoudreRecherche,
 } from '../src/games/rpgMobaLocal.js';
 import { rpgCombinaisonsSacrificesIA, choisirCarteIA } from '../src/games/rpgAI.js';

@@ -14,10 +14,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
-  rpgNouveauDuel,
-  rpgJouerCreature,
-  rpgJouerArme,
   rpgLancerMagie,
   rpgBlesserCreature,
   rpgBouclierEstActif,
@@ -28,6 +26,7 @@ import {
 } from '../src/games/rpgDuel.js';
 import { cardById, duelCardById } from '../src/games/rpgCards.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.5 });
 const donner = (duel, cote, carteId) => duel[cote].main.push(carteId);

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_DECKS_ARCHETYPES, rpgValiderDeck } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerMagie, rpgLancerAttaque, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgLancerMagie, rpgLancerAttaque, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 function partie(rng = () => 0.5) {
   const duel = rpgNouveauDuel({ joueurDeck: Array(40).fill('montagne'), sorcierDeck: Array(40).fill('montagne'), rng });

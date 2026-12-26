@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgLancerMagie } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgInvocationSpecialeSurSonTour, sacrificesInvocation } from '../src/games/rpgInvocation.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaLancerMagie } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaLancerMagie } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { effetsDetailles, texteCombatIndividuel } from '../src/games/effetIcons.js';

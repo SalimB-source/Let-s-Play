@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgAttaquerSorcier,
+  rpgLancerMagie, rpgAttaquerSorcier,
   rpgLancerAttaque, rpgFinDeTour, rpgEstProtegee, rpgContreJouable, rpgResoudreArriveeCiblee,
   rpgDefausserCarte, rpgBlesserCreature, rpgPeutAttaquer, rpgChoisirAttaquants,
   rpgPeutEngagerPourMana, rpgEngagerPourMana,
 } from '../src/games/rpgDuel.js';
 import { magieById } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

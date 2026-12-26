@@ -8,10 +8,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 // 1/1 à une braise : le corps le moins cher, il meurt à la riposte.
 const PETITE = 'novice-des-cendres';

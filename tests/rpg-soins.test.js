@@ -8,7 +8,6 @@ import {
   rpgBlesserCreature,
   rpgConsommerSoins,
   rpgDemarrerManaEssai,
-  rpgJouerCreature,
   rpgLancerMagie,
   rpgMulligan,
   rpgMulliganSorcier,
@@ -25,6 +24,7 @@ import {
 } from '../src/games/rpgSoins.js';
 import { RPG_SFX_NAMES, rpgSfx } from '../src/games/rpgAudio.js';
 import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

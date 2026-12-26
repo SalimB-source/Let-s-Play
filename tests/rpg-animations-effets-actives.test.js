@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgActiverCapacite, rpgActiverEffetReponse, rpgNouveauDuel, rpgRenvoisEnMain, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgActiverEffetReponse, rpgRenvoisEnMain, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaProjectiles, rpgMobaSignatures } from '../src/games/rpgMobaCinematiques.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function scene() { return rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .99 }); }
 function poser(d, cote, carteId, emplacement = 0) {

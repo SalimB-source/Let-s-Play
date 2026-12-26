@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgNouveauDuel, rpgPeutPayer } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgPeutPayer } from '../src/games/rpgDuel.js';
 import { sacrificesInvocation } from '../src/games/rpgInvocation.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaPasserCreature, rpgMobaPeutPayer, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaLancerMagie, rpgMobaPasserCreature, rpgMobaPeutPayer, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel, rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 function partie() {
   const d = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['sable', 'braise'], sorcierCouleurs: ['braise', 'eau'], rng: () => .5 });

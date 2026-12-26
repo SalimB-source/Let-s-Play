@@ -14,9 +14,10 @@ import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
 import {
-  rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgResoudreArriveeCiblee,
+  rpgNouveauDuel, rpgLancerAttaque, rpgResoudreArriveeCiblee,
   arriveeACibleLegale,
 } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const ID = 'le-cavalier-sans-nom';
 // Deux paliers de part et d'autre du seuil : la Dune (4) est renvoyable, le

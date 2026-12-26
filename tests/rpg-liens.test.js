@@ -16,8 +16,6 @@ import assert from 'node:assert/strict';
 
 import {
   rpgNouveauDuel,
-  rpgJouerCreature,
-  rpgJouerArme,
   rpgLancerMagie,
   rpgBlesserCreature,
   rpgAttaquerSorcier,
@@ -33,6 +31,7 @@ import {
   lienDeCarte,
   lienSatisfait,
 } from '../src/games/rpgCards.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgJouerArmeEnScene as rpgJouerArme } from './helpers/rpg-scene.js';
 
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
 const donner = (duel, cote, id) => duel[cote].main.push(id);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgBlesserCreature, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgBlesserCreature, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 

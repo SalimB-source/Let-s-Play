@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS, cardById, cardHasPrintedType, RPG_DECK_SORCIER_BASE } from '../src/games/rpgCards.js';
 import { RPG_REVELATIONS_PAR_ETAGE } from '../src/games/rpgCollection.js';
-import { rpgBlesserCreature, rpgJouerCreature, rpgLancerAttaque, rpgLancerMagie, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgLancerAttaque, rpgLancerMagie, } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

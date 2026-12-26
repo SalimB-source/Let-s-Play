@@ -57,10 +57,10 @@ import { RPG_PLATEAU_MUSIC_FILES, RPG_PLATEAUX_MUSICAUX } from '../src/games/rpg
 import { RPG_STORY_TOWER_THEMES } from '../src/games/rpgStoryTowerModels.js';
 import {
   rpgAttaquerSorcier,
-  rpgJouerCreature,
   rpgLancerMagie,
   rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const ETAGES = ['corbeau-1', 'corbeau-2', 'corbeau-3', 'corbeau-4'];
 const DECKS = ['corbeaux-du-givre', 'serment-des-neuf-nuits', 'veille-du-corbeau', 'maitre-des-corbeaux'];

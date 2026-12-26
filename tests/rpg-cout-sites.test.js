@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { invocationPossible, limiteTourSite, rpgNumeroTour } from '../src/games/rpgInvocation.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLimiteCarte, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaLimiteCarte, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS, cardById, cardColors, cardColorCost } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgLancerAttaque, rpgReglerHasard, rpgSortACibleValide } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgLancerAttaque, rpgReglerHasard, rpgSortACibleValide } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 const ids = ['voile-de-la-lune-noire', 'ressac-de-la-lune-noire', 'sabre-du-croissant-noir', 'lance-de-la-lune-givree'];
 function duel() {

@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgFinDeTour, rpgJouerCreature, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgFinDeTour, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { invocationPossible, retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPeutPayer } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPeutPayer } from '../src/games/rpgMobaLocal.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature, rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 const cout6 = 'lionne-du-midi-ardent';
 

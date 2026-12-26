@@ -11,10 +11,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   rpgBlesserCreature,
   rpgJouerCreature,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
 import { RPG_ELEMENTS, cardById, duelCardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';

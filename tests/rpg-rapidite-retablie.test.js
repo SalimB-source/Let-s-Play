@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgJouerCreature, rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
+import { rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from '../src/games/rpgStatutsCreature.js';
 import { rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature, rpgMobaJouerCreatureEnScene as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 const rapides = `messagere-des-cendres fennec-des-decombres gerboise-des-ruines bouchra-guerriere-des-cretes ifrit-des-ergs djinn-des-braises-voilees djinn-de-la-flamme-mourante djinn-du-dernier-brasier djinn-de-la-premiere-etincelle djinn-de-la-fleche-ardente djinn-des-ailes-de-cendre djinn-de-foudre danseuse-des-ombres-de-dune le-cavalier-du-bucher chevalier-sacre-des-braises chien-de-sable guepard salem feriel serpent-des-deux-rivages veilleuse-au-corbeau-noir cotre-de-course le-renegat le-chasseur-d-ocracoke cavalier-des-deux-sabres ronin-du-soleil-rouge chacal-du-seuil lionne-du-midi-ardent seigneur-des-machoires lambeau chauve-souris-du-seuil buveur-de-nuits ifrit-d-encre`.split(' ');
 

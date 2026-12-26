@@ -49,7 +49,7 @@ test('chaque deck de campagne est un deck valide de 40 cartes', () => {
 
 test('les decks de campagne ne contiennent plus de terrain ni de variante', () => {
   for (const [deckId, cartes] of Object.entries(RPG_STORY_DECKS)) {
-    assert.equal(cartes.length, 30, deckId);
+    assert.equal(cartes.length, 20, deckId);
     assert.ok(cartes.every((id) => cardById(id)?.kind !== 'terrain'), deckId);
   }
 });

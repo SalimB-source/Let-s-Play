@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, carteAvecEffetCreature, armeById, magieById, RPG_MAGIE_CARDS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgMulligan, rpgDemarrerManaEssai, rpgAttaquerSorcier, rpgLancerAttaque } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaJouerArme, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgJouerCreature, rpgJouerArme, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgMulligan, rpgDemarrerManaEssai, rpgAttaquerSorcier, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaJouerArme, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgCandidatsCoutInvocationSpeciale, rpgPayerCoutInvocationSpeciale, rpgMobaConditionImprimee } from '../src/games/rpgMobaEmbuscadesImprimees.js';
 
 function partie() { return rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 }); }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   RPG_MAIN_DEPART,
   RPG_ESQUIVE_CHANCE,
@@ -17,12 +18,10 @@ import {
   rpgEstProtegee,
   rpgEstProtegeeDesSorts,
   rpgFinDeTour,
-  rpgJouerCreature,
   rpgLancerAttaque,
   rpgMana,
   rpgMulligan,
   rpgMulliganSorcier,
-  rpgNouveauDuel,
   rpgReglerHasard,
   rpgPeutMulligan,
   rpgNombreDestructions,
@@ -97,6 +96,7 @@ import { rpgExils, rpgLancerMagie, rpgRenvoisEnMain, rpgDefausserCarte, rpgPeutE
 import { choisirMulliganIA } from '../src/games/rpgAI.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArtFurie } from '../src/games/rpgCardArt.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

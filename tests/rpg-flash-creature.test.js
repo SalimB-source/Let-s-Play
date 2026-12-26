@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgJouerCreature, rpgActiverCapacite, rpgActiverEffetReponse, rpgResoudreEffetCreatureEnAttente, rpgActionsEtat, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgActiverEffetReponse, rpgResoudreEffetCreatureEnAttente, rpgActionsEtat, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
-import { rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature, rpgMobaJouerCreatureEnScene as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('vipere-de-verre', 'scalde-des-runes');

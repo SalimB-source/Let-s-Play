@@ -8,8 +8,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS, cardById, duelCardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { RPG_PORTEE_EFFETS, porteeEffetCarte } from '../src/games/rpgPorteesCartes.js';
 import { cibleDeLEffetAPortee, ciblesDeLEffetAPortee, porteeDeCarte } from '../src/games/rpgPortees.js';
 import { positionDe } from '../src/games/rpgChamp.js';
