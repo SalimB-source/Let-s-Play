@@ -110,11 +110,13 @@ test('un renouvellement refusé ne change rien', () => {
   refus((d) => { delete d.etal; }, 'sans-etal');
 });
 
-test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six cartes', () => {
-  const duel = partie({ sorcierAtouts: { main: 1 } });
-  assert.equal(duel.sorcier.main.length, 5);
-  assert.equal(rpgTailleEtal(duel, 'joueur'), 4);
-  assert.equal(rpgTailleEtal({ sorcier: { atouts: { main: 9 } } }, 'sorcier'), 6);
+test('un gardien de Tour a quatre cartes en vente comme le joueur, son boss compris', () => {
+  const duel = partie({ sorcierAtouts: { main: 3 } });
+  assert.deepEqual([duel.joueur.main.length, duel.sorcier.main.length], [4, 4]);
+  const gardien = partie({ sorcierBoss: 'titan-des-heures' });
+  assert.equal(gardien.sorcier.main.length + gardien.sorcier.reserveBoss.length, RPG_ETAL_TAILLE);
+  gardien.sorcier.reserveBoss = [];
+  assert.equal(rpgTailleEtal(gardien, 'sorcier'), RPG_ETAL_TAILLE);
 });
 
 test('l’IA renouvelle un étal dégarni et garde sa dernière pièce si l’étal est plein', () => {
@@ -248,10 +250,10 @@ test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’
   const gardien = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE, sorcierBoss: 'titan-des-heures', structuresEvolutives: true });
   gardien.tour = 'sorcier';
   // Sans étal au niveau maximal, le boss n'est pas jouable : il ne retient pas l'or.
-  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 6 });
+  Object.assign(gardien.sorcier, { or: 5 });
   assert.equal(rpgAmeliorerEtalIA(gardien).ok, true);
   // Une fois débloqué et payable, il passe avant un renouvellement.
-  Object.assign(gardien.sorcier, { or: 5, tresorBoss: 5, etalNiveau: 3, main: [] });
+  Object.assign(gardien.sorcier, { or: 8, etalNiveau: 3, main: [] });
   assert.equal(rpgRenouvelerEtalIA(gardien).raison, 'boss');
 });
 

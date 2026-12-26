@@ -128,11 +128,11 @@ Fichier : `src/games/rpgTourOubliee.js` (aucun import de `rpgCards.js`, comme
 | # | Gardien | Tribu / thème | Paquet | IA | Puissance | Pacte | 1re victoire |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Le Fossoyeur sans nom | La Horde — la mort en nombre | `horde-des-fosses` | `normale` / prudent | 4 | — | 60 ◈ |
-| 2 | La Dame aux crocs | La Cour de sang — le vol de vie | `cour-de-sang` | `normale` / agressif | 5 | +1 carte | 70 ◈ |
+| 2 | La Dame aux crocs | La Cour de sang — le vol de vie | `cour-de-sang` | `normale` / agressif | 5 | — | 70 ◈ |
 | 3 | Bou Jeloud | Les Cauchemars — la meute | `cauchemars-du-gourara` | `veilleur` / agressif | 7 | — | 90 ◈ |
 | 4 | Aïcha Kandicha | Les Cauchemars — l'illusion | `cauchemars-du-registre` | `veilleur` / controle | 9 | +1 mana | 120 ◈ |
 | 5 | Teryel aux sept cornes | Les trois tribus réunies | `bestiaire-oublie` | `sablier` / equilibre | 12 | +4 PV, +1 mana | 180 ◈ |
-| 6 | **L'OUBLIÉ** | Le registre effacé | `le-roi-sans-nom` | **`oubliee`** / controle | 16 | +12 PV, +1 mana, +1 carte | **1 500 ◈** |
+| 6 | **L'OUBLIÉ** | Le registre effacé | `le-roi-sans-nom` | **`oubliee`** / controle | 16 | +12 PV, +1 mana | **1 500 ◈** |
 
 - **Étages 1-2 « équilibrés »** : l'étage 1 n'aligne que des communes et des
   inhabituelles ; l'étage 2 ouvre les rares avec une seule Goule affamée.
@@ -161,14 +161,14 @@ monstrueux **sans** casser les règles des cartes, chaque étage peut déclarer 
 champ optionnel `atouts`, lu par `rpgNouveauDuel` :
 
 ```js
-atouts: { pv: 12, mana: 1, main: 1 }
+atouts: { pv: 12, mana: 1 }
 ```
 
 - `pv` : PV de départ supplémentaires du sorcier ;
 - `mana` : sources de mana permanentes offertes (la rampe du boss commence à 1,
   et le plafond de dix sources reste le même) ;
-- `main` : cartes de départ supplémentaires (la main du mode sans terrains est
-  de 3) ;
+- `main` : cartes de départ supplémentaires, hors étal seulement. Aucune tour n'en
+  donne ;
 - `bouclier` : réserve d'armure initiale du SORCIER, encore reconnue par le
   moteur mais **retirée de toutes les tours** (dossier 33). Elle absorbe encore les dégâts : ce n'est pas la parade anti-sort
   des créatures, qui ne concerne qu'elles (voir le README, section « le
@@ -177,7 +177,7 @@ atouts: { pv: 12, mana: 1, main: 1 }
 `rpgAtoutsSorcier` **borne** chaque levier (`RPG_ATOUTS_MAX` : 20 PV, 3 manas,
 3 cartes, 10 de bouclier) et ramène à zéro tout ce qui est absent ou illisible.
 Le PvP ignore complètement les pactes. Tout est affiché sur la fiche d'étage
-(« **Pacte** : +12 PV · +1 mana · +1 carte ») et annoncé dans le
+(« **Pacte** : +12 PV · +1 mana ») et annoncé dans le
 journal du duel — aucune triche cachée.
 
 ---

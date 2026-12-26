@@ -14251,7 +14251,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }
     }
     // Avant ses achats, le sorcier peut faire monter sa Structure, ou préparer
-    // l'arrivée de son boss (étal, trésor, case libre).
+    // l'arrivée de son boss (étal, case libre).
     if (!tutorielActif && !sorcierApresCombatRef.current
       && (rpgPreparerBossIA(duel, 'sorcier').ok || rpgAmeliorerStructureIA(duel, 'sorcier').ok)) {
       force();

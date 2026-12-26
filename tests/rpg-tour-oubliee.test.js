@@ -329,8 +329,8 @@ test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', 
   const mythiquesSommet = RPG_TOUR_OUBLIEE_DECKS[sommet.deck]
     .filter((id) => cardById(id).rarity === 'mythique');
   assert.equal(new Set(mythiquesSommet).size, 4, 'les quatre mythiques du set sont alignées');
-  assert.ok(sommet.atouts.pv > 0 && sommet.atouts.mana > 0 && sommet.atouts.main > 0,
-    'le pacte du sommet joue sur ses trois leviers');
+  assert.ok(sommet.atouts.pv > 0 && !sommet.atouts.main,
+    'le pacte du sommet donne des PV, jamais de cartes');
 });
 
 test('les atouts sont bornés, normalisés et refusés en PvP', () => {
@@ -342,7 +342,7 @@ test('les atouts sont bornés, normalisés et refusés en PvP', () => {
   assert.equal(rpgAtoutsActifs({ pv: 1 }), true);
 });
 
-test('le pacte du sommet se lit dans l’état du duel : PV, mana et main, sans bouclier', () => {
+test('le pacte du sommet se lit dans l’état du duel : PV et mana, sans carte ni bouclier', () => {
   const deck = RPG_TOUR_OUBLIEE_DECKS['le-roi-sans-nom'];
   const atouts = RPG_TOUR_OUBLIEE.etages.at(-1).atouts;
   const duel = rpgNouveauDuel({
@@ -357,8 +357,8 @@ test('le pacte du sommet se lit dans l’état du duel : PV, mana et main, sans 
   assert.equal(duel.sorcier.pv, rpgSorcierPv(16) + atouts.pv);
   assert.equal(duel.sorcier.pvMax, duel.sorcier.pv);
   assert.equal(duel.sorcier.bouclier, 0);
-  assert.equal(duel.sorcier.main.length, 5 + atouts.main, 'une carte de départ de plus');
-  assert.deepEqual(duel.sorcier.atouts, { pv: 12, mana: 1, main: 1, bouclier: 0 });
+  assert.equal(duel.sorcier.main.length, duel.joueur.main.length, 'aucune carte de départ de plus');
+  assert.deepEqual(duel.sorcier.atouts, { pv: 12, mana: 1, main: 0, bouclier: 0 });
   // Le Sablier se joue sans mana : un atout `mana` reste lisible dans les
   // données (vestige des règles à terrains) mais n'offre aucune source, et
   // surtout aucune carte gratuite de plus.
