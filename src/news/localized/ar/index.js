@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD",
+    "accent": "تستضيف Nanoha.",
+    "dek": "أطلقت لعبة القتال ثلاثية الأبعاد Starward في 24 ديسمبر تعاونًا مع Magical Girl Lyrical Nanoha Exceeds. تنضم أربع مقاتلات إلى موسمها السابع عشر، من بينهن Nanoha Takamachi التي يتيح الحدث الحصول عليها مجانًا.",
+    "imageAlt": "الصورة الرسمية للتعاون بين Starward وMagical Girl Lyrical Nanoha Exceeds، المنشورة على Xbox Wire.",
+    "category": "ألعاب · ID@XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26",
+    "accent": "ذهب لإندونيسيا.",
+    "dek": "فازت إندونيسيا، البلد المضيف، بثلاثة من الألقاب السبعة في بطولة العالم للرياضات الإلكترونية 2026 التي ينظمها الاتحاد الدولي IESF، واختُتمت في 20 ديسمبر في بانتن: Dota 2 وMobile Legends: Bang Bang ونسختها النسائية.",
+    "imageAlt": "الصورة الرسمية لبطولة العالم للرياضات الإلكترونية 2026 التابعة لـIESF، مأخوذة من الموقع الرسمي للمنافسة.",
+    "category": "رياضات إلكترونية · IESF",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST",
+    "accent": "إلبا والملك.",
+    "dek": "يصل الفيلم الوثائقي The Trust إلى Netflix في 26 ديسمبر. يلتقي فيه إدريس إلبا بالملك تشارلز الثالث للاحتفال بمرور 50 عامًا على The King’s Trust، الجمعية التي أسسها الملك عام 1976 والتي ساعدت الممثل على إطلاق مسيرته.",
+    "imageAlt": "الصورة الرسمية لـThe Trust، الفيلم الوثائقي من Netflix الذي يجمع إدريس إلبا والملك تشارلز الثالث.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III",
+    "accent": "نحو منصة الإطلاق.",
+    "dek": "تستعد NASA لنقل صاروخ SLS الخاص بمهمة Artemis III إلى منصة الإطلاق 39B في مركز كينيدي. وقد اكتملت الاختبارات الهندسية للمرحلة المركزية والمعززات، وسيليها اختبار لملء الخزانات في الموقع.",
+    "imageAlt": "صورة رسمية من NASA: قاعدة صاروخ SLS الخاص بـArtemis III من الأسفل، داخل مبنى تجميع المركبات في مركز كينيدي.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/nintendo-pux-filiale-1er-avril-2027": {
     "title": "NINTENDO",
     "accent": "تستحوذ على PUX.",

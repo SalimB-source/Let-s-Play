@@ -1639,5 +1639,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-25",
     "section": "Actualités tech"
+  },
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD INVITE NANOHA. — Let’s Play",
+    "description": "Le jeu de combat 3D Starward lance le 24 décembre une collaboration avec Magical Girl Lyrical Nanoha Exceeds. Quatre combattantes rejoignent sa saison 17, dont Nanoha Takamachi, que l’événement permet d’obtenir gratuitement.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/01-1eae16c729cf0616364a.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26 L’INDONÉSIE EN OR. — Let’s Play",
+    "description": "L’Indonésie, pays hôte, a remporté trois des sept titres du World Esports Championship 2026 de l’IESF, achevé le 20 décembre à Banten : Dota 2, Mobile Legends: Bang Bang et sa version féminine.",
+    "image": "https://wec.iesf.org/wec-hero/og-wec-2026-v3c94941b.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST ELBA ET LE ROI. — Let’s Play",
+    "description": "Le documentaire The Trust arrive sur Netflix ce 26 décembre. Idris Elba y retrouve le roi Charles III pour marquer les 50 ans de The King’s Trust, l’association fondée par le souverain en 1976, qui avait aidé l’acteur à lancer sa carrière.",
+    "image": "https://dnm.nflximg.net/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABaM418MMr4oa8sgIN0j7mPJgulx_xplJPVkBOvC7R6vYzohF92SyqBbwyNZEUZ6Aj2jsVjYDANH3WQA4409EHeSdXDWnmpbElFOw.jpg?r=8a0",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III CAP SUR LE PAS DE TIR. — Let’s Play",
+    "description": "La NASA prépare le transfert de la fusée SLS d’Artemis III vers le pas de tir 39B du centre Kennedy. Les essais d’ingénierie de l’étage central et des propulseurs sont terminés, et un test de remplissage des réservoirs suivra sur place.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/ksc-20261223-ph-csh01-0014.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités tech"
   }
 };

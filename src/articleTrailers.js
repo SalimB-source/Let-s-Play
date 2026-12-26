@@ -119,6 +119,32 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 26 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le billet de Xbox Wire intègre une vidéo
+  // (E5MXu04zfPE) et une bande-annonce de The Trust est en ligne (xVjpzd-fsJU),
+  // mais leurs chaînes YouTube n'ont pas pu être contrôlées (oEmbed refusé) le
+  // 26.12.2026 : aucun identifiant non vérifié n'est intégré. Les pages de
+  // l'IESF et le billet de la NASA du 23 décembre n'intègrent pas de vidéo.
+  "starward-collaboration-nanoha-exceeds-24-decembre": {
+    label: "STARWARD · NANOHA EXCEEDS", meta: "XBOX WIRE · ID@XBOX",
+    pending: "Note interne : le billet de Xbox Wire intègre une vidéo YouTube, mais sa chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel publié sur Xbox Wire.",
+  },
+  "esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    label: "IESF · WEC26", meta: "IESF · BANTEN",
+    pending: "Note interne : les pages officielles du WEC26 lues pour cette édition n’intègrent pas de vidéo YouTube identifiable.",
+    credit: "Visuel officiel de l’IESF.",
+  },
+  "cinema/the-trust-idris-elba-netflix-26-decembre": {
+    label: "THE TRUST · NETFLIX", meta: "NETFLIX · DOCUMENTAIRE",
+    pending: "Note interne : une bande-annonce est en ligne sur YouTube, mais sa chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Netflix.",
+  },
+  "tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    label: "ARTEMIS III · SLS", meta: "NASA · ARTEMIS",
+    pending: "Note interne : le billet de la NASA du 23 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Photo officielle de la NASA.",
+  },
   // ---- Édition du 25 décembre 2026 -----------------------------------------
   // Notes internes (jamais affichées). Le communiqué de Nintendo et le
   // communiqué du KIC 2026 n'intègrent pas de vidéo. La page de NBCUniversal

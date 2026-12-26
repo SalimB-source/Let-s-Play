@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD",
+    "accent": "WELCOMES NANOHA.",
+    "dek": "The 3D fighting game Starward launched a collaboration with Magical Girl Lyrical Nanoha Exceeds on 24 December. Four fighters join its Season 17, including Nanoha Takamachi, whom players can get for free through the event.",
+    "imageAlt": "Official visual for the collaboration between Starward and Magical Girl Lyrical Nanoha Exceeds, published on Xbox Wire.",
+    "category": "GAMING · ID@XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26",
+    "accent": "INDONESIA STRIKES GOLD.",
+    "dek": "Host nation Indonesia won three of the seven titles at the IESF World Esports Championship 2026, which ended on 20 December in Banten: Dota 2, Mobile Legends: Bang Bang and its women’s edition.",
+    "imageAlt": "Official visual of the IESF World Esports Championship 2026, taken from the competition’s official website.",
+    "category": "ESPORTS · IESF",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST",
+    "accent": "ELBA AND THE KING.",
+    "dek": "The documentary The Trust arrives on Netflix this 26 December. Idris Elba joins King Charles III to mark 50 years of The King’s Trust, the charity the monarch founded in 1976, which helped the actor launch his career.",
+    "imageAlt": "Official visual for The Trust, the Netflix documentary bringing together Idris Elba and King Charles III.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III",
+    "accent": "HEADING FOR THE PAD.",
+    "dek": "NASA is preparing to move the Artemis III SLS rocket to Launch Pad 39B at Kennedy Space Center. Engineering tests of the core stage and boosters are complete, and a tanking test will follow at the pad.",
+    "imageAlt": "Official NASA photo: the base of the Artemis III SLS rocket seen from below, inside Kennedy’s Vehicle Assembly Building.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
   "/news/nintendo-pux-filiale-1er-avril-2027": {
     "title": "NINTENDO",
     "accent": "BUYS INTO PUX.",
