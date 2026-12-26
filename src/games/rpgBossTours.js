@@ -15,9 +15,10 @@
  * s'emparer d'un boss.
  *
  * Tout boss est Défenseur : il n'attaque jamais, il garde son camp et frappe par
- * son effet activé, plus fort que ceux des autres créatures. Règle propre aux
- * boss : cet effet peut couvrir tout le camp adverse et se cumuler avec une
- * arrivée. Aucun n'a Envol : un Défenseur volant ne retient pas une mêlée.
+ * son effet activé. Cet effet pèse sur la partie sans raser la table : une seule
+ * créature éliminée, ou au plus 2 dégâts à toutes. Règle propre aux boss : il
+ * peut couvrir tout le camp adverse et se cumuler avec une arrivée. Aucun boss
+ * n'a Envol : un Défenseur volant ne retient pas une mêlée.
  */
 export const RPG_BOSS_SET_ID = 'boss-tours';
 export const RPG_BOSS_COUT = 10;
@@ -45,10 +46,10 @@ const surToutes = (nom, effet) => ({ nom, cible: 'aucune',
 export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-des-listes', {
     id: 'titan-des-heures', name: 'Le Titan des Heures', element: 'braise', atk: 5, def: 10,
-    arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 2, exclutSites: true },
-    activation: surToutes('Coup de l’horloge', { amount: 4 }),
+    arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true },
+    activation: surToutes('Coup de l’horloge', { amount: 2 }),
     typeLine: 'Créature légendaire — Boss · Automate',
-    text: 'Défenseur. Quand le Titan arrive : il inflige 2 dégâts à chaque créature des deux rangées adverses.',
+    text: 'Défenseur. Quand le Titan arrive : il inflige 1 dégât à chaque créature des deux rangées adverses.',
     flavor: 'La Chambre n’a jamais remonté l’horloge. C’est l’horloge qui remontait la Chambre.',
   }),
   boss('tour-du-souk', {
@@ -62,7 +63,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-des-sables', {
     id: 'sphinx-du-zenith', name: 'Le Sphinx du Zénith', element: 'sable', atk: 5, def: 11,
     contreAttaque: true,
-    activation: surCreature('Question du Zénith', { type: 'degats', amount: 8, etourdissement: true }),
+    activation: surCreature('Question du Zénith', { type: 'degats', amount: 5, etourdissement: true }),
     typeLine: 'Créature légendaire — Boss · Sphinx',
     text: 'Défenseur. Contre-attaque.',
     flavor: 'Il ne pose qu’une question, et le soleil répond avant vous.',
@@ -78,7 +79,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-des-corsaires', {
     id: 'amiral-des-noyes', name: 'L’Amiral des noyés', element: 'eau', atk: 6, def: 11,
     arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 2 },
-    activation: surToutes('Bordée des noyés', { amount: 4 }),
+    activation: { nom: 'Appel des noyés', cible: 'aucune', effet: { type: 'jetons', jeton: 'corsaire', nombre: 3 } },
     typeLine: 'Créature légendaire — Boss · Pirate',
     text: 'Défenseur. Quand l’Amiral arrive : il crée deux créatures-jetons « Corsaire » 2/1.',
     flavor: 'Son équipage a coulé trois fois. Il n’a jamais manqué l’appel.',
@@ -86,7 +87,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-du-fjord', {
     id: 'jotunn-du-premier-hiver', name: 'Le Jötunn du premier hiver', element: 'neige', atk: 6, def: 12,
     arrivee: { type: 'gel', cible: 'toutes-creatures' },
-    activation: surToutes('Souffle des neuf hivers', { amount: 3, gel: true }),
+    activation: surToutes('Souffle des neuf hivers', { amount: 1, gel: true }),
     typeLine: 'Créature légendaire — Boss · Géant',
     text: 'Défenseur. Quand le Jötunn arrive : les créatures des deux rangées adverses sont gelées, ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
     flavor: 'Les neuf hivers des sagas n’étaient que son souffle.',
@@ -94,7 +95,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-du-soleil-rouge', {
     id: 'shogun-de-cendre', name: 'Le Shogun de cendre', element: 'braise', atk: 6, def: 11,
     contreAttaque: true,
-    activation: surCreature('Lame du Mont Ardent', { type: 'degats', amount: 12 }),
+    activation: surCreature('Lame du Mont Ardent', { type: 'degats', amount: 8 }),
     typeLine: 'Créature légendaire — Boss · Samouraï',
     text: 'Défenseur. Contre-attaque.',
     flavor: 'Il est mort sous le Mont Ardent. Le Mont Ardent s’est relevé avec lui.',
@@ -110,31 +111,31 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-du-corbeau', {
     id: 'roi-des-neuf-nuits', name: 'Le Roi des neuf nuits', element: 'tenebres', atk: 7, def: 13,
     malediction: { atk: 2, def: 0 },
-    activation: surToutes('Nuée de corbeaux', { amount: 4 }),
+    activation: { nom: 'Nuée de corbeaux', cible: 'aucune', effet: { type: 'transfert', amount: 5 } },
     typeLine: 'Créature légendaire — Boss · Corbeau',
     text: 'Défenseur. Malédiction 2.',
     flavor: 'Quand il ouvre les ailes, la dixième nuit commence.',
   }),
   boss('tour-du-sablier-renverse', {
     id: 'sablier-incarne', name: 'Le Sablier incarné', element: 'sable', atk: 7, def: 13,
-    arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 3, exclutSites: true },
-    activation: surToutes('Retourner le Sablier', { amount: 5 }),
+    arrivee: { type: 'gel', cible: 'toutes-creatures' },
+    activation: surToutes('Retourner le Sablier', { amount: 2 }),
     typeLine: 'Créature légendaire — Boss · Gardien du temps',
-    text: 'Défenseur. Quand le Sablier arrive : il inflige 3 dégâts à chaque créature des deux rangées adverses.',
+    text: 'Défenseur. Quand le Sablier arrive : les créatures des deux rangées adverses sont gelées, ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
     flavor: 'Le dernier grain ne tombe pas. Il se lève.',
   }),
   boss('tour-oubliee', {
     id: 'celui-qui-efface', name: 'Celui qui efface', element: 'tenebres', atk: 7, def: 14,
-    arrivee: { type: 'destruction-coutmax', coutMax: 3, cible: 'creatures-adverses' },
+    arrivee: { type: 'destruction-coutmax', coutMax: 1, cible: 'creatures-adverses' },
     activation: surCreature('Effacer un nom', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Démon d’encre',
-    text: 'Défenseur. Quand il arrive : détruisez les créatures adverses de coût 3 ou moins.',
+    text: 'Défenseur. Quand il arrive : détruisez les créatures adverses de coût 1.',
     flavor: 'Il tourne la page. Vous étiez dessus.',
   }),
   boss('tour-des-souverains', {
     id: 'babel-la-tour-vivante', name: 'Babel, la Tour vivante', element: 'sable', atk: 7, def: 15,
     tenacite: true,
-    activation: surToutes('Effondrement de Babel', { amount: 6 }),
+    activation: surToutes('Effondrement de Babel', { amount: 2, soinAllies: 4 }),
     typeLine: 'Créature légendaire — Boss · Tour',
     text: 'Défenseur. Tenacité.',
     flavor: 'Vous pensiez monter ses étages. Vous grimpiez le long de sa gorge.',

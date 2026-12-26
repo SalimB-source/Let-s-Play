@@ -173,7 +173,7 @@ for (const tour of RPG_STORY_TOURS) {
     }).find(({ choix }) => choix?.entiteId === gardien.id);
     assert.ok(activation, 'l’IA n’active jamais l’effet du boss');
     const { essai, choix: { entiteId, cibleId, ...options } } = activation;
-    const etat = () => JSON.stringify(essai.joueur.creatures.map((e) => [e.id, e.pv]));
+    const etat = () => JSON.stringify([essai.joueur.pv, essai.sorcier.creatures.length, essai.joueur.creatures.map((e) => [e.id, e.pv])]);
     const avant = etat();
     assert.equal(rpgActiverCapacite(essai, 'sorcier', entiteId, cibleId, options).ok, true);
     assert.notEqual(etat(), avant);
@@ -199,7 +199,15 @@ test('l’effet de zone d’un boss touche tout le camp adverse et épargne le s
   const duel = faceAuBoss(RPG_STORY_TOURS.at(-1), 14);
   duel.sorcier.creatures.push(entiteDe('chien-du-guet', 'sorcier', 1));
   assert.equal(rpgActiverCapacite(duel, 'sorcier', 'sorcier-0').ok, true);
-  assert.deepEqual(duel.joueur.creatures.map((e) => e.pv), [8]);
+  assert.deepEqual(duel.joueur.creatures.map((e) => e.pv), [12, ...Array(2).fill(cardById('chien-du-guet').def - 2)].filter((pv) => pv > 0));
   assert.equal(duel.sorcier.creatures[1].pv, cardById('chien-du-guet').def);
-  assert.match(texteActivation(cardById('babel-la-tour-vivante')), /6 dégâts à toutes les créatures adverses/u);
+  assert.match(texteActivation(cardById('babel-la-tour-vivante')), /2 dégâts à chaque créature adverse/u);
+});
+
+test('aucun effet de boss ne rase la table', () => {
+  for (const { id, arrivee, activation } of RPG_BOSS_CARTES) {
+    for (const effet of [arrivee, activation.effet].filter((e) => e?.cible === 'toutes-creatures' && e.type === 'degats')) {
+      assert.ok(effet.amount <= 2, id);
+    }
+  }
 });
