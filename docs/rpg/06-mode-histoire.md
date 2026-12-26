@@ -58,6 +58,10 @@ ni deck de joueur, ni PvP.
   vient d’un effet activé, rechargé en trois tours. Il pèse sur la partie sans
   raser la table : une créature éliminée, 2 dégâts au plus à toutes les créatures
   adverses, des renforts ou un transfert de PV.
+- Son arrivée pèse tout de suite : 2 dégâts ou le gel sur les deux rangées, la
+  destruction des petites créatures, des PV, ou une escorte de deux jetons posés à
+  côté de lui. Cinq boss (Sphinx, Amiral, Shogun, Pharaon, Babel) ont une aura qui
+  renforce leurs créatures adjacentes, donc cette escorte.
 - Un boss contré revient dans sa réserve : le gardien peut le repayer.
 
 ### Un duel neuf à chaque étage
