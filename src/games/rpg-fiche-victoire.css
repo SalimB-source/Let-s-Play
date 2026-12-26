@@ -1,6 +1,6 @@
 /* La fiche de victoire. L'illustration en tête (à gauche sur un téléphone
    couché), le récit et les gains au milieu, les boutons toujours au pied. */
-.rpg-battle .rpg-overlay.rpg-overlay--win.rpg-victoire.rpg-fin-moderne {
+.rpg-battle .rpg-overlay.rpg-victoire.rpg-victoire.rpg-fin-moderne {
   display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); place-content: stretch; font-variant-numeric: lining-nums; justify-items: stretch; gap: 0;
   width: min(600px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; overflow: hidden;
   border: 1px solid #c8a86a99; border-radius: 12px; background: #0b1417; color: #f6ecda;
@@ -68,6 +68,22 @@
 .rpg-victoire .rpg-overlay__actions svg { flex: none; width: 22px; height: 22px; }
 .rpg-battle .rpg-victoire :is(button, summary):focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
 
+/* La défaite : la même fiche, braises éteintes. Centrée par ses marges, car
+   l'entrée du voile de défaite se termine sans translation. */
+.rpg-battle .rpg-overlay.rpg-victoire.rpg-victoire--defaite.rpg-fin-moderne { inset: 0; height: fit-content; margin: auto; transform: none; border-color: #a5524a99; background: #110d10; box-shadow: 0 0 0 4px #110d10cc, 0 0 46px #a4201833, 0 28px 70px #000c; }
+.rpg-victoire--defaite .rpg-victoire__scene > img { filter: grayscale(.55) brightness(.72); }
+.rpg-victoire--defaite .rpg-victoire__scene > img.rpg-victoire__gardien { filter: grayscale(.2) brightness(.9); }
+.rpg-victoire--defaite .rpg-victoire__scene::after { background: radial-gradient(ellipse at 50% 100%, #7a1a1466, transparent 70%), linear-gradient(transparent 25%, #110d10b8 66%, #110d10); }
+.rpg-battle .rpg-victoire--defaite .rpg-victoire__titre h2 { color: #f3c9c0; }
+.rpg-battle .rpg-victoire--defaite p { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rpg-battle .rpg-victoire--defaite :is(.rpg-victoire__suite, .rpg-overlay__actions .rpg-btn:not(.rpg-btn--primary)) { background: #110d10; }
+.rpg-victoire__vie { display: grid; align-content: center; gap: 6px; padding: 14px 18px 14px 0; }
+.rpg-victoire__vie:only-child { padding-right: 0; }
+.rpg-victoire__vie > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: #f6ecda; font-size: 16px; line-height: 1.4; }
+.rpg-battle .rpg-victoire__vie b { color: #f0a094; font-weight: 700 !important; white-space: nowrap; }
+.rpg-victoire__vie-piste { display: block; height: 10px; overflow: hidden; border: 1px solid #c25a4e88; border-radius: 999px; background: #080709; }
+.rpg-victoire__vie-piste i { display: block; height: 100%; background: linear-gradient(90deg, #5d0f0c, #c8372b); }
+
 @media (max-width: 700px) {
   .rpg-victoire__corps { gap: 14px; padding: 10px 16px 12px; }
   .rpg-victoire__suite { padding: 12px 16px 16px; }
@@ -77,11 +93,12 @@
   .rpg-battle .rpg-victoire .rpg-overlay__gains { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 18px; padding: 10px 0; }
   .rpg-battle .rpg-victoire .rpg-overlay__total { grid-row: 1 / 3; font-size: 26px; }
   .rpg-battle .rpg-victoire .rpg-overlay__gain:nth-child(2):last-child { grid-row: 1 / 3; justify-content: end; }
-  .rpg-battle .rpg-victoire .rpg-overlay__xp { padding: 10px 0; }
+  .rpg-battle .rpg-victoire .rpg-overlay__xp, .rpg-victoire__vie { padding: 10px 0; }
 }
 /* Téléphone couché : l'illustration passe à gauche, sur toute la hauteur. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .rpg-battle .rpg-overlay.rpg-overlay--win.rpg-victoire.rpg-fin-moderne { grid-template: minmax(0, 1fr) auto / minmax(0, 34fr) minmax(0, 66fr); width: min(780px, calc(100% - 24px)); height: calc(100% - 16px); max-height: 460px; }
+  .rpg-battle .rpg-overlay.rpg-victoire.rpg-victoire.rpg-fin-moderne { grid-template: minmax(0, 1fr) auto / minmax(0, 34fr) minmax(0, 66fr); width: min(780px, calc(100% - 24px)); height: calc(100% - 16px); max-height: 460px; }
+  .rpg-battle .rpg-overlay.rpg-victoire.rpg-victoire--defaite.rpg-fin-moderne { height: calc(100% - 16px); }
   .rpg-victoire__scene { grid-row: 1 / 3; height: auto; }
   .rpg-victoire__scene > img.rpg-victoire__gardien { inset: 14px 0 auto; height: 118%; }
   .rpg-victoire__titre { inset: auto 10px 14px; }
@@ -92,6 +109,7 @@
   .rpg-battle .rpg-victoire .rpg-victoire__aveu p { font-size: 15px; line-height: 1.3; }
   .rpg-battle .rpg-victoire .rpg-overlay__gains, .rpg-battle .rpg-victoire .rpg-overlay__xp { padding-block: 8px; }
   .rpg-battle .rpg-victoire .rpg-overlay__total { font-size: 24px; }
+  .rpg-battle .rpg-victoire .rpg-victoire__texte { padding-inline: 44px; } /* Dégage le bouton du menu. */
   .rpg-victoire__suite { padding: 8px 16px 10px; }
   .rpg-battle .rpg-victoire .rpg-overlay__actions { grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; }
   .rpg-battle .rpg-victoire .rpg-overlay__actions .rpg-btn--primary { grid-column: auto; min-height: 48px; font-size: 16px; }
