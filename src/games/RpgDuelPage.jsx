@@ -176,7 +176,7 @@ import './rpg-interface-moderne.css';
 import './rpg-navigation-relief.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgTourEtages from './RpgTourEtages.jsx';
-import RpgTourSemaine, { RaccourciTourSemaine } from './RpgTourSemaine.jsx';
+import RpgTourSemaine from './RpgTourSemaine.jsx';
 import './rpg-conquete-profil-moderne.css';
 import './rpg-apercu-lecture.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
@@ -253,6 +253,7 @@ import {
   etageJouableParId,
   etageSemaineOuvert,
   etageSemaineParId,
+  entreeCarteSemaine,
   prochainEtageJouable,
   resumeTourSemaine,
   tourDeLaSemaine,
@@ -5616,10 +5617,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
                   onExit={() => { play('menu'); onChangeScreen('jouer'); }}
                   bilan={bilanConquete}
-                  raccourci={tourSemaine && <RaccourciTourSemaine tour={tourSemaine} etagesSemaine={etagesSemaine} onOuvrir={ouvrirTourSemaine} />}
+                  semaine={tourSemaine && entreeCarteSemaine(tourSemaine, etagesSemaine)}
                   selection={derniereTour}
-                  onSelect={(id) => { play('select'); setDerniereTour(id); }}
-                  onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                  onSelect={(id) => { play('select'); if (id) setDerniereTour(id); }}
+                  onOpen={(id) => { if (id === RPG_TOUR_SEMAINE_ID) { ouvrirTourSemaine(); return; } play('select'); ouvrirTourLibre(id); }}
                 />
                 <div className="rpg-conquete-bilan" aria-label="Progression de la Conquête">
                   <span><b>{bilanConquete.etages} / {bilanConquete.totalEtages}</b> étages déblayés</span>

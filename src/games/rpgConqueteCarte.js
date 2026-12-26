@@ -26,6 +26,9 @@ export const RPG_CONQUETE_LIEUX = Object.freeze({
   'tour-oubliee': { x: 71.19, y: 29.61, nom: 'L’Oubliée', region: 'AU-DELÀ DU REGISTRE', couleur: '#c7aee4', type: 'oubliee' },
   'tour-des-souverains': { x: 45.17, y: 21.50, nom: 'Les Souverains', region: 'LE DERNIER SOMMET', couleur: '#ffe0a3', type: 'souverains' },
 });
+/** La Tour de la semaine campe toujours au même endroit, dans les dunes libres
+ * à l'est. Hors des lieux de Conquête : ni chemin, ni prérequis. */
+export const RPG_LIEU_SEMAINE = Object.freeze({ x: 60, y: 60, nom: 'Tour de la semaine', couleur: '#8fd6ff' });
 
 export function etatLieuConquete(entree) {
   return entree.terminee ? 'conquise' : !entree.ouverte ? 'verrouillee' : entree.resume.vaincus > 0 ? 'en-cours' : 'disponible';

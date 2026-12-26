@@ -1,3 +1,4 @@
+import { RPG_CONQUETE_LIEUX, RPG_LIEU_SEMAINE, vueEnsembleCarte, largeurTourCarte } from '../src/games/rpgConqueteCarte.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appliquerEvenementDuel } from '../src/games/rpgEvenementsDuel.js';
@@ -12,7 +13,7 @@ import { marquerEtageVaincu, progressionHistoireVide } from '../src/games/rpgSto
 import { RPG_STORY_TOURS, deckHistoire, etageHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   GAINS_SEMAINE, TOTAL_SEMAINE, etageJouableParId, etageSemaineOuvert, etageSemaineParId,
-  creditsRestantsSemaine, prochainEtageJouable, resumeTourSemaine, semaineCourante, tourDeLaSemaine,
+  creditsRestantsSemaine, entreeCarteSemaine, prochainEtageJouable, resumeTourSemaine, semaineCourante, tourDeLaSemaine,
 } from '../src/games/rpgTourSemaine.js';
 
 const JOUR = 86_400_000;
@@ -176,4 +177,19 @@ test('l’accueil annonce ce qui reste à gagner, butin compris', () => {
   const tour = tourDeLaSemaine(lundi(0));
   const ids = tour.etages.map(({ id }) => id);
   assert.deepEqual([0, 1, 2, 3].map((n) => creditsRestantsSemaine(tour, ids.slice(0, n))), [420, 380, 320, 0]);
+});
+
+test('sur la carte, la tour a son propre lieu, visible et loin des douze autres', () => {
+  const entree = entreeCarteSemaine(tourDeLaSemaine(lundi(0)));
+  assert.equal(entree.ouverte, true);
+  assert.equal(entree.gains.reste, 420);
+  assert.ok(!(entree.tour.id in RPG_CONQUETE_LIEUX));
+  for (const [largeur, hauteur] of [[1080, 900], [600, 390], [390, 300], [320, 256]]) {
+    const { zoom } = vueEnsembleCarte(largeur, hauteur);
+    const tour = largeurTourCarte(zoom);
+    for (const lieu of Object.values(RPG_CONQUETE_LIEUX)) {
+      const dx = Math.abs(lieu.x - RPG_LIEU_SEMAINE.x) * 17 * zoom, dy = Math.abs(lieu.y - RPG_LIEU_SEMAINE.y) * 11.5 * zoom;
+      assert.ok(dx >= tour || dy >= tour * 1.2, `${largeur} : ${lieu.nom} chevauche la Tour de la semaine`);
+    }
+  }
 });

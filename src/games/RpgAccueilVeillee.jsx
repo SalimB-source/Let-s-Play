@@ -60,7 +60,7 @@ export default function RpgAccueilVeillee({
         <img src={heros.src} alt="" className={heros.miroir ? 'is-miroir' : undefined} />
       </button>
       {semaineEnCarte ? (
-        <CarteTourSemaine tour={tourSemaine} etagesSemaine={etagesSemaine} cardArt={cardArt} onOuvrir={onOuvrirTourSemaine} />
+        <CarteTourSemaine tour={tourSemaine} etagesSemaine={etagesSemaine} onOuvrir={onOuvrirTourSemaine} />
       ) : (
         <button
           type="button"

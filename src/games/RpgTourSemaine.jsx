@@ -8,8 +8,8 @@ import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-tour-etages.css';
 import './rpg-tour-semaine.css';
 
-/** L'entrée vers la Tour de la semaine, sur l'accueil et sur la carte. */
-export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className = '' }) {
+/** L'entrée vers la Tour de la semaine sur l'accueil, en pastille. */
+export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className }) {
   const resume = resumeTourSemaine(tour, etagesSemaine);
   return (
     <button type="button" className={`rpg-semaine-raccourci ${className}`} data-tour-semaine={tour.semaine} onClick={onOuvrir}>
@@ -20,18 +20,17 @@ export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className 
   );
 }
 
-/** La grande carte de l'accueil : le prochain gardien, la règle, ce qui reste à
+/** La grande carte de l'accueil : la tour elle-même, sa règle, ce qui reste à
  * gagner. Elle prend la place des adversaires sans figure détourée. */
-export function CarteTourSemaine({ tour, etagesSemaine, cardArt, onOuvrir }) {
-  const { vaincus, total, complete, prochainId } = resumeTourSemaine(tour, etagesSemaine);
-  const gardien = tour.etages.find((etage) => etage.id === prochainId) ?? tour.etages.at(-1);
+export function CarteTourSemaine({ tour, etagesSemaine, onOuvrir }) {
+  const { vaincus, total, complete } = resumeTourSemaine(tour, etagesSemaine);
   return (
     <button type="button" className="rpg-semaine-carte" data-tour-semaine={tour.semaine} onClick={onOuvrir}>
-      <img src={cardArt(gardien.avatar)} alt="" draggable="false" />
       <strong className="rpg-semaine-carte__titre">Tour de la semaine</strong>
+      <MonumentCarte tourId={tour.monument} />
       <span className="rpg-semaine-carte__texte">
         <b>{complete ? 'Conquise' : tour.regle.nom}</b>
-        <span>{complete ? 'Nouvelle tour lundi' : tour.regle.texte}</span>
+        <span className={complete ? undefined : 'rpg-semaine-carte__regle'}>{complete ? 'Nouvelle tour lundi' : tour.regle.texte}</span>
         <span className="rpg-semaine-carte__pied">
           <span className="rpg-semaine-carte__etages" role="img" aria-label={`${vaincus} étages déblayés sur ${total}`}>
             {tour.etages.map(({ id }, i) => <i key={id} className={i < vaincus ? 'is-vaincu' : undefined} />)}

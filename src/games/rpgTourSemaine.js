@@ -151,3 +151,9 @@ export function creditsRestantsSemaine(tour, etagesSemaine = []) {
     .filter((etage) => !(etagesSemaine ?? []).includes(etage.id))
     .reduce((somme, etage) => { const { etage: gain, butin } = gainsEtageSemaine(etage.id); return somme + gain + butin; }, 0);
 }
+
+/** Son entrée sur la carte de Conquête, de la même forme que les autres tours. */
+export function entreeCarteSemaine(tour, etagesSemaine = []) {
+  const resume = resumeTourSemaine(tour, etagesSemaine);
+  return { tour, resume, ouverte: true, terminee: resume.complete, gains: { reste: creditsRestantsSemaine(tour, etagesSemaine) } };
+}
