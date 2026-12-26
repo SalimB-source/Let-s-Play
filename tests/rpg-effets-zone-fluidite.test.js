@@ -66,3 +66,15 @@ test('le décor 3D et le décor SVG se figent pendant un effet de zone', () => {
   assert.equal(page.match(/paused=\{animReduite \|\| Boolean\(effetDeZoneEnCours \|\| /g)?.length, 2, 'les deux moitiés de table');
   assert.match(css, /\[data-fige\] \* \{ animation-play-state: paused !important; \}/);
 });
+
+test('Harakiri : le décor se fige pendant le trait de feu, retiré dès qu’il s’éteint', async () => {
+  const { DUREE_PROJECTILES_COMBAT, DUREE_TRAIT_FEU, estTraitFeu } = await import('../src/games/rpgProjectilesCombat.js');
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/games/rpg-effet-creature.css', import.meta.url), 'utf8');
+  assert.ok(estTraitFeu({ variante: 'feu' })); assert.ok(!estTraitFeu({ variante: 'feu', effetVisuel: 'orbe-chaos' }));
+  assert.match(page, /projectilesVisibles\.some\(estTraitFeu\)/);
+  const delai = Number(css.match(/--effet-delai: ([\d.]+)s/)[1]) * 1000;
+  const plusLongue = Math.max(...['halo', 'onde', 'fragment'].map((nom) => Number(css.match(new RegExp(`creature__${nom} \\{[^}]*calc\\(([\\d.]+)s`))[1]) * 1000));
+  assert.ok(DUREE_TRAIT_FEU >= delai + plusLongue, 'le trait finit de jouer avant d’être retiré');
+  assert.ok(DUREE_TRAIT_FEU < DUREE_PROJECTILES_COMBAT);
+});

@@ -5,7 +5,7 @@ import { cardById } from '../src/games/rpgCards.js';
 import { rpgBlesserCreature, rpgNouveauDuel, rpgReglerHasard, rpgResoudreEchangeIndividuelClassique } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaElementsMorts, rpgMobaMorts } from '../src/games/rpgMobaCinematiques.js';
-import { DUREE_MORTS, decalerMorts, elementsDesMorts, mortsVisuelles } from '../src/games/rpgMorts.js';
+import { DUREE_MORTS, cadreMorts, decalerMorts, elementsDesMorts, mortsVisuelles, penombreMorts } from '../src/games/rpgMorts.js';
 
 function scene() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true });
@@ -73,4 +73,19 @@ test('le calque suit la durée du dessin, laisse passer les gestes et se tait en
   const css = readFileSync(new URL('../src/games/rpg-morts.css', import.meta.url), 'utf8');
   assert.match(css, new RegExp(`calc\\(${DUREE_MORTS / 1000}s \\*`)); assert.match(css, /pointer-events: none/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.rpg-morts \{ display: none/); assert.match(css, /is-reduced \.rpg-morts \{ display: none/);
+});
+
+test('la toile se limite aux cartes qui meurent, sans sortir de la table', () => {
+  const mort = (left, top) => ({ left, top, width: 60, height: 80 });
+  const table = { w: 844, h: 390 }, bord = { x: 0, y: 0 };
+  const seule = cadreMorts({ morts: [mort(400, 150)] }, bord, table);
+  assert.ok(seule.w * seule.h < table.w * table.h / 2, 'une mort ne repeint pas toute la table');
+  assert.ok(seule.x < 400 - 80 && seule.x + seule.w > 460 + 80, 'flammes et fumées ont la place de déborder');
+  assert.deepEqual(cadreMorts({ morts: [mort(0, 0), mort(784, 310)] }, bord, table), { x: 0, y: 0, ...table });
+  assert.equal(cadreMorts({ morts: [mort(400, 150)] }, { x: 30, y: 0 }, table).x, seule.x + 30, 'Conquête : le débord du terrain est compté');
+});
+
+test('la pénombre monte, puis s’éteint avant la fin', () => {
+  const effet = { morts: [{ retard: 0 }, { retard: 280 }] };
+  assert.equal(penombreMorts(effet, 0), 0); assert.ok(penombreMorts(effet, 400) > .29); assert.equal(penombreMorts(effet, DUREE_MORTS), 0);
 });
