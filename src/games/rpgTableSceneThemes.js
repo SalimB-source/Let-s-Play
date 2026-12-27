@@ -456,15 +456,18 @@ export function plateauxSansDecor3d() {
  * Le budget de rendu, borné pour que le décor ne coûte jamais le jeu :
  * peu de pixels (c'est une ambiance, pas une image nette — le fond est flou
  * par nature), 30 images/s, moins de particules sur écran tactile.
+ * `allegement` vient du mode fluide (`rpgFluidite.js`) : il espace et réduit
+ * les images sans toucher au relief ni aux ombres. Au palier 3 la scène est
+ * figée : son unique image garde donc toute sa définition.
  */
-export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio = 1, coarse = false, degraded = 0, ultra = false } = {}) {
+export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio = 1, coarse = false, degraded = 0, allegement = 0, ultra = false } = {}) {
   const area = Math.max(1, width * height);
   const targetPixels = ultra ? (coarse ? 1400000 : 3600000) : (coarse ? 520000 : 900000);
-  const pixels = targetPixels * (degraded > 0 ? 0.6 : 1);
+  const pixels = targetPixels * (degraded > 0 ? 0.6 : 1) * ([1, 0.75, 0.55][allegement] ?? 1);
   const pixelRatio = Math.max(0.5, Math.min(devicePixelRatio, ultra ? (coarse ? 1.35 : 2) : (coarse ? 1.25 : 1.5), Math.sqrt(pixels / area)));
   return {
     pixelRatio,
-    fps: degraded > 0 || coarse ? 30 : ultra ? 60 : 36,
+    fps: [0, 24, 14][allegement] || (degraded > 0 || coarse ? 30 : ultra ? 60 : 36),
     particles: degraded > 1 ? 0 : coarse || degraded > 0 ? 0.55 : 1,
     textureSize: ultra ? (coarse ? 2048 : 4096) : (coarse ? 1536 : 2048),
     reliefSize: ultra ? 1024 : 512,
@@ -472,6 +475,8 @@ export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio 
     objects: degraded < 2,
     shadows: degraded < 1,
     shadowSize: ultra ? (coarse ? 1536 : 4096) : (coarse ? 1024 : 2048),
+    // Les ombres bougent à peine : allégées, elles ne sont recalculées que par moments.
+    shadowEvery: allegement === 1 || allegement === 2 ? 1 : 0,
   };
 }
 

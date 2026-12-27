@@ -1,12 +1,13 @@
 /**
  * Le mode fluide du Sablier : moins de décor et d'effets quand l'appareil peine.
  *
- * Trois paliers, qui ne touchent jamais aux cartes, aux règles ni aux textes :
+ * Quatre paliers, qui ne touchent jamais aux cartes, aux règles ni aux textes.
+ * Le relief et les ombres de la table restent à tous les paliers :
  *   - 0, complet : tout est affiché ;
- *   - 1, allégé  : décor 3D sans ombres et moins défini, effets un peu moins
- *     fins, deux fois moins de particules ;
- *   - 2, minimal : décor 3D figé sur une image, particules masquées, effets
- *     peints en plus petit.
+ *   - 1, allégé  : décor 3D un peu moins défini, à 24 images/s, effets un peu
+ *     moins fins, deux fois moins de particules ;
+ *   - 2, très allégé : décor 3D encore animé, à 14 images/s, sans calque SVG ;
+ *   - 3, figé    : décor 3D arrêté sur une image complète, particules masquées.
  *
  * En automatique, la cadence réelle est relevée par fenêtres de deux secondes
  * pendant un duel. Le joueur peut aussi imposer « Complet » ou « Léger ».
@@ -19,7 +20,7 @@ export const RPG_FLUIDITE_MODES = Object.freeze([
 ]);
 export const RPG_FLUIDITE_CLE = 'letsplay_sablier_fluidite_v1';
 export const RPG_FLUIDITE_NIVEAU_CLE = 'letsplay_sablier_fluidite_niveau_v1';
-export const NIVEAU_MAX = 2;
+export const NIVEAU_MAX = 3;
 
 const FENETRE_MS = 2000;
 const REPOS_MS = 4000;
@@ -31,11 +32,11 @@ const TROU_MS = 1500;
 /** Fenêtres fluides de suite avant de tenter de rendre un palier (environ une minute). */
 const FENETRES_AVANT_REMONTEE = 10;
 /** Écart moyen (ms) au-delà duquel une table est lente, par palier. Le décor
- * s'allège sous 50 images/s ; il ne se fige que sous 38. Repère : 42 images/s
- * relevées en décor complet sur un vrai téléphone Android. */
-const SEUILS_MS = [20, 26, 26];
+ * s'allège sous 50 images/s ; il s'allège encore sous 38 et ne se fige que sous 24.
+ * Repère : 42 images/s relevées en décor complet sur un vrai téléphone Android. */
+const SEUILS_MS = [20, 26, 42, 42];
 const SEUIL_ECRAN_BRIDE_MS = 38;
-const FINESSE = [1, 0.72, 0.5];
+const FINESSE = [1, 0.8, 0.65, 0.5];
 
 // ── Le jugement, pur ────────────────────────────────────────────────────────
 
@@ -56,7 +57,7 @@ export function jugerFenetre(etat, ecarts) {
   const moyenne = gardes.reduce((somme, ecart) => somme + ecart, 0) / gardes.length;
   const cadence = Math.min(etat.cadence, tries[Math.floor(tries.length * 0.1)]);
   const ecranRapide = cadence < 22;
-  const lente = moyenne > (ecranRapide ? SEUILS_MS[etat.niveau] : SEUIL_ECRAN_BRIDE_MS);
+  const lente = moyenne > (ecranRapide ? SEUILS_MS[etat.niveau] : Math.max(SEUILS_MS[etat.niveau], SEUIL_ECRAN_BRIDE_MS));
   // Rendre un palier demande la cadence exigée du décor complet.
   const aisee = !lente && !(ecranRapide && moyenne > SEUILS_MS[0]);
   const recentes = [...etat.recentes, lente].slice(-4);
@@ -104,7 +105,7 @@ export function etatFluidite() {
     mode = RPG_FLUIDITE_MODES.some(({ id }) => id === choisi) ? choisi : 'auto';
     // L'appareil déjà reconnu lent repart allégé, sans saccader à chaque duel.
     const retenu = Number(lire(RPG_FLUIDITE_NIVEAU_CLE));
-    juge = nouveauJuge(retenu === 1 || retenu === 2 ? retenu : 0);
+    juge = nouveauJuge([1, 2, 3].includes(retenu) ? retenu : 0);
     publier();
   }
   return instantane;

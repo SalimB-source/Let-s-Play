@@ -1,8 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { RPG_FLUIDITE_MODES, abonnerFluidite, choisirModeFluidite, demarrerMesureFluidite, etatFluidite } from './rpgFluidite.js';
+import { systemeMotionReduite } from './rpgAnimations.js';
 import './rpg-fluidite.css';
 
-const NOMS = ['complet', 'allégé', 'minimal'];
+const NOMS = ['complet', 'allégé', 'très allégé', 'figé'];
 
 export function useFluidite() {
   return useSyncExternalStore(abonnerFluidite, etatFluidite, etatFluidite);
@@ -23,6 +24,8 @@ export function useModeFluide(enDuel) {
 function resume({ mode, niveau, ips }) {
   const etat = mode === 'auto' ? `Décor ${NOMS[niveau]} en ce moment`
     : mode === 'leger' ? 'Décor figé, effets légers' : 'Tous les effets, même si ça ralentit';
+  // Souvent l'économiseur de batterie : sans ce mot, le décor immobile passe pour une panne.
+  if (systemeMotionReduite()) return 'Votre appareil demande moins d’animations : le décor reste immobile';
   return ips ? `${etat} · ${ips} images/s` : etat;
 }
 

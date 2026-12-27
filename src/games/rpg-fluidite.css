@@ -4,7 +4,8 @@
 [data-rpg-fluide] .rpg-plumes-vikings__plume:nth-child(even),
 [data-rpg-fluide] .rpg-braises-vikings__etincelle:nth-child(even) { display: none; }
 
-[data-rpg-fluide="2"] :is(.rpg-ambiance, .rpg-decor-anime, .rpg-riviere-nil, .rpg-plumes-vikings, .rpg-braises-vikings) { display: none; }
+:is([data-rpg-fluide="2"], [data-rpg-fluide="3"]) :is(.rpg-decor-anime, .rpg-riviere-nil),
+[data-rpg-fluide="3"] :is(.rpg-ambiance, .rpg-plumes-vikings, .rpg-braises-vikings) { display: none; }
 
 .rpg-duel-nav__fluidite { display: grid; gap: 6px; }
 .rpg-duel-nav__fluidite small { color: rgba(242, 226, 194, .8); font-size: 11px; }
