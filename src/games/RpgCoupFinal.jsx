@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { dureeAnimation } from './rpgAnimations.js';
-import { DUREE_COUP_FINAL, PAS_RALENTI, PAS_ZOOM, dessinerCoupFinal, preparerCoupFinal } from './rpgCoupFinal.js';
+import { ATTENTE_COUP_FINAL, DUREE_COUP_FINAL, PAS_RALENTI, PAS_ZOOM, dessinerCoupFinal, pasDeCharge, preparerCoupFinal } from './rpgCoupFinal.js';
 import useToileTable from './useToileTable.js';
 import './rpg-coup-final.css';
 
@@ -21,7 +21,8 @@ const REGLAGES = { duree: DUREE_COUP_FINAL, pixels: 1.2e6, dessiner: dessinerCou
 
 /**
  * Met en scène l'attaque qui termine le duel : tous les gestes en cours sur la
- * table ralentissent jusqu'au contact, et la vue se rapproche du vaincu. La
+ * table ralentissent jusqu'au contact, l'attaquant fond sur l'avatar et la vue
+ * s'en rapproche. La
  * règle est déjà jouée : ici, seul le temps des animations change. N'est pas
  * monté en mouvement réduit.
  */
@@ -37,7 +38,20 @@ export default function RpgCoupFinal({ coup, surfaceRef }) {
     const minuteries = PAS_RALENTI.slice(1).map(([debut, vitesse]) => window.setTimeout(() => regler(vitesse), dureeAnimation(debut)));
     regler(PAS_RALENTI[0][1]);
     const avatar = avatarVaincu(surface, coup.camp), origine = surface.style.transformOrigin;
-    let vue = null;
+    const attaquant = coup.sourceId ? surface.querySelector(`.rpg-card[data-entity-id="${coup.sourceId}"]`) : null;
+    let vue = null, charge = null, reposer = () => {};
+    if (avatar && attaquant?.animate) {
+      const r = attaquant.getBoundingClientRect(), cadre = surface.getBoundingClientRect(), k = cadre.width / (surface.clientWidth || cadre.width) || 1;
+      const pas = pasDeCharge(avatar.x - (r.left + r.width / 2 - cadre.left) / k, avatar.y - (r.top + r.height / 2 - cadre.top) / k, avatar.rayon);
+      // Sa rangée passe devant les plaques le temps de la charge.
+      const leves = [attaquant];
+      while (leves.at(-1).parentElement && leves.at(-1).parentElement !== surface) leves.push(leves.at(-1).parentElement);
+      const plans = leves.map((element) => element.style.zIndex);
+      leves.forEach((element) => { element.style.zIndex = '55'; });
+      reposer = () => { leves.forEach((element, i) => { element.style.zIndex = plans[i]; }); reposer = () => {}; };
+      charge = attaquant.animate(pas, { duration: dureeAnimation(ATTENTE_COUP_FINAL), composite: 'add' });
+      charge.onfinish = () => reposer();
+    }
     if (avatar) {
       surface.style.transformOrigin = `${avatar.x}px ${avatar.y}px`;
       vue = surface.animate(PAS_ZOOM, { duration: dureeAnimation(DUREE_COUP_FINAL) });
@@ -46,6 +60,8 @@ export default function RpgCoupFinal({ coup, surfaceRef }) {
     return () => {
       minuteries.forEach((id) => window.clearTimeout(id));
       regler(1);
+      charge?.cancel();
+      reposer();
       vue?.cancel();
       surface.style.transformOrigin = origine;
     };

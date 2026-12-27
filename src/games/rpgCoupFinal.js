@@ -36,6 +36,25 @@ export const PAS_ZOOM = [
   { scale: 1, offset: 1 },
 ];
 
+/**
+ * La charge de l'attaquant : il se ramasse, fond sur l'avatar, le percute au
+ * contact, puis regagne sa case. `dx, dy` vont de sa carte à l'avatar ; il
+ * s'arrête un peu avant le centre pour que le visage frappé reste visible.
+ */
+export function pasDeCharge(dx, dy, rayon) {
+  const distance = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - rayon * .75 / distance);
+  const recul = Math.min(26, distance * .08) / distance;
+  const a = (m) => `${(dx * m).toFixed(1)}px ${(dy * m).toFixed(1)}px`;
+  const au = (ms) => ms / ATTENTE_COUP_FINAL;
+  return [
+    { translate: a(0), offset: 0, easing: 'ease-out' },
+    { translate: a(-recul), offset: au(CONTACT_FINAL * .45), easing: 'cubic-bezier(.6, 0, .9, .55)' },
+    { translate: a(k), offset: au(CONTACT_FINAL), easing: 'linear' },
+    { translate: a(k * .97), offset: au(CONTACT_FINAL + ARRET.duree), easing: 'cubic-bezier(.35, 0, .25, 1)' },
+    { translate: a(0), offset: 1 },
+  ];
+}
+
 export function preparerCoupFinal({ id, centre, rayon }, vue) {
   const r = hasard(`final|${id}`);
   const braises = Array.from({ length: 64 }, () => {
