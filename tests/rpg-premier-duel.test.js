@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel } from '../src/games/rpgPremierDuel.js';
+import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel, situationPremierDuel } from '../src/games/rpgPremierDuel.js';
 import { chargerDuelSauve, sauverDuel } from '../src/games/rpgDuelSauve.js';
-import { rpgDemarrerManaEssai, rpgNouveauDuel } from '../src/games/rpgDuel.js';
-import { RPG_DECKS_PRECONSTRUITS } from '../src/games/rpgCards.js';
+import { rpgAmeliorerEtal, rpgAmeliorerStructure, rpgDemarrerManaEssai, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { RPG_DECKS_PRECONSTRUITS, cardById } from '../src/games/rpgCards.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cleProgression, definirProprietaireProgression, ecrireProgression, lireProgression } from '../src/lib/progressionScope.js';
@@ -38,19 +38,56 @@ test('l’allègement survit au premier tour et à une sauvegarde', () => {
   assert.equal(chargerDuelSauve(stockage).duel.premierDuel, true);
 });
 
-test('la consigne suit la table : attaquer, acheter, améliorer, puis finir', () => {
-  const base = { monTour: true, champVide: false, peutAcheter: true, peutAttaquer: true, peutAmeliorer: true, niveauSuivant: 2, pvGardien: 12 };
-  assert.match(conseilPremierDuel(base), /puis sa cible/);
-  assert.match(conseilPremierDuel({ ...base, voieLibre: true }), /voie est libre/);
-  assert.match(conseilPremierDuel({ ...base, voieLibre: true, menuOuvert: true }), /épées/);
-  assert.doesNotMatch(conseilPremierDuel({ ...base, peutAttaquer: false, menuOuvert: true }), /épées/);
-  assert.match(conseilPremierDuel({ ...base, cibles: { directe: true, cibles: ['a'] } }), /ou le gardien/);
-  assert.doesNotMatch(conseilPremierDuel({ ...base, cibles: { directe: false, cibles: ['a'] } }), /gardien/);
-  assert.match(conseilPremierDuel({ ...base, peutAttaquer: false }), /étal/);
-  assert.match(conseilPremierDuel({ ...base, peutAttaquer: false, champVide: true }), /12 PV/);
-  assert.match(conseilPremierDuel({ ...base, peutAttaquer: false, peutAcheter: false }), /lvl 2/);
-  assert.match(conseilPremierDuel({ ...base, peutAttaquer: false, peutAcheter: false, peutAmeliorer: false }), /Fin du tour/);
-  assert.equal(conseilPremierDuel({ ...base, monTour: false }), null);
+const base = {
+  monTour: true, peutAttaquer: false, or: 0, prochainOr: 2, creatures: 2, creaturesAdverses: 1, peutAcheter: false, peutEquiper: false,
+  placesLibres: 0, creatureEnVente: true, niveauStructure: 2, prixStructure: 3, gainStructure: 1, peutStructure: false,
+  coutMax: 3, coutMaxSuivant: 5, peutEtal: false, peutRenouveler: false, etalAVoir: false, pvGardien: 12, gardienIntact: true,
+};
+const conseil = (changements) => {
+  const c = conseilPremierDuel({ ...base, ...changements });
+  assert.ok(!c || c.texte.length <= 96, `trop long pour deux lignes : ${c?.texte}`);
+  return c;
+};
+
+test('l’entraîneur termine une attaque commencée avant tout le reste', () => {
+  const tout = { peutAttaquer: true, peutAcheter: true, peutStructure: true, niveauStructure: 1, peutEtal: true };
+  assert.equal(conseil(tout).id, 'attaquer');
+  assert.match(conseil({ ...tout, voieLibre: true }).texte, /voie est libre.*12 PV/);
+  assert.equal(conseil({ ...tout, menuOuvert: true }).cible, 'epees');
+  assert.equal(conseil({ ...tout, menuOuvert: true, cibles: { directe: true, cibles: ['a'] } }).cible, 'gardien');
+  assert.match(conseil({ cibles: { directe: false, cibles: ['a'] } }).texte, /protège le gardien.*Prioritaire/);
+});
+
+test('l’entraîneur enseigne l’économie dans l’ordre où elle sert', () => {
+  const structure = conseil({ peutStructure: true, niveauStructure: 1, prixStructure: 1, peutAcheter: true, creatures: 0 });
+  assert.equal(structure.cible, 'structure');
+  assert.match(structure.texte, /« lvl 2 » \(1 or\) : elle rapporte 1 or de plus par tour/);
+  assert.equal(conseil({ peutAcheter: true, creatures: 0, peutEtal: true }).id, 'acheter');
+  assert.equal(conseil({ peutAcheter: true, creatures: 2, creaturesAdverses: 3, peutEtal: true }).titre, 'Tenez la table');
+  assert.match(conseil({ peutAcheter: true, peutEtal: true }).texte, /coût 5, au lieu de 3/);
+  assert.equal(conseil({ peutAcheter: true, etalAVoir: true, peutRenouveler: true }).id, 'renouveler');
+  assert.match(conseil({ peutAcheter: true, peutStructure: true }).texte, /« lvl 3 »/);
+  assert.equal(conseil({ peutAcheter: true, peutStructure: true, niveauStructure: 3 }).id, 'acheter', 'le lvl 4 attend');
+  assert.equal(conseil({ peutEquiper: true, peutRenouveler: true, placesLibres: 3 }).id, 'arme');
+  assert.match(conseil({ peutRenouveler: true, placesLibres: 2 }).texte, /ne se remplit pas tout seul/);
+  assert.equal(conseil({ peutRenouveler: true, placesLibres: 1 }).id, 'fin', 'une carte trop chère ne pousse pas à tout jeter');
+  assert.match(conseil({ or: 2, prochainOr: 3 }).texte, /gardez 2 pièces d’or et en recevrez 3/);
+});
+
+test('l’entraîneur se tait hors du tour, sauf quand le duel attend une réponse', () => {
+  assert.equal(conseil({ monTour: false }), null);
+  assert.equal(conseil({ monTour: false, reponse: true }).cible, 'passer');
+});
+
+test('sur un vrai premier tour : la Structure, puis une créature, puis la suite', () => {
+  const duel = preparerPremierDuel(nouveau()); rpgDemarrerManaEssai(duel);
+  const lire = () => conseilPremierDuel({ ...situationPremierDuel(duel, (id) => (cardById(id).cost ?? 0) <= duel.joueur.or), monTour: true });
+  assert.equal(lire().id, 'structure');
+  assert.equal(rpgAmeliorerStructure(duel, 'joueur').ok, true);
+  assert.equal(lire().id, 'acheter');
+  assert.equal(situationPremierDuel(duel, () => true).prochainOr, 2, 'la Structure améliorée est comptée');
+  assert.equal(rpgAmeliorerEtal(duel, 'joueur').ok, true);
+  assert.equal(situationPremierDuel(duel, () => true).etalAVoir, true);
 });
 
 test('la partie d’un visiteur rejoint le compte qu’il crée, et lui seul', () => {

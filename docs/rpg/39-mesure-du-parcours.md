@@ -8,7 +8,7 @@ n'a pas été exécuté.
 1. `/jeu/sablier-de-bab-el` affiche `RpgAccueilInvite` : jouer, ou se connecter.
 2. « Jouer mon premier duel » ouvre directement le premier étage de la Tour des
    Listes, allégé par `rpgPremierDuel.js` : gardien à 12 PV, 3 or de plus au
-   départ, une consigne courte à chaque tour. Il reste allégé jusqu'à la
+   départ, et un entraîneur (partie 5). Il reste allégé jusqu'à la
    première victoire, avec ou sans compte.
 3. La fiche de fin et l'accueil proposent de créer un compte.
 4. À la première connexion, la partie de l'appareil rejoint le compte
@@ -66,3 +66,32 @@ group by 1, 2 order by 1, 2;
 -- Effacer ce qui a plus de treize mois
 delete from public.sablier_mesures where jour < current_date - interval '13 months';
 ```
+
+## 5. L'entraîneur du premier duel
+
+`conseilPremierDuel` propose une seule action à la fois, dit ce qu'elle rapporte
+et met en lumière l'élément à toucher (`data-conseil`, `rpg-premier-duel.css`).
+La première ligne qui s'applique l'emporte :
+
+1. finir une attaque commencée, puis attaquer avec chaque créature prête, en
+   visant le gardien ;
+2. passer la Structure au lvl 2 ;
+3. acheter une première créature, ou se défendre si le gardien en a davantage ;
+4. avec deux créatures, améliorer l'étal, puis le renouveler pour voir les
+   nouvelles cartes ;
+5. passer la Structure au lvl 3, puis acheter, puis équiper une arme ;
+6. renouveler l'étal quand deux places sont vides ;
+7. améliorer encore la Structure ;
+8. finir le tour, en rappelant que l'or se garde.
+
+Mesure du 27 décembre 2026, avec un joueur simulé qui suit ces conseils et achète
+ses cartes au hasard : 392 victoires sur 400 (80 duels par deck de départ).
+
+Avant le conseil du lvl 3, il en gagnait 382 sur 400. La cible compte davantage,
+mesurée alors sur 200 duels :
+
+| Cible choisie | Victoires |
+| --- | --- |
+| le gardien dès que possible | 95 % |
+| au hasard | 85 % |
+| les créatures d'abord | 70 % |

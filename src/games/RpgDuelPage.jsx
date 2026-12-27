@@ -173,7 +173,8 @@ import './rpg-vie-dark-fantasy.css';
 import RpgAccueilVeillee from './RpgAccueilVeillee.jsx';
 import RpgInviteCompte from './RpgInviteCompte.jsx';
 import { useInviteSablier } from './inviteSablier.js';
-import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel } from './rpgPremierDuel.js';
+import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel, situationPremierDuel } from './rpgPremierDuel.js';
+import './rpg-premier-duel.css';
 import { mesurer } from './sablierMesure.js';
 import './rpg-interface-moderne.css';
 // L'habillage de la barre passe après le thème, sans toucher à sa disposition.
@@ -15187,18 +15188,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     : poseEnCours ? 'La créature rejoindra automatiquement son groupe centré.'
     : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
     : inviteActionJoueur?.texte;
-  const consignePremierDuel = duel.premierDuel && !aideMainActive && !vainqueur && !annonceTour && !carteEnVol ? conseilPremierDuel({
+  const conseilDuel = duel.premierDuel && !aideMainActive && !vainqueur && !annonceTour && !carteEnVol ? conseilPremierDuel({
+    ...situationPremierDuel(duel, (id) => !raisonIndisponible(cardById(id))),
     monTour: monTour && !duel.annonce && !combatEntrant,
-    champVide: !duel.joueur.creatures.some((e) => ['creature', 'hero'].includes(cardById(e.carteId)?.kind)),
-    peutAcheter: duel.joueur.main.some((id) => ['creature', 'hero'].includes(cardById(id)?.kind) && !raisonIndisponible(cardById(id))),
+    reponse: fenetreSort || fenetreEffetCreature,
     peutAttaquer: !duel.premierTour && !attaqueJouee && duel.joueur.creatures.some((e) => rpgPeutAttaquer(e)),
     cibles: phase && attaquants.length ? choixIndividuel : null,
     menuOuvert: duel.joueur.creatures.some((e) => e.id === menuEffetEntiteId && rpgPeutAttaquer(e)),
     voieLibre: duel.joueur.creatures.some((e) => rpgPeutAttaquer(e)
       && ((choix) => choix.directe && !choix.cibles.length)(rpgCiblesIndividuellesClassique(duel, 'joueur', e.id))),
-    peutAmeliorer: !rpgRefusAmeliorerStructure(duel, 'joueur'),
-    niveauSuivant: rpgNiveauStructure(duel.joueur.structure) + 1,
-    pvGardien: duel.sorcier.pv,
   }) : null;
   const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
   const entiteExpliquee = monTour && !vainqueur && !aideMainActive && !raisonMain && !cibleEnCours && !activationEnCours && !sacrificeEnCours
@@ -15213,6 +15211,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       className={`rpg-battle${selectionAscension.rituel ? ' is-ascension-selecting' : ''}${viewport.mobile ? ' rpg-battle--touch' : ''}${pleinEcran ? ' is-immersive' : ''}${rpgAnimationsReduites(animReduite) ? ' is-reduced' : ''}`}
       data-scene="duel"
       data-main-ciblage={aideMainActive ? 'true' : undefined}
+      data-conseil={conseilDuel?.cible ?? undefined}
       style={{ ...DOS_DE_CARTE_STYLE, '--rpg-anim-scale': String(vitesseAnim),
         // Durée de l'éclatement du perdant : la feuille s'en sert pour retarder
         // l'extension du plateau et l'arrivée du bilan (voir rpg-battle.css).
@@ -15556,8 +15555,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <AnnonceTour annonce={annonceTour} />
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
         {/* Pour une zone, le bandeau guide seul : la bulle couvrirait les rangées à choisir. */}
-        <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
-          instruction={zoneSortEnCours ? null : instructionMain ?? consignePremierDuel} conseil={!instructionMain && Boolean(consignePremierDuel)} annulable={aideMainActive} />
+        <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name ?? (instructionMain || zoneSortEnCours ? undefined : conseilDuel?.titre)} raison={raisonMain || raisonCreature}
+          instruction={zoneSortEnCours ? null : instructionMain ?? conseilDuel?.texte} conseil={!instructionMain && Boolean(conseilDuel)} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
         {/* Les sorts joués s'annoncent aux lecteurs d'écran, sans fiche sur le plateau. */}
         {(sortJoue || sortJoueSorcier) && (
