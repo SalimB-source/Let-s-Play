@@ -119,7 +119,7 @@ import { casesDeZone, libelleZone, zoneDepuisAncre } from './rpgZones.js';
 import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp, positionDe } from './rpgChamp.js';
 import { rpgCasesPose } from './rpgRecul.js';
 import RpgPvSite from './RpgPvSite.jsx';
-import { RpgBoutonAmeliorer, RpgNiveauStructure, RpgNiveauxStructure } from './RpgStructureNiveau.jsx';
+import { RpgBoutonAmeliorer, RpgCoffreStructure, RpgNiveauStructure, RpgNiveauxStructure } from './RpgStructureNiveau.jsx';
 import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration } from './rpgStructuresNiveaux.js';
 import { texteSurCarte } from './rpgTexteCarte.js';
 import CardStatIcon from './RpgCardStatIcon.jsx';
@@ -3654,6 +3654,7 @@ export function TableCard({
         <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
       )}
         {estSite && <RpgPvSite carte={carte} entite={entite} pose />}
+        {amelioration && <RpgCoffreStructure entite={entite} />}
         {amelioration && <RpgNiveauStructure entite={entite} ameliorable={Boolean(amelioration.onAmeliorer && !amelioration.refus)} />}
         {!estSite && (
           <footer className="rpg-card__foot" aria-label={`Attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${entite.silence ? ', réduite au Silence jusqu’à son départ : capacités et bonus des sorts/effets neutralisés, équipement actif' : ''}${blessee ? ', blessée' : ''}`}>

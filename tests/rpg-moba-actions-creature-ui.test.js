@@ -38,7 +38,7 @@ test('Conquête : menus du Défenseur, de la créature et du site, seul à parti
     assert.ok(document.querySelector('.moba__real-hand[data-card-id="garde-du-voile"] .rpg-hand__stat--atk svg'), 'la statistique du Défenseur reste lisible en main');
     assert.equal(document.querySelector('.moba__gold-reserves .rpg-gold-counter__montant')?.textContent, String(d.joueur.or));
     assert.equal(document.querySelectorAll('.moba__gold-reserves .rpg-gold-counter').length, 2);
-    assert.ok(document.querySelector('.moba__gold-reserves .rpg-gold-counter img')?.getAttribute('src').includes('sablier-coffre-or.svg'));
+    assert.ok(document.querySelector('.moba__gold-reserves .rpg-gold-counter img')?.getAttribute('src').includes('coffres/coffre-pieces-plein.webp'));
     assert.equal(document.querySelector('.moba__real-hand .rpg-mana-cost b')?.textContent, '2');
     assert.ok(document.querySelector('.moba__real-hand .rpg-mana-cost img'));
     const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
