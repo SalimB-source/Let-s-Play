@@ -1,6 +1,6 @@
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { installerZoomTexte } from './rpgZoomTexte.js';
-import { cadresSablier, corpsNom, corpsTexte, couleursSablier } from './rpgCadreSablier.js';
+import { cadreChrome, cadresSablier, corpsNom, corpsTexte, couleursSablier } from './rpgCadreSablier.js';
 import { cardRarityInfo, carteEstArme } from './rpgCards.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
@@ -19,8 +19,10 @@ installerZoomTexte();
  * carte posée, à l'étal ou en main : la silhouette encadre alors l'illustration
  * entière, sans texte.
  * Toutes les faces sont en 4:5, en main et dans l'aperçu comme sur la table.
- * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin. */
-function RpgFaceModerne({ carte, entite = null, complete = false, table = false }) {
+ * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin.
+ * `chrome` marque la grande carte d'une preview et les cartes du plateau : le
+ * cadre d'une créature mythique y est chromé, avec un reflet qui passe. */
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
@@ -29,6 +31,8 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
   const stats = Boolean(famille);
   const [teinte, teinte2] = couleursSablier(carte);
   const cadres = cadresSablier(carte, { ecu });
+  const rarete = cardRarityInfo(carte).key;
+  const chromes = chrome && creature && rarete === 'mythique' ? cadreChrome(carte, { ecu }) : null;
   const texte = table ? null : texteSurCarte(carte);
   const nom = table ? '' : nomSurCarte(carte);
   const reponse = rpgEstEffetReponse(carte);
@@ -38,17 +42,19 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
     data-cadre={table ? 'table' : 'carte'}
     data-forme={ecu ? 'ecu' : undefined}
     data-stats={famille}
-    data-rarete={cardRarityInfo(carte).key}
+    data-rarete={rarete}
+    data-chrome={chromes ? 'true' : undefined}
     style={{
       '--face-teinte': teinte,
       '--face-teinte-2': teinte2,
-      '--cadre-carte': table ? undefined : cadres.carte,
-      '--cadre-table': cadres.table,
+      '--cadre-carte': table ? undefined : (chromes ?? cadres).carte,
+      '--cadre-zone': table ? chromes?.zoneTable : chromes?.zone,
+      '--cadre-table': (chromes ?? cadres).table,
       '--corps-nom': table ? undefined : `${corpsNom(nom).toFixed(2)}cqw`,
       '--corps-texte': table ? undefined : `${corpsTexte(texte, { ecu, stats }).toFixed(1)}cqw`,
     }}
     aria-hidden="true"
-  >{!table && <span className="rpg-face-moderne__lettres">
+  >{chromes && <span className="rpg-face-moderne__reflet" />}{!table && <span className="rpg-face-moderne__lettres">
     <span className="rpg-face-moderne__nom">{nom}</span>
     <span className="rpg-face-moderne__texte">
       {texte.motsCles && <span><b>{texte.motsCles}</b></span>}
@@ -103,10 +109,10 @@ export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
   >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false }) {
   if (!carte?.kind) return null;
   return <>
-    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} />
+    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} />
     {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
   </>;
 }

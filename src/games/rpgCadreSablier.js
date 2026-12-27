@@ -56,13 +56,23 @@ const OR = degrade('or', [[0, '#fff0b8'], [0.22, '#d9a648'], [0.5, '#80551d'], [
 // et le parchemin gardent leurs couleurs, pour ne pas la croire grisée.
 const ACIER = degrade('fond', [[0, '#f2f6f9'], [0.12, '#a9b3bc'], [0.26, '#69737d'], [0.4, '#c9d2d9'], [0.5, '#eef3f6'], [0.62, '#8b96a0'], [0.8, '#4e5862'], [0.92, '#9ea9b3'], [1, '#5d6771']], 'x1="0" y1="0" x2="1" y2="1"');
 const ARGENT = degrade('or', [[0, '#ffffff'], [0.25, '#b4bec7'], [0.5, '#57616b'], [0.75, '#dbe2e8'], [1, '#6c7680']], 'x1="0" y1="0" x2="1" y2="1"');
+// Une créature mythique, en aperçu et sur le plateau : le métal est poli dans la couleur de
+// l'élément. Le chrome se lit à ses reflets : un éclat blanc étroit, puis une
+// ligne d'horizon sombre et nette, deux fois sur la diagonale. Une hybride
+// passe d'une couleur à l'autre au milieu.
+const refletsChrome = (couleur, debut) => [
+  [0, meler(couleur, '#0a0710', 0.7)], [0.05, couleur], [0.085, meler(couleur, '#ffffff', 0.2)], [0.11, '#ffffff'], [0.135, meler(couleur, '#ffffff', 0.45)],
+  [0.22, couleur], [0.29, meler(couleur, '#0a0710', 0.62)], [0.31, meler(couleur, '#0a0710', 0.28)],
+  [0.34, meler(couleur, '#ffffff', 0.35)], [0.37, meler(couleur, '#ffffff', 0.8)], [0.44, couleur], [0.5, meler(couleur, '#0a0710', 0.7)],
+].map(([place, teinte]) => [Number((debut + place).toFixed(3)), teinte]);
+const chrome = ([a, b]) => degrade('fond', [...refletsChrome(a, 0), ...refletsChrome(b, 0.5)], 'x1="0" y1="0" x2="1" y2="1"');
 const trait = (d, epaisseur, dore) => `<path d="${d}" fill="none" stroke="${NUIT}" stroke-width="${epaisseur + dore}"/><path d="${d}" fill="none" stroke="url(#or)" stroke-width="${dore}"/>`;
 const svg = (contenu, hauteur = 625) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 ${hauteur}" preserveAspectRatio="none">${contenu}</svg>`;
 
-function dessinCarte([a, b], rarete, forme, arme, format) {
+function dessinCarte([a, b], rarete, forme, arme, format, chromee = false) {
   const exterieur = format.exterieur[forme];
   const basse = format.basse[forme];
-  return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"')}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
+  return svg(`<defs>${arme ? ARGENT + ACIER : OR + (chromee ? chrome([a, b]) : degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"'))}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
     + `<path d="${exterieur}${format.haute}" fill="url(#fond)" fill-rule="evenodd"/>`
     + `<path d="${format.reflet}" fill="${arme ? '#ffffff' : meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
     + trait(exterieur, 6, 8) + trait(format.haute, 6, 5)
@@ -72,16 +82,36 @@ function dessinCarte([a, b], rarete, forme, arme, format) {
     + `<path d="${format.losange}" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="${format.eclat}" fill="#fff" opacity=".5"/>`, format.hauteur);
 }
 
-function dessinTable([a, b], rarete, forme, arme) {
+function dessinTable([a, b], rarete, forme, arme, chromee = false) {
   const exterieur = EXTERIEUR[forme];
   const fenetre = FENETRE_TABLE[forme];
-  return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"')}</defs>`
+  return svg(`<defs>${arme ? ARGENT + ACIER : OR + (chromee ? chrome([a, b]) : degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"'))}</defs>`
     + `<path d="${exterieur}${fenetre}" fill="url(#fond)" fill-rule="evenodd"/>`
     + trait(exterieur, 6, 9) + trait(fenetre, 7, 6)
     + [[34, 1], [466, -1]].map(([x, sens]) => `<path d="M${x} 324 ${x + 13 * sens} 346 ${x} 368 ${x - 13 * sens} 346Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/>`).join(''));
 }
 
+/** La seule partie colorée du cadre : le reflet qui passe ne touche ni
+ * l'illustration, ni le bandeau du nom, ni le parchemin. */
+const zoneColoreeTable = (forme) => svg(`<path d="${EXTERIEUR[forme]}${FENETRE_TABLE[forme]}" fill="#fff" fill-rule="evenodd"/>`);
+const zoneColoree = (forme, format) => svg(`<mask id="z"><path d="${format.exterieur[forme]}" fill="#fff"/><path d="${format.haute}${format.basse[forme]}${format.bandeau}" stroke="#000" stroke-width="10"/></mask>`
+  + `<path d="${format.exterieur[forme]}" fill="#fff" mask="url(#z)"/>`, format.hauteur);
+
 const cache = new Map();
+const enUrl = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
+/** Les cadres chromés d'une créature mythique, et les zones où court le reflet. */
+export function cadreChrome(carte, { ecu = false } = {}) {
+  const couleurs = couleursSablier(carte);
+  const forme = ecu ? 'ecu' : 'droit';
+  const cle = ['chrome', ...couleurs, forme].join('|');
+  if (!cache.has(cle)) {
+    cache.set(cle, {
+      carte: enUrl(dessinCarte(couleurs, RARETES.mythique, forme, false, CARTE, true)), zone: enUrl(zoneColoree(forme, CARTE)),
+      table: enUrl(dessinTable(couleurs, RARETES.mythique, forme, false, true)), zoneTable: enUrl(zoneColoreeTable(forme)),
+    });
+  }
+  return cache.get(cle);
+}
 /** Les dessins d'une carte, prêts pour `background-image`. */
 export function cadresSablier(carte, { ecu = false } = {}) {
   const couleurs = couleursSablier(carte);
@@ -90,8 +120,7 @@ export function cadresSablier(carte, { ecu = false } = {}) {
   const arme = carteEstArme(carte);
   const cle = [...couleurs, rarete, forme, arme].join('|');
   if (!cache.has(cle)) {
-    const url = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme, CARTE)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
+    cache.set(cle, { carte: enUrl(dessinCarte(couleurs, rarete, forme, arme, CARTE)), table: enUrl(dessinTable(couleurs, rarete, forme, arme)) });
   }
   return cache.get(cle);
 }

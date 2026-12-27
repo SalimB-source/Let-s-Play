@@ -3527,11 +3527,11 @@ export function TableCard({
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} entite={{ ...entite, defenseur: false, niveauEvolution: actionFx.niveauAvant }} afficherActivation={false} table />
+              <RpgCadreCarte carte={carte} entite={{ ...entite, defenseur: false, niveauEvolution: actionFx.niveauAvant }} afficherActivation={false} table chrome={!reserveAscension} />
             </span>
             <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
               <img src={actionFx.artApres ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
+              <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table chrome={!reserveAscension} />
             </span>
           </span>
           <RpgEvolutionToile key={`avant-${actionFx.token}`} couche="avant" niveau={actionFx.niveauApres ?? entite.niveauEvolution} cle={`${entite.id}-${actionFx.token}`} />
@@ -3552,7 +3552,7 @@ export function TableCard({
       ) : <>
         <img key={artTable} className="rpg-card__img"
           src={artTable} alt="" aria-hidden="true" />
-        <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
+        <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table chrome={!reserveAscension} />
       </>}
       {/* La spirale violette d’une créature étourdie passe devant celle-ci. */}
       {malInvocation && !estEtourdie(entite) && <RpgSpiraleSommeil />}
@@ -4130,7 +4130,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       aria-hidden="true"
     >
       <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
-      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
+      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} chrome={!faceSeulement} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
       {entite?.protection && <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />}
