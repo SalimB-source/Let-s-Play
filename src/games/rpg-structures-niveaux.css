@@ -43,39 +43,48 @@
 .rpg-structure-niveau.is-ameliorable { border-color: #8df0a6; }
 @keyframes rpgStructureNiveau { from { scale: 1.9; filter: brightness(2); } }
 @keyframes rpgStructureFleche { 50% { transform: translateY(-3px); } }
-/* Le coffre de la Structure : petit, au coin droit de la carte, l'or gagné à
-   chaque tour juste en dessous. */
+/* L'or reçu à chaque tour et, dessous, le coffre de la Structure, dans un même
+   encadré au coin droit de la carte. */
 .rpg-structure-coffre {
   position: absolute;
   z-index: 6;
-  right: 3cqw;
-  bottom: 2.5cqw;
+  right: .6cqw;
+  bottom: .6cqw;
   display: grid;
   justify-items: center;
-  gap: 1.5cqw;
-  width: 35cqw;
+  gap: 2cqw;
+  box-sizing: border-box;
+  width: 40cqw;
+  padding: 3cqw 2.5cqw;
+  border: max(1.5px, 1.6cqw) solid #e6bb62;
+  border-radius: max(5px, 6cqw);
+  background: radial-gradient(90% 60% at 50% 30%, #6b4316, transparent), linear-gradient(160deg, #3a2412, #150b05);
+  box-shadow: 0 0 0 1px #1a0f08, 0 2px 5px #000a, inset 0 1px #ffe9b033;
   pointer-events: none;
   animation: rpgStructureCoffre .55s cubic-bezier(.3, 1.5, .5, 1);
 }
-.rpg-structure-coffre img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 2px #000c); }
-.rpg-structure-coffre[data-coffre='ferme'] img { filter: grayscale(.7) brightness(.85) drop-shadow(0 1px 2px #000c); }
+.rpg-structure-coffre img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 1px #000c); }
+.rpg-structure-coffre[data-coffre='ferme'] { border-color: #8d8371; background: linear-gradient(160deg, #35302a, #15120f); }
+.rpg-structure-coffre[data-coffre='ferme'] img { aspect-ratio: 1.22; object-position: bottom; filter: grayscale(.7) brightness(.85) drop-shadow(0 1px 1px #000c); }
 .rpg-structure-coffre b {
   color: #ffe08a;
-  font: 900 max(11px, 16cqw)/.9 system-ui, sans-serif;
+  font: 900 max(11px, 15cqw)/.9 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: max(2.5px, 2.4cqw) #1a0f08;
-  paint-order: stroke fill;
+  text-shadow: 0 1px 2px #000;
 }
 @keyframes rpgStructureCoffre { from { transform: scale(.6); filter: brightness(1.8); } }
-/* Case minuscule du téléphone debout : la flèche se met à côté du niveau. */
+/* Case minuscule du téléphone debout : la flèche passe sous le niveau, à gauche du coffre. */
 @media (orientation: portrait) {
-  .rpg-battle--touch .rpg-structure-niveau { top: 1px; bottom: auto; left: 1px; min-width: 0; padding: 2px 3px; font-size: 11px; }
-  .rpg-battle--touch .rpg-structure-niveau i { bottom: 2px; left: calc(100% + 2px); translate: none; }
-  .rpg-battle--touch .rpg-structure-coffre { right: 1px; bottom: 1px; gap: 0; width: 17px; }
+  .rpg-battle--touch .rpg-structure-niveau { top: -3px; bottom: auto; left: -1px; min-width: 0; padding: 2px 3px; font-size: 11px; }
+  .rpg-battle--touch .rpg-structure-niveau i { top: calc(100% + 4px); bottom: auto; left: -1px; width: 10px; translate: none; }
+  .rpg-battle--touch .rpg-structure-coffre { right: -1px; bottom: -1px; gap: 0; width: 25px; padding: 1px 0; }
+  .rpg-battle--touch .rpg-structure-coffre img { width: 15px; }
+  .rpg-battle--touch .rpg-structure-coffre b { font-size: 10px; }
 }
 /* Très petit téléphone couché : le niveau prend tout le pied, le coffre se range au-dessus. */
 @media (orientation: landscape) and (max-height: 350px) {
-  .rpg-battle--touch .rpg-structure-coffre { right: 4px; bottom: 22px; gap: 0; width: 18px; }
+  .rpg-battle--touch .rpg-structure-coffre { right: 1px; bottom: 21px; gap: 0; width: 25px; padding: 1px 0; }
+  .rpg-battle--touch .rpg-structure-coffre img { width: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre { animation: none; }
@@ -95,6 +104,44 @@
 .rpg-card__effet-btn--ameliorer b { display: inline-flex; align-items: center; gap: 3px; color: #ffe08a; font-size: 15px; }
 .rpg-card__effet-btn--ameliorer img { width: 15px; height: 15px; }
 .rpg-card__effet-menu .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; filter: grayscale(.8); opacity: .75; cursor: not-allowed; }
+.rpg-card__effet-btn--ameliorer small { display: none; }
+/* Au doigt : un vrai bouton d'achat, le vert de « Améliorer » au shop. Le niveau
+   et ce qu'il rapporte à gauche, son prix à droite. */
+.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 6px;
+  width: auto;
+  height: 48px;
+  padding: 0 5px 0 8px;
+  border: 1.5px solid #8df0a6;
+  border-radius: 10px;
+  background: linear-gradient(#2c8472, #123c37);
+  box-shadow: 0 0 0 1px #06130f, 0 4px 12px #000c, 0 0 12px #8df0a666, inset 0 1px #ffffff40;
+  color: #f3fff6;
+  font: 900 17px/1 system-ui, sans-serif;
+  text-align: left;
+}
+.rpg-battle--touch .rpg-card__effet-btn--ameliorer small { display: block; grid-area: 2 / 1; color: #ffe9b0; font: 700 11px/1 system-ui, sans-serif; }
+.rpg-battle--touch .rpg-card__effet-btn--ameliorer b {
+  grid-area: 1 / 2 / 3 / 3;
+  height: 34px;
+  padding: 0 6px 0 5px;
+  border-radius: 7px;
+  background: linear-gradient(#f3dca4, #cfa45a);
+  box-shadow: inset 0 1px #fff8, 0 1px 3px #000a;
+  color: #2b1705;
+  font-size: 17px;
+}
+.rpg-battle--touch .rpg-card__effet-btn--ameliorer img { width: 16px; height: 16px; }
+.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:active:not(:disabled) { filter: brightness(1.2); transform: scale(.96); }
+.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; background: linear-gradient(#4a453d, #211d18); box-shadow: 0 0 0 1px #000, 0 4px 12px #000c; opacity: 1; filter: none; }
+.rpg-battle--touch .rpg-card__effet-btn--ameliorer:disabled b { filter: grayscale(.8) brightness(.8); }
+@media (orientation: portrait) {
+  .rpg-battle--touch .card-table > .rpg-card__effet-menu:has(> .rpg-card__effet-btn--ameliorer) { --menu-a-cote: 1; }
+}
 
 .rpg-structure-niveaux ul { display: grid; gap: 4px; margin: 2px 0 8px; padding: 0; list-style: none; }
 .rpg-structure-niveaux li { display: flex; align-items: center; gap: 8px; padding: 3px 7px; border-radius: 6px; }

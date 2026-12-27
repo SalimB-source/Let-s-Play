@@ -10,15 +10,11 @@
  * `duel.structuresEvolutives` (posé par la fabrique : les leçons gardent le
  * revenu par paliers), `structure.niveauStructure` et `camp.structureAmelioree`. */
 import { duelCardById } from './rpgCards.js';
-import { RPG_STRUCTURES } from './rpgStructures.js';
+import { RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, RPG_STRUCTURES, rpgOrParTour } from './rpgStructures.js';
+
+export { RPG_REVENU_FIXE_OR, RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, rpgOrParTour } from './rpgStructures.js';
 
 export const RPG_STRUCTURE_NIVEAU_MAX = 6;
-/** Prix du passage au niveau indiqué. Chaque niveau coûte plus que le précédent : en
- * épargnant tout, les niveaux 2 à 6 arrivent aux tours 1, 3, 5, 7 et 9. */
-export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 1, 3: 3, 4: 5, 5: 8, 6: 12 });
-/** Or produit chaque tour par la Structure au niveau indiqué. */
-export const RPG_STRUCTURE_OR = Object.freeze({ 1: 0, 2: 1, 3: 2, 4: 4, 5: 6, 6: 8 });
-
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 
 /** Niveau d'une Structure posée ; 0 pour toute autre carte. */
@@ -63,8 +59,8 @@ export function rpgEffetsSite(carte, entite) {
   return carte?.site?.effetsParNiveau?.[rpgNiveauStructure(entite) - 1] ?? carte?.site?.effets ?? [];
 }
 
-/** La carte telle qu'elle se lit à son niveau : bonus du niveau et or produit. */
+/** La carte telle qu'elle se lit à son niveau : bonus du niveau et or reçu par tour, revenu fixe compris. */
 export function rpgCarteAuNiveau(carte, entite) {
   const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
-  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrDuNiveau(niveau)} or. ${carte.textesParNiveau?.[niveau - 1] ?? carte.text}` } : carte;
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau)} or. ${carte.textesParNiveau?.[niveau - 1] ?? carte.text}` } : carte;
 }

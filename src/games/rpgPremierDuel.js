@@ -128,9 +128,9 @@ export function conseilPremierDuel(s) {
   if (a?.conseillee) return dire('attaquer', s.gardienIntact ? 'Première attaque' : `Attaquez avec ${a.nom}`,
     `Touchez ${a.nom}. ${a.raison}`, 'pretes', { entite: a.attaquantId });
 
-  // Le lvl 2 ne coûte qu'une pièce et se rembourse au tour suivant.
+  // Le NIV.2 ne coûte qu'une pièce et se rembourse au tour suivant.
   if (s.peutStructure && s.niveauStructure === 1) return dire('structure', 'Gagnez plus d’or',
-    `Touchez votre Structure « lvl 1 », puis « lvl 2 » (${s.prixStructure} or) : elle rapporte ${s.gainStructure} or de plus par tour.`, 'structure');
+    `Touchez votre Structure « NIV.1 », puis « NIV.2 » (${s.prixStructure} or) : elle rapporte ${s.gainStructure} or de plus par tour.`, 'structure');
   const acheter = () => dire('acheter', `Achetez ${s.achat.nom}`,
     `Touchez la carte éclairée (${s.achat.cout} or). ${s.achat.pourquoi}`, 'creature', { carte: s.achat.id, traits: s.achat.traits });
   if (s.achat && (!s.creatures || s.creaturesAdverses > s.creatures)) return acheter();
@@ -141,8 +141,8 @@ export function conseilPremierDuel(s) {
   if (s.etalAVoir && s.peutRenouveler) return dire('renouveler', 'Découvrez vos nouvelles cartes',
     `Touchez « Renouveler » (${RPG_ETAL_PRIX_RENOUVELLEMENT} or) : ${RPG_ETAL_TAILLE} autres cartes arrivent, jusqu’au coût ${s.coutMax}.`, 'renouveler');
   const investir = () => dire('structure', 'Investissez',
-    `Touchez votre Structure, puis « lvl ${s.niveauStructure + 1} » : ${pieces(s.gainStructure)} de plus à chaque tour.`, 'structure');
-  // Sans ce lvl 3, un duel qui dure tourne à l'avantage du gardien, qui investit.
+    `Touchez votre Structure, puis « NIV.${s.niveauStructure + 1} » : ${pieces(s.gainStructure)} de plus à chaque tour.`, 'structure');
+  // Sans ce NIV.3, un duel qui dure tourne à l'avantage du gardien, qui investit.
   if (s.peutStructure && s.creatures && s.niveauStructure === 2) return investir();
   if (s.achat) return acheter();
   if (s.arme) return dire('arme', `Équipez ${s.arme.nom}`,

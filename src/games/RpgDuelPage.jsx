@@ -3081,9 +3081,12 @@ function MenuActionsCreature({ cardRef, carte, entiteId, sortie = false, onAttaq
       // mord pas non plus sur la colonne de « Fin du tour ».
       const sousCarte = win.getComputedStyle(menu).getPropertyValue('--menu-sous-carte').trim() === '1';
       const bordDroit = (sousCarte && hote.querySelector('.rpg-turn-rail')?.getBoundingClientRect().left) || base.right;
-      const x = Math.max(base.left + marge, Math.min(r.left + r.width / 2 - largeur / 2, bordDroit - largeur - marge));
+      // Téléphone debout, la Structure tient dans le bandeau du bas : son bouton
+      // s'ouvre à côté d'elle, sans couvrir les cartes du shop.
+      const aCote = win.getComputedStyle(menu).getPropertyValue('--menu-a-cote').trim() === '1';
+      const x = Math.max(base.left + marge, Math.min(aCote ? r.right + 3 : r.left + r.width / 2 - largeur / 2, bordDroit - largeur - marge));
       const auDessus = r.top - hauteur - 10;
-      const y = Math.max(base.top + marge, Math.min(sousCarte ? r.bottom + 3 : auDessus >= base.top + marge ? auDessus : r.bottom + 10, base.bottom - hauteur - marge));
+      const y = Math.max(base.top + marge, Math.min(aCote ? r.top + (r.height - hauteur) / 2 : sousCarte ? r.bottom + 3 : auDessus >= base.top + marge ? auDessus : r.bottom + 10, base.bottom - hauteur - marge));
       menu.style.left = `${x - base.left}px`;
       menu.style.top = `${y - base.top}px`;
       menu.style.visibility = carte.closest('[inert]') || r.bottom <= base.top || r.top >= base.bottom || r.right <= base.left || r.left >= base.right ? 'hidden' : 'visible';

@@ -48,24 +48,24 @@ test('sans le drapeau (leçons), rien ne change', () => {
   assert.equal(d.joueur.or, 1);
 });
 
-test('le revenu reste à 1 or et les niveaux 2 à 6 ajoutent 1, 2, 4, 6 puis 8 or, pour 1, 3, 5, 8 puis 12 or', () => {
+test('le revenu reste à 1 or et les niveaux 2 à 6 portent le revenu à 2, 3, 5, 8 puis 10 or, pour 1, 2, 3, 5 puis 8 or', () => {
   const d = enJeu(nouveau());
-  for (const [niveau, prix, production] of [[2, 1, 1], [3, 3, 2], [4, 5, 4], [5, 8, 6], [6, 12, 8]]) {
+  for (const [niveau, prix, revenu] of [[2, 1, 2], [3, 2, 3], [4, 3, 5], [5, 5, 8], [6, 8, 10]]) {
     d.joueur.or = prix - 1;
     assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'or');
     d.joueur.or = prix + 6;
     assert.equal(rpgPrixAmelioration(d.joueur.structure), prix);
     assert.deepEqual(rpgAmeliorerStructure(d, 'joueur'), { ok: true, niveau, prix });
     assert.equal(d.joueur.or, 6);
-    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1 + production);
+    assert.equal(rpgProchainRevenuOr(d, 'joueur'), revenu);
     if (niveau < 6) assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'structure-amelioree');
     tourSuivantDe(d, 'joueur');
-    assert.equal(d.joueur.or, 6 + 1 + production);
+    assert.equal(d.joueur.or, 6 + revenu);
   }
   d.joueur.or = 50;
   assert.equal(rpgRefusAmeliorerStructure(d, 'joueur'), 'niveau-max');
   for (let i = 0; i < 6; i += 1) tourSuivantDe(d, 'joueur');
-  assert.equal(d.joueur.or, 50 + 6 * 9, 'le revenu de base ne grandit pas avec les tours');
+  assert.equal(d.joueur.or, 50 + 6 * 10, 'le revenu de base ne grandit pas avec les tours');
 });
 
 test('on n’améliore qu’à son tour', () => {
@@ -146,6 +146,22 @@ test('l’IA améliore, sauf menacée', () => {
   assert.ok(rpgAmeliorerStructureIA(d).ok);
 });
 
+test('l’aide de chaque Structure annonce les vrais prix et le vrai revenu', () => {
+  for (const carte of RPG_STRUCTURES) {
+    assert.match(carte.detailsRegles, /coûtent 1, 2, 3, 5 puis 8 or\. Vous recevez alors 2, 3, 5, 8 puis 10 or/);
+  }
+});
+
+test('dès le NIV.3, l’IA pose une première créature avant d’investir', () => {
+  const d = enJeu(nouveau());
+  d.tour = 'sorcier';
+  Object.assign(d.sorcier, { or: 3, main: ['chien-du-guet'] });
+  d.sorcier.structure.niveauStructure = 3;
+  assert.equal(rpgAmeliorerStructureIA(d).raison, 'creature');
+  d.sorcier.main = [];
+  assert.ok(rpgAmeliorerStructureIA(d).ok, 'rien à acheter : elle investit');
+});
+
 test('la Structure par défaut suit l’élément dominant, et la carte annonce l’or de son niveau', () => {
   assert.ok(duelCardById(rpgStructureDuDeck([])).structure);
   for (const carte of RPG_STRUCTURES) {
@@ -153,7 +169,7 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
     assert.doesNotMatch(carte.text, /\bor\b/);
-    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 4 or\. Vos créatures/);
+    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 5 or\. Vos créatures/);
   }
 });
 
@@ -161,13 +177,13 @@ test('l’IA épargne quand le niveau suivant est payable au prochain tour, sauf
   const d = enJeu(nouveau());
   d.tour = 'sorcier';
   d.sorcier.structure.niveauStructure = 2;
-  for (const [or, attendu] of [[0, false], [1, true], [2, true], [3, false]]) {
+  for (const [or, attendu] of [[0, true], [1, true], [2, false]]) {
     d.sorcier.or = or;
     assert.equal(rpgEpargneStructureIA(d), attendu, `${or} or`);
   }
-  d.sorcier.or = 2;
+  d.sorcier.or = 1;
   assert.equal(rpgSorcierAnnonceSuivante(d), null);
-  assert.equal(d.sorcier.or, 2);
+  assert.equal(d.sorcier.or, 1);
   d.joueur.creatures.push({ id: 'a', carteId: 'fennec-des-decombres', name: 'Fennec', atk: 2, pv: 2 });
   assert.equal(rpgEpargneStructureIA(d), false);
 });

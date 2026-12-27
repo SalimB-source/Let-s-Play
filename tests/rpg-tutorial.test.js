@@ -249,5 +249,5 @@ test('la leçon du shop se joue avec la vraie économie, à la pièce près', ()
   assert.ok(!duel.joueur.main.includes('vieille-tortue-des-salines'), 'aucune carte n’est gardée');
   assert.equal(duel.joueur.or, 0);
   assert.equal(rpgRenouvelerEtal(duel, 'joueur').raison, 'etal-renouvele');
-  assert.match(tutoriel.steps.find((etape) => etape.id === 'niveaux').text, /niveaux 2 à 6 coûtent 1, 3, 5, 8 puis 12 or/u);
+  assert.match(tutoriel.steps.find((etape) => etape.id === 'niveaux').text, /niveaux 2 à 6 coûtent 1, 2, 3, 5 puis 8 or/u);
 });

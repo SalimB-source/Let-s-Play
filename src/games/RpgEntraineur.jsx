@@ -20,8 +20,8 @@ function elementsVisibles(conseil) {
   return [];
 }
 
-/** « lvl 2 » ne se coupe pas en fin de ligne. */
-const souder = (texte) => texte.replace(/« /g, '«\u00a0').replace(/ ([»:!?])/g, '\u00a0$1').replace(/lvl /g, 'lvl\u00a0');
+/** « NIV.2 » : ni les guillemets ni la ponctuation ne passent seuls à la ligne. */
+const souder = (texte) => texte.replace(/« /g, '«\u00a0').replace(/ ([»:!?])/g, '\u00a0$1');
 
 /** Un aperçu de carte ou une fenêtre ouverte par-dessus la cible a la priorité. */
 function estCouvert(el) {

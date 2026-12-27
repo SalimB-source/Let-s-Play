@@ -251,12 +251,14 @@
     top: auto;
     bottom: calc(var(--pay-face) - var(--pay-pied));
   }
+  /* Le coffre à gauche, son chiffre à droite, la prévision dessous. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
     display: flex;
-    flex-flow: column nowrap;
+    flex-flow: row wrap;
     align-items: center;
+    align-content: center;
     justify-content: center;
-    gap: 1px;
+    gap: 1px 3px;
     /* Jusqu'au bord de la colonne : le cadre n'a pas de vide à droite. */
     width: calc(var(--pay-identite) - var(--pay-piles-largeur) - 4px);
     min-width: 0;
@@ -270,10 +272,13 @@
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__piece {
     flex: none;
-    width: calc(var(--pay-pile) * .42);
-    height: calc(var(--pay-pile) * .42);
+    width: min(56%, calc(var(--pay-pile) * .68));
+    height: auto;
+    aspect-ratio: 1;
+    filter: brightness(1.1) drop-shadow(0 0 5px #ffb84a80) drop-shadow(0 1px 2px #000);
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant { font-size: clamp(14px, 4vh, 22px); line-height: 1; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres="3"] { font-size: clamp(11px, 3vh, 16px); }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres="4"] { font-size: 10px; letter-spacing: -.3px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__revenu { font-size: 9px; line-height: 1; }
   /* Le cimetière et le deck restent à gauche, dans la colonne de la main :
@@ -339,6 +344,8 @@
   @media (max-width: 760px) {
     .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] { --pay-reserve-ecart: 2px; }
     .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate .rpg-gold-counter__revenu { display: none; }
+    .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter { flex-wrap: nowrap; gap: 1px; }
+    .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres] { letter-spacing: -.04em; }
   }
 
   /* La main adverse, en miroir : au bord haut, au-dessus de ses piles. */

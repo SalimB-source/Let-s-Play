@@ -2,6 +2,21 @@
  * cartes. Elle commence en jeu dans sa réserve (`camp.structure`), loin des
  * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
  * Chacune renforce aussi en continu les créatures alliées de son élément. */
+
+/** Or versé à chaque tour, Structure ou non. */
+export const RPG_REVENU_FIXE_OR = 1;
+/** Prix du passage au niveau indiqué. */
+export const RPG_STRUCTURE_PRIX = Object.freeze({ 2: 1, 3: 2, 4: 3, 5: 5, 6: 8 });
+/** Or que la Structure ajoute au revenu fixe : 1, 2, 3, 5, 8 puis 10 or par tour
+ * au total. Chaque revenu paie exactement le niveau suivant : en épargnant tout,
+ * les niveaux 2 à 6 arrivent aux tours 1 à 5. */
+export const RPG_STRUCTURE_OR = Object.freeze({ 1: 0, 2: 1, 3: 2, 4: 4, 5: 7, 6: 9 });
+/** Revenu total d'un camp à ce niveau : c'est ce nombre que le joueur lit. */
+export const rpgOrParTour = (niveau) => RPG_REVENU_FIXE_OR + (RPG_STRUCTURE_OR[niveau] ?? 0);
+
+const enumerer = (valeurs) => valeurs.join(', ').replace(/, ([^,]+)$/, ' puis $1');
+const NIVEAUX_PAYANTS = Object.keys(RPG_STRUCTURE_PRIX);
+
 const pourcent = (champ, libelle) => ({
   effets: [0.08, 0.10, 0.12, 0.14, 0.16, 0.18].map((chance) => ({ [champ]: chance })),
   textes: [8, 10, 12, 14, 16, 18].map((chance) => `+${chance} % ${libelle}`),
@@ -27,8 +42,9 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
     site: { compteurs: 0, pv: 5, recompense: 'effets', effets: effetsParNiveau[0], effetsParNiveau, bonusParNiveau: bonus.textes, orParTour: 1, intervalleOr: 1, arts: { 0: id } },
     text: `Vos créatures ${couleur} : ${bonus.textes[0]}.`,
     textesParNiveau: bonus.textes.map((texte) => `Vos créatures ${couleur} : ${texte}.`),
-    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 1 or pour le niveau 2, 3 pour le niveau 3, 5 pour le niveau 4, 8 pour le niveau 5, 12 pour le niveau 6. Elle rapporte alors 1, 2, 3, 4 puis 5 or au début de chacun de vos tours. '
-      + `Bonus de vos créatures ${couleur} aux niveaux 1 à 6 : ${bonus.textes.join(', ')}.`,
+    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. '
+      + `Au NIV.1, vous recevez ${RPG_REVENU_FIXE_OR} or par tour, sans bonus. Une fois par tour, améliorez-la : les NIV.2 à 6 coûtent ${enumerer(Object.values(RPG_STRUCTURE_PRIX))} or. Vous recevez alors ${enumerer(NIVEAUX_PAYANTS.map(rpgOrParTour))} or au début de chacun de vos tours. `
+      + `Bonus de vos créatures ${couleur} aux NIV.1 à 6 : ${bonus.textes.join(', ')}.`,
   };
 });
 

@@ -1,4 +1,4 @@
-import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOrDuNiveau } from './rpgStructuresNiveaux.js';
+import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOrDuNiveau, rpgOrParTour } from './rpgStructuresNiveaux.js';
 import { duelCardById } from './rpgCards.js';
 import { ElementEmblem } from './rpgEmblemes.jsx';
 import { RPG_STRUCTURES } from './rpgStructures.js';
@@ -9,7 +9,7 @@ const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
 const Piece = () => <img src={piece} alt="" aria-hidden="true" draggable="false" />;
 const niveaux = Array.from({ length: RPG_STRUCTURE_NIVEAU_MAX }, (_, index) => index + 1);
 
-const production = (niveau) => (rpgOrDuNiveau(niveau) ? `${rpgOrDuNiveau(niveau)} or par tour` : 'pas d’or');
+const production = (niveau) => `${rpgOrParTour(niveau)} or par tour`;
 
 /** Le bonus des créatures puis l'or du niveau. La carte nomme déjà le bonus :
  * un pourcentage s'écrit donc seul. */
@@ -24,26 +24,29 @@ const REFUS = {
   'moment-invalide': 'Attendez votre phase principale.',
 };
 
+/** Les mêmes refus sur le bouton du téléphone, où aucune infobulle ne s'ouvre. */
+const REFUS_COURTS = { or: 'Or manquant', 'structure-amelioree': 'Au prochain tour' };
+
 /** Le niveau d'une Structure en jeu, dans le coin de sa carte. */
 export function RpgNiveauStructure({ entite, ameliorable = false }) {
   const niveau = rpgNiveauStructure(entite);
   if (!niveau) return null;
   return <span key={niveau} className={`rpg-structure-niveau${ameliorable ? ' is-ameliorable' : ''}`} data-niveau={niveau}
-    title={`Niveau ${niveau} : ${gains(duelCardById(entite.carteId), niveau)}`} aria-hidden="true">
-    lvl {niveau}{ameliorable && <i />}
+    title={`NIV.${niveau} : ${gains(duelCardById(entite.carteId), niveau)}`} aria-hidden="true">
+    NIV.{niveau}{ameliorable && <i />}
   </span>;
 }
 
 /** Le coffre posé sur la carte : fermé au niveau 1, puis ouvert et de plus en
- * plus plein, avec l'or rapporté à chaque tour. */
+ * plus plein, avec l'or reçu à chaque tour, revenu fixe compris. */
 export function RpgCoffreStructure({ entite }) {
   const niveau = rpgNiveauStructure(entite);
   if (!niveau) return null;
-  const or = rpgOrDuNiveau(niveau);
-  const etat = !or ? 'ferme' : niveau <= 3 ? 'peu' : niveau < RPG_STRUCTURE_NIVEAU_MAX ? 'plein' : 'comble';
+  const bonus = rpgOrDuNiveau(niveau) > 0;
+  const etat = !bonus ? 'ferme' : niveau <= 3 ? 'peu' : niveau < RPG_STRUCTURE_NIVEAU_MAX ? 'plein' : 'comble';
   return <span key={niveau} className="rpg-structure-coffre" data-coffre={etat} aria-hidden="true">
+    {bonus && <b>+{rpgOrParTour(niveau)}</b>}
     <img src={rpgCoffreDePieces(etat)} alt="" draggable="false" />
-    {or > 0 && <b>+{or}</b>}
   </span>;
 }
 
@@ -53,9 +56,9 @@ export function RpgBoutonAmeliorer({ amelioration }) {
   const suivant = niveau + 1;
   return <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--ameliorer" disabled={Boolean(refus)}
     aria-label={`Améliorer au niveau ${suivant} pour ${prix} pièces d’or${refus ? `. ${REFUS[refus] ?? 'Impossible pour le moment.'}` : ''}`}
-    title={refus ? REFUS[refus] ?? 'Impossible pour le moment.' : `Niveau ${suivant} : ${gains(carte, suivant)}`}
+    title={refus ? REFUS[refus] ?? 'Impossible pour le moment.' : `NIV.${suivant} : ${gains(carte, suivant)}`}
     onClick={(event) => { event.stopPropagation(); onAmeliorer(); }}>
-    <span>lvl {suivant}</span><b><Piece />{prix}</b>
+    <span>NIV.{suivant}</span><small>{refus ? REFUS_COURTS[refus] ?? 'Pas maintenant' : `${rpgOrParTour(suivant)} or / tour`}</small><b><Piece />{prix}</b>
   </button>;
 }
 
@@ -68,9 +71,9 @@ export function RpgNiveauxStructure({ entite = null, carte }) {
       <dt>Niveaux</dt>
       <dd>
         <ul>{niveaux.map((niveau) => <li key={niveau} aria-current={niveau === actuel ? 'true' : undefined}>
-          <b>lvl {niveau}</b><span>{gains(carte, niveau).replace(' par tour', '')}</span>{niveau > actuel && <em><Piece />{RPG_STRUCTURE_PRIX[niveau]}</em>}
+          <b>NIV.{niveau}</b><span>{gains(carte, niveau).replace(' par tour', '')}</span>{niveau > actuel && <em><Piece />{RPG_STRUCTURE_PRIX[niveau]}</em>}
         </li>)}</ul>
-        L’or arrive à chaque tour. Une amélioration par tour.
+        L’or arrive au début de chaque tour. Une amélioration par tour.
       </dd>
     </div>
   </dl>;

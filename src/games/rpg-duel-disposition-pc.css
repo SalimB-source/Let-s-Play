@@ -276,12 +276,14 @@
     transform: none;
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--joueur > .rpg-gold-counter { top: auto; bottom: calc(var(--pay-face) - var(--pay-pied)); }
+  /* Le coffre à gauche, son chiffre à droite, la prévision dessous. */
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
     display: flex;
-    flex-flow: column nowrap;
+    flex-flow: row wrap;
     align-items: center;
+    align-content: center;
     justify-content: center;
-    gap: 4px;
+    gap: 4px 5px;
     /* Jusqu'au bord de la colonne : le cadre n'a pas de vide à droite. */
     width: calc(var(--pay-identite) - var(--pay-piles-largeur) - 8px);
     min-width: 0;
@@ -289,11 +291,14 @@
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__piece {
     flex: none;
-    width: calc(var(--pay-pile) * .46);
-    height: calc(var(--pay-pile) * .46);
+    width: min(56%, calc(var(--pay-pile) * .6));
+    height: auto;
+    aspect-ratio: 1;
+    filter: brightness(1.1) drop-shadow(0 0 5px #ffb84a80) drop-shadow(0 1px 2px #000);
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant { font-size: clamp(22px, 3.4vh, 34px); text-align: center; }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres="4"] { font-size: 18px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres="3"] { font-size: clamp(16px, 2.4vh, 24px); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__montant[data-chiffres="4"] { font-size: 15px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__revenu { flex: none; width: max-content; font-size: 10px; line-height: 1; white-space: nowrap; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate .rpg-gold-counter__revenu-long { display: none; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate .rpg-gold-counter__revenu-portrait { display: inline; }
