@@ -9,7 +9,7 @@ import {
   LIVE_CODE_LENGTH, LIVE_QUESTION_COUNTS, LIVE_SEATS, cleanLiveCode, liveAction, liveEnabled,
 } from './liveApi';
 import { fill, liveCopy } from './liveCopy';
-import { rememberLiveRoom } from './liveReturn';
+import { rememberLiveRoom } from './returnPath';
 import LiveRoom from './LiveRoom';
 
 function SignInGate({ copy, code }) {

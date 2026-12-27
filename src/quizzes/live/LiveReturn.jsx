@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import { takeLiveReturn } from './liveReturn';
+import { takeLiveReturn } from './returnPath';
 
-/** Ramène dans la room un joueur parti se connecter (voir `liveReturn.js`). */
+/** Ramène dans la room un joueur parti se connecter (voir `returnPath.js`). */
 export default function LiveReturn() {
   const { user, isDemo } = useAuth();
   const { pathname } = useLocation();
