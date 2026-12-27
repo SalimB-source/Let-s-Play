@@ -1019,7 +1019,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
   let paintTexture, reliefTexture, tipazaPavingBumpTexture, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
-  let slowSum = 0, slowFrames = 0;
+  let slowSum = 0, slowFrames = 0, lastShadow = -Infinity;
   let layout = [];
   let size = { width: 1, height: 1, aspect: 1 };
   const cleanups = [];
@@ -1151,6 +1151,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     try {
       animate(elapsed);
       vivant?.animer(elapsed, creatures?.animer(elapsed, largeurPeinture, size, calm));
+      const { shadowEvery } = budget();
+      renderer.shadowMap.autoUpdate = !shadowEvery;
+      if (shadowEvery && Math.abs(elapsed - lastShadow) >= shadowEvery) { renderer.shadowMap.needsUpdate = true; lastShadow = elapsed; }
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
@@ -1160,7 +1163,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
   };
 
-  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded: Math.max(degraded, allegement), ultra: profilUltra });
+  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, allegement, ultra: profilUltra });
 
   const buildParticles = () => {
     if (particles) { scene.remove(particles); particles.geometry.dispose(); particles.material.dispose(); particles = null; }
@@ -1248,6 +1251,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
     buildParticles();
     syncObjects();
+    lastShadow = -Infinity;
     render();
   };
 
@@ -1262,13 +1266,12 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
       lastPaint = timestamp;
       elapsed += delta;
       if (!render()) return;
-      // Machine à la peine (< 18 images/s en moyenne) : on allège, puis on abandonne.
+      // Machine à la peine (< 18 images/s en moyenne) : on allège, sans jamais retirer le relief.
       if (slowFrames >= 90) {
         const average = slowSum / slowFrames;
         slowSum = 0; slowFrames = 0;
-        if (average > 1000 / 18) {
+        if (degraded < 2 && average > Math.max(1000 / 18, interval * 1.6)) {
           degraded += 1;
-          if (degraded > 2) { unavailable(); return; }
           resize();
         }
       }
@@ -1424,11 +1427,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
     }
     return {
       dispose,
-      /** Mode fluide : palier d'allègement (0 à 2), appliqué sans recharger la scène. */
+      /** Mode fluide : palier d'allègement (0 à 3), appliqué sans recharger la scène. */
       setAllegement(value) {
         if (allegement === value || disposed || failed) return;
         allegement = value;
-        slowSum = 0; slowFrames = 0;
+        slowSum = 0; slowFrames = 0; degraded = 0;
         resize();
       },
       /** Suspend la boucle (glisser de carte, vol de carte) sans libérer le contexte. */

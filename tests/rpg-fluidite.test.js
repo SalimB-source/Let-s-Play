@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { jugerFenetre, niveauEffectif, nouveauJuge } from '../src/games/rpgFluidite.js';
+import { tableSceneBudget } from '../src/games/rpgTableSceneThemes.js';
 
 const fenetre = (ecart) => Array.from({ length: Math.max(4, Math.round(2000 / ecart)) }, () => ecart);
 const passer = (etat, ecarts, fois = 1) => { for (let i = 0; i < fois; i += 1) etat = jugerFenetre(etat, ecarts); return etat; };
@@ -26,7 +27,7 @@ test('deux fenêtres lentes allègent, un effet lent sur deux aussi', () => {
 
 test('une table presque arrêtée descend dès la première fenêtre, jamais sous le dernier palier', () => {
   assert.equal(passer(nouveauJuge(), fenetre(200)).niveau, 1);
-  assert.equal(passer(nouveauJuge(), fenetre(200), 9).niveau, 2);
+  assert.equal(passer(nouveauJuge(), fenetre(200), 9).niveau, 3);
 });
 
 test('42 images/s : le décor s’allège sans se figer, et ne remonte pas à cette cadence', () => {
@@ -52,8 +53,26 @@ test('le décor revient après une minute fluide, mais une rechute verrouille le
   assert.equal(passer(etat, fenetre(16.7), 60).niveau, 1);
 });
 
+test('sous 38 images/s le décor reste animé ; il ne se fige que sous 24', () => {
+  const lente = [16.7, 16.7, 16.7, ...fenetre(33.3)];
+  assert.equal(passer(passer(nouveauJuge(), fenetre(16.7)), lente, 40).niveau, 2);
+  assert.equal(passer(passer(nouveauJuge(), fenetre(16.7)), fenetre(50), 12).niveau, 3);
+});
+
+test('le relief et les ombres de la table restent à tous les paliers', () => {
+  const budget = (allegement) => tableSceneBudget({ width: 844, height: 390, devicePixelRatio: 3, coarse: true, allegement });
+  const [complet, allege, tresAllege, fige] = [0, 1, 2, 3].map(budget);
+  for (const palier of [complet, allege, tresAllege, fige]) {
+    assert.ok(palier.shadows && palier.objects);
+    assert.equal(palier.shadowSize, complet.shadowSize);
+  }
+  assert.ok(complet.fps > allege.fps && allege.fps > tresAllege.fps);
+  assert.ok(complet.pixelRatio > allege.pixelRatio && allege.pixelRatio > tresAllege.pixelRatio);
+  assert.equal(fige.pixelRatio, complet.pixelRatio, 'l’image figée garde toute sa définition');
+});
+
 test('le choix du joueur prime sur la mesure', () => {
   assert.equal(niveauEffectif('complet', 2), 0);
-  assert.equal(niveauEffectif('leger', 0), 2);
+  assert.equal(niveauEffectif('leger', 0), 3);
   assert.equal(niveauEffectif('auto', 1), 1);
 });
