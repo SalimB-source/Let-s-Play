@@ -12,7 +12,7 @@ import {
   RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif,
   rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
 } from './rpgEtal.js';
-import { rpgEffetsSite, rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { regleDuDuel, regleSemaineParId } from './rpgReglesSemaine.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
@@ -123,7 +123,7 @@ export const RPG_PV_SORCIER_PAR_PUISSANCE = 0;
 export const RPG_PV_PLAFOND = null;
 export const RPG_MAIN_DEPART = 3;
 /**
- * Esquive : 8 % par source imprimée ou accordée (carte, arme, Structure),
+ * Esquive : 8 % par source imprimée ou accordée (carte, arme, Site),
  * contre les attaques et capacités hostiles de créatures : leur effet sur
  * elle est annulé, pas diminué. Sans source, aucune chance : c'est la seule
  * façon pour une attaque de rater. Le tirage vient
@@ -2532,7 +2532,7 @@ function appliquerLiensArmes(duel) {
  * additionner les bonus à chaque rafraîchissement. Les sources se lisent sur
  * leur voie en Conquête ; les sites eux-mêmes ne sont pas des créatures. */
 function appliquerAurasSites(duel) {
-  const sources = ['joueur', 'sorcier'].flatMap((cote) => [...duel[cote].creatures, duel[cote].structure]
+  const sources = ['joueur', 'sorcier'].flatMap((cote) => duel[cote].creatures
     .filter(rpgSiteEveille).map((entite) => ({ cote, entite, carte: ficheCapacitesEntite(entite) })));
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of duel[cote].creatures) {
@@ -2543,7 +2543,7 @@ function appliquerAurasSites(duel) {
       let atk = 0, def = 0, minimum = 0, gelCombatChance = 0, esquiveChance = 0, coupCritiqueChance = 0;
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
-        for (const effet of rpgEffetsSite(source.carte, source.entite)) {
+        for (const effet of source.carte?.site?.effets ?? []) {
           if (effet.type !== 'buff' || Number(effet.tours) > 0 || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
             || (effet.element && !cardColors(ficheCapacitesEntite(entite)).includes(effet.element))) continue;
           atk += effet.atk ?? 0;
@@ -7953,8 +7953,6 @@ export function rpgAmeliorerStructure(duel, cote) {
   camp.or -= prix;
   camp.structureAmelioree = true;
   structure.niveauStructure = rpgNiveauStructure(structure) + 1;
-  // Le bonus du nouveau niveau s'applique tout de suite.
-  rafraichirAuras(duel);
   duel.log.push(`${cote === 'joueur' ? 'Vous améliorez' : 'Le sorcier améliore'} ${structure.name} au niveau ${structure.niveauStructure} pour ${prix} pièces d’or.`);
   return { ok: true, niveau: structure.niveauStructure, prix };
 }

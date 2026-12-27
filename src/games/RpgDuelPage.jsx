@@ -13036,7 +13036,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!entite) return null;
     const prix = rpgPrixAmelioration(entite);
     const libre = cote === 'joueur' && prix != null && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive;
-    return { carte: cardById(entite.carteId), niveau: rpgNiveauStructure(entite), prix, refus: libre ? rpgRefusAmeliorerStructure(duel, 'joueur') : null,
+    return { niveau: rpgNiveauStructure(entite), prix, refus: libre ? rpgRefusAmeliorerStructure(duel, 'joueur') : null,
       onAmeliorer: libre ? ameliorerStructure : null };
   };
   const ameliorerStructure = () => {

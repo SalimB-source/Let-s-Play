@@ -1,7 +1,7 @@
 /** Structures économiques : une par deck, choisie dans l'éditeur, hors des vingt
  * cartes. Elle commence en jeu dans sa réserve (`camp.structure`), loin des
  * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
- * Chacune renforce aussi en continu les créatures alliées de son élément. */
+ * Elle ne sert qu'à l'or : les cinq se valent, seuls le nom et l'image changent. */
 
 /** Or versé à chaque tour, Structure ou non. */
 export const RPG_REVENU_FIXE_OR = 1;
@@ -17,36 +17,23 @@ export const rpgOrParTour = (niveau) => RPG_REVENU_FIXE_OR + (RPG_STRUCTURE_OR[n
 const enumerer = (valeurs) => valeurs.join(', ').replace(/, ([^,]+)$/, ' puis $1');
 const NIVEAUX_PAYANTS = Object.keys(RPG_STRUCTURE_PRIX);
 
-const pourcent = (champ, libelle) => ({
-  effets: [0.08, 0.10, 0.12, 0.14, 0.16, 0.18].map((chance) => ({ [champ]: chance })),
-  textes: [8, 10, 12, 14, 16, 18].map((chance) => `+${chance} % ${libelle}`),
-});
-/** Bonus aux niveaux 1 à 6. Un point d'ATQ ou de DEF pèse bien plus que 2 % :
- * ces deux bonus ne grandissent qu'aux niveaux 3 et 5. */
 const definitions = [
-  ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise', 'Braise',
-    { effets: [1, 1, 2, 2, 3, 3].map((atk) => ({ atk })), textes: ['+1 ATQ', '+1 ATQ', '+2 ATQ', '+2 ATQ', '+3 ATQ', '+3 ATQ'] }],
-  ['comptoir-des-marees', 'Comptoir des marées', 'eau', 'Eau',
-    { effets: [1, 1, 2, 2, 3, 3].map((def) => ({ def })), textes: ['+0/+1', '+0/+1', '+0/+2', '+0/+2', '+0/+3', '+0/+3'] }],
-  ['echoppe-des-dinars', 'Échoppe des dinars', 'sable', 'Sable', pourcent('esquiveChance', 'd’Esquive')],
-  ['mine-des-deniers-givres', 'Mine des deniers givrés', 'neige', 'Neige', pourcent('gelCombatChance', 'de geler au combat')],
-  ['tribut-des-cryptes', 'Tribut des cryptes', 'tenebres', 'Ténèbres', pourcent('coupCritiqueChance', 'de Coup critique')],
+  ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise'],
+  ['comptoir-des-marees', 'Comptoir des marées', 'eau'],
+  ['echoppe-des-dinars', 'Échoppe des dinars', 'sable'],
+  ['mine-des-deniers-givres', 'Mine des deniers givrés', 'neige'],
+  ['tribut-des-cryptes', 'Tribut des cryptes', 'tenebres'],
 ];
 
-export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonus]) => {
-  const effetsParNiveau = bonus.effets.map((effet) => [{ type: 'buff', element, ...effet }]);
-  return {
-    id, name, element, cost: 2, atk: 0, def: 5,
-    kind: 'site', structure: true, rarity: 'inhabituelle',
-    typeLine: 'Structure', art: id,
-    site: { compteurs: 0, pv: 5, recompense: 'effets', effets: effetsParNiveau[0], effetsParNiveau, bonusParNiveau: bonus.textes, orParTour: 1, intervalleOr: 1, arts: { 0: id } },
-    text: `Vos créatures ${couleur} : ${bonus.textes[0]}.`,
-    textesParNiveau: bonus.textes.map((texte) => `Vos créatures ${couleur} : ${texte}.`),
-    detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. '
-      + `Au NIV.1, vous recevez ${RPG_REVENU_FIXE_OR} or par tour, sans bonus. Une fois par tour, améliorez-la : les NIV.2 à 6 coûtent ${enumerer(Object.values(RPG_STRUCTURE_PRIX))} or. Vous recevez alors ${enumerer(NIVEAUX_PAYANTS.map(rpgOrParTour))} or au début de chacun de vos tours. `
-      + `Bonus de vos créatures ${couleur} aux NIV.1 à 6 : ${bonus.textes.join(', ')}.`,
-  };
-});
+export const RPG_STRUCTURES = definitions.map(([id, name, element]) => ({
+  id, name, element, cost: 2, atk: 0, def: 5,
+  kind: 'site', structure: true, rarity: 'inhabituelle',
+  typeLine: 'Structure', art: id,
+  site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
+  text: 'Améliorez-la pour gagner plus d’or à chaque tour.',
+  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Les cinq rapportent autant. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. '
+    + `Au NIV.1, vous recevez ${RPG_REVENU_FIXE_OR} or par tour, sans bonus. Une fois par tour, améliorez-la : les NIV.2 à 6 coûtent ${enumerer(Object.values(RPG_STRUCTURE_PRIX))} or. Vous recevez alors ${enumerer(NIVEAUX_PAYANTS.map(rpgOrParTour))} or au début de chacun de vos tours.`,
+}));
 
 /** Deux communes par Structure : elles prennent sa place dans les listes d'avant,
  * et rejoignent la collection de qui possédait la Structure. */
