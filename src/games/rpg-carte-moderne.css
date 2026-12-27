@@ -25,6 +25,31 @@
   background: var(--cadre-carte) center / 100% 100% no-repeat;
 }
 .rpg-face-moderne[data-cadre='table'] { background-image: var(--cadre-table); }
+/* Le cadre chromé d'une créature mythique, en aperçu : un reflet blanc court
+   sur la seule partie colorée, puis se repose. Seul `transform` bouge. */
+.rpg-face-moderne__reflet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: var(--cadre-zone) center / 100% 100% no-repeat;
+  mask: var(--cadre-zone) center / 100% 100% no-repeat;
+}
+.rpg-face-moderne__reflet::before {
+  content: '';
+  position: absolute;
+  inset: 0 -40%;
+  background: linear-gradient(115deg, transparent 41%, rgb(255 255 255 / .3) 46%, #fff 49.4%, #fff 50.6%, rgb(255 255 255 / .3) 54%, transparent 59%);
+  transform: translateX(-75%);
+  animation: rpg-chrome-reflet 4.5s ease-in-out infinite;
+}
+@keyframes rpg-chrome-reflet {
+  0%, 12% { transform: translateX(-75%); }
+  62%, 100% { transform: translateX(75%); }
+}
+.rpg-battle.is-reduced .rpg-face-moderne__reflet::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-face-moderne__reflet::before { animation: none; }
+}
 /* L'illustration se cale dans la chambre haute, centrée sur son sujet : elle y
    mesure 88 cqw sur 110, et `--cadrage` (rpg-cadrage-illustrations.css) la remonte.
    Les copies de l'hologramme d'Infiltration suivent le même cadrage, sinon
