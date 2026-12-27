@@ -164,6 +164,7 @@ import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { etalActif } from './rpgEtal.js';
 import { RpgEtalDecor, RpgEtalPrix, RpgEtalRenouveler } from './RpgEtal.jsx';
 import './rpg-etal.css';
+import './rpg-cimetiere.css';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
@@ -1631,56 +1632,64 @@ function CardPile({ count, label, variant, cartes = [], topCard = null, drawing 
   );
 }
 
+const CIMETIERE_TITRES = { VOTRE: 'Votre cimetière', 'votre camp': 'Votre cimetière', SORCIER: 'Cimetière adverse' };
+const CIMETIERE_FILTRES = [
+  ['toutes', 'Toutes', () => true],
+  ['creature', 'Créatures', (carte) => ['creature', 'hero'].includes(carte.kind)],
+  ['magie', 'Sorts', (carte) => carte.kind === 'magie' && !carteEstArme(carte)],
+  ['arme', 'Armes', carteEstArme],
+];
+
+/** La crypte : la carte choisie se dresse devant le mausolée, les autres
+ * attendent, ternies, dans la galerie. Mise en page dans `rpg-cimetiere.css`. */
 export function CimetiereCarousel({ cartes, campLabel, onClose, onChoose = null }) {
   const cartesDisponibles = cartes.map((id, index) => ({ carte: cardById(id), index })).filter(({ carte }) => carte).reverse();
   const [filtre, setFiltre] = useState(onChoose ? 'arme' : 'toutes');
   const [selection, setSelection] = useState(null);
   const boutonFermerRef = useRef(null);
   useEffect(() => { boutonFermerRef.current?.focus({ preventScroll: true }); }, []);
-  const visibles = cartesDisponibles.filter(({ carte }) => filtre === 'toutes' || (filtre === 'creature' ? ['creature', 'hero'].includes(carte.kind) : filtre === 'arme' ? carteEstArme(carte) : carte.kind === filtre && !carteEstArme(carte)));
+  const vide = cartesDisponibles.length === 0;
+  const accepte = CIMETIERE_FILTRES.find(([id]) => id === filtre)[2];
+  const visibles = cartesDisponibles.filter(({ carte }) => accepte(carte));
   // Une carte retirée ou filtrée ne doit pas rester sélectionnée dans le détail.
   const selectionVisible = visibles.find(({ index }) => index === selection) ?? visibles[0];
   const choisie = selectionVisible?.carte;
   return (
     <div className="rpg-card-peek rpg-card-peek--catalogue rpg-graveyard-carousel" role="dialog" aria-modal="true" aria-label={`Cimetière de ${campLabel}`} onClick={onClose}>
       <div className="rpg-card-peek__backdrop" aria-hidden="true" />
-      <section className="rpg-graveyard-carousel__content" onClick={(event) => event.stopPropagation()}>
+      <section className={`rpg-graveyard-carousel__content${vide ? ' is-vide' : ''}`} onClick={(event) => event.stopPropagation()}>
         <header className="rpg-graveyard-carousel__heading">
-          <div className="rpg-graveyard-carousel__heading-copy">
-            <span className="rpg-graveyard-carousel__eyebrow"><span aria-hidden="true">✦</span> Les archives du duel</span>
-            <h2>{campLabel} · Cimetière</h2>
-            <strong>{cartesDisponibles.length} carte{cartesDisponibles.length === 1 ? '' : 's'} dans ce cimetière</strong>
-          </div>
-          <button type="button" ref={boutonFermerRef} className="rpg-graveyard-carousel__close" onClick={onClose} aria-label="Fermer le cimetière">×</button>
+          <h2>{CIMETIERE_TITRES[campLabel] ?? `Cimetière de ${campLabel}`}</h2>
+          {!vide && <p>{onChoose ? 'Choisissez l’arme à équiper.' : 'Les dernières tombées d’abord'}</p>}
         </header>
-        <div className="rpg-graveyard-carousel__filters" role="group" aria-label="Filtrer les cartes">
-          {[[ 'toutes', 'Toutes' ], [ 'creature', 'Créatures' ], [ 'magie', 'Sorts' ], [ 'arme', 'Armes' ]].map(([id, label]) => <button type="button" key={id} aria-pressed={filtre === id} onClick={() => { setFiltre(id); setSelection(null); }}>{label}</button>)}
-        </div>
-        <div className="rpg-graveyard-carousel__body">
-          <div className="rpg-graveyard-carousel__collection">
-            <div className="rpg-graveyard-carousel__collection-heading" aria-hidden="true"><span>Cartes récentes d’abord</span><span>{visibles.length} affichée{visibles.length === 1 ? '' : 's'}</span></div>
-            <div className="rpg-graveyard-carousel__cards" role="list" aria-label={`Cartes du cimetière de ${campLabel}`}>
-              {visibles.map(({ carte, index }) => <div className="rpg-graveyard-carousel__item" role="listitem" data-card-id={carte.id} key={`${carte.id}-${index}`}>
-                <button type="button" className="rpg-graveyard-carousel__card-button" aria-label={`Voir ${carte.name}`} aria-pressed={selectionVisible?.index === index} onClick={() => setSelection(index)}>
-                  <HoverCardPreview carte={carte} variante="graveyard" />
-                  <span className="rpg-graveyard-carousel__name">{carte.name}</span>
-                  <span className="rpg-graveyard-carousel__selection-mark" aria-hidden="true">✓</span>
-                </button>
-              </div>)}
-              {!visibles.length && <p className="rpg-graveyard-carousel__empty"><span aria-hidden="true">◇</span> Aucune carte dans cette catégorie.</p>}
+        <button type="button" ref={boutonFermerRef} className="rpg-graveyard-carousel__close" onClick={onClose} aria-label="Fermer le cimetière"><span aria-hidden="true">×</span></button>
+        {!vide && <div className="rpg-graveyard-carousel__filters" role="group" aria-label="Filtrer les cartes">
+          {CIMETIERE_FILTRES.map(([id, label, garde]) => {
+            const nombre = cartesDisponibles.filter(({ carte }) => garde(carte)).length;
+            return <button type="button" key={id} data-filtre={id} data-vide={nombre === 0 ? 'true' : undefined} aria-pressed={filtre === id} onClick={() => { setFiltre(id); setSelection(null); }}>{label} <span>{nombre}</span></button>;
+          })}
+        </div>}
+        {!vide && <div className="rpg-graveyard-carousel__cards" role="list" aria-label={`Cartes du cimetière de ${campLabel}`}>
+          {visibles.map(({ carte, index }) => <div className="rpg-graveyard-carousel__item" role="listitem" data-card-id={carte.id} key={`${carte.id}-${index}`}>
+            <button type="button" className="rpg-graveyard-carousel__card-button" aria-label={`Voir ${carte.name}`} aria-pressed={selectionVisible?.index === index} onClick={() => setSelection(index)}>
+              <HoverCardPreview carte={carte} variante="graveyard" />
+              <span className="rpg-graveyard-carousel__name">{carte.name}</span>
+            </button>
+          </div>)}
+          {!visibles.length && <p className="rpg-graveyard-carousel__empty">Aucune carte dans cette catégorie.</p>}
+        </div>}
+        <aside className="rpg-graveyard-carousel__details" aria-live="polite">
+          <span className="rpg-graveyard-carousel__crypte" aria-hidden="true"><i /></span>
+          {choisie ? <>
+            <div className="rpg-graveyard-carousel__stele" aria-hidden="true" key={selectionVisible.index}><HoverCardPreview carte={choisie} faceSeulement /></div>
+            <div className="rpg-graveyard-carousel__fiche">
+              <h2>{choisie.name}</h2>
+              <p className="rpg-graveyard-carousel__type">{choisie.typeLine}</p>
+              <div className="rpg-graveyard-carousel__rule">{choisie.text && choisie.text !== '—' ? <p><RpgCardRules carte={choisie} activationSeparee /></p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
             </div>
-          </div>
-          <aside className="rpg-graveyard-carousel__details" aria-live="polite">
-            {choisie ? <>
-              <div className="rpg-graveyard-carousel__detail-heading">
-                <span className="rpg-graveyard-carousel__detail-art" aria-hidden="true"><img key={choisie.id} src={cardArt(choisie)} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /><RpgFaceCarte carte={choisie} /></span>
-                <div><span className="rpg-graveyard-carousel__detail-eyebrow">Carte sélectionnée</span><h2>{choisie.name}</h2><p className="rpg-graveyard-carousel__type">{choisie.typeLine}</p></div>
-              </div>
-              <div className="rpg-graveyard-carousel__rule"><span className="rpg-graveyard-carousel__rule-label">Effet de la carte</span>{choisie.text && choisie.text !== '—' ? <p><RpgCardRules carte={choisie} activationSeparee /></p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
-              {onChoose && carteEstArme(choisie) && !equipementRetire(choisie.id) && <button type="button" className="rpg-btn rpg-graveyard-carousel__choose" onClick={() => onChoose(choisie.id)}>Choisir cette arme</button>}
-            </> : <div className="rpg-graveyard-carousel__detail-empty"><span aria-hidden="true">◇</span><p>Sélectionnez une carte pour lire son effet.</p></div>}
-          </aside>
-        </div>
+            {onChoose && carteEstArme(choisie) && !equipementRetire(choisie.id) && <button type="button" className="rpg-btn rpg-graveyard-carousel__choose" onClick={() => onChoose(choisie.id)}>Choisir cette arme</button>}
+          </> : <p className="rpg-graveyard-carousel__detail-empty">{vide ? 'Aucune carte n’est encore tombée.' : 'Sélectionnez une carte pour lire son effet.'}</p>}
+        </aside>
       </section>
     </div>
   );
