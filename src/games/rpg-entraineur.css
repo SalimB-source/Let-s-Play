@@ -1,0 +1,37 @@
+/* L'entraîneur du premier duel : l'habillage du tutoriel (rpg-tutorial.css), avec
+   un voile qui laisse jouer et un texte plus grand, au milieu de l'écran. */
+.rpg-entraineur { visibility: hidden; opacity: 0; }
+.rpg-entraineur.is-visible { visibility: visible; opacity: 1; transition: opacity .2s ease; }
+.rpg-entraineur__voile { position: fixed; z-index: 1; inset: 0; fill: rgba(4, 5, 12, .74); pointer-events: none; }
+.rpg-entraineur__cadre { border-width: 3px; }
+.rpg-entraineur__panneau { width: min(440px, calc(100vw - 24px)); padding: 22px 26px 24px; text-align: center; }
+.rpg-entraineur__panneau h2 { padding: 0 28px; font-size: 26px; }
+.rpg-entraineur__panneau .rpg-tutorial__copy { margin-top: 12px; color: #f8efd9; font-size: 18px; line-height: 1.45; }
+.rpg-entraineur__panneau.is-detaille { width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+.rpg-entraineur__traits { display: grid; gap: 8px; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(248, 218, 150, .28); list-style: none; text-align: left; color: #f8efd9; font-size: 16px; line-height: 1.4; }
+.rpg-entraineur__traits strong { color: #f4d17e; }
+.rpg-entraineur__reduire { position: absolute; top: 8px; right: 8px; margin: 0; }
+.rpg-entraineur:not(.is-visible) .rpg-entraineur__reduire { pointer-events: none; }
+.rpg-entraineur__rouvrir {
+  position: fixed; z-index: 65; top: max(70px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  min-height: 40px; padding: 8px 16px; border: 1px solid #e6c58a80; border-radius: 99px;
+  background: #111923f5; color: #f3d49e; font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer;
+}
+@media (max-width: 600px) and (min-height: 501px) {
+  .rpg-entraineur__panneau { padding: 20px 18px 22px; }
+  .rpg-entraineur__panneau h2 { font-size: 23px; }
+  .rpg-entraineur__panneau .rpg-tutorial__copy { font-size: 17px; }
+  .rpg-entraineur__traits { gap: 6px; margin-top: 10px; padding-top: 10px; font-size: 15px; line-height: 1.35; }
+  .rpg-entraineur__rouvrir { top: max(112px, env(safe-area-inset-top, 0px)); }
+}
+@media (max-height: 500px) {
+  .rpg-entraineur__panneau { width: min(340px, calc(100vw - 24px)); padding: 13px 18px 15px; }
+  .rpg-entraineur__panneau h2 { font-size: 20px; }
+  .rpg-entraineur__panneau .rpg-tutorial__copy { margin-top: 6px; font-size: 15px; line-height: 1.35; }
+  .rpg-entraineur__panneau.is-detaille { width: min(480px, calc(100vw - 260px)); }
+  .rpg-entraineur__traits { gap: 4px; margin-top: 7px; padding-top: 7px; font-size: 13.5px; line-height: 1.3; }
+  .rpg-entraineur__rouvrir { top: max(6px, env(safe-area-inset-top, 0px)); }
+}
+.rpg-battle.is-reduced .rpg-entraineur__cadre { animation: none; }
+.rpg-battle.is-reduced .rpg-entraineur.is-visible { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-entraineur.is-visible { transition: none; } }

@@ -70,11 +70,19 @@ delete from public.sablier_mesures where jour < current_date - interval '13 mont
 ## 5. L'entraîneur du premier duel
 
 `conseilPremierDuel` propose une seule action à la fois, dit ce qu'elle rapporte
-et met en lumière l'élément à toucher (`data-conseil`, `rpg-premier-duel.css`).
+et montre l'élément à toucher. `RpgEntraineur` reprend l'habillage du tutoriel :
+table assombrie, zone encadrée, texte au milieu de l'écran, qui ne s'écarte que
+s'il cacherait la zone. Le voile laisse passer les gestes, et « × » masque les
+conseils.
+
+`rpgConseilCreatures.js` nomme la créature à acheter ou à faire attaquer et explique
+ses capacités (Défenseur, À distance, Envol…). Une attaque est d'abord jouée à blanc
+par le moteur : la riposte et les pertes annoncées sont les vraies.
+
 La première ligne qui s'applique l'emporte :
 
-1. finir une attaque commencée, puis attaquer avec chaque créature prête, en
-   visant le gardien ;
+1. finir une attaque commencée, puis attaquer avec chaque créature prête, sauf si
+   elle y mourait pour rien ;
 2. passer la Structure au lvl 2 ;
 3. acheter une première créature, ou se défendre si le gardien en a davantage ;
 4. avec deux créatures, améliorer l'étal, puis le renouveler pour voir les
@@ -84,11 +92,11 @@ La première ligne qui s'applique l'emporte :
 7. améliorer encore la Structure ;
 8. finir le tour, en rappelant que l'or se garde.
 
-Mesure du 27 décembre 2026, avec un joueur simulé qui suit ces conseils et achète
-ses cartes au hasard : 392 victoires sur 400 (80 duels par deck de départ).
+Mesure du 27 décembre 2026, avec un joueur simulé qui suit ces conseils : 395
+victoires sur 400 (80 duels par deck de départ).
 
-Avant le conseil du lvl 3, il en gagnait 382 sur 400. La cible compte davantage,
-mesurée alors sur 200 duels :
+En achetant ses cartes au hasard, il en gagnait 392, et 382 sans le conseil du
+lvl 3. La cible compte davantage, mesurée alors sur 200 duels :
 
 | Cible choisie | Victoires |
 | --- | --- |
