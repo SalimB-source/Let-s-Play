@@ -2,15 +2,17 @@ import { useLayoutEffect, useRef } from 'react';
 import './rpg-sort-zone-fx.css';
 import { densiteFluide, mesurerPendantEffet } from './rpgFluidite.js';
 import { MARGES, PIXELS_ZONE, adoucirBords, dessinerZone, preparerZone } from './rpgSortZoneCanvas.js';
+import { PIXELS_FEU, dessinerFeu, margesFeu, preparerFeu } from './rpgZoneFeu.js';
 
 /**
  * Le passage d'un sort de zone sur les cases qu'il couvre : un calque par
  * portion de zone, purement décoratif (aucun geste intercepté).
  *
- * Feu, glace, sable, ténèbres et eau sont dessinés particule par particule
- * sur un canevas qui déborde de la zone (`rpgSortZoneCanvas.js`) : flammes qui
- * lèchent les cartes, pics de glace qui jaillissent puis volent en éclats,
- * rafale de sable, fumée d'ombre et vrilles, déferlante. Aucun cadre ni masque
+ * Glace, sable, ténèbres et eau sont dessinés particule par particule sur un
+ * canevas qui déborde de la zone (`rpgSortZoneCanvas.js`) : pics de glace qui
+ * jaillissent puis volent en éclats, rafale de sable, fumée d'ombre et vrilles,
+ * déferlante. Le feu a son propre dessin (`rpgZoneFeu.js`) : une déflagration,
+ * puis un incendie qui gagne toute la zone. Aucun cadre ni masque
  * rectangulaire : seuls des contours fondus dessinent l'effet.
  *
  * L'horloge du dessin est l'animation CSS `rpg-zone-vie-horloge` du calque : elle
@@ -32,6 +34,12 @@ function progression(conteneur) {
   return Math.max(0, Math.min(1, t / duree));
 }
 
+/** La taille de la zone et le débord du canevas, communs au dessin et au style. */
+function mesuresZone({ element, forme, width, height }) {
+  const zone = { w: Math.max(1, Number(width) || 1), h: Math.max(1, Number(height) || 1), forme };
+  return { w: zone.w, h: zone.h, zone, ...(element === 'braise' ? { marges: margesFeu(zone), pixels: PIXELS_FEU } : { marges: MARGES, pixels: PIXELS_ZONE }) };
+}
+
 function ToileZone({ effet }) {
   const toileRef = useRef(null);
   useLayoutEffect(() => {
@@ -39,18 +47,19 @@ function ToileZone({ effet }) {
     // Le calque parent porte l'horloge (son ref n'est pas encore posé ici).
     const conteneur = toile?.parentElement;
     if (!toile || !conteneur) return undefined;
-    const w = Math.max(1, Number(effet.width) || 1);
-    const h = Math.max(1, Number(effet.height) || 1);
-    const ox = w * MARGES.gauche, oy = h * MARGES.haut;
-    const largeur = w * (1 + MARGES.gauche + MARGES.droite);
-    const hauteur = h * (1 + MARGES.haut + MARGES.bas);
-    const dpr = densiteFluide(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS_ZONE / (largeur * hauteur))));
+    const { w, h, zone, marges, pixels } = mesuresZone(effet);
+    const ox = w * marges.gauche, oy = h * marges.haut;
+    const largeur = w * (1 + marges.gauche + marges.droite);
+    const hauteur = h * (1 + marges.haut + marges.bas);
+    const dpr = densiteFluide(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(pixels / (largeur * hauteur))));
     mesurerPendantEffet();
     toile.width = Math.round(largeur * dpr);
     toile.height = Math.round(hauteur * dpr);
     const ctx = toile.getContext?.('2d');
     if (!ctx) return undefined;
-    const etat = preparerZone(effet.element, effet.id ?? `${effet.x},${effet.y}`, { w, h });
+    const cle = effet.id ?? `${effet.x},${effet.y}`, feu = effet.element === 'braise';
+    const etat = feu ? preparerFeu(cle, zone) : preparerZone(effet.element, cle, { w, h });
+    const peindre = feu ? dessinerFeu : dessinerZone;
     const debut = typeof performance !== 'undefined' ? performance.now() : 0;
     let dernier = -1;
     let image = 0;
@@ -68,19 +77,20 @@ function ToileZone({ effet }) {
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, toile.width, toile.height);
         ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
-        dessinerZone(ctx, etat, u);
+        peindre(ctx, etat, u);
         adoucirBords(ctx, toile.width, toile.height);
       }
       image = requestAnimationFrame(dessiner);
     };
     dessiner();
     return () => cancelAnimationFrame(image);
-  }, [effet.element, effet.id, effet.x, effet.y, effet.width, effet.height]);
+  }, [effet.element, effet.id, effet.forme, effet.x, effet.y, effet.width, effet.height]);
+  const { marges } = mesuresZone(effet);
 
   return <canvas ref={toileRef} className="rpg-sort-zone-fx__toile"
     style={{
-      left: `${-MARGES.gauche * 100}%`, top: `${-MARGES.haut * 100}%`,
-      width: `${(1 + MARGES.gauche + MARGES.droite) * 100}%`, height: `${(1 + MARGES.haut + MARGES.bas) * 100}%`,
+      left: `${-marges.gauche * 100}%`, top: `${-marges.haut * 100}%`,
+      width: `${(1 + marges.gauche + marges.droite) * 100}%`, height: `${(1 + marges.haut + marges.bas) * 100}%`,
     }} />;
 }
 

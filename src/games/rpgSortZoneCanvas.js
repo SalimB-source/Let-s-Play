@@ -1,5 +1,6 @@
 /**
- * Le dessin des effets de zone, image par image, sur un canevas.
+ * Le dessin des effets de zone, image par image, sur un canevas (le feu a son
+ * propre fichier, `rpgZoneFeu.js`).
  *
  * Tout est **fonction du temps** : chaque particule naît avec ses paramètres
  * tirés une fois pour toutes (graine fixe par effet), et sa position, sa
@@ -119,24 +120,10 @@ export function preparerZone(element, cle, zone) {
   const r = hasard(`${cle}|${element}`);
   const a = (min, max) => min + (max - min) * r();
   const unite = Math.sqrt(zone.w * zone.h);
-  const lignes = zone.h > zone.w * 1.6 ? 2 : zone.h > zone.w * .75 ? 2 : 1;
-  const bases = Array.from({ length: lignes }, (_, i) => (i + 1) / lignes);
-  const etat = { element, zone, unite, bases, p: {}, calques: {} };
+  const etat = { element, zone, unite, p: {}, calques: {} };
   const nb = (n) => Math.round(n * Math.min(1.6, Math.max(.6, (zone.w * zone.h) / 50000)));
 
-  if (element === 'braise') {
-    etat.p.flammes = Array.from({ length: nb(280) }, () => {
-      const base = bases[Math.floor(r() * bases.length)];
-      return { t0: a(0, .64), vie: a(.14, .26), x: a(.02, .98), y: base - a(-.02, .05), vy: a(.55, .95) / lignes,
-        taille: a(.08, .16), derive: a(-.04, .04), phase: a(0, 6.28) };
-    });
-    // Les langues : de hautes flammes qui ondulent, ancrées au sol.
-    etat.p.langues = bases.flatMap((base) => Array.from({ length: Math.max(5, Math.round(zone.w / 26)) }, () => ({
-      x: a(.03, .97), base, h: a(.45, .85) / bases.length, l: a(.07, .13), t0: a(.02, .2), fin: a(.62, .8), phase: a(0, 6.28), vitesse: a(14, 22),
-    })));
-    etat.p.fumee = Array.from({ length: nb(36) }, () => ({ t0: a(.2, .75), vie: a(.3, .45), x: a(.1, .9), y: a(.15, .6), taille: a(.12, .22), derive: a(-.08, .08) }));
-    etat.p.braises = Array.from({ length: nb(55) }, () => ({ t0: a(.1, .75), vie: a(.25, .45), x: a(0, 1), y: bases[Math.floor(r() * bases.length)] - a(0, .1), vy: a(.6, 1.1), derive: a(-.12, .12), phase: a(0, 6.28), taille: a(.8, 2) }));
-  } else if (element === 'neige') {
+  if (element === 'neige') {
     // Le gel gagne toute la zone depuis quelques foyers : un voile de givre
     // qui couvre les cartes, parcouru de cristaux en fougère ; des flocons à
     // six branches tourbillonnent au-dessus, puis le givre fond.
@@ -195,53 +182,12 @@ export function preparerZone(element, cle, zone) {
 /** Dessine l'effet à la progression `u` (0 → 1). `ctx` est déjà mis à
  *  l'échelle du pixel ; l'origine est le coin haut-gauche de la ZONE. */
 export function dessinerZone(ctx, etat, u) {
-  const { zone, unite, bases } = etat;
+  const { zone, unite } = etat;
   const W = zone.w, H = zone.h;
   const X = (v) => v * W, Y = (v) => v * H;
   const age = (p) => (u - p.t0) / p.vie;
 
-  if (etat.element === 'braise') {
-    enBasseDefinition(ctx, etat, 'fond', (c) => {
-      // Lueur du brasier au sol : elle éclaire la zone sans jamais la border.
-      c.globalCompositeOperation = 'lighter';
-      for (const base of bases) {
-        const e = enveloppe(u, .02, .18, .62, .98);
-        tache(c, [255, 110, 30], X(.5), Y(base), Math.max(W, H / bases.length) * .75, .38 * e);
-      }
-      // Fumée sombre au-dessus des flammes (dessinée dessous).
-      c.globalCompositeOperation = 'source-over';
-      for (const p of etat.p.fumee) {
-        const k = age(p); if (k < 0 || k > 1) continue;
-        tache(c, [38, 26, 22], X(p.x + p.derive * k), Y(p.y - .5 * k), unite * p.taille * (1 + 1.6 * k), .32 * Math.sin(Math.PI * k));
-      }
-    });
-    // Les langues de feu, puis les flammèches : du blanc-jaune au cœur,
-    // orange puis rouge sombre en s'élevant (mélange additif).
-    ctx.globalCompositeOperation = 'lighter';
-    for (const l of etat.p.langues) {
-      const montee = clamp01((u - l.t0) / .14), fin = 1 - lisse(l.fin - .12, l.fin + .1, u);
-      if (montee <= 0 || fin <= 0) continue;
-      const vacille = .82 + .18 * Math.sin(u * l.vitesse + l.phase) + .08 * Math.sin(u * l.vitesse * 2.3 + l.phase * 2);
-      const hauteur = Y(l.h) * (1 - Math.pow(1 - montee, 3)) * vacille * (.6 + .4 * fin);
-      dessinerLangue(ctx, X(l.x), Y(l.base) + 3, X(l.l), hauteur, Math.sin(u * l.vitesse * .7 + l.phase) * X(l.l) * .6, fin);
-    }
-    enBasseDefinition(ctx, etat, 'flammes', (c) => {
-      c.globalCompositeOperation = 'lighter';
-      for (const p of etat.p.flammes) {
-        const k = age(p); if (k < 0 || k > 1) continue;
-        const x = X(p.x + p.derive * k + Math.sin(k * 9 + p.phase) * .02);
-        const y = Y(p.y - p.vy * k * .8);
-        const taille = unite * p.taille * (1 - .7 * k) * (k < .1 ? .5 + 5 * k : 1);
-        const couleur = k < .25 ? melange([255, 248, 210], [255, 176, 64], k / .25) : melange([255, 176, 64], [170, 34, 8], (k - .25) / .75);
-        tacheEtiree(c, couleur, x, y, taille * .75, taille * 1.5, (1 - k) * .7);
-      }
-    });
-    for (const p of etat.p.braises) {
-      const k = age(p); if (k < 0 || k > 1) continue;
-      const x = X(p.x + p.derive * k + Math.sin(k * 7 + p.phase) * .03), y = Y(p.y) - p.vy * k * H * .9;
-      tache(ctx, [255, 200, 110], x, y, p.taille * 2.4, (1 - k) * .9, .35);
-    }
-  } else if (etat.element === 'neige') {
+  if (etat.element === 'neige') {
     const fonte = 1 - lisse(.78, .98, u);
     enBasseDefinition(ctx, etat, 'fond', (c) => {
       // Souffle froid à l'arrivée.
@@ -446,49 +392,6 @@ export function adoucirBords(ctx, largeur, hauteur, frange = .16) {
   gommer(largeur, 0, largeur - fx, 0, largeur - fx, 0, fx, hauteur);
   gommer(0, 0, 0, fy, 0, 0, largeur, fy);
   gommer(0, hauteur, 0, hauteur - fy, 0, hauteur - fy, largeur, fy);
-  ctx.restore();
-}
-
-function tacheEtiree(ctx, rgb, x, y, rx, ry, alpha) {
-  if (alpha <= .003 || rx <= .2) return;
-  ctx.globalAlpha = Math.min(1, alpha);
-  ctx.drawImage(sprite(rgb), x - rx, y - ry, rx * 2, ry * 2);
-}
-
-/** Une langue de feu : une goutte renversée qui se tord, cœur clair. Peinte
- * une fois par degré de torsion avec sa lueur, puis étirée à sa taille ; un
- * léger biais rattrape l'écart entre deux degrés. */
-const LANGUE = { l: 64, h: 192, marge: 28, degres: 6 };
-function dessinerLangue(ctx, bx, by, largeur, hauteur, torsion, alpha) {
-  if (hauteur < 2) return;
-  const { l, h, marge, degres } = LANGUE;
-  const voulue = torsion / largeur;
-  const degre = Math.round(voulue / .6 * degres), peinte = degre / degres * .6;
-  // Pleine, la langue se pose d'un coup. Quand elle s'éteint, forme et lueur
-  // peintes ensemble auraient déjà saturé : on pose alors deux demi-forces.
-  const poses = alpha > .97 ? 1 : 2;
-  const image = forme(`langue|${degre}|${poses}`, l * 2.2 + marge * 2, h + marge * 2, (c) => {
-    const x = l * 1.1 + marge, y = h + marge, t = peinte * l;
-    const g = c.createLinearGradient(0, y, 0, y - h);
-    g.addColorStop(0, 'rgba(255,246,210,.95)');
-    g.addColorStop(.22, 'rgba(255,190,70,.85)');
-    g.addColorStop(.55, 'rgba(240,92,20,.55)');
-    g.addColorStop(1, 'rgba(150,20,4,0)');
-    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 / poses;
-    c.fillStyle = g;
-    c.shadowColor = 'rgba(255,110,20,.8)'; c.shadowBlur = 14;
-    c.beginPath();
-    c.moveTo(x - l / 2, y);
-    c.bezierCurveTo(x - l * .62, y - h * .45, x + t - l * .2, y - h * .7, x + t, y - h);
-    c.bezierCurveTo(x + t + l * .1, y - h * .65, x + l * .62, y - h * .4, x + l / 2, y);
-    c.closePath();
-    c.fill();
-  });
-  ctx.save();
-  ctx.globalAlpha = alpha * .85;
-  ctx.translate(bx, by);
-  ctx.transform(largeur / l, 0, -(voulue - peinte) * largeur / h, hauteur / h, 0, 0);
-  for (let i = 0; i < poses; i++) ctx.drawImage(image, -l * 1.1 - marge, -h - marge);
   ctx.restore();
 }
 
