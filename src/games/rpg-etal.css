@@ -130,8 +130,14 @@
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:has(> .rpg-etal) {
     --rpg-main-largeur-pc: min(
       calc((var(--pay-identite) - 38px) / 4),
-      calc((var(--pay-face) - var(--pay-bas) - 12px - 27px - 8px - 26px - 60px) / 1.25));
+      calc((var(--pay-face) - var(--pay-bas) - 14px - 12px - 27px - 8px - 26px - 60px) / 1.25));
     --pay-pas: calc((var(--pay-identite) - 20px - var(--rpg-main-largeur-pc)) / (var(--etal-cartes, 4) - 1));
+  }
+  /* Le meuble s'arrête sous ses boutons, comme au téléphone : auvent, cartes,
+     tablette, boutons. Le reste de la colonne est laissé au plateau. */
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-etal {
+    bottom: auto;
+    height: calc(var(--etal-auvent) + 8px + var(--rpg-main-largeur-pc) * 1.25 + 26px + 60px + 8px);
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-etal .rpg-hand[class] {
     --pay-pas: inherit;
