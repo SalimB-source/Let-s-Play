@@ -82,6 +82,9 @@
 }
 .rpg-face-moderne[data-stats] .rpg-face-moderne__texte { inset-inline: 20.6%; }
 .rpg-face-moderne__texte > span + span { margin-top: .16em; }
+/* L'effet activé se détache du reste ; `corpsTexte` compte cet espace et l'icône. */
+.rpg-face-moderne__texte > span + .rpg-face-moderne__activation { margin-top: .55em; }
+.rpg-face-moderne__activation svg { display: inline-block; width: 1em; height: 1em; margin-right: .18em; vertical-align: -.14em; }
 :is(body, #carte-moderne) .rpg-face-moderne__texte b { color: inherit; font: inherit; font-weight: 800; letter-spacing: normal; text-transform: none; }
 .rpg-face-moderne__type {
   inset: 91.2% 21% auto;

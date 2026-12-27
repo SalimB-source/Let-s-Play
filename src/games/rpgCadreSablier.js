@@ -101,6 +101,8 @@ export function cadresSablier(carte, { ecu = false } = {}) {
 const LARGEUR = { stats: 292, seul: 380 };
 const HAUTEUR = { droit: 176, ecu: 142 };
 const CHASSE = 0.42;
+// L'éclair ou la spirale devant le titre occupe la place de trois lettres.
+const ICONE_ACTIVATION = '\u25a0'.repeat(3);
 
 /** Les retours à la ligne du navigateur : un mot qui dépasse passe à la suivante. */
 function nombreDeLignes(mots, parLigne) {
@@ -117,12 +119,14 @@ function nombreDeLignes(mots, parLigne) {
 export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true } = {}) {
   const largeur = stats ? LARGEUR.stats : LARGEUR.seul;
   const hauteur = HAUTEUR[ecu ? 'ecu' : 'droit'];
-  const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `Activé : ${activation.texte}` : '']
+  const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `${ICONE_ACTIVATION}Réponse : ${activation.texte}` : '']
     .filter(Boolean).map((ligne) => ligne.split(' '));
+  // L'effet activé s'écarte des lignes qui le précèdent.
+  const ecart = (lignes.length - 1) * 0.16 + (activation && lignes.length > 1 ? 0.39 : 0);
   for (let corps = 31; corps > 16; corps -= 1) {
     const parLigne = Math.floor(largeur / (corps * CHASSE));
     const total = lignes.reduce((n, mots) => n + nombreDeLignes(mots, parLigne), 0);
-    if (total * corps * 1.08 + (lignes.length - 1) * corps * 0.16 <= hauteur) return corps / 5;
+    if (total * corps * 1.08 + ecart * corps <= hauteur) return corps / 5;
   }
   return 16 / 5;
 }

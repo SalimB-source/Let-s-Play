@@ -31,6 +31,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
   const cadres = cadresSablier(carte, { ecu });
   const texte = table ? null : texteSurCarte(carte);
   const nom = table ? '' : nomSurCarte(carte);
+  const reponse = rpgEstEffetReponse(carte);
   return <span
     className="rpg-face-moderne"
     data-face={complete ? 'complete' : undefined}
@@ -52,7 +53,9 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
     <span className="rpg-face-moderne__texte">
       {texte.motsCles && <span><b>{texte.motsCles}</b></span>}
       {texte.regles.map(({ titre, texte: regle }) => <span key={`${titre}-${regle}`}>{titre && <b>{titre} : </b>}{regle}</span>)}
-      {texte.activation && <span><b>{rpgEstEffetReponse(carte) ? 'Réponse' : 'Activé'} : </b>{texte.activation.texte}</span>}
+      {texte.activation && <span className="rpg-face-moderne__activation">
+        <b>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}{reponse ? 'Réponse' : 'Activé'} : </b>{texte.activation.texte}
+      </span>}
     </span>
     <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>
   </span>}</span>;
