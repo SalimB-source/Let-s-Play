@@ -94,3 +94,17 @@ test('la face moderne reste décorative et suit la largeur de la carte', () => {
   assert.match(css, /container-type:\s*inline-size/);
   assert.doesNotMatch(css, /!important/);
 });
+
+test('l’effet activé se détache du reste, avec un éclair, ou une spirale pour une réponse', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Cadre } = await vite.ssrLoadModule('/src/games/RpgCadreCarte.jsx');
+    const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const html = (id) => renderToStaticMarkup(React.createElement(Cadre, { carte: cardById(id), afficherActivation: false }));
+    assert.match(html('scalde-des-runes'), /__activation"><b><svg class="rpg-eclair-activation".*?<\/svg>Activé : <\/b>/);
+    assert.match(html('kraken'), /__activation"><b><svg class="rpg-spirale-reponse".*?<\/svg>Réponse : <\/b>/);
+    assert.doesNotMatch(html('viking-des-neiges'), /__activation/);
+  } finally { await vite.close(); }
+  const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
+  assert.match(css, /> span \+ \.rpg-face-moderne__activation \{ margin-top: \.55em; \}/);
+});
