@@ -8,7 +8,7 @@ const styles = [...source.matchAll(/^import '\.\/(.*\.css)';/gm)].map((m) => m[1
 const css = [await readFile(new URL('../src/styles.css', import.meta.url), 'utf8'),
   ...await Promise.all(styles.map((f) => readFile(new URL(`../src/games/${f}`, import.meta.url), 'utf8'))),
   await readFile(new URL('../src/games/rpg-moba.css', import.meta.url), 'utf8')].join('\n');
-const coffre = `data:image/svg+xml;base64,${(await readFile(new URL('../public/images/sablier-coffre-or.svg', import.meta.url))).toString('base64')}`;
+const coffre = `data:image/webp;base64,${(await readFile(new URL('../public/coffres/coffre-pieces-plein.webp', import.meta.url))).toString('base64')}`;
 const compteur = (n, revenu = false) => `<span class="rpg-gold-counter"><img class="rpg-gold-counter__piece" src="${coffre}"><strong class="rpg-gold-counter__montant" data-chiffres="${Math.min(4, String(n).length)}">${n}</strong>${revenu ? '<span class="rpg-gold-counter__revenu"><span class="rpg-gold-counter__revenu-long">Tour suivant : +2 or <small>de base</small></span><span class="rpg-gold-counter__revenu-court">Prochain<br>+2 or<br>de base</span><span class="rpg-gold-counter__revenu-portrait">Proch. +2</span></span>' : ''}</span>`;
 const browser = await chromium.launch({ executablePath: process.env.RPG_TEST_CHROMIUM || undefined, args: ['--no-sandbox'] });
 const chevauche = (a, b) => a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y;

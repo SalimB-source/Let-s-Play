@@ -43,13 +43,42 @@
 .rpg-structure-niveau.is-ameliorable { border-color: #8df0a6; }
 @keyframes rpgStructureNiveau { from { scale: 1.9; filter: brightness(2); } }
 @keyframes rpgStructureFleche { 50% { transform: translateY(-3px); } }
+/* Le coffre de la Structure : petit, au coin droit de la carte, l'or gagné à
+   chaque tour juste en dessous. */
+.rpg-structure-coffre {
+  position: absolute;
+  z-index: 6;
+  right: 3cqw;
+  bottom: 2.5cqw;
+  display: grid;
+  justify-items: center;
+  gap: 1.5cqw;
+  width: 35cqw;
+  pointer-events: none;
+  animation: rpgStructureCoffre .55s cubic-bezier(.3, 1.5, .5, 1);
+}
+.rpg-structure-coffre img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 2px #000c); }
+.rpg-structure-coffre[data-coffre='ferme'] img { filter: grayscale(.7) brightness(.85) drop-shadow(0 1px 2px #000c); }
+.rpg-structure-coffre b {
+  color: #ffe08a;
+  font: 900 max(11px, 16cqw)/.9 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: max(2.5px, 2.4cqw) #1a0f08;
+  paint-order: stroke fill;
+}
+@keyframes rpgStructureCoffre { from { transform: scale(.6); filter: brightness(1.8); } }
 /* Case minuscule du téléphone debout : la flèche se met à côté du niveau. */
 @media (orientation: portrait) {
   .rpg-battle--touch .rpg-structure-niveau { top: 1px; bottom: auto; left: 1px; min-width: 0; padding: 2px 3px; font-size: 11px; }
   .rpg-battle--touch .rpg-structure-niveau i { bottom: 2px; left: calc(100% + 2px); translate: none; }
+  .rpg-battle--touch .rpg-structure-coffre { right: 1px; bottom: 1px; gap: 0; width: 17px; }
+}
+/* Très petit téléphone couché : le niveau prend tout le pied, le coffre se range au-dessus. */
+@media (orientation: landscape) and (max-height: 350px) {
+  .rpg-battle--touch .rpg-structure-coffre { right: 4px; bottom: 22px; gap: 0; width: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rpg-structure-niveau, .rpg-structure-niveau i { animation: none; }
+  .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre { animation: none; }
 }
 
 .rpg-battle .rpg-card__effet-menu[class][class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {

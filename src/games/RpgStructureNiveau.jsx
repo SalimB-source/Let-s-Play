@@ -2,6 +2,7 @@ import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOr
 import { duelCardById } from './rpgCards.js';
 import { ElementEmblem } from './rpgEmblemes.jsx';
 import { RPG_STRUCTURES } from './rpgStructures.js';
+import { rpgCoffreDePieces } from './RpgOr.jsx';
 import './rpg-structures-niveaux.css';
 
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
@@ -30,6 +31,19 @@ export function RpgNiveauStructure({ entite, ameliorable = false }) {
   return <span key={niveau} className={`rpg-structure-niveau${ameliorable ? ' is-ameliorable' : ''}`} data-niveau={niveau}
     title={`Niveau ${niveau} : ${gains(duelCardById(entite.carteId), niveau)}`} aria-hidden="true">
     lvl {niveau}{ameliorable && <i />}
+  </span>;
+}
+
+/** Le coffre posé sur la carte : fermé au niveau 1, puis ouvert et de plus en
+ * plus plein, avec l'or rapporté à chaque tour. */
+export function RpgCoffreStructure({ entite }) {
+  const niveau = rpgNiveauStructure(entite);
+  if (!niveau) return null;
+  const or = rpgOrDuNiveau(niveau);
+  const etat = !or ? 'ferme' : niveau <= 3 ? 'peu' : niveau < RPG_STRUCTURE_NIVEAU_MAX ? 'plein' : 'comble';
+  return <span key={niveau} className="rpg-structure-coffre" data-coffre={etat} aria-hidden="true">
+    <img src={rpgCoffreDePieces(etat)} alt="" draggable="false" />
+    {or > 0 && <b>+{or}</b>}
   </span>;
 }
 
