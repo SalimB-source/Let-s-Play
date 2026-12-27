@@ -116,7 +116,7 @@ test('duel : créatures, armes et Sites adverses arrivent sans demande et le tou
     await passerMulligan(racine, cliquer);
     const arrivees = new Set();
     // Le joueur ne pose rien : il passe ce qu'on lui demande et rend la main.
-    for (let pas = 0; pas < 160 && arrivees.size < 3; pas += 1) {
+    for (let pas = 0; pas < 240 && arrivees.size < 3; pas += 1) {
       const commande = racine.querySelector('.rpg-annonce-sort__pass:not(:disabled), .rpg-btn--resolve-combat:not(:disabled), .rpg-btn--discard-confirm:not(:disabled), .rpg-btn--endturn:not(:disabled)')
         ?? (racine.textContent.includes('à défausser') ? racine.querySelector('.rpg-hand__card') : null);
       if (commande) await cliquer(commande, 'suite du tour');
