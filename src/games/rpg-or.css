@@ -227,7 +227,7 @@
     gap: 2px;
   }
   .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece {
-    width: 25px; height: 25px; flex-basis: 25px;
+    width: 32px; height: 32px; flex-basis: 32px;
   }
   .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__montant {
     font-size: 19px;
@@ -235,8 +235,9 @@
   .rpg-battle--touch .rpg-wizard-plate--joueur > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
     grid-row: 1 / 3;
     display: grid;
-    grid-template-columns: 25px auto;
-    grid-template-rows: 25px auto;
+    grid-template-columns: 32px auto;
+    grid-template-rows: 32px auto;
+    align-items: center;
     column-gap: 2px;
     align-content: center;
   }
@@ -279,7 +280,7 @@
 
 @media (orientation: portrait) {
   .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter { min-height: 26px; }
-  .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece { width: 25px; height: 25px; flex-basis: 25px; }
+  .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece { width: 32px; height: 32px; flex-basis: 32px; }
   .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__montant { font-size: 19px; }
 }
 

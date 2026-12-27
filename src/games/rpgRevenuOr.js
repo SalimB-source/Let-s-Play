@@ -1,10 +1,10 @@
 import { duelCardById } from './rpgCards.js';
 import { rpgNumeroTour } from './rpgInvocation.js';
 import { regleDuDuel } from './rpgReglesSemaine.js';
-import { rpgNiveauStructure, rpgOrDuNiveau, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { RPG_REVENU_FIXE_OR, rpgNiveauStructure, rpgOrDuNiveau, structuresEvolutives } from './rpgStructuresNiveaux.js';
 
 /** Revenu de base quand les Structures montent de niveau : il ne grandit pas. */
-export const RPG_REVENU_FIXE_OR = 1;
+export { RPG_REVENU_FIXE_OR };
 
 /** Parties sans Structures évolutives (leçons, anciennes sauvegardes, trois
  * voies) : revenu de base selon le tour personnel du camp : 1 or au premier, puis

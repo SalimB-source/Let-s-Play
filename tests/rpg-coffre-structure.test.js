@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { rpgOrDuNiveau } from '../src/games/rpgStructuresNiveaux.js';
+import { rpgOrParTour } from '../src/games/rpgStructuresNiveaux.js';
 
 test('le coffre de la Structure suit son niveau et annonce l’or par tour', async () => {
   const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
@@ -17,7 +17,7 @@ test('le coffre de la Structure suit son niveau et annonce l’or par tour', asy
       assert.ok(html.includes(`coffres/coffre-pieces-${etat}.webp`), `niveau ${niveau}`);
       assert.ok(existsSync(new URL(`../public/coffres/coffre-pieces-${etat}.webp`, import.meta.url)));
       if (niveau === 1) assert.ok(!html.includes('<b>'), 'rien à annoncer au niveau 1');
-      else assert.ok(html.includes(`<b>+${rpgOrDuNiveau(niveau)}</b>`));
+      else assert.ok(html.includes(`<b>+${rpgOrParTour(niveau)}</b>`));
     });
     assert.equal(rendu({ carteId: 'gardienne-des-portes-de-sable' }), '', 'aucune autre carte n’a de coffre');
   } finally { await vite.close(); }

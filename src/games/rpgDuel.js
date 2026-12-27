@@ -7965,6 +7965,16 @@ function retardAttaque(duel, cote) {
   return force(autre(cote)) - force(cote);
 }
 
+/** Dès le NIV.3, une première créature passe avant l'économie si l'étal en vend
+ * une payable. Chaque revenu paie exactement le niveau suivant : sans cette
+ * règle, l'IA investirait cinq tours de suite devant un champ vide. */
+function premiereCreatureDAbord(duel, cote) {
+  const camp = duel[cote];
+  return rpgNiveauStructure(camp.structure) >= 3
+    && !camp.creatures.some((e) => e.pv > 0 && !estSite(e))
+    && camp.main.some((id) => cardById(id)?.kind === 'creature' && coutOr(cardById(id)) <= (camp.or ?? 0));
+}
+
 /** L'IA investit avant d'acheter, sauf si l'attaque adverse visible menace de
  * la tuer sous peu : elle garde alors son or pour se défendre. */
 export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
@@ -7973,6 +7983,7 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
   if (refus) return { ok: false, raison: refus };
   if (!depensePermiseAvantBoss(duel, cote, rpgPrixAmelioration(camp.structure))) return { ok: false, raison: 'boss' };
   if (retardAttaque(duel, cote) * 2 >= camp.pv + (camp.bouclier ?? 0)) return { ok: false, raison: 'defense' };
+  if (premiereCreatureDAbord(duel, cote)) return { ok: false, raison: 'creature' };
   return rpgAmeliorerStructure(duel, cote);
 }
 
@@ -7980,7 +7991,7 @@ export function rpgAmeliorerStructureIA(duel, cote = 'sorcier') {
  * prochain, tant que l'attaque adverse ne dépasse pas la sienne. */
 export function rpgEpargneStructureIA(duel, cote = 'sorcier') {
   const camp = duel?.[cote];
-  if (!structuresEvolutives(duel) || !camp?.structure) return false;
+  if (!structuresEvolutives(duel) || !camp?.structure || premiereCreatureDAbord(duel, cote)) return false;
   const prix = rpgPrixAmelioration(camp.structure);
   const or = camp.or ?? 0;
   return prix != null && or < prix && or + rpgProchainRevenuOr(duel, cote) >= prix && retardAttaque(duel, cote) <= 0;

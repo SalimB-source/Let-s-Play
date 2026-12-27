@@ -30,7 +30,7 @@ import { rpgJouerCreature, rpgResoudreArriveeCiblee } from './rpgDuel.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART } from './rpgManaEssai.js';
 import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
 import { campPoseDe } from './rpgChamp.js';
-import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgOrDuNiveau } from './rpgStructuresNiveaux.js';
+import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgOrParTour } from './rpgStructuresNiveaux.js';
 
 // Les leçons prêtent leur paquet : ce sont les **archétypes** du jeu, pas
 // l'étagère du joueur (vide depuis les coffrets de bienvenue).
@@ -44,7 +44,7 @@ const PAQUET_EMBUSCADE = RPG_DECKS_THEMATIQUES.find((deck) => deck.id === 'vampi
 const FONDATIONS = 'fondations-du-sablier';
 
 const CIBLE_STRUCTURE = '.rpg-sites-lateraux--joueur [data-site-slot="structure"]';
-/** « 1, 3, 5, 8 puis 12 » : le texte suit les prix du moteur. */
+/** « 1, 2, 3, 5 puis 8 » : le texte suit les prix du moteur. */
 const PRIX_NIVEAUX = Object.values(RPG_STRUCTURE_PRIX).join(', ').replace(/, (\d+)$/, ' puis $1');
 
 /** Conserve les cartes scénarisées et complète la main avec le paquet réel,
@@ -598,7 +598,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: CIBLE_STRUCTURE,
         eyebrow: 'ÉTAPE 2 · LA STRUCTURE',
         title: 'Votre source d’or',
-        text: 'Chaque deck commence avec sa Structure en jeu. Rien ne peut l’attaquer, la cibler ni la détruire. Au lvl 1, elle est grisée : elle ne rapporte pas encore d’or, mais elle renforce déjà vos créatures. L’Échoppe donne +8 % d’Esquive à vos créatures Sable.',
+        text: 'Chaque deck commence avec sa Structure en jeu. Rien ne peut l’attaquer, la cibler ni la détruire. Au NIV.1, elle est grisée : elle n’ajoute rien à votre pièce de chaque tour, mais elle renforce déjà vos créatures. L’Échoppe donne +8 % d’Esquive à vos créatures Sable.',
         nextLabel: 'L’améliorer',
         side: 'top',
       },
@@ -607,8 +607,8 @@ export const RPG_TUTORIELS = Object.freeze([
         kind: 'action',
         target: CIBLE_STRUCTURE,
         eyebrow: 'ÉTAPE 3 · INVESTIR',
-        title: 'Passez au lvl 2',
-        text: 'Touchez votre Structure, puis « lvl 2 ». Vous dépensez votre seule pièce, mais vous gagnerez 1 or de plus à chacun de vos prochains tours.',
+        title: 'Passez au NIV.2',
+        text: 'Touchez votre Structure, puis « NIV.2 ». Vous dépensez votre seule pièce, mais vous gagnerez 1 or de plus à chacun de vos prochains tours.',
         on: 'structure-amelioree',
         side: 'top',
       },
@@ -618,7 +618,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: CIBLE_STRUCTURE,
         eyebrow: 'RÈGLE · LES NIVEAUX',
         title: 'Six niveaux, de plus en plus chers',
-        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun rapporte plus d’or par tour, jusqu’à ${rpgOrDuNiveau(RPG_STRUCTURE_NIVEAU_MAX)} au lvl ${RPG_STRUCTURE_NIVEAU_MAX}, et le bonus de vos créatures grandit aussi. Vous pouvez améliorer votre Structure une fois par tour.`,
+        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun rapporte plus d’or par tour, jusqu’à ${rpgOrParTour(RPG_STRUCTURE_NIVEAU_MAX)} au NIV.${RPG_STRUCTURE_NIVEAU_MAX}, et le bonus de vos créatures grandit aussi. Vous pouvez améliorer votre Structure une fois par tour.`,
         nextLabel: 'Finir le tour',
         side: 'top',
       },
@@ -648,7 +648,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-gold-counter[data-or-cote="joueur"]',
         eyebrow: 'RÈGLE · REVENU',
         title: 'Deux pièces au lieu d’une',
-        text: 'Vous avez reçu votre pièce habituelle, plus celle de votre Structure de lvl 2. Il en sera ainsi à chaque tour.',
+        text: 'Vous avez reçu votre pièce habituelle, plus celle de votre Structure de NIV.2. Il en sera ainsi à chaque tour.',
         nextLabel: 'Acheter une carte',
         side: 'top',
       },
@@ -709,7 +709,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: CIBLE_STRUCTURE,
         eyebrow: 'CONSEIL · BIEN DÉPENSER',
         title: 'Acheter ou investir ?',
-        text: `Une Structure améliorée tôt rapporte plus longtemps, mais cet or ne défend pas votre champ. Si l’adversaire vous menace, achetez des créatures. Si vous êtes à l’abri, épargnez pour le lvl 3, qui coûte ${RPG_STRUCTURE_PRIX[3]} or.`,
+        text: `Une Structure améliorée tôt rapporte plus longtemps, mais cet or ne défend pas votre champ. Si l’adversaire vous menace, achetez des créatures. Si vous êtes à l’abri, épargnez pour le NIV.3, qui coûte ${RPG_STRUCTURE_PRIX[3]} or.`,
         nextLabel: 'Voir le bilan',
         side: 'top',
       },

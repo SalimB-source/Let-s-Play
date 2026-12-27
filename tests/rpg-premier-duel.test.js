@@ -72,13 +72,13 @@ test('l’entraîneur termine une attaque commencée avant tout le reste', () =>
 test('l’entraîneur enseigne l’économie dans l’ordre où elle sert', () => {
   const structure = conseil({ peutStructure: true, niveauStructure: 1, prixStructure: 1, achat: ACHAT, creatures: 0 });
   assert.equal(structure.cible, 'structure');
-  assert.match(structure.texte, /« lvl 2 » \(1 or\) : elle rapporte 1 or de plus par tour/);
+  assert.match(structure.texte, /« NIV\.2 » \(1 or\) : elle rapporte 1 or de plus par tour/);
   assert.equal(conseil({ achat: ACHAT, creatures: 0, peutEtal: true }).id, 'acheter');
   assert.equal(conseil({ achat: ACHAT, creatures: 2, creaturesAdverses: 3, peutEtal: true }).titre, 'Achetez Viking des neiges');
   assert.match(conseil({ achat: ACHAT, peutEtal: true }).texte, /coût 5, au lieu de 3/);
   assert.equal(conseil({ achat: ACHAT, etalAVoir: true, peutRenouveler: true }).id, 'renouveler');
-  assert.match(conseil({ achat: ACHAT, peutStructure: true }).texte, /« lvl 3 »/);
-  assert.equal(conseil({ achat: ACHAT, peutStructure: true, niveauStructure: 3 }).id, 'acheter', 'le lvl 4 attend');
+  assert.match(conseil({ achat: ACHAT, peutStructure: true }).texte, /« NIV\.3 »/);
+  assert.equal(conseil({ achat: ACHAT, peutStructure: true, niveauStructure: 3 }).id, 'acheter', 'le NIV.4 attend');
   assert.equal(conseil({ arme: { id: 'khopesh-d-or', nom: 'Khopesh d’or', cout: 2, gains: '+2 d’attaque', traits: [] }, peutRenouveler: true, placesLibres: 3 }).id, 'arme');
   assert.match(conseil({ peutRenouveler: true, placesLibres: 2 }).texte, /ne se remplit pas tout seul/);
   assert.equal(conseil({ peutRenouveler: true, placesLibres: 1 }).id, 'fin', 'une carte trop chère ne pousse pas à tout jeter');
