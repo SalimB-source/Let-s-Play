@@ -331,6 +331,18 @@ export function reduce(state, action = {}) {
       break;
     }
 
+    // Quizz en direct : de l'XP, mais ni quizz « terminé » ni niveau débloqué.
+    // Une clé par jour, la meilleure partie faisant foi — enchaîner les
+    // manches n'accumule rien (voir `liveXp`, src/quizzes/live/liveApi.js).
+    case 'quiz_live_played': {
+      const earned = Number.isFinite(action.points) ? Math.max(0, Math.round(action.points)) : 0;
+      const key = `live:${dayKey(at)}`;
+      if (earned > (current.quizPoints[key] || 0)) {
+        next = { ...current, quizPoints: { ...current.quizPoints, [key]: earned } };
+      }
+      break;
+    }
+
     // Défi envoyé à un ami depuis l'écran de résultat d'un quizz.
     case 'quiz_challenge':
       next = counter(current, 'challenges_sent');

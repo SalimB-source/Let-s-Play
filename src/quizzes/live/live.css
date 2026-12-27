@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Quizz en direct — src/quizzes/live/
+   --------------------------------------------------------------------------
+   Le direct est un quizz du site joué à plusieurs : panneaux, pastilles,
+   chrono, propositions, verdicts, résultat et classement sont ceux du lecteur
+   solo (`../quiz.css`), avec le même accent par difficulté. Ce fichier n'ajoute
+   que ce que le solo n'a pas : les joueurs, le vote, la roulette, le podium et
+   les formulaires des rooms.
+   ========================================================================== */
+
+/* ---- En-tête de room, enchaînement des écrans ----------------------------- */
+.ql-room-tools { display: inline-flex; align-items: center; gap: 14px; }
+.ql-leave { min-height: 34px; padding: 0 2px; cursor: pointer; background: none; border: 0; color: var(--ink); font-size: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.ql-leave:hover { color: var(--yellow-ink, var(--yellow)); }
+.ql-leave:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ql-scene { animation: quiz-result-enter .34s cubic-bezier(.2, .8, .25, 1) both; }
+.ql-error { margin: 0 auto 14px; padding: 9px 14px; max-width: 860px; color: #f87171; border: 1px solid rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .08); font-size: 14px; }
+[data-theme='light'] .ql-error { color: var(--danger); }
+.ql-muted { margin: 0; color: var(--muted); }
+.quiz-player-intro h2 { margin: 6px 0 14px; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.15; text-transform: uppercase; }
+.quiz-player-actions .ql-muted { margin: 0; }
+
+/* ---- Accueil des rooms ----------------------------------------------------- */
+.ql-hub { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+.ql-hub-side { display: grid; gap: 20px; }
+.ql-form { display: grid; gap: 18px; justify-items: start; }
+.ql-form > * { max-width: 100%; }
+.ql-form h2 { margin-bottom: 0; }
+.ql-field { display: grid; gap: 9px; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ql-field > span, .ql-field legend { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 0; color: var(--dim); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.ql-field output { color: var(--yellow-ink, var(--yellow)); letter-spacing: .06em; }
+.ql-field input:is([type='text']) {
+  width: 100%; min-height: 46px; padding: 10px 14px; color: var(--ink); font-size: 16px;
+  background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 0;
+}
+.ql-field input::placeholder { color: var(--dim); }
+.ql-field input:focus-visible, .ql-check input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ql-field input[type='range'] { width: 100%; height: 28px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
+.ql-field input.ql-code-input { min-height: 58px; text-align: center; font-size: 26px; letter-spacing: .3em; text-indent: .3em; }
+.ql-counts { display: flex; gap: 8px; margin-top: 9px; }
+.ql-counts label:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ql-counts input { position: absolute; opacity: 0; pointer-events: none; }
+.ql-check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.ql-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--yellow); }
+.ql-check small { display: block; color: var(--dim); font-size: 13px; }
+.ql-open { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ql-open .quiz-board-name { display: block; }
+.ql-open .quiz-board-name small { display: block; color: var(--dim); font-size: 12px; }
+.ql-open .quiz-board-name, .ql-open .quiz-board-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Joueurs ---------------------------------------------------------------- */
+/* Même médaillon que la liste d'amis du solo ; seule la teinte est propre au
+   joueur, pour le retrouver d'un écran à l'autre. */
+.ql-avatar { --tint: hsl(var(--hue) 75% 68%); position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); border-radius: 50%; color: var(--tint); background: var(--panel-2); border: 1px solid var(--tint); font-size: calc(var(--size) * .42); line-height: 1; }
+[data-theme='light'] .ql-avatar { --tint: hsl(var(--hue) 65% 36%); }
+.ql-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ql-bubble { position: absolute; bottom: 70%; left: 50%; z-index: 5; font-size: max(22px, calc(var(--size) * .6)); line-height: 1; pointer-events: none; animation: ql-bubble 2.6s ease-out both; }
+@keyframes ql-bubble {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(.4); }
+  14% { opacity: 1; transform: translate(-50%, -4px) scale(1.2); }
+  70% { opacity: 1; transform: translate(-50%, -18px); }
+  100% { opacity: 0; transform: translate(-50%, -38px); }
+}
+.ql-crowd { list-style: none; margin: 0 0 22px; padding: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; }
+.ql-crowd li { position: relative; display: grid; justify-items: center; gap: 5px; min-width: 0; font-size: 14px; animation: quiz-combo-pulse .4s ease; }
+.ql-crowd li > .ql-avatar { animation: ql-bob 2.6s ease-in-out calc(var(--i, 0) * -.37s) infinite alternate; }
+@keyframes ql-bob { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+.ql-crowd li.is-away { opacity: .4; }
+.ql-crowd-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-crowd small { color: var(--dim); font-size: 12px; }
+.ql-crowd small.is-host { color: var(--yellow-ink, var(--yellow)); }
+.ql-seat { width: 52px; height: 52px; border-radius: 50%; border: 1px dashed var(--line-strong); }
+.ql-kick { position: absolute; top: -10px; inset-inline-end: 6px; width: 30px; height: 30px; padding: 0; cursor: pointer; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 50%; font-size: 16px; line-height: 1; }
+.ql-kick:hover, .ql-kick:focus-visible { color: #f87171; border-color: #f87171; }
+.ql-crowd-name, .ql-board-name, .ql-step-name { unicode-bidi: plaintext; }
+.ql-num, .ql-up, .ql-voters > b { direction: ltr; unicode-bidi: isolate; }
+
+.ql-code { margin-bottom: 4px; }
+.ql-code .ql-num { font-size: clamp(26px, 4vw, 36px); line-height: 1; letter-spacing: .14em; color: var(--yellow-ink, var(--yellow)); }
+
+/* ---- Réactions : la rangée des jokers du solo ------------------------------- */
+.ql-reactions { justify-content: center; max-width: 860px; margin: 18px auto 0; }
+.ql-reactions .quiz-joker { min-width: 44px; min-height: 40px; justify-content: center; font-size: 18px; letter-spacing: 0; }
+.ql-reactions .quiz-joker:active { transform: scale(.88); }
+
+/* ---- Vote et roulette --------------------------------------------------------- */
+.ql-themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.ql-theme { color: var(--ink); text-align: start; font-size: inherit; }
+button.ql-theme { cursor: pointer; }
+div.ql-theme:hover { transform: none; }
+.ql-theme .quiz-card-media { display: grid; place-items: center; background-color: var(--panel-2); font-size: 38px; line-height: 1; }
+.ql-theme.is-mine { border-color: var(--yellow); background: linear-gradient(120deg, rgba(255, 214, 25, .1), rgba(124, 58, 237, .1)), var(--panel); }
+.ql-theme.is-lit { border-color: var(--yellow); transform: translateY(-4px); box-shadow: 0 0 26px rgba(255, 214, 25, .28); }
+.ql-theme.is-dim { opacity: .4; }
+.ql-theme:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ql-voters { display: flex; flex-wrap: wrap; align-items: center; min-height: 26px; row-gap: 3px; }
+.ql-voters .ql-avatar { margin-inline-end: -5px; animation: quiz-combo-pulse .3s ease; }
+.ql-voters > b { margin: 0 10px; color: var(--dim); font-size: 13px; }
+.ql-count { display: block; margin: 16px 0 0; font-size: clamp(90px, 16vw, 150px); line-height: 1; color: var(--yellow-ink, var(--yellow)); animation: ql-tick 1s ease-out both; }
+.ql-emoji { display: block; margin: 16px 0 0; font-size: clamp(80px, 14vw, 130px); line-height: 1.15; animation: quiz-record-in .5s ease; }
+@keyframes ql-tick { 0% { opacity: 0; transform: scale(1.5); } 20% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: .2; transform: scale(.85); } }
+
+/* ---- Question ------------------------------------------------------------------- */
+.ql-play .quiz-choice:disabled { cursor: default; }
+/* Cyan quel que soit le niveau : l'accent « difficile » est rouge, et une
+   réponse en attente de correction passerait pour une erreur. */
+.ql-play .quiz-choice.is-picked { border-color: var(--cyan); background: rgba(34, 211, 238, .1); }
+.ql-play .quiz-choice.is-picked::before { border-color: var(--cyan); color: var(--cyan); }
+.ql-play .quiz-choice.is-off { opacity: .5; }
+.ql-play .quiz-choice .ql-voters { flex: none; flex-wrap: nowrap; margin-inline-start: auto; padding-inline: 10px 5px; }
+[dir='rtl'] .ql-play .quiz-choice { padding: 10px 40px 10px 14px; }
+[dir='rtl'] .ql-play .quiz-verdict-combo { margin: 0 8px 0 0; }
+[dir='rtl'] .ql-play .quiz-choice::before { left: auto; right: 12px; }
+.ql-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 34px; margin-top: 16px; }
+.ql-status p { margin: 0; color: var(--dim); font-size: 13px; letter-spacing: .06em; }
+.ql-status p.is-locked { color: var(--cyan); }
+.ql-answered { display: flex; flex-wrap: wrap; gap: 5px; }
+.ql-answered > span { opacity: .3; transition: opacity .2s, transform .25s; }
+.ql-answered > .is-done { opacity: 1; transform: translateY(-3px); }
+.ql-why { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+
+/* ---- Classement animé (mêmes lignes que `.quiz-board-row`) ------------------------ */
+.ql-board { margin-top: 26px; }
+.ql-board .quiz-board-list { --row: 48px; position: relative; display: block; height: calc(var(--rows) * var(--row)); overflow: hidden; }
+.ql-board .quiz-board-row { position: absolute; inset: 0 0 auto; height: calc(var(--row) - 8px); padding: 0 14px; transition: transform .6s cubic-bezier(.2, .8, .25, 1); }
+.ql-board .is-mine { z-index: 1; }
+.ql-board-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-board-name small { color: #fb923c; font-size: 12px; }
+.quiz-board-score { font-variant-numeric: tabular-nums; }
+.ql-up { color: #34d399; font-size: 12px; }
+
+/* ---- Podium ---------------------------------------------------------------------- */
+.ql-podium { list-style: none; margin: 24px auto 0; padding: 0; max-width: 540px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+.ql-step { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.ql-step--1 { --medal: var(--yellow); --h: 118px; --d: 1.2s; order: 2; }
+.ql-step--2 { --medal: #b6c2e2; --h: 86px; --d: .7s; order: 1; }
+.ql-step--3 { --medal: #e09a5c; --h: 64px; --d: .2s; order: 3; }
+.ql-step-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.ql-step-block { display: grid; align-content: start; justify-items: center; gap: 4px; width: 100%; height: var(--h); padding-top: 12px; background: var(--panel-2); border: 1px solid var(--line); border-top: 3px solid var(--medal); transform-origin: 50% 100%; animation: ql-rise .6s cubic-bezier(.2, .8, .25, 1) var(--d) both; }
+.ql-step-block b { font-size: 26px; line-height: 1; color: var(--ink); }
+.ql-step-block small { color: var(--muted); font-size: 13px; }
+.ql-step > .ql-avatar, .ql-step-name { animation: quiz-record-in .45s ease calc(var(--d) + .4s) both; }
+@keyframes ql-rise { from { transform: scaleY(0); } }
+.quiz-result-tier.ql-champion { color: var(--yellow-ink, var(--yellow)); overflow-wrap: anywhere; font-size: clamp(28px, 5vw, 50px); }
+
+.ql-champion--theme { text-transform: uppercase; }
+
+/* ---- Bannière de /quizz : la carte du quizz du jour, côté équipe ------------------- */
+/* Mêmes mesures que `.quiz-daily`, sans sa classe : elle désigne le quizz du
+   jour, et le site comme ses contrôles s'en servent pour le retrouver. */
+.ql-banner {
+  display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: center;
+  padding: 26px; margin-bottom: 26px;
+  background: linear-gradient(120deg, rgba(34, 211, 238, .08), rgba(124, 58, 237, .16)), var(--panel);
+  border: 1px solid rgba(168, 85, 247, .42);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  transition: border-color .2s, transform .2s;
+}
+.ql-banner:hover { border-color: rgba(168, 85, 247, .7); transform: translateY(-2px); }
+.ql-banner h2 { margin: 8px 0; font-size: clamp(22px, 3vw, 34px); line-height: 1.1; text-transform: uppercase; }
+.ql-banner p { color: var(--muted); }
+.ql-banner-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.ql-banner .arrow-link { color: var(--yellow-ink, var(--yellow)); }
+.ql-banner-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ql-banner-media span { display: grid; place-items: center; aspect-ratio: 16 / 11; font-size: 30px; background: var(--panel-2); border: 1px solid var(--line); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: transform .25s; }
+.ql-banner:hover .ql-banner-media span:nth-child(odd) { transform: translateY(-3px); }
+
+@media (max-width: 860px) {
+  .ql-banner { grid-template-columns: minmax(0, 1fr); }
+  .ql-banner-media { display: none; }
+  .ql-hub { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait) {
+  .ql-hub { grid-template-columns: minmax(0, 1fr); }
+  .ql-page--room { padding-top: 92px; }
+  .ql-page--room .quiz-header { margin-bottom: 14px; }
+  .ql-page .quiz-player-intro, .ql-page .quiz-result { padding: 22px 18px; }
+  .ql-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ql-theme .quiz-card-media { aspect-ratio: 3 / 1; font-size: 30px; }
+  .ql-theme:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ql-theme:last-child:nth-child(odd) .quiz-card-media { aspect-ratio: 7 / 1; }
+  .ql-play .quiz-choices { gap: 8px; }
+  .ql-page .quiz-timer { flex: 1 1 110px; }
+  .ql-page .quiz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ql-crowd { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+  .ql-board { margin-top: 18px; }
+  .ql-board .quiz-board-list { --row: 44px; }
+  .ql-banner { grid-template-columns: minmax(0, 1fr); }
+  .ql-banner-media { display: none; }
+  /* La bulle de messagerie du site occupe le coin : on lui laisse la place. */
+  .ql-reactions { flex-wrap: nowrap; gap: 5px; padding-right: 58px; }
+  .ql-reactions .quiz-joker { flex: 1; min-width: 0; padding: 7px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ql-page *, .ql-page *::before { animation: none !important; transition: none !important; }
+}

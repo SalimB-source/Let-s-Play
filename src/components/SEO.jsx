@@ -223,6 +223,11 @@ export const pageMeta = {
     description: 'Teste tes connaissances gaming : culture générale, rétro, souls-like, RPG, e-sport et studios. Un quizz du jour, des succès et de l’XP à gagner.',
     type: 'website',
   },
+  '/quizz/direct': {
+    title: 'Quizz en direct entre amis — Let’s Play',
+    description: 'Crée ta room, votez pour un thème et affrontez-vous en direct : un quizz multijoueur de 1 à 20 joueurs, avec podium et revanche.',
+    type: 'website',
+  },
   '/jeu': {
     title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
     description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
@@ -497,7 +502,8 @@ export function absoluteAsset(path) {
 export default function SEO() {
   const { pathname } = useLocation();
   const { lang } = useLanguage();
-  const key = routeAliases[pathname] || pathname;
+  // Une room est éphémère : pour les moteurs, c'est la page du quizz en direct.
+  const key = routeAliases[pathname] || (pathname.startsWith('/quizz/direct/') ? '/quizz/direct' : pathname);
   const baseMeta = pageMeta[key] || {
     title: `${SITE_NAME} — Gaming et pop culture`,
     description: 'Let’s Play, média gaming et pop culture en Algérie : actualités, tests, dossiers et événements.',

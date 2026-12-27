@@ -4418,6 +4418,9 @@ ligne du compte avec un `updated_at` récent.
 
 ## Quizz gaming, cinéma & pop culture et quizz du jour
 
+> **Quizz en direct** (`/quizz/direct`) : rooms de 1 à 20 joueurs, vote du thème,
+> podium. Règles, architecture et ajout de questions : `docs/quizz-en-direct.md`.
+
 Nouvelle section éditoriale : `/quizz` (grille + quizz du jour) et
 `/quizz/:slug` (partie, corrections, commentaires), alias anglais `/quiz` et
 `/quizzes`. Le rendu se replie sur `fr` tant qu'une traduction `en`/`ar` manque,

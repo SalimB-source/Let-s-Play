@@ -12,6 +12,12 @@ android/app/build/
 android/local.properties
 android/.idea/
 
+# Clés de signature : jamais dans ce dépôt, il est public.
+android/keystore/
+*.p12
+*.jks
+*.keystore
+
 # Harnais locaux jetables (rendus logiciels, vérifications headless)
 .cache/
 .venv/
