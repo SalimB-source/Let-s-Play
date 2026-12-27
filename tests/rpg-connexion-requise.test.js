@@ -7,16 +7,17 @@ import { createServer } from 'vite';
 
 const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
 
-test('la connexion précède toutes les routes du Sablier et ne concerne pas Vice City', () => {
-  for (const route of ['/jeu/sablier-de-bab-el', '/jeu/sablier-de-bab-el/defi', '/jeu/sablier-de-bab-el/defi/:code']) {
-    const ligne = main.split('\n').find((l) => l.includes(`path="${route}"`));
-    assert.match(ligne, /<RpgConnexionRequise><SessionSablier>/);
+test('le duel en ligne demande un compte, le solo accueille les visiteurs, Vice City n’est pas concerné', () => {
+  const ligneDe = (route) => main.split('\n').find((l) => l.includes(`path="${route}"`));
+  for (const route of ['/jeu/sablier-de-bab-el/defi', '/jeu/sablier-de-bab-el/defi/:code']) {
+    assert.match(ligneDe(route), /<RpgConnexionRequise><SessionSablier>/);
   }
+  assert.match(ligneDe('/jeu/sablier-de-bab-el'), /<RpgConnexionRequise invite><SessionSablier>/);
   const viceCity = main.split('\n').find((l) => l.includes('path="/jeu/vice-city-rush"'));
   assert.doesNotMatch(viceCity, /RpgConnexionRequise/);
 });
 
-test('le jeu attend une session réelle, puis s’ouvre sans redirection', async () => {
+test('en ligne, le jeu attend une session réelle, puis s’ouvre sans redirection', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
   try {
     const { default: Gate } = await vite.ssrLoadModule('/src/games/RpgConnexionRequise.jsx');
@@ -33,6 +34,56 @@ test('le jeu attend une session réelle, puis s’ouvre sans redirection', async
     assert.match(rendu({ loading: false, session: { user: { id: 'u1' } } }), /JEU DU SABLIER/);
     assert.doesNotMatch(rendu({ loading: false, session: { user: { id: 'u1' } } }), /rpg-desktop-login/);
   } finally { await vite.close(); }
+});
+
+test('en solo, un visiteur joue sans compte, peut s’inscrire en cours de partie et revenir au jeu', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { act } = await import('react');
+  const { createRoot } = await import('react-dom/client');
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/jeu/sablier-de-bab-el' });
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { default: Gate } = await vite.ssrLoadModule('/src/games/RpgConnexionRequise.jsx');
+    const { AuthContext } = await vite.ssrLoadModule('/src/auth/AuthContext.jsx');
+    const { useInviteSablier, inviteDejaVenu } = await vite.ssrLoadModule('/src/games/inviteSablier.js');
+    const vus = [];
+    const Jeu = () => {
+      const invite = useInviteSablier();
+      vus.push(invite);
+      return React.createElement('button', { 'data-jeu': true, onClick: () => invite?.ouvrirConnexion('signup') }, 'JEU');
+    };
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    const rendre = (auth) => act(async () => root.render(React.createElement(AuthContext.Provider, { value: auth },
+      React.createElement(Gate, { invite: true }, React.createElement(Jeu)))));
+    const cliquer = (selecteur) => act(async () => container.querySelector(selecteur).click());
+    try {
+      await rendre({ loading: true });
+      assert.equal(container.querySelector('[data-invite-jouer], [data-jeu]'), null, 'rien avant la restauration de session');
+      await rendre({ loading: false, session: null });
+      assert.equal(container.querySelector('[data-jeu]'), null);
+      assert.equal(container.querySelector('[data-invite-jouer]').textContent, 'Jouer mon premier duel');
+      await cliquer('[data-invite-connexion]');
+      assert.equal(container.querySelector('h1').textContent, 'Connexion');
+      await cliquer('[data-connexion-retour]');
+      await cliquer('[data-invite-jouer]');
+      assert.ok(container.querySelector('[data-jeu]'));
+      assert.deepEqual([vus.at(-1).premierDuel, vus.at(-1).entreeDirecte], [true, true]);
+      assert.equal(inviteDejaVenu(), true);
+      await cliquer('[data-jeu]');
+      assert.equal(container.querySelector('h1').textContent, 'Créer un compte');
+      await cliquer('[data-connexion-retour]');
+      assert.ok(container.querySelector('[data-jeu]'));
+      assert.equal(vus.at(-1).premierDuel, false, 'le retour ne relance pas le premier duel');
+      await rendre({ loading: false, session: { user: { id: 'u1' } } });
+      assert.ok(container.querySelector('[data-jeu]'));
+      assert.equal(vus.at(-1), null, 'un joueur connecté n’est plus un visiteur');
+      assert.equal(inviteDejaVenu(), false);
+    } finally { await act(async () => root.unmount()); }
+  } finally { await vite.close(); dom.window.close(); delete globalThis.window; delete globalThis.document; }
 });
 
 test('le cadre du site et le dock sont absents pendant la connexion du Sablier uniquement', async () => {

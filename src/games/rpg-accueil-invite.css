@@ -1,0 +1,25 @@
+/* Sur l'accueil du jeu : le compte, à côté des crédits. */
+.rpg-accueil__bandeau > .rpg-accueil__compte { margin-left: auto; margin-right: 10px; padding: 0 16px; min-height: 44px; font-size: max(13px, calc(18 * var(--u))); font-weight: 700; white-space: nowrap; }
+/* Sur téléphone, un visiteur n'a pas encore de nom : son portrait suffit et laisse la place. */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 540px) {
+  .rpg-accueil__bandeau:has(> .rpg-accueil__compte) .rpg-accueil__identite { display: none; }
+  .rpg-accueil__bandeau:has(> .rpg-accueil__compte) .rpg-accueil__profil { padding: 4px; }
+  .rpg-accueil__bandeau > .rpg-accueil__compte { margin: 0 auto 0 8px; padding: 0 12px; font-size: 13px; }
+}
+
+/* Accueil d'un visiteur sans compte, puis invitation à créer un compte en fin de duel. */
+.rpg-accueil-invite .rpg-desktop-login__btn { min-height: 48px; }
+.rpg-accueil-invite__version { min-height: 44px; justify-self: center; }
+
+.rpg-invite-compte {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 18px;
+  padding: 14px 16px; border: 1px solid #e1c38a66; border-radius: 10px; background: #17231f;
+}
+.rpg-battle .rpg-invite-compte p { margin: 0; color: #f6ecda; font-size: 16px; line-height: 1.35; }
+.rpg-battle .rpg-invite-compte p strong { display: block; color: #ffe3a0; font-size: 17px; }
+.rpg-battle .rpg-invite-compte button { flex: none; min-height: 44px; }
+@media (max-width: 520px) {
+  /* Sur une seule ligne, le bouton reste visible sans faire défiler la fiche. */
+  .rpg-invite-compte { padding: 10px 12px; }
+  .rpg-invite-compte p span { display: none; }
+}

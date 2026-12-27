@@ -26,7 +26,7 @@ export default function RpgAccueilVeillee({
   nomCompte, avatarId = null, barreXp, credits = 0, progression, derniereTour = null,
   indicationConquete, enLigne = false, texteEnLigne, cartesDuDeck = [], nomDuDeck = null,
   boostersOfferts = 0, cardArt, onReprendre = null, onCombattre, onNavigate, onVoix, onPlaySfx, children,
-  tourSemaine = null, etagesSemaine = [], onOuvrirTourSemaine,
+  tourSemaine = null, etagesSemaine = [], onOuvrirTourSemaine, onCreerCompte = null,
 }) {
   const combat = useMemo(() => prochainCombat(progression, derniereTour), [progression, derniereTour]);
   const { tour, etage, rang, total, vaincus, revanche } = combat;
@@ -89,6 +89,9 @@ export default function RpgAccueilVeillee({
             <span className="rpg-accueil__xp"><i style={{ width: `${barreXp?.percent ?? 0}%` }} /></span>
           </span>
         </button>
+        {onCreerCompte && (
+          <button type="button" className="rpg-accueil__compte" data-accueil-compte onClick={onCreerCompte}>Créer un compte</button>
+        )}
         <button type="button" className="rpg-accueil__bourse" onClick={() => onNavigate('souk')} aria-label={`Ouvrir le Souk — ${creditsLisible(credits)} crédits`}>
           <RpgCreditIcon />
           <span data-accueil-credits={credits}>{creditsLisible(credits)}</span>

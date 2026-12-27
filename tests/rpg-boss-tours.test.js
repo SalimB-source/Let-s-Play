@@ -247,8 +247,8 @@ test('l’arrivée du Sablier blesse et gèle toutes les créatures adverses', (
 });
 
 test('l’escorte d’un boss naît sous son aura', () => {
-  const attendus = { 'sphinx-du-zenith': ['guepard', 3, 2], 'shogun-de-cendre': ['samourai-du-daimyo', 3, 1],
-    'pharaon-sans-coeur': ['shabti', 1, 3], 'babel-la-tour-vivante': ['chien-de-sable', 3, 3], 'amiral-des-noyes': ['corsaire', 3, 1] };
+  const attendus = { 'sphinx-du-zenith': ['guepard', 2, 2], 'shogun-de-cendre': ['samourai-du-daimyo', 2, 1],
+    'pharaon-sans-coeur': ['shabti', 1, 3], 'babel-la-tour-vivante': ['chien-de-sable', 2, 2], 'amiral-des-noyes': ['corsaire', 3, 1] };
   for (const [id, [jeton, atk, pv]] of Object.entries(attendus)) {
     const duel = tourSorcier({ sorcierBoss: id });
     Object.assign(duel.sorcier, { or: RPG_BOSS_COUT, etalNiveau: RPG_ETAL_NIVEAU_MAX });

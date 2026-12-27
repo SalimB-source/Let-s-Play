@@ -23,6 +23,8 @@
 .moba__hand .moba__card[aria-disabled="true"] { cursor: help; filter: brightness(.65); }
 @media (max-height: 500px) {
   .rpg-aide-main { top: max(46px, env(safe-area-inset-top, 0px)); width: min(380px, calc(100% - 24px)); }
+  /* Une consigne permanente ne couvre ni les PV du gardien ni sa Structure. */
+  .rpg-aide-main.is-conseil { top: max(6px, env(safe-area-inset-top, 0px)); width: min(290px, calc(100% - 24px)); }
   .rpg-aide-main__contenu { padding: 7px 12px; gap: 2px; font-size: 12px; }
 }
 /* Sur téléphone haut, conserver les réserves du bandeau adverse visibles. */

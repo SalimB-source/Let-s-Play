@@ -14,7 +14,7 @@ const ltr = (text) => `\u2066${text}\u2069`;
 
 export const legalContent = {
   fr: {
-    contact: 'Nous écrire', updated: 'Mis à jour le 22 décembre 2026',
+    contact: 'Nous écrire', updated: 'Mis à jour le 27 décembre 2026',
     notice: {
       title: 'Mentions légales',
       sections: [
@@ -33,6 +33,7 @@ export const legalContent = {
         ['Qui est responsable', [`${PUBLISHER} est responsable des données collectées sur letsplay-dz.com. Contact : ${LEGAL_CONTACT}`]],
         ['Ce que nous collectons', [
           'Sans compte : tu peux lire le site sans t’inscrire. Nous comptons le nombre de vues de chaque article, sans l’associer à ton identité.',
+          'Dans Le Sablier : nous comptons les grandes étapes (premier duel, tutoriel, retour dans le jeu) et les erreurs techniques, sans ton nom, ton compte ni numéro d’appareil. Si ton navigateur demande à ne pas être pisté, rien n’est compté.',
           'Avec un compte : ton adresse e-mail, ton pseudo, ton avatar et ton mot de passe, que nous ne pouvons pas lire. Si tu passes par Google, nous recevons ton e-mail et les informations de base de ton profil.',
           'Selon ton usage : commentaires, réactions, groupes, amis, messages privés, signalements, résultats de quizz et progression dans les jeux.',
           'Appels vocaux et vidéo : le micro et la caméra ne s’activent qu’avec ton autorisation.',
@@ -54,7 +55,7 @@ export const legalContent = {
     signup: 'En créant un compte, tu confirmes avoir lu notre', signupLink: 'politique de confidentialité',
   },
   en: {
-    contact: 'Contact us', updated: 'Updated 22 December 2026',
+    contact: 'Contact us', updated: 'Updated 27 December 2026',
     notice: {
       title: 'Legal notice',
       sections: [
@@ -73,6 +74,7 @@ export const legalContent = {
         ['Who is responsible', [`${PUBLISHER} is responsible for the data collected on letsplay-dz.com. Contact: ${LEGAL_CONTACT}`]],
         ['What we collect', [
           'Without an account: you can read the site without signing up. We count the views of each article without linking them to your identity.',
+          'In Le Sablier: we count the main steps (first duel, tutorial, coming back to the game) and technical errors, without your name, account or any device number. If your browser asks not to be tracked, nothing is counted.',
           'With an account: your email address, gamertag, avatar and password, which we cannot read. If you sign in with Google, we receive your email and basic profile information.',
           'Depending on what you use: comments, reactions, groups, friends, private messages, reports, quiz results and game progress.',
           'Voice and video calls: the microphone and camera only turn on with your permission.',
@@ -94,7 +96,7 @@ export const legalContent = {
     signup: 'By creating an account, you confirm that you have read our', signupLink: 'privacy policy',
   },
   ar: {
-    contact: 'راسلنا', updated: 'آخر تحديث: 22 ديسمبر 2026',
+    contact: 'راسلنا', updated: 'آخر تحديث: 27 ديسمبر 2026',
     notice: {
       title: 'إشعار قانوني',
       sections: [
@@ -113,6 +115,7 @@ export const legalContent = {
         ['المسؤول عن البيانات', [`${PUBLISHER} مسؤولة عن البيانات المجموعة على letsplay-dz.com. للتواصل: ${LEGAL_CONTACT}`]],
         ['ما الذي نجمعه', [
           'دون حساب: يمكنك قراءة الموقع دون تسجيل. نحسب عدد مشاهدات كل مقال دون ربطها بهويتك.',
+          'في لعبة Le Sablier: نحسب المراحل الرئيسية (أول مبارزة، الدرس التعليمي، العودة إلى اللعبة) والأخطاء التقنية، دون اسمك أو حسابك أو أي رقم لجهازك. إذا طلب متصفحك عدم التتبع، فلا نحسب شيئًا.',
           'مع حساب: بريدك الإلكتروني واسمك المستعار وصورتك وكلمة المرور التي لا يمكننا قراءتها. إذا سجّلت الدخول عبر Google، نستلم بريدك ومعلومات ملفك الأساسية.',
           'حسب استخدامك: التعليقات والتفاعلات والمجموعات والأصدقاء والرسائل الخاصة والبلاغات ونتائج الاختبارات والتقدم في الألعاب.',
           'المكالمات الصوتية والمرئية: لا يعمل الميكروفون والكاميرا إلا بإذنك.',

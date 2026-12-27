@@ -171,6 +171,10 @@ import './rpg-duel-disposition-pc.css';
 // La matière des barres de vie et des portraits, sans rien placer.
 import './rpg-vie-dark-fantasy.css';
 import RpgAccueilVeillee from './RpgAccueilVeillee.jsx';
+import RpgInviteCompte from './RpgInviteCompte.jsx';
+import { useInviteSablier } from './inviteSablier.js';
+import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel } from './rpgPremierDuel.js';
+import { mesurer } from './sablierMesure.js';
 import './rpg-interface-moderne.css';
 // L'habillage de la barre passe après le thème, sans toucher à sa disposition.
 import './rpg-navigation-relief.css';
@@ -5021,7 +5025,7 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
-function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, tourARouvrirId = null, onLireSceneConquete, onChoisirTourConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
+function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, tourARouvrirId = null, onLireSceneConquete, onChoisirTourConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut, onCreerCompte = null }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire);
   const offreActive = offreLancementActive(portefeuille);
@@ -5542,6 +5546,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             tourSemaine={tourSemaine}
             etagesSemaine={etagesSemaine}
             onOuvrirTourSemaine={ouvrirTourSemaine}
+            onCreerCompte={onCreerCompte}
           >
             {/* Les quêtes du jour gardent leurs coffres, leurs jalons et leurs gestes. */}
             <RpgQuetesDuJour
@@ -6631,6 +6636,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const desktopMode = typeof window !== 'undefined' && Boolean(window.letsPlayDesktop);
   const desktopAccount = authContext?.session?.user ?? null;
   const onSignOut = authContext?.signOut;
+  // Présent pour un visiteur sans compte, sur la route solo seulement.
+  const invite = useInviteSablier();
   const [nomProfilJoueur, setNomProfilJoueur] = useState(() => profileNameFallback(authUser));
   useEffect(() => {
     let vivant = true;
@@ -7627,6 +7634,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
   const terminerTutoriel = () => {
     if (tutorielActif && tutorielCourant) {
+      mesurer('tutoriel_fin');
       const gain = reclamerTutoriel(tutorielCourant.id, tutorielCourant.reward);
       if (gain > 0) setRecompenseTutoriel({ gain, token: Date.now() });
     }
@@ -8692,7 +8700,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       rng,
     });
     if (deckEssai) duelRef.current.essaiDeckId = deckEssai.id;
+    if (!reprise && !modeTutoriel && estPremierDuel(etageCourant?.id, progressionHistoireRef.current)) {
+      preparerPremierDuel(duelRef.current);
+      mesurer('premier_duel_debut');
+    }
     if (modeTutoriel) {
+      mesurer('tutoriel_debut');
       preparerDuelTutoriel(duelRef.current, tutoriel);
       appliquerManaInitialTutoriel(duelRef.current, tutoriel);
     }
@@ -8892,6 +8905,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         : 'egalite')
     : null;
   const vainqueur = vainqueurPvp ?? (duel ? rpgVainqueur(duel) : null);
+  useEffect(() => {
+    if (!vainqueur || modePvp || tutorielActif) return;
+    mesurer('duel_fini');
+    if (duelRef.current?.premierDuel) mesurer(vainqueur === 'joueur' ? 'premier_duel_gagne' : 'premier_duel_perdu');
+  }, [vainqueur, modePvp, tutorielActif]);
   const duelSauve = useDuelSauve({
     duel, vainqueur, ecran, suivi: !modePvp && !tutorielActif, repos: !phase && !cibleEnCours && !combatEntrant,
     etageId: histoireEtageId, deckId: deckDuelId, plateauId, plateauAdverseId,
@@ -9708,6 +9726,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setDialogueGardien(null);
     demarrerEtage(fiche.etage.id);
   };
+  // Un visiteur arrive pour jouer : son premier duel s'ouvre seul, une fois,
+  // sans la conversation du gardien. Une partie commencée garde l'accueil.
+  const premierDuelLanceRef = useRef(false);
+  useEffect(() => {
+    if (!invite?.premierDuel || premierDuelLanceRef.current || modePvp || !accueilPret || bienvenueActive) return;
+    premierDuelLanceRef.current = true;
+    if (duelRef.current || duelSauve || !estPremierDuel(PREMIER_DUEL.etageId, progressionHistoireRef.current)) return;
+    const demande = { ...etageJouableParId(PREMIER_DUEL.etageId), ecran };
+    preparationEtageRef.current = demande;
+    setPreparationEtage(demande);
+  });
   const dialogueAvantDuel = <RpgDialogueGardien demande={dialogueGardien} onCombattre={combattreGardien}
     onAnnuler={() => setDialogueGardien(null)} onReplique={() => jouerSfx('select')} />;
   const terminerPreparationEtage = (demande) => {
@@ -9970,6 +9999,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           desktopMode={desktopMode}
           desktopAccount={desktopAccount}
           onSignOut={onSignOut}
+          onCreerCompte={invite ? () => invite.ouvrirConnexion('signup') : null}
         />
         {/* Le premier choix se fait à l'accueil, avant toute partie. Les cartes
             et leur deck sont rangés ensemble, puis sélectionnés immédiatement. */}
@@ -15157,6 +15187,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     : poseEnCours ? 'La créature rejoindra automatiquement son groupe centré.'
     : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
     : inviteActionJoueur?.texte;
+  const consignePremierDuel = duel.premierDuel && !aideMainActive && !vainqueur && !annonceTour && !carteEnVol ? conseilPremierDuel({
+    monTour: monTour && !duel.annonce && !combatEntrant,
+    champVide: !duel.joueur.creatures.some((e) => ['creature', 'hero'].includes(cardById(e.carteId)?.kind)),
+    peutAcheter: duel.joueur.main.some((id) => ['creature', 'hero'].includes(cardById(id)?.kind) && !raisonIndisponible(cardById(id))),
+    peutAttaquer: !duel.premierTour && !attaqueJouee && duel.joueur.creatures.some((e) => rpgPeutAttaquer(e)),
+    cibles: phase && attaquants.length ? choixIndividuel : null,
+    menuOuvert: duel.joueur.creatures.some((e) => e.id === menuEffetEntiteId && rpgPeutAttaquer(e)),
+    voieLibre: duel.joueur.creatures.some((e) => rpgPeutAttaquer(e)
+      && ((choix) => choix.directe && !choix.cibles.length)(rpgCiblesIndividuellesClassique(duel, 'joueur', e.id))),
+    peutAmeliorer: !rpgRefusAmeliorerStructure(duel, 'joueur'),
+    niveauSuivant: rpgNiveauStructure(duel.joueur.structure) + 1,
+    pvGardien: duel.sorcier.pv,
+  }) : null;
   const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
   const entiteExpliquee = monTour && !vainqueur && !aideMainActive && !raisonMain && !cibleEnCours && !activationEnCours && !sacrificeEnCours
     ? duel.joueur.creatures.find(e => e.id === creatureExpliquee) : null;
@@ -15514,7 +15557,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
         {/* Pour une zone, le bandeau guide seul : la bulle couvrirait les rangées à choisir. */}
         <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
-          instruction={zoneSortEnCours ? null : instructionMain} annulable={aideMainActive} />
+          instruction={zoneSortEnCours ? null : instructionMain ?? consignePremierDuel} conseil={!instructionMain && Boolean(consignePremierDuel)} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
         {/* Les sorts joués s'annoncent aux lecteurs d'écran, sans fiche sur le plateau. */}
         {(sortJoue || sortJoueSorcier) && (
@@ -16913,6 +16956,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
                 ascension={resumeFin} actions={actionsFin}>
                 {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}
+                {invite && !modePvp && <RpgInviteCompte victoire={victoire} onCreer={() => invite.ouvrirConnexion('signup')} />}
                 {illustrationsFin}
                 {bilanFin}
               </RpgFicheVictoire>

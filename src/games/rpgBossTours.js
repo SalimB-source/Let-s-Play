@@ -50,7 +50,9 @@ const aura = (atk, def) => ({ type: 'buff-autres', atk, def, camps: 'camp' });
  * voisines, celles que son aura renforce. */
 const escorte = (jeton) => ({ type: 'jetons', jeton, nombre: 2, prioriteGaucheDroite: true });
 
-/** De la première tour à la dernière : les statistiques montent avec elles. */
+/** De la première tour à la dernière : les statistiques montent avec elles.
+ * Aura et effet activé du Sphinx, du Shogun, du Roi et de Babel sont réglés sur
+ * les victoires mesurées par `npm run mesure:tours` (dossier 33, partie 6). */
 export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-des-listes', {
     id: 'titan-des-heures', name: 'Le Titan des Heures', element: 'braise', atk: 5, def: 10,
@@ -72,10 +74,10 @@ export const RPG_BOSS_CARTES = Object.freeze([
     id: 'sphinx-du-zenith', name: 'Le Sphinx du Zénith', element: 'sable', atk: 5, def: 11,
     contreAttaque: true,
     arrivee: escorte('guepard'),
-    aura: aura(1, 1),
-    activation: surCreature('Question du Zénith', { type: 'degats', amount: 5, etourdissement: true }),
+    aura: aura(0, 1),
+    activation: surCreature('Question du Zénith', { type: 'degats', amount: 3, etourdissement: true }),
     typeLine: 'Créature légendaire — Boss · Sphinx',
-    text: 'Défenseur. Contre-attaque. Quand le Sphinx arrive : il crée deux créatures-jetons « Guépard » 2/1 avec Rapidité. Aura — Vos créatures adjacentes gagnent +1/+1 tant qu’il est en jeu.',
+    text: 'Défenseur. Contre-attaque. Quand le Sphinx arrive : il crée deux créatures-jetons « Guépard » 2/1 avec Rapidité. Aura — Vos créatures adjacentes gagnent +0/+1 tant qu’il est en jeu.',
     flavor: 'Il ne pose qu’une question, et le soleil répond avant vous.',
   }),
   boss('tour-des-abysses', {
@@ -108,10 +110,10 @@ export const RPG_BOSS_CARTES = Object.freeze([
     id: 'shogun-de-cendre', name: 'Le Shogun de cendre', element: 'braise', atk: 6, def: 11,
     contreAttaque: true,
     arrivee: escorte('samourai-du-daimyo'),
-    aura: aura(2, 0),
-    activation: surCreature('Lame du Mont Ardent', { type: 'degats', amount: 8 }),
+    aura: aura(1, 0),
+    activation: surCreature('Lame du Mont Ardent', { type: 'degats', amount: 4 }),
     typeLine: 'Créature légendaire — Boss · Samouraï',
-    text: 'Défenseur. Contre-attaque. Quand le Shogun arrive : il crée deux créatures-jetons « Samouraï » 1/1. Aura — Vos créatures adjacentes gagnent +2/+0 tant qu’il est en jeu.',
+    text: 'Défenseur. Contre-attaque. Quand le Shogun arrive : il crée deux créatures-jetons « Samouraï » 1/1. Aura — Vos créatures adjacentes gagnent +1/+0 tant qu’il est en jeu.',
     flavor: 'Il est mort sous le Mont Ardent. Le Mont Ardent s’est relevé avec lui.',
   }),
   boss('tour-de-la-necropole', {
@@ -127,10 +129,10 @@ export const RPG_BOSS_CARTES = Object.freeze([
   boss('tour-du-corbeau', {
     id: 'roi-des-neuf-nuits', name: 'Le Roi des neuf nuits', element: 'tenebres', atk: 7, def: 13,
     malediction: { atk: 2, def: 0 },
-    arrivee: { type: 'transfert', amount: 5 },
-    activation: { nom: 'Nuée de corbeaux', cible: 'aucune', effet: { type: 'transfert', amount: 5 } },
+    arrivee: { type: 'transfert', amount: 3 },
+    activation: { nom: 'Nuée de corbeaux', cible: 'aucune', effet: { type: 'transfert', amount: 3 } },
     typeLine: 'Créature légendaire — Boss · Corbeau',
-    text: 'Défenseur. Malédiction 2. Quand le Roi arrive : le sorcier adverse perd 5 PV et le sien en gagne 5.',
+    text: 'Défenseur. Malédiction 2. Quand le Roi arrive : le sorcier adverse perd 3 PV et le sien en gagne 3.',
     flavor: 'Quand il ouvre les ailes, la dixième nuit commence.',
   }),
   boss('tour-du-sablier-renverse', {
@@ -153,10 +155,10 @@ export const RPG_BOSS_CARTES = Object.freeze([
     id: 'babel-la-tour-vivante', name: 'Babel, la Tour vivante', element: 'sable', atk: 7, def: 15,
     tenacite: true,
     arrivee: escorte('chien-de-sable'),
-    aura: aura(2, 2),
+    aura: aura(1, 1),
     activation: surToutes('Effondrement de Babel', { amount: 2, soinAllies: 4 }),
     typeLine: 'Créature légendaire — Boss · Tour',
-    text: 'Défenseur. Tenacité. Quand Babel arrive : elle crée deux créatures-jetons « Chien de sable » 1/1 avec Rapidité. Aura — Vos créatures adjacentes gagnent +2/+2 tant qu’elle est en jeu.',
+    text: 'Défenseur. Tenacité. Quand Babel arrive : elle crée deux créatures-jetons « Chien de sable » 1/1 avec Rapidité. Aura — Vos créatures adjacentes gagnent +1/+1 tant qu’elle est en jeu.',
     flavor: 'Vous pensiez monter ses étages. Vous grimpiez le long de sa gorge.',
   }),
 ]);

@@ -11,6 +11,7 @@ import {
   lirePreferencesSonoresRpg,
   reprendreThemePrincipal,
 } from './rpgPlateauMusic.js';
+import { useInviteSablier } from './inviteSablier.js';
 import './rpg-desktop-login.css';
 
 /**
@@ -88,8 +89,8 @@ function DesktopAccountBar() {
   );
 }
 
-export function LoginForm({ onOffline, connexionObligatoire = false }) {
-  const [mode, setMode] = useState('signin');
+export function LoginForm({ onOffline, connexionObligatoire = false, modeInitial = 'signin', onRetour = null, libelleRetour = 'Retour' }) {
+  const [mode, setMode] = useState(modeInitial);
   const [gamertag, setGamertag] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [email, setEmail] = useState('');
@@ -297,7 +298,9 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
         <h1 className="rpg-desktop-login__titre">{mode === 'signup' ? 'Créer un compte' : mode === 'forgot' ? 'Mot de passe oublié' : 'Connexion'}</h1>
         <p className="rpg-desktop-login__accroche">
           {connexionObligatoire
-            ? 'Utilise ton compte Let’s Play pour retrouver tes decks, ta collection et ta progression.'
+            ? mode === 'signup' && onRetour
+              ? 'La partie commencée sur cet appareil rejoindra ton nouveau compte.'
+              : 'Utilise ton compte Let’s Play pour retrouver tes decks, ta collection et ta progression.'
             : "Connecte-toi avec ton compte Let's Play pour retrouver tes decks, ta collection et ta progression. Pas encore de compte ? Crée-le sur le site en un clic."}
         </p>
 
@@ -446,6 +449,8 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
           </div>
         </form>
 
+        {onRetour && <button type="button" className="rpg-desktop-login__lien" data-connexion-retour onClick={onRetour} disabled={busy}>← {libelleRetour}</button>}
+
         {!connexionObligatoire && <p className="rpg-desktop-login__pied">
           Tes identifiants sont ceux du site Let's Play. En t’inscrivant tu quittes l’app et
           reviens te connecter ici une fois ton compte confirmé.
@@ -460,6 +465,8 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
 }
 
 export default function RpgDesktopLogin({ children }) {
+  // Un visiteur a déjà choisi de jouer sans compte à la porte du Sablier.
+  const invite = useInviteSablier();
   const [horsLigne, setHorsLigne] = useState(false);
   const monteRef = useRef(true);
   const themeRef = useRef(null);
@@ -493,7 +500,7 @@ export default function RpgDesktopLogin({ children }) {
   const isDemo = auth?.isDemo;
   const connecte = Boolean(session?.user) || (Boolean(user) && !isDemo && Boolean(session));
   const estConnecte = Boolean(session?.user) || connecte;
-  const afficheConnexion = Boolean(auth && estDesktop && !horsLigne && !loading && !estConnecte);
+  const afficheConnexion = Boolean(auth && !invite && estDesktop && !horsLigne && !loading && !estConnecte);
 
   useEffect(() => {
     if (!afficheConnexion) return undefined;
@@ -518,7 +525,7 @@ export default function RpgDesktopLogin({ children }) {
     };
   }, [afficheConnexion]);
 
-  if (!auth) return children;
+  if (!auth || invite) return children;
 
   // Non-desktop : laisser passer
   if (!estDesktop) return children;
