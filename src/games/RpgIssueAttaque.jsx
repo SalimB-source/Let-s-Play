@@ -1,3 +1,4 @@
+import { nommerEtats } from './rpgApercuAttaque.js';
 import './rpg-issue-attaque.css';
 
 const Crane = () => <svg className="rpg-issue__crane" viewBox="0 0 24 24" focusable="false">
@@ -5,11 +6,18 @@ const Crane = () => <svg className="rpg-issue__crane" viewBox="0 0 24 24" focusa
 </svg>;
 
 /** La créature visée, ou son attaquant, telle qu'elle sortira du combat : ses
- * chiffres sont déjà ceux d'après ; ici, le crâne et le filtre rouge si elle meurt. */
+ * chiffres et ses états (gel, poison…) sont déjà ceux d'après ; ici, leur nom,
+ * et le crâne avec le filtre rouge si elle meurt. */
 export function RpgApresCombat({ etat }) {
-  if (!etat || !(etat.meurt || etat.incertain)) return null;
+  if (!etat) return null;
+  const { gagnes = [], possibles = [] } = etat;
+  if (!etat.meurt && !etat.incertain && !gagnes.length) return null;
   return <span className={`rpg-apres-combat${etat.meurt ? ' is-mort' : ''}`} aria-hidden="true">
-    {etat.meurt && <Crane />}{etat.incertain && <sup>?</sup>}
+    {etat.meurt && <Crane />}{etat.incertain && !possibles.length && <sup>?</sup>}
+    {(gagnes.length > 0 || possibles.length > 0) && <span className="rpg-apres-combat__etats">
+      {nommerEtats(gagnes).map((nom) => <b key={nom}>{nom}</b>)}
+      {nommerEtats(possibles).map((nom) => <b key={nom} className="is-possible">{nom} ?</b>)}
+    </span>}
   </span>;
 }
 
@@ -19,6 +27,7 @@ export default function RpgIssueAttaque({ issue }) {
   if (issue.fatal) return <span className="rpg-issue is-fatal" data-issue="fatal" aria-hidden="true"><b>Coup fatal</b></span>;
   return <span className="rpg-issue" data-issue={issue.tue ? 'tue' : 'blesse'} aria-hidden="true">
     <b className={issue.tue ? 'is-mort' : ''}>{issue.tue ? <Crane /> : issue.degats ? `−${issue.degats}` : '0'}{issue.incertain && <sup>?</sup>}</b>
+    {issue.cible?.gagnes.length > 0 && <small>{nommerEtats(issue.cible.gagnes).join(' · ')}</small>}
     {(issue.meurt || issue.riposte > 0) && <small className={issue.meurt ? 'is-mort' : ''}>Riposte {issue.meurt ? <Crane /> : `−${issue.riposte}`}</small>}
   </span>;
 }

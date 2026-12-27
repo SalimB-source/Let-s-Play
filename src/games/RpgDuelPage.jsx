@@ -3201,7 +3201,7 @@ export function TableCard({
   statutDefenseur = null,
   // Issue annoncée de l'attaque en préparation (`rpgApercuAttaque.js`).
   issueAttaque = null,
-  // La carte telle qu'elle sortira du combat visé : { atk, pv, meurt, incertain }.
+  // La carte telle qu'elle sortira du combat visé (`rpgApercuAttaque.js`).
   apresCombat = null,
   // La créature peut être tirée vers sa cible (`rpgGlisserAttaque.js`).
   glisseAttaque = false,
@@ -3255,7 +3255,9 @@ export function TableCard({
     ? [entite.protection.contre].flat(Infinity).filter(Boolean)
       .map((couleur) => ELEMENT_LABELS[couleur] ?? couleur).join(' et ')
     : null;
-  const gelee = !estSite && (entite.gelToursRestants ?? 0) > 0;
+  // Gel, poison, bouclier… : ceux d'après le combat visé, sinon ceux du moteur.
+  const entiteVisible = apresCombat?.entite ?? entite;
+  const gelee = !estSite && (entiteVisible.gelToursRestants ?? 0) > 0;
   const etatAction = !moba && !estSite && !reserveAscension && !ascensionSelection && cote === 'joueur'
     ? etatActionCreature(entite, { peutAttaquer: rpgPeutAttaquer(entite), actionLegale: pretAAgir === true, monTour: playerTurn }) : null;
   const armure = armureArme(entite);
@@ -3415,8 +3417,8 @@ export function TableCard({
         lienActif ? 'is-lien-actif' : '',
         entite.envol ? 'is-envol' : '',
         entite.infiltration ? 'has-infiltration' : '',
-        (entite.bouclier ?? 0) > 0 || entite.bouclierLumiere ? 'has-bouclier' : '',
-        entite.bouclierLumiere ? 'has-bouclier-lumiere' : '',
+        (entiteVisible.bouclier ?? 0) > 0 || entiteVisible.bouclierLumiere ? 'has-bouclier' : '',
+        entiteVisible.bouclierLumiere ? 'has-bouclier-lumiere' : '',
         armes.length > 0 ? 'has-arme' : '',
         carte?.resonance ? 'has-resonance' : '',
         carte?.aura ? 'has-aura' : '',
@@ -3509,14 +3511,14 @@ export function TableCard({
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
       data-bouclier={(entite.bouclier ?? 0) > 0 ? entite.bouclier : undefined}
-      data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
+      data-bouclier-lumiere={entiteVisible.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
         ...Object.fromEntries(['id', 'carteId', 'niveauEvolution', 'niveauStructure', 'coutBonusArme', 'coupCritique', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'defenseurSuspendu', 'silence', 'defenseurSuspenduProchainTour', 'volDeVieAccordeProchainTour', 'envolAccordeProchainTour', 'bonusDefAccordeProchainTour', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'esquiveChanceSite', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poisonAccorde', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'etourdissementToursRestants', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'activationRechargeToursRestants', 'activationArmeUtilisee', 'activationArmeRechargeToursRestants', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
-      data-etourdie={estEtourdie(entite) ? 'true' : undefined}
+      data-etourdie={estEtourdie(entiteVisible) ? 'true' : undefined}
       data-furie-declenchee={entite.furieDeclenchee ? 'true' : undefined}
       data-furie-atk={entite.furieDeclenchee ? entite.atk : undefined}
       data-furie-def={entite.furieDeclenchee ? entite.pv : undefined}
@@ -3592,15 +3594,15 @@ export function TableCard({
         <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table chrome={!reserveAscension} />
       </>}
       {/* La spirale violette d’une créature étourdie passe devant celle-ci. */}
-      {malInvocation && !estEtourdie(entite) && <RpgSpiraleSommeil />}
+      {malInvocation && !estEtourdie(entiteVisible) && <RpgSpiraleSommeil />}
       {moba && <span className="moba__sr-only">{nom}</span>}
       {ascensionSelection?.eligible && <span className="rpg-ascension-material-mark" aria-hidden="true">
         <b>{ascensionSelection.numero || '+'}</b><span>Coût <strong>{ascensionSelection.cout}</strong></span>
       </span>}
       {sortBloqueParBouclier && <span className="rpg-card__avertissement-bouclier" aria-hidden="true">Sort bloqué</span>}
       {entite.furieDeclenchee && <VignetteFurie />}
-      {((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && (
-        <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />
+      {((entiteVisible.bouclier ?? 0) > 0 || entiteVisible.bouclierLumiere) && (
+        <EgideBouclier montant={entiteVisible.bouclier ?? 0} lumiere={Boolean(entiteVisible.bouclierLumiere)} />
       )}
       {protectionActive && (
         <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />
@@ -3626,7 +3628,7 @@ export function TableCard({
           « glitch » par salves (tranches décalées, aberration chromatique). */}
       {entite.infiltration && <RpgInfiltrationGlitch src={siteCube ? null : artTable} />}
       {blessee && <span className="rpg-card__blood" aria-hidden="true" />}
-      {!estSite && <RpgAfflictionsVisuelles entite={entite} />}
+      {!estSite && <RpgAfflictionsVisuelles entite={entiteVisible} />}
       {!estSite && <RpgTicsAfflictions effets={ticsAfflictionsFx} />}
       {!estSite && <RpgRetourTenacite effet={retourTenaciteFx} />}
       {!estSite && <RpgEnvolTransition effet={envolTransitionFx} />}

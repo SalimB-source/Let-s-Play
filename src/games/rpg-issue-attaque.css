@@ -53,6 +53,9 @@
 .rpg-apres-combat.is-mort { background: #c4120f8c; box-shadow: inset 0 0 0 2px #ff5a45; }
 .rpg-apres-combat .rpg-issue__crane { width: 46%; height: auto; margin-bottom: 18%; filter: drop-shadow(0 2px 5px #000c); }
 .rpg-apres-combat sup { position: absolute; top: 8%; right: 8%; padding: 2px 6px; border-radius: 99px; background: #10151cf0; font-size: 13px; }
+.rpg-apres-combat__etats { position: absolute; top: 34%; display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 98%; }
+.rpg-apres-combat__etats b { padding: 3px 7px; border-radius: 99px; background: #10151cf0; font-size: 11px; white-space: nowrap; box-shadow: 0 2px 6px #000b; }
+.rpg-apres-combat__etats .is-possible { color: #d9cdb8; font-weight: 600; }
 .rpg-card[data-apres-combat] > .rpg-priorite-defenseur > span,
 .rpg-card[data-apres-combat] > .rpg-signal-action { display: none; }
 @media (min-width: 1100px) and (min-height: 600px) {

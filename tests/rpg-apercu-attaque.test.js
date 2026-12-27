@@ -26,8 +26,10 @@ function partie({ attaquant = {}, cible = null } = {}) {
 test('l’issue annonce les dégâts et la riposte sans toucher au duel', () => {
   const { d, a, c } = partie({ cible: { atk: 1 } });
   const avant = JSON.stringify(d);
-  assert.deepEqual(prevoirAttaque(d, 'joueur', a.id, c.id), { degats: 2, tue: false, riposte: 1, meurt: false, fatal: false,
-    cible: { atk: 1, pv: 3, meurt: false }, attaquant: { atk: 2, pv: 4, meurt: false }, incertain: false });
+  const { cible, attaquant, ...issue } = prevoirAttaque(d, 'joueur', a.id, c.id);
+  assert.deepEqual(issue, { degats: 2, tue: false, riposte: 1, meurt: false, fatal: false, incertain: false });
+  assert.deepEqual([cible.atk, cible.pv, cible.meurt, cible.gagnes], [1, 3, false, []]);
+  assert.deepEqual([attaquant.atk, attaquant.pv, attaquant.meurt, attaquant.gagnes], [2, 4, false, []]);
   assert.equal(JSON.stringify(d), avant);
 });
 
@@ -57,6 +59,28 @@ test('le coup fatal n’est annoncé que s’il gagne le duel', () => {
   assert.equal(issues.get(CIBLE_SORCIER).fatal, true);
 });
 
+test('le poison et le gel posés par l’attaque sont annoncés sans toucher au duel', () => {
+  const poison = partie({ attaquant: { carteId: 'scorpion-du-seuil' }, cible: { atk: 1 } });
+  const avant = JSON.stringify(poison.d);
+  const issue = prevoirAttaque(poison.d, 'joueur', poison.a.id, poison.c.id);
+  assert.deepEqual(issue.cible.gagnes, ['poison']);
+  assert.equal(issue.cible.entite.poison.toursRestants, 2);
+  assert.match(decrireIssue(issue), /Cible : Poison\./);
+  assert.equal(JSON.stringify(poison.d), avant);
+
+  const gel = partie({ attaquant: { carteId: 'archere-viking-du-givre' }, cible: { atk: 1 } });
+  const possible = prevoirAttaque(gel.d, 'joueur', gel.a.id, gel.c.id);
+  assert.deepEqual([possible.cible.gagnes, possible.cible.possibles, possible.incertain], [[], ['gel'], true]);
+  assert.match(decrireIssue(possible), /peut-être : Gel/);
+});
+
+test('un état déjà présent n’est pas annoncé, et un défenseur peut empoisonner l’attaquant', () => {
+  const { d, a, c } = partie({ cible: { carteId: 'scorpion-du-seuil', atk: 1, poison: { degats: 1, toursRestants: 1 } } });
+  const issue = prevoirAttaque(d, 'joueur', a.id, c.id);
+  assert.deepEqual(issue.cible.gagnes, []);
+  assert.deepEqual(issue.attaquant.gagnes, ['poison']);
+});
+
 test('une cible interdite n’a pas d’issue', () => {
   const { d, a } = partie();
   assert.equal(prevoirAttaque(d, 'joueur', a.id, 'absente'), null);
@@ -78,6 +102,11 @@ test('la carte montre l’issue et le signe de l’action terminée', async () =
     const blessee = rendre({ apresCombat: { atk: 3, pv: 1, meurt: false, incertain: false } }, { atk: 3, pv: 3, pvMax: 3 });
     assert.deepEqual(chiffres(blessee), [3, 1], 'une 3/3 qui prend 2 se lit 3/1');
     assert.doesNotMatch(blessee, /rpg-apres-combat/);
+    const atteinte = rendre({ apresCombat: { atk: 2, pv: 1, meurt: false, incertain: true, gagnes: ['poison'], possibles: ['gel'],
+      entite: { ...entite, pv: 1, gelToursRestants: 1, poison: { degats: 1, toursRestants: 2 } } } });
+    assert.match(atteinte, /data-affliction="poison"/);
+    assert.match(atteinte, /rpg-card__frost/);
+    assert.match(atteinte, /<b>Poison<\/b><b class="is-possible">Gel \?<\/b>/);
     const morte = rendre({ apresCombat: { atk: 2, pv: 0, meurt: true, incertain: false } });
     assert.match(morte, /data-apres-combat="mort"/);
     assert.match(morte, /rpg-apres-combat is-mort"[^>]*><svg class="rpg-issue__crane"/);
