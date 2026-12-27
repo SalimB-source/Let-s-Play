@@ -4,10 +4,11 @@ plugins {
 
 // ── Signature de l'APK ──────────────────────────────────────────────────────
 // Deux sources possibles, la première gagne :
-//   1. Variables d'environnement (recommandé, utilisé par GitHub Actions si
-//      les secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD existent) ;
-//   2. Repli committé : android/keystore/letsplay-release.p12 +
-//      android/keystore/signing.properties (pratique pour builder en local).
+//   1. Variables d'environnement (GitHub Actions, depuis les secrets
+//      ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD) ;
+//   2. Copie locale IGNORÉE par git, pour builder chez soi :
+//      android/keystore/letsplay-release.p12 + signing.properties.
+//      Ne jamais les committer : le dépôt est public.
 // Sans aucune des deux, `assembleRelease` produit une APK non signée.
 def keystorePath = System.getenv('ANDROID_KEYSTORE_FILE')
 def keystorePass = System.getenv('ANDROID_KEYSTORE_PASSWORD')
