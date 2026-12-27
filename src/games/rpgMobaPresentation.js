@@ -44,7 +44,7 @@ export function rpgMobaNotesCarte(carte) {
   if (carte.id === 'sahir-des-braises') notes.push('Effet activé : choisissez un Djinn de coût 4 ou moins dans votre deck ; il entre dans une case libre d’une voie active.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');
-  if (carte.rapidite) notes.push('Rapidité : cette créature peut attaquer dès son arrivée, sauf pendant le premier tour de la partie.');
+  if (carte.rapidite) notes.push('Rapidité : cette créature peut attaquer ou utiliser son effet activé dès son arrivée, sauf pendant le premier tour de la partie.');
   if (carte.id === 'sandales-de-tislit') notes.push('Les Sandales donnent Envol au porteur. En MOBA, elles donnent aussi +1/+1 et ne se jouent que pendant votre tour ; en duel classique, elles donnent +0/+1.');
   if (Number(carte.reductionDegatsDistance) > 0) notes.push(`Protection contre les tirs : chaque coup d’une créature À distance lui inflige ${carte.reductionDegatsDistance} dégât${Number(carte.reductionDegatsDistance) === 1 ? '' : 's'} de moins.`);
   if (['chien-de-sable', 'guepard'].includes(carte.id)) notes.push('Jeton : ne se joue pas depuis la main ; il est créé par son invocateur.');

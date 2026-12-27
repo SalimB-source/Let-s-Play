@@ -63,7 +63,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const d=partie(moba),n=poser(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[1,1,2,2]);
   assert.equal(rpgPeutAttaquer(n),true);assert.equal(Boolean(n.coupRapide),false);
-  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'Rapidité ne permet pas l’activation à l’arrivée');
+  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'aucun effet au N1, même avec Rapidité');
   rpgBlesserCreature(d,side,n.id,1);
   n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
   finir(d);assert.equal(n.niveauEvolution,1);finir(d);

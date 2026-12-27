@@ -56,7 +56,8 @@ limitée à 7.
 - Une créature peut bloquer dès son arrivée, mais ne peut attaquer avant le
   prochain tour de son camp que si elle possède **Rapidité**. Aucune attaque
   n'est autorisée pendant le premier tour de la partie. Le déplacement reste
-  possible dès l'arrivée ; les capacités activées attendent le prochain tour.
+  possible dès l'arrivée ; les capacités activées attendent le prochain
+  tour, sauf avec **Rapidité**, qui les ouvre aussi dès l'arrivée.
 - Capacités imprimées (vol, ruée, barrage…) selon la carte.
 
 ### Magie
