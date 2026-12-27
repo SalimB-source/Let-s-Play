@@ -26,7 +26,8 @@ function partie({ attaquant = {}, cible = null } = {}) {
 test('l’issue annonce les dégâts et la riposte sans toucher au duel', () => {
   const { d, a, c } = partie({ cible: { atk: 1 } });
   const avant = JSON.stringify(d);
-  assert.deepEqual(prevoirAttaque(d, 'joueur', a.id, c.id), { degats: 2, tue: false, riposte: 1, meurt: false, fatal: false, incertain: false });
+  assert.deepEqual(prevoirAttaque(d, 'joueur', a.id, c.id), { degats: 2, tue: false, riposte: 1, meurt: false, fatal: false,
+    cible: { atk: 1, pv: 3, meurt: false }, attaquant: { atk: 2, pv: 4, meurt: false }, incertain: false });
   assert.equal(JSON.stringify(d), avant);
 });
 
@@ -35,6 +36,7 @@ test('une mort est annoncée des deux côtés', () => {
   const issue = prevoirAttaque(d, 'joueur', a.id, c.id);
   assert.equal(issue.tue, true);
   assert.equal(issue.meurt, true);
+  assert.deepEqual([issue.cible.pv, issue.attaquant.pv], [0, 0]);
   assert.match(decrireIssue(issue), /La cible meurt\. Votre créature meurt\./);
 });
 
@@ -72,6 +74,13 @@ test('la carte montre l’issue et le signe de l’action terminée', async () =
     assert.doesNotMatch(rendre({}), /data-issue|data-signal-action|data-glisse-attaque/);
     assert.match(rendre({}, { attaquee: true }), /data-signal-action="agi"/);
     assert.match(rendre({}, { defensePreparee: true }), /data-signal-action="defense"/);
+    const chiffres = (h) => [...h.matchAll(/rpg-stat-value">(-?\d+)</g)].map((m) => Number(m[1]));
+    const blessee = rendre({ apresCombat: { atk: 3, pv: 1, meurt: false, incertain: false } }, { atk: 3, pv: 3, pvMax: 3 });
+    assert.deepEqual(chiffres(blessee), [3, 1], 'une 3/3 qui prend 2 se lit 3/1');
+    assert.doesNotMatch(blessee, /rpg-apres-combat/);
+    const morte = rendre({ apresCombat: { atk: 2, pv: 0, meurt: true, incertain: false } });
+    assert.match(morte, /data-apres-combat="mort"/);
+    assert.match(morte, /rpg-apres-combat is-mort"[^>]*><svg class="rpg-issue__crane"/);
     assert.match(rendre({ glisseAttaque: true }), /data-glisse-attaque/);
   } finally { await vite.close(); }
 });

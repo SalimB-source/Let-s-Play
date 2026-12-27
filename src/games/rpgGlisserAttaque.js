@@ -133,10 +133,11 @@ function ouvrirTrait(source, depart) {
  * @param {() => {id: string, element: Element}[]} options.cibles relues à chaque mouvement
  * @param {() => boolean} options.onDebut `false` renonce au geste
  * @param {(id: string) => void} options.onFrappe la cible où la créature est lâchée
+ * @param {(id: string | null) => void} [options.onViser] la cible sous le geste, ou `null` quand il la quitte
  * @param {(point: {x: number, y: number}) => void} options.onAbandon geste lâché dans le vide ou interrompu
  * @returns {null | (() => void)} annule le geste
  */
-export function demarrerGlisserAttaque(event, { source, cibles, onDebut, onFrappe, onAbandon }) {
+export function demarrerGlisserAttaque(event, { source, cibles, onDebut, onViser, onFrappe, onAbandon }) {
   if (event.isPrimary === false || event.button > 0) return null;
   const doc = source.ownerDocument;
   const win = doc.defaultView;
@@ -151,6 +152,7 @@ export function demarrerGlisserAttaque(event, { source, cibles, onDebut, onFrapp
     visee?.element.removeAttribute('data-visee-attaque');
     visee = cible;
     visee?.element.setAttribute('data-visee-attaque', '');
+    onViser?.(visee?.id ?? null);
   };
   const nettoyer = () => {
     if (fini) return false;

@@ -6,13 +6,14 @@ export const CIBLE_SORCIER = 'sorcier';
 
 const autre = (cote) => (cote === 'joueur' ? 'sorcier' : 'joueur');
 
-/** Ce que devient une créature : PV perdus, et si elle quitte la table. */
+/** Ce que devient une créature : PV perdus, si elle meurt, et ses chiffres. */
 function sortDe(avant, camp, campAvant) {
   const apres = camp.creatures.find((e) => e.id === avant.id);
-  if (apres) return { perte: Math.max(0, avant.pv - apres.pv), meurt: false };
+  if (apres) return { perte: Math.max(0, avant.pv - apres.pv), meurt: false, atk: apres.atk, pv: apres.pv };
   // Renvoyée en main, elle n'est pas morte.
   const enMain = (c) => c.main.filter((id) => id === avant.carteId).length;
-  return { perte: avant.pv, meurt: enMain(camp) <= enMain(campAvant) };
+  const meurt = enMain(camp) <= enMain(campAvant);
+  return { perte: avant.pv, meurt, atk: avant.atk, pv: meurt ? 0 : avant.pv };
 }
 
 /** Joue l'attaque avec les vraies règles sur une copie du duel. */
@@ -27,8 +28,11 @@ function simuler(duel, cote, attaquantId, cibleId, jet) {
   const cible = cibleId && duel[adv].creatures.find((e) => e.id === cibleId);
   const frappe = cible ? sortDe(cible, essai[adv], duel[adv]) : { perte: Math.max(0, duel[adv].pv - essai[adv].pv), meurt: false };
   const riposte = sortDe(attaquant, essai[cote], duel[cote]);
+  const etat = ({ atk, pv, meurt }) => ({ atk, pv, meurt });
   return { degats: frappe.perte, tue: frappe.meurt, riposte: riposte.perte, meurt: riposte.meurt,
-    fatal: rpgVainqueur(essai) === cote };
+    fatal: rpgVainqueur(essai) === cote,
+    // Les deux créatures telles qu'elles sortiront du combat.
+    cible: cible ? etat(frappe) : null, attaquant: etat(riposte) };
 }
 
 /**

@@ -239,7 +239,7 @@ import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { demarrerGlisserAttaque } from './rpgGlisserAttaque.js';
 import { CIBLE_SORCIER, decrireIssue, prevoirAttaques } from './rpgApercuAttaque.js';
-import RpgIssueAttaque from './RpgIssueAttaque.jsx';
+import RpgIssueAttaque, { RpgApresCombat } from './RpgIssueAttaque.jsx';
 import RpgSignalAction from './RpgSignalAction.jsx';
 import './rpg-glisser-attaque.css';
 import { cibleApercuClicDroit } from './rpgApercuCible.js';
@@ -3201,6 +3201,8 @@ export function TableCard({
   statutDefenseur = null,
   // Issue annoncée de l'attaque en préparation (`rpgApercuAttaque.js`).
   issueAttaque = null,
+  // La carte telle qu'elle sortira du combat visé : { atk, pv, meurt, incertain }.
+  apresCombat = null,
   // La créature peut être tirée vers sa cible (`rpgGlisserAttaque.js`).
   glisseAttaque = false,
   attractionDefenseur = null,
@@ -3257,7 +3259,9 @@ export function TableCard({
   const etatAction = !moba && !estSite && !reserveAscension && !ascensionSelection && cote === 'joueur'
     ? etatActionCreature(entite, { peutAttaquer: rpgPeutAttaquer(entite), actionLegale: pretAAgir === true, monTour: playerTurn }) : null;
   const armure = armureArme(entite);
-  const blessee = !estSite && entite.pv < plafondSoinCreature(entite, entite.pvMax ?? carte?.def ?? entite.pv);
+  const atkVisible = apresCombat?.atk ?? entite.atk;
+  const pvVisibles = apresCombat?.pv ?? entite.pv;
+  const blessee = !estSite && pvVisibles < plafondSoinCreature(entite, entite.pvMax ?? carte?.def ?? entite.pv);
   // La prisonnière de la cale (Abordage) : sa fiche, pour la mini-face qui
   // se glisse sous le coin du capteur — on voit QUI est détenu, pas
   // seulement un losange de chaîne.
@@ -3265,8 +3269,8 @@ export function TableCard({
   // La valeur imprimée reste le point neutre : chaque statistique peut ainsi
   // signaler séparément un bonus (bleu clair) ou un malus (rouge). Pour la
   // défense, on compare la valeur réellement montrée — les PV restants.
-  const classeAttaque = classeVariationStatCreature(entite.atk, carte?.atk);
-  const classeDefense = classeVariationStatCreature(entite.pv, carte?.def);
+  const classeAttaque = classeVariationStatCreature(atkVisible, carte?.atk);
+  const classeDefense = classeVariationStatCreature(pvVisibles, carte?.def);
   const libelleAttaque = libelleVariationStatCreature(classeAttaque);
   const libelleDefense = libelleVariationStatCreature(classeDefense);
   const variationsStats = [
@@ -3498,6 +3502,7 @@ export function TableCard({
       data-card-id={carte?.id}
       data-niveau-evolution={entite.niveauEvolution}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
+      data-apres-combat={apresCombat ? (apresCombat.meurt ? 'mort' : 'vivant') : undefined}
       data-glisse-attaque={glisseAttaque ? '' : undefined}
       aria-description={[etatAction?.description, decrireIssue(issueAttaque), auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationDescriptionRecharge, activationArmeDescriptionRecharge, activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
@@ -3545,6 +3550,7 @@ export function TableCard({
       <RpgEffetNefaste token={effetNefaste} />
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       <RpgIssueAttaque issue={issueAttaque} />
+      <RpgApresCombat etat={apresCombat} />
       {!estSite && <RpgSignalAction entite={entite} />}
       {!estSite && <RpgContourDefenseur carte={carte} />}
       {actionFx?.type === 'evolution' && (
@@ -3684,7 +3690,7 @@ export function TableCard({
               className={`rpg-card__stat--atk${classeAttaque ? ` ${classeAttaque}` : ''}`}
               data-stat-variation={classeAttaque === 'is-buffed' ? 'buff' : classeAttaque === 'is-debuffed' ? 'debuff' : undefined}
             >
-              <CardStatIcon type="attack" attaqueCiblee={entite.coupRapide} distance={entite.distance} /><span className="rpg-stat-value">{entite.atk}</span>
+              <CardStatIcon type="attack" attaqueCiblee={entite.coupRapide} distance={entite.distance} /><span className="rpg-stat-value">{atkVisible}</span>
             </span>
             <span
               key={`defense-${defenseVisuelleFx?.blocage ?? 0}`}
@@ -3692,7 +3698,7 @@ export function TableCard({
               data-stat-variation={classeDefense === 'is-buffed' ? 'buff' : classeDefense === 'is-debuffed' ? 'debuff' : undefined}
               data-armure={armure ? armure.restant : undefined}
             >
-              <CardStatIcon type="defense" /><span className="rpg-stat-value">{entite.pv}</span>
+              <CardStatIcon type="defense" /><span className="rpg-stat-value">{pvVisibles}</span>
             </span>
           </footer>
         )}
@@ -7500,6 +7506,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const touchDragRef = useRef(null);
   // Les gestes d'attaque du dernier rendu : un glisser dure plusieurs rendus.
   const gestesAttaqueRef = useRef(null);
+  const [cibleVisee, setCibleVisee] = useState(null);
   const issuesAttaqueRef = useRef({ cle: null, duel: null, issues: new Map() });
   // Aperçu au doigt : sur écran tactile le survol n'existe pas, un appui long
   // d'une seconde sur une carte ouvre donc le même aperçu (voir
@@ -10497,6 +10504,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (memoire.cle !== cle || memoire.duel !== duel) issuesAttaqueRef.current = { cle, duel, issues: prevoirAttaques(duel, 'joueur', attaquants[0]) };
     return issuesAttaqueRef.current.issues;
   })();
+  // Viser une cible montre les deux créatures comme après le combat.
+  const issueVisee = issuesAttaque.get(cibleVisee);
+  const apresCombatDe = (id) => {
+    const etat = issueVisee && (id === cibleVisee ? issueVisee.cible : id === attaquants[0] ? issueVisee.attaquant : null);
+    return etat ? { ...etat, incertain: issueVisee.incertain } : null;
+  };
+  const viserAuSurvol = (event) => {
+    if (event.type === 'pointerover' ? event.pointerType !== 'mouse' || event.buttons : !event.target.matches(':focus-visible')) return;
+    const id = event.target.closest('.rpg-card[data-entity-id]')?.dataset.entityId ?? null;
+    setCibleVisee(issuesAttaque.has(id) ? id : null);
+  };
   const attractions = attractionsDefenseur(duel);
   const prioriteDefenseur = cibleAttaqueEnCours && !cibleEnCours && !activationEnCours && !cibleArmeEnCours
     && !attenteBoualem && !attenteDestruction && !attenteSiteBimini
@@ -14773,6 +14791,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       source,
       cibles: () => gestesAttaqueRef.current.cibles(id),
       onDebut: () => gestesAttaqueRef.current.commencer(id),
+      onViser: setCibleVisee,
       onFrappe: (cibleId) => gestesAttaqueRef.current.frapper(id, cibleId),
       onAbandon: (point) => gestesAttaqueRef.current.abandonner(point),
     });
@@ -15414,6 +15433,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? `Table de jeu du duel de sorciers — ${plateauAdverse.nom} côté sorcier, ${plateau.nom} côté joueur — territoire joueur ${territoire.partJoueur} %`
           : `Table de jeu du duel de sorciers — ${plateau.nom}`}
         onPointerDown={commencerGlisserTactile}
+        onPointerOver={viserAuSurvol}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse' && !event.buttons) setCibleVisee(null); }}
+        onFocus={viserAuSurvol}
         onDragOver={survolerTablePourDepot}
         onDragLeave={quitterZoneDepot}
         onDrop={deposerCarteSurTable}
@@ -15857,6 +15879,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       issueAttaque={issuesAttaque.get(entite.id) ?? null}
+                      apresCombat={apresCombatDe(entite.id)}
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
                       caseEssai={casesEnnemi?.get(entite.id) ?? null}
@@ -16040,6 +16063,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       onEnvoyerCimetiere={monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && proprietaire === 'joueur' && cardById(entite.carteId)?.kind === 'site' ? () => envoyerSiteCimetiere(entite) : null}
                       effetMenuOuvert={menuEffetEntiteId === entite.id}
                       onFermerMenuEffet={() => setMenuEffetEntiteId(null)}
+                      apresCombat={apresCombatDe(entite.id)}
                       glisseAttaque={proprietaire === 'joueur' && peutGlisserAttaque(entite)}
                       canDragBlocker={Boolean(combatCollectif && reponseActive && !reponseApresBlocage && bloqueursDisponibles.some((bloqueur) => bloqueur.id === entite.id))}
                       draggedBlocker={bloqueurGlisse === entite.id}

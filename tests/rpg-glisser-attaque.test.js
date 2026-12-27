@@ -9,9 +9,11 @@ function scene({ debut = true, type = 'touch' } = {}) {
   const [source, element] = [doc.querySelector('#source'), doc.querySelector('#cible')];
   element.getBoundingClientRect = () => ({ left: 100, top: 100, right: 160, bottom: 180, width: 60, height: 80 });
   const appels = [];
+  const visees = [];
   const annuler = demarrerGlisserAttaque({ pointerId: 1, pointerType: type, isPrimary: true, button: 0, clientX: 10, clientY: 300 }, {
     source, cibles: () => [{ id: 'proie', element }],
     onDebut: () => { appels.push('debut'); return debut; },
+    onViser: (id) => visees.push(id),
     onFrappe: (id) => appels.push(`frappe:${id}`),
     onAbandon: (point) => appels.push(point ? 'abandon' : 'interrompu'),
   });
@@ -20,7 +22,7 @@ function scene({ debut = true, type = 'touch' } = {}) {
     Object.assign(e, { pointerId, clientX: x, clientY: y });
     dom.window.dispatchEvent(e);
   };
-  return { dom, doc, source, element, appels, annuler, envoyer };
+  return { visees, dom, doc, source, element, appels, annuler, envoyer };
 }
 
 for (const type of ['touch', 'mouse']) test(`${type} : lâcher sur une cible légale frappe et avale le clic`, () => {
@@ -32,6 +34,7 @@ for (const type of ['touch', 'mouse']) test(`${type} : lâcher sur une cible lé
   assert.ok(s.element.hasAttribute('data-visee-attaque'));
   s.envoyer('pointerup', 130, 140);
   assert.deepEqual(s.appels, ['debut', 'frappe:proie']);
+  assert.deepEqual(s.visees, ['proie', null], 'la visée est annoncée puis retirée');
   assert.ok(!s.element.hasAttribute('data-visee-attaque'));
   s.source.click();
   assert.equal(clics, 0);
