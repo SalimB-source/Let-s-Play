@@ -51,7 +51,8 @@ test('les calques sont partagés par les cartes et aperçus, sans bloquer les ge
   const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
   const page = lire('RpgDuelPage.jsx'), moba = lire('RpgMobaBoard.jsx');
   const composant = lire('RpgAfflictionsVisuelles.jsx'), css = lire('rpg-battle.css');
-  assert.match(page, /!estSite && <RpgAfflictionsVisuelles entite={entite}/);
+  assert.match(page, /const entiteVisible = apresCombat\?\.entite \?\? entite;/);
+  assert.match(page, /!estSite && <RpgAfflictionsVisuelles entite={entiteVisible}/);
   assert.match(page, /entite && <RpgAfflictionsVisuelles entite={entite}/);
   assert.match(moba, /<TableCard[\s\S]*?entite={entity}/);
   assert.match(moba, /!carteSite && <><RpgAfflictionsVisuelles entite={entity}/);
