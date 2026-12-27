@@ -312,3 +312,11 @@
   line-height: var(--adverse-tablette);
   text-align: center;
 }
+
+/* ── Derrière une carte agrandie ────────────────────────────────────────────
+   Le plateau floute ses cartes une à une (`rpg-battle.css`). À l'étal, cela
+   laissait nets l'auvent, les boutons et la carte consultée à côté de cartes
+   floues : le meuble entier passe au flou d'un bloc. Pas pendant un vol : un
+   filtre déplacerait la carte, placée par rapport à l'écran. */
+.card-table[data-apercu-carte] > :is(.rpg-etal, .rpg-etal-adverse):not(:has(.rpg-card-flight)) { filter: blur(var(--rpg-plateau-flou, 3px)); }
+.card-table[data-apercu-carte] > :is(.rpg-etal, .rpg-etal-adverse):not(:has(.rpg-card-flight)) :is([data-card-id]:not([data-apercu-source]), .rpg-hidden-hand__card) { filter: none; }
