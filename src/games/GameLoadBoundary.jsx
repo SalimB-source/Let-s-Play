@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { messageChargementJeu, tenterRechargementSecours } from './chargementJeu.js';
+import { mesurerPlantage } from './sablierMesure.js';
 import './game-load-boundary.css';
 
 /**
@@ -42,6 +43,7 @@ export default class GameLoadBoundary extends Component {
     // production, la prop est absente et les globaux prennent le relais.
     const parti = tenterRechargementSecours({ erreur, ...(this.props.securite || {}) });
     if (parti) this.setState({ rechargementAuto: true });
+    else mesurerPlantage(erreur, 'écran');
   }
 
   recharger() {

@@ -106,3 +106,31 @@ Tout est dans `rpgDifficulteTours.js` :
 Les bornes (`RPG_PRESSION_CAPS`) doivent rester identiques à `RPG_ATOUTS_MAX`
 (`rpgDuel.js`) : un test le vérifie, sinon la fiche promettrait un pacte que le
 moteur rognerait en silence.
+
+## 6. Mesurer les tours
+
+`npm run mesure:tours` fait jouer l'IA des deux côtés, avec les cinq decks de
+départ (`--tour`, `--parties`, `--joueur`, `--secondes`). Les pourcentages
+comparent les étages entre eux ; ils ne prédisent pas ceux d'un vrai joueur, qui
+élargit sa collection en montant. Avec 60 à 100 duels, l'écart normal atteint une
+dizaine de points.
+
+Mesure du 27 décembre 2026, joueur « Gardien » :
+
+| Sommet | Avant | Sans son boss | Après réglage |
+| --- | --- | --- | --- |
+| Tour des Sables | 17 % | 46 % | 28 % |
+| Tour du Soleil rouge | 8 % | 26 % | 22 % |
+| Tour du Corbeau | 24 % | 52 % | 32 % |
+| Tour des Souverains | 7 % | 28 % | 29 % |
+
+Le mur venait surtout du boss : retirer des renforts, des PV ou un niveau d'IA
+changeait peu le résultat. Quatre boss sont donc adoucis dans `rpgBossTours.js` :
+
+- **Sphinx du Zénith** : aura +0/+1 (au lieu de +1/+1), effet 3 dégâts (5) ;
+- **Shogun de cendre** : aura +1/+0 (+2/+0), effet 4 dégâts (8) ;
+- **Roi des neuf nuits** : transferts de 3 PV (5) ;
+- **Babel** : aura +1/+1 (+2/+2).
+
+Restent à surveiller : `sablier-6` (25 %) est plus dur que le sommet `sablier-7`
+(41 %), et `listes-2` fait tomber un joueur « Initiation » de 100 % à 49 %.

@@ -20,7 +20,7 @@ test('la vitrine Jeux est activée et ne présente que Le Sablier jouable dans l
   assert.match(flags, /PAGE_JEUX_ACTIVEE = true/);
   assert.match(layout, /label: t\.nav\.games \|\| t\.nav\.videoGames/);
   assert.match(layout, /LE SABLIER \/ JEU EN LIGNE/);
-  assert.match(main, /path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise>/);
+  assert.match(main, /path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise invite>/);
 
   for (const route of ['/jeu', '/jeux', '/jeux-video', '/lets-play']) {
     assert.ok(main.includes(`<Route path="${route}" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />`), `${route} affiche la vitrine activée`);

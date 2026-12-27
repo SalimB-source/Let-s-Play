@@ -287,7 +287,7 @@ function cacherCamp(camp) {
  * `joueur` : sa main descend en bas, son adversaire monte. Le protocole ne
  * transmet jamais autre chose que `vue === rpgPvpVue(etat, siege)`.
  */
-function retournerPartie(vue) {
+export function retournerPartie(vue) {
   const remplace = (cote) => (cote === 'joueur' ? 'sorcier' : cote === 'sorcier' ? 'joueur' : cote);
   [vue.joueur, vue.sorcier] = [vue.sorcier, vue.joueur];
   vue.tour = remplace(vue.tour);
