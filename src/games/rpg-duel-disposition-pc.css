@@ -28,9 +28,9 @@
       calc(var(--pay-rail-gauche) - var(--pay-bord) - 8px),
       max(300px, calc(var(--pay-face) - var(--pay-bas) - 4px)));
     --pay-actions: clamp(212px, 15.6vw, 330px);
-    /* La vie : une barre debout, dont le sang est plus mince que la monture. */
-    --pay-bandeau: clamp(24px, 3.4vh, 38px);
-    --pay-trait: clamp(12px, 1.7vh, 19px);
+    /* La vie : une barre debout, dont le sang remplit presque la monture. */
+    --pay-bandeau: clamp(30px, 4.4vh, 50px);
+    --pay-trait: clamp(19px, 2.8vh, 32px);
     /* Cimetière, deck et or : une rangée de même hauteur, dans un
        seul cadre qui la déborde de `--pay-cadre`. */
     --pay-cadre: 6px;

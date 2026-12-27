@@ -235,8 +235,8 @@
 @media (orientation: portrait) and (pointer: coarse) {
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate {
     --pay-avatar: calc(var(--rpg-sites-rail) * .98);
-    --pay-bandeau: clamp(17px, 5vw, 26px);
-    --pay-trait: clamp(9px, 2.6vw, 14px);
+    --pay-bandeau: clamp(21px, 6.6vw, 36px);
+    --pay-trait: clamp(13px, 4.2vw, 23px);
     --vie-axe: calc(var(--rpg-sites-rail) / 2);
     /* De la plaque au bord de la bande tourné vers le milieu du plateau. */
     --vie-recul: calc(var(--rpg-touch-gap) + var(--rpg-portrait-field-band));

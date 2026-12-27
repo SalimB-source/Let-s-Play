@@ -44,8 +44,8 @@
       max(160px, calc(var(--pay-face) - var(--pay-bas) + 8px)));
     --pay-actions: clamp(104px, 17vw, 164px);
     /* La vie : une barre debout, dont le sang est plus mince que la monture. */
-    --pay-bandeau: clamp(17px, 4.8vh, 28px);
-    --pay-trait: clamp(9px, 2.4vh, 14px);
+    --pay-bandeau: clamp(21px, 6.2vh, 34px);
+    --pay-trait: clamp(13px, 3.95vh, 22px);
     --pay-marge-haut: max(4px, env(safe-area-inset-top, 0px));
     --pay-marge-bas: max(4px, env(safe-area-inset-bottom, 0px));
     /* Le cimetière et le deck : ils grandissent avec l'écran, et laissent sous
