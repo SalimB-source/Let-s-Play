@@ -92,3 +92,10 @@ test('les flous ciblent le fond ou la surface, pas la fiche et les commandes', (
   assert.match(battle, /\.rpg-card-peek\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(5px\);[^}]*backdrop-filter:\s*blur\(5px\)/s);
   assert.match(moba, /\.moba__surface\[data-apercu-carte\]\s*\{\s*filter:\s*blur\(5px\)/);
 });
+
+test('derrière un aperçu, l’étal se floute d’un bloc : ni bouton ni carte ne reste net à côté des autres', () => {
+  const etal = readFileSync(new URL('../src/games/rpg-etal.css', import.meta.url), 'utf8');
+  const meuble = '.card-table[data-apercu-carte] > :is(.rpg-etal, .rpg-etal-adverse):not(:has(.rpg-card-flight))';
+  assert.ok(etal.includes(`${meuble} { filter: blur(var(--rpg-plateau-flou, 3px)); }`));
+  assert.ok(etal.includes(`${meuble} :is([data-card-id]:not([data-apercu-source]), .rpg-hidden-hand__card) { filter: none; }`));
+});
