@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
+import { rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from '../src/games/rpgStatutsCreature.js';
 import { rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaDeclarerAttaqueIndividuelle, rpgMobaActiverCapacite, rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { rpgJouerCreatureEnScene as rpgJouerCreature, rpgMobaJouerCreatureEnScene as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
@@ -55,7 +55,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     const rapide = poser(d, side, 'messagere-des-cendres', 1);
     assert.equal(rapide.malInvocation, true); assert.equal(rapide.rapidite, true);
     assert.equal(rpgPeutAttaquer(rapide), true);
-    assert.equal(rpgActivationAttendProchainTour(rapide), true);
+    assert.equal(rpgActivationAttendProchainTour(lent), true); assert.equal(rpgActivationAttendProchainTour(rapide), false);
     passer(d); passer(d);
     assert.equal(lent.malInvocation, false); assert.equal(rpgPeutAttaquer(lent), true);
   });
@@ -98,7 +98,7 @@ test('Rapidité acquise ou perdue et anciennes sauvegardes', () => {
   e.carteId = 'messagere-des-cendres';
   assert.equal(rpgPeutAttaquer(e), true, 'sauvegarde antérieure sans champ rapidite');
   e.rapidite = false; assert.equal(rpgPeutAttaquer(e), false, 'perte explicite');
-  assert.equal(rpgActivationAttendProchainTour({ ...e, rapidite: true }), true);
+  assert.equal(rpgActivationAttendProchainTour(e), true); assert.equal(rpgActivationAttendProchainTour({ ...e, rapidite: true }), false);
 });
 
 test('le mal empêche l’attaque, le blocage reste permis sans déplacement', () => {
@@ -140,14 +140,42 @@ for (const moba of [false, true]) for (const [source, token] of [['tarek', 'chie
   });
 }
 
-test('la Lionne avec Rapidité ne peut pas activer sa capacité le tour de son arrivée', () => {
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
+  test(`${mode} ${cote} : la Lionne avec Rapidité utilise son effet activé le tour de son arrivée`, () => {
+    const moba = mode === 'Conquête';
+    const d = partie({ moba, pvp: mode === 'PvP' }); passer(d); passer(d);
+    if (d.tour !== cote) passer(d);
+    d.numeroTour = 20;
+    const cible = poser(d, cote === 'joueur' ? 'sorcier' : 'joueur', 'chien-du-guet');
+    Object.assign(cible, { pv: 20, pvMax: 20, def: 20 });
+    const e = poser(d, cote, 'lionne-du-midi-ardent');
+    assert.equal(e.malInvocation, true);
+    assert.equal(rpgActivationAttendProchainTour(e), false);
+    assert.equal(rpgPeutActiverCapacite(d, cote, e.id), true);
+    const r = moba ? rpgMobaActiverCapacite(d, cote, e.id, rpgMobaChoixActivation(d, cote, e.id)[0])
+      : mode === 'PvP' ? rpgPvpAppliquer(d, cote, { type: 'activer', capacite: true, entiteId: e.id, cibleId: cible.id })
+        : rpgActiverCapacite(d, cote, e.id, cible.id);
+    assert.ok(r.ok, JSON.stringify(r));
+    const source = d[cote].creatures.find(c => c.id === e.id);
+    assert.equal(rpgPeutAttaquer(source), false, 'l’effet remplace toujours l’attaque');
+    assert.equal(rpgPeutActiverCapacite(d, cote, source.id), false, 'une seule utilisation, puis recharge');
+  });
+}
+
+test('sans Rapidité, ou au premier tour de la partie, l’effet activé attend', () => {
   const d = partie(); passer(d); passer(d); d.numeroTour = 20;
+  poser(d, 'sorcier', 'chien-du-guet');
   const e = poser(d, 'joueur', 'lionne-du-midi-ardent');
-  assert.equal(rpgPeutAttaquer(e), true);
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', e.id), false);
-  assert.equal(rpgActivationAttendProchainTour(e), true);
+  d.premierTour = true;
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', e.id), false, 'premier tour');
+  d.premierTour = false;
+  e.rapidite = false;
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', e.id), false, 'Rapidité perdue');
+  e.rapiditeAccordee = true;
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', e.id), true, 'Rapidité accordée pour le tour');
+  e.rapiditeAccordee = false;
   passer(d); passer(d);
-  assert.equal(rpgActivationAttendProchainTour(e), false);
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', e.id), true, 'tour suivant');
 });
 
 for (const moba of [false, true]) {

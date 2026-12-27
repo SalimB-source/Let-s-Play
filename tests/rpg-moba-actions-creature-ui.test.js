@@ -96,6 +96,21 @@ test('Conquête : menus du Défenseur, de la créature et du site, seul à parti
     await click(document.querySelector('[aria-label="Envoyer le site au cimetière"]'));
     assert.ok(d.joueur.cimetiere.includes('le-tresor-de-lima'));
     assert.equal(local.rpgMobaPlacementCoherent(d), true);
+    // Rapidité : le bouton de l’effet activé s’ouvre le tour même de l’arrivée.
+    d.tour = 'sorcier'; d.sorcier.or = 100; d.sorcier.main = ['chien-du-guet'];
+    const cible = local.rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'left', 0);
+    assert.ok(cible.ok, JSON.stringify(cible));
+    d.tour = 'joueur'; d.moba.creaturesJouees.joueur = false; d.joueur.main = ['lionne-du-midi-ardent'];
+    d.joueur.or = 100; d.joueur.mana.sable = d.joueur.mana.braise = 20;
+    const lionne = local.rpgMobaJouerCreature(d, 'joueur', 'lionne-du-midi-ardent', 'left', 0);
+    assert.ok(lionne.ok, JSON.stringify(lionne));
+    assert.equal(lionne.entite.malInvocation, true);
+    await render();
+    await act(async () => new Promise(resolve => setTimeout(resolve, 1100)));
+    await click(document.querySelector(`[data-moba-entity="${lionne.entite.id}"] .rpg-card`));
+    await click(document.querySelector('.rpg-card__effet-btn--effet'));
+    await click([...document.querySelectorAll('.moba__buttons button')].find(b => b.textContent.startsWith(cible.entite.name)));
+    assert.ok(lionne.entite.activationUtiliseeMatch, 'l’effet est parti dès l’arrivée');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

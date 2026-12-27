@@ -1338,7 +1338,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   // débiter le sorcier ni appliquer la géométrie classique aux voies.
   // Les sorts transférés disposent de leurs choix de zone/prix dans l’adaptateur.
   if (duel.moba && !activation.transfertSort && (activation.prixPv > 0 || (zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie) && !CARTES_RANGEE_CONQUETE.has(entite.carteId)) || (['renfort-choisi', 'renfort-ascension', 'reanimation'].includes(activation.effet?.type) && !['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises'].includes(entite.carteId)))) return false;
-  // Une nouvelle présence attend le prochain tour, même avec Rapidité.
+  // Une nouvelle présence attend le prochain tour, sauf avec Rapidité.
   if (rpgActivationAttendProchainTour(entite)) return false;
   if (duel.premierTour && duel.tour === cote) return false;
   // L'attaque et l'effet sont le même geste : la créature qui a déjà frappé
@@ -9163,7 +9163,8 @@ export function rpgPeutDefendre(duel, cote, entiteId) {
     && !duel.transitionRetours && !duel.mobaRechercheEnAttente && !duel.destructionsEnAttente?.length
     && !duel.defausseEnAttente && !duel.renfortChoixEnAttente && !duel.activationFlashEnAttente && !duel.annonce
     && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente && !e.attaquee && e.ready !== false
-    && !rpgActivationAttendProchainTour(e) && !e.defensePreparee);
+    // Défendre attend le prochain tour, même avec Rapidité.
+    && !e.malInvocation && !e.defensePreparee);
 }
 export function rpgDefendre(duel, cote, entiteId) {
   if (!rpgPeutDefendre(duel, cote, entiteId)) return { ok: false, raison: 'defense-indisponible' };
@@ -10490,7 +10491,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 // Gelé (Poigne de givre, Verglas) : la créature ni n'attaque ni ne bloque.
 // Les Murs et `nePeutPasAttaquer` ne peuvent jamais attaquer,
 // même prêts. Défenseur interdit l’attaque, mais pas le blocage ou les ripostes.
-// Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
+// Rapidité permet d’attaquer ou d’activer son effet dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && cibleAttaquePermiseDefenseur(entite)
   && entite.ready && !entite.attaquee && !entite.defensePreparee && !estNeutraliseeEnCombat(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
