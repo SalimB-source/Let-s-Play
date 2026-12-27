@@ -34,6 +34,7 @@ import Games from '../src/pages/Games';
 import CommunityPage from '../src/community/CommunityPage';
 import MirageRushPage from '../src/games/MirageRushPage';
 import ViceCityRushPage from '../src/games/ViceCityRushPage';
+import LiveQuizPage from '../src/quizzes/live/LiveQuizPage';
 import { AuthProvider } from '../src/auth/AuthContext';
 import { translations } from '../src/i18n/translations';
 import { gameTests } from '../src/reviewsData';
@@ -41,6 +42,7 @@ import { gameTests } from '../src/reviewsData';
 export { translations };
 
 export const ROUTES = [
+  ['/quizz/direct', LiveQuizPage],
   ['/', Home],
   ['/actus', Actus],
   ['/news', News],

@@ -312,6 +312,30 @@ export function playQuizResultFanfare(tier) {
   }
 }
 
+/**
+ * Signaux du quizz en direct (`src/quizzes/live/`) : cran de la roulette,
+ * décompte 3-2-1, départ, et arrivée d'un joueur dans le salon.
+ * @param {'spin'|'count'|'go'|'join'} kind le signal
+ * @returns {boolean} true si le son a effectivement été lancé
+ */
+export function playQuizLiveSound(kind) {
+  if (!quizSoundEnabled() || tabHidden()) return false;
+  const context = getAudioContext();
+  if (!context || context.state === 'suspended') return false;
+  try {
+    if (kind === 'spin') scheduleNote(context, { frequency: 880, duration: 0.05, attack: 0.004, type: 'triangle', gain: 0.06 });
+    else if (kind === 'count') scheduleNote(context, { frequency: 440, duration: 0.18, type: 'square', gain: 0.05, filter: 1800 });
+    else if (kind === 'go') {
+      [880, 1318.51].forEach((frequency) => scheduleNote(context, { frequency, duration: 0.45, type: 'square', gain: 0.045, filter: 2600 }));
+    } else {
+      [523.25, 783.99].forEach((frequency, index) => scheduleNote(context, { frequency, offset: index * 0.07, duration: 0.14, type: 'sine', gain: 0.07 }));
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 /* ------------------------------------------------------------------ horloge */
 
 /** Horloge en cours : `{ totalMs, remainingMs, beat, dueAt, timer }`. */

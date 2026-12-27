@@ -45,6 +45,7 @@ import ChargementDuel from './games/ChargementDuel.jsx';
 import MiseAJourDisponible from './components/MiseAJourDisponible';
 import GardeErreur from './components/GardeErreur';
 import SessionSablier from './games/SessionSablier';
+import LiveReturn from './quizzes/live/LiveReturn';
 
 /**
  * Pages à la demande — le shell (barre, thème, contexte de compte) se charge
@@ -91,6 +92,7 @@ const DzDevArticle = lazy(() => import('./pages/DzDevArticle'));
 const Search = lazy(() => import('./pages/Search'));
 const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
+const LiveQuizPage = lazy(() => import('./quizzes/live/LiveQuizPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Games = lazy(() => import('./pages/Games'));
 const Legal = lazy(() => import('./pages/Legal'));
@@ -120,6 +122,7 @@ function App() {
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <LiveReturn />
           {/* Les succès suivent les actions du joueur (navigation, lecture,
               vidéo, commentaires, langue, compte). Le fournisseur est placé
               dans le routeur : le suivi lit la route courante. */}
@@ -364,6 +367,9 @@ function App() {
             <Route path="/quizz" element={<QuizzesPage />} />
             <Route path="/quiz" element={<QuizzesPage />} />
             <Route path="/quizzes" element={<QuizzesPage />} />
+            {/* Quizz en direct : accueil des rooms, puis une room par code. */}
+            <Route path="/quizz/direct" element={<LiveQuizPage />} />
+            <Route path="/quizz/direct/:code" element={<LiveQuizPage />} />
             <Route path="/quizz/:slug" element={<QuizPage />} />
             <Route path="/quiz/:slug" element={<QuizPage />} />
             {/* Arcade : `/jeu` et ses alias présentent Le Sablier, avec un
