@@ -2,20 +2,42 @@ import { useState } from 'react';
 import { bossParId } from './rpgBossTours.js';
 import { GAINS, creditsLisible } from './rpgCredits.js';
 import { libellePacte } from './rpgDifficulteTours.js';
-import { GAINS_SEMAINE, TOTAL_SEMAINE, etageSemaineOuvert, gainsEtageSemaine, resumeTourSemaine } from './rpgTourSemaine.js';
+import { GAINS_SEMAINE, TOTAL_SEMAINE, creditsRestantsSemaine, etageSemaineOuvert, gainsEtageSemaine, resumeTourSemaine } from './rpgTourSemaine.js';
 import { AtlasIcon, BarreEtages, MonumentCarte } from './RpgConqueteCarte.jsx';
 import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-tour-etages.css';
 import './rpg-tour-semaine.css';
 
-/** L'entrée vers la Tour de la semaine, sur l'accueil et sur la carte. */
-export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className = '' }) {
+/** L'entrée vers la Tour de la semaine sur l'accueil, en pastille. */
+export function RaccourciTourSemaine({ tour, etagesSemaine, onOuvrir, className }) {
   const resume = resumeTourSemaine(tour, etagesSemaine);
   return (
     <button type="button" className={`rpg-semaine-raccourci ${className}`} data-tour-semaine={tour.semaine} onClick={onOuvrir}>
       <strong>Tour de la semaine</strong>
       {resume.complete ? <small>Conquise<span> · nouvelle tour lundi</span></small>
         : <small><span>{tour.regle.nom} · </span>{`${resume.vaincus}\u00a0/\u00a0${resume.total}`}</small>}
+    </button>
+  );
+}
+
+/** La grande carte de l'accueil : la tour elle-même, sa règle, ce qui reste à
+ * gagner. Elle prend la place des adversaires sans figure détourée. */
+export function CarteTourSemaine({ tour, etagesSemaine, onOuvrir }) {
+  const { vaincus, total, complete } = resumeTourSemaine(tour, etagesSemaine);
+  return (
+    <button type="button" className="rpg-semaine-carte" data-tour-semaine={tour.semaine} onClick={onOuvrir}>
+      <strong className="rpg-semaine-carte__titre">Tour de la semaine</strong>
+      <MonumentCarte tourId={tour.monument} />
+      <span className="rpg-semaine-carte__texte">
+        <b>{complete ? 'Conquise' : tour.regle.nom}</b>
+        <span className={complete ? undefined : 'rpg-semaine-carte__regle'}>{complete ? 'Nouvelle tour lundi' : tour.regle.texte}</span>
+        <span className="rpg-semaine-carte__pied">
+          <span className="rpg-semaine-carte__etages" role="img" aria-label={`${vaincus} étages déblayés sur ${total}`}>
+            {tour.etages.map(({ id }, i) => <i key={id} className={i < vaincus ? 'is-vaincu' : undefined} />)}
+          </span>
+          {!complete && <em>+{creditsLisible(creditsRestantsSemaine(tour, etagesSemaine))} crédits</em>}
+        </span>
+      </span>
     </button>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from 'react';
 import { creditsLisible } from './rpgCredits.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
+import { RPG_CONQUETE_LIEUX, RPG_LIEU_SEMAINE, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
   RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_NOMS, vueEnsembleCarte, largeurTourCarte,
   prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from './rpgConqueteCarte.js';
 import { cleProgression } from '../lib/progressionScope.js';
@@ -37,11 +37,16 @@ export function MonumentCarte({ tourId }) {
     data-tower-model={tourId} data-tower-detruite="non" />;
 }
 
-export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen, raccourci = null }) {
+export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen, semaine = null }) {
   const tours = bilan?.tours ?? [];
+  // La Tour de la semaine se choisit comme les autres, sans devenir la dernière
+  // tour de Conquête du joueur : sa sélection reste ici.
+  const [semaineChoisie, setSemaineChoisie] = useState(false);
+  const surSemaine = Boolean(semaine) && semaineChoisie;
   const prochaine = prochaineTourCarte(tours);
-  const active = tours.find(t => t.tour.id === selection) ?? prochaine ?? tours[0];
-  const lieu = active && RPG_CONQUETE_LIEUX[active.tour.id];
+  const active = surSemaine ? semaine : tours.find(t => t.tour.id === selection) ?? prochaine ?? tours[0];
+  const lieuDe = (id) => (semaine && id === semaine.tour.id ? RPG_LIEU_SEMAINE : RPG_CONQUETE_LIEUX[id]);
+  const lieu = active && lieuDe(active.tour.id);
   const atlasRef = useRef(null), zoomActionRef = useRef(null);
   const terrainRef = useRef(null);
   const viewportRef = useRef(null), points = useRef(new Map()), geste = useRef(null), clicBloque = useRef(false);
@@ -132,7 +137,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const voirEnsemble = () => { suitEnsemble.current = true; cadrer(ensemble.x, ensemble.y, minimum); };
   /** Amène une tour au centre sans changer le zoom ; en vue d'ensemble, elle est déjà visible. */
   const centrer = (id) => {
-    const position = RPG_CONQUETE_LIEUX[id];
+    const position = lieuDe(id);
     if (!position || suitEnsemble.current) return;
     cadrer(position.x * RPG_CARTE_LARGEUR / 100, position.y * RPG_CARTE_HAUTEUR / 100, zoomRef.current);
   };
@@ -188,7 +193,9 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   }, [pleinEcran]);
   const fermerListe = () => { setListe(false); viewportRef.current?.focus?.({ preventScroll: true }); };
   const choisir = (id, recentrer = false) => {
-    onSelect?.(id);
+    const versSemaine = semaine?.tour.id === id;
+    setSemaineChoisie(versSemaine);
+    onSelect?.(versSemaine ? null : id);
     if (recentrer) { setListe(false); centrer(id); }
   };
   const pointerDown = (e) => {
@@ -253,7 +260,6 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     <div className="rpg-atlas__barre">
       {pleinEcran && <button type="button" className="rpg-atlas__sortie" aria-label="Retour au menu" onClick={onExit}><AtlasIcon type="retour" /></button>}
       <div className="rpg-atlas__titre"><strong>Les terres de Bab El</strong><small>{bilan.terminees} / {tours.length} tours conquises</small></div>
-      {raccourci}
     </div>
     <div className="rpg-atlas__deblocage-annonce" role="status" aria-live="polite" aria-atomic="true">
       {deblocage && <span key={deblocage} className="rpg-atlas__deblocage-message"><AtlasIcon type="coche" /><span><small>TOUR DÉBLOQUÉE</small><strong>{tours.find(e => e.tour.id === deblocage)?.tour.nom}</strong></span></span>}
@@ -279,12 +285,12 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
                 return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} pathLength={deblocage === entree.tour.id && !mouvementReduit ? 1000 : undefined} className={`${etatChemin}${deblocage === entree.tour.id && !mouvementReduit ? ' is-deblocage' : ''}`} /> : null;
               })}
             </svg>
-            {tours.map((entree) => {
-              const repere = RPG_CONQUETE_LIEUX[entree.tour.id];
+            {[...tours, ...(semaine ? [semaine] : [])].map((entree) => {
+              const repere = lieuDe(entree.tour.id);
               if (!repere) return null;
               const etat = etatLieuConquete(entree);
               return <button type="button" key={entree.tour.id}
-                className={`rpg-atlas-lieu is-${etat}${active.tour.id === entree.tour.id ? ' is-selectionne' : ''}${deblocage === entree.tour.id ? ' is-debloquee' : ''}${mouvementReduit ? ' is-mouvement-reduit' : ''}`}
+                className={`rpg-atlas-lieu is-${etat}${active.tour.id === entree.tour.id ? ' is-selectionne' : ''}${deblocage === entree.tour.id ? ' is-debloquee' : ''}${mouvementReduit ? ' is-mouvement-reduit' : ''}${entree === semaine ? ' is-semaine' : ''}`}
                 style={{ left: `${repere.x}%`, top: `${repere.y}%`, '--lieu-couleur': repere.couleur }}
                 data-conquete-selection={entree.tour.id} aria-pressed={active.tour.id === entree.tour.id}
                 aria-controls={`${aideId}-fiche`}
@@ -296,7 +302,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
                   <span className="rpg-atlas-deblocage__eclats">{Array.from({ length: 8 }, (_, j) => <i key={j} style={{ '--eclat-angle': `${j * 45}deg` }} />)}</span>
                 </span>}
                 <span className="rpg-atlas-lieu__socle" />
-                <MonumentCarte tourId={entree.tour.id} />
+                <MonumentCarte tourId={entree.tour.monument ?? entree.tour.id} />
                 {entree.ouverte && <BarreEtages vaincus={entree.resume.vaincus} total={entree.resume.total} />}
                 <span className="rpg-atlas-lieu__nom">{repere.nom}</span>
               </button>;
@@ -304,9 +310,9 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           </div>
         </div>
         {liste && <div className="rpg-atlas__liste" role="group" aria-label="Toutes les tours de Bab El">
-          {tours.map((entree, i) => {
+          {[...(semaine ? [semaine] : []), ...tours].map((entree) => {
             const etat = etatLieuConquete(entree);
-            return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
+            return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, true)}><b>{entree === semaine ? '★' : String(tours.indexOf(entree) + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
           })}
         </div>}
         <div className="rpg-atlas__outils" role="group" aria-label="Navigation de la carte">
@@ -317,11 +323,11 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} title={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><AtlasIcon type="ecran" /></button>}
         </div>
         <p id={aideId} className="rpg-atlas__aide">Glissez ou utilisez les flèches pour déplacer la carte, pincez ou utilisez la molette pour zoomer, puis choisissez une tour.</p>
-        <aside id={`${aideId}-fiche`} className="rpg-atlas-fiche" aria-label={`Détails de la tour ${active.tour.nom}`} data-tour-fiche={active.tour.id} style={{ '--lieu-couleur': lieu.couleur }}>
-          <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /></div>
+        <aside id={`${aideId}-fiche`} className={`rpg-atlas-fiche${surSemaine ? ' is-semaine' : ''}`} aria-label={`Détails de la tour ${active.tour.nom}`} data-tour-fiche={active.tour.id} style={{ '--lieu-couleur': lieu.couleur }}>
+          <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.monument ?? active.tour.id} /></div>
           <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
-            <small>TOUR {tours.indexOf(active) + 1} · <span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{ETATS[etatLieuConquete(active)]}</span></small>
-            <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>
+            <small>{surSemaine ? 'JUSQU’À DIMANCHE' : `TOUR ${tours.indexOf(active) + 1}`} · <span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{ETATS[etatLieuConquete(active)]}</span></small>
+            <h3>{active.tour.nom}</h3>{surSemaine ? <p><b>{active.tour.regle.nom}</b> {active.tour.regle.texte}</p> : <p>{active.tour.resume}</p>}
           </div>
           <div className="rpg-atlas-fiche__suivi">
             <div className="rpg-atlas-fiche__progression"><span>Étages</span><b>{active.resume.vaincus} / {active.resume.total}</b></div>

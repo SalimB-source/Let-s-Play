@@ -144,3 +144,16 @@ export function gainsEtageSemaine(etageId) {
     butin: fiche.index === fiche.tour.etages.length - 1 ? GAINS_SEMAINE.butin : 0,
   };
 }
+
+/** Ce qui reste à gagner cette semaine, butin du sommet compris. */
+export function creditsRestantsSemaine(tour, etagesSemaine = []) {
+  return tour.etages
+    .filter((etage) => !(etagesSemaine ?? []).includes(etage.id))
+    .reduce((somme, etage) => { const { etage: gain, butin } = gainsEtageSemaine(etage.id); return somme + gain + butin; }, 0);
+}
+
+/** Son entrée sur la carte de Conquête, de la même forme que les autres tours. */
+export function entreeCarteSemaine(tour, etagesSemaine = []) {
+  const resume = resumeTourSemaine(tour, etagesSemaine);
+  return { tour, resume, ouverte: true, terminee: resume.complete, gains: { reste: creditsRestantsSemaine(tour, etagesSemaine) } };
+}

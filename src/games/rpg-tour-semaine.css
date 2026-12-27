@@ -4,12 +4,15 @@
 .rpg-etage-fiche .rpg-tour-semaine__regle small { color: #a9dcf7; }
 .rpg-tour-semaine__regle span { color: #dfeaf0; font: 400 clamp(13px, 1vw, 15px)/1.4 system-ui; }
 
-/* Sur la carte de Conquête, à côté du titre. */
-.rpg-atlas__barre .rpg-semaine-raccourci { min-height: 44px; padding: 4px 14px; border: 1px solid #6fc7ff99; border-radius: 22px; background: #0c171bd9; color: #f6ecda; text-align: start; cursor: pointer; pointer-events: auto; }
-.rpg-atlas__barre .rpg-semaine-raccourci:hover { background: #2b3a3b; }
-.rpg-atlas__barre .rpg-semaine-raccourci:focus-visible { outline: 2px solid #fff0bd; outline-offset: 2px; }
-.rpg-atlas__barre .rpg-semaine-raccourci strong { display: block; font: 600 13px/1.25 system-ui; }
-.rpg-atlas__barre .rpg-semaine-raccourci small { display: block; color: #bfe3f6; font: 400 12px/1.25 system-ui; }
+/* Sur la carte de Conquête : un halo bleu et un nom toujours affiché. */
+.rpg-atlas-lieu.is-semaine::before { content: ''; position: absolute; z-index: -1; inset: -35% -45% -20%; background: radial-gradient(ellipse at 50% 62%, #8fd6ffd9, #4fb2ff52 45%, transparent 68%); pointer-events: none; }
+.rpg-atlas__terrain .rpg-atlas-lieu.is-semaine .rpg-atlas-lieu__nom { display: block !important; color: #d5f0ff; }
+.rpg-atlas-fiche.is-semaine .rpg-atlas-monument { filter: drop-shadow(0 0 16px #6fc7ff80); }
+.rpg-atlas-fiche.is-semaine .rpg-atlas-fiche__texte > p { display: block; }
+.rpg-atlas-fiche.is-semaine .rpg-atlas-fiche__texte > p b { display: block; color: #d5f0ff; font-weight: 600; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .rpg-atlas-fiche.is-semaine .rpg-atlas-fiche__texte > p { margin-top: 4px; font-size: 13px; line-height: 1.3; }
+}
 
 /* Au téléphone, les modes de l'accueil se cachent : seule la Tour de la semaine
  * n'a pas d'autre raccourci, elle reste donc sous l'affiche, en pastille. */
@@ -22,8 +25,41 @@
   .rpg-accueil .rpg-accueil__mode--semaine small { margin: 0; font-size: 12px; }
 }
 @media (orientation: portrait) {
-  .rpg-atlas__barre .rpg-semaine-raccourci { white-space: nowrap; }
-  .rpg-atlas__barre .rpg-semaine-raccourci small span { display: none; }
   /* L'en-tête compte déjà les étages : la fiche garde la place pour le gain. */
   .rpg-tour-semaine .rpg-etage-fiche__progression, .rpg-tour-semaine .rpg-etage-fiche__suivi [role="progressbar"] { display: none; }
+}
+
+/* La grande carte de l'accueil, à droite de l'affiche. */
+.rpg-semaine-carte { position: absolute; z-index: 3; right: calc(120 * var(--u)); bottom: calc(286 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; width: calc(480 * var(--u)); height: calc(580 * var(--u)); padding: 0; overflow: hidden; border: 3px solid #6fc7ff; border-radius: calc(26 * var(--u)); background: radial-gradient(circle at 50% 38%, #3f86a8, #14384c 48%, #071217 78%); box-shadow: 0 calc(8 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, .6), 0 0 calc(40 * var(--u)) rgba(111, 199, 255, .35); color: #fff; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rpg-semaine-carte:hover { border-color: #c4e9ff; }
+.rpg-semaine-carte:active { opacity: .88; }
+.rpg-semaine-carte:focus-visible { outline: 3px solid #fff0bd; outline-offset: 3px; }
+.rpg-semaine-carte .rpg-atlas-monument { flex: 1 1 0; min-height: 0; transform: scale(1.12); filter: drop-shadow(0 0 1px #fff0c8) drop-shadow(0 6px 10px #000c); }
+.rpg-semaine-carte > :not(img) { position: relative; flex: none; }
+.rpg-semaine-carte__titre { padding: calc(14 * var(--u)) 6px; background: #0b2331e6; color: #d5f0ff; font-size: max(14px, 29 * var(--u)); font-weight: 800; line-height: 1.2; }
+.rpg-semaine-carte__texte { display: grid; gap: max(3px, 7 * var(--u)); padding: calc(18 * var(--u)) max(10px, 22 * var(--u)) max(10px, 20 * var(--u)); background: linear-gradient(transparent, #071217 40%); font-size: max(13px, 21 * var(--u)); line-height: 1.3; text-wrap: balance; }
+.rpg-semaine-carte__texte b { color: #ffe3a1; font-size: max(16px, 33 * var(--u)); line-height: 1.15; }
+.rpg-semaine-carte__pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: max(3px, 8 * var(--u)); }
+.rpg-semaine-carte__pied em { color: #ffe3a1; font-style: normal; font-weight: 800; white-space: nowrap; }
+.rpg-semaine-carte__etages { display: flex; gap: max(4px, 7 * var(--u)); }
+.rpg-semaine-carte__etages i { box-sizing: border-box; width: max(15px, 38 * var(--u)); height: max(7px, 13 * var(--u)); border: 1px solid #a9dcf7; border-radius: 9px; background: #12303d; }
+.rpg-semaine-carte__etages .is-vaincu { background: linear-gradient(#ffe08d, #dd9427); }
+/* Au téléphone, `--u` vaut presque un pixel : les textes ont leur propre taille. */
+@media (orientation: portrait), (orientation: landscape) and (max-height: 540px) {
+  .rpg-semaine-carte { width: calc(212 * var(--u)); height: calc(236 * var(--u)); border-width: 2px; border-radius: 16px; }
+  .rpg-semaine-carte__titre { padding-block: 5px; font-size: max(14px, 17 * var(--u)); }
+  .rpg-semaine-carte__texte { gap: 3px; padding: 6px 9px 9px; font-size: max(12px, 13 * var(--u)); line-height: 1.25; }
+  .rpg-semaine-carte__texte b { font-size: max(15px, 18 * var(--u)); }
+  /* La place va à la tour : l'effet de la règle se lit en l'ouvrant. */
+  .rpg-semaine-carte__regle { display: none; }
+  .rpg-semaine-carte__pied { margin-top: 3px; }
+  .rpg-semaine-carte__etages { gap: 4px; }
+  .rpg-semaine-carte__etages i { width: 17px; height: 7px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  /* Bornée par les quêtes du centre, plus larges en proportion sur un petit écran. */
+  .rpg-semaine-carte { right: calc(8 * var(--u)); bottom: calc(10 * var(--u)); width: min(212 * var(--u), 50cqw - max(165px, 178 * var(--u)) - 8 * var(--u) - 6px); height: max(200px, 236 * var(--u)); }
+}
+@media (orientation: portrait) {
+  .rpg-semaine-carte { right: calc(50% - 185 * var(--u)); bottom: calc(296 * var(--u)); width: calc(190 * var(--u)); }
 }
