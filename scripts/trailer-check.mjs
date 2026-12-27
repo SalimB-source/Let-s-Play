@@ -72,6 +72,7 @@ import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
 // Éditions du 13, 14 et 15 décembre 2026 : leurs clés portent les pastilles des
 // cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261227, dailyNewsListing as dailyNewsListing20261227 } from '../src/news/daily/2026-12-27.js';
 import { dailyStories as dailyStories20261226, dailyNewsListing as dailyNewsListing20261226 } from '../src/news/daily/2026-12-26.js';
 import { dailyStories as dailyStories20261225, dailyNewsListing as dailyNewsListing20261225 } from '../src/news/daily/2026-12-25.js';
 import { dailyStories as dailyStories20261224, dailyNewsListing as dailyNewsListing20261224 } from '../src/news/daily/2026-12-24.js';
@@ -376,6 +377,7 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
+  ...Object.keys(dailyStories20261227),
   ...Object.keys(dailyStories20261226),
   ...Object.keys(dailyStories20261225),
   ...Object.keys(dailyStories20261224),
@@ -394,6 +396,7 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214), ...Object.keys(dailyStories20261215),
 ];
 const allDailyListings = [
+  ...dailyNewsListing20261227,
   ...dailyNewsListing20261226,
   ...dailyNewsListing20261225,
   ...dailyNewsListing20261224,

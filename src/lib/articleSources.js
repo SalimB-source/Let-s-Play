@@ -166,6 +166,10 @@ const officialDomains = [
   // d'esport (IESF), organisatrice du World Esports Championship, dont
   // wec.iesf.org publie les résultats officiels ; aucun contenu utilisateur.
   'iesf.org',
+  // 27 décembre 2026 : starladder.com est le site officiel de StarLadder,
+  // organisateur des StarSeries de Counter-Strike 2, qui y publie ses
+  // annonces, formats et dotations ; aucun contenu utilisateur.
+  'starladder.com',
 ];
 
 export function officialSourceUrl(value) {

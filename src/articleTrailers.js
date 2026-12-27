@@ -119,6 +119,32 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 27 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le dossier de Xbox Wire et l'annonce de
+  // StarLadder n'intègrent pas de vidéo YouTube. Des bandes-annonces de
+  // Mission: Cross 2 et une vidéo liée par la NASA (L_ii2GABPao) sont en ligne,
+  // mais leurs chaînes n'ont pas pu être contrôlées (oEmbed refusé) le
+  // 27.12.2026 : aucun identifiant non vérifié n'est intégré.
+  "xbox-creations-joueurs-impossibles-22-decembre": {
+    label: "XBOX · CRÉATIONS DES JOUEURS", meta: "XBOX WIRE · 25 ANS",
+    pending: "Note interne : le dossier de Xbox Wire du 22 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Visuel officiel publié sur Xbox Wire.",
+  },
+  "esports/starseries-21-chine-1-5-million-23-decembre": {
+    label: "STARLADDER · STARSERIES 21", meta: "STARLADDER · CS2",
+    pending: "Note interne : l’annonce de StarLadder du 23 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Visuel officiel de StarLadder.",
+  },
+  "cinema/mission-cross-2-netflix-25-decembre": {
+    label: "MISSION: CROSS 2 · NETFLIX", meta: "NETFLIX · ACTION CORÉENNE",
+    pending: "Note interne : des bandes-annonces sont en ligne sur YouTube, mais leurs chaînes n’ont pas pu être contrôlées (oEmbed) pour cette édition.",
+    credit: "Photo officielle de Netflix.",
+  },
+  "tech/curiosity-record-mission-mars-23-decembre": {
+    label: "CURIOSITY · 5 112 SOLS", meta: "NASA · JPL",
+    pending: "Note interne : la page de la NASA n’intègre pas de lecteur, et la chaîne de la vidéo liée n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Photo officielle de la NASA.",
+  },
   // ---- Édition du 26 décembre 2026 -----------------------------------------
   // Notes internes (jamais affichées). Le billet de Xbox Wire intègre une vidéo
   // (E5MXu04zfPE) et une bande-annonce de The Trust est en ligne (xVjpzd-fsJU),

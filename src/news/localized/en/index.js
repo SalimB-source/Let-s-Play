@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX",
+    "accent": "CELEBRATES ITS CREATORS.",
+    "dek": "Xbox Wire has published a feature on its players’ wildest creations: a computer that runs Minecraft inside Minecraft, a giant tower in Forza Horizon 5 and a particle accelerator in World of Warcraft.",
+    "imageAlt": "Official visual of Sea of Thieves’ Custom Seas mode, at the top of the Xbox Wire feature on player creations.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21",
+    "accent": "HEADS TO CHINA.",
+    "dek": "On 23 December StarLadder unveiled the format of Counter-Strike 2’s StarSeries Season 21: eight teams will compete for 1.5 million dollars at a LAN in China, from 21 to 24 October 2027.",
+    "imageAlt": "Official visual of Counter-Strike 2’s StarSeries Season 21, published by StarLadder.",
+    "category": "ESPORTS · STARLADDER",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2",
+    "accent": "THE COUPLE IS BACK.",
+    "dek": "Mission: Cross 2 has been available on Netflix since 25 December. Hwang Jung-min and Yum Jung-ah reprise their married agent duo, this time against a network targeting Korea’s cultural treasures.",
+    "imageAlt": "Official Netflix photo from the first Mission: Cross: Yum Jung-ah, as Kang Mi-seon, points a gun down a hallway.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY",
+    "accent": "BREAKS THE RECORD.",
+    "dek": "NASA’s Curiosity rover became on 23 December the longest mission ever conducted on the surface of Mars: 5,112 Martian days, one more than Opportunity. It is celebrating the feat with a new self-portrait.",
+    "imageAlt": "Official self-portrait of NASA’s Curiosity rover on dusty Martian ground, taken to celebrate its longevity record.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
   "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
     "title": "STARWARD",
     "accent": "WELCOMES NANOHA.",

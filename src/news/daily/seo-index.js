@@ -1671,5 +1671,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-26",
     "section": "Actualités tech"
+  },
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX FÊTE SES JOUEURS. — Let’s Play",
+    "description": "Xbox Wire consacre un dossier aux créations les plus folles de ses joueurs : un ordinateur qui fait tourner Minecraft dans Minecraft, une tour géante dans Forza Horizon 5 ou un accélérateur de particules dans World of Warcraft.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/06/CustomSeas_UnBranded_S20_KeyArt_1080-d888660df6a9cdc6b594.jpg",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21 CAP SUR LA CHINE. — Let’s Play",
+    "description": "StarLadder a dévoilé le 23 décembre le format de la StarSeries Season 21 de Counter-Strike 2 : huit équipes se disputeront 1,5 million de dollars en LAN en Chine, du 21 au 24 octobre 2027.",
+    "image": "https://s.starladder.com/uploads/news/article/picture/6633/thumb_medium_10da8310576091045c5f0795bdc4291e.png",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2 LE RETOUR. — Let’s Play",
+    "description": "Mission: Cross 2 est disponible sur Netflix depuis le 25 décembre. Hwang Jung-min et Yum Jung-ah reprennent leur duo d’agents mariés, cette fois face à un réseau qui s’attaque aux trésors culturels de la Corée.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQW44aMRvVDWfGLA6vQWXnlFfyacd0kfFRhSBIf7H1OHOm4vg3ssIHNn0zZGarZYlgBf39BsECvi2P2ZeId3t0X308IdnY2lmkrXZnk3_WMvk72U9OwP_JyBtJHn4Dwt4hPONgOdgvJTQ3mnWSep31VHCiIs.jpg?r=0c9",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY BAT LE RECORD. — Let’s Play",
+    "description": "Le rover Curiosity de la NASA est devenu le 23 décembre la plus longue mission jamais menée à la surface de Mars : 5 112 jours martiens, un de plus qu’Opportunity. Il fête l’exploit avec un nouvel autoportrait.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités tech"
   }
 };

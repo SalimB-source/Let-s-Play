@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX",
+    "accent": "تحتفي بمبدعيها.",
+    "dek": "خصّص Xbox Wire ملفًا لأكثر إبداعات لاعبيه جنونًا: حاسوب يشغّل Minecraft داخل Minecraft، وبرج عملاق في Forza Horizon 5، ومسرّع جسيمات في World of Warcraft.",
+    "imageAlt": "صورة رسمية لطور Custom Seas في Sea of Thieves، في أعلى ملف Xbox Wire عن إبداعات اللاعبين.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21",
+    "accent": "وجهتها الصين.",
+    "dek": "كشفت StarLadder في 23 ديسمبر عن نظام StarSeries Season 21 للعبة Counter-Strike 2: ستتنافس ثمانية فرق على 1.5 مليون دولار في بطولة حضورية (LAN) في الصين، من 21 إلى 24 أكتوبر 2027.",
+    "imageAlt": "صورة رسمية لبطولة StarSeries Season 21 للعبة Counter-Strike 2، نشرتها StarLadder.",
+    "category": "رياضات إلكترونية · STARLADDER",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2",
+    "accent": "عودة الزوجين.",
+    "dek": "أصبح فيلم Mission: Cross 2 متاحًا على Netflix منذ 25 ديسمبر. يستعيد هوانغ جونغ-مين ويوم جونغ-آه ثنائي العميلين المتزوجين، هذه المرة في مواجهة شبكة تستهدف الكنوز الثقافية لكوريا.",
+    "imageAlt": "صورة رسمية من Netflix من فيلم Mission: Cross الأول: يوم جونغ-آه بدور كانغ مي-سون توجّه سلاحًا في ممر.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY",
+    "accent": "يحطم الرقم القياسي.",
+    "dek": "أصبحت مركبة Curiosity التابعة لـNASA في 23 ديسمبر أطول مهمة نُفّذت على الإطلاق على سطح المريخ: 5112 يومًا مريخيًا، أي بيوم واحد أكثر من Opportunity. وتحتفل المركبة بهذا الإنجاز بصورة ذاتية جديدة.",
+    "imageAlt": "صورة ذاتية رسمية لمركبة Curiosity التابعة لـNASA على أرض مريخية مغبرة، التُقطت احتفالًا برقمها القياسي في طول العمر.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
     "title": "STARWARD",
     "accent": "تستضيف Nanoha.",
