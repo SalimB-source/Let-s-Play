@@ -738,7 +738,6 @@ export function RpgDeckAtelier({
             <div className="rpg-atelier__reglages">
               <RpgChoixStructure
                 choisie={rpgStructureDuDeck(cardIds, structureChoisie)}
-                conseillee={rpgStructureDuDeck(cardIds)}
                 onChoisir={(id) => { surSfx('menu'); setStructureChoisie(id); }}
                 onOpenCard={onOpenCardPreview}
                 artUrl={artUrl}

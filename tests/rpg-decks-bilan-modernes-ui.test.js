@@ -33,7 +33,7 @@ test('fiche de deck : composition détaillée, courbe et aperçu sans modifier l
   assert.ok(document.querySelector('.rpg-deck-lecture'));
   assert.equal(document.querySelectorAll('.rpg-deck-lecture__repartition > div').length, 5);
   assert.equal(document.querySelectorAll('.rpg-deck-courbe li').length, 6);
-  assert.match(document.querySelector('.rpg-deck-lecture').querySelector('.rpg-structure-ligne').textContent, /Structure.*Vos créatures/s);
+  assert.match(document.querySelector('.rpg-deck-lecture').querySelector('.rpg-structure-ligne').textContent, /Structure.*Améliorez-la pour gagner plus d’or/s);
   assert.match(document.querySelector('.rpg-deck-lecture').textContent, /aucun bonus automatique/);
   assert.equal(document.querySelectorAll('.rpg-deck-associations button').length >= 2, true);
 }));

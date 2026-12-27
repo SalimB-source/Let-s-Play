@@ -2,8 +2,8 @@
  *
  * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
  * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
- * la faire monter : chaque niveau gagné augmente l'or par tour (`RPG_STRUCTURE_OR`)
- * et le bonus de ses créatures (`site.effetsParNiveau`).
+ * la faire monter : chaque niveau gagné augmente l'or par tour (`RPG_STRUCTURE_OR`),
+ * et rien d'autre.
  *
  * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
  * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
@@ -54,13 +54,8 @@ export function rpgSeparerStructure(liste = []) {
   return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };
 }
 
-/** Effets de présence d'une Structure à son niveau ; ceux du Site sinon. */
-export function rpgEffetsSite(carte, entite) {
-  return carte?.site?.effetsParNiveau?.[rpgNiveauStructure(entite) - 1] ?? carte?.site?.effets ?? [];
-}
-
-/** La carte telle qu'elle se lit à son niveau : bonus du niveau et or reçu par tour, revenu fixe compris. */
+/** La carte telle qu'elle se lit à son niveau : l'or reçu par tour, revenu fixe compris. */
 export function rpgCarteAuNiveau(carte, entite) {
   const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
-  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau)} or. ${carte.textesParNiveau?.[niveau - 1] ?? carte.text}` } : carte;
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau)} or.` } : carte;
 }

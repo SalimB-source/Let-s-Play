@@ -75,43 +75,41 @@ test('on n’améliore qu’à son tour', () => {
   assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
 });
 
-test('la Structure renforce les créatures de son élément', () => {
-  const d = enJeu(nouveau({ joueurStructure: 'atelier-des-deniers-ardents' }));
-  d.joueur.or = 9;
-  d.joueur.main = ['ashigaru-des-braises'];
-  assert.ok(rpgJouerCreature(d, 'joueur', 'ashigaru-des-braises').ok);
-  assert.equal(d.joueur.creatures[0].atk, duelCardById('ashigaru-des-braises').atk + 1);
-});
-
-test('chaque niveau fait grandir le bonus de la Structure, tout de suite et sans cumul', () => {
-  const attendus = {
-    'atelier-des-deniers-ardents': ['atk', [1, 1, 2, 2, 3, 3]],
-    'comptoir-des-marees': ['pvMax', [1, 1, 2, 2, 3, 3]],
-    'echoppe-des-dinars': ['esquiveChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16, 0.18]],
-    'mine-des-deniers-givres': ['gelCombatChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16, 0.18]],
-    'tribut-des-cryptes': ['coupCritiqueChanceSite', [0.08, 0.1, 0.12, 0.14, 0.16, 0.18]],
-  };
+test('à tous les niveaux, la Structure ne change aucune statistique des créatures de son élément', () => {
   const creatures = { braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches', sable: 'chien-du-guet', neige: 'loup-des-neiges', tenebres: 'scarabee-du-natron' };
+  const lire = (e) => ['atk', 'def', 'pv', 'pvMax', 'esquiveChance', 'esquiveChanceSite', 'gelCombatChanceSite', 'coupCritique', 'coupCritiqueChanceSite'].map((champ) => e[champ] || 0);
   for (const carte of RPG_STRUCTURES) {
-    const [champ, bonus] = attendus[carte.id];
-    const d = enJeu(nouveau({ joueurStructure: carte.id }));
+    const autre = RPG_STRUCTURES.find((s) => s.element !== carte.element).id;
     const id = creatures[carte.element];
-    d.joueur.or = 99;
-    d.joueur.main = [id];
-    assert.ok(rpgJouerCreature(d, 'joueur', id).ok, id);
+    const [d, temoin] = [carte.id, autre].map((joueurStructure) => {
+      const duel = enJeu(nouveau({ joueurStructure }));
+      Object.assign(duel.joueur, { or: 99, main: [id] });
+      assert.ok(rpgJouerCreature(duel, 'joueur', id).ok, id);
+      return duel;
+    });
     const creature = d.joueur.creatures[0];
-    const base = { atk: duelCardById(id).atk, pvMax: duelCardById(id).def }[champ] ?? 0;
-    for (const niveau of [1, 2, 3, 4, 5, 6]) {
-      if (niveau > 1) {
-        d.joueur.structureAmelioree = false;
-        assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
-      }
-      assert.ok(Math.abs(creature[champ] - base - bonus[niveau - 1]) < 1e-9, `${carte.id} niveau ${niveau} : ${creature[champ]}`);
-      assert.ok(rpgCarteAuNiveau(carte, d.joueur.structure).text.includes(carte.site.bonusParNiveau[niveau - 1]));
+    assert.deepEqual([creature.atk, creature.pvMax], [duelCardById(id).atk, duelCardById(id).def], id);
+    assert.deepEqual(lire(creature), lire(temoin.joueur.creatures[0]), id);
+    const avant = lire(creature);
+    for (let niveau = 2; niveau <= 6; niveau += 1) {
+      d.joueur.structureAmelioree = false;
+      assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
+      assert.deepEqual(lire(creature), avant, `${carte.id} niveau ${niveau}`);
     }
     tourSuivantDe(d, 'joueur');
-    assert.ok(Math.abs(creature[champ] - base - bonus[5]) < 1e-9, 'un tour complet ne cumule rien');
+    assert.deepEqual(lire(creature), avant, `${carte.id} après un tour complet`);
   }
+});
+
+test('une partie sauvegardée avec l’ancien bonus le perd sans toucher au reste', () => {
+  const d = enJeu(nouveau({ joueurStructure: 'atelier-des-deniers-ardents' }));
+  Object.assign(d.joueur, { or: 99, main: ['ashigaru-des-braises', 'ashigaru-des-braises'] });
+  assert.ok(rpgJouerCreature(d, 'joueur', 'ashigaru-des-braises').ok);
+  const creature = d.joueur.creatures[0];
+  const { atk } = creature;
+  Object.assign(creature, { atk: atk + 3, auraSites: { atk: 3, def: 0, gelCombatChance: 0 } });
+  tourSuivantDe(d, 'joueur');
+  assert.equal(creature.atk, atk);
 });
 
 test('la Structure ne peut être ni attaquée, ni envoyée au cimetière', () => {
@@ -168,8 +166,8 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.equal(rpgStructureDuDeck([carte.id, carte.id]), carte.id);
     assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
-    assert.doesNotMatch(carte.text, /\bor\b/);
-    assert.match(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, /gagnez 5 or\. Vos créatures/);
+    assert.equal(carte.text, 'Améliorez-la pour gagner plus d’or à chaque tour.');
+    assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, 'Au début de votre tour : gagnez 5 or.');
   }
 });
 
