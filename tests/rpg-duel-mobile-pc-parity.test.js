@@ -126,6 +126,9 @@ test('la vie est une barre debout, portrait sur la rangée de mêlée ; l’or s
   assert.match(vie, /--joueur\[class\] \.rpg-jauge-vie__rond\[class\] \{ rotate: 90deg; \}/);
   assert.match(vie, /\.rpg-jauge-vie__chiffre \{\s*rotate: 90deg/);
   assert.match(vie, /--joueur\[class\] \.rpg-jauge-vie__chiffre \{ rotate: -90deg; \}/);
+  // Le sang commence après la plaque du chiffre, et la traînée le suit en retard.
+  assert.match(vie, /__nappe \{\s*inset: [^;]*var\(--vie-pied\);/);
+  assert.match(vie, /__trainee \{[^}]*width: calc\(var\(--rpg-jauge-part, 1\) \* 100%\)[^}]*transition: width 620ms [^;]* 480ms;/);
   assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /var\(--pay-colonne\) \+ var\(--pay-piles-largeur\)/);
   // La colonne de la main laisse au médaillon la place qui le sépare du champ.
   assert.match(paysage, /var\(--pay-rail-gauche\) - var\(--pay-bord\) - 4px/);
