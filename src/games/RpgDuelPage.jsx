@@ -96,6 +96,10 @@ import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, estTraitFeu, DUREE_PROJECTILES_COMBAT, DUREE_TRAIT_FEU } from './rpgProjectilesCombat.js';
 import { ORBE_CHAOS_IMPACT_MS } from './rpgOrbeChaosTiming.js';
 import RpgCoups from './RpgCoups.jsx';
+import RpgPoidsCoups from './RpgPoidsCoups.jsx';
+import { DUREE_POIDS } from './rpgPoidsCoups.js';
+import RpgCoupFinal from './RpgCoupFinal.jsx';
+import { ATTENTE_COUP_FINAL, RETARD_RALENTI, campDuCoupFinal } from './rpgCoupFinal.js';
 import RpgMorts from './RpgMorts.jsx';
 import { DUREE_MORTS, elementsDesMorts, mortsVisuelles } from './rpgMorts.js';
 import { DUREE_COUPS, coupsVisuels } from './rpgCoups.js';
@@ -239,6 +243,7 @@ import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { demarrerGlisserAttaque } from './rpgGlisserAttaque.js';
 import { CIBLE_SORCIER, decrireIssue, prevoirAttaques } from './rpgApercuAttaque.js';
+import RpgDecorTactile from './RpgDecorTactile.jsx';
 import RpgIssueAttaque, { RpgApresCombat } from './RpgIssueAttaque.jsx';
 import RpgSignalAction from './RpgSignalAction.jsx';
 import './rpg-glisser-attaque.css';
@@ -6548,13 +6553,13 @@ function vientDunChampDeSaisie(cible) {
 // Monté seulement pendant la partie : ses hooks ne doivent pas passer après les
 // retours anticipés de RpgDuelPage (menu, duel absent), sinon l'ordre des hooks
 // change d'un rendu à l'autre et la page plante au lancement.
-function SfxReactifsDuel({ vainqueur, phaseDuelActive, cartesEnDestruction, impactEcran, jouerSfx }) {
+function SfxReactifsDuel({ vainqueur, attenteFin = 0, phaseDuelActive, cartesEnDestruction, impactEcran, jouerSfx }) {
   const prevVainqueurRef = useRef(null);
   const prevPhaseRef = useRef(null);
   const prevDestructionCountRef = useRef(0);
   useEffect(() => {
     if (vainqueur && prevVainqueurRef.current !== vainqueur) {
-      jouerSfx(vainqueur === 'joueur' ? 'victoire' : 'defaite');
+      jouerSfx(vainqueur === 'joueur' ? 'victoire' : 'defaite', attenteFin / 1000);
     }
     prevVainqueurRef.current = vainqueur;
   }, [vainqueur]);
@@ -6837,6 +6842,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // contient le raté, pas le résumé local d'une résolution de combat.
     for (const son of rpgSonsAttaquesRateesAnimations(entrant.combatAnimations, champAvant.combatAnimationIds)) jouerSfx(son.nom, son.delai);
     const direct = avant.combatDeclare?.cibleIndividuelle?.cibleId === null && !entrant.combatDeclare;
+    const vaincuPvp = direct && !avant.fin?.gagnant ? campDuCoupFinal(entrant.fin?.gagnant, 1) : null;
+    if (vaincuPvp && !animationsReduites()) setCoupFinal({ token: `pvp-${pvp.seq}`, camp: vaincuPvp, sourceId: avant.combatDeclare.attaquants?.[0] });
     if (campTouche(avant.joueur, entrant.joueur)) declencherImpactEcran('received', { attaqueDirecte: direct });
     if (campTouche(avant.sorcier, entrant.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: direct });
 
@@ -7750,6 +7757,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // bond. Effet purement visuel, déclenché par les deux résolutions de combat.
   const [lignesCharge, setLignesCharge] = useState([]);
   const [impactsCombatClassique, setImpactsCombatClassique] = useState([]);
+  const [poidsVisibles, setPoidsVisibles] = useState([]);
+  // Le camp que l'attaque gagnante vient d'abattre, jusqu'au prochain duel.
+  const [coupFinal, setCoupFinal] = useState(null);
+  // Le paquet d'un niveau gagné attend que le vaincu ait éclaté : sa cérémonie
+  // plein écran couvrirait le coup final.
+  const [finEnScene, setFinEnScene] = useState(false);
+  useEffect(() => {
+    setFinEnScene(Boolean(coupFinal));
+    if (!coupFinal) return undefined;
+    const timer = window.setTimeout(() => setFinEnScene(false), dureeAnimation(ATTENTE_COUP_FINAL + DUREE_REPLIQUE + DUREE_ECLATEMENT_MAX));
+    return () => window.clearTimeout(timer);
+  }, [coupFinal]);
   const sequenceImpactClassiqueRef = useRef(0);
   const sequenceChargeRef = useRef(0);
   // Vecteur du bond d'attaque de chaque attaquant (vers sa cible, ou vers la
@@ -7776,6 +7795,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setMortsVisibles([]);
     setSortsZoneVisibles([]);
     setImpactsCombatClassique([]);
+    setPoidsVisibles([]);
+    setCoupFinal(null);
     positionsProjectilesRef.current = { duel: null, positions: new Map() };
   }, [ecran]);
   const [gelMasseFx, setGelMasseFx] = useState(null);
@@ -8797,6 +8818,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     tributsDuelRef.current = { duel: null, position: 0 };
     setLignesCharge([]);
     setImpactsCombatClassique([]);
+    setPoidsVisibles([]);
+    setCoupFinal(null);
     chargeTimersRef.current.forEach((id) => window.clearTimeout(id));
     chargeTimersRef.current = [];
     if (timerFlipRef.current) window.clearTimeout(timerFlipRef.current);
@@ -8958,6 +8981,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // gagnant reste intact ; en cas d'égalité les deux éclatent. Mouvement réduit
   // (réglage joueur ou système) : aucun éclat et l'écran de fin arrive de suite.
   const eclatementActif = Boolean(vainqueur) && !rpgAnimationsReduites(animReduite);
+  const attenteCoupFinal = eclatementActif && coupFinal ? ATTENTE_COUP_FINAL : 0;
   const eclatementPlateauEnnemi = eclatementActif && vainqueur !== 'sorcier';
   const eclatementPlateauJoueur = eclatementActif && vainqueur !== 'joueur';
   // L'XP de la partie qui vient de se terminer : la barre de fin monte du
@@ -13856,6 +13880,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     noms['avatar:joueur'] = nomJoueurAffiche;
     noms['avatar:sorcier'] = nomSorcierAdverse;
     const impact = cinematiqueCombatClassique(combat, cote, res, positionsImpact, noms);
+    const vaincu = animationsReduites() ? null : campDuCoupFinal(rpgVainqueur(duel), res.resume.frappeSorcier);
+    const ralenti = vaincu ? RETARD_RALENTI : 0;
+    if (vaincu) setCoupFinal({ token: `final-${sequenceImpactClassiqueRef.current}`, camp: vaincu, sourceId: id });
     if (impact) {
       const token = ++sequenceImpactClassiqueRef.current;
       // Ces minuteries visuelles ne doivent pas être annulées par la fin d'un
@@ -13869,7 +13896,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       };
       setImpactsCombatClassique((courants) => [...courants,
         { ...rpgMobaDecalerChiffres(impact, courants), token }].slice(-32));
-      programmerNettoyage(() => setImpactsCombatClassique((courants) => courants.filter((effet) => effet.token !== token)), 1200);
+      programmerNettoyage(() => setImpactsCombatClassique((courants) => courants.filter((effet) => effet.token !== token)), 1200 + ralenti);
+      if (impact.impacts.length && !animationsReduites()) {
+        // Le sol reste fendu plus longtemps que le chiffre ne s'affiche.
+        setPoidsVisibles((courants) => [...courants, { ...impact, token }].slice(-6));
+        programmerNettoyage(() => setPoidsVisibles((courants) => courants.filter((effet) => effet.token !== token)), DUREE_POIDS + ralenti);
+      }
       if (impact.projectileRate && !animationsReduites()) {
         const tir = { ...impact.projectileRate, id: `classique-rate-${token}` };
         setProjectilesVisibles((courants) => [...courants, tir].slice(-32));
@@ -15350,7 +15382,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         // Temps de la réplique dite avant l'éclatement : la feuille retarde
         // d'autant le masque du médaillon, l'atténuation du camp perdant,
         // l'extension du plateau et l'ouverture du bilan.
-        '--rpg-replique-delai': `${DUREE_REPLIQUE}ms` }}
+        '--rpg-replique-delai': `${attenteCoupFinal + DUREE_REPLIQUE}ms` }}
       onClickCapture={selectionAscension.intercepterClick}
       onPointerDownCapture={selectionAscension.intercepterPointer}
       onContextMenuCapture={selectionAscension.intercepterContexte}
@@ -15397,9 +15429,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
       {dialogueAvantDuel}
       <CimetiereVols vols={volsCimetiere} />
-      <GainsOr pieces={piecesOr} />
+      {/* Le duel est gagné : une pièce d'or en vol se lirait comme le coup. */}
+      {!coupFinal && <GainsOr pieces={piecesOr} />}
       <SfxReactifsDuel
         vainqueur={vainqueur}
+        attenteFin={attenteCoupFinal ? dureeAnimation(attenteCoupFinal) : 0}
         phaseDuelActive={phaseDuelActive}
         cartesEnDestruction={cartesEnDestruction}
         impactEcran={impactEcran}
@@ -15503,6 +15537,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {plateauDecoupe && plateauAdverse.id === 'champ-de-bataille-viking' && <RpgPlumesVikings cote="adverse" />}
         {plateau.id === 'champ-de-bataille-viking' && <RpgBraisesVikings cote={plateauDecoupe ? 'joueur' : 'entier'} />}
         {plateauDecoupe && plateauAdverse.id === 'champ-de-bataille-viking' && <RpgBraisesVikings cote="adverse" />}
+        <RpgDecorTactile surfaceRef={tableRef} plateau={plateau.id} adverse={plateauDecoupe ? plateauAdverse.id : null} actif={!rpgAnimationsReduites(animReduite)} />
         <nav className="rpg-duel-nav" aria-label="Navigation du duel" inert={selectionAscension.rituel ? true : undefined}>
           <strong>LE SABLIER</strong>
           {modePvp && (
@@ -15763,7 +15798,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <button type="button" className="rpg-wizard-plate__cible-adverse" aria-label={`Viser ${nomSorcierAdverse} — ${duel.sorcier.pv} points de vie`}
             aria-description={decrireIssue(issuesAttaque.get(CIBLE_SORCIER))} />
           <RpgIssueAttaque issue={issuesAttaque.get(CIBLE_SORCIER)} />
-          <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.sorcier.pv, duel.sorcier.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} />}</span>
+          <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.sorcier.pv, duel.sorcier.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} retard={attenteCoupFinal} />}</span>
           <RpgGoldCounter cote="sorcier" montant={duel.sorcier.or ?? 0} label="Or adverse" /><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
           <span className="rpg-wizard-plate__identity">
             <strong>{modePvp ? nomSorcierAdverse : etageHistoire ? etageHistoire.nom : tutorielActif ? 'SORCIER D’ENTRAÎNEMENT' : 'LE SORCIER'}</strong>
@@ -16234,6 +16269,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           />
         ))}
 
+        {poidsVisibles.map((impact) => <RpgPoidsCoups key={impact.token} impact={impact} surfaceRef={tableRef} />)}
         {/* Même cinématique de contact que le MOBA, dans le repère de la table. */}
         {impactsCombatClassique.map((impact) => impact.positions && <Fragment key={impact.token}>
           {impact.choc && <span className="moba__exchange-clash rpg-classique-exchange-clash" aria-hidden="true" style={{ left: impact.choc.x, top: impact.choc.y }}><i /><i /></span>}
@@ -16256,6 +16292,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {coupsVisibles.map((effet) => <RpgCoups key={effet.id} effet={effet} />)}
         {mortsVisibles.map((effet) => <RpgMorts key={effet.id} effet={effet} />)}
 
+        {attenteCoupFinal > 0 && <RpgCoupFinal key={coupFinal.token} coup={coupFinal} surfaceRef={tableRef} />}
         <RpgFailleSpatiale duel={duel} surfaceRef={tableRef} />
         <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
         {projectilesVisibles.map((tir) => <RpgProjectileCombat key={tir.id} tir={tir} />)}
@@ -16416,7 +16453,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           className={`rpg-wizard-plate rpg-wizard-plate--joueur${inviteActionJoueur?.ciblageVisuel && inviteActionJoueur.action ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'joueur' || annonceViseVotrePlate ? ' is-spell-target' : ''}${classeSoinPlaque(soinJoueur)}`} title="Vous"
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
-          <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.joueur.pv, duel.joueur.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
+          <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.joueur.pv, duel.joueur.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} retard={attenteCoupFinal} />}</span>
           <RpgGoldCounter cote="joueur" montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
           <RpgZonesMobile cimetiere={duel.joueur.cimetiere} deckCount={nbDeckJoueur} onOpenGraveyard={() => ouvrirCimetiere('joueur')} />
@@ -17180,7 +17217,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           égalité), au-dessus du bilan de fin de partie. */}
       {!partieEnCours && (
         <MonteeDeNiveau
-          montee={monteeNiveau}
+          montee={coupFinal && finEnScene ? null : monteeNiveau}
           profil={profilJoueur}
           cardArt={cardArt}
           onFermer={fermerMonteeNiveau}

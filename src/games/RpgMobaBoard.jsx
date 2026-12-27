@@ -79,6 +79,8 @@ import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
 import RpgTonnerre from './RpgTonnerre.jsx';
 import { DUREE_TONNERRE } from './rpgTonnerre.js';
 import RpgCoups from './RpgCoups.jsx';
+import RpgPoidsCoups from './RpgPoidsCoups.jsx';
+import { DUREE_POIDS } from './rpgPoidsCoups.js';
 import RpgMorts from './RpgMorts.jsx';
 import { DUREE_MORTS } from './rpgMorts.js';
 import { DUREE_COUPS } from './rpgCoups.js';
@@ -431,6 +433,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const sequenceSecousse = useRef(0);
   const combatFeedback = rpgMobaFusionnerFeedback(retoursCombat);
   const [impactsIndividuels, ajouterImpactIndividuel, effacerImpactsIndividuels] = useEffetsTemporairesMoba(1200);
+  const [poidsVisibles, ajouterPoids, effacerPoids] = useEffetsTemporairesMoba(DUREE_POIDS);
   const [sortFx, setSortFx] = useState({});
   const [paradesVisuelles, ajouterParades, effacerParades] = useEffetsTemporairesMoba(1200);
   const afficherSortFx = (fx) => {
@@ -1487,6 +1490,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     }
     const impact = rpgMobaImpactIndividuel(combat, res, positionsImpact, Object.fromEntries(combattants.map((entity) => [entity.id, entity.name])));
     if (impact) ajouterImpactIndividuel({ [token]: { ...rpgMobaDecalerChiffres(impact, impactsIndividuels), token } });
+    if (impact?.positions && impact.impacts.length && !rpgAnimationsReduites()) ajouterPoids({ [token]: { ...impact, token } });
     for (const son of rpgSonsResolutionCombat(res.resume)) onPlaySfx?.(son.nom, son.delai);
     const armeBrisee = armesAvant.some(({ side, entity, armeId }) => duel[side].creatures.includes(entity) && entity.arme?.carteId !== armeId);
     if (lumieresBrisees.length || armeBrisee) onPlaySfx?.('weapon_break');
@@ -1536,7 +1540,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     declarer(prochaine.id, prochaine.cibleId, prochaine.voie);
   };
 
-  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerTonnerres(); effacerCoups(); effacerMorts(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
+  const nouvellePartie = (partie = null) => { fileAttaqueTousRef.current = []; tourAttaqueTousRef.current = null; rituelSacrificeRef.current = null; setActivationSource(null); setActivationArmeSource(null); setPageMain(0); setPageJournal(0); setVueJournal('texte'); setApercu(null); setCimetiere(null); setConfirmerSortie(false); setDuel(partie ?? initialiser()); setCarte(null); setSacrificesChoisis([]); setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setCibleVoieEnCours(null); setBlocages({}); setCible(null); setEtape(partie || initialiser !== nouveau ? 'mulligan' : 'choix'); setMulliganIndices([]); setErreur(''); setChoixCoutDemande(null); setIaBloquee(false); setPrixLane(null); setCibleSortPrimaire(null); setEvents([]); setSoinsVoies([]); effacerSoinsCreatures(); effacerBoucliers(); effacerEntrees(); effacerConquetes(); effacerSorties(); effacerRetoursExil(); setAnnonceSort(null); setAnnoncesApercues([]); setSortFx({}); setCombatFx({}); effacerRetoursCombat(); effacerImpactsIndividuels(); effacerPoids(); effacerRipostes(); effacerProjectiles(); effacerSignatures(); effacerTonnerres(); effacerCoups(); effacerMorts(); effacerChocs(); effacerSecousseEcran(); effacerParades(); setFantomes([]); setCerclesSacrifice([]); };
   const demarrerHistoire = () => {
     const deck = modeHistoire && deckCampagneRef.current ? deckCampagneRef.current : deckPour('joueur');
     if (!deck || !rpgMobaValiderDeck(deck).ok) return;
@@ -1985,6 +1989,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     {Object.entries(mortsVisibles).map(([id, effet]) => <RpgMorts key={id} effet={effet} />)}
     {Object.entries(chocsVisuels).map(([id, choc]) => <span key={id} className="moba__exchange-clash" data-moba-clash="" aria-hidden="true" style={{ left: choc.x, top: choc.y }}><i /><i /></span>)}
     {Object.entries(ripostesVisuelles).map(([id, effet]) => <span key={id} className="rpg-counterattack-slashes moba__counterattack-slashes" data-moba-counterattack={effet.cible} style={effet.rect} aria-hidden="true"><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--a" /><i className="rpg-counterattack-slashes__slash rpg-counterattack-slashes__slash--b" /></span>)}
+    {Object.entries(poidsVisibles).map(([id, impact]) => <RpgPoidsCoups key={id} impact={impact} surfaceRef={terrainRef} />)}
     {Object.values(impactsIndividuels).map((impactIndividuel) => impactIndividuel.positions && <svg key={impactIndividuel.token} className={`moba__impact-cinema${impactIndividuel.tirCible ? ' is-targeted' : ''}`} viewBox={`0 0 ${impactIndividuel.positions.width} ${impactIndividuel.positions.height}`} preserveAspectRatio="none" aria-hidden="true">
       {impactIndividuel.source && impactIndividuel.destination && <>
         <circle className="moba__impact-source" cx={impactIndividuel.source.x} cy={impactIndividuel.source.y} r="17" />

@@ -42,6 +42,7 @@
   position: absolute;
   left: 50%;
   z-index: 6;
+  width: max-content;
   max-width: min(230px, 46vw);
   padding: 7px 11px 8px;
   transform: translateX(-50%);
@@ -57,6 +58,9 @@
   pointer-events: none;
   animation: rpg-avatar-replique-vie calc(var(--rpg-replique-delai, 1600ms) * var(--rpg-anim-scale, 1)) ease-out both;
 }
+/* Le temps de la phrase, la plaque passe devant les cartes et l'autre avatar :
+   la bulle est plus large que l'espace libre autour du médaillon. */
+.rpg-battle[class][data-scene="duel"] .card-table .rpg-wizard-plate:has(.rpg-avatar-eclatement__replique) { z-index: 56; }
 /* La queue de la bulle, tournée vers le médaillon. */
 .rpg-avatar-eclatement__replique::after {
   content: "";

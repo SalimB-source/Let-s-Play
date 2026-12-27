@@ -230,7 +230,7 @@ test('la table attend la réplique puis l’éclatement avant de s’étendre', 
   // La page publie les deux durées : la phrase, puis le vol des éclats.
   assert.match(duel, /import \{ DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE \} from '\.\/rpgAvatarEclats\.js';/);
   assert.match(duel, /'--rpg-eclat-maxi': `\$\{DUREE_ECLATEMENT_MAX\}ms`/, 'la feuille et le composant partagent la même durée');
-  assert.match(duel, /'--rpg-replique-delai': `\$\{DUREE_REPLIQUE\}ms`/, 'la durée de la réplique est publiée à la feuille');
+  assert.match(duel, /'--rpg-replique-delai': `\$\{attenteCoupFinal \+ DUREE_REPLIQUE\}ms`/, 'la durée de la réplique est publiée à la feuille');
   assert.match(duel, /data-eclat-actif=\{eclatementActif \? 'true' : undefined\}/, 'la table sait qu’un éclatement est en cours');
   // Le territoire du gagnant s'étend après la phrase et l'éclatement, pas pendant.
   assert.match(combatCss, /\.card-table--decoupee\[data-eclat-actif\] \{[^}]*transition-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 2200ms\)\) \* var\(--rpg-anim-scale, 1\)\);/s,
@@ -275,8 +275,8 @@ test('chaque avatar du plateau a sa dernière phrase, jamais vide', () => {
   // La page choisit la réplique du camp qui éclate, jamais celle du gagnant.
   assert.match(duel, /const repliqueAdverse = repliqueDefaite\(personnageSorcier \?\? 'ifrit-ergs'\);/);
   assert.match(duel, /const repliqueJoueur = repliqueDefaite\(avatarDeProfil\(profilJoueur\)\?\.id \?\? 'salem'\);/);
-  assert.match(duel, /<RpgAvatarEclatement image=\{avatarPlateauAdverse\} camp="ennemi" replique=\{repliqueAdverse\} \/>/);
-  assert.match(duel, /<RpgAvatarEclatement image=\{avatarPlateauJoueur\} camp="joueur" replique=\{repliqueJoueur\} \/>/);
+  assert.match(duel, /<RpgAvatarEclatement image=\{avatarPlateauAdverse\} camp="ennemi" replique=\{repliqueAdverse\} retard=\{attenteCoupFinal\} \/>/);
+  assert.match(duel, /<RpgAvatarEclatement image=\{avatarPlateauJoueur\} camp="joueur" replique=\{repliqueJoueur\} retard=\{attenteCoupFinal\} \/>/);
 });
 
 test('le médaillon du perdant s’atténue sans quitter sa place', () => {
