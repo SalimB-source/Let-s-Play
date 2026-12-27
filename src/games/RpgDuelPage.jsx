@@ -16929,6 +16929,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </ul>
               </div>
             );
+          const inscrireInvite = invite && !modePvp ? () => invite.ouvrirConnexion('signup') : null;
           const actionsFin = modePvp ? (
               <div className="rpg-overlay__actions">
                 <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => pvp?.onQuitter?.()}>
@@ -16938,6 +16939,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             ) : etageHistoire ? (
               <RpgActionsFinEtage victoire={vainqueur === 'joueur'} suivant={etageSuivant}
                 verite={tourAttendChoix(tourEtageId, progressionHistoire)}
+                onInscription={inscrireInvite}
                 onSuivant={() => demarrerEtage(etageSuivant.id)}
                 onRejouer={() => demarrerEtage(etageHistoire.id)}
                 onRetour={() => { if (regleSemaine || (vainqueur === 'joueur' && !etageSuivant && gardienDeLEnquete(etageHistoire.id))) setTourARouvrirId(tourEtageId); setEcran('tours'); }} />
@@ -16958,7 +16960,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
                 ascension={resumeFin} actions={actionsFin}>
                 {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}
-                {invite && !modePvp && <RpgInviteCompte victoire={victoire} onCreer={() => invite.ouvrirConnexion('signup')} />}
+                {invite && !modePvp && <RpgInviteCompte victoire={victoire} onCreer={victoire && etageHistoire ? null : inscrireInvite} />}
                 {illustrationsFin}
                 {bilanFin}
               </RpgFicheVictoire>

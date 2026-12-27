@@ -37,3 +37,25 @@ test('fiche de victoire : le gardien qui parle est celui qu’on voit, et la sui
     assert.match(vie, /width:25%/);
   } finally { await vite.close(); }
 });
+
+test('à la fin d’un duel, un visiteur est invité à s’inscrire sur Let’s Play, sans y être obligé', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { actionsFinEtage } = await vite.ssrLoadModule('/src/games/RpgActionsFinEtage.jsx');
+    const { default: Invite } = await vite.ssrLoadModule('/src/games/RpgInviteCompte.jsx');
+    const ids = (props) => actionsFinEtage(props).map(({ id }) => id);
+    const suivant = { nom: 'La Scribe de la Liste' };
+    const gagne = actionsFinEtage({ victoire: true, suivant, inscription: true });
+    assert.deepEqual(gagne.map(({ id }) => id), ['inscription', 'suivant', 'retour']);
+    assert.match(gagne[0].label, /S’inscrire sur Let's Play/);
+    assert.equal(gagne[1].label, 'Continuer sans compte');
+    assert.deepEqual(ids({ victoire: true, suivant: null, inscription: true }), ['inscription', 'rejouer', 'retour']);
+    assert.deepEqual(ids({ victoire: false, suivant, inscription: true }), ['rejouer', 'retour'], 'après une défaite, réessayer passe d’abord');
+    assert.deepEqual(ids({ victoire: true, suivant }), ['suivant', 'rejouer', 'retour'], 'rien ne change avec un compte');
+
+    const html = (props) => renderToStaticMarkup(React.createElement(Invite, props));
+    assert.match(html({ victoire: true }), /Let&#x27;s Play/);
+    assert.doesNotMatch(html({ victoire: true }), /<button/);
+    assert.match(html({ onCreer: () => {} }), /data-fin-action="inscription"/);
+  } finally { await vite.close(); }
+});

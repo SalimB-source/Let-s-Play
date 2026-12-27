@@ -19,7 +19,7 @@
 .rpg-battle .rpg-invite-compte p strong { display: block; color: #ffe3a0; font-size: 17px; }
 .rpg-battle .rpg-invite-compte button { flex: none; min-height: 44px; }
 @media (max-width: 520px) {
-  /* Sur une seule ligne, le bouton reste visible sans faire défiler la fiche. */
+  /* Avec son bouton, une seule ligne : il reste visible sans faire défiler la fiche. */
   .rpg-invite-compte { padding: 10px 12px; }
-  .rpg-invite-compte p span { display: none; }
+  .rpg-invite-compte:has(button) p span { display: none; }
 }

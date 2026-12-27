@@ -1,14 +1,15 @@
 import './rpg-accueil-invite.css';
 
-/** Sur la fiche de fin de duel d'un visiteur : ce qu'un compte lui garderait. */
-export default function RpgInviteCompte({ victoire = false, onCreer }) {
+/** Sur la fiche de fin de duel d'un visiteur : l'invitation à s'inscrire sur Let's Play.
+ * Sans `onCreer`, le bouton est déjà le premier des actions de la fiche. */
+export default function RpgInviteCompte({ victoire = false, onCreer = null }) {
   return (
     <aside className="rpg-invite-compte" data-invite-compte>
       <p>
-        <strong>{victoire ? 'Gardez cette victoire' : 'Gardez votre progression'}</strong>
-        <span>Un compte gratuit conserve vos cartes, vos crédits et vos étages sur tous vos appareils.</span>
+        <strong>{victoire ? "Continuez l’aventure sur Let's Play" : "Gardez votre progression sur Let's Play"}</strong>
+        <span>Avec un compte gratuit, vos cartes, vos crédits et vos étages vous suivent sur tous vos appareils.</span>
       </p>
-      <button type="button" className="rpg-btn rpg-btn--ghost" onClick={onCreer}>Créer mon compte</button>
+      {onCreer && <button type="button" className="rpg-btn rpg-btn--ghost" data-fin-action="inscription" onClick={onCreer}>S’inscrire</button>}
     </aside>
   );
 }

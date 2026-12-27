@@ -10,7 +10,7 @@ n'a pas été exécuté.
    Listes, allégé par `rpgPremierDuel.js` : gardien à 12 PV, 3 or de plus au
    départ, et un entraîneur (partie 5). Il reste allégé jusqu'à la
    première victoire, avec ou sans compte.
-3. La fiche de fin et l'accueil proposent de créer un compte.
+3. Après une victoire, « S’inscrire sur Let's Play » est le premier bouton de la fiche de fin ; « Continuer sans compte » reste à côté. L'accueil propose aussi de créer un compte.
 4. À la première connexion, la partie de l'appareil rejoint le compte
    (`progressionScope.js`).
 

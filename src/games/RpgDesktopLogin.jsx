@@ -294,7 +294,7 @@ export function LoginForm({ onOffline, connexionObligatoire = false, modeInitial
   return (
     <div className="rpg-desktop-login">
       <div className="rpg-desktop-login__carte">
-        <p className="rpg-desktop-login__surtitre">{connexionObligatoire ? 'Le Sablier de Bab El' : "Let's Play · Le Sablier de Bab El"}</p>
+        <p className="rpg-desktop-login__surtitre">{connexionObligatoire && mode !== 'signup' ? 'Le Sablier de Bab El' : "Let's Play · Le Sablier de Bab El"}</p>
         <h1 className="rpg-desktop-login__titre">{mode === 'signup' ? 'Créer un compte' : mode === 'forgot' ? 'Mot de passe oublié' : 'Connexion'}</h1>
         <p className="rpg-desktop-login__accroche">
           {connexionObligatoire
