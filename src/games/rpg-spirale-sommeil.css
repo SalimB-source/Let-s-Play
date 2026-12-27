@@ -1,4 +1,4 @@
-/* Au milieu de la créature, au-dessus de l'illustration grisée et sous les
+/* Au milieu de la créature, au-dessus de l'illustration assombrie et sous les
    chiffres, le coût et le médaillon d'arme. */
 .rpg-card__sommeil {
   position: absolute;
@@ -8,7 +8,7 @@
   width: 46%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  opacity: .24;
+  opacity: .62;
   pointer-events: none;
 }
 .rpg-card__sommeil > svg {

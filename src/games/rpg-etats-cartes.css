@@ -1,9 +1,12 @@
-/* Seule l'illustration des créatures souffrant du mal d'invocation est
-   grisée. Les icônes, valeurs, cadres et effets gardent leurs couleurs ; aucun
+/* Une créature indisponible reste en couleurs, assombrie : son signe dit
+   pourquoi (spirale à l'arrivée, sablier écoulé après une action, écu en
+   défense). Le gris est gardé pour l'étourdissement et les cartes tombées.
+   Seule l'illustration des créatures souffrant du mal d'invocation est
+   assombrie. Les icônes, valeurs, cadres et effets gardent leurs couleurs ; aucun
    clic n'est supprimé (une créature malade peut bloquer).
 
    ── La créature qui a déjà attaqué ────────────────────────────────────────
-   L'engagement (`is-attacked`) grise la carte **entière** au repos : elle a
+   L'engagement (`is-attacked`) assombrit la carte **entière** au repos : elle a
    consommé son tour, elle ne peut plus frapper, ni bloquer, ni avancer, ni être
    sacrifiée avant le prochain tour de son camp. Le survol révèle brièvement
    l'illustration en couleurs pour l'identifier, sans modifier cet état de jeu.
@@ -15,7 +18,7 @@
    restent inchangées même lorsque le survol révèle les couleurs. */
 .rpg-card.is-summoning-sick > .rpg-card__img,
 .moba__slot.has-creature.is-summoning-sick:not(.rpg-card) > img {
-  filter: grayscale(1) brightness(.78);
+  filter: brightness(.8) saturate(.9);
 }
 
 /* Les terrains engagés gardent leur traitement existant. */
@@ -24,10 +27,10 @@
 
 .rpg-card.is-attacked:not(.is-down),
 .rpg-card.is-action-effectuee:not(.is-down) {
-  filter: grayscale(1) brightness(.72);
+  filter: brightness(.72) saturate(.85);
 }
-/* Le gris signale l'engagement au repos ; le focus clavier et le pointeur
-   précis révèlent les couleurs sans changer les capacités de la créature. */
+/* L'ombre signale l'engagement au repos ; le focus clavier et le pointeur
+   précis rendent tout l'éclat sans changer les capacités de la créature. */
 .rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):focus-visible {
   filter: none;
 }
@@ -37,7 +40,7 @@
   }
 }
 /* Cible légale déjà engagée : un filtre sur la carte entière éteindrait aussi
-   le contour et le halo cyan. Seule l'illustration reste grise, la mise en
+   le contour et le halo cyan. Seule l'illustration reste sombre, la mise en
    évidence garde sa couleur. */
 .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down),
 .moba .moba__real-slot .moba__slot:is(.is-attacked, .is-action-effectuee).is-ciblable,
@@ -46,7 +49,7 @@
 }
 .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down, :hover, :focus-visible) > .rpg-card__img,
 .moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot:is(.is-attacked, .is-action-effectuee):not(:hover, :focus-visible) > img {
-  filter: grayscale(1) brightness(.8);
+  filter: brightness(.78) saturate(.9);
 }
 .moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot {
   border-color: #72e6d0;

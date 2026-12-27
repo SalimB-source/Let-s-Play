@@ -1,0 +1,14 @@
+.rpg-trait-attaque {
+  position: fixed;
+  z-index: 9000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+/* Une créature prête se tire vers sa cible : le doigt ne doit pas faire défiler. */
+.rpg-battle .rpg-card[data-glisse-attaque] { cursor: grab; touch-action: none; user-select: none; }
+.rpg-battle .rpg-card[data-visee-attaque] { outline: 3px solid #ffb35c; outline-offset: 2px; }
+.rpg-battle .rpg-wizard-plate[data-visee-attaque] .rpg-wizard-plate__avatar { outline: 3px solid #ffb35c; outline-offset: 2px; }
+/* Le trait de braise suffit : pas de pointillés vers les autres cibles. */
+body:has(.rpg-trait-attaque) .rpg-guide-cibles { display: none; }

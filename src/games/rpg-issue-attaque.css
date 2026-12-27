@@ -1,0 +1,41 @@
+/* L'issue d'une attaque, lisible avant de frapper : à cheval sur le haut de la
+   carte, elle reste au-dessus du doigt et laisse voir le coût et les chiffres. */
+.rpg-issue {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -14px);
+  color: #fff4e4;
+  font: 800 11px/1 Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rpg-issue > * {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 99px;
+  box-shadow: 0 2px 6px #000b;
+}
+.rpg-issue b { padding: 3px 9px; background: #a3271b; font-size: 17px; font-weight: 800; }
+.rpg-issue b.is-mort { background: #7c0f0f; }
+.rpg-issue sup { font-size: .6em; line-height: 1; align-self: flex-start; }
+.rpg-issue small { padding: 3px 7px; background: #10151cf0; font-size: 11px; }
+.rpg-issue small.is-mort { color: #ffb4a4; }
+.rpg-issue__crane { width: 1.15em; height: 1.15em; fill: currentColor; }
+.rpg-issue.is-fatal b { padding: 5px 11px; background: linear-gradient(#ffd978, #e98a22); color: #2c1003; font-size: 14px; }
+/* Sur la plaque adverse, l'issue se pose à côté du portrait. */
+.rpg-wizard-plate > .rpg-issue { top: 50%; left: 100%; transform: translate(6px, -50%); }
+/* La cible sous le doigt. */
+[data-visee-attaque] > .rpg-issue { scale: 1.2; transform-origin: 50% 100%; }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .rpg-issue b { font-size: 22px; }
+  .rpg-issue small { font-size: 13px; }
+  .rpg-issue.is-fatal b { font-size: 18px; }
+}

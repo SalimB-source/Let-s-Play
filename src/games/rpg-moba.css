@@ -114,7 +114,7 @@
    rendus partagé (`.moba__real-slot`) et autonomes (`.moba__plain-slot`). */
 .moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee):disabled,
 .moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee) {
-  filter: grayscale(1) brightness(.72);
+  filter: brightness(.72) saturate(.85);
 }
 /* Une case désactivée ne reçoit pas directement le pointeur ; le wrapper
    reste survolable et révèle les couleurs de sa créature sans agir sur elle. */
