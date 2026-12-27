@@ -1,0 +1,21 @@
+/* Le signe d'une créature qui a fini son tour, au milieu de l'illustration. */
+.rpg-signal-action {
+  position: absolute;
+  z-index: 3;
+  top: 42%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #e9cf9a80;
+  border-radius: 50%;
+  background: #0d1016c9;
+  color: #f3dcae;
+  pointer-events: none;
+}
+.rpg-signal-action.is-defense { color: #a9d2ff; border-color: #a9d2ff80; }
+.rpg-signal-action > svg { display: block; width: 66%; height: 66%; }
+/* Pendant un ciblage, l'issue de l'attaque et la priorité prennent la place. */
+.rpg-card:is(.is-ciblable, .is-spell-target, [data-defenseur-ciblage]) > .rpg-signal-action { display: none; }

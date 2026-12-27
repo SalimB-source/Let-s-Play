@@ -122,8 +122,10 @@ test('la carte en jeu affiche la DEF finale, sans « +N » d’armure accolé', 
 
   const fs = await import('node:fs');
   const src = fs.readFileSync('src/games/RpgDuelPage.jsx', 'utf8');
-  assert.match(src, /<CardStatIcon type="defense" \/><span className="rpg-stat-value">\{entite\.pv\}<\/span>/,
+  assert.match(src, /<CardStatIcon type="defense" \/><span className="rpg-stat-value">\{pvVisibles\}<\/span>/,
     'la pastille de défense doit lire la défense totale');
+  assert.match(src, /const pvVisibles = apresCombat\?\.pv \?\? entite\.pv;/,
+    'hors d’une attaque visée, la défense affichée est celle du moteur');
   assert.doesNotMatch(src, /rpg-card__armure/, 'plus de « +N » accolé à la défense');
   // L'information n'est pas perdue : elle reste au survol et au lecteur d'écran.
   assert.match(src, /data-armure=\{armure \? armure\.restant : undefined\}/);

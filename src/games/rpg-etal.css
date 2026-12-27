@@ -61,8 +61,7 @@
 .rpg-etal__prix img,
 .rpg-etal__bouton img { width: 1.25em; height: 1.25em; }
 .rpg-etal__prix small { font-size: .62em; font-weight: 700; }
-.rpg-etal__prix.is-trop-cher { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #e0a98c; }
-.rpg-etal__prix.is-trop-cher img { filter: grayscale(.9); }
+.rpg-etal__prix.is-trop-cher { border-color: #c4533c; background: linear-gradient(#5a1f17, #34100c); color: #ffb9a3; }
 /* Attaque et défense suivent la carte, petite à l'étal, et se partagent la part
    que sa voisine laisse visible. */
 :is(body, #carte-moderne) .rpg-etal .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat { --medaillon: max(13px, min(31cqw, var(--pay-vue, 100cqw) * .48)); }
@@ -83,9 +82,9 @@
 :is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card--img[class]:not(.rpg-card-flight) { overflow: visible; }
 /* La lueur des cartes jouables prend l'or de la boutique. */
 :is(body, #carte-moderne) .rpg-etal .rpg-hand__card.is-playable:not(.is-selected, .is-targeting, .is-special-ambush, .is-mythique-jouable, .rpg-card-flight) { --lueur: #ffc65c; --lueur-portee: 9px; }
-/* Une carte grisée garde une étiquette lisible. */
+/* Une carte assombrie garde une étiquette lisible. */
 :is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card.is-unplayable:not(.is-selected, .is-targeting, .is-retour-deck, .is-retour-deck-source, .is-retour-deck-cible, .rpg-card-flight) { filter: none; }
-.rpg-etal .rpg-hand__card.is-unplayable:not(.is-selected, .is-targeting, .is-retour-deck, .is-retour-deck-source, .is-retour-deck-cible, .rpg-card-flight) > :not(.rpg-etal__prix) { filter: grayscale(1) brightness(.68); }
+.rpg-etal .rpg-hand__card.is-unplayable:not(.is-selected, .is-targeting, .is-retour-deck, .is-retour-deck-source, .is-retour-deck-cible, .rpg-card-flight) > :not(.rpg-etal__prix) { filter: brightness(.68) saturate(.85); }
 
 /* ── Renouveler et améliorer ─────────────────────────────────────────────────────────── */
 .rpg-etal__bouton {
