@@ -26,6 +26,9 @@ import { densiteFluide } from './rpgFluidite.js';
  * nouvelle. `replique` est le texte dit par le personnage (voir
  * `rpgRepliquesDefaite.js`) ; sans lui, le composant saute l'état 1 — la page
  * pose `--rpg-replique-delai` à 0 dans ce cas.
+ *
+ * `retard` laisse finir le coup final (`RpgCoupFinal`) avant la réplique : la
+ * page l'ajoute à `--rpg-replique-delai`, la bulle garde sa propre durée.
  */
 function ToileDestruction({ image }) {
   const toileRef = useRef(null);
@@ -70,17 +73,20 @@ function ToileDestruction({ image }) {
   return <canvas ref={toileRef} className="rpg-avatar-eclatement__toile" />;
 }
 
-export default function RpgAvatarEclatement({ image, camp = 'joueur', replique = null }) {
+export default function RpgAvatarEclatement({ image, camp = 'joueur', replique = null, retard = 0 }) {
   // Sans réplique, la destruction commence au premier rendu.
-  const [eclate, setEclate] = useState(() => !replique);
+  const [eclate, setEclate] = useState(() => !replique && !retard);
+  const [parle, setParle] = useState(() => !retard);
   const [termine, setTermine] = useState(false);
-  const attente = replique ? DUREE_REPLIQUE : 0;
+  const attente = retard + (replique ? DUREE_REPLIQUE : 0);
 
   useEffect(() => {
     setEclate(false);
     setTermine(false);
+    setParle(!retard);
     if (!image) return undefined;
     const timers = [];
+    if (retard > 0) timers.push(setTimeout(() => setParle(true), dureeAnimation(retard)));
     // Les deux minuteurs partagent la même horloge (`dureeAnimation`) et la
     // même origine que les délais CSS : les trois états basculent ensemble,
     // quel que soit le réglage de vitesse.
@@ -88,7 +94,7 @@ export default function RpgAvatarEclatement({ image, camp = 'joueur', replique =
     else setEclate(true);
     timers.push(setTimeout(() => setTermine(true), dureeAnimation(attente + DUREE_ECLATEMENT_MAX)));
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [image, attente]);
+  }, [image, attente, retard]);
 
   if (!image) return null;
   return (
@@ -96,9 +102,10 @@ export default function RpgAvatarEclatement({ image, camp = 'joueur', replique =
       className={`rpg-avatar-eclatement${eclate ? ' is-eclate' : ''}${termine ? ' is-termine' : ''}`}
       data-camp={camp}
       data-phase={termine ? 'vide' : eclate ? 'eclats' : 'replique'}
+      style={retard ? { '--rpg-replique-delai': `${DUREE_REPLIQUE}ms` } : undefined}
       aria-hidden="true"
     >
-      {!eclate && replique && (
+      {!eclate && parle && replique && (
         <span className="rpg-avatar-eclatement__replique">{replique}</span>
       )}
       {eclate && !termine && <ToileDestruction image={image} />}

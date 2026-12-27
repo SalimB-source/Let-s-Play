@@ -1,0 +1,23 @@
+/* Le sol fendu par un gros coup : autour des cartes, jamais dessus. */
+.rpg-poids-coups {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* L'horloge du dessin : même durée que DUREE_POIDS. */
+  animation: rpg-poids-horloge calc(2.4s * var(--rpg-anim-scale, 1)) linear both;
+}
+@keyframes rpg-poids-horloge { from { opacity: 1; } to { opacity: .999; } }
+
+/* Un seul point de dégât : la carte tressaille, sans éclair ni secousse. */
+.rpg-battle .rpg-card.rpg-card[data-coup-leger][data-coup-leger]:is(.fx-hit, .fx-combat-impact) {
+  animation: rpg-coup-leger .4s ease-out both;
+}
+@keyframes rpg-coup-leger {
+  0%, 100% { scale: 1; filter: none; }
+  35% { scale: .985; filter: brightness(1.18) sepia(.18); }
+}
+@media (prefers-reduced-motion: reduce) { .rpg-poids-coups { display: none; } }
+.rpg-battle.is-reduced .rpg-poids-coups { display: none; }

@@ -106,7 +106,7 @@ test('les styles r√©utilisent le MOBA et conservent les chiffres en mouvement r√
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.rpg-classique-impact-cinema[\s\S]*?\.rpg-classique-impact-cinema \.moba__impact-number \{ animation: none; opacity: 1;/);
   assert.match(page, /positionsCombatClassique\(tableRef\.current, champAvant\)/);
   assert.match(page, /rpgMobaDecalerChiffres\(impact, courants\)/);
-  assert.match(page, /programmerNettoyage\([\s\S]*?\), 1200\)/);
+  assert.match(page, /programmerNettoyage\([\s\S]*?\), 1200 \+ ralenti\)/);
   assert.match(page, /animationsVisuellesTimersRef\.current\.push\(timer\)/);
   assert.match(page, /setImpactsCombatClassique\(\[\]\)/);
 });
