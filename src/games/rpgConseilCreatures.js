@@ -13,7 +13,7 @@ import { pastillesPourCarte } from './effetIcons.js';
 import { texteSurCarte } from './rpgTexteCarte.js';
 
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-const nomCourt = (nom) => String(nom ?? '').split(',')[0];
+export const nomCourt = (nom) => String(nom ?? '').split(',')[0];
 const estCreature = (carte) => ['creature', 'hero'].includes(carte?.kind);
 
 /** Les mots-clés dits à un débutant. Les règles complètes restent sur la carte. */
@@ -65,6 +65,10 @@ export function traitsCreature(carte, { premierTour = false } = {}) {
   return pouvoir ? [...traits.slice(0, 3), pouvoir] : traits.slice(0, 4);
 }
 
+const BONUS_POUVOIR = 10;
+/** Ce pouvoir ⚡ se lance-t-il simplement, à son tour ? */
+export const pouvoirPratique = ({ activation }) => Boolean(activation?.effet) && !activation.niveauMinimum && !activation.reponseAttaque
+  && !['contresort', 'combat', 'destruction-arme'].includes(activation.effet.type);
 const AGILES = ['distance', 'rapidite', 'envol', 'infiltration', 'coupRapide', 'volDeVie', 'tribut', 'butin', 'contreAttaque', 'overkill', 'fauchage', 'malediction'];
 
 /** La créature de l'étal à conseiller : un gardien s'il en manque un derrière une
@@ -76,11 +80,14 @@ export function conseilAchat(duel, jouable, cote = 'joueur') {
   const protegee = alliees.some(estDefenseur);
   const attaquantes = alliees.filter((e) => !estDefenseur(e)).length;
   const veutDefenseur = !protegee && attaquantes > 0;
+  const aPouvoir = alliees.some((e) => pouvoirPratique(cardById(e.carteId)));
   const valeur = (carte) => {
     const defenseur = Boolean(carte.defenseur);
     return (carte.atk ?? 0) * (defenseur ? 1 : 2) + (carte.def ?? 0)
       + AGILES.filter((cle) => carte[cle]).length * 1.5
       + (defenseur ? (veutDefenseur ? 5 : -5) : 0)
+      // Une première créature à pouvoir ⚡, pour le pratiquer dès le tour suivant.
+      + (pouvoirPratique(carte) && !aPouvoir ? BONUS_POUVOIR : 0)
       // Un choix de plus à l'arrivée embrouille un premier duel.
       - (carte.arrivee?.choisirCible || carte.arrivee?.type === 'choix-zone' ? 3 : 0);
   };
@@ -89,6 +96,7 @@ export function conseilAchat(duel, jouable, cote = 'joueur') {
   const carte = cartes.reduce((a, b) => (valeur(b) > valeur(a) ? b : a));
   const pourquoi = carte.defenseur && !protegee
     ? adverses.length ? 'Le gardien a des créatures et personne ne vous protège.' : 'Personne ne vous protège encore.'
+    : pouvoirPratique(carte) && !aPouvoir ? 'Son pouvoir ⚡ servira dès votre prochain tour.'
     : !alliees.length ? 'Il vous faut une première créature sur la table.'
       : adverses.length > alliees.length ? 'Le gardien a plus de créatures que vous.'
         : carte.defenseur ? 'Une protection de plus pour votre camp.' : 'Une attaque de plus à chaque tour.';
@@ -171,9 +179,10 @@ function raisonAttaque(duel, adv, attaquant, cible, issue) {
   return issue.perte ? `${suite} et perd ${issue.perte} PV dans la riposte.` : `${suite}, sans riposte.`;
 }
 
-function calculerAttaque(duel, cote, impose) {
+/** Toutes les attaques possibles, avec leur issue et leur valeur. */
+export function optionsAttaque(duel, cote, impose = null) {
   const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-  const options = duel[cote].creatures.filter((e) => (impose ? e.id === impose : rpgPeutAttaquer(e))).flatMap((attaquant) => {
+  return duel[cote].creatures.filter((e) => (impose ? e.id === impose : rpgPeutAttaquer(e))).flatMap((attaquant) => {
     const { cibles, directe } = rpgCiblesIndividuellesClassique(duel, cote, attaquant.id);
     return [...cibles, ...(directe ? [null] : [])].flatMap((cibleId) => {
       const issue = issueAttaque(duel, cote, attaquant.id, cibleId);
@@ -182,6 +191,11 @@ function calculerAttaque(duel, cote, impose) {
       return [{ attaquant, cible, issue, valeur: valeurAttaque(attaquant, cible, issue) }];
     });
   });
+}
+
+function calculerAttaque(duel, cote, impose) {
+  const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
+  const options = optionsAttaque(duel, cote, impose);
   if (!options.length) return null;
   const { attaquant, cible, issue, valeur } = options.reduce((a, b) => (b.valeur > a.valeur ? b : a));
   const pouvoir = texteSurCarte(cardById(attaquant.carteId)).activation;

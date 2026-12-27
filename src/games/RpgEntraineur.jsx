@@ -44,6 +44,12 @@ function zoneDe(el, avecPrix) {
   };
 }
 
+/** Les cases d'une rangée se montrent d'un seul cadre. */
+function reunir(cadres) {
+  const left = Math.min(...cadres.map((z) => z.left)); const top = Math.min(...cadres.map((z) => z.top));
+  return { left, top, width: Math.max(...cadres.map((z) => z.left + z.width)) - left, height: Math.max(...cadres.map((z) => z.top + z.height)) - top };
+}
+
 /**
  * L'entraîneur du premier duel, avec l'habillage du tutoriel : la table
  * s'assombrit, l'élément à toucher reste éclairé et encadré, le texte se tient au
@@ -67,7 +73,8 @@ export default function RpgEntraineur({ conseil }) {
       const montrer = elements.length ? !estCouvert(elements[0]) : absences > PATIENCE;
       const panneau = panneauRef.current;
       const ecran = { width: window.innerWidth, height: window.innerHeight };
-      const zones = montrer ? elements.map((el) => zoneDe(el, Boolean(suivi.carte))) : [];
+      const cadres = montrer ? elements.map((el) => zoneDe(el, Boolean(suivi.carte))) : [];
+      const zones = suivi.zone && cadres.length ? [reunir(cadres)] : cadres;
       const suite = montrer && panneau
         ? { ecran, zones, place: placerEntraineur(ecran, { width: panneau.offsetWidth, height: panneau.offsetHeight }, zones) }
         : null;

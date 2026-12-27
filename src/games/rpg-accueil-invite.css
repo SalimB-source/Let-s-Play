@@ -12,14 +12,33 @@
 .rpg-accueil-invite__version { min-height: 44px; justify-self: center; }
 
 .rpg-invite-compte {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px 18px;
+  display: grid; gap: 12px;
   padding: 14px 16px; border: 1px solid #e1c38a66; border-radius: 10px; background: #17231f;
 }
 .rpg-battle .rpg-invite-compte p { margin: 0; color: #f6ecda; font-size: 16px; line-height: 1.35; }
 .rpg-battle .rpg-invite-compte p strong { display: block; color: #ffe3a0; font-size: 17px; }
-.rpg-battle .rpg-invite-compte button { flex: none; min-height: 44px; }
-@media (max-width: 520px) {
-  /* Avec son bouton, une seule ligne : il reste visible sans faire défiler la fiche. */
-  .rpg-invite-compte { padding: 10px 12px; }
-  .rpg-invite-compte:has(button) p span { display: none; }
+@media (max-width: 520px) { .rpg-invite-compte { padding: 10px 12px; } }
+
+/* S'inscrire : le bouton le plus visible de la fiche de fin, gagnée ou perdue. */
+.rpg-battle .rpg-victoire .rpg-btn.rpg-inscription.rpg-inscription {
+  position: relative; display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: 14px;
+  width: 100%; min-height: 72px; padding: 10px 18px; border: 2px solid #fff3c4; border-radius: 12px;
+  background: linear-gradient(180deg, #ffe08a, #ffb52e 55%, #f08a1c); color: #2a1600;
+  font-size: 23px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 0 #fff3; cursor: pointer;
+  box-shadow: 0 0 0 4px #ffb52e40, 0 0 30px #ffb02eb3, 0 8px 22px #0009;
+  animation: rpg-inscription-halo 1.8s ease-in-out infinite;
 }
+.rpg-battle .rpg-victoire .rpg-btn.rpg-inscription.rpg-inscription:hover { background: linear-gradient(180deg, #ffeaa8, #ffc552 55%, #f79a33); }
+.rpg-battle .rpg-victoire .rpg-btn.rpg-inscription span { font-weight: 800 !important; }
+.rpg-battle .rpg-victoire .rpg-btn.rpg-inscription small { margin-top: 3px; color: #3f2300; font-size: 15px; font-weight: 600; }
+.rpg-battle .rpg-victoire .rpg-btn.rpg-inscription svg { flex: none; width: 28px; height: 28px; }
+@keyframes rpg-inscription-halo {
+  50% { box-shadow: 0 0 0 8px #ffb52e26, 0 0 46px #ffb02ee6, 0 8px 22px #0009; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .rpg-battle .rpg-victoire .rpg-btn.rpg-inscription.rpg-inscription { min-height: 60px; padding: 6px 12px; font-size: 19px; }
+  .rpg-battle .rpg-victoire .rpg-btn.rpg-inscription small { font-size: 13px; }
+  .rpg-battle .rpg-victoire .rpg-overlay__actions:has(.rpg-inscription) { grid-template-columns: 2.4fr 1fr 1fr; }
+}
+.rpg-battle.is-reduced .rpg-victoire .rpg-btn.rpg-inscription.rpg-inscription { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-battle .rpg-victoire .rpg-btn.rpg-inscription.rpg-inscription { animation: none; } }

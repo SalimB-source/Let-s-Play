@@ -16,7 +16,7 @@ export default function RpgActionsFinEtage({ victoire, suivant, campagne, verite
   const callbacks = { suivant: onSuivant, rejouer: onRejouer, retour: onRetour, inscription: onInscription };
   return <div className="rpg-overlay__actions" aria-label="Suite du duel">
     {actionsFinEtage({ victoire, suivant, campagne, verite, inscription: Boolean(onInscription) }).map((action, index) => <button key={action.id} type="button" data-fin-action={action.id}
-      className={`rpg-btn ${index === 0 ? 'rpg-btn--primary' : 'rpg-btn--ghost'}`} autoFocus={index === 0}
+      className={`rpg-btn ${index === 0 ? 'rpg-btn--primary' : 'rpg-btn--ghost'}${action.id === 'inscription' ? ' rpg-inscription' : ''}`} autoFocus={index === 0}
       onClick={callbacks[action.id]}><span>{action.label}{action.detail && <> <small>{action.detail}</small></>}</span>{action.detail && <AtlasIcon type="fleche" />}</button>)}
   </div>;
 }

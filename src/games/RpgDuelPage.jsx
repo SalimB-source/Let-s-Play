@@ -318,6 +318,7 @@ import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgEntraineur from './RpgEntraineur.jsx';
 import { conseilAttaque } from './rpgConseilCreatures.js';
+import { conseilPouvoir } from './rpgConseilPouvoirs.js';
 import RpgTutorialMenu from './RpgTutorialMenu.jsx';
 import RpgTableScene3D from './RpgTableScene3D.jsx';
 import { prechargerScenes3D } from './rpgSceneModules.js';
@@ -15192,12 +15193,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
   const entiteExpliquee = monTour && !vainqueur && !aideMainActive && !raisonMain && !cibleEnCours && !activationEnCours && !sacrificeEnCours
     ? duel.joueur.creatures.find(e => e.id === creatureExpliquee) : null;
-  const raisonCreature = entiteExpliquee && (attaqueJouee || !rpgPeutAttaquer(entiteExpliquee)) && (etatActionCreature(entiteExpliquee)?.description
+  // L'entraîneur guide un pouvoir ⚡ : ne pas répondre « cette créature ne peut pas attaquer ».
+  const pouvoirChoisi = !duel.premierDuel ? null : activationEnCours ?? activationZoneSource
+    ?? (duel.joueur.creatures.some((e) => e.id === menuEffetEntiteId) && rpgPeutActiverCapacite(duel, 'joueur', menuEffetEntiteId) ? menuEffetEntiteId : null);
+  const raisonCreature = !pouvoirChoisi && entiteExpliquee && (attaqueJouee || !rpgPeutAttaquer(entiteExpliquee)) && (etatActionCreature(entiteExpliquee)?.description
     ?? (attaqueJouee ? 'La phase d’attaque de ce tour est déjà jouée.' : 'Attaque indisponible dans la situation actuelle.'));
   const armeChoisie = aideMainActive && carteEstArme(cardById(selectionMainId));
   // L'attaquante que le joueur a déjà choisie, ou dont il vient d'ouvrir le menu.
   const attaquanteChoisie = (phase && attaquants[0]) || (duel.joueur.creatures.some((e) => e.id === menuEffetEntiteId && rpgPeutAttaquer(e)) ? menuEffetEntiteId : null);
-  const conseilDuel = duel.premierDuel && (!aideMainActive || armeChoisie) && !raisonMain && !raisonCreature && !vainqueur && !annonceTour && !carteEnVol ? conseilPremierDuel({
+  const conseilDuel = duel.premierDuel && (!aideMainActive || armeChoisie) && !raisonMain && !raisonCreature && !vainqueur && !annonceTour && !carteEnVol && !flashCarte && !duel.renfortChoixEnAttente ? conseilPremierDuel({
     ...situationPremierDuel(duel, (id) => !raisonIndisponible(cardById(id))),
     monTour: monTour && !duel.annonce && !combatEntrant,
     reponse: fenetreSort || fenetreEffetCreature,
@@ -15206,6 +15210,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     attaque: monTour && !duel.annonce && !duel.premierTour && !attaqueJouee ? conseilAttaque(duel, 'joueur', attaquanteChoisie) : null,
     cibles: phase && attaquants.length ? choixIndividuel : null,
     menuOuvert: Boolean(attaquanteChoisie),
+    pouvoir: monTour && !duel.annonce && !phase && !duel.activationFlashEnAttente && !duel.renfortChoixEnAttente
+      ? conseilPouvoir(duel, 'joueur', pouvoirChoisi, [...menusActionsConsommes]) : null,
+    menuPouvoir: menuEffetEntiteId,
+    visee: activationZoneSource ? (zoneAncre ? 'activer' : 'rangee') : activationEnCours ? (championActivationId ? 'seconde' : 'cible') : null,
+    premiereCible: championActivationId,
   }) : null;
 
 

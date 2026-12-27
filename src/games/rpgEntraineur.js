@@ -12,6 +12,10 @@ export const CIBLES_ENTRAINEUR = Object.freeze({
   adverses: ['.rpg-card--ennemi.is-ciblable{entite}'],
   epees: ['.rpg-card__effet-btn--atk'],
   pretes: ['.rpg-card--equipe{entite}'],
+  eclair: ['.rpg-card__effet-btn--effet'],
+  visees: ['.is-ciblable{entite}'],
+  rangee: ['.card-row--{camp} [data-zone-sort="ancre"][data-ligne="{ligne}"]'],
+  activer: ['.rpg-zone-sort__valider'],
   porteurs: ['.rpg-card--equipe.is-ciblable[data-entity-id]'],
   structure: ['.rpg-card__effet-btn--ameliorer', '.rpg-sites-lateraux--joueur [data-site-slot="structure"]'],
   creature: ['.rpg-hand__card{carte}'],
@@ -21,10 +25,11 @@ export const CIBLES_ENTRAINEUR = Object.freeze({
   fin: ['.rpg-btn--endturn:not(:disabled)'],
 });
 
-/** Les sélecteurs d'un conseil, dans l'ordre, pour la carte ou la créature qu'il nomme. */
-export function selecteursEntraineur({ cible, entite, carte } = {}) {
+/** Les sélecteurs d'un conseil, dans l'ordre, pour la carte, la créature ou la rangée qu'il nomme. */
+export function selecteursEntraineur({ cible, entite, carte, zone } = {}) {
   return (CIBLES_ENTRAINEUR[cible] ?? []).map((s) => s
     .replace('{entite}', entite ? `[data-entity-id="${entite}"]` : '[data-entity-id]')
+    .replace('{camp}', zone?.camp === 'joueur' ? 'equipe' : 'ennemi').replace('{ligne}', zone?.ligne)
     .replace('{carte}', `[data-card-id="${carte}"]`));
 }
 

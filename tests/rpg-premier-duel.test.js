@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PREMIER_DUEL, conseilPremierDuel, estPremierDuel, preparerPremierDuel, situationPremierDuel } from '../src/games/rpgPremierDuel.js';
 import { placerEntraineur, selecteursEntraineur } from '../src/games/rpgEntraineur.js';
-import { conseilAchat, conseilAttaque, issueAttaque, traitsCreature } from '../src/games/rpgConseilCreatures.js';
+import { conseilAchat, conseilAttaque, issueAttaque, pouvoirPratique, traitsCreature } from '../src/games/rpgConseilCreatures.js';
+import { conseilPouvoir, issuePouvoir } from '../src/games/rpgConseilPouvoirs.js';
 import { rpgNouveauDuelAvance as duelAvance } from './helpers/rpg-duel-or.js';
 import { chargerDuelSauve, sauverDuel } from '../src/games/rpgDuelSauve.js';
-import { rpgAmeliorerEtal, rpgAmeliorerStructure, rpgDemarrerManaEssai, rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgFinDeTour, rpgPeutAttaquer, rpgAmeliorerEtal, rpgAmeliorerStructure, rpgDemarrerManaEssai, rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { RPG_DECKS_PRECONSTRUITS, cardById } from '../src/games/rpgCards.js';
 import { RPG_STORY_TOURS, deckHistoire } from '../src/games/rpgStoryTours.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
@@ -150,10 +151,73 @@ test('face à un Défenseur, l’entraîneur le désigne et dit pourquoi', () =>
   assert.match(a.raison, /est Défenseur : il faut l’attaquer en premier/);
 });
 
+test('chaque premier étal propose un pouvoir abordable, sans changer les cartes du joueur', () => {
+  for (const { id, cardIds } of RPG_DECKS_PRECONSTRUITS) for (let graine = 0; graine < 20; graine++) {
+    let n = graine; const rng = () => ((n = (n * 16807 + 11) % 2147483647) / 2147483647);
+    const duel = rpgNouveauDuel({ joueurDeck: cardIds, sorcierDeck: deckHistoire(etage.deck), modeMana: RPG_MODE_MANA_ESSAI, lignes: true, etal: true, structuresEvolutives: true, rng });
+    const cartes = () => [...duel.joueur.main, ...duel.joueur.deck].sort().join();
+    const avant = cartes(); const taille = duel.joueur.main.length;
+    preparerPremierDuel(duel);
+    assert.equal(cartes(), avant, id); assert.equal(duel.joueur.main.length, taille, id);
+    assert.ok(duel.joueur.main.some((c) => cardById(c).cost <= PREMIER_DUEL.coutPouvoir && pouvoirPratique(cardById(c))), `${id} : ${duel.joueur.main}`);
+  }
+});
+
+test('un pouvoir conseillé fait dans le moteur ce que l’entraîneur annonce', () => {
+  const d = table(); const garde = poser(d, 'joueur', 'gardienne-des-portes-de-sable'); const loup = poser(d, 'sorcier', 'loup-des-neiges');
+  const avant = JSON.stringify(d); const p = conseilPouvoir(d);
+  assert.equal(JSON.stringify(d), avant, 'l’essai ne touche pas au duel');
+  assert.deepEqual([p.entiteId, p.cibleId, p.conseillee], [garde.id, loup.id, true]);
+  assert.match(p.raison, /Loup des neiges perd 1 PV et ne pourra pas attaquer à son prochain tour/);
+  assert.match(p.traits[1].texte, /un Défenseur n’attaque pas, mais son pouvoir fonctionne/);
+  assert.equal(conseilPouvoir(d, 'joueur', null, [garde.id]), null, 'un menu déjà consommé ne se rouvre pas');
+  assert.equal(rpgActiverCapacite(d, 'joueur', p.entiteId, p.cibleId).ok, true);
+  assert.equal(loup.pv, 1);
+  assert.equal(conseilPouvoir(d), null, 'le pouvoir se recharge');
+  // Étourdi, le loup ne peut attaquer au tour de son camp.
+  rpgFinDeTour(d);
+  assert.equal(d.tour, 'sorcier');
+  assert.equal(rpgPeutAttaquer(d.sorcier.creatures.find((e) => e.id === loup.id)), false);
+});
+
+test('le pouvoir remplace l’attaque : il s’efface devant un coup gagnant', () => {
+  const d = table(); poser(d, 'joueur', 'loup-des-neiges'); d.sorcier.pv = 2;
+  assert.equal(conseilPouvoir(d).conseillee, false);
+  d.sorcier.pv = 20;
+  assert.equal(conseilPouvoir(d).conseillee, true, 'le premier pouvoir est une leçon');
+  assert.match(conseilPouvoir(d).raison, /1 or tout de suite/);
+});
+
+test('un pouvoir de zone vise la rangée occupée, un pouvoir partagé ses deux cibles', () => {
+  let d = table(); const tengu = poser(d, 'joueur', 'tengu-du-mont-ardent'); poser(d, 'sorcier', 'viking-des-neiges'); poser(d, 'sorcier', 'loup-des-neiges');
+  const p = conseilPouvoir(d, 'joueur', tengu.id);
+  assert.equal(p.zone.camp, 'sorcier');
+  assert.equal(issuePouvoir(d, 'joueur', tengu.id, p).retirees.length, 2);
+  assert.deepEqual(selecteursEntraineur(conseil({ pouvoir: p, visee: 'rangee' })), [`.card-row--ennemi [data-zone-sort="ancre"][data-ligne="${p.zone.ligne}"]`]);
+  d = table(); const oni = poser(d, 'joueur', 'oni-de-la-fournaise'); poser(d, 'sorcier', 'viking-des-neiges'); poser(d, 'sorcier', 'loup-des-neiges');
+  const q = conseilPouvoir(d, 'joueur', oni.id);
+  assert.ok(q.cibleId && q.secondeId && q.cibleId !== q.secondeId);
+  assert.equal(conseil({ pouvoir: q, visee: 'seconde', premiereCible: q.cibleId }).entite, q.secondeId);
+  assert.equal(conseil({ pouvoir: q, visee: 'seconde', premiereCible: q.secondeId }).entite, q.secondeId, 'une autre première cible : la retoucher');
+});
+
+test('l’entraîneur mène le pouvoir jusqu’au bout, étape par étape', () => {
+  const pouvoir = { entiteId: 'e2', nom: 'Gardienne', cibleId: 'x9', cibleNom: 'Loup', conseillee: true, raison: 'Loup perd 1 PV, sans riposte.', traits: [{ nom: 'Pouvoir ⚡', texte: 'x' }] };
+  const tout = { pouvoir, attaque: ATTAQUE, achat: ACHAT };
+  assert.deepEqual([conseil(tout).id, conseil(tout).entite, conseil(tout).traits.length], ['pouvoir', 'e2', 1]);
+  assert.equal(conseil({ ...tout, menuPouvoir: 'e2', menuOuvert: true }).cible, 'eclair');
+  assert.equal(conseil({ ...tout, menuPouvoir: 'e2', visee: 'cible' }).entite, 'x9');
+  assert.equal(conseil({ ...tout, visee: 'activer' }).cible, 'activer');
+  assert.equal(conseil({ ...tout, attaque: { ...ATTAQUE, victoire: true } }).id, 'attaquer', 'gagner passe d’abord');
+  assert.equal(conseil({ ...tout, pouvoir: { ...pouvoir, conseillee: false } }).id, 'attaquer');
+});
+
 test('l’achat conseillé : une attaquante d’abord, puis un Défenseur pour la protéger', () => {
   const d = table(); const jouable = () => true;
   d.joueur.main = ['gardienne-des-portes-de-sable', 'viking-des-neiges'];
-  assert.equal(conseilAchat(d, jouable).id, 'viking-des-neiges');
+  assert.match(conseilAchat(d, jouable).pourquoi, /personne ne vous protège|Personne ne vous protège/, 'un pouvoir à pratiquer passe devant');
+  d.joueur.main = ['loup-des-neiges', 'viking-des-neiges'];
+  assert.match(conseilAchat(d, jouable).pourquoi, /Son pouvoir ⚡ servira dès votre prochain tour/);
   d.joueur.main = []; poser(d, 'joueur', 'viking-des-neiges'); poser(d, 'sorcier', 'viking-des-neiges');
   d.joueur.main = ['gardienne-des-portes-de-sable', 'viking-des-neiges'];
   const achat = conseilAchat(d, jouable);

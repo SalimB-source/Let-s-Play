@@ -8,24 +8,39 @@
  * Un entraîneur suit la table tant que ce duel dure. À chaque instant il propose
  * une seule action, dit ce qu'elle rapporte et désigne l'élément à toucher. Il
  * enseigne ainsi, dans l'ordre où elles deviennent utiles : la Structure, l'achat,
- * l'attaque, l'étal amélioré, le renouvellement, puis l'épargne. La créature à
+ * l'attaque, les pouvoirs ⚡ (`rpgConseilPouvoirs.js`), l'étal amélioré, le renouvellement, puis l'épargne. La créature à
  * acheter ou à faire attaquer vient de `rpgConseilCreatures.js`, qui l'explique.
  *
  * Réglage mesuré sur 400 duels, 80 par deck de départ : un joueur qui suit
- * l'entraîneur en gagne 395, le plus souvent en 4 à 8 de ses tours.
+ * l'entraîneur les gagne tous, le plus souvent en 4 à 8 de ses tours.
  */
 import { cardById } from './rpgCards.js';
-import { conseilAchat, conseilArme } from './rpgConseilCreatures.js';
+import { conseilAchat, conseilArme, pouvoirPratique } from './rpgConseilCreatures.js';
 import { rpgRefusAmeliorerEtal, rpgRefusAmeliorerStructure, rpgRefusRenouvelerEtal } from './rpgDuel.js';
 import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, RPG_ETAL_TAILLE, rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal } from './rpgEtal.js';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration } from './rpgStructuresNiveaux.js';
 
-export const PREMIER_DUEL = Object.freeze({ etageId: 'listes-1', pvGardien: 12, orBonus: 3 });
+export const PREMIER_DUEL = Object.freeze({ etageId: 'listes-1', pvGardien: 12, orBonus: 3, coutPouvoir: 3 });
 
 /** L'étage se joue allégé tant que le joueur n'a encore vaincu personne. */
 export function estPremierDuel(etageId, progression) {
   return etageId === PREMIER_DUEL.etageId && !(progression?.etagesVaincus?.length > 0);
+}
+
+/** Le premier étal propose toujours une créature abordable dont le pouvoir ⚡ se
+ * pratique. S'il en manque une, elle échange sa place dans le paquet avec la carte
+ * la plus chère : le joueur garde exactement les mêmes cartes. */
+function garantirPouvoir({ main, deck }) {
+  const convient = (id) => {
+    const carte = cardById(id);
+    return ['creature', 'hero'].includes(carte?.kind) && (carte.cost ?? 0) <= PREMIER_DUEL.coutPouvoir && pouvoirPratique(carte);
+  };
+  const place = deck.findIndex(convient);
+  if (!main.length || place < 0 || main.some(convient)) return;
+  const cout = (id) => cardById(id)?.cost ?? 0;
+  const chere = main.reduce((a, id, i) => (cout(id) > cout(main[a]) ? i : a), 0);
+  [main[chere], deck[place]] = [deck[place], main[chere]];
 }
 
 /** Allège un duel neuf. La marque voyage avec l'état, donc avec sa sauvegarde. */
@@ -34,6 +49,7 @@ export function preparerPremierDuel(duel) {
   duel.sorcier.pv = PREMIER_DUEL.pvGardien;
   duel.sorcier.pvMax = PREMIER_DUEL.pvGardien;
   duel.joueur.or = (duel.joueur.or ?? 0) + PREMIER_DUEL.orBonus;
+  garantirPouvoir(duel.joueur);
   return duel;
 }
 
@@ -85,8 +101,17 @@ export function conseilPremierDuel(s) {
   if (s.armeChoisie) return dire('porter', 'Choisissez le porteur',
     'Touchez la créature qui portera cette arme, ou le vide pour annuler.', 'porteurs');
 
-  // Une attaque commencée se termine avant tout le reste.
-  const a = s.attaque;
+  // Un pouvoir ou une attaque commencés se terminent avant tout le reste.
+  const p = s.pouvoir; const a = s.attaque;
+  if (s.visee === 'rangee') return dire('pouvoir-rangee', 'Choisissez une rangée',
+    `Touchez la rangée éclairée.${p ? ` ${p.raison}` : ''}`, 'rangee', { zone: p?.zone ?? { camp: 'sorcier', ligne: 'front' } });
+  if (s.visee === 'activer') return dire('pouvoir-activer', 'Lancez le pouvoir', 'Touchez « Activer », ou une autre rangée pour changer.', 'activer');
+  if (s.visee === 'seconde') return p?.secondeId && s.premiereCible === p.cibleId
+    ? dire('pouvoir-cible', `Puis ${p.secondeNom}`, 'Touchez cette seconde créature : les dégâts se partagent.', 'visees', { entite: p.secondeId })
+    : dire('pouvoir-cible', 'Confirmez la cible', 'Retouchez la même créature pour qu’elle prenne tous les dégâts.', 'visees', { entite: s.premiereCible });
+  if (s.visee === 'cible') return p?.cibleId
+    ? dire('pouvoir-cible', `Visez ${p.cibleNom}`, `Touchez cette créature. ${p.raison}`, 'visees', { entite: p.cibleId })
+    : dire('pouvoir-cible', 'Choisissez une cible', 'Touchez une des créatures éclairées.', 'visees');
   if (s.cibles) {
     if (a) return a.cibleId
       ? dire('cible', `Attaquez ${a.cibleNom}`, `Touchez cette créature. ${a.raison}`, 'adverses', { entite: a.cibleId })
@@ -95,8 +120,11 @@ export function conseilPremierDuel(s) {
       ? dire('cible', 'Choisissez votre cible', 'Touchez le gardien : à 0 PV, vous gagnez.', 'gardien')
       : dire('cible', 'Choisissez votre cible', 'Une créature protège le gardien. Touchez celle marquée « Prioritaire » pour la combattre.', 'adverses');
   }
+  if (p?.conseillee && s.menuPouvoir === p.entiteId) return dire('eclair', 'Lancez son pouvoir', `Touchez l’éclair ⚡ sur sa carte. ${p.raison}`, 'eclair');
   if (a && s.menuOuvert) return dire('epees', 'À l’attaque', `Touchez les épées ⚔ pour attaquer.${a.pouvoir
     ? ` Quand l’éclair ⚡ est là, il lance son pouvoir « ${a.pouvoir} ».` : ''}`, 'epees');
+  if (p?.conseillee && !a?.victoire) return dire('pouvoir', `Le pouvoir ${/^[aeiouyàâéèêëîïôûü]/i.test(p.nom) ? 'd’' : 'de '}${p.nom}`,
+    `Touchez cette créature, puis son éclair ⚡ pour agir. ${p.raison}`, 'pretes', { entite: p.entiteId, traits: p.traits });
   if (a?.conseillee) return dire('attaquer', s.gardienIntact ? 'Première attaque' : `Attaquez avec ${a.nom}`,
     `Touchez ${a.nom}. ${a.raison}`, 'pretes', { entite: a.attaquantId });
 

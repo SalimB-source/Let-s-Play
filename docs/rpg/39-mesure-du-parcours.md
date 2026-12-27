@@ -84,18 +84,23 @@ La première ligne qui s'applique l'emporte :
 1. finir une attaque commencée, puis attaquer avec chaque créature prête, sauf si
    elle y mourait pour rien ;
 2. passer la Structure au lvl 2 ;
-3. acheter une première créature, ou se défendre si le gardien en a davantage ;
-4. avec deux créatures, améliorer l'étal, puis le renouveler pour voir les
+3. utiliser un pouvoir ⚡ utile ; le premier passe avant une attaque, sauf si
+   attaquer suffit à gagner ;
+4. acheter une première créature, ou se défendre si le gardien en a davantage ;
+5. avec deux créatures, améliorer l'étal, puis le renouveler pour voir les
    nouvelles cartes ;
-5. passer la Structure au lvl 3, puis acheter, puis équiper une arme ;
-6. renouveler l'étal quand deux places sont vides ;
-7. améliorer encore la Structure ;
-8. finir le tour, en rappelant que l'or se garde.
+6. passer la Structure au lvl 3, puis acheter, puis équiper une arme ;
+7. renouveler l'étal quand deux places sont vides ;
+8. améliorer encore la Structure ;
+9. finir le tour, en rappelant que l'or se garde.
 
-Mesure du 27 décembre 2026, avec un joueur simulé qui suit ces conseils : 395
-victoires sur 400 (80 duels par deck de départ).
+Mesure du 27 décembre 2026, avec un joueur simulé qui suit ces conseils : 400
+victoires sur 400 (80 duels par deck de départ). Il pratique un pouvoir ⚡ dans
+85 % de ses duels. Pour cela, le premier étal contient toujours une créature de
+coût 3 ou moins dont le pouvoir se lance à son tour ; au besoin, elle échange sa
+place dans le paquet avec la carte la plus chère de l'étal.
 
-En achetant ses cartes au hasard, il en gagnait 392, et 382 sans le conseil du
+Avant les pouvoirs, il en gagnait 395 ; en achetant ses cartes au hasard, 392, et 382 sans le conseil du
 lvl 3. La cible compte davantage, mesurée alors sur 200 duels :
 
 | Cible choisie | Victoires |
