@@ -5,7 +5,7 @@ import { build } from 'vite';
 import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-const css = readFileSync('src/games/rpg-battle.css', 'utf8');
+const css = readFileSync('src/games/rpg-cimetiere.css', 'utf8');
 
 test('le cimetière affiche les cartes récentes, les noms, les filtres et le détail', async () => {
   await build({ logLevel: 'error', build: { ssr: 'src/games/RpgDuelPage.jsx', outDir: 'node_modules/.cache/rpg-cimetiere-test', emptyOutDir: true } });
@@ -20,7 +20,7 @@ test('le cimetière affiche les cartes récentes, les noms, les filtres et le d�
   assert.ok(document.querySelector('.rpg-graveyard-carousel__details h2'));
   assert.ok(document.querySelector('[aria-label="Fermer le cimetière"]'));
   assert.match(css, /\.rpg-graveyard-carousel__cards\s*\{[^}]*overflow-y:\s*auto/s);
-  assert.match(css, /@media \(max-width: 600px\)/);
+  assert.match(css, /@media \(max-width: 700px\) and \(orientation: portrait\)/);
 });
 
 test('le cimetière garde les filtres, la sélection et le choix d’arme fonctionnels', async () => {
@@ -38,10 +38,10 @@ test('le cimetière garde les filtres, la sélection et le choix d’arme foncti
       cartes, campLabel: 'VOTRE', onClose: () => { fermetures += 1; }, onChoose,
     })));
     const click = async (el) => { assert.ok(el); await act(async () => el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))); };
-    const filtre = (texte) => [...document.querySelectorAll('.rpg-graveyard-carousel__filters button')].find((b) => b.textContent === texte);
+    const filtre = (texte) => [...document.querySelectorAll('.rpg-graveyard-carousel__filters button')].find((b) => b.firstChild.textContent === texte);
     await render(['chien-du-guet', 'sabre-maudit', 'dune-marchante']);
     assert.deepEqual([...document.querySelectorAll('.rpg-graveyard-carousel__item')].map((el) => el.dataset.cardId), ['dune-marchante', 'sabre-maudit', 'chien-du-guet']);
-    assert.match(document.querySelector('.rpg-graveyard-carousel__collection-heading').textContent, /3 affichées/);
+    assert.deepEqual([...document.querySelectorAll('.rpg-graveyard-carousel__filters button span')].map((el) => el.textContent), ['3', '2', '0', '1'], 'chaque filtre annonce son nombre');
     await click(document.querySelector('[aria-label="Voir Chien du guet"]'));
     assert.equal(document.querySelector('.rpg-graveyard-carousel__details h2').textContent, 'Chien du guet');
     assert.equal(document.querySelectorAll('.rpg-graveyard-carousel__card-button[aria-pressed="true"]').length, 1);
@@ -63,6 +63,10 @@ test('le cimetière garde les filtres, la sélection et le choix d’arme foncti
     assert.equal(filtre('Armes').getAttribute('aria-pressed'), 'true');
     await click(document.querySelector('.rpg-graveyard-carousel__choose'));
     assert.equal(choisi, 'sabre-maudit');
+    await render([]);
+    assert.match(document.querySelector('.rpg-graveyard-carousel__details').textContent, /Aucune carte n’est encore tombée/);
+    assert.equal(document.querySelector('.rpg-graveyard-carousel__filters'), null, 'rien à filtrer dans un cimetière vide');
+    assert.ok(document.querySelector('[aria-label="Fermer le cimetière"]'));
   } finally {
     if (root) await act(async () => root.unmount());
     dom.window.close(); globalThis.window = oldWindow; globalThis.document = oldDocument;
