@@ -12,10 +12,10 @@ const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.me
 const creature = ({ kind }) => kind === 'creature' || kind === 'hero';
 const mythique = (carte) => cardRarityInfo(carte).key === 'mythique';
 
-test('en aperçu, seules les créatures mythiques ont un cadre chromé', async () => {
+test('en aperçu et sur le plateau, seules les créatures mythiques ont un cadre chromé', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
-    const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { HoverCardPreview, TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const face = (carte, props) => new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte, ...props })))
       .window.document.querySelector('.rpg-hover-card-preview__face > .rpg-face-moderne');
     const chromee = (carte, props) => {
@@ -34,6 +34,16 @@ test('en aperçu, seules les créatures mythiques ont un cadre chromé', async (
       RPG_DUEL_CARDS.find((carte) => !creature(carte) && mythique(carte)),
     ].filter(Boolean);
     for (const carte of autres) assert.equal(chromee(carte, { variante: 'appui-long' }), false, carte.id);
+    // Sur le plateau : les créatures mythiques posées, et elles seules.
+    const posee = (carte) => new JSDOM(renderToStaticMarkup(React.createElement(TableCard, {
+      cote: 'joueur', entite: { id: 'posee', carteId: carte.id, name: carte.name, atk: carte.atk, pv: carte.def, pvMax: carte.def, armes: [] },
+    }))).window.document.querySelector(".rpg-card > .rpg-face-moderne[data-cadre='table']");
+    for (const carte of mythiques) {
+      const calque = posee(carte);
+      assert.equal(calque.dataset.chrome, 'true', carte.id);
+      assert.ok(calque.querySelector(':scope > .rpg-face-moderne__reflet'), carte.id);
+    }
+    assert.equal(posee(autres[0]).dataset.chrome, undefined);
   } finally { await vite.close(); }
 });
 
@@ -44,6 +54,8 @@ test('le chrome garde la couleur de l’élément et la silhouette du Défenseur
   assert.notEqual(dessin(eau), dessin(eau, { ecu: true }));
   assert.notEqual(cadreChrome(eau).zone, cadreChrome(eau, { ecu: true }).zone);
   assert.notEqual(cadreChrome(eau).carte, cadresSablier(eau).carte);
+  assert.notEqual(cadreChrome(eau).table, cadresSablier(eau).table);
+  assert.notEqual(cadreChrome(eau).zoneTable, cadreChrome(eau, { ecu: true }).zoneTable);
   assert.equal(cadreChrome(eau), cadreChrome({ ...eau }), 'un même dessin est partagé');
 });
 

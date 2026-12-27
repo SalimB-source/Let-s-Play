@@ -56,7 +56,7 @@ const OR = degrade('or', [[0, '#fff0b8'], [0.22, '#d9a648'], [0.5, '#80551d'], [
 // et le parchemin gardent leurs couleurs, pour ne pas la croire grisée.
 const ACIER = degrade('fond', [[0, '#f2f6f9'], [0.12, '#a9b3bc'], [0.26, '#69737d'], [0.4, '#c9d2d9'], [0.5, '#eef3f6'], [0.62, '#8b96a0'], [0.8, '#4e5862'], [0.92, '#9ea9b3'], [1, '#5d6771']], 'x1="0" y1="0" x2="1" y2="1"');
 const ARGENT = degrade('or', [[0, '#ffffff'], [0.25, '#b4bec7'], [0.5, '#57616b'], [0.75, '#dbe2e8'], [1, '#6c7680']], 'x1="0" y1="0" x2="1" y2="1"');
-// Une créature mythique, en aperçu : le métal est poli dans la couleur de
+// Une créature mythique, en aperçu et sur le plateau : le métal est poli dans la couleur de
 // l'élément. Le chrome se lit à ses reflets : un éclat blanc étroit, puis une
 // ligne d'horizon sombre et nette, deux fois sur la diagonale. Une hybride
 // passe d'une couleur à l'autre au milieu.
@@ -82,10 +82,10 @@ function dessinCarte([a, b], rarete, forme, arme, format, chromee = false) {
     + `<path d="${format.losange}" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="${format.eclat}" fill="#fff" opacity=".5"/>`, format.hauteur);
 }
 
-function dessinTable([a, b], rarete, forme, arme) {
+function dessinTable([a, b], rarete, forme, arme, chromee = false) {
   const exterieur = EXTERIEUR[forme];
   const fenetre = FENETRE_TABLE[forme];
-  return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"')}</defs>`
+  return svg(`<defs>${arme ? ARGENT + ACIER : OR + (chromee ? chrome([a, b]) : degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"'))}</defs>`
     + `<path d="${exterieur}${fenetre}" fill="url(#fond)" fill-rule="evenodd"/>`
     + trait(exterieur, 6, 9) + trait(fenetre, 7, 6)
     + [[34, 1], [466, -1]].map(([x, sens]) => `<path d="M${x} 324 ${x + 13 * sens} 346 ${x} 368 ${x - 13 * sens} 346Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/>`).join(''));
@@ -93,18 +93,22 @@ function dessinTable([a, b], rarete, forme, arme) {
 
 /** La seule partie colorée du cadre : le reflet qui passe ne touche ni
  * l'illustration, ni le bandeau du nom, ni le parchemin. */
+const zoneColoreeTable = (forme) => svg(`<path d="${EXTERIEUR[forme]}${FENETRE_TABLE[forme]}" fill="#fff" fill-rule="evenodd"/>`);
 const zoneColoree = (forme, format) => svg(`<mask id="z"><path d="${format.exterieur[forme]}" fill="#fff"/><path d="${format.haute}${format.basse[forme]}${format.bandeau}" stroke="#000" stroke-width="10"/></mask>`
   + `<path d="${format.exterieur[forme]}" fill="#fff" mask="url(#z)"/>`, format.hauteur);
 
 const cache = new Map();
 const enUrl = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-/** Le cadre chromé d'une créature mythique, et la zone où court son reflet. */
+/** Les cadres chromés d'une créature mythique, et les zones où court le reflet. */
 export function cadreChrome(carte, { ecu = false } = {}) {
   const couleurs = couleursSablier(carte);
   const forme = ecu ? 'ecu' : 'droit';
   const cle = ['chrome', ...couleurs, forme].join('|');
   if (!cache.has(cle)) {
-    cache.set(cle, { carte: enUrl(dessinCarte(couleurs, RARETES.mythique, forme, false, CARTE, true)), zone: enUrl(zoneColoree(forme, CARTE)) });
+    cache.set(cle, {
+      carte: enUrl(dessinCarte(couleurs, RARETES.mythique, forme, false, CARTE, true)), zone: enUrl(zoneColoree(forme, CARTE)),
+      table: enUrl(dessinTable(couleurs, RARETES.mythique, forme, false, true)), zoneTable: enUrl(zoneColoreeTable(forme)),
+    });
   }
   return cache.get(cle);
 }

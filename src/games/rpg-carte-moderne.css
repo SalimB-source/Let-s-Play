@@ -25,8 +25,8 @@
   background: var(--cadre-carte) center / 100% 100% no-repeat;
 }
 .rpg-face-moderne[data-cadre='table'] { background-image: var(--cadre-table); }
-/* Le cadre chromé d'une créature mythique, en aperçu : un reflet blanc court
-   sur la seule partie colorée, puis se repose. Seul `transform` bouge. */
+/* Le cadre chromé d'une créature mythique, en aperçu et sur le plateau : un
+   reflet blanc court sur la seule partie colorée, puis se repose. Seul `transform` bouge. */
 .rpg-face-moderne__reflet {
   position: absolute;
   inset: 0;
@@ -41,6 +41,11 @@
   background: linear-gradient(115deg, transparent 41%, rgb(255 255 255 / .3) 46%, #fff 49.4%, #fff 50.6%, rgb(255 255 255 / .3) 54%, transparent 59%);
   transform: translateX(-75%);
   animation: rpg-chrome-reflet 4.5s ease-in-out infinite;
+}
+/* Sur le plateau, le trait est fin : un reflet plus étroit laisse la couleur
+   de l'élément se lire pendant son passage. */
+.rpg-face-moderne[data-cadre='table'] > .rpg-face-moderne__reflet::before {
+  background: linear-gradient(115deg, transparent 45%, rgb(255 255 255 / .3) 48%, #fff 49.6%, #fff 50.4%, rgb(255 255 255 / .3) 52%, transparent 55%);
 }
 @keyframes rpg-chrome-reflet {
   0%, 12% { transform: translateX(-75%); }
