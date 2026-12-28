@@ -9,7 +9,7 @@ test('la carte est agrandie tout en restant dans le viewport, même en paysage',
   assert.match(css, /--rpg-flash-largeur:\s*min\(76vw,\s*440px,\s*68vh\)/);
   assert.match(css, /\.rpg-flash-site__carte\s*\{[^}]*width:\s*var\(--rpg-flash-largeur\)/s);
   assert.match(css, /\.rpg-flash-site__sonar\s*\{[^}]*width:\s*var\(--rpg-flash-largeur\)/s);
-  assert.match(css, /aspect-ratio:\s*4\s*\/\s*5/);
+  assert.match(css, /aspect-ratio:\s*3\s*\/\s*4/);
   for (const [largeur, hauteur] of [[1440, 900], [390, 844], [844, 390], [320, 568], [320, 220]]) {
     const largeurCarte = Math.min(largeur * .76, 440, hauteur * .68);
     assert.ok(largeurCarte <= largeur * .76);

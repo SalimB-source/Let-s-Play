@@ -25,14 +25,14 @@ const CHAMBRE_BASSE = {
 };
 const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';
 
-/* La carte écrite en 4:5 : main, vignettes, catalogue. */
+/* La petite vignette, en 4:5. */
 const CARTE = {
   hauteur: 625, exterieur: EXTERIEUR, haute: CHAMBRE_HAUTE, basse: CHAMBRE_BASSE, bandeau: BANDEAU,
   reflet: 'M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z',
   dunes: 'M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z', filet: 'M247 356h6v146h-6z',
   losange: 'M250 360 264 378 250 396 236 378Z', eclat: 'M250 363 261 378H250Z',
 };
-/* La carte agrandie, en 3:4. Les 42 unités gagnées vont toutes à la chambre
+/* La carte écrite, en 3:4 : aperçu, boosters, Souk, catalogue, deck. Les 42 unités gagnées vont toutes à la chambre
    haute, donc à l'illustration ; le bandeau et le sable gardent leur taille. */
 const CARTE_HAUTE = {
   hauteur: 667,

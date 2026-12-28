@@ -208,21 +208,21 @@
   align-content: start;
   min-width: 0;
   gap: 8px;
-  margin-top: 86%;
+  margin-top: 94%;
   padding: 0 8px 8px;
   border: 1px solid rgba(186, 170, 142, .32);
   border-radius: 12px;
   background: linear-gradient(165deg, rgba(30, 26, 22, .9), rgba(13, 12, 15, .96));
   box-shadow: 0 9px 22px rgba(0, 0, 0, .28);
 }
-/* La vraie carte du jeu, à sa forme : 4:5, ou en écu pour un Défenseur. Pas de
+/* La vraie carte du jeu, à sa forme : 3:4, ou en écu pour un Défenseur. Pas de
    cadre autour, l'ombre suit la silhouette. */
 .rpg-souk .rpg-souk__direct-face {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   min-width: 0;
-  margin: -90% 0 0;
+  margin: -98% 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -1229,7 +1229,7 @@
   position: relative;
   display: block;
   min-width: 0;
-  aspect-ratio: 176 / 238;
+  aspect-ratio: 3 / 4;
   padding: 0;
   border: 0;
   border-radius: var(--rpg-card-radius, 6px);

@@ -349,7 +349,7 @@
   scrollbar-color: rgba(235, 194, 106, .38) transparent;
 }
 /* La face est un conteneur CSS : dans un parent flex, sa hauteur tomberait à
-   zéro. Le parent reste un bloc, et la face garde son 4/5. */
+   zéro. Le parent reste un bloc, et la face garde son 3/4. */
 .rpg-battle .rpg-atelier__cartes .rpg-atelier__carte {
   position: relative;
   display: block;
@@ -366,7 +366,7 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   --rpg-card-marker-size: 24px;
   border-width: 0;

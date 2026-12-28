@@ -568,7 +568,7 @@ function CarteDeLEtal({
         onClick={() => onVoir?.(carte)}
       >
         <img src={cardArt?.(carte)} alt="" loading="lazy" draggable={false} />
-        <RpgFaceCarte carte={carte} />
+        <RpgFaceCarte carte={carte} haute />
       </button>
       <div className="rpg-souk__direct-infos">
         <span className="rpg-souk__direct-rarete">{rarete.label}</span>

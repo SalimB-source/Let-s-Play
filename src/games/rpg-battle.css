@@ -4960,7 +4960,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
      repères y donne la plus grande pierre du jeu (plafond de 40 px). */
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   /* Les pierres d'effets de l'aperçu sont chevillées au bord de la face et en
      débordent de 45 % (`effet-icons.css`, « L'aperçu de carte ») : le rognage
      s'ouvre de 22 px, `clip` sans zone de défilement, et l'illustration reprend
@@ -8786,7 +8786,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card-catalogue__art {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border: var(--rpg-card-border-large, 6px) solid var(--rpg-frame-color, #f1f3f5);
   border-radius: var(--rpg-card-radius, 6px);
@@ -15945,7 +15945,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   --rpg-cout-taille: calc(var(--rpg-plaque-taille) * 1.12);
 }
 /* Hors du flux : une peinture plus haute ne doit pas étirer la vignette
-   au-delà du ratio 4:5, ni déplacer les lignes lors de son chargement. */
+   au-delà du ratio 3:4, ni déplacer les lignes lors de son chargement. */
 .rpg-battle .rpg-card-catalogue__art > img {
   position: absolute;
   inset: 0;
