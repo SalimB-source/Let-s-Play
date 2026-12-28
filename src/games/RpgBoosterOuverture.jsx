@@ -15,7 +15,8 @@ import { conseilsBooster, sonRevelationBooster } from './rpgBoosterConseils.js';
  *
  * Le **coffret** (dix boosters) ajoute un premier acte : `coffret`, il
  * s'éveille au toucher et éclate de lumière, puis `choix`, ses boosters en
- * jaillissent et s'étalent sur la table. Chacun
+ * jaillissent et s'étalent sur la table. Celui qu'on touche décolle de sa place
+ * jusqu'au centre pendant que les autres quittent la table. Chacun
  * se déchire comme un booster seul, avec `pause` entre deux. Plusieurs paquets
  * offerts d'un coup (palier, coffre de quête) passent par `choix` sans boîte.
  *
@@ -54,10 +55,18 @@ const DECOR = {
 const PAS_SORTIE = 110;
 const VOL_SORTIE = 640;
 const ECLAT_COFFRET = 980;
+/** Le temps que les boosters restés sur la table en soient tous sortis. */
+const DEPART_BOOSTERS = 760;
 /** Quand la carte retournée retouche la table, et quand son geste est fini. */
 const IMPACT = { commune: 300, inhabituelle: 300, rare: 520, mythique: 1240 };
 const FIN_RETOURNEMENT = { commune: 400, inhabituelle: 400, rare: 760, mythique: 1650 };
 const FORCE_RARETE = { commune: 0, inhabituelle: 1, rare: 2, mythique: 3 };
+
+/** L'inclinaison et l'échelle d'un élément à cet instant, animation comprise. */
+const poseDe = (element) => {
+  const [a = 1, b = 0] = (window.getComputedStyle(element).transform?.match(/^matrix\(([^)]+)\)/)?.[1] ?? '').split(',').filter(Boolean).map(Number);
+  return { echelle: Math.hypot(a, b), angle: Math.atan2(b, a) * 180 / Math.PI };
+};
 
 const rareteDe = (detail) => (detail?.carte ?? cardById(detail?.id))?.rarity ?? 'commune';
 
@@ -138,6 +147,10 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
   const [coffretOuvert, setCoffretOuvert] = useState(false);
   const [tension, setTension] = useState(false);
   const [cascade, setCascade] = useState(false);
+  // Le booster pris sur la table : son rang et l'endroit exact d'où il décolle.
+  const [prise, setPrise] = useState(null);
+  const [tableSeVide, setTableSeVide] = useState(false);
+  const choixRef = useRef(null);
   const coffretRef = useRef(null);
   const [secousse, setSecousse] = useState(0);
   const sonRef = useRef(onPlaySfx);
@@ -241,6 +254,30 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
     });
   }, [phase, coffretOuvert]);
 
+  // Le booster choisi part de sa place réelle ; les autres s'écartent de lui.
+  useLayoutEffect(() => {
+    const sachet = paquetRef.current, liste = choixRef.current;
+    if (!prise || !sachet) return;
+    const r = sachet.getBoundingClientRect();
+    sachet.style.setProperty('--prise-x', `${prise.x - r.left - r.width / 2}px`);
+    sachet.style.setProperty('--prise-y', `${prise.y - r.top - r.height / 2}px`);
+    sachet.style.setProperty('--prise-echelle', prise.largeur / (r.width || 1));
+    sachet.style.setProperty('--prise-angle', `${prise.angle}deg`);
+    if (!liste) return;
+    // L'en-tête et le pied changent de hauteur : la liste reste où elle était.
+    const l = liste.getBoundingClientRect();
+    liste.style.translate = `${prise.liste.x - l.left}px ${prise.liste.y - l.top}px`;
+    const places = [...liste.children], choisie = places[prise.index];
+    const portee = Math.max(l.width, l.height) * .55;
+    places.forEach((place) => {
+      const dx = place.offsetLeft - choisie.offsetLeft, dy = place.offsetTop - choisie.offsetTop;
+      const distance = Math.hypot(dx, dy) || 1;
+      place.style.setProperty('--fuite-x', `${dx / distance * portee}px`);
+      place.style.setProperty('--fuite-y', `${dy / distance * portee}px`);
+      place.style.setProperty('--fuite-delai', `${Math.round(Math.min(1, distance / (l.width || 1)) * 180)}ms`);
+    });
+  }, [prise]);
+
   // Les cartes touchent le bois l'une après l'autre.
   useEffect(() => {
     if (phase !== 'sortie') return;
@@ -312,6 +349,27 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
   const prendreBooster = (index) => {
     onPlaySfx?.('card_draw');
     setCascade(false);
+    const liste = phase === 'choix' ? choixRef.current : null;
+    const place = liste?.children[index], sachet = place?.firstElementChild;
+    if (sachet) {
+      const r = sachet.getBoundingClientRect(), l = liste.getBoundingClientRect();
+      const posePlace = poseDe(place), poseSachet = poseDe(sachet);
+      // Un choix très rapide surprend les boosters en plein vol : ils repartent de là.
+      const poses = [...liste.children].map((autre) => { const c = window.getComputedStyle(autre); return [autre, c.transform, c.opacity]; });
+      poses.forEach(([autre, transform, opacite]) => {
+        autre.style.setProperty('--fuite-pose', transform || 'none');
+        autre.style.setProperty('--fuite-opacite', opacite || 1);
+      });
+      setPrise({
+        index, x: r.left + r.width / 2, y: r.top + r.height / 2,
+        largeur: sachet.offsetWidth * posePlace.echelle * poseSachet.echelle,
+        angle: posePlace.angle + poseSachet.angle,
+        liste: { x: l.left, y: l.top },
+      });
+      setTableSeVide(true);
+      eclatsRef.current?.emettre('prise', sachet);
+      plusTard(() => setTableSeVide(false), DEPART_BOOSTERS);
+    } else setPrise(null);
     setPage(index);
     setPhase('scelle');
   };
@@ -377,10 +435,10 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
               </span>
             </button>
           )}
-          {phase === 'choix' && (
-            <ul className="rpg-ouverture__choix" data-depuis-coffret={coffretOuvert || undefined} style={{ '--nombre': nombrePages }}>
+          {(phase === 'choix' || (tableSeVide && ['scelle', 'ouverture'].includes(phase))) && (
+            <ul ref={choixRef} className="rpg-ouverture__choix" inert={phase !== 'choix' || undefined} aria-hidden={phase !== 'choix' || undefined} data-se-vide={phase !== 'choix' || undefined} data-depuis-coffret={coffretOuvert || undefined} style={{ '--nombre': nombrePages }}>
               {Array.from({ length: nombrePages }, (_, i) => (
-                <li key={i} style={{ '--rang': i, '--penche': `${[-5, 3, -2, 6, -4, 4, -6, 2, -3, 5][i % 10]}deg` }}>
+                <li key={i} data-pris={(phase !== 'choix' && prise?.index === i) || undefined} style={{ '--rang': i, '--penche': `${[-5, 3, -2, 6, -4, 4, -6, 2, -3, 5][i % 10]}deg` }}>
                   <button type="button" className={`rpg-sachet rpg-souk__rayon--${teinte}`} data-booster-choisir={i} aria-label={`Prendre le booster ${i + 1} sur ${nombrePages}`} onClick={() => prendreBooster(i)}>
                     <SachetVisuel art={artSachet} nom={nomSachet} marque={marqueSachet} />
                   </button>
@@ -389,7 +447,7 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
             </ul>
           )}
           {['scelle', 'ouverture', 'sortie'].includes(phase) && (
-            <div className="rpg-ouverture__sachet" ref={paquetRef}>
+            <div className="rpg-ouverture__sachet" ref={paquetRef} data-pris-sur-table={prise ? true : undefined}>
               <RpgBoosterSachet
                 key={pageCourante}
                 art={artSachet}
