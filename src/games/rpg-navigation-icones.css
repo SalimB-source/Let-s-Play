@@ -1,0 +1,151 @@
+/* Les icônes de la barre : un symbole plein, ivoire, sur une tuile de la
+   couleur de l'onglet ; et le Souk, une vitrine avec son coffret peint.
+   ─────────────────────────────────────────────────────────────────────────
+   Se charge après `rpg-navigation-relief.css` : la place et la taille de la
+   barre ne changent pas. Seuls `transform` et `opacity` sont animés ; le
+   mouvement réduit est appliqué à tout le menu par l'interface moderne. */
+
+/* ── Les tuiles ───────────────────────────────────────────────────────── */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d {
+  border: 0;
+  border-radius: 30%;
+  background: radial-gradient(90% 70% at 50% 0, #ffffff4d, transparent 70%), linear-gradient(var(--tuile-haut), var(--tuile-bas));
+  box-shadow: inset 0 0 0 1px var(--tuile-lisere), inset 0 -3px 6px #0005, 0 3px 8px #000a;
+  color: #fff8e8;
+  transition: transform .15s, filter .15s;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d::after { display: none; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--deck { --tuile-haut: #e0762c; --tuile-bas: #8a2f12; --tuile-lisere: #ffb56a8c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--catalogue { --tuile-haut: #8a63e6; --tuile-bas: #40248f; --tuile-lisere: #c9b0ff8c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--progression { --tuile-haut: #2f8fe8; --tuile-bas: #123f91; --tuile-lisere: #8fd0ff8c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--profil { --tuile-haut: #c79a4b; --tuile-bas: #6d4718; --tuile-lisere: #ffe0a08c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--parametres { --tuile-haut: #76839b; --tuile-bas: #343e52; --tuile-lisere: #ccd6e88c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d--messagerie { --tuile-haut: #18b0a8; --tuile-bas: #0a5560; --tuile-lisere: #86f3ea8c; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d .rpg-mode-icone { width: 72%; height: 72%; filter: drop-shadow(0 1px 1px #0007); }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d img.rpg-mode-menu__profil-embleme { width: 100%; height: 100%; flex: none; border: 0; border-radius: inherit; box-shadow: none; }
+/* « Apprendre à jouer » n'a pas de touche : son dessin porte lui-même la tuile. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone {
+  --tuile-haut: #2fa866; --tuile-bas: #0f5237; --tuile-lisere: #9df0bd8c;
+  border: 0;
+  border-radius: 30%;
+  background: radial-gradient(90% 70% at 50% 0, #ffffff4d, transparent 70%), linear-gradient(var(--tuile-haut), var(--tuile-bas));
+  box-shadow: inset 0 0 0 1px var(--tuile-lisere), inset 0 -3px 6px #0005, 0 3px 8px #000a;
+  color: #fff8e8;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 6px;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-texte { color: inherit; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__apprendre:not(.is-active) { color: #d9cdbb; }
+
+/* Survol, appui et onglet ouvert : la tuile réagit, sans changer de couleur. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer):is(:hover, :focus-visible) :is(.rpg-mode-menu__icone-3d, .rpg-mode-menu__apprendre-icone) {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer):active :is(.rpg-mode-menu__icone-3d, .rpg-mode-menu__apprendre-icone) { transform: scale(.94); }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button:not(.rpg-mode-menu__jouer).is-active :is(.rpg-mode-menu__icone-3d, .rpg-mode-menu__apprendre-icone) {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px #ffe6a6, inset 0 -3px 6px #0005, 0 0 14px #ffb44a80;
+}
+
+/* ── Le Souk ──────────────────────────────────────────────────────────────
+   La vitrine du marchand : velours grenat, liseré d'or, coffret éclairé. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk:not(.rpg-mode-menu__jouer) {
+  overflow: visible;
+  border: 1px solid #e9b95c;
+  background:
+    radial-gradient(80% 60% at 50% 34%, #ffb54080, transparent),
+    linear-gradient(#7d2230, #3d0f1f 62%, #240914);
+  box-shadow: inset 0 1px #ffe6a680, inset 0 0 0 2px #2b0a14, 0 2px 10px #000a;
+  color: #ffe7ad;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk:not(.rpg-mode-menu__jouer):is(:hover, .is-active) {
+  border-color: #ffe6a6;
+  background:
+    radial-gradient(85% 65% at 50% 34%, #ffc65ab3, transparent),
+    linear-gradient(#992a3a, #4d1426 62%, #2c0b18);
+  box-shadow: inset 0 1px #ffe6a6b3, inset 0 0 0 2px #2b0a14, 0 0 16px #ffae4280;
+  color: #fff4d6;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk .rpg-mode-menu__icone-3d--souk {
+  width: 52px;
+  height: 34px;
+  flex: 0 0 34px;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+/* Le halo respire derrière le coffret. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk .rpg-mode-menu__icone-3d--souk::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -22% -12%;
+  display: block;
+  height: auto;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffd27a, #ff9d2e66 55%, transparent);
+  animation: rpg-nav-souk-halo 2.6s ease-in-out infinite alternate;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk img.rpg-mode-menu__souk-piece {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(1.35) saturate(1.15) drop-shadow(0 3px 3px #000a);
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__onglet-libelle { font-weight: 800; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__souk-offert {
+  position: absolute;
+  z-index: 3;
+  top: -5px;
+  right: -4px;
+  width: auto;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: linear-gradient(#5fd35a, #23812f);
+  box-shadow: 0 0 0 1px #d6ffc9, 0 2px 6px #000a;
+  color: #fff;
+  font: 800 10px/1 system-ui, sans-serif;
+  text-shadow: 0 1px 1px #0008;
+}
+@keyframes rpg-nav-souk-halo { from { opacity: .35; } to { opacity: .85; } }
+
+/* Barre latérale : la place d'un grand coffret et du solde. */
+@media (min-width: 1200px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk:not(.rpg-mode-menu__jouer) { min-height: 100px; margin-block: 4px; gap: 5px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk .rpg-mode-menu__icone-3d--souk { width: 66px; height: 44px; flex-basis: 44px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__bourse-solde {
+    display: block;
+    margin: 0;
+    padding: 3px 9px;
+    border: 0;
+    background: #1a0710b3;
+    color: #ffd98a;
+    font: 700 11px/1 system-ui, sans-serif;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__bourse-solde::before { content: '◈ '; }
+}
+@media (min-width: 1200px) and (max-height: 800px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone { min-width: 32px; min-height: 32px; padding: 5px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk:not(.rpg-mode-menu__jouer) { min-height: 72px; margin-block: 2px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk .rpg-mode-menu__icone-3d--souk { width: 54px; height: 36px; flex-basis: 36px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__bourse-solde { display: none; }
+}
+@media (max-width: 1199px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d:not(.rpg-mode-menu__icone-3d--souk),
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone { flex: 0 0 32px; width: 32px; height: 32px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone { min-width: 32px; min-height: 32px; padding: 4px; }
+  /* La barre rogne ce qui dépasse : le ruban reste dans le bouton. */
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk span.rpg-mode-menu__souk-offert { top: 1px; right: 1px; padding: 2px 5px; }
+}
+/* Téléphone couché : la barre est basse, le coffret aussi. */
+@media (max-width: 1199px) and (max-height: 540px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button.rpg-mode-menu__souk .rpg-mode-menu__icone-3d--souk { width: 44px; height: 26px; flex-basis: 26px; }
+}
