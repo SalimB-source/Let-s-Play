@@ -108,24 +108,9 @@
   .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre, .rpg-structure-cadre { animation: none; }
 }
 
-.rpg-battle .rpg-card__effet-menu[class][class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {
-  flex-direction: column;
-  gap: 3px;
-  width: auto;
-  min-width: 62px;
-  padding: 0 9px;
-  border-color: #8df0a6;
-  color: #eafff0;
-  font: 800 13px/1 system-ui, sans-serif;
-  white-space: nowrap;
-}
-.rpg-card__effet-btn--ameliorer b { display: inline-flex; align-items: center; gap: 3px; color: #ffe08a; font-size: 15px; }
-.rpg-card__effet-btn--ameliorer img { width: 15px; height: 15px; }
-.rpg-card__effet-menu .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; filter: grayscale(.8); opacity: .75; cursor: not-allowed; }
-.rpg-card__effet-btn--ameliorer small { display: none; }
-/* Au doigt : un vrai bouton d'achat, le vert de « Améliorer » au shop. Le niveau
+/* Un vrai bouton d'achat, le vert de « Améliorer » au shop. Le niveau
    et ce qu'il rapporte à gauche, son prix à droite. */
-.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {
   display: grid;
   grid-template-columns: auto auto;
   align-content: center;
@@ -141,9 +126,13 @@
   color: #f3fff6;
   font: 900 17px/1 system-ui, sans-serif;
   text-align: left;
+  white-space: nowrap;
 }
-.rpg-battle--touch .rpg-card__effet-btn--ameliorer small { display: block; grid-area: 2 / 1; color: #ffe9b0; font: 700 11px/1 system-ui, sans-serif; }
-.rpg-battle--touch .rpg-card__effet-btn--ameliorer b {
+.rpg-battle .rpg-card__effet-btn--ameliorer small { display: block; grid-area: 2 / 1; color: #ffe9b0; font: 700 11px/1 system-ui, sans-serif; }
+.rpg-battle .rpg-card__effet-btn--ameliorer b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   grid-area: 1 / 2 / 3 / 3;
   height: 34px;
   padding: 0 6px 0 5px;
@@ -153,10 +142,17 @@
   color: #2b1705;
   font-size: 17px;
 }
-.rpg-battle--touch .rpg-card__effet-btn--ameliorer img { width: 16px; height: 16px; }
-.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:active:not(:disabled) { filter: brightness(1.2); transform: scale(.96); }
-.rpg-battle--touch[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; background: linear-gradient(#4a453d, #211d18); box-shadow: 0 0 0 1px #000, 0 4px 12px #000c; opacity: 1; filter: none; }
-.rpg-battle--touch .rpg-card__effet-btn--ameliorer:disabled b { filter: grayscale(.8) brightness(.8); }
+.rpg-battle .rpg-card__effet-btn--ameliorer img { width: 16px; height: 16px; }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:active:not(:disabled) { filter: brightness(1.2); transform: scale(.96); }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; background: linear-gradient(#4a453d, #211d18); box-shadow: 0 0 0 1px #000, 0 4px 12px #000c; opacity: 1; filter: none; }
+.rpg-battle .rpg-card__effet-btn--ameliorer:disabled b { filter: grayscale(.8) brightness(.8); }
+/* À la souris, la carte est plus grande : le bouton suit. */
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer { height: 60px; gap: 4px 10px; padding: 0 7px 0 12px; border-radius: 12px; font-size: 21px; cursor: pointer; }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer:hover:not(:disabled) { filter: brightness(1.15); }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer:disabled { cursor: not-allowed; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer small { font-size: 13px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer b { height: 44px; padding: 0 9px 0 7px; border-radius: 8px; font-size: 21px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer img { width: 20px; height: 20px; }
 @media (orientation: portrait) {
   .rpg-battle--touch .card-table > .rpg-card__effet-menu:has(> .rpg-card__effet-btn--ameliorer) { --menu-a-cote: 1; }
 }
