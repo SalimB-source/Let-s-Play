@@ -20,12 +20,12 @@ installerZoomTexte();
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
  * carte posée, à l'étal ou en main : la silhouette encadre alors l'illustration
  * entière, sans texte.
- * Toutes les faces sont en 4:5, en main et dans l'aperçu comme sur la table.
+ * Les faces sont en 4:5 ; `haute` donne le 3:4 de la carte agrandie.
  * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin.
  * `chrome` marque la grande carte d'une preview et les cartes du plateau : le
  * cadre d'une créature mythique y est chromé, avec un reflet qui passe. Celui
  * d'une Structure en jeu aussi, dès le niveau où elle brille. */
-function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false }) {
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false, haute = false }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
@@ -44,6 +44,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
     className="rpg-face-moderne"
     data-face={complete ? 'complete' : undefined}
     data-cadre={table ? 'table' : 'carte'}
+    data-format={haute ? 'haut' : undefined}
     data-forme={ecu ? 'ecu' : undefined}
     data-stats={famille}
     data-rarete={rarete}
@@ -51,7 +52,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
     style={{
       '--face-teinte': teinte,
       '--face-teinte-2': teinte2,
-      '--cadre-carte': table ? undefined : (chromes ?? cadres).carte,
+      '--cadre-carte': table ? undefined : chromes?.carte ?? (haute ? cadres.haute : cadres.carte),
       '--cadre-zone': table ? chromes?.zoneTable : chromes?.zone,
       '--cadre-table': (chromes ?? cadres).table,
       '--corps-nom': table ? undefined : `${corpsNom(nom).toFixed(2)}cqw`,
@@ -113,10 +114,10 @@ export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
   >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false, haute = false }) {
   if (!carte?.kind) return null;
   return <>
-    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} />
+    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} haute={haute} />
     {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
   </>;
 }

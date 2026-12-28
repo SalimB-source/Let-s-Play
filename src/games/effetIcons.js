@@ -260,7 +260,7 @@ export const EFFET_LIBELLES = {
   traque: 'Traque',
   traquePirates: 'Traque',
   defenseur: 'Défenseur',
-  blocage: 'Blocage',
+  blocage: 'Défense',
   tenacite: 'Tenacité',
   infiltration: 'Infiltration',
   clairvoyance: 'Clairvoyance',
@@ -346,7 +346,7 @@ export function pastillesPourCarte(carte) {
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
   if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur');
-  if (carte.defensePreparee) ajouter('blocage', 'Blocage');
+  if (carte.defensePreparee) ajouter('blocage', 'Défense');
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
   // convoi, et le déclencheur de prise du Négociant.
@@ -704,7 +704,7 @@ export const EFFET_DEFINITIONS = {
   coupRapide: 'Attaque une créature sans subir sa riposte ordinaire ; seule une Contre-attaque peut encore la frapper. Peut viser une créature avec Envol. Un Défenseur adverse doit être attaqué en premier, sauf si l’attaquante a Infiltration.',
   coupCritique: 'En combat, 8 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
-  blocage: 'Mode Défendre : à chaque attaque subie, 16 % de chances de gagner +2 DEF jusqu’à la fin du tour. Actif jusqu’au début de votre prochain tour. Les bonus gagnés se cumulent.',
+  blocage: 'Défendre : cette créature renonce à attaquer et gagne +0/+2 jusqu’à la fin du tour adverse.',
   defenseur: 'Ne peut pas attaquer, mais riposte normalement. Protège le sorcier et les autres créatures : les attaques adverses doivent viser un Défenseur en premier, au choix s’il y en a plusieurs. Infiltration l’ignore. Envol passe au-dessus pour attaquer le sorcier ou une créature À distance, sauf si un Défenseur a aussi Envol.',
   furie: (n) => `Tant qu’elle est blessée, hors armure des armes, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
@@ -759,7 +759,7 @@ const LIBELLES_IMPRIMES = [
   ['coupCritique', 'Coup critique'],
   ['traque', 'Traque'],
   ['defenseur', 'D[ée]fenseur'],
-  ['blocage', 'Blocage'],
+  ['blocage', 'Blocage|Défense'],
   ['overkill', 'Overkill'],
   ['fauchage', 'Fauchage'],
   ['envol', 'Envol'],

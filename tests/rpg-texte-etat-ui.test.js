@@ -16,7 +16,7 @@ test('les signaux suivent la bonne créature, le bon camp et les seuls faits du 
   assert.deepEqual(rpgSignauxTexte(duel, ['sorcier:a']), { poison: 0, contreAttaque: 0, blocage: 0 });
 });
 
-test('BLOQUÉ suit un Blocage réussi, pas la redirection d’une attaque', () => {
+test('DÉFENSE suit une créature qui se défend, pas la redirection d’une attaque', () => {
   const blocage = { id: 1, type: 'blocage', cible: { type: 'creature', cote: 'joueur', entiteId: 'a' } };
   assert.equal(rpgSignauxTexte({ combatAnimations: [blocage] }, ['joueur:a']).blocage, 1);
   assert.equal(rpgSignauxTexte({ combatAnimations: [{ ...blocage, redirection: true }] }, ['joueur:a']).blocage, 0);
@@ -61,7 +61,7 @@ test('POISON, GEL et CONTRE-ATTAQUE : nouveaux faits seulement, fin, et créatur
     b.furieDeclenchee = false; b.etourdissementToursRestants = 0; await render(); assert.deepEqual(mots(), []);
     b.furieDeclenchee = true; b.etourdissementToursRestants = 2;
     duel.combatAnimations.push({ id: 6, type: 'blocage', cible: { type: 'creature', cote: 'joueur', entiteId: 'b' } });
-    await render(); assert.deepEqual(mots(), ['BLOQUÉ', 'FURIE', 'ÉTOURDIE']);
+    await render(); assert.deepEqual(mots(), ['DÉFENSE', 'FURIE', 'ÉTOURDIE']);
     await attendre(); assert.deepEqual(mots(), []);
     for (const [id, reduite] of [['c', 'off'], ['d', 'on']]) {
       dom.window.localStorage.setItem('letsplay_sablier_anim_reduite_v1', reduite);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgDefendre, rpgReglerHasard, rpgDeclencherBlocage, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgDefendre, rpgReglerHasard, rpgBlesserCreature } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { instantaneDefenseVisuelle, nouvellesDefensesVisuelles, defenseVisuellePourPile } from '../src/games/rpgDefenseVisuelle.js';
 
@@ -13,16 +13,14 @@ function partie() {
   return [d, pose.entite];
 }
 
-test('seules les réussites de Blocage et Esquive produisent les signaux', () => {
+test('se défendre et réussir une Esquive produisent les signaux', () => {
   const [d, e] = partie();
-  assert.ok(rpgDefendre(d, 'joueur', e.id).ok);
   const avant = instantaneDefenseVisuelle(d);
   rpgReglerHasard(d, () => .99);
-  assert.equal(rpgDeclencherBlocage(d, 'joueur', e), false);
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, false);
   assert.deepEqual(nouvellesDefensesVisuelles(d, avant), []);
   rpgReglerHasard(d, () => 0);
-  assert.equal(rpgDeclencherBlocage(d, 'joueur', e), true);
+  assert.ok(rpgDefendre(d, 'joueur', e.id).ok);
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
   const signaux = nouvellesDefensesVisuelles(d, avant);
   assert.deepEqual(signaux.map(x => x.type), ['blocage', 'esquive']);
@@ -36,7 +34,6 @@ test('la vue PvP inverse le camp et les piles gardent le dernier signal par type
   const [d, e] = partie();
   assert.ok(rpgDefendre(d, 'joueur', e.id).ok);
   rpgReglerHasard(d, () => 0);
-  assert.equal(rpgDeclencherBlocage(d, 'joueur', e), true);
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
   const vue = rpgPvpVue(d, 'sorcier');
   const events = nouvellesDefensesVisuelles(vue, { ids: new Set() });

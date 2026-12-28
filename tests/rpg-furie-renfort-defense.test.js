@@ -11,7 +11,6 @@ import {
   rpgResoudreEffetCreatureEnAttente,
   rpgReprendreActivationApresFlash,
   rpgBlesserCreature,
-  rpgDeclencherBlocage,
   rpgPeutAttaquer,
   rpgPeutDefendre,
   rpgPeutActiverCapacite,

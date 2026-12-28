@@ -25,12 +25,30 @@ const CHAMBRE_BASSE = {
 };
 const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';
 
-/* La carte écrite, en 4:5 partout. */
+/* La carte écrite en 4:5 : main, vignettes, catalogue. */
 const CARTE = {
   hauteur: 625, exterieur: EXTERIEUR, haute: CHAMBRE_HAUTE, basse: CHAMBRE_BASSE, bandeau: BANDEAU,
   reflet: 'M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z',
   dunes: 'M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z', filet: 'M247 356h6v146h-6z',
   losange: 'M250 360 264 378 250 396 236 378Z', eclat: 'M250 363 261 378H250Z',
+};
+/* La carte agrandie, en 3:4. Les 42 unités gagnées vont toutes à la chambre
+   haute, donc à l'illustration ; le bandeau et le sable gardent leur taille. */
+const CARTE_HAUTE = {
+  hauteur: 667,
+  exterieur: {
+    droit: 'M36 8H464Q492 8 492 36V631Q492 659 464 659H36Q8 659 8 631V36Q8 8 36 8Z',
+    ecu: 'M36 8H464Q492 8 492 36V582L250 659 8 582V36Q8 8 36 8Z',
+  },
+  haute: 'M36 34H464V254C464 312 426 344 338 368H162C74 344 36 312 36 254Z',
+  basse: {
+    droit: 'M162 398H338C426 418 464 442 464 488V633H36V488C36 442 74 418 162 398Z',
+    ecu: 'M162 398H338C426 418 464 442 464 488V563L250 631 36 563V488C36 442 74 418 162 398Z',
+  },
+  bandeau: 'M4 362 30 348H470L496 362V402L470 416H30L4 402Z',
+  reflet: 'M36 282C40 322 74 346 128 366H36ZM464 282C460 322 426 346 372 366H464Z',
+  dunes: 'M20 667V608C130 600 200 566 250 536 300 566 370 600 480 608V667Z', filet: 'M247 398h6v146h-6z',
+  losange: 'M250 402 264 420 250 438 236 420Z', eclat: 'M250 405 261 420H250Z',
 };
 const FENETRE_TABLE = {
   droit: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V595H30V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
@@ -99,7 +117,8 @@ const zoneColoree = (forme, format) => svg(`<mask id="z"><path d="${format.exter
 
 const cache = new Map();
 export const enUrl = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-/** Les cadres chromés d'une créature mythique ou d'une Structure avancée, et les zones où court le reflet. */
+/** Les cadres chromés d'une créature mythique ou d'une Structure avancée, en
+ * aperçu (3:4) et sur la table, et les zones où court le reflet. */
 export function cadreChrome(carte, { ecu = false } = {}) {
   const couleurs = couleursSablier(carte);
   const forme = ecu ? 'ecu' : 'droit';
@@ -107,7 +126,7 @@ export function cadreChrome(carte, { ecu = false } = {}) {
   const cle = ['chrome', ...couleurs, rarete, forme].join('|');
   if (!cache.has(cle)) {
     cache.set(cle, {
-      carte: enUrl(dessinCarte(couleurs, rarete, forme, false, CARTE, true)), zone: enUrl(zoneColoree(forme, CARTE)),
+      carte: enUrl(dessinCarte(couleurs, rarete, forme, false, CARTE_HAUTE, true)), zone: enUrl(zoneColoree(forme, CARTE_HAUTE)),
       table: enUrl(dessinTable(couleurs, rarete, forme, false, true)), zoneTable: enUrl(zoneColoreeTable(forme)),
     });
   }
@@ -121,7 +140,7 @@ export function cadresSablier(carte, { ecu = false } = {}) {
   const arme = carteEstArme(carte);
   const cle = [...couleurs, rarete, forme, arme].join('|');
   if (!cache.has(cle)) {
-    cache.set(cle, { carte: enUrl(dessinCarte(couleurs, rarete, forme, arme, CARTE)), table: enUrl(dessinTable(couleurs, rarete, forme, arme)) });
+    cache.set(cle, { carte: enUrl(dessinCarte(couleurs, rarete, forme, arme, CARTE)), haute: enUrl(dessinCarte(couleurs, rarete, forme, arme, CARTE_HAUTE)), table: enUrl(dessinTable(couleurs, rarete, forme, arme)) });
   }
   return cache.get(cle);
 }

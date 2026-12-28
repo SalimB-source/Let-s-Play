@@ -5,7 +5,7 @@ import { rpgTextesDisparus } from './rpgTexteEtat.js';
 import './rpg-miss.css';
 
 const MOTS = {
-  contreAttaque: 'CONTRE-\nATTAQUE', blocage: 'BLOQUÉ', tenacite: 'TÉNACITÉ', furie: 'FURIE',
+  contreAttaque: 'CONTRE-\nATTAQUE', blocage: 'DÉFENSE', tenacite: 'TÉNACITÉ', furie: 'FURIE',
   etourdissement: 'ÉTOURDIE', poison: 'POISON', gel: 'GEL',
 };
 const DUREE = 1400;

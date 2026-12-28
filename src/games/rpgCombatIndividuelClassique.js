@@ -7,7 +7,7 @@ import { champMax, nombreCorps, lignesActives, RPG_LIGNES_CASES } from './rpgLig
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, rpgDegatsApresReductionDistance, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, rpgDegatsApresReductionDistance, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -86,7 +86,6 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   attaquant.attaquee = true;
   duel.log.push(`La créature ${attaquant.name} déclare une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
-  rpgDeclencherBlocage(duel, autre(cote), cible);
   duel.phase = 'blocage';
   duel.fenetreReponse = true;
   duel.combatDeclare = {

@@ -619,31 +619,8 @@ export function rpgReglerHasard(duel, rng = Math.random) {
   return duel;
 }
 
-/** Blocage est réservé au mode Défendre. Les anciennes capacités imprimées
- * ou sérialisées sont ignorées : aucun cumul ni taux particulier par carte. */
-function configurationBlocage(cible) {
-  if (!cible || estSite(cible) || !cible.defensePreparee) return null;
-  return { chance: 0.16, bonus: 2 };
-}
-
-export function rpgChanceBlocage(entite) {
-  return configurationBlocage(entite)?.chance ?? 0;
-}
-
-/** À chaque attaque légale, le Blocage peut ajouter +2 DEF jusqu'à la fin du tour. */
-export function rpgDeclencherBlocage(duel, cote, cible) {
-  const cfg = configurationBlocage(cible);
-  if (!duel?.[cote] || !cible || cible.pv <= 0 || estEtourdie(cible) || !duel[cote].creatures.includes(cible)
-    || !cfg?.bonus || !cfg.chance || (hasardParDuel.get(duel) ?? Math.random)() >= cfg.chance) return false;
-  const bonus = cfg.bonus;
-  cible.pvMax = (cible.pvMax ?? cible.def) + bonus;
-  cible.pv += bonus;
-  cible.def += bonus;
-  (duel[cote].bonusTemporaires ??= []).push({ entiteId: cible.id, atk: 0, def: bonus, pvDelta: bonus, tour: duel.tour });
-  duel.log.push(`Blocage : ${cible.name} gagne +${bonus} DEF jusqu’à la fin du tour.`);
-  journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId: cible.id } });
-  return true;
-}
+/** Ce que gagne une créature qui se défend. */
+export const RPG_DEFENSE_BONUS = 2;
 
 /**
  * Nouveau duel : tables vides, 0 sable, puis chaque camp pioche 3 cartes.
@@ -9172,7 +9149,8 @@ function attaquesInterceptables(duel, cote, veilleur) {
 export function rpgPeutPreparerContre() { return false; }
 export function rpgPreparerContre() { return { ok: false, raison: 'preparation-retiree' }; }
 
-/** Renoncer à l'attaque pour préparer une protection jusqu'au prochain tour. */
+/** Renoncer à l'attaque pour gagner +0/+2. Le renfort sert pendant le tour
+ * adverse : il tombe à la fin de celui-ci. */
 export function rpgPeutDefendre(duel, cote, entiteId) {
   const e = duel?.[cote]?.creatures?.find((candidate) => candidate.id === entiteId);
   return Boolean(e && !estEtourdie(e) && !estSite(e) && e.pv > 0 && duel.tour === cote
@@ -9190,7 +9168,13 @@ export function rpgDefendre(duel, cote, entiteId) {
   const e = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   e.defensePreparee = true;
   recalculerEsquive(e);
-  duel.log.push(`${e.name} se défend : 16 % de chances de gagner +2 DEF à chaque attaque subie, jusqu’au prochain tour.`);
+  e.pvMax = (e.pvMax ?? e.def) + RPG_DEFENSE_BONUS;
+  e.def += RPG_DEFENSE_BONUS;
+  e.pv += RPG_DEFENSE_BONUS;
+  // `tour` désigne le tour dont la fin efface le renfort.
+  (duel[cote].bonusTemporaires ??= []).push({ entiteId: e.id, atk: 0, def: RPG_DEFENSE_BONUS, pvDelta: RPG_DEFENSE_BONUS, tour: autre(cote) });
+  duel.log.push(`${e.name} se défend : +0/+${RPG_DEFENSE_BONUS} jusqu’à la fin du tour adverse.`);
+  journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId: e.id } });
   return { ok: true };
 }
 
@@ -10612,7 +10596,6 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   declencherArmureAttaque(duel, cote, attaquant, cible);
   if (!duel[cote].creatures.some(e => e.id === entiteId)
     || !duel[autre(cote)].creatures.some(e => e.id === cibleId)) return { ok: true };
-  if (!ciblee) rpgDeclencherBlocage(duel, autre(cote), cible);
 
   gelerAdversaireDePorteur(duel, attaquant, cible);
   if (!sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
@@ -13757,7 +13740,6 @@ function resoudreEquipementDebutTour(duel, effet) {
   const infiltrationAnnoncee = Boolean(attaquant.infiltration);
   rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
-  rpgDeclencherBlocage(duel, adv, cible);
   duel.log.push(`Armure de défi : ${attaquant.name} est forcé d’attaquer ${cible.name}.`);
   resoudreEchangeIndividuel(duel, cote, attaquant.id, cible.id, Boolean(attaquant.coupRapide), {
     classique: true, infiltrationAnnoncee,
