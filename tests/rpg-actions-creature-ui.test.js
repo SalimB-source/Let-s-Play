@@ -130,7 +130,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
     const defense = document.querySelector('.rpg-card__effet-btn--defense');
     assert.ok(defense.disabled, 'défense indisponible au tour de l’arrivée');
-    assert.match(defense.title, /16 % de chances de gagner \+2 DEF/);
+    assert.match(defense.title, /\+0\/\+2 jusqu’à la fin du tour adverse/);
     await act(async () => defense.click()); assert.equal(defenses, 0);
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--defense').disabled, false);

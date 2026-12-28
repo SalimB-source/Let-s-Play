@@ -68,39 +68,38 @@ for (const mode of ['Duel', 'PvP', 'Conquête', 'Blocages assignés']) {
 }
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) {
-  test(`${mode} : un Blocage déclenché n’annule pas le coup en retour face à Contre-attaque`, () => {
+  test(`${mode} : la Défense (+0/+2) n’annule pas le coup en retour face à Contre-attaque`, () => {
     const { d, a, b, adv, jouer } = partie(mode, 'joueur', true, false, false);
     d.tour = adv; assert.ok(rpgDefendre(d, adv, b.id).ok); d.tour = 'joueur';
-    let jets = 0; rpgReglerHasard(d, () => jets++ === 0 ? .01 : .99);
+    rpgReglerHasard(d, () => .99);
     assert.ok(jouer().ok);
-    assert.equal(b.pv, 7, '8 PV + 2 DEF de Blocage − 3 dégâts');
+    assert.equal(b.pv, 7, '8 PV + 2 DEF de Défense − 3 dégâts');
     assert.equal(a.pv, 8, 'le bloqueur inflige toujours ses 2 dégâts');
     assert.equal(d.combatAnimations.filter(e => e.type === 'blocage').length, 1);
   });
 }
 
 
-// Un seul jet bas déclenche le vrai Blocage préparé. Les jets suivants
-// évitent Esquive et les autres procs : on isole la riposte létale.
+// Le +0/+2 de la Défense est acquis sans tirage. Les jets hauts évitent
+// Esquive et les autres procs : on isole la riposte létale.
 for (const mode of ['Duel', 'PvP', 'Conquête']) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const fatal of [false, true]) {
-      test(`${mode}, ${cote} : Blocage préparé, attaquant tué en retour${fatal ? ' et double mort' : ''}`, () => {
+      test(`${mode}, ${cote} : Défense préparée, attaquant tué en retour${fatal ? ' et double mort' : ''}`, () => {
         const { d, a, b, adv, jouer } = partie(mode, cote, true, false, false, 'gardienne-des-portes-de-sable');
-        d.tour = adv; assert.ok(rpgDefendre(d, adv, b.id).ok); d.tour = cote;
         const pvBloqueur = b.pv;
+        d.tour = adv; assert.ok(rpgDefendre(d, adv, b.id).ok); d.tour = cote;
         Object.assign(a, { pv: b.atk, def: b.atk, pvMax: b.atk, atk: fatal ? b.pv + 3 : 1 });
-        let jets = 0;
-        rpgReglerHasard(d, () => jets++ === 0 ? .01 : .99);
+        rpgReglerHasard(d, () => .99);
         assert.ok(jouer().ok);
-        assert.equal(d.combatAnimations.filter(e => e.type === 'blocage').length, 1, 'Blocage réellement déclenché');
+        assert.equal(d.combatAnimations.filter(e => e.type === 'blocage').length, 1, 'la Défense est animée une fois');
         assert.equal(d[cote].creatures.some(e => e.id === a.id), false, 'l’attaquant disparaît du plateau');
         assert.ok(d[cote].cimetiere.includes(a.carteId), 'l’attaquant est bien au cimetière');
         if (fatal) {
           assert.equal(d[adv].creatures.some(e => e.id === b.id), false);
           assert.ok(d[adv].cimetiere.includes('gardienne-des-portes-de-sable'));
         } else {
-          assert.equal(b.pv, pvBloqueur + 2 - 1, 'le bonus de Blocage ne supprime pas les blessures reçues');
+          assert.equal(b.pv, pvBloqueur + 2 - 1, 'le bonus de Défense ne supprime pas les blessures reçues');
         }
       });
     }
