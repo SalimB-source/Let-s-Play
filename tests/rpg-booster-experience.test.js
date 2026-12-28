@@ -110,8 +110,13 @@ test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le boos
     assert.equal(document.querySelectorAll('[data-booster-choisir]').length, 2);
     await cliquer('[data-booster-choisir="1"]');
     assert.equal(phase(), 'scelle');
+    assert.ok(document.querySelector('.rpg-ouverture__sachet[data-pris-sur-table]').style.getPropertyValue('--prise-x'), 'le booster part de sa place sur la table');
+    assert.equal(document.querySelector('.rpg-ouverture__choix').hasAttribute('data-se-vide'), true, 'les autres boosters quittent la table');
+    assert.equal(document.querySelector('.rpg-ouverture__choix').getAttribute('aria-hidden'), 'true');
+    assert.equal(document.querySelector('.rpg-ouverture__choix [data-pris] [data-booster-choisir]').dataset.boosterChoisir, '1');
     await cliquer('[data-booster-dechirer]');
     for (const ms of [560, 460, 1340]) await attendre(ms);
+    assert.equal(document.querySelectorAll('[data-booster-choisir]').length, 0, 'la table est vide');
     assert.equal(phase(), 'revelation');
     await cliquer('[data-booster-retourner-tout]');
     await attendre(1000);
@@ -136,7 +141,7 @@ test('coffret : la boîte, le choix d’un booster, ses cinq cartes puis le boos
 test('éclats : chaque effet s’éteint, le nombre de particules reste borné', async () => {
   const { creerEclats, PARTICULES_MAX } = await import('../src/games/rpgBoosterEclats.js');
   const eclats = creerEclats(() => .5);
-  for (let i = 0; i < 12; i += 1) for (const nom of ['dechire', 'ouverture', 'charge', 'coffret', 'pose', 'tension']) eclats.emettre(nom, { x: 10, y: 10 });
+  for (let i = 0; i < 12; i += 1) for (const nom of ['dechire', 'ouverture', 'charge', 'coffret', 'pose', 'prise', 'tension']) eclats.emettre(nom, { x: 10, y: 10 });
   eclats.emettre('coffret', { x: 10, y: 10, image: { naturalWidth: 1300, naturalHeight: 988 } });
   for (const rarete of ['commune', 'inhabituelle', 'rare', 'mythique']) eclats.emettre('revelation', { x: 10, y: 10, rarete });
   assert.ok(eclats.nombre > 0 && eclats.nombre <= PARTICULES_MAX);

@@ -136,6 +136,16 @@ export function creerEclats(hasard = Math.random) {
     },
     /** Une carte ou un sachet touche le bois. */
     pose(zone) { fumee(7, zone, { teinte: '#b98d5c', force: 75, alpha: .26 }); },
+    /** Un booster décolle de la table : la poussière s'écarte, une lueur reste dessous. */
+    prise(zone) {
+      const { x, y, w, h } = zone;
+      fumee(10, zone, { teinte: '#b98d5c', force: 130, alpha: .32 });
+      lueur(x, y, w * 1.15, h * .95, OR[0], .8, .55);
+      for (let i = 0; i < 26; i += 1) {
+        const a = entre(0, Math.PI * 2), c = Math.cos(a), s = Math.sin(a), v = entre(60, 300);
+        ajouter({ genre: 'etincelle', x: x + c * w * .5, y: y + s * h * .5, vx: c * v, vy: s * v, g: 90, vie: entre(.35, .85), taille: entre(1, 2.2), teinte: parmi(OR) });
+      }
+    },
     /** La carte se repose à l'endroit, avec l'éclat de sa rareté. */
     revelation(zone) {
       const { x, y, w, h, rarete } = zone;

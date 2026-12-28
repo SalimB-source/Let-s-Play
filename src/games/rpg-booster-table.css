@@ -437,6 +437,47 @@
   100% { opacity: 1; transform: none; }
 }
 
+/* Un booster est pris : il décolle de sa place, passe devant la caméra et se
+   pose au centre. Le trajet est porté par le bouton, la vrille par le volume ;
+   `--prise-*` (posées par `RpgBoosterOuverture.jsx`) disent d'où il part. */
+.rpg-ouverture__sachet[data-pris-sur-table] .rpg-sachet--grand { animation: rpg-sachet-trajet 1.15s backwards; }
+.rpg-ouverture__sachet[data-pris-sur-table] .rpg-sachet__volume {
+  animation: rpg-sachet-vrille 1.15s both, rpg-sachet-plane 3.6s 1.15s ease-in-out infinite;
+}
+.rpg-ouverture__sachet[data-pris-sur-table] .rpg-sachet__ombre {
+  animation: rpg-sachet-ombre-trajet 1.15s ease-in-out both, rpg-sachet-ombre-plane 3.6s 1.15s ease-in-out infinite;
+}
+/* Tant qu'il vole, un second toucher ne le déchire pas par mégarde. */
+@keyframes rpg-sachet-trajet {
+  0% { translate: var(--prise-x, 0) var(--prise-y, 0); scale: var(--prise-echelle, 1); rotate: var(--prise-angle, 0deg); pointer-events: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  24% { translate: var(--prise-x, 0) calc(var(--prise-y, 0px) - 5%); scale: calc(var(--prise-echelle, 1) * 1.24); rotate: 0deg; animation-timing-function: cubic-bezier(.5, 0, .25, 1); }
+  74% { translate: 0 -5%; scale: 1.12; rotate: 3deg; pointer-events: none; animation-timing-function: cubic-bezier(.45, 0, .4, 1); }
+  75% { pointer-events: auto; }
+  100% { translate: 0 0; scale: 1; rotate: 0deg; pointer-events: auto; }
+}
+@keyframes rpg-sachet-vrille {
+  0%, 20% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  78% { transform: rotateZ(-1.2deg) rotateY(352deg); animation-timing-function: ease-out; }
+  100% { transform: rotateZ(-1.2deg) rotateY(360deg); }
+}
+@keyframes rpg-sachet-ombre-trajet {
+  0% { transform: translate(1%, 2%); opacity: .8; }
+  24% { transform: translate(7%, 17%) scale(1.06); opacity: .5; }
+  70% { transform: translate(7%, 21%) scale(1.12); opacity: .42; }
+  100% { transform: translate(4%, 13%) scale(1.05); opacity: .62; }
+}
+/* Les autres glissent loin de lui, du plus proche au plus lointain. */
+.rpg-ouverture__choix[data-se-vide] { position: absolute; inset: 0; pointer-events: none; }
+.rpg-ouverture__choix[data-se-vide] li { animation: rpg-ouverture-booster-fuit .52s cubic-bezier(.5, 0, .8, .6) both; animation-delay: var(--fuite-delai, 0ms); }
+.rpg-ouverture__choix[data-se-vide] li[data-pris] { visibility: hidden; }
+/* Ils passent sous le titre et les boutons, qui restent lisibles. */
+.rpg-ouverture:has(.rpg-ouverture__choix[data-se-vide]) :is(.rpg-souk__ceremonie-tete, .rpg-souk__ceremonie-pied) { position: relative; z-index: 2; }
+@keyframes rpg-ouverture-booster-fuit {
+  0% { opacity: var(--fuite-opacite, 1); transform: var(--fuite-pose, none); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fuite-x, 0), var(--fuite-y, 0)) rotate(calc((var(--rang) - 4.5) * 5deg)) scale(.9); }
+}
+
 @media (orientation: portrait) {
   .rpg-ouverture .rpg-souk__ceremonie-nappe { background-image: var(--table-ouverture-portrait); }
 }
