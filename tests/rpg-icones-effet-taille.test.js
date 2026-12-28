@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 
 const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
 
-test('éclair, spirale, crâne et flèche ont un cadre carré, donc la même taille', () => {
+test('éclair, spirale, crâne, flèche et chevrons ont un cadre carré, donc la même taille', () => {
   const cadres = ['RpgEclairActivation.jsx', 'RpgSpiraleReponse.jsx', 'RpgIconesEffetPassif.jsx']
     .flatMap((nom) => [...lire(nom).matchAll(/viewBox="([^"]+)"/g)].map((cadre) => cadre[1].split(' ').map(Number)));
-  assert.equal(cadres.length, 4);
+  assert.equal(cadres.length, 5);
   for (const [, , largeur, hauteur] of cadres) assert.equal(largeur, hauteur);
 });
 

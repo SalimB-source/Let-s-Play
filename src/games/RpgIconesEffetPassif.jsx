@@ -27,3 +27,18 @@ export function RpgFlecheArrivee() {
     </svg>
   );
 }
+
+/** Un double chevron violet vers le haut : la créature évolue. */
+export function RpgChevronsEvolution() {
+  const haut = 'M12 2.2 21.4 11.4V15.6L12 8.8 2.6 15.6V11.4Z';
+  const bas = 'M12 10.8 21.4 18V22.2L12 16.6 2.6 22.2V18Z';
+  return (
+    <svg className="rpg-icone-effet-passif rpg-icone-effet-passif--evolution" viewBox=".8 1.3 22.9 22.9" aria-hidden="true" focusable="false">
+      {[bas, haut].map((chevron) => <g key={chevron}>
+        <path d={chevron} transform="translate(.4 1.2)" fill="#43207a" stroke="#1a0838" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={chevron} fill="#a263f2" stroke="#33155f" strokeWidth="1.3" strokeLinejoin="round" />
+      </g>)}
+      <path d="M12 3.3 3.6 11.5v1.3L12 5.9l8.4 6.9v-1.3ZM12 11.9l-8.4 6.4v1.2L12 14l8.4 5.5v-1.2Z" fill="#ecdcff" />
+    </svg>
+  );
+}

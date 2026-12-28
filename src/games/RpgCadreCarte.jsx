@@ -7,7 +7,7 @@ import { rpgNiveauStructure } from './rpgStructuresNiveaux.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
-import { RpgCraneMort, RpgFlecheArrivee } from './RpgIconesEffetPassif.jsx';
+import { RpgChevronsEvolution, RpgCraneMort, RpgFlecheArrivee } from './RpgIconesEffetPassif.jsx';
 import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgressionRechargeActivation, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import { nomSurCarte, texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
@@ -16,6 +16,15 @@ import './rpg-carte-moderne.css';
 import './rpg-cadrage-illustrations.css';
 
 installerZoomTexte();
+
+/** L'icône devant le titre d'un effet : la même que sur la table, si elle y existe. */
+const ICONES_TITRE = { Arrivée: RpgFlecheArrivee, Pose: RpgFlecheArrivee, Mort: RpgCraneMort, Évolue: RpgChevronsEvolution, Activé: RpgEclairActivation, Réponse: RpgSpiraleReponse };
+
+/** Une ligne de l'encadré. Un effet qui a son icône s'écarte des autres lignes. */
+function LigneEffet({ titre, texte }) {
+  const Icone = ICONES_TITRE[titre];
+  return <span className={Icone && 'rpg-face-moderne__effet'}>{titre && <b>{Icone && <Icone />}{titre} : </b>}{texte}</span>;
+}
 
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
  * carte posée, à l'étal ou en main : la silhouette encadre alors l'illustration
@@ -63,10 +72,8 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
     <span className="rpg-face-moderne__nom">{nom}</span>
     <span className="rpg-face-moderne__texte">
       {texte.motsCles && <span><b>{texte.motsCles}</b></span>}
-      {texte.regles.map(({ titre, texte: regle }) => <span key={`${titre}-${regle}`}>{titre && <b>{titre} : </b>}{regle}</span>)}
-      {texte.activation && <span className="rpg-face-moderne__activation">
-        <b>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}{reponse ? 'Réponse' : 'Activé'} : </b>{texte.activation.texte}
-      </span>}
+      {texte.regles.map(({ titre, texte: regle }) => <LigneEffet key={`${titre}-${regle}`} titre={titre} texte={regle} />)}
+      {texte.activation && <LigneEffet titre={reponse ? 'Réponse' : 'Activé'} texte={texte.activation.texte} />}
     </span>
     <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>
   </span>}</span>;

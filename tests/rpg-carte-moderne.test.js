@@ -95,16 +95,19 @@ test('la face moderne reste décorative et suit la largeur de la carte', () => {
   assert.doesNotMatch(css, /!important/);
 });
 
-test('l’effet activé se détache du reste, avec un éclair, ou une spirale pour une réponse', async () => {
+test('chaque effet se détache du reste avec son icône : flèche, crâne, chevrons, éclair ou spirale', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
     const { default: Cadre } = await vite.ssrLoadModule('/src/games/RpgCadreCarte.jsx');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const html = (id) => renderToStaticMarkup(React.createElement(Cadre, { carte: cardById(id), afficherActivation: false }));
-    assert.match(html('scalde-des-runes'), /__activation"><b><svg class="rpg-eclair-activation".*?<\/svg>Activé : <\/b>/);
-    assert.match(html('kraken'), /__activation"><b><svg class="rpg-spirale-reponse".*?<\/svg>Réponse : <\/b>/);
-    assert.doesNotMatch(html('viking-des-neiges'), /__activation/);
+    assert.match(html('scalde-des-runes'), /__effet"><b><svg class="rpg-eclair-activation".*?<\/svg>Activé : <\/b>/);
+    assert.match(html('kraken'), /__effet"><b><svg class="rpg-spirale-reponse".*?<\/svg>Réponse : <\/b>/);
+    assert.match(html('maitre-du-marteau'), /__effet"><b><svg class="[^"]*--arrivee".*?<\/svg>Arrivée : <\/b>/);
+    assert.match(html('tarek'), /__effet"><b><svg class="[^"]*--evolution".*?<\/svg>Évolue : <\/b>/);
+    assert.match(html('scribe-des-feuillets'), /__effet"><b><svg class="[^"]*--mort".*?<\/svg>Mort : <\/b>/);
+    assert.doesNotMatch(html('viking-des-neiges'), /__effet/);
   } finally { await vite.close(); }
   const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
-  assert.match(css, /> span \+ \.rpg-face-moderne__activation \{ margin-top: \.55em; \}/);
+  assert.match(css, /span \+ \.rpg-face-moderne__effet, \.rpg-face-moderne__effet \+ span\) \{ margin-top: \.55em; \}/);
 });
