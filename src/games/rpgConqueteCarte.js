@@ -1,3 +1,5 @@
+import { objetDeTour } from './rpgObjetsTours.js';
+
 /** Géographie de présentation uniquement : jamais une source de déverrouillage.
  * Coordonnées normalisées sur le canevas de Bab El (carte agrandie : place
  * pour les futures tours). La peinture existante occupe la zone RPG_CARTE_PEINTURE.
@@ -36,10 +38,9 @@ export function etatLieuConquete(entree) {
 export function prochaineTourCarte(tours) {
   return tours.find(t => t.ouverte && !t.terminee) ?? tours.find(t => t.ouverte) ?? null;
 }
-export function prerequisTourCarte(tours, id) {
-  const index = tours.findIndex(t => t.tour.id === id);
-  const requis = tours[index]?.tour.deblocage?.tour;
-  return requis ? tours.find(t => t.tour.id === requis)?.tour ?? null : tours[index - 1]?.tour ?? null;
+/** Les tours dont l'objet ouvre celle-ci : une route de la carte par objet. */
+export function prerequisToursCarte(tours, id) {
+  return (objetDeTour(id)?.requiert ?? []).map(requis => tours.find(t => t.tour.id === requis)).filter(Boolean);
 }
 export function zoomCarteBorne(zoom, minimum, maximum = RPG_CARTE_ZOOM_MAX) {
   return Math.min(maximum, Math.max(minimum, Number.isFinite(zoom) ? zoom : minimum));

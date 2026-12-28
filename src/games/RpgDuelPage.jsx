@@ -14,6 +14,7 @@ import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
+import { ObjetGagne } from './RpgObjetsTours.jsx';
 import RpgFicheVictoire, { LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
@@ -262,7 +263,6 @@ import {
   etageHistoireParId,
   RPG_STORY_TOURS,
   tourHistoireParId,
-  tourPrecedente,
 } from './rpgStoryTours.js';
 import {
   RPG_TOUR_SEMAINE_ID,
@@ -17159,6 +17159,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
                 surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
                 ascension={resumeFin} actions={actionsFin}>
+                {victoire && !regleSemaine && annonceGain?.premiere && annonceGain.session === sessionDuelRef.current && resumeFin?.vaincus === resumeFin?.total
+                  && <ObjetGagne tourId={tourFin?.id} etagesVaincus={progressionHistoire.etagesVaincus} />}
                 {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}
                 {invite && !modePvp && <RpgInviteCompte victoire={victoire} onCreer={victoire && etageHistoire ? null : inscrireInvite} />}
                 {illustrationsFin}

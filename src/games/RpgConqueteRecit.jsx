@@ -13,6 +13,7 @@ import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import { MS_PAR_CARACTERE, mouvementReduit } from './rpgStoryLecture.js';
 import { RPG_STORY_TOURS } from './rpgStoryTours.js';
 import { echosDeScene, enqueteDeTour, epilogueAvecChoix, optionDuChoixTour, tourAttendChoix } from './rpgEnqueteTours.js';
+import { objetsRequis } from './rpgObjetsTours.js';
 import RpgEnigmeTour from './RpgEnigmeTour.jsx';
 import RpgVisuelGardien from './RpgVisuelGardien.jsx';
 import './rpg-conquete-recit.css';
@@ -21,17 +22,14 @@ function tourParId(id) {
   return RPG_STORY_TOURS.find((tour) => tour.id === id) ?? null;
 }
 
-function conditionDuProchainFragment(scene) {
+function conditionDuProchainFragment(scene, etagesVaincus) {
   if (!scene) return 'L’histoire est terminée.';
   const tour = tourParId(scene.tourId);
   if (!tour) return 'La prochaine scène apparaîtra dans la Conquête.';
   if (scene.moment === 'sommet') return `Terminez tous les combats de ${tour.nom} pour lire cette scène.`;
-  const index = RPG_STORY_TOURS.findIndex((entree) => entree.id === tour.id);
-  const prerequise = tour.deblocage?.tour
-    ? tourParId(tour.deblocage.tour)
-    : RPG_STORY_TOURS[index - 1];
-  return prerequise
-    ? `Terminez ${prerequise.nom} pour débloquer ${tour.nom}.`
+  const manquants = objetsRequis(tour.id, etagesVaincus).filter((objet) => !objet.gagne);
+  return manquants.length
+    ? `Pour entrer dans ${tour.nom}, il vous manque : ${manquants.map((objet) => objet.nom).join(' et ')}.`
     : `La première scène de ${tour.nom} est prête.`;
 }
 
@@ -332,7 +330,7 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
     tourAutoOuverteRef.current = tourOuverteId;
     const sommet = sceneDuSommet(tourOuverteId);
     const choixEnAttente = tourAttendChoix(tourOuverteId, progression) && !scenesVues.has(sommet.id);
-    const aJouer = sceneDisponible?.tourId === tourOuverteId ? sceneDisponible : choixEnAttente ? sommet : null;
+    const aJouer = prochaineSceneConquete(progression, tourOuverteId) ?? (choixEnAttente ? sommet : null);
     if (!aJouer) return;
     const retour = chroniqueRef.current?.parentElement?.querySelector('.rpg-story__detail .rpg-story__back')
       ?? document.activeElement;
@@ -387,7 +385,7 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
               {resume.terminee ? 'CHOIX ENREGISTRÉ' : 'SCÈNE SUIVANTE'}
             </span>
             <strong>{resume.terminee ? 'Votre choix a été enregistré.' : sceneSuivante?.titre ?? 'Toutes les routes sont tracées'}</strong>
-            <small>{resume.terminee ? 'La progression et les duels restent rejouables.' : sceneDisponible ? `${sceneDisponible.lieu} · ${conditionDuProchainFragment(sceneDisponible)}` : conditionDuProchainFragment(sceneSuivante)}</small>
+            <small>{resume.terminee ? 'La progression et les duels restent rejouables.' : sceneDisponible ? `${sceneDisponible.lieu} · ${conditionDuProchainFragment(sceneDisponible, progression?.etagesVaincus)}` : conditionDuProchainFragment(sceneSuivante, progression?.etagesVaincus)}</small>
           </div>
           {sceneDisponible && <button type="button" className="rpg-conquete-chronique__bouton"
             onClick={(event) => ouvrirScene(sceneDisponible.id, event.currentTarget)}>

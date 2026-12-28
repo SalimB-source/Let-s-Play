@@ -138,7 +138,7 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         assert.equal(await page.$$eval('.rpg-atlas__liste button', b => b.length), RPG_STORY_TOURS.length);
         await page.$eval('.rpg-atlas__liste button:last-child', b => b.click());
         assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.disabled), true);
-        assert.match(await page.$eval('.rpg-atlas-fiche__verrou', el => el.textContent), /Terminez/);
+        assert.match(await page.$eval('.rpg-atlas-fiche [data-objet-requis="cle"]', el => el.textContent), /Il manque.*La Clé du Sablier/);
         await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
         assert.equal(await page.$('.rpg-story__detail'), null);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY), sauvegarde);

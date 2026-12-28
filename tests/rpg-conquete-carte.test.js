@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { resumeConquete } from '../src/games/rpgConqueteAccueil.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte, vueEnsembleCarte, largeurTourCarte, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR } from '../src/games/rpgConqueteCarte.js';
+import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisToursCarte, etatLieuConquete, zoomCarteBorne, cheminCarte, vueEnsembleCarte, largeurTourCarte, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR } from '../src/games/rpgConqueteCarte.js';
 
 test('atlas : chaque tour sauvegardée possède un lieu distinct sur le fond de carte', () => {
   assert.deepEqual(Object.keys(RPG_CONQUETE_LIEUX).sort(), RPG_STORY_TOURS.map(t => t.id).sort());
@@ -31,17 +31,20 @@ test('atlas : états et prochaine ascension suivent la progression réelle sans 
   assert.equal(prochaineTourCarte([]), null);
 });
 
-test('atlas : les chemins suivent aussi les prérequis explicites des tours de fin', () => {
+test('atlas : un chemin par objet demandé, carrefours compris', () => {
   const tours = resumeConquete({ etagesVaincus: [] }, {}).tours;
-  assert.equal(prerequisTourCarte(tours, tours[0].tour.id), null);
-  for (let i = 1; i < tours.length; i++) {
-    const prerequis = prerequisTourCarte(tours, tours[i].tour.id);
-    assert.equal(prerequis.id, tours[i].tour.deblocage?.tour ?? tours[i - 1].tour.id);
-    const chemin = cheminCarte(RPG_CONQUETE_LIEUX[prerequis.id], RPG_CONQUETE_LIEUX[tours[i].tour.id]);
-    assert.match(chemin, /^M [\d.]+ [\d.]+ C /);
-    assert.doesNotMatch(chemin, /NaN|undefined/);
+  assert.deepEqual(prerequisToursCarte(tours, tours[0].tour.id), []);
+  for (const { tour, requis } of tours.slice(1)) {
+    const prerequis = prerequisToursCarte(tours, tour.id);
+    assert.ok(prerequis.length > 0);
+    assert.deepEqual(prerequis.map((entree) => entree.tour.id), requis.map((objet) => objet.tourId));
+    for (const entree of prerequis) {
+      const chemin = cheminCarte(RPG_CONQUETE_LIEUX[entree.tour.id], RPG_CONQUETE_LIEUX[tour.id]);
+      assert.match(chemin, /^M [\d.]+ [\d.]+ C /);
+      assert.doesNotMatch(chemin, /NaN|undefined/);
+    }
   }
-  assert.equal(prerequisTourCarte(tours, 'tour-absente'), null);
+  assert.deepEqual(prerequisToursCarte(tours, 'tour-absente'), []);
 });
 
 test('atlas : zoom borné à la vue d’ensemble et à la limite haute, même après pincements répétés', () => {
