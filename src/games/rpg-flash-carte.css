@@ -28,26 +28,23 @@
 }
 .rpg-flash-site__carte {
   position: relative;
-  /* La face agrandie reste entièrement visible même en paysage. */
+  /* La carte complète, au 3:4 des aperçus, reste entièrement visible même en paysage. */
   width: var(--rpg-flash-largeur);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border: 0;
   border-radius: var(--rpg-card-radius, 6px);
-  background: #1b1412;
   box-shadow: 0 0 36px #f1c878bb, 0 10px 36px #000c;
   animation: rpg-site-flash-carte 1s linear both;
 }
 .rpg-flash-site__carte > img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.rpg-flash-site__titre {
-  position: absolute; z-index: 5; inset: auto 0 0;
-  display: grid; gap: 3px; text-align: center; padding: 18px 8px 9px;
-  color: #fff4d6; background: linear-gradient(transparent, #100d0cf5 45%);
-  text-shadow: 0 1px 3px #000;
-  font: 700 clamp(13px, 2vw, 20px)/1.15 Georgia, serif;
-}
-.rpg-flash-site__titre small { font: 700 clamp(9px, 1.1vw, 12px)/1.1 sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #f4d794; }
-.rpg-flash-site__eclat { position: absolute; z-index: 6; inset: 0; background: #fff8de; animation: rpg-site-flash-eclat 1s linear both; }
+/* Les Heures restantes, à la taille de la grande carte. */
+.rpg-flash-site__carte > .rpg-card__compteurs-creature { --rpg-card-counter-size: 13cqw; top: 6cqw; }
+.rpg-flash-site__carte > .rpg-card__compteurs-creature .rpg-card__compteur > span { font-size: 9cqw; }
+.rpg-flash-site__carte > .rpg-card__compteurs-creature .rpg-compteur__passe,
+.rpg-flash-site__carte > .rpg-card__compteurs-creature .rpg-card__compteur::before { display: none; }
+.rpg-flash-site.is-reduced .rpg-face-moderne__reflet::before { animation: none; }
+.rpg-flash-site__eclat { position: absolute; z-index: 9; inset: 0; background: #fff8de; animation: rpg-site-flash-eclat 1s linear both; }
 /* Une seule seconde au total : éclair initial, lecture, puis fondu de sortie.
    Les animations CSS et le retrait de la file partagent cette même durée. */
 @keyframes rpg-site-flash-carte {

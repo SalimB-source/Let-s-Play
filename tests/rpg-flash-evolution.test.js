@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgAvancerEvolution, rpgCarteEvolution } from '../src/games/rpgEvolution.js';
-import { visuelFlashCarte } from '../src/games/rpgFlashCarteVisuel.js';
+import { carteFlash, visuelFlashCarte } from '../src/games/rpgFlashCarteVisuel.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgJouerArme, rpgActiverArme } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -122,4 +122,12 @@ test('le composant de flash rend réellement l’image niveau 3 enregistrée', a
     assert.match(src, /\/cards\/salem\.jpg\?/);
     assert.match(html, /Effet activé/);
   } finally { await server.close(); }
+});
+
+test('la carte agrandie garde le niveau et les statistiques du déclenchement', () => {
+  const carte = cardById('salem');
+  const n3 = carteFlash(carte, { type: 'activation', carteId: 'salem', niveauEvolution: 3, atk: 7, pv: 2 });
+  assert.deepEqual([n3.niveauEvolution, n3.atk, n3.def], [3, 7, 2]);
+  const ancien = carteFlash(carte, { type: 'activation', carteId: 'salem' });
+  assert.deepEqual([ancien.atk, ancien.def], [carte.atk, carte.def]);
 });

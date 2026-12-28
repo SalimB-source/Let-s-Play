@@ -12,7 +12,6 @@
   "rpg-duel-paysage.css — .rpg-battle[class][data-scene=\"duel\"].rpg-battle--touch .card-table[class] > .rpg-hidden-hand > .rpg-hidden-hand__count : 7px",
   "rpg-duel-paysage.css — .rpg-battle[class][data-scene=\"duel\"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter > .rpg-gold-counter__revenu : 9px",
   "rpg-duel-paysage.css — .rpg-battle[class][data-scene=\"duel\"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-zones-mobile__zone > small : 9px",
-  "rpg-flash-carte.css — .rpg-flash-site__titre small : 9px",
   "rpg-interface-moderne.css — .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__footer : 9px",
   "rpg-interface-moderne.css — .rpg-interface--modern .rpg-mode-menu__brand-copy .rpg-mode-menu__eyebrow : 9px",
   "rpg-mobile-immersif.css — .rpg-battle--moba .moba .moba__piles .rpg-ascension-zone__label small : 8px",

@@ -18,7 +18,7 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
           import {RPG_RENDU_MOBA} from '/src/games/RpgDuelPage.jsx';
           const root=createRoot(document.getElementById('root'));
           window.afficher=(mode='rpg-battle',flash=true)=>root.render(React.createElement('main',{className:mode},
-            flash&&React.createElement(RpgFlashCarte,{evenement:{id:1,carteId:'ounes-le-berger-des-ames',type:'activation',niveauEvolution:3}}),
+            flash&&React.createElement(RpgFlashCarte,{evenement:{id:1,carteId:'ounes-le-berger-des-ames',type:'activation',niveauEvolution:3,atk:9,pv:1}}),
             React.createElement(RPG_RENDU_MOBA.SpellAnnouncement,{camp:'sorcier',annonce:{carteId:'courant-de-retour',token:1,cible:{nom:'Chien du guet'}}}),
             React.createElement(RPG_RENDU_MOBA.SpellAnnouncement,{camp:'joueur',annonce:{carteId:'courant-de-retour',token:2,cible:{nom:'Créature adverse'}}})
           ));
@@ -35,8 +35,8 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
     browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
     const page = await browser.newPage(); const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    for (const width of [390, 1200]) {
-      await page.setViewport({ width, height: 900 });
+    for (const [width, height] of [[390, 900], [1200, 900], [844, 390]]) {
+      await page.setViewport({ width, height });
       await page.goto(`http://localhost:${vite.httpServer.address().port}/Let-s-Play/__flash-overlay-test__`, { waitUntil: 'networkidle0' });
       for (const mode of ['rpg-battle', 'moba']) {
         await page.evaluate(mode => window.afficher(mode), mode);
@@ -50,7 +50,9 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
             flashWidth: rect.width, flashHeight: rect.height, viewport: [innerWidth, innerHeight],
             z: +getComputedStyle(layer).zIndex, concurrent: +getComputedStyle(document.getElementById('concurrent')).zIndex,
             pointer: getComputedStyle(layer).pointerEvents,
-            face: [...flash.querySelector('.rpg-flash-site__carte').children].map(el => el.tagName === 'IMG' ? 'illustration' : el.className),
+            face: ['.rpg-face-moderne__nom', '.rpg-face-moderne__texte', '.rpg-mana-cost b', '.rpg-card__stat--atk', '.rpg-card__pt']
+              .map(repere => flash.querySelector(`.rpg-flash-site__carte ${repere}`)?.textContent),
+            carte: (({ top, bottom, width, height }) => ({ top, bottom, ratio: width / height }))(flash.querySelector('.rpg-flash-site__carte').getBoundingClientRect()),
             nom: flash.getAttribute('aria-label'),
             enemyRectangle: Boolean(document.querySelector('.rpg-spell-played--sorcier')),
             ownRectangle: Boolean(document.querySelector('.rpg-spell-played')),
@@ -62,7 +64,9 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
         assert.deepEqual([etat.flashWidth, etat.flashHeight], etat.viewport);
         assert.ok(etat.z > etat.concurrent);
         assert.equal(etat.pointer, 'none');
-        assert.deepEqual(etat.face, ['illustration', 'rpg-flash-site__eclat'], 'l’illustration seule, sans cadre, icône ni texte');
+        assert.ok(etat.face.every(Boolean), `carte complète : nom, texte, coût et statistiques (${etat.face})`);
+        assert.deepEqual(etat.face.slice(3), ['9', '1'], 'les statistiques figées au déclenchement');
+        assert.ok(Math.abs(etat.carte.ratio - 3 / 4) < .01); assert.ok(etat.carte.top >= 0 && etat.carte.bottom <= etat.viewport[1]);
         assert.match(etat.nom, /Effet activé/);
         assert.equal(etat.enemyRectangle, false); assert.equal(etat.ownRectangle, false); assert.ok(etat.accessible);
       }
