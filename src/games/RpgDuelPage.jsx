@@ -1293,6 +1293,7 @@ function CatalogueCardFace({ carte, exemplaires, verrouillee }) {
       <RpgCadreCarte carte={carte} />
 
       <ManaCost carte={carte} showElement={false} />
+      <RpgElementCarte carte={carte} />
       {magieFamille(carte) && <SortSceau carte={carte} className="rpg-card-catalogue__sort" />}
       <IconesCarte carte={carte} className="rpg-card-icones--colonne rpg-card-icones--catalogue" />
 
@@ -3669,9 +3670,9 @@ export function TableCard({
       <header className="rpg-card__title">
         <ManaCost carte={carte} compact entite={entite} />
       </header>
-      {/* L'élément de la créature, en face du coût : une gemme par couleur
-          dans le coin haut droit (`RpgElementCarte.jsx`). */}
-      {!estSite && <RpgElementCarte carte={carte} />}
+      {/* L'élément de la carte, Site et Structure compris, en face du coût : une
+          gemme par couleur dans le coin haut droit (`RpgElementCarte.jsx`). */}
+      <RpgElementCarte carte={carte} />
       {/* Les icônes d'effets restent en haut à droite : le badge de capacité
           activée se trouve désormais au centre du bord inférieur. */}
       {!estSite && iconesEffets && (
@@ -4199,6 +4200,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {entite?.heures?.restants > 0 && <span className="rpg-card__compteurs-creature" aria-hidden="true"><CompteurCarte type="heures" valeur={entite.heures.restants} /></span>}
 
       <ManaCost carte={carte} entite={entite} showElement={false} />
+      <RpgElementCarte carte={carte} />
       {magieFamille(carte) && <SortSceau carte={carte} className="rpg-hover-card-preview__sceau" />}
 
       {/* Les effets de la carte, en pierres d'emblème sur le bord de la face —
@@ -4600,6 +4602,7 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
       <RpgBadgeEffetPassif carte={carte} />
 
       <ManaCost carte={carte} showElement={false} />
+      <RpgElementCarte carte={carte} />
       {magieFamille(carte) && <SortSceau carte={carte} className="rpg-mulligan__sceau" />}
       {afficherIcones && <IconesCarte carte={carte} className="rpg-card-icones--colonne rpg-card-icones--main" />}
 
@@ -16950,6 +16953,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   <span className="rpg-hand__title">
                     <ManaCost carte={carte} showElement={false} />
                   </span>
+                  <RpgElementCarte carte={carte} />
                   {familleSort && <SortSceau carte={carte} className="rpg-hand__sceau" />}
                   <IconesCarte carte={carte} className="rpg-card-icones--colonne rpg-card-icones--main" />
 

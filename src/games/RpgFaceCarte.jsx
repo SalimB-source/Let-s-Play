@@ -3,6 +3,7 @@ import RpgPvSite from './RpgPvSite.jsx';
 import CardStatIcon from './RpgCardStatIcon.jsx';
 import { IconesCarte } from './effetIcons.jsx';
 import { ManaCost } from './RpgOr.jsx';
+import RpgElementCarte from './RpgElementCarte.jsx';
 import { bonusArme, carteEstArme } from './rpgCards.js';
 
 const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0}`;
@@ -20,6 +21,7 @@ export default function RpgFaceCarte({ carte, rechargeToursRestants, activationI
   return <>
     <RpgCadreCarte carte={carte} afficherActivation={false} complete haute={haute} chrome={chrome} />
     <ManaCost carte={carte} />
+    <RpgElementCarte carte={carte} />
     <IconesCarte carte={carte} className="rpg-card-icones--colonne" />
     <RpgBadgeActivation carte={carte} rechargeToursRestants={rechargeToursRestants} indisponible={activationIndisponible} decoratif />
     {carte.kind === 'site' && <RpgPvSite carte={carte} />}
