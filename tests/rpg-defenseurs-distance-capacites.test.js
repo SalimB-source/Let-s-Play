@@ -45,7 +45,6 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
       assert.equal(mobaVoie(d.moba, 'left').hp[adv], 20);
       assert.ok(r.healingEvents.some(evt => evt.side === cote && evt.laneId === 'left' && evt.healing === 2));
     } else assert.equal(d[cote].pv, 18);
-    assert.equal(e.rpgChanceBlocage(r.entite), 0);
   });
   test(`${mode} ${cote} : la Vigie voit les infiltrés et peut attaquer les tireurs`, () => {
     const d = partie(mode, cote);
@@ -60,6 +59,5 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     assert.equal(choix().directe, true);
     c.distance = true;
     assert.ok(choix().cibles.includes(c.id), 'sans Défenseur, la Vigie peut attaquer une créature À distance');
-    assert.equal(e.rpgChanceBlocage(a), 0);
   });
 }

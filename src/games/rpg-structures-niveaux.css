@@ -27,6 +27,24 @@
 /* Au niveau 1, la Structure ne produit rien : elle reste grise. */
 .rpg-card--site:has(> .rpg-structure-niveau[data-niveau='1']) .rpg-site-cube { filter: grayscale(1) brightness(.72); }
 .rpg-card--site .rpg-site-cube { transition: filter .6s ease; }
+/* Le cadre (`rpgCadreStructure.js`) gagne en matière à chaque niveau. Dès le
+   NIV.4 il porte le reflet des mythiques (`rpg-carte-moderne.css`), un peu plus
+   vif ensuite, et une lueur de son élément. */
+.rpg-structure-cadre {
+  position: absolute;
+  inset: -4px;
+  border-radius: 5px;
+  background: var(--cadre-structure) center / 100% 100% no-repeat;
+  pointer-events: none;
+  animation: rpgStructureCadre .7s ease-out;
+}
+.rpg-structure-cadre[data-niveau='4'] { box-shadow: 0 0 7px rgba(var(--site-eveil, 255, 206, 103), .5); }
+.rpg-structure-cadre[data-niveau='5'] { box-shadow: 0 0 11px rgba(var(--site-eveil, 255, 206, 103), .7); }
+.rpg-structure-cadre[data-niveau='6'] { box-shadow: 0 0 5px #fff3c4, 0 0 16px 2px rgba(var(--site-eveil, 255, 206, 103), .85); }
+.rpg-structure-cadre[data-niveau='5'] > .rpg-face-moderne__reflet::before { animation-duration: 3.9s; }
+.rpg-structure-cadre[data-niveau='6'] > .rpg-face-moderne__reflet::before { animation-duration: 3.3s; }
+.rpg-battle.is-reduced .rpg-structure-cadre { animation: none; }
+@keyframes rpgStructureCadre { from { filter: brightness(2.2); transform: scale(1.12); } }
 /* Assez d'or : une petite flèche invite à toucher la carte. */
 .rpg-structure-niveau i {
   position: absolute;
@@ -87,7 +105,7 @@
   .rpg-battle--touch .rpg-structure-coffre img { width: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre { animation: none; }
+  .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre, .rpg-structure-cadre { animation: none; }
 }
 
 .rpg-battle .rpg-card__effet-menu[class][class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {

@@ -6,7 +6,7 @@ function motDeLEvenement(event) {
   if (event.type === 'affliction-tic' && event.affliction === 'poison' && event.montant > 0) {
     return { mot: 'poison', cle: `${event.cote}:${event.entiteId}` };
   }
-  // La redirection d'une attaque réutilise ce signal sans être un Blocage réussi.
+  // La redirection d'une attaque réutilise ce signal sans que la créature se défende.
   if (event.type === 'blocage' && !event.redirection && event.cible?.type === 'creature') {
     return { mot: 'blocage', cle: `${event.cible.cote}:${event.cible.entiteId}` };
   }

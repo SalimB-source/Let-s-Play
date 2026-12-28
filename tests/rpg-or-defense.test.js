@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_DUEL_CARDS, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgDeclencherBlocage, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
 import { rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
@@ -39,9 +39,9 @@ test('les armes ont un coût visible et réellement prélevé, sans prélèvemen
 });
 
 test('défense en PvP : interdit l’attaque, protège jusqu’au prochain tour puis expire', () => {
- const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false;
+ const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false; const def=c.def;
  assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,0);
- rpgReglerHasard(d,()=>.079); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
+ assert.equal(c.def,def+2);
  assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
  cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,false); assert.ok(rpgPeutAttaquer(c));
 });
@@ -143,20 +143,15 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
  cible.ready=true; cible.malInvocation=false; d.tour='sorcier'; assert.ok(rpgDefendre(d,'sorcier',cible.id).ok);
  vampire.ready=true; vampire.malInvocation=false; vampire.tourPose=0; d.tour='joueur';
  const avant=d.joueur.or; rpgReglerHasard(d,()=>.99);
- const r=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r.ok,JSON.stringify(r));
- assert.equal(cible.bouclier,0); assert.equal(d.sorcier.creatures.includes(cible),false); assert.equal(d.joueur.or,avant);
+ const pv=cible.pv; const r=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r.ok,JSON.stringify(r));
+ assert.equal(cible.bouclier,0); assert.ok(cible.pv<pv,'la capacité blesse, renfort compris'); assert.equal(d.joueur.or,avant);
 });
 
 
-test('Blocage préparé : seuil 16 %, expiration et aucune capacité imprimée', () => {
+test('Défendre : le renfort expire, l’évolution reste', () => {
  const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true; c.malInvocation=false;
- assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
- rpgReglerHasard(d,()=>.16); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
- rpgReglerHasard(d,()=>.159); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
- cycle(d); assert.equal(c.def,def+1, 'défense temporaire expirée, évolution N2 conservée'); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
- const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true; imprime.malInvocation=false;
- assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);
- assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),false);
+ const def=c.def; assert.ok(rpgDefendre(d,'joueur',c.id).ok); assert.equal(c.def,def+2);
+ cycle(d); assert.equal(c.def,def+1, 'défense temporaire expirée, évolution N2 conservée');
 });
 
 test('les commandes de la créature et de son arme sont interdites après une attaque', () => {

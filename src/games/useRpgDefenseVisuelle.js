@@ -26,9 +26,10 @@ export function useRpgDefenseVisuelle(duel, session, actif = true, jouerSfx) {
       return suivants;
     });
     const evenements = nouvellesDefensesVisuelles(duel, ancien.instantane, instantane);
-    for (const event of evenements) if (event.type === 'blocage') jouerSfx?.('block_impact');
+    // Plusieurs créatures qui se défendent ensemble ne font qu'un son.
+    if (evenements.some((event) => event.type === 'blocage')) jouerSfx?.('block_impact');
     // En mouvement réduit, garder le MISS statique d'une esquive.
-    // Blocage conserve son comportement sonore sans clignotement.
+    // La défense conserve son comportement sonore sans clignotement.
     const reduites = rpgAnimationsReduites();
     const nouveaux = evenements.filter((event) => !reduites || event.type === 'esquive').map((event) => ({
       cle: `${event.cible.cote}:${event.cible.entiteId}`, type: event.type, token: ++sequence.current,

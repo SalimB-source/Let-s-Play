@@ -27,6 +27,8 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     let d;
     const initialiser = () => (d = local.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 }));
     const sons = [];
+    // Se défendre à nouveau, comme à un tour suivant.
+    const redefendre = (entite) => { entite.defensePreparee = false; return moteur.rpgDefendre(d, 'joueur', entite.id).ok; };
     const props = { initialiser, onQuitter() {}, rendu: RPG_RENDU_MOBA, sonActif: false, onPlaySfx: nom => sons.push(nom) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement(Board, props)));
@@ -40,7 +42,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelector('[data-effet="blocage"]'), null);
     await click(carte());
-    assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /16 %.*\+2 DEF/);
+    assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /\+0\/\+2 jusqu’à la fin du tour adverse/);
     await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(pose.entite.defensePreparee, true);
     assert.ok(carte().classList.contains('is-attacked'), 'la défense grise immédiatement la carte');
@@ -49,18 +51,15 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelectorAll('[data-effet="blocage"]').length, 1);
     assert.equal(JSON.parse(carte().dataset.apercuEntite).defensePreparee, true);
-    assert.equal(carte().querySelector('.is-defense-active'), null, 'préparer ne déclenche pas Blocage');
     moteur.rpgReglerHasard(d, () => 0);
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
-    await render();
     assert.equal(sons.filter(nom => nom === 'block_impact').length, 1);
     const premier = carte().querySelector('[data-effet="blocage"].is-defense-active');
     assert.ok(premier); assert.ok(carte().querySelector('.rpg-card__pt.is-blocage-actif'));
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
+    assert.equal(redefendre(pose.entite), true);
     await render();
     assert.ok(carte().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.equal(sons.filter(nom => nom === 'block_impact').length, 2);
-    assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'un second déclenchement redémarre le clignotement');
+    assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'une nouvelle défense redémarre le clignotement');
     pose.entite.esquiveChanceSite = 1;
     assert.equal(moteur.rpgBlesserCreature(d, 'joueur', pose.entite.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
     pose.entite.esquiveChanceSite = 0; pose.entite.esquiveChance = 0;
@@ -104,8 +103,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.ok(esquiveCarte().querySelector('[data-effet="esquive"]') !== premierEsquive);
     const sonsAvantReduit = sons.filter(nom => nom === 'block_impact').length;
     dom.window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-    pose.entite.defensePreparee = true;
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
+    assert.equal(redefendre(pose.entite), true);
     await render();
     assert.equal(sons.filter(nom => nom === 'block_impact').length, sonsAvantReduit + 1, 'le son reste actif avec les animations réduites');
     dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
@@ -115,7 +113,6 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.ok(simpleSlot().querySelector('[data-effet="esquive"].is-defense-active'));
     poseEsquive.entite.malInvocation = false;
     assert.ok(moteur.rpgDefendre(d, 'joueur', poseEsquive.entite.id).ok);
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
     await render();
     assert.ok(simpleSlot().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.ok(simpleSlot().querySelector('.moba__stat-defense.is-blocage-actif'));
@@ -123,7 +120,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false);
     assert.equal(Boolean(simpleSlot().querySelector('.is-blocage-actif')), false);
     dom.window.localStorage.setItem('letsplay_sablier_anim_reduite_v1', 'on');
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
+    assert.equal(redefendre(poseEsquive.entite), true);
     await render();
     assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false, 'mouvement réduit : pas de clignotement');
     dom.window.localStorage.removeItem('letsplay_sablier_anim_reduite_v1');

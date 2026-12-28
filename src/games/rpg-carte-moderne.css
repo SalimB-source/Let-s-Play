@@ -66,10 +66,26 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 0) * -1.1cqw);
 }
+/* ── La carte agrandie, en 3:4 ────────────────────────────────────────────
+   La fenêtre de l'illustration gagne 8,4 cqw de haut. Le sujet reste en son
+   milieu : la peinture remonte de moitié moins, sans jamais découvrir le bas. */
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne[data-format='haut']) { aspect-ratio: 3 / 4; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > img:not(#carte-moderne) {
+  padding-bottom: 22.3%;
+  object-position: 50% calc(-1cqw * clamp(min(0, var(--cadrage, 0) * 1.1), var(--cadrage, 0) * 1.1 - 4.2, 44));
+}
+.rpg-face-moderne[data-format='haut'] .rpg-face-moderne__nom { top: 52.6%; height: 9.4%; }
+.rpg-face-moderne[data-format='haut'] .rpg-face-moderne__texte { top: 65.2%; height: 26.5%; }
+.rpg-face-moderne[data-format='haut'] .rpg-face-moderne__type { top: 91.8%; }
 /* L'hologramme s'arrête au-dessus du nom : le texte reste net. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__glitch > :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche) {
   -webkit-mask-image: linear-gradient(#000 48.4%, transparent 0);
   mask-image: linear-gradient(#000 48.4%, transparent 0);
+}
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-card__glitch > :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche) {
+  -webkit-mask-image: linear-gradient(#000 51.7%, transparent 0);
+  mask-image: linear-gradient(#000 51.7%, transparent 0);
 }
 /* Sur la table, la peinture tient entière dans la fenêtre : une tête peinte tout
    en haut ne passe plus sous le cadre. */
@@ -366,6 +382,9 @@
 /* Le texte, le type et les médaillons remontent au-dessus de la pointe. */
 .rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__texte { height: 23.2%; }
 .rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__type { top: 88.3%; }
+.rpg-face-moderne[data-format='haut'][data-forme='ecu'] .rpg-face-moderne__texte { height: 21.7%; }
+.rpg-face-moderne[data-format='haut'][data-forme='ecu'] .rpg-face-moderne__type { top: 89%; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-format='haut'][data-forme='ecu']):not(#ecu) { border-radius: 8px 8px 50% 50% / 8px 8px 12.75% 12.75%; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats):not(#ecu) { bottom: 13cqw; }
 /* Au Souk, le volume derrière l'illustration n'ajoute pas de second bord. */
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) {

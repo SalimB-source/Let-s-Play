@@ -66,9 +66,13 @@ test('catalogue : achat, stock et persistance, solde insuffisant et double clic'
     await click(host.querySelector(`[data-catalogue-open="${id}"]`));
     const faceCatalogue = visuel.querySelector('.rpg-hover-card-preview__face');
     const facePreview = host.querySelector('.rpg-card-peek .rpg-hover-card-preview__face');
-    const sansChargement = (html) => html.replace(/ loading="lazy"/g, '');
-    assert.equal(sansChargement(faceCatalogue.outerHTML), sansChargement(facePreview.outerHTML),
-      'même face dans la grille et dans la preview, y compris pour une carte manquante');
+    // Seul l’aperçu passe au format 3:4 ; son cadre est redessiné, le reste est identique.
+    assert.equal(faceCatalogue.querySelector('[data-format="haut"]'), null, 'la grille garde son format');
+    assert.ok(facePreview.querySelector('.rpg-face-moderne[data-format="haut"]'), 'l’aperçu est en 3:4');
+    const sansFormat = (html) => html.replace(/ loading="lazy"/g, '').replace(/ data-format="haut"/g, '')
+      .replace(/url\(&quot;data:image\/svg\+xml.*?&quot;\)/g, 'url(cadre)');
+    assert.equal(sansFormat(faceCatalogue.outerHTML), sansFormat(facePreview.outerHTML),
+      'même contenu dans la grille et dans la preview, y compris pour une carte manquante');
     const bouton = host.querySelector(`[data-catalogue-acheter="${id}"]`);
     assert.ok(bouton && !bouton.disabled);
     await act(async () => { bouton.click(); bouton.click(); });

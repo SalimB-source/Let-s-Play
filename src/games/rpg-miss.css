@@ -1,5 +1,5 @@
 /* Au-dessus de la carte, une inscription bien lisible, en relief : dorée pour
-   par défaut, verte pour POISON, bleu clair pour GEL, bleue pour BLOQUÉ et
+   par défaut, verte pour POISON, bleu clair pour GEL, bleue pour DÉFENSE et
    rouge pour FURIE. */
 .rpg-card.is-miss, .moba__slot.is-miss,
 .moba .moba__real-slot .rpg-card.moba__slot.is-miss {
