@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 
 const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
 
-test('catalogue : face strictement identique aux previews pour chaque famille et les capacités activées', async () => {
+test('catalogue : même face que les previews, sauf le type de créature déplacé sous l’aperçu', async () => {
   const vite = await createServer({
     server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent',
     ssr: { external: ['react', 'react-dom', 'react-dom/server', 'react/jsx-runtime', 'react/jsx-dev-runtime'] },
@@ -27,6 +27,12 @@ test('catalogue : face strictement identique aux previews pour chaque famille et
         const face = grille.querySelector('.rpg-hover-card-preview__face');
         const preview = dom.window.document.querySelector('#fiche .rpg-hover-card-preview__face');
         face.querySelector('img').removeAttribute('loading');
+        if (['creature', 'hero'].includes(carte.kind)) {
+          assert.ok(face.querySelector('.rpg-face-moderne__type'), 'le type reste sur la vignette');
+          assert.equal(preview.querySelector('.rpg-face-moderne__type'), null);
+          assert.ok(dom.window.document.querySelector('#fiche .rpg-hover-card-preview__creature-type'));
+          face.querySelector('.rpg-face-moderne__type').remove();
+        }
         assert.equal(face.outerHTML, preview.outerHTML, id);
         assert.equal(grille.querySelector('[role="tooltip"], .rpg-hover-card-preview__details, .rpg-card-catalogue__zoom'), null);
         // Une arme écrit son bonus signé, comme en main ; un sort n'a pas de chiffres.

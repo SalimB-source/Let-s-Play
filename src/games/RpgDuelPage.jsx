@@ -126,7 +126,7 @@ import { rpgCasesPose } from './rpgRecul.js';
 import RpgPvSite from './RpgPvSite.jsx';
 import { RpgBoutonAmeliorer, RpgCadreStructure, RpgCoffreStructure, RpgNiveauStructure, RpgNiveauxStructure } from './RpgStructureNiveau.jsx';
 import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration } from './rpgStructuresNiveaux.js';
-import { texteSurCarte } from './rpgTexteCarte.js';
+import { texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
 import CardStatIcon from './RpgCardStatIcon.jsx';
 import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { isOnlineModeEnabled } from '../lib/onlineMode.js';
@@ -3982,8 +3982,8 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   const statFurie = (valeur, repli) => (valeur == null || valeur === '' || !Number.isFinite(Number(valeur)) ? repli : Number(valeur));
   const attaqueAffichee = entite?.atk ?? (estEnFurie ? statFurie(statsFurie?.atk, (carte.atk ?? 0) + bonusFurie) : carte.atk);
   const defenseAffichee = entite?.pv ?? (estEnFurie ? statFurie(statsFurie?.def, carte.def ?? 0) : carte.def);
-  // Les fiches illustrées portent le socle de famille ; dans tous les
-  // aperçus, la ligne de type reprend sa teinte.
+  // Le type des créatures quitte la face des aperçus illustrés pour un
+  // petit encart dessous. Les vignettes et les autres familles restent intactes.
   const ligneFamille = classeLigneFamille(carte);
   /* La règle originale reste sur la carte ; dans toutes les previews (survol,
      appui long, annonce, catalogue…), seule la partie non expliquée par une
@@ -4073,7 +4073,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {variante === 'annonce' && <span className="rpg-hover-card-preview__eyebrow">CARTE ANNONCÉE</span>}
       {estFiche && <span className="rpg-hover-card-preview__eyebrow">{surface ? `${surface} · ` : ''}{carteFamille(carte).toUpperCase()}</span>}
       <strong className="rpg-hover-card-preview__name">{carte.name}</strong>
-      <p className={`rpg-hover-card-preview__type${ligneFamille}`}>{cardFaceTypeLine(carte)}</p>
+      {(!estCreature || estApercuRapide) && <p className={`rpg-hover-card-preview__type${ligneFamille}`}>{cardFaceTypeLine(carte)}</p>}
       {estApercuRapide && (estCreature || (!estTerrain && carte.cost != null)) && (
         <p className="rpg-hover-card-preview__chiffres">
           {!estTerrain && !carte.structure && carte.cost != null && <span>Coût {rpgCoutCarteAffiche(carte, entite)}</span>}
@@ -4182,7 +4182,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       aria-hidden="true"
     >
       <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
-      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} chrome={!faceSeulement} />
+      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} chrome={!faceSeulement} afficherType={!estCreature || faceSeulement} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
       {entite?.protection && <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />}
@@ -4233,9 +4233,14 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
         </span>
       )}
     </div>
+    {estCreature && !faceSeulement && typeSurCarte(carte) && (
+      <p className={`rpg-hover-card-preview__creature-type${ligneFamille}`} aria-label={`Type de créature : ${typeSurCarte(carte)}`}>
+        {typeSurCarte(carte)}
+      </p>
+    )}
     </div>
   );
-  // Le catalogue rend cette même face, sans le panneau de détails autour :
+  // Le catalogue garde la même face (avec son type sur les petites vignettes), sans les détails :
   // cadre, statistiques, sceaux et tailles d'icônes ne peuvent plus diverger.
   if (faceSeulement) return face;
   return (

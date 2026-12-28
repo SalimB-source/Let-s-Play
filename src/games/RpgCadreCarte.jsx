@@ -35,7 +35,7 @@ function LigneEffet({ titre, texte }) {
  * `chrome` marque la grande carte d'une preview et les cartes du plateau : le
  * cadre d'une créature mythique y est chromé, avec un reflet qui passe. Celui
  * d'une Structure en jeu aussi, dès le niveau où elle brille. */
-function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false, haute = !table && !complete }) {
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false, haute = !table && !complete, afficherType = true }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
@@ -76,7 +76,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
       {texte.regles.map(({ titre, texte: regle }) => <LigneEffet key={`${titre}-${regle}`} titre={titre} texte={regle} />)}
       {texte.activation && <LigneEffet titre={reponse ? 'Réponse' : 'Activé'} texte={texte.activation.texte} />}
     </span>
-    <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>
+    {afficherType && <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>}
   </span>}</span>;
 }
 
@@ -122,10 +122,10 @@ export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
   >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false, haute }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false, haute, afficherType = true }) {
   if (!carte?.kind) return null;
   return <>
-    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} haute={haute} />
+    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} haute={haute} afficherType={afficherType} />
     {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
   </>;
 }

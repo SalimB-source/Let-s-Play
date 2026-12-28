@@ -4936,6 +4936,26 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hover-card-preview__empile {
   position: relative;
   display: grid;
+  min-width: 0;
+}
+/* Le genre de créature se lit sous la carte, sans recouvrir la peinture,
+   les effets ni les statistiques. Les noms longs restent entiers. */
+.rpg-hover-card-preview__creature-type {
+  box-sizing: border-box;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(236, 214, 172, .38);
+  border-radius: 7px;
+  background: rgba(10, 9, 15, .94);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+  color: #f7dba9;
+  font: 600 13px/1.35 Georgia, serif;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rpg-hover-card-preview__prisonniere {
   border-color: rgba(127, 212, 200, .72);
@@ -17142,4 +17162,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-sites-lateraux__slot .rpg-card { max-width: 48px; }
   .rpg-sites-lateraux__label { font-size: 6px; }
   .rpg-sites-lateraux__empty small { font-size: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .rpg-hover-card-preview__creature-type {
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
 }

@@ -122,7 +122,7 @@
    derrière. Ses mots-clés s'expliquent à droite (dessous en portrait), sans
    jamais décentrer la carte. */
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek {
-  --centree-largeur: min(calc((100dvh - 40px) * .75), 34vw, 460px);
+  --centree-largeur: min(calc((100dvh - 40px - var(--centree-type-hauteur, 0px)) * .75), 34vw, 460px);
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
@@ -207,7 +207,7 @@
   font: 400 28px/1 system-ui, sans-serif;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek { --centree-largeur: min(calc((100dvh - 20px) * .75), 36vw); padding-block: 10px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek { --centree-largeur: min(calc((100dvh - 20px - var(--centree-type-hauteur, 0px)) * .75), 36vw); padding-block: 10px; }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek .rpg-mots-cles__cote { max-height: calc(100dvh - 20px); }
   .rpg-mots-cles__liste { gap: 6px; }
   .rpg-mots-cles__encadre { padding: 7px 9px; }
@@ -266,7 +266,7 @@
 .rpg-card-peek__pied:empty { display: none; }
 :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) {
   --centree-pied: 104px;
-  --centree-largeur: min(calc((100dvh - 52px - var(--centree-pied)) * .75), 34vw, 460px);
+  --centree-largeur: min(calc((100dvh - 52px - var(--centree-pied) - var(--centree-type-hauteur, 0px)) * .75), 34vw, 460px);
   grid-template: minmax(0, 1fr) var(--centree-pied) / minmax(0, 1fr);
   gap: 12px;
 }
@@ -316,7 +316,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) {
     --centree-pied: 76px;
-    --centree-largeur: min(calc((100dvh - 26px - var(--centree-pied)) * .75), 36vw);
+    --centree-largeur: min(calc((100dvh - 26px - var(--centree-pied) - var(--centree-type-hauteur, 0px)) * .75), 36vw);
     gap: 6px;
   }
   :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-card-peek__pied:not(:empty)) .rpg-mots-cles__cote { max-height: calc(100dvh - 26px - var(--centree-pied)); }
@@ -330,3 +330,21 @@
 :is(body, #apercu-lecture) .rpg-choix-cout ~ .rpg-card-peek,
 :is(body, #apercu-lecture) .rpg-choix-cout ~ * .rpg-card-peek { z-index: 11500; }
 .moba button.moba__editor-card-art { padding: 0; border: 0; background: none; cursor: zoom-in; }
+
+/* Réserver l'encart sous la carte, surtout en paysage bas avec un pied d'achat. */
+:is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek:has(.rpg-hover-card-preview__creature-type) {
+  --centree-type-hauteur: 80px;
+}
+/* Sur un écran exceptionnellement bas, garder une carte lisible et faire
+   défiler la fiche plutôt que couper son nom ou l'encart. */
+@media (orientation: landscape) and (max-height: 340px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek.rpg-card-peek:has(.rpg-hover-card-preview__creature-type) {
+    --centree-largeur: min(34vw, 160px);
+    grid-template-rows: auto auto;
+    align-content: start;
+    overflow-y: auto;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--centree.rpg-card-peek.rpg-card-peek:has(.rpg-hover-card-preview__creature-type) :is(.rpg-card-peek__panel, .rpg-card-peek__duo, .rpg-hover-card-preview) {
+    max-height: none;
+  }
+}
