@@ -123,7 +123,7 @@ import { casesDeZone, libelleZone, zoneDepuisAncre } from './rpgZones.js';
 import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp, positionDe } from './rpgChamp.js';
 import { rpgCasesPose } from './rpgRecul.js';
 import RpgPvSite from './RpgPvSite.jsx';
-import { RpgBoutonAmeliorer, RpgCoffreStructure, RpgNiveauStructure, RpgNiveauxStructure } from './RpgStructureNiveau.jsx';
+import { RpgBoutonAmeliorer, RpgCadreStructure, RpgCoffreStructure, RpgNiveauStructure, RpgNiveauxStructure } from './RpgStructureNiveau.jsx';
 import { rpgCarteAuNiveau, rpgNiveauStructure, rpgPrixAmelioration } from './rpgStructuresNiveaux.js';
 import { texteSurCarte } from './rpgTexteCarte.js';
 import CardStatIcon from './RpgCardStatIcon.jsx';
@@ -3593,6 +3593,7 @@ export function TableCard({
             {/* L’énergie dit l’éveil d’un Site ; une Structure n’en a pas. */}
             {!carte?.structure && <span className="rpg-site-cube__energie" />}
           </span>
+          {carte?.structure && <RpgCadreStructure carte={carte} entite={entite} />}
         </span>
       ) : <>
         <img key={artTable} className="rpg-card__img"

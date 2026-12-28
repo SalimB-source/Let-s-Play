@@ -2,6 +2,7 @@ import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgNiveauStructure, rpgOr
 import { ElementEmblem } from './rpgEmblemes.jsx';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 import { rpgCoffreDePieces } from './RpgOr.jsx';
+import { cadreStructure } from './rpgCadreStructure.js';
 import './rpg-structures-niveaux.css';
 
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
@@ -18,6 +19,16 @@ const REFUS = {
 
 /** Les mêmes refus sur le bouton du téléphone, où aucune infobulle ne s'ouvre. */
 const REFUS_COURTS = { or: 'Or manquant', 'structure-amelioree': 'Au prochain tour' };
+
+/** Le cadre d'une Structure en jeu, plus riche à chaque niveau. */
+export function RpgCadreStructure({ carte, entite }) {
+  const niveau = rpgNiveauStructure(entite);
+  if (!niveau) return null;
+  const { cadre, zone } = cadreStructure(carte, niveau);
+  return <span key={niveau} className="rpg-structure-cadre" data-niveau={niveau} style={{ '--cadre-structure': cadre, '--cadre-zone': zone ?? undefined }}>
+    {zone && <span className="rpg-face-moderne__reflet" />}
+  </span>;
+}
 
 /** Le niveau d'une Structure en jeu, dans le coin de sa carte. */
 export function RpgNiveauStructure({ entite, ameliorable = false }) {

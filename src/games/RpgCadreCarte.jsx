@@ -2,6 +2,8 @@ import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { installerZoomTexte } from './rpgZoomTexte.js';
 import { cadreChrome, cadresSablier, corpsNom, corpsTexte, couleursSablier } from './rpgCadreSablier.js';
 import { cardRarityInfo, carteEstArme } from './rpgCards.js';
+import { RPG_STRUCTURE_NIVEAU_BRILLANT } from './rpgCadreStructure.js';
+import { rpgNiveauStructure } from './rpgStructuresNiveaux.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
@@ -21,7 +23,8 @@ installerZoomTexte();
  * Toutes les faces sont en 4:5, en main et dans l'aperçu comme sur la table.
  * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin.
  * `chrome` marque la grande carte d'une preview et les cartes du plateau : le
- * cadre d'une créature mythique y est chromé, avec un reflet qui passe. */
+ * cadre d'une créature mythique y est chromé, avec un reflet qui passe. Celui
+ * d'une Structure en jeu aussi, dès le niveau où elle brille. */
 function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
@@ -32,7 +35,8 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false,
   const [teinte, teinte2] = couleursSablier(carte);
   const cadres = cadresSablier(carte, { ecu });
   const rarete = cardRarityInfo(carte).key;
-  const chromes = chrome && creature && rarete === 'mythique' ? cadreChrome(carte, { ecu }) : null;
+  const brille = creature ? rarete === 'mythique' : Boolean(entite && rpgNiveauStructure(entite) >= RPG_STRUCTURE_NIVEAU_BRILLANT);
+  const chromes = chrome && brille ? cadreChrome(carte, { ecu }) : null;
   const texte = table ? null : texteSurCarte(carte);
   const nom = table ? '' : nomSurCarte(carte);
   const reponse = rpgEstEffetReponse(carte);
