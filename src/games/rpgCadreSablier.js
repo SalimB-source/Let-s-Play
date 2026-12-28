@@ -150,8 +150,9 @@ export function cadresSablier(carte, { ecu = false } = {}) {
 const LARGEUR = { stats: 292, seul: 380 };
 const HAUTEUR = { droit: 176, ecu: 142 };
 const CHASSE = 0.42;
-// L'éclair ou la spirale devant le titre occupe la place de trois lettres.
-const ICONE_ACTIVATION = '\u25a0'.repeat(3);
+// L'icône devant le titre d'un effet occupe la place de trois lettres.
+const ICONE_EFFET = '\u25a0'.repeat(3);
+const TITRES_A_ICONE = new Set(['Arrivée', 'Pose', 'Mort', 'Évolue', 'Réponse']);
 
 /** Les retours à la ligne du navigateur : un mot qui dépasse passe à la suivante. */
 function nombreDeLignes(mots, parLigne) {
@@ -168,10 +169,11 @@ function nombreDeLignes(mots, parLigne) {
 export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true } = {}) {
   const largeur = stats ? LARGEUR.stats : LARGEUR.seul;
   const hauteur = HAUTEUR[ecu ? 'ecu' : 'droit'];
-  const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `${ICONE_ACTIVATION}Réponse : ${activation.texte}` : '']
-    .filter(Boolean).map((ligne) => ligne.split(' '));
-  // L'effet activé s'écarte des lignes qui le précèdent.
-  const ecart = (lignes.length - 1) * 0.16 + (activation && lignes.length > 1 ? 0.39 : 0);
+  const contenu = [{ texte: motsCles }, ...regles, activation ? { titre: 'Réponse', texte: activation.texte } : {}].filter(({ texte }) => texte);
+  const aIcone = ({ titre }) => TITRES_A_ICONE.has(titre);
+  const lignes = contenu.map((ligne) => `${aIcone(ligne) ? ICONE_EFFET : ''}${ligne.titre ? `${ligne.titre} : ` : ''}${ligne.texte}`.split(' '));
+  // Un effet à icône s'écarte des lignes voisines.
+  const ecart = contenu.slice(1).reduce((n, ligne, i) => n + (aIcone(ligne) || aIcone(contenu[i]) ? 0.55 : 0.16), 0);
   for (let corps = 31; corps > 16; corps -= 1) {
     const parLigne = Math.floor(largeur / (corps * CHASSE));
     const total = lignes.reduce((n, mots) => n + nombreDeLignes(mots, parLigne), 0);
