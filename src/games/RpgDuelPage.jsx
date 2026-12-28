@@ -73,6 +73,7 @@ import { RpgAmbiancePlateau, RpgDangerVie } from './RpgAmbiancePlateau.jsx';
 import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
 import { rpgLumiereElementaire, rpgSurvolRelief, rpgEffacerRelief } from './rpgReliefVisuel.js';
 import RpgCadreCarte, { RpgBadgeActivation, RpgBadgeEffetPassif } from './RpgCadreCarte.jsx';
+import RpgElementCarte from './RpgElementCarte.jsx';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import RpgChoixCoutInvocation from './RpgChoixCoutInvocation.jsx';
@@ -3663,6 +3664,9 @@ export function TableCard({
       <header className="rpg-card__title">
         <ManaCost carte={carte} compact entite={entite} />
       </header>
+      {/* L'élément de la créature, en face du coût : une gemme par couleur
+          dans le coin haut droit (`RpgElementCarte.jsx`). */}
+      {!estSite && <RpgElementCarte carte={carte} />}
       {/* Les icônes d'effets restent en haut à droite : le badge de capacité
           activée se trouve désormais au centre du bord inférieur. */}
       {!estSite && iconesEffets && (
