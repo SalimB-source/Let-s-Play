@@ -1,0 +1,146 @@
+/* La fiche d'un deck ouvert : une tête compacte (boîtier, identité, commandes),
+   puis la lecture et la liste. Se charge après `rpg-deckbox.css`. */
+.rpg-icone-action { flex: none; width: 1.25em; height: 1.25em; }
+
+.rpg-battle .rpg-interface--modern .rpg-deck-detail__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(250px, 320px);
+  align-items: center;
+  gap: 12px 28px;
+  padding: 16px 24px 16px 14px;
+  border: 1px solid #e9b95c40;
+  border-radius: 18px;
+  background: radial-gradient(60% 130% at 8% 40%, #b8642a40, transparent), linear-gradient(110deg, #2a1c1b, #17131a);
+}
+.rpg-battle .rpg-deck-detail--neige .rpg-deck-detail__header,
+.rpg-battle .rpg-deck-detail--eau .rpg-deck-detail__header { background: radial-gradient(60% 130% at 8% 40%, #2f7fa840, transparent), linear-gradient(110deg, #17212b, #14131a); }
+.rpg-battle .rpg-deck-detail--tenebres .rpg-deck-detail__header { background: radial-gradient(60% 130% at 8% 40%, #7146b840, transparent), linear-gradient(110deg, #221a2e, #14131a); }
+.rpg-battle .rpg-deck-detail__identite h2 { margin: 6px 0; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__description { margin: 0 0 12px; color: #ddd0bb; font: 400 14px/1.5 system-ui, sans-serif; }
+
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 999px;
+  background: #0006;
+  color: #efe4d0;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.rpg-battle .rpg-deck-detail__stats .rpg-emblem { flex: none; width: 17px; height: 17px; }
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__stats b { font: inherit; font-weight: 800; }
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__stats .is-valid { border-color: #7fc47a80; color: #b9ecb2; }
+.rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__stats .is-invalid { border-color: #e48a7680; color: #ffb3a1; }
+
+/* ── Les commandes ────────────────────────────────────────────────────── */
+.rpg-battle .rpg-deck-detail__commandes { display: grid; gap: 10px; min-width: 0; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-menu-button {
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #e9d3a24d;
+  border-radius: 12px;
+  background: linear-gradient(#3a2e33, #231b21);
+  box-shadow: inset 0 1px #ffffff1f, 0 2px 6px #0007;
+  color: #f8ead0;
+  font: 700 14px/1.15 system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rpg-battle .rpg-deck-detail__commandes .rpg-menu-button .rpg-icone-action { color: #f0c670; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-menu-button:is(:hover, :focus-visible) { border-color: #f0c670; background: linear-gradient(#4c3a3a, #2e2327); }
+.rpg-battle .rpg-deck-detail__commandes .rpg-menu-button:focus-visible { outline: 2px solid #ffe9a0; outline-offset: 2px; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__play {
+  min-height: 56px;
+  margin: 0;
+  border-color: #ffe39a !important;
+  background: linear-gradient(#ffd873, #f5a127 55%, #d97a12) !important;
+  box-shadow: inset 0 1px #fff6d0, 0 3px 0 #7a4a16, 0 6px 18px #e88a1e59;
+  color: #351a02;
+  font-size: 17px;
+  font-weight: 800;
+}
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__play .rpg-icone-action { color: inherit; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__play:is(:hover, :focus-visible) { filter: brightness(1.08); }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__play:active { transform: translateY(2px); box-shadow: inset 0 1px #fff6d0, 0 1px 0 #7a4a16; }
+.rpg-battle .rpg-deck-detail__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.rpg-battle .rpg-deck-detail__actions > :only-child,
+.rpg-battle .rpg-deck-detail__actions > .rpg-deck-detail__delete { grid-column: 1 / -1; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__delete { border-color: #e05c4366; background: #3a16144d; box-shadow: none; color: #ffb3a1; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__delete .rpg-icone-action { color: inherit; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__delete:is(:hover, :focus-visible) { border-color: #ff8a70; background: #5a1f1a; }
+.rpg-battle .rpg-deck-detail__commandes .rpg-deck-detail__delete.is-armed { border-color: #ff9d86; background: linear-gradient(#c93d2b, #8c1f16); color: #fff; }
+.rpg-battle .rpg-deck-detail__delete.is-armed + .rpg-menu-button { grid-column: 1 / -1; }
+.rpg-battle .rpg-menu-link.rpg-deck-detail__close { margin: 0 auto 14px 0; font: 700 13px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+
+/* ── La lecture : cinq familles, les vides en retrait ─────────────────── */
+.rpg-battle .rpg-deck-detail .rpg-deck-lecture { margin-top: 16px; border-color: #e9b95c2e; background: #15131acc; }
+.rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition > .is-vide { opacity: .45; }
+.rpg-battle .rpg-deck-detail .rpg-deck-courbe__colonne i { background: linear-gradient(#ffd27a, #c9772a); }
+
+.rpg-battle .rpg-deck-detail .rpg-deck-lecture > .rpg-structure-ligne { grid-column: 1 / -1; }
+
+/* ── La liste des cartes ──────────────────────────────────────────────── */
+.rpg-battle .rpg-deck-detail__list-heading h3 { font: 700 20px/1.2 Georgia, serif; }
+.rpg-battle .rpg-deck-detail__list-heading span { font: 500 12px/1.3 system-ui, sans-serif; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list-family__heading :is(strong, em, small) { font-size: 12px; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list li {
+  padding: 6px 10px 6px 6px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #2a2227, #19161c);
+}
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list li:hover { border-color: #e9b95c99; background: linear-gradient(100deg, #3a2c2a, #201a20); box-shadow: none; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list img { border-radius: 8px; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list li strong { overflow: visible; font-size: 15px; letter-spacing: 0; text-transform: none; white-space: normal; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list li small { font: 500 12px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; white-space: normal; }
+.rpg-battle .rpg-deck-catalog--open .rpg-deck-list li > b {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 28px;
+  border-radius: 8px;
+  background: #e9b95c26;
+  color: #ffd98a;
+  font: 800 14px/1 system-ui, sans-serif;
+}
+
+/* ── L'étagère : les deux commandes d'un boîtier ──────────────────────── */
+.rpg-battle .rpg-deck-catalog--closed :is(.rpg-deck-choice__select, .rpg-deck-choice__modifier) {
+  border-radius: 11px;
+  font: 700 13px/1.1 system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rpg-battle .rpg-deck-choice__modifier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(#3a2e33, #231b21);
+}
+.rpg-battle .rpg-deck-choice__modifier:hover { border-color: #f0c670; background: linear-gradient(#4c3a3a, #2e2327); }
+.rpg-battle .rpg-deck-choice__modifier .rpg-icone-action { color: #f0c670; }
+
+/* ── Écrans étroits ───────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .rpg-battle .rpg-interface--modern .rpg-deck-detail__header { grid-template-columns: auto minmax(0, 1fr) 250px; padding: 14px; gap: 12px 16px; }
+}
+@media (max-width: 760px) {
+  .rpg-battle .rpg-interface--modern .rpg-deck-detail__header { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; padding: 14px; }
+  .rpg-battle .rpg-deck-detail__commandes { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .rpg-battle .rpg-deck-detail__identite .rpg-deck-detail__description { font-size: 13px; }
+  .rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition { gap: 4px; }
+  .rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition > div { padding: 8px 2px; }
+  .rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition b { font-size: 18px; }
+  .rpg-battle .rpg-deck-detail .rpg-deck-lecture__repartition span { font-size: 10px; line-height: 1.25; }
+}

@@ -14,7 +14,7 @@ export default function RpgDeckLecture({ deck, onOpenCard }) {
   return <section className="rpg-deck-lecture" aria-label="Comprendre ce deck">
     <RpgStructureLigne carte={structure} artUrl={cardArt} onOpenCard={onOpenCard} />
     <div className="rpg-deck-lecture__repartition" aria-label="Types de cartes, exemplaires inclus">
-      {Object.entries(familles).map(([id, nom]) => <div key={id}><b>{lecture.repartition[id]}</b><span>{nom}</span></div>)}
+      {Object.entries(familles).map(([id, nom]) => <div key={id} className={lecture.repartition[id] ? undefined : 'is-vide'}><b>{lecture.repartition[id]}</b><span>{nom}</span></div>)}
     </div>
     <section className="rpg-deck-courbe" aria-label="Répartition des coûts imprimés">
       <h3>Courbe des coûts</h3>
