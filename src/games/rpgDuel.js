@@ -3915,8 +3915,9 @@ function journaliserFlashCarte(duel, cote, entiteId, carteId, type, details = {}
   const forme = carte?.evolution ? {
     niveauEvolution: rpgNiveauEvolution(carte, source), furieDeclenchee: Boolean(source.furieDeclenchee),
   } : {};
+  const stats = source ? { atk: source.atk, pv: source.pv } : {};
   duel.flashCarteSeq = id;
-  duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...forme, ...details }];
+  duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...forme, ...stats, ...details }];
 }
 
 function journaliserEtapeSite(duel, cote, entite, carte, restants, details = {}) {

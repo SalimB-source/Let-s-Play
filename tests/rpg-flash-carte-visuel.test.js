@@ -13,7 +13,7 @@ test('la carte est agrandie tout en restant dans le viewport, même en paysage',
   for (const [largeur, hauteur] of [[1440, 900], [390, 844], [844, 390], [320, 568], [320, 220]]) {
     const largeurCarte = Math.min(largeur * .76, 440, hauteur * .68);
     assert.ok(largeurCarte <= largeur * .76);
-    assert.ok(largeurCarte * 5 / 4 <= hauteur * .85 + 1e-6);
+    assert.ok(largeurCarte * 4 / 3 <= hauteur * .91 + 1e-6);
     assert.ok(largeurCarte > Math.min(largeur * .64, 320, hauteur * .53));
   }
 });

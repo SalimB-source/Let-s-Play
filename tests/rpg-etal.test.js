@@ -299,7 +299,7 @@ test('à l’étal et en main, l’illustration seule ; la colonne du téléphon
   assert.match(lire('RpgMobaBoard.jsx'), /className="rpg-hand__img"[\s\S]{0,200}?<RpgCadreCarte carte=\{card\} table \/>/);
   // L'aperçu et les cartes des boosters gardent leur texte.
   assert.match(lire('RpgDuelPage.jsx'), /<RpgCadreCarte carte=\{carte\} entite=\{entite\} afficherActivation=\{false\} chrome=\{!faceSeulement\} \/>/);
-  assert.match(lire('RpgFaceCarte.jsx'), /<RpgCadreCarte carte=\{carte\} afficherActivation=\{false\} complete haute=\{haute\} \/>/);
+  assert.match(lire('RpgFaceCarte.jsx'), /<RpgCadreCarte carte=\{carte\} afficherActivation=\{false\} complete haute=\{haute\} chrome=\{chrome\} \/>/);
   const css = lire('rpg-etal.css');
   assert.match(css, /--pay-identite: min\(\s*clamp\(136px, 28vw, 300px\),\s*calc\(var\(--pay-rail-gauche\) - var\(--pay-bord\) - 4px\)/);
 });

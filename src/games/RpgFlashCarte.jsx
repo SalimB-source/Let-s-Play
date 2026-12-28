@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cardById, cardFrameClass, cardMotifClass } from './rpgCards.js';
-import { visuelFlashCarte } from './rpgFlashCarteVisuel.js';
-import RpgCadreCarte from './RpgCadreCarte.jsx';
+import { cardById } from './rpgCards.js';
+import { carteFlash, visuelFlashCarte } from './rpgFlashCarteVisuel.js';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
+import { CompteurCarte } from './RpgVieCompteurs.jsx';
 import { RpgDefiJarl } from './RpgDefiJarl.jsx';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable, rpgFlashSonarSite, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
@@ -54,23 +55,20 @@ function FlashCartePremierPlan({ children }) {
   return cible ? createPortal(calque, cible) : calque;
 }
 
+/** La carte complète, comme dans l'aperçu : effet activé, réponse ou étape d'un
+ * site légendaire, avec ses Heures restantes. */
 export function RpgFlashCarte({ evenement }) {
   if (evenement?.type === 'defi-jarl') return <FlashCartePremierPlan><RpgDefiJarl key={evenement.id} evenement={evenement} /></FlashCartePremierPlan>;
   const carte = cardById(evenement?.carteId);
   if (!carte || !rpgFlashCarteAffichable(evenement)) return null;
   const { titre, art, description } = visuelFlashCarte(carte, evenement);
-  // Effet activé ou effet-réponse : l'illustration nue, sans cadre, icône ni
-  // texte. Le nom reste dans l'étiquette lue par les lecteurs d'écran.
-  const illustrationSeule = evenement.type !== 'site';
   return <FlashCartePremierPlan><div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} data-site-heures={evenement.type === 'site' ? evenement.restants : undefined} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}${description}.`}>
     <div className="rpg-flash-site__aura" aria-hidden="true" />
     {rpgFlashSonarSite(evenement) && <div className="rpg-flash-site__sonar" aria-hidden="true"><i /><i /><i /></div>}
-    <div className={`rpg-flash-site__carte${illustrationSeule ? '' : ` ${cardFrameClass(carte)} ${cardMotifClass(carte)}`}`} aria-hidden="true">
+    <div className="rpg-flash-site__carte" aria-hidden="true">
       <img src={art} alt="" />
-      {!illustrationSeule && <>
-        <RpgCadreCarte carte={carte} />
-        <div className="rpg-flash-site__titre"><small>{titre}</small><strong>{carte.name}</strong></div>
-      </>}
+      <RpgFaceCarte carte={carteFlash(carte, evenement)} haute chrome />
+      {evenement.type === 'site' && evenement.restants > 0 && <span className="rpg-card__compteurs-creature"><CompteurCarte type="heures" valeur={evenement.restants} /></span>}
       <span className="rpg-flash-site__eclat" />
     </div>
   </div></FlashCartePremierPlan>;
