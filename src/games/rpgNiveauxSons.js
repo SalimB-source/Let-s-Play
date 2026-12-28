@@ -386,3 +386,49 @@ export function gainVoixArrivee(fichier) {
   } catch { /* adresse mal formée : le nom brut reste la clé */ }
   return gainDepuisMesure(RPG_NIVEAUX_VOIX[brut] ?? RPG_NIVEAUX_VOIX[nom] ?? RPG_NIVEAUX_VOIX[decode]);
 }
+
+/**
+ * Le niveau d'écoute des musiques : 16 dB sous les bruitages et les voix. La
+ * musique dure tout le duel ; elle doit rester derrière chaque effet, même la
+ * pièce d'or, abaissée exprès vers -30 LUFS.
+ */
+export const RPG_NIVEAU_MUSIQUE_LUFS = -36;
+
+/**
+ * Le niveau intégré (LUFS) de chaque piste livrée, mesuré avec
+ * `ffmpeg -i piste.mp3 -af ebur128 -f null -`. Neuf décibels séparent la piste
+ * la plus douce de la plus forte : un volume unique ne peut pas les équilibrer.
+ */
+export const RPG_NIVEAUX_MUSIQUES = Object.freeze({
+  'Acoustic Guitar Solo (Cover).mp3': -14.1,
+  'Desert Solitude with Percussion.mp3': -17.3,
+  'clash-of-sands.mp3': -14.5,
+  'celestial-horizon.mp3': -14.5,
+  'les ruines de tipaza.mp3': -14.8,
+  'stepanbel_pirates_main-01.mp3': -9.9,
+  'coral-sanctuary.mp3': -14.5,
+  'sands-of-fate.mp3': -14.5,
+  'arabian-travel.mp3': -11.1,
+  'Viking Howl.mp3': -15.8,
+  'Viking Howl (Take 2).mp3': -15.8,
+  'full-track.mp3': -8.2,
+  'WayOfTheBushidoWithGeishaVocals.mp3': -13.5,
+  'CherryBlossomStrings(Extended).mp3': -15.2,
+  'blades-of-destiny.mp3': -14.5,
+  'Last Valkyrie song.mp3': -12.0,
+  'Egypt.mp3': -9.1,
+  'raspberrymusic - A Vikings.mp3': -14.4,
+  'Le Sceau de Sang (Instrumental).mp3': -16.3,
+  'Le Sceau de Sang (Instrumental) (1).mp3': -16.0,
+  'Cathedral_of_Ash.mp3': -12.2,
+  'Nocturne_of_the_Last_Hand.mp3': -15.0,
+});
+
+/** Une piste ajoutée sans mesure est supposée au niveau courant des autres. */
+const NIVEAU_MUSIQUE_COURANT = -14.5;
+
+/** Le volume qui amène une piste au niveau d'écoute des musiques. */
+export function gainMusique(fichier) {
+  const nom = String(fichier ?? '').split('/').pop();
+  return gainDepuisNiveau(RPG_NIVEAUX_MUSIQUES[nom] ?? NIVEAU_MUSIQUE_COURANT, RPG_NIVEAU_MUSIQUE_LUFS);
+}

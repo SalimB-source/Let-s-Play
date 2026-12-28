@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { campMusicalDuTerritoire, plateauMusicalDuCamp, RpgConqueteMusic } from '../src/games/rpgConqueteMusic.js';
+import { gainMusique } from '../src/games/rpgNiveauxSons.js';
 
 const JAPON = 'cour-de-l-empereur';
 const MER = 'ruines-de-tipaza';
@@ -80,12 +81,12 @@ test('fondu de 1,2 s, position conservée au retour, aucune relance à chaque re
   assert.equal(pistes.length, 2);
   const mer = pistes[1];
   t.mock.timers.tick(600);
-  assert.ok(Math.abs(japon.volume - .08) < .00001);
-  assert.ok(Math.abs(mer.volume - .08) < .00001);
+  assert.ok(Math.abs(japon.volume - gainMusique(japon.src) / 2) < .00001);
+  assert.ok(Math.abs(mer.volume - gainMusique(mer.src) / 2) < .00001);
   await musique.start(); // ne recommence pas le fondu
   t.mock.timers.tick(600);
   assert.equal(japon.paused, true);
-  assert.equal(mer.volume, .16);
+  assert.equal(mer.volume, gainMusique(mer.src));
   mer.currentTime = 18;
   musique.setPlateau(JAPON);
   await musique.start();
@@ -126,7 +127,7 @@ test('inversion pendant un fondu, pause/reprise, mute et volume ne laissent aucu
   assert.ok(pistes.every((p) => p.muted));
   t.mock.timers.tick(1200);
   musique.setMuted(false);
-  assert.equal(pistes[0].volume, .08);
+  assert.equal(pistes[0].volume, gainMusique(pistes[0].src) / 2);
   assert.equal(pistes[1].paused, true);
   musique.stop();
   assert.ok(pistes.every((p) => p.paused && p.currentTime === 0));
@@ -145,13 +146,13 @@ test('un refus de play garde l’ancienne musique et autorise une nouvelle tenta
   window.Audio = class extends AncienAudio { constructor(src) { super(src); this.refuse = true; } };
   await musique.start();
   t.mock.timers.tick(2000);
-  assert.equal(pistes[0].volume, .16);
+  assert.equal(pistes[0].volume, gainMusique(pistes[0].src));
   assert.equal(pistes[0].paused, false);
   pistes[1].refuse = false;
   await musique.start();
   t.mock.timers.tick(1200);
   assert.equal(pistes[0].paused, true);
-  assert.equal(pistes[1].volume, .16);
+  assert.equal(pistes[1].volume, gainMusique(pistes[1].src));
 });
 
 test('deux terrains partageant un fichier ne lancent pas deux copies du morceau', async (t) => {

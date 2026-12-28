@@ -9,6 +9,8 @@
  *   boucle synthétisée par tour pour doubler ou remplacer la piste du plateau.
  */
 
+import { gainMusique } from './rpgNiveauxSons.js';
+
 const RPG_PUBLIC_BASE = import.meta.env?.BASE_URL ?? '/';
 const RPG_AUDIO_BASE = `${RPG_PUBLIC_BASE}audio/`;
 
@@ -81,7 +83,6 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
 });
 export const RPG_PLATEAUX_MUSICAUX = Object.freeze(new Set(Object.keys(RPG_PLATEAU_MUSIC_FILES)));
 
-const BASE_PLATEAU_VOLUME = 0.16;
 const RPG_SOUND_STORAGE_KEY = 'letsplay_sablier_sound_v1';
 const RPG_MUSIC_VOLUME_STORAGE_KEY = 'letsplay_sablier_music_volume_v1';
 
@@ -155,7 +156,7 @@ export class RpgMainThemeMusic {
 
   effectiveVolume() {
     if (this.muted || this.volume <= 0) return 0;
-    return Math.max(0, Math.min(1, BASE_PLATEAU_VOLUME * this.volume));
+    return Math.max(0, Math.min(1, gainMusique(this.musicFile) * this.volume));
   }
 
   armGestureUnlock() {
@@ -307,7 +308,7 @@ export class RpgPlateauMusic {
 
   effectiveVolume() {
     if (this.muted || this.volume <= 0) return 0;
-    return Math.max(0, Math.min(1, BASE_PLATEAU_VOLUME * this.volume));
+    return Math.max(0, Math.min(1, gainMusique(this.musicFile) * this.volume));
   }
 
   /**
