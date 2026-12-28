@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Distinguer le Wi-Fi des données mobiles avant de télécharger les fichiers du jeu. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Appels vocaux / vidéo du site : la WebView demande le micro et la
          caméra à l'application, qui doit les détenir pour les lui accorder.
