@@ -57,7 +57,7 @@ test('les seuils de la vue unique sont les mêmes dans la page et la feuille de 
 test('les commandes sont sous la carte, et une carte prise est grisée', () => {
   assert.match(css, /\.rpg-atelier__carte-commandes \{[^}]*height: 44px;/);
   assert.match(css, /\.rpg-atelier__carte\.is-picked \.rpg-atelier__carte-art \{ filter: grayscale\(1\)/);
-  assert.match(css, /\.rpg-atelier__carte-art\s*\{[^}]*aspect-ratio: 4 \/ 5;/);
+  assert.match(css, /\.rpg-atelier__carte-art\s*\{[^}]*aspect-ratio: 3 \/ 4;/);
   assert.doesNotMatch(source, /onContextMenu=/, 'le clic droit ne retire jamais de carte');
 });
 

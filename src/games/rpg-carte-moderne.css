@@ -66,10 +66,11 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 0) * -1.1cqw);
 }
-/* ── La carte agrandie, en 3:4 ────────────────────────────────────────────
+/* ── La carte écrite, en 3:4 ──────────────────────────────────────────────
+   Aperçus, boosters, Souk, catalogue et deck : la face donne sa forme à la carte.
    La fenêtre de l'illustration gagne 8,4 cqw de haut. Le sujet reste en son
    milieu : la peinture remonte de moitié moins, sans jamais découvrir le bas. */
-:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne[data-format='haut']) { aspect-ratio: 3 / 4; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) { aspect-ratio: 3 / 4; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > img:not(#carte-moderne) {
   padding-bottom: 22.3%;
@@ -345,7 +346,7 @@
   border: 0;
 }
 :is(body, #carte-moderne) .rpg-souk__carte-art:has(> .rpg-face-moderne[data-face='complete']) { position: absolute; }
-:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) > .rpg-souk__carte-tampon { bottom: 53%; }
+:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) > .rpg-souk__carte-tampon { bottom: 50%; }
 /* Sous la taille où le texte se lit, une vignette prend le dessin de la table :
    l'illustration entière, le coût et les deux chiffres. */
 @container (max-width: 76px) {
@@ -394,7 +395,7 @@
   box-shadow: none;
 }
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) > .rpg-souk__carte-reflet {
-  border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
+  border-radius: 8px 8px 50% 50% / 8px 8px 12.75% 12.75%;
   corner-shape: round round bevel bevel;
 }
 .rpg-card-destruction-fx.is-ecu {

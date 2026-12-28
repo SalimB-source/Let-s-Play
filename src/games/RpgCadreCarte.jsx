@@ -29,12 +29,13 @@ function LigneEffet({ titre, texte }) {
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
  * carte posée, à l'étal ou en main : la silhouette encadre alors l'illustration
  * entière, sans texte.
- * Les faces sont en 4:5 ; `haute` donne le 3:4 de la carte agrandie.
+ * Une carte écrite est en 3:4. Les cartes de table et les petites vignettes
+ * restent en 4:5 ; `haute` donne le 3:4 à une vignette assez grande pour être lue.
  * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin.
  * `chrome` marque la grande carte d'une preview et les cartes du plateau : le
  * cadre d'une créature mythique y est chromé, avec un reflet qui passe. Celui
  * d'une Structure en jeu aussi, dès le niveau où elle brille. */
-function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false, haute = false }) {
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false, chrome = false, haute = !table && !complete }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
   const creature = ['creature', 'hero'].includes(carte.kind);
@@ -121,7 +122,7 @@ export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
   >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false, haute = false }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false, chrome = false, haute }) {
   if (!carte?.kind) return null;
   return <>
     <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} chrome={chrome} haute={haute} />

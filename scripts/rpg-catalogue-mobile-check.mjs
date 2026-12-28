@@ -44,7 +44,7 @@ try {
     await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
     const grid = page.locator('.rpg-card-catalogue__grid'); await grid.waitFor();
     // Ces trois peintures verticales ont déjà étiré leur face au-delà du
-    // 4:5. Les charger même hors écran couvre aussi l'arrivée différée des images.
+    // format. Les charger même hors écran couvre aussi l'arrivée différée des images.
     const avant = await grid.locator('.rpg-card-catalogue__art').evaluateAll(faces => faces.map(face => ({ width: face.getBoundingClientRect().width, height: face.getBoundingClientRect().height })));
     for (const id of ['profanatrice-des-sanctuaires', 'demolisseur-des-reliques', 'ninja-samourai-des-toits']) {
       const image = page.locator(`[data-card-id="${id}"] .rpg-card-catalogue__art > img`);
@@ -79,7 +79,7 @@ try {
     for (const [index, { id, face, image, fit, cost, position, price }] of result.faces.entries()) {
       assert.ok(Math.abs(face.width - reference.width) <= 1 && Math.abs(face.height - reference.height) <= 1,
         `${width} : même format pour ${id} (${face.width}×${face.height}, référence ${reference.width}×${reference.height})`);
-      assert.ok(Math.abs(face.height - face.width * 5 / 4) <= 1, `${width} : ratio 4:5 pour ${id}`);
+      assert.ok(Math.abs(face.height - face.width * 4 / 3) <= 1, `${width} : ratio 3:4 pour ${id}`);
       assert.ok(Math.abs(face.width - avant[index].width) <= 1 && Math.abs(face.height - avant[index].height) <= 1,
         `${width} : le chargement de l'image n'étire pas ${id}`);
       assert.ok(image.x >= face.x - 1 && image.right <= face.right + 1 && image.y >= face.y - 1 && image.bottom <= face.bottom + 1,

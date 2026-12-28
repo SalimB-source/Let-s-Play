@@ -121,7 +121,7 @@ async function checkLayout() {
           };
         }));
         for (const card of cards) {
-          assert.ok(Math.abs(card.art.width / card.art.height - 176 / 238) < .01, 'common artwork ratio');
+          assert.ok(Math.abs(card.art.width / card.art.height - 3 / 4) < .01, 'common artwork ratio');
           assert.equal(card.description, false, 'the revealed face has no name or description');
           assert.ok(card.cardId, 'the revealed face is connected to right-click preview');
           assert.ok(Number(card.copiesValue) >= 1, 'the owned-copy badge is visible');

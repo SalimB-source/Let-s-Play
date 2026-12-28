@@ -53,13 +53,16 @@ test('une arme a un cadre d’acier, et garde la couleur de son élément au ban
   assert.notEqual(cadresSablier({ kind: 'arme', element: 'braise' }).carte, cadresSablier({ kind: 'arme', element: 'neige' }).carte);
 });
 
-test('la main et le plateau restent en 4:5 ; seule la carte agrandie est en 3:4', () => {
+test('la main, le plateau et les petites vignettes restent en 4:5 ; toute carte écrite est en 3:4', () => {
   const carte = RPG_DUEL_CARDS.find(({ kind }) => kind === 'creature');
   for (const ecu of [false, true]) for (const [format, dessin] of Object.entries(cadresSablier(carte, { ecu }))) {
     assert.ok(decodeURIComponent(dessin).includes(`viewBox="0 0 500 ${format === 'haute' ? 667 : 625}"`), format);
   }
-  assert.match(lire('src/games/rpg-carte-moderne.css'), /\.rpg-hover-card-preview__face:has\(> \.rpg-face-moderne\[data-format='haut'\]\) \{ aspect-ratio: 3 \/ 4; \}/);
-  assert.match(lire('src/games/RpgDuelPage.jsx'), /haute=\{!faceSeulement\}/, 'la grille du catalogue garde le 4:5');
+  assert.match(lire('src/games/rpg-carte-moderne.css'), /:is\(body, #carte-moderne\) :has\(> \.rpg-face-moderne\[data-format='haut'\]\) \{ aspect-ratio: 3 \/ 4; \}/);
+  assert.match(lire('src/games/RpgCadreCarte.jsx'), /haute = !table && !complete/, 'aperçu, catalogue et deck sont en 3:4');
+  for (const page of ['RpgSouk', 'RpgBoosterOuverture', 'RpgCoffretBienvenue']) {
+    assert.match(lire(`src/games/${page}.jsx`), /<RpgFaceCarte carte=\{carte\} haute \/>/, page);
+  }
   for (const feuille of ['battle', 'carte-moderne', 'main-eventail-pc', 'main-eventail-mobile', 'moba', 'souk']) {
     assert.doesNotMatch(lire(`src/games/rpg-${feuille}.css`), /aspect-ratio: 2 \/ 3/, feuille);
   }

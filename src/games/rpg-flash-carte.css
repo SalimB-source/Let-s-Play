@@ -30,7 +30,7 @@
   position: relative;
   /* La face agrandie reste entièrement visible même en paysage. */
   width: var(--rpg-flash-largeur);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border: 0;
   border-radius: var(--rpg-card-radius, 6px);
