@@ -39,7 +39,7 @@ test('catalogue, texte complet, illustration et Conquête', () => {
   assert.match(cardArt(ID), /dragon-des-profondeurs\.jpg/);
   const file = new URL(`../public/cards/${ID}.jpg`, import.meta.url);
   assert.ok(existsSync(file)); assert.ok(statSync(file).size < 260 * 1024);
-  for (const texte of [texteActivation(c), texteActivationCourte(c)]) assert.match(texte, /sort ou un effet de créature adverse qui cible spécifiquement cette créature/);
+  for (const texte of [texteActivation(c), texteActivationCourte(c)]) assert.match(texte, /effet de créature adverse qui cible spécifiquement cette créature/);
 });
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
   // Les anciens sorts ne se lancent plus en Conquête : le contre y vise les capacités, testées juste après.

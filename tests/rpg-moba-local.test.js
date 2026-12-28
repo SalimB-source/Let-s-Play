@@ -285,9 +285,9 @@ test('victory by a second lane conquest ends combat without pending Butin choice
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('Tiziri does not stall when no eligible spell remains in the deck', () => {
+test('Tiziri does not stall when no eligible creature with an effect remains in the deck', () => {
   const duel = partieCombat(); duel.joueur.mana.sable = 10;
-  duel.joueur.main = ['tiziri-du-djurdjura']; duel.joueur.deck = ['gardienne-des-portes-de-sable'];
+  duel.joueur.main = ['tiziri-du-djurdjura']; duel.joueur.deck = ['chien-du-guet', 'ifrit-des-ergs'];
   assert.equal(rpgMobaJouerCreature(duel, 'joueur', 'tiziri-du-djurdjura', 'left', 0).ok, true);
   assert.ok(!duel.mobaRechercheEnAttente); assert.equal(rpgMobaTerminerTour(duel, 'joueur').ok, true);
 });

@@ -18,7 +18,7 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     const { RpgActivationDescription, EXPLICATION_EFFET_REPONSE } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const { texteActivation } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');
-    for (const [id, cible] of [['garde-du-voile', /créature adverse/], ['ombre-des-hauts-fonds', /sort adverse/], ['sentinelle-du-brasier', /effet d’arrivée/], ['kraken', /carte adverse/]]) {
+    for (const [id, cible] of [['garde-du-voile', /créature adverse/], ['ombre-des-hauts-fonds', /effet activé adverse/], ['sentinelle-du-brasier', /effet d’arrivée/], ['kraken', /carte adverse/]]) {
       const texte = texteActivation(cardById(id));
       assert.match(texte, cible, id);
       assert.doesNotMatch(texte, /préparez|Activez|prochain tour/, id);

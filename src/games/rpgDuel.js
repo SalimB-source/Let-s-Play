@@ -7412,7 +7412,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         || rpgEstProtegeeDesSorts(cible, sourceElement, sourceType)) return;
       const coteCible = duel.joueur.creatures.includes(cible) ? 'joueur' : 'sorcier';
       appliquerSilenceCreature(duel, coteCible, cible);
-      duel.log.push(`${cible.name} est réduite au Silence jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des sorts et effets sont neutralisés ; son équipement reste actif.`);
+      duel.log.push(`${cible.name} est réduite au Silence jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des effets sont neutralisés ; son équipement reste actif.`);
       return;
     }
     case 'debuff': {
@@ -9291,8 +9291,8 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
       && (!activation.effet.cibleSoiSeulement || annonceVisePersonnellement(duel, annonce, carte, entite.id))
       && (annonce === duel.effetCreatureEnAttente
         ? (['effet-creature', 'sort-ou-effet-creature'].includes(activation.effet.cible) && ['arrivee', 'activation', 'destruction'].includes(annonce.type))
-          || (activation.effet.cible === 'sort-ou-activation' && annonce.type === 'activation')
-        : activation.effet.cible !== 'effet-creature' && contreCorrespond(activation.effet, carte));
+          || (['activation', 'sort-ou-activation'].includes(activation.effet.cible) && annonce.type === 'activation')
+        : !['effet-creature', 'activation'].includes(activation.effet.cible) && contreCorrespond(activation.effet, carte));
   });
 }
 
@@ -10693,7 +10693,7 @@ export function rpgCibleAuto(duel, cote, carte, sourceId = null) {
  *  dans cette branche ; les activations passent par effetCreatureEnAttente).
  *  `contre` restreint les couleurs visées. */
 function contreCorrespond(effet, carte) {
-  if (effet.cible === 'effet-creature') return false;
+  if (['effet-creature', 'activation'].includes(effet.cible)) return false;
   if (['sort', 'sort-ou-activation', 'sort-ou-effet-creature'].includes(effet.cible) && !magieById(carte.id)) return false;
   // Écueil : ne contre que les créatures (héros et jetons compris) — jamais
   // un sort, jamais une arme. Le cas `carte` (le Contresort des abîmes)

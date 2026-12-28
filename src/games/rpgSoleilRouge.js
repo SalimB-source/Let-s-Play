@@ -119,7 +119,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     colors: ['braise', 'tenebres'],
     colorCost: { braise: 1, tenebres: 1 },
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'Infiltration — Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Il perd Infiltration dès la déclaration de sa première attaque, qui frappe sans riposte sauf face à Clairvoyance. Harakiri 1.',
+    text: 'Infiltration — Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les effets activés, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Il perd Infiltration dès la déclaration de sa première attaque, qui frappe sans riposte sauf face à Clairvoyance. Harakiri 1.',
     flavor: 'La braise le réchauffe, la nuit le cache : on ne le voit qu’une fois la gorge ouverte.',
   }),
   carte({

@@ -19,14 +19,14 @@ test('la Voileuse montre 0/3, Infiltration et son contre mixte sans attente au p
       assert.match(face.getAttribute('aria-label'), /attaque 0, défense 3/);
       assert.match(face.getAttribute('aria-label'), /infiltration/i);
       assert.match(face.getAttribute('aria-label'), /perd Infiltration.*effet activé ou de réponse/);
-      assert.match(face.getAttribute('aria-label'), /un sort ou un effet activé adverse annoncé/);
+      assert.match(face.getAttribute('aria-label'), /un effet activé adverse annoncé/);
       const spirale = face.querySelector('.rpg-card__effet-badge--reponse');
       assert.ok(spirale); assert.equal(spirale.classList.contains('is-indisponible'), false);
       assert.doesNotMatch(face.getAttribute('aria-description') ?? '', /Effet activé indisponible/);
     } finally { dom.window.close(); }
     for (const variante of ['', 'catalogue', 'annonce', 'appui-long']) {
       const html = renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: c, entite, variante }));
-      assert.match(html, /un sort ou un effet activé adverse annoncé/);
+      assert.match(html, /un effet activé adverse annoncé/);
       assert.match(html, /Infiltration/);
       assert.doesNotMatch(html, /Effet activé disponible au prochain tour|effet d’arrivée, de mort/);
       if (variante) assert.match(html, /voileuse-des-abysses\.jpg/);

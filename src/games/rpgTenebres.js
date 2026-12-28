@@ -248,7 +248,7 @@ export const RPG_TENEBRES_CREATURES = [
     cost: 4, atk: 2, def: 3, rarity: 'rare',
     arrivee: { type: 'silence' },
     typeLine: 'Créature — Humaine · Professeure',
-    text: 'Quand la Professeure du Temps arrive : réduisez au Silence une créature adverse ciblée jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des sorts et effets sont neutralisés ; son équipement reste actif.',
+    text: 'Quand la Professeure du Temps arrive : réduisez au Silence une créature adverse ciblée jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des effets sont neutralisés ; son équipement reste actif.',
     flavor: 'Un doigt levé suffit. Les aiguilles s’arrêtent, même dans les mains qui croyaient les tenir.',
   }),
   // ── Les grandes figures d’Égypte : nommées par leur attribut, jamais « dieux » ──
