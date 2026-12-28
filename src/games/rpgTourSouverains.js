@@ -149,7 +149,6 @@ export const RPG_TOUR_SOUVERAINS = {
   nom: 'La Tour des Souverains',
   miniature: 'tour-des-souverains.jpg',
   resume: 'Au-delà du registre oublié, six souverains réunissent leurs meilleures armes. Aucun étage d’initiation : économie renforcée, menaces précoces et finisseurs mythiques. Une épreuve de fin de jeu réservée aux decks les plus affûtés.',
-  deblocage: { tour: 'tour-oubliee' },
   butin: 40,
   etages: [
     { id: 'souverains-1', nom: 'Salem, le Brasier couronné', fonction: 'Souverain des Braises', deck: 'souverains-braises', avatar: 'salem', puissance: 18,

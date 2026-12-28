@@ -1,0 +1,60 @@
+/* Les objets des tours : la page de l'Atlas, la fiche de victoire et la carte. */
+.rpg-objet__image { display: block; object-fit: contain; filter: drop-shadow(0 0 10px #ffd27a59) drop-shadow(0 4px 5px #000a); }
+.rpg-objet__image.is-manquant { filter: brightness(0) invert(.36) sepia(.25); opacity: .7; }
+
+.rpg-objets { color: #f6ecda; text-align: start; }
+.rpg-atlas .rpg-objets h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; color: #f8ecd6; font: 500 20px/1.2 Georgia, serif; }
+.rpg-objets h3 span { color: #ebce92; font: 600 14px/1.2 system-ui; font-variant-numeric: tabular-nums; }
+.rpg-objets ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.rpg-objets li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 0; }
+.rpg-objets li .rpg-objet__image { flex: none; width: 60px; height: 60px; }
+.rpg-objets li strong { display: block; font: 500 16px/1.25 Georgia, serif; }
+.rpg-objets li small { display: block; margin-top: 3px; color: #c9cec8; font: 400 13px/1.35 system-ui; }
+.rpg-objets li.is-manquant strong { color: #b9b4a8; }
+.rpg-objets li.is-manquant small { color: #a3aaa5; }
+
+.rpg-objet-gagne { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; text-align: start; }
+.rpg-objet-gagne .rpg-objet__image { flex: none; width: clamp(84px, 22vh, 132px); height: auto; animation: rpg-objet-arrivee calc(900ms * var(--rpg-anim-scale, 1)) cubic-bezier(.2, .8, .3, 1) both; }
+.rpg-objet-gagne small { color: #ecc983; font: 600 13px/1.3 system-ui; }
+.rpg-objet-gagne strong { display: block; margin: 2px 0 4px; color: #fff2cf; font: 500 clamp(18px, 2vw, 23px)/1.2 Georgia, serif; }
+.rpg-objet-gagne p { margin: 0 0 4px; color: #d5d3c8; font: 400 14px/1.4 system-ui; }
+.rpg-objet-gagne p b { color: #ffe3a0; font-weight: 600; }
+@keyframes rpg-objet-arrivee { from { opacity: 0; transform: translateY(18px) scale(.7); filter: brightness(3) drop-shadow(0 0 26px #ffd98a); } }
+
+/* Carte : l'objet de la tour choisie, ou ceux qui lui manquent. */
+.rpg-atlas-objets { display: grid; gap: 4px; margin: clamp(6px, 1.4vh, 14px) 0; padding: 0; list-style: none; text-align: start; }
+.rpg-atlas .rpg-atlas-objets li, .rpg-atlas .rpg-atlas-objets button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; }
+.rpg-atlas .rpg-atlas-objets button { padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; text-align: start; }
+.rpg-atlas .rpg-atlas-objets button:hover strong { text-decoration: underline; }
+.rpg-atlas-objets .rpg-objet__image { flex: none; width: 44px; height: 44px; }
+.rpg-atlas-objets small { display: block; color: #ecd09a; font: 500 12px/1.3 system-ui; }
+.rpg-atlas-objets .is-manquant small { color: #c9c2b4; }
+.rpg-atlas-objets strong { display: block; color: #f6ecda; font: 500 clamp(14px, 1.1vw, 16px)/1.25 Georgia, serif; }
+.rpg-atlas__liste.rpg-atlas__liste--objets { width: min(620px, calc(100% - var(--atlas-fiche) - 24px)); display: block; bottom: auto; max-height: calc(100% - 86px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .rpg-atlas-objets { gap: 0; margin: 4px 0; }
+  .rpg-atlas-objets .rpg-objet__image { width: 38px; height: 38px; }
+}
+
+@media (orientation: portrait) {
+  .rpg-atlas-objets:has(li + li) { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+@media (orientation: portrait) and (max-height: 900px) {
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__texte > p { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__visuel { min-height: 0; }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__butin { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas-objets { margin: 2px 0; }
+  .rpg-atlas.rpg-atlas--plein-ecran .rpg-atlas__monde { grid-template-rows: min(80vw, 48%) auto minmax(0, 1fr); }
+}
+
+/* Les objets réunis filent de leur tour vers le cadenas, qui cède à l'impact. */
+.rpg-atlas-lieu.is-debloquee { z-index: 5; }
+.rpg-atlas-deblocage__objet { position: absolute; z-index: 2; left: 50%; top: 45%; width: 58px; height: 58px; margin: -29px; animation: rpg-atlas-objet calc(1000ms * var(--rpg-anim-scale, 1)) cubic-bezier(.5, 0, .8, .6) both; }
+@keyframes rpg-atlas-objet { 0% { opacity: 0; transform: translate(var(--depart-x), var(--depart-y)) scale(.5); } 18% { opacity: 1; transform: translate(var(--depart-x), calc(var(--depart-y) - 26px)) scale(1.1); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(.55); } }
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__objet { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-objet-gagne .rpg-objet__image { animation: none; }
+  .rpg-atlas-deblocage__objet { display: none; }
+}

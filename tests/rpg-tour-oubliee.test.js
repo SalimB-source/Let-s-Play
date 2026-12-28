@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { objetDeTour } from '../src/games/rpgObjetsTours.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import jpeg from 'jpeg-js';
@@ -279,7 +280,7 @@ test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', 
   assert.ok(tour, 'la tour fait partie des tours de Bab El');
   assert.equal(RPG_STORY_TOURS.at(-2).id, 'tour-oubliee', 'elle se dresse après le Sablier renversé');
   assert.equal(tour.etages.length, 6, 'six étages');
-  assert.equal(tour.deblocage.tour, 'tour-du-sablier-renverse', 'elle s’ouvre après le Sablier');
+  assert.deepEqual(objetDeTour(tour.id).requiert, ['tour-du-corbeau', 'tour-du-sablier-renverse'], 'elle s’ouvre avec la Plume et le Grain');
 
   const puissances = tour.etages.map((etage) => etage.puissance);
   assert.deepEqual(puissances, [4, 5, 7, 9, 12, 16], 'la pente est celle du dossier 23');

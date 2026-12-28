@@ -118,7 +118,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
       await cliquer(container.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS.at(-1).id}"]`));
       assert.equal(tourAffichee(container), RPG_STORY_TOURS.at(-1).id);
       assert.equal(container.querySelector('.rpg-atlas-fiche__jouer').disabled, true);
-      assert.ok(container.querySelector('.rpg-atlas-fiche__verrou'));
+      assert.ok(container.querySelector('.rpg-atlas-fiche [data-objet-requis]'));
       assert.equal(JSON.stringify(window.localStorage), sauvegardeAvant, 'consulter un lieu ne modifie aucune sauvegarde');
       await cliquer(container.querySelector('[aria-label="Zoomer la carte"]'));
       assert.ok(container.querySelector('[aria-label="Voir toute la carte"]'), 'le zoom propose le retour au monde entier');

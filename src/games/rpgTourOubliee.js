@@ -547,7 +547,6 @@ export const RPG_TOUR_OUBLIEE = {
   resume: 'La Chambre a effacé cette tour du registre — son nom, ses gardiens, ses cartes. Six étages de morts sans sépulture : la Horde, la Cour de sang, les Cauchemars, puis Celui dont on ne dit plus le nom. Personne ne collectionne ces cartes : elles ne veulent être jouées que contre vous.',
   // La tour ne s'ouvre qu'à qui a renversé le Sablier : ses sept maîtres
   // doivent être vaincus (voir `etageEstDebloque` dans `rpgStory.js`).
-  deblocage: { tour: 'tour-du-sablier-renverse' },
   // Le butin de la tour, versé une seule fois quand les six étages sont conquis.
   butin: 30,
   etages: [
