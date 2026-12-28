@@ -60,6 +60,12 @@ et sa progression locale.
   arrivent plusieurs secondes après le clic « Répondre » — avec le réglage par
   défaut de la WebView, la lecture était refusée et l'écran restait noir
   pendant que le son passait (corrigé en 1.0.2).
+- **Fichiers du jeu** : à l'ouverture du Sablier, l'app télécharge ses images et
+  ses sons (~310 Mo) et les garde sur le téléphone, d'une mise en ligne à
+  l'autre ; seuls les fichiers modifiés sont repris. Départ automatique en Wi-Fi,
+  accord du joueur sinon (`ACCESS_NETWORK_STATE` sert à faire la différence ;
+  une APK plus ancienne demande toujours). Pause et suppression : Paramètres du
+  jeu. Code : `src/updates/assets-jeu.js`, `src/sw.js`.
 - **Orientation** : le manifeste n'est **pas** épinglé, et l'activité suit le
   téléphone (comme le site) : `configChanges` couvre `orientation|screenSize`,
   donc une rotation ne recharge pas la page — la partie en cours survit.

@@ -250,7 +250,7 @@
     "check:rpg-interface": "node --test tests/rpg-accueil-veillee.test.js tests/rpg-interface-moderne.test.js tests/rpg-conquete-profil-moderne.test.js tests/rpg-conquete-scroll-mobile.test.js tests/rpg-navigation-bas.test.js tests/rpg-navigation-retour-ui.test.js tests/rpg-navigation-mobile-fixe.test.js tests/rpg-mode-accueil.test.js",
     "check:rpg-galaxie": "node --test tests/rpg-galaxy.test.js",
     "check:rpg-galaxie-ui": "node scripts/rpg-galaxy-check.mjs",
-    "check:sw-startup": "node --test tests/service-worker-startup.test.js"
+    "check:sw-startup": "node --test tests/service-worker-startup.test.js tests/assets-jeu.test.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",

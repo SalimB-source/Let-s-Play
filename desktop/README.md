@@ -369,6 +369,16 @@ SQL Editor) garantit la RLS **et** le `grant` du rôle `authenticated` sur
 synchronisation du Souk et du menu (`synchronise` / `attente` / `horsligne`)
 dit ce que le jeu a réussi à faire.
 
+## Fichiers du jeu gardés sur le PC
+
+En mode en ligne, le Sablier télécharge seul ses images et ses sons (~310 Mo) à
+l'ouverture et les garde dans le profil de l'application. Ils survivent aux mises
+en ligne : `jeu-assets.json`, écrit au build (`scripts/lib/jeu-assets.mjs`),
+donne l'empreinte de chaque fichier et seuls ceux qui ont changé sont repris.
+Pause et suppression : Paramètres du jeu. Code : `src/updates/assets-jeu.js` et
+`src/sw.js`. Le code du jeu, lui, vient toujours du site : pour jouer sans
+Internet, il faut le pack ci-dessous.
+
 ## Pack hors ligne (option)
 
 L'installeur publié ne contient pas le jeu. Qui veut jouer sans Internet

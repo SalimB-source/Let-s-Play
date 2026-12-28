@@ -354,6 +354,7 @@ import RpgCritiqueVisuel from './RpgCritiqueVisuel.jsx';
 import RpgTexteEtat, { RpgTextesEtatDisparus } from './RpgTexteEtat.jsx';
 import { rpgSignauxTexte } from './rpgTexteEtat.js';
 import { RpgMiseAJourCarte } from './RpgMiseAJour.jsx';
+import { RpgAssetsJeuCarte } from './RpgAssetsJeu.jsx';
 import RpgCardCopyBadge from './RpgCardCopyBadge.jsx';
 import RpgQuetesDuJour from './RpgQuetesDuJour.jsx';
 import { coffreDeLaQuete, genreCoffre, vueDesCoffres } from './rpgCoffresQuetes.js';
@@ -6361,6 +6362,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               {/* La mise à jour de l'installeur Windows, pilotée depuis le jeu.
                   Hors coque PC, le composant ne rend rien (pont absent). */}
               {desktopMode && <RpgMiseAJourCarte />}
+              <RpgAssetsJeuCarte />
               {desktopMode && desktopAccount && onSignOut && (
                 <section className="rpg-settings__card rpg-settings__account" aria-label="Compte Let's Play">
                   <div className="rpg-settings__card-head">

@@ -5,6 +5,26 @@
  * Le build injecte son identifiant dans CACHE_VERSION depuis vite.config.js. */
 const CACHE_VERSION = 'lp-precache-v1';
 const CACHE_NAME = `${CACHE_VERSION}`;
+/* Les assets du Sablier téléchargés par les versions PC et Android
+ * (src/updates/assets-jeu.js, mêmes noms). Ce cache survit aux mises en ligne :
+ * c'est le téléchargement qui remplace les fichiers modifiés. */
+const CACHE_JEU = 'lp-jeu-assets-v1';
+const PARAMETRE_TELECHARGEMENT = 'lp-jeu';
+
+/** Le fichier gardé sur l'appareil. Le jeu encode ses adresses de plusieurs
+ * façons (`'`, `,`, `(`…) : on revient à l'écriture unique du téléchargement. */
+async function assetDuJeu(req) {
+  if (!(await caches.has(CACHE_JEU))) return undefined;
+  const url = new URL(req.url);
+  let chemin;
+  try {
+    chemin = url.pathname.split('/').map((part) => encodeURIComponent(decodeURIComponent(part))).join('/');
+  } catch (_) {
+    return undefined;
+  }
+  const cache = await caches.open(CACHE_JEU);
+  return cache.match(new URL(chemin, url.origin).toString());
+}
 
 function scopeUrl(path = '') {
   return new URL(path, self.registration.scope).toString();
@@ -12,7 +32,7 @@ function scopeUrl(path = '') {
 
 async function handleRangeRequest(req) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(req, { ignoreSearch: true });
+  const cached = await assetDuJeu(req) || await cache.match(req, { ignoreSearch: true });
   if (!cached) return fetch(req);
 
   const rangeHeader = req.headers.get('range');
@@ -57,7 +77,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     await self.clients.claim();
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== CACHE_JEU).map((k) => caches.delete(k)));
   })());
 });
 
@@ -68,10 +88,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // Laisser passer les requêtes cross-origin (Supabase, Google Fonts, etc.).
   if (url.origin !== self.location.origin) return;
+  // Le téléchargement du jeu range lui-même ses fichiers.
+  if (url.searchParams.has(PARAMETRE_TELECHARGEMENT)) return;
 
   // Ces fichiers doivent rester frais (détection de mise à jour / liste de précache).
   const path = url.pathname;
-  if (path.endsWith('/version.json') || path.endsWith('/precache-assets.json') || path.endsWith('/sw.js')) {
+  if (path.endsWith('/version.json') || path.endsWith('/precache-assets.json') || path.endsWith('/jeu-assets.json') || path.endsWith('/sw.js')) {
     event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
@@ -146,6 +168,8 @@ self.addEventListener('fetch', (event) => {
 
   // Assets : cache d'abord, puis réseau + mise en cache.
   event.respondWith((async () => {
+    const duJeu = await assetDuJeu(req);
+    if (duJeu) return duJeu;
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(req, { ignoreSearch: true });
     if (cached) return cached;

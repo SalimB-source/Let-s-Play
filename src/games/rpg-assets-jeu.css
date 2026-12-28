@@ -1,0 +1,6 @@
+/* Téléchargement des fichiers du jeu : le dessin vient de `rpg-mise-a-jour.css`. */
+.rpg-assets-jeu__pastille { cursor: default; pointer-events: none; }
+/* La mise à jour du PC occupe déjà ce coin : la pastille se pose au-dessus. */
+body:has(.rpg-maj__pastille:not(.rpg-assets-jeu__pastille)) .rpg-assets-jeu__pastille { bottom: 62px; }
+/* Une partie en cours garde sa table entière ; le téléchargement continue. */
+body:has(.rpg-battle:is([data-scene='duel'], [data-scene='moba'])) :is(.rpg-assets-jeu__pastille, .rpg-assets-jeu__demande) { display: none; }

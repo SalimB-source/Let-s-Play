@@ -104,6 +104,9 @@ const CommunityPage = lazy(() => import('./community/CommunityPage'));
 // de tirer le chunk du duel (voir src/games/RpgEntryChoice.jsx).
 const RpgEntryChoice = lazy(() => import('./games/RpgEntryChoice'));
 const RpgConnexionRequise = lazy(() => import('./games/RpgConnexionRequise'));
+// Versions PC et Android : télécharge les images et les sons du Sablier dès
+// l'ouverture, avant même l'écran d'accueil ou de connexion.
+const RpgAssetsJeu = lazy(() => import('./games/RpgAssetsJeu'));
 // Le Sablier en ligne : salon du défi puis plateau. Chunk séparé du duel solo —
 // on n'y télécharge pas le moteur local, tout vient de l'arbitre.
 const RpgPvpSalon = lazy(() => import('./games/RpgPvpSalon'));
@@ -387,7 +390,7 @@ function App() {
             <Route path="/lets-play" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
             <Route path="/jeu/mirage-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Mirage Rush…" />}><MirageRushPage /></Suspense>} />
             <Route path="/jeu/vice-city-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Vice City Rush…" />}><ViceCityRushPage /></Suspense>} />
-            <Route path="/jeu/sablier-de-bab-el" element={<RpgConnexionRequise invite><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense fallback={<ChargementDuel />}><RpgEntryChoice variantesPlateaux /></Suspense></GameLoadBoundary></SessionSablier></RpgConnexionRequise>} />
+            <Route path="/jeu/sablier-de-bab-el" element={<><Suspense fallback={null}><RpgAssetsJeu /></Suspense><RpgConnexionRequise invite><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense fallback={<ChargementDuel />}><RpgEntryChoice variantesPlateaux /></Suspense></GameLoadBoundary></SessionSablier></RpgConnexionRequise></>} />
             {/* Duel en ligne : le salon sans code crée un défi, le salon avec
                 code rejoint une invitation. Le lien d'invitation est un chemin
                 réel (`…/defi/AB12CD34`) pour qu'il se colle partout. */}

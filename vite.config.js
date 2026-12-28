@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { latestPublishedNewsPlugin } from './scripts/lib/latest-published-news.mjs';
+import { construireManifesteJeu } from './scripts/lib/jeu-assets.mjs';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -172,6 +173,22 @@ function sablierPrecacheAssetsPlugin() {
   };
 }
 
+/** `jeu-assets.json` : ce que les versions PC et Android gardent sur l'appareil. */
+function sablierAssetsJeuPlugin() {
+  return {
+    name: 'sablier-assets-jeu',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const manifeste = construireManifesteJeu({
+        publicDir: resolve(__dirname, 'public'),
+        gamesDir: resolve(__dirname, 'src/games'),
+        bundle,
+      });
+      this.emitFile({ type: 'asset', fileName: 'jeu-assets.json', source: `${JSON.stringify(manifeste)}\n` });
+    },
+  };
+}
+
 function sablierArbitreVitePlugin() {
   const middleware = async (req, res, next) => {
     const url = (req.url || '').split('?')[0];
@@ -225,7 +242,7 @@ function sablierArbitreVitePlugin() {
 const CIBLES = ['chrome80', 'safari13.1', 'firefox78', 'edge80'];
 
 export default defineConfig({
-  plugins: [react(), latestPublishedNewsPlugin(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId), sablierPrecacheAssetsPlugin()],
+  plugins: [react(), latestPublishedNewsPlugin(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId), sablierPrecacheAssetsPlugin(), sablierAssetsJeuPlugin()],
   base: desktopBuild || process.env.VERCEL ? '/' : '/Let-s-Play/',
   server: {
     allowedHosts: true,
