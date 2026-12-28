@@ -665,12 +665,14 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
 }
 
 /** Les créatures adverses visibles peuvent-elles abattre ce camp au prochain
- * tour ? Un Défenseur retient celles qui n'ont ni Envol ni Infiltration. */
+ * tour ? Le ciblage réel tient compte du vol des Défenseurs, de leurs
+ * protections et de l'Infiltration, pas seulement de leur présence. */
 function mortAnnoncee(duel, cote) {
   if (duel.brouillardCombat) return false;
-  const garde = duel[cote].creatures.some((e) => e.pv > 0 && estDefenseur(e));
-  const force = duel[autre(cote)].creatures
-    .filter((e) => creature(e) && cibleAttaquePermiseDefenseur(e) && (!garde || e.envol || e.infiltration))
+  const adv = autre(cote);
+  const force = duel[adv].creatures
+    .filter((e) => creature(e) && cibleAttaquePermiseDefenseur(e)
+      && rpgCiblesIndividuellesClassique(duel, adv, e.id).directe)
     .reduce((somme, e) => somme + Math.max(0, Number(e.atk) || 0), 0);
   return force >= duel[cote].pv + (duel[cote].bouclier ?? 0);
 }

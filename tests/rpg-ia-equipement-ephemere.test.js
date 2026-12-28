@@ -45,6 +45,9 @@ for (const cote of ['joueur', 'sorcier']) {
     const durable = poser('chien-du-guet');
     duel[cote].main = [ARME];
     assert.equal(choisirCibleAutoIA(duel, cote, cardById(ARME)), durable.id);
+    assert.equal(choisirCarteIA(duel, cote, { rng: () => .99 }), null,
+      'les 50 points d’attaque du Djinn gagnent sans dépenser une arme');
+    duel[cote === 'joueur' ? 'sorcier' : 'joueur'].pv = 100;
     assert.equal(choisirCarteIA(duel, cote, { rng: () => .99 })?.cibleId, durable.id);
   });
   test(`${cote} : le statut réel compte, pas le nom ou le type Djinn`, () => {

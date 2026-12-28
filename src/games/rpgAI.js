@@ -1,5 +1,6 @@
 import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { planifierActivationIA } from './rpgPlanActivationIA.js';
+import { planifierVictoireCarteIA } from './rpgPlanVictoireIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
@@ -2880,6 +2881,10 @@ function choisirCarteIAInterne(duel, cote, options) {
   if (!candidats.length) return null;
   if (profil.tauxErreur > 0 && candidats.length > 1 && rng() < profil.tauxErreur) {
     return candidats[Math.floor(rng() * candidats.length)];
+  }
+  if (!options.seulementInstants) {
+    const victoire = planifierVictoireCarteIA(duel, cote, candidats, profil);
+    if (victoire !== undefined) return victoire;
   }
   const djinnGagnant = options.seulementInstants ? null : djinnGagnantImmediat(duel, cote, candidats);
   if (djinnGagnant) return djinnGagnant;
