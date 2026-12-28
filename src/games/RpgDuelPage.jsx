@@ -1627,12 +1627,12 @@ export function porteeCibleEnCours({
 /** Les cartes de l'adversaire, de dos. Avec `etal`, elles sont posées dans sa
  * boutique : ni prix ni face, il est seul à les connaître. `boss` occupe la
  * dernière place, face visible. */
-function FaceDownHand({ count, drawAnimations = [], etal = false, boss = null }) {
+function FaceDownHand({ count, drawAnimations = [], etal = false, etalNiveau = null, boss = null }) {
   const visible = Math.min(count, 7);
   return (
     <div className={`rpg-hidden-hand${etal ? ' rpg-etal-adverse' : ''}`} style={etal ? { '--etal-places': Math.max(4, visible + (boss ? 1 : 0)) } : undefined}
       aria-label={`${etal ? 'Étal adverse' : 'Main adverse'} : ${count} carte${count > 1 ? 's' : ''}, faces cachées`}>
-      {etal && <RpgEtalDecor />}
+      {etal && <RpgEtalDecor niveau={etalNiveau} />}
       <div className="rpg-hidden-hand__cards" aria-hidden="true">
         {Array.from({ length: visible }, (_, index) => {
           const draw = drawAnimations.find((animation) => animation.handIndex === index)
@@ -12868,6 +12868,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Les leçons placent elles-mêmes leurs cartes : seule celle du shop montre le
   // bouton, et il n'y répond qu'à l'étape qui le demande.
   const etalVisible = etalActif(duel);
+  const etalAmeliorable = etalVisible && (!tutorielActif || Boolean(tutorielCourant?.economie));
   const renouvellementGuide = !tutorielActif
     || etapesTutoriel.find((step) => step.id === etapeTutorielId)?.on === 'etal-renouvele';
   const etalOccupe = !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
@@ -15772,6 +15773,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </div>
         )}
         <FaceDownHand count={nbMainAdverse} drawAnimations={piochesSorcier} etal={etalVisible}
+          etalNiveau={etalAmeliorable ? rpgNiveauEtal(duel.sorcier) : null}
           boss={bossEnReserve(duel) ? <RpgBossReserve duel={duel} onOpen={(carte) => ouvrirApercuCatalogue(carte, { surface: 'BOSS DE LA TOUR' })} /> : null} />
 
         <ZoneReserveAscension duel={duel} cote="sorcier" className="rpg-ascension-placement rpg-ascension-placement--sorcier" ouverte={reserveAscensionOuverte === 'sorcier' && !selectionAscension.rituel} onOpen={ouvrirReserveAscension} />
@@ -16779,7 +16781,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           inert={apercuAnnonceOuvert || selectionAscension.rituel ? true : undefined}
           data-tutorial-target={cibleTutoriel('hand') ? 'hand' : undefined}
         >
-          {etalVisible && <RpgEtalDecor />}
+          {etalVisible && <RpgEtalDecor niveau={etalAmeliorable ? rpgNiveauEtal(duel.joueur) : null} />}
           {zoneSortEnCours && (
             <div className={`rpg-zone-sort${zoneAncre ? ' is-ancree' : ''}`} role="group"
               aria-label={activationZoneSource ? 'Zone de la capacité' : 'Zone du sort'}>
@@ -16977,7 +16979,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </Fragment>
               );
             })}
-            {etalVisible && (!tutorielActif || tutorielCourant?.economie) && <div className="rpg-etal__actions">
+            {etalAmeliorable && <div className="rpg-etal__actions">
               <RpgEtalRenouveler niveau={rpgNiveauEtal(duel.joueur)} refus={refusEtal} onClick={renouvelerEtal} />
               <RpgEtalAmeliorer niveau={rpgNiveauEtal(duel.joueur)} refus={refusAmeliorerEtal} onClick={ameliorerEtal} />
             </div>}

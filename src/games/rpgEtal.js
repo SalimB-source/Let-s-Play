@@ -6,8 +6,8 @@
  * renouveler tout l'étal ; aucune carte ne peut être gardée.
  *
  * L'étal a trois niveaux. Il ouvre avec des cartes de coût 1 à 3 ; chaque
- * amélioration, payée 2 or, élargit les coûts tirés au prochain renouvellement
- * et favorise les plus chers. Les cartes déjà en vente ne changent pas.
+ * amélioration, payée 2 or, élargit les coûts tirés, favorise les plus chers et
+ * change aussitôt les cartes en vente, sans user le renouvellement du tour.
  * Il n'y a pas de mulligan : le premier tour s'ouvre aussitôt.
  *
  * L'état tient dans `duel.etal` (posé par la fabrique : les parties déjà

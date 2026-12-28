@@ -7859,21 +7859,26 @@ export function rpgRefusRenouvelerEtal(duel, cote = 'joueur') {
   return null;
 }
 
-/** Renouvelle l'étal une fois par tour : toutes les cartes partent sous
- * le paquet et l'étal se remplit, même s'il était vide. Un étal agrandi par une
- * pioche garde sa taille. */
+/** Toutes les cartes partent sous le paquet et l'étal se remplit, même s'il
+ * était vide. Un étal agrandi par une pioche garde sa taille. */
+function changerCartesEtal(duel, cote) {
+  const camp = duel[cote];
+  const sortantes = camp.main;
+  camp.main = [];
+  remplirEtal(duel, cote, Math.max(sortantes.length, rpgTailleEtal(duel, cote)), sortantes);
+  return sortantes.length;
+}
+
+/** Renouvelle l'étal, une fois par tour. */
 export function rpgRenouvelerEtal(duel, cote = 'joueur') {
   const refus = rpgRefusRenouvelerEtal(duel, cote);
   if (refus) return { ok: false, raison: refus };
   const camp = duel[cote];
-  const sortantes = camp.main;
-  const taille = Math.max(camp.main.length, rpgTailleEtal(duel, cote));
   camp.or -= RPG_ETAL_PRIX_RENOUVELLEMENT;
   camp.etalRenouvele = true;
-  camp.main = [];
-  remplirEtal(duel, cote, taille, sortantes);
+  const sortantes = changerCartesEtal(duel, cote);
   duel.log.push(`${cote === 'joueur' ? 'Vous renouvelez votre étal' : 'Le sorcier renouvelle son étal'} pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or.`);
-  return { ok: true, sortantes: sortantes.length };
+  return { ok: true, sortantes };
 }
 
 /** Pourquoi l'étal ne peut pas être amélioré maintenant ; null s'il le peut. */
@@ -7886,26 +7891,28 @@ export function rpgRefusAmeliorerEtal(duel, cote = 'joueur') {
   return null;
 }
 
-/** Améliore l'étal d'un niveau : les cartes en vente restent, les nouveaux
- * coûts arrivent au prochain renouvellement. */
+/** Améliore l'étal d'un niveau et change aussitôt ses cartes. Ce renouvellement
+ * est compris dans le prix et n'use pas celui du tour. Paquet vide, les cartes
+ * en vente restent. */
 export function rpgAmeliorerEtal(duel, cote = 'joueur') {
   const refus = rpgRefusAmeliorerEtal(duel, cote);
   if (refus) return { ok: false, raison: refus };
   const camp = duel[cote];
   camp.or -= RPG_ETAL_PRIX_AMELIORATION;
   camp.etalNiveau = rpgNiveauEtal(camp) + 1;
-  duel.log.push(`${cote === 'joueur' ? 'Vous améliorez votre étal' : 'Le sorcier améliore son étal'} pour ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or : cartes de coût 1 à ${RPG_ETAL_NIVEAUX[camp.etalNiveau - 1].coutMax} au prochain renouvellement.`);
+  if (camp.deck.length) changerCartesEtal(duel, cote);
+  duel.log.push(`${cote === 'joueur' ? 'Vous améliorez votre étal' : 'Le sorcier améliore son étal'} pour ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or : cartes de coût 1 à ${RPG_ETAL_NIVEAUX[camp.etalNiveau - 1].coutMax}.`);
   return { ok: true, niveau: camp.etalNiveau };
 }
 
 /** L'IA améliore son étal avec l'or que ses achats lui laissent : quand son
  * paquet a des cartes à y gagner, qu'elle pourra bientôt les payer et que
- * l'attaque adverse ne la presse pas. Elle garde de quoi renouveler ensuite. */
+ * l'attaque adverse ne la presse pas. */
 export function rpgAmeliorerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusAmeliorerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   const camp = duel[cote];
-  const prix = RPG_ETAL_PRIX_AMELIORATION + (camp.etalRenouvele ? 0 : RPG_ETAL_PRIX_RENOUVELLEMENT);
-  if (camp.or < prix || !rpgEtalSuivantUtile(camp)) return { ok: false, raison: 'inutile' };
+  const prix = RPG_ETAL_PRIX_AMELIORATION;
+  if (!rpgEtalSuivantUtile(camp)) return { ok: false, raison: 'inutile' };
   // Deux tours de revenu doivent suffire à payer la première carte favorisée.
   if (camp.or - prix + 2 * rpgProchainRevenuOr(duel, cote) < RPG_ETAL_NIVEAUX[rpgNiveauEtal(camp)].favori) return { ok: false, raison: 'economie' };
   if (retardAttaque(duel, cote) > 0) return { ok: false, raison: 'defense' };

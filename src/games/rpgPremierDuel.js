@@ -137,7 +137,7 @@ export function conseilPremierDuel(s) {
 
   // Deux créatures suffisent pour tenir : l'or peut préparer la suite.
   if (s.peutEtal && s.creatures >= 2) return dire('etal', 'Des créatures plus fortes',
-    `Touchez « Améliorer » (${RPG_ETAL_PRIX_AMELIORATION} or). Votre étal proposera des cartes jusqu’au coût ${s.coutMaxSuivant}, au lieu de ${s.coutMax}.`, 'etal');
+    `Touchez « Améliorer » (${RPG_ETAL_PRIX_AMELIORATION} or). De nouvelles cartes arrivent, jusqu’au coût ${s.coutMaxSuivant}, au lieu de ${s.coutMax}.`, 'etal');
   if (s.etalAVoir && s.peutRenouveler) return dire('renouveler', 'Découvrez vos nouvelles cartes',
     `Touchez « Renouveler » (${RPG_ETAL_PRIX_RENOUVELLEMENT} or) : ${RPG_ETAL_TAILLE} autres cartes arrivent, jusqu’au coût ${s.coutMax}.`, 'renouveler');
   const investir = () => dire('structure', 'Investissez',

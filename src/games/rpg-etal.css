@@ -37,6 +37,47 @@
   filter: brightness(.88) saturate(.9) drop-shadow(0 4px 4px #000a);
 }
 
+/* ── Les lanternes du niveau ────────────────────────────────────────────────
+   Trois boules de verre sur l'enseigne, au milieu de l'auvent : allumées
+   jusqu'au niveau de l'étal, éteintes au-delà. */
+.rpg-etal__niveau {
+  --lanterne: calc(var(--etal-auvent) * .6);
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--etal-auvent) / 2 - 2px);
+  left: 50%;
+  display: flex;
+  gap: calc(var(--lanterne) * .45);
+  padding: calc(var(--lanterne) * .2) calc(var(--lanterne) * .5);
+  border: 1px solid #c89a4e;
+  border-radius: 99px;
+  background: linear-gradient(#2c1a0d, #120a05);
+  box-shadow: 0 2px 5px #000c, inset 0 1px #ffe2a02e;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.rpg-etal__niveau > i {
+  box-sizing: border-box;
+  width: var(--lanterne);
+  height: var(--lanterne);
+  border: 1px solid #6d5230;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #7d6a55, #33271c 45%, #17100a);
+}
+.rpg-etal__niveau > i.is-allumee {
+  border-color: #ffdc8a;
+  background: radial-gradient(circle at 42% 38%, #fffdf0 12%, #ffd766 42%, #f08a1c 85%);
+  box-shadow: 0 0 calc(var(--lanterne) * .4) #ffc24d, 0 0 calc(var(--lanterne) * .95) #ff9a2ecc;
+}
+/* La lanterne qui vient de s'allumer jette un éclat, une seule fois. */
+.rpg-etal__niveau > i.is-allumee:not(:first-child) { animation: rpg-etal-lanterne .9s ease-out; }
+@keyframes rpg-etal-lanterne {
+  0% { filter: brightness(.3); transform: scale(.8); }
+  30% { filter: brightness(1.7); transform: scale(1.5); }
+  100% { filter: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rpg-etal__niveau > i.is-allumee:not(:first-child) { animation: none; } }
+
 /* ── Les étiquettes ─────────────────────────────────────────────────────── */
 .rpg-etal__prix {
   position: absolute;
@@ -115,6 +156,8 @@
 
 .rpg-etal__actions { display: flex; gap: 6px; min-width: 0; pointer-events: none; }
 .rpg-etal__actions > .rpg-etal__bouton { flex: 1 1 0; }
+/* Une carte touchée se soulève ; les boutons, eux, restent sous le doigt. */
+.card-table .rpg-etal .rpg-hand > .rpg-etal__actions[class] { translate: none !important; }
 .rpg-etal__bouton i { font-style: normal; }
 .rpg-etal__bouton small { display: block; margin-top: 2px; font-size: .8em; font-weight: 600; opacity: .85; white-space: nowrap; }
 .rpg-etal__ameliorer:not([aria-disabled]) { background: linear-gradient(#22665c, #123c37); }
@@ -162,6 +205,8 @@
 /* Téléphone couché : les cartes sur une rangée, le bouton dessous. */
 @media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
   .rpg-battle--touch .rpg-etal { --etal-auvent: 11px; --etal-prix: 15px; --etal-texte: 12px; }
+  /* L'auvent y est mince : l'enseigne le déborde pour rester lisible. */
+  .rpg-battle--touch .rpg-etal__niveau { --lanterne: 10px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
     /* La hauteur que les cartes peuvent prendre, auvent, étiquettes et boutons ôtés. */
     --etal-haut-carte: calc(var(--pay-face) - var(--pay-bas) - 4px - 11px - 19px - 40px);
