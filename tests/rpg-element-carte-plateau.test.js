@@ -49,9 +49,21 @@ test('sur le plateau, une créature porte son élément en haut à droite', asyn
     // Le repère est décoratif : le libellé de la carte annonce déjà sa couleur.
     assert.match(rendre(poser('vampire-des-braises')), /class="rpg-card__element"[^>]*aria-hidden="true"/);
 
-    // Le repère reste celui du plateau : l'aperçu garde sa face sans gemme.
-    const apercu = renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById('vampire-des-braises'), variante: 'annonce' }));
-    assert.doesNotMatch(apercu, /rpg-card__element/);
+    // Le même repère partout : aperçu, mulligan, vignettes, quelle que soit la famille de carte.
+    const { RPG_RENDU_MOBA } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { default: RpgFaceCarte } = await server.ssrLoadModule('/src/games/RpgFaceCarte.jsx');
+    for (const id of ['vampire-des-braises', 'galion-de-la-flotte', 'trait-de-braise', 'javelot-du-beffroi']) {
+      const carte = cardById(id);
+      const attendues = elementsDeCarte(carte);
+      for (const [Composant, props] of [
+        [HoverCardPreview, { variante: 'annonce' }],
+        [HoverCardPreview, { faceSeulement: true }],
+        [RPG_RENDU_MOBA.CarteMulligan, { onBasculer() {} }],
+        [RpgFaceCarte, {}],
+      ]) {
+        assert.deepEqual(gemmes(renderToStaticMarkup(React.createElement(Composant, { carte, ...props }))), attendues, `${id} : ${Composant.name}`);
+      }
+    }
   } finally { await server.close(); }
 });
 
@@ -76,4 +88,16 @@ test('la gemme se pose dans le coin haut droit sans gêner les gestes ni ses voi
   for (const element of ['braise', 'eau', 'sable', 'neige', 'tenebres']) {
     assert.match(css, new RegExp(`\\.rpg-card__element-gemme--${element} \\{`), element);
   }
+});
+
+test('toute carte à face « Sablier » porte sa pièce d’or, création de deck comprise', () => {
+  const moderne = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
+  const debut = moderne.indexOf(':is(body, #carte-moderne) :has(> .rpg-face-moderne) .rpg-mana-cost.rpg-mana-cost--or {');
+  assert.notEqual(debut, -1, 'la pièce ne dépend plus d’une liste de surfaces');
+  assert.match(moderne.slice(debut, moderne.indexOf('}', debut)), /background: radial-gradient\([^;]*#eeb435/);
+  // La face de la collection et celle de l'atelier montrent le coût et l'élément.
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  const face = page.slice(page.indexOf('function CatalogueCardFace('), page.indexOf('function CombatActionIcon('));
+  assert.match(face, /<ManaCost carte=\{carte\}/);
+  assert.match(face, /<RpgElementCarte carte=\{carte\} \/>/);
 });

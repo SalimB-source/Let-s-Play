@@ -10,7 +10,7 @@ export function elementsDeCarte(carte) {
 }
 
 /**
- * L'élément d'une créature posée sur le plateau : une gemme par couleur dans le
+ * L'élément d'une carte, sur toutes ses faces : une gemme par couleur dans le
  * coin haut droit, en face de la pièce du coût. L'emblème est celui de la jauge
  * de mana et des boîtiers (`rpgEmblemes.jsx`) : Braise, Eau, Sable, Neige ou
  * Ténèbres se reconnaissent sans survoler la carte. Une hybride porte ses deux

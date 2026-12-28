@@ -1,6 +1,7 @@
 import RpgCardRules from './RpgCardRules.jsx';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
+import RpgElementCarte from './RpgElementCarte.jsx';
 import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cardById } from './rpgCards.js';
@@ -158,7 +159,7 @@ function ApercuAscension({ carte, selection, consultation, disponible, duel, Hov
     <div className="rpg-card-peek__panel">
       {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" motsClesSeuls
         complement={notes.length > 0 && <aside className="moba__rule-note" aria-label="Adaptations MOBA"><strong>Règles MOBA — remplacent le texte imprimé si différent</strong>{notes.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={note} /> : <p key={note}>{note}</p>)}</aside>} />
-        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
+        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /><RpgElementCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
     </div>
     {!consultation && <div className="rpg-card-peek__pied">
       <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>
@@ -253,7 +254,7 @@ export default function ReserveAscension({ duel, cote, selection, onClose, onInv
           const entite = { ...c, id: `reserve-${cote}-${c.id}`, carteId: c.id, pv: c.def, pvMax: c.def, ready: false };
           return <div role="listitem" key={c.id} className={`rpg-ascension-reserve-item${prete ? ' is-ready' : ''}`}>
             {TableCard ? <TableCard entite={entite} cote={cote === 'joueur' ? 'joueur' : 'ennemi'} reserveAscension onClick={ouvrir} />
-              : <button type="button" className="rpg-ascension-card-fallback" data-ascension-reserve-card={c.id} aria-label={`Voir l’aperçu de ${c.name}`} onClick={ouvrir}><img src={cardArt(c.id)} alt="" /><RpgCadreCarte carte={c} /><span className="rpg-ascension-card-fallback-stats">⚔ {c.atk} · ◆ {c.def}</span></button>}
+              : <button type="button" className="rpg-ascension-card-fallback" data-ascension-reserve-card={c.id} aria-label={`Voir l’aperçu de ${c.name}`} onClick={ouvrir}><img src={cardArt(c.id)} alt="" /><RpgCadreCarte carte={c} /><RpgElementCarte carte={c} /><span className="rpg-ascension-card-fallback-stats">⚔ {c.atk} · ◆ {c.def}</span></button>}
             <div className="rpg-ascension-reserve-info">
               <span className="rpg-ascension-reserve-name">{c.name}</span>
               <span className="rpg-ascension-reserve-status">{consultation ? 'Voir l’aperçu' : prete ? '✦ Invocable' : 'Conditions à réunir'}</span>
