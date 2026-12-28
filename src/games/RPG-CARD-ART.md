@@ -2240,3 +2240,16 @@ Chevalier-chien à son arrivée ou par son effet activé.
 ### Vieille tortue des salines
 
 `vieille-tortue-des-salines.jpg` montre une vieille tortue humanoïde, chevalier calme et vigilant, devant un ancien passage des salines. Son carapace ivoire est incrustée de sel et de cristaux bleu pâle ; elle porte un bouclier rond et une hache, tandis que les montagnes de sel et la lumière de fin de journée cadrent sa silhouette. Plein art vertical optimisé en JPEG 768 × 960 ; révision de cache `vieille-tortue-sagesse-sel-v1`. La Cuirasse de sel reste une carte d’équipement distincte et n’est pas attachée automatiquement.
+
+## Professeure du Temps — illustration dédiée
+
+`public/cards/professeure-du-temps.jpg` représente une professeure de magie
+aux lunettes noires et aux cheveux grisonnants, en robe sombre doublée de
+prune, avec baguette, grimoire et sablier dans une salle de cours gothique.
+Illustration générée à partir de la photographie de référence fournie par
+l’utilisateur ; il s’agit d’une recréation, pas de l’ancienne image retrouvée.
+La photo de référence n’est pas ajoutée au dépôt.
+
+Le JPEG est livré en 768 × 960, sans cadre ni texte. La révision
+`professeure-sorciere-v1` dans `rpgCardArt.js` renouvelle le cache sur toutes
+les surfaces de jeu. Aucun effet, coût ou statistique de la carte n’est modifié.

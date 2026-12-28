@@ -101,6 +101,7 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  'professeure-du-temps': 'professeure-sorciere-v1',
   'dragon-des-profondeurs': 'abysses-dragon-v1',
   'sentinelle-des-sables-niveau-2': 'sentinelle-evolution-v1',
   'sentinelle-des-sables-niveau-3': 'sentinelle-refonte-face-v13',
