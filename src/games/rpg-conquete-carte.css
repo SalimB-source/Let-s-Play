@@ -76,8 +76,7 @@
 .rpg-atlas-fiche__suivi { flex: none; margin-top: auto; padding-top: 12px; }
 .rpg-atlas-fiche__progression { display: flex; justify-content: space-between; margin-bottom: 7px; font: 500 clamp(13px, 1vw, 15px)/1.3 system-ui; }
 .rpg-atlas-fiche .rpg-atlas-barre i { height: 6px; }
-.rpg-atlas-fiche__butin, .rpg-atlas-fiche__verrou { margin: clamp(8px, 1.8vh, 18px) 0; color: #ecd09a; font: 500 clamp(13px, 1vw, 15px)/1.35 system-ui; }
-.rpg-atlas-fiche__verrou { color: #d0c8b8; }
+.rpg-atlas-fiche__butin { margin: clamp(8px, 1.8vh, 18px) 0; color: #ecd09a; font: 500 clamp(13px, 1vw, 15px)/1.35 system-ui; }
 .rpg-atlas-fiche__jouer { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #efdaa3; border-radius: 6px; background: linear-gradient(110deg, #ead29d, #c7a765); color: #272319; }
 .rpg-atlas .rpg-atlas-fiche__jouer { font: 650 clamp(14px, 1.15vw, 17px)/1.2 system-ui; }
 .rpg-atlas-fiche__jouer:disabled { border-color: #60726e; background: #24322f; color: #b2bfba; }

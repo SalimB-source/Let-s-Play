@@ -1,4 +1,5 @@
 import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { objetDeTour, tourOuverteParObjets } from './rpgObjetsTours.js';
 import { gardienDeLEnquete, optionDuChoixTour } from './rpgEnqueteTours.js';
 
 /**
@@ -59,7 +60,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     ]),
   scene('atlas-02-sommet', 2, 'tour-du-souk', 'sommet', 'souk-4',
     'La route en boucle', 'Tour du Souk · Le grand marché',
-    'La Reine ouvre son registre. La Dérive a replié cette route en boucle. Elle l’a su la première et n’a rien dit : chaque passage de la caisse payait l’Ogre des dettes. Sous le registre, une carte montre le prochain chemin, vers le désert.',
+    'La Reine ouvre son registre. La Dérive a replié cette route en boucle. Elle l’a su la première et n’a rien dit : chaque passage de la caisse payait l’Ogre des dettes. Sous le registre, une carte montre deux chemins : l’un va vers le désert, l’autre sous la mer.',
     [
       { interlocuteur: 'La Reine des étals', texte: 'Si j’avais parlé, l’Ogre aurait pris tous les étals.' },
       { interlocuteur: 'Vous', texte: 'Et les voyageurs perdus sur cette route ?' },
@@ -72,7 +73,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     [{ interlocuteur: 'Le Dernier Fennec', texte: 'Les mêmes traces reviennent toujours. Ne perds pas le chemin de vue.' }]),
   scene('atlas-03-sommet', 3, 'tour-des-sables', 'sommet', 'sables-3',
     'La route qui recommence', 'Tour des Sables · Le Zénith',
-    'L’Horloger du Zénith compare la carte et son cadran. À la même heure, la route revient à son point de départ. Ce n’est pas le temps qui recule : les chemins changent de place. Une vieille carte indique un passage sous la mer.',
+    'L’Horloger du Zénith compare la carte et son cadran. À la même heure, la route revient à son point de départ. Ce n’est pas le temps qui recule : les chemins changent de place. Une vieille carte montre où le marcheur allait ensuite : chez les Corsaires, par un passage sous la mer.',
     [{ interlocuteur: 'L’Horloger du Zénith', texte: 'Le cadran ne remonte pas le temps. Il montre quand la route bouge. Le marcheur l’avait compris avant tout le monde.' }]),
 
   scene('atlas-04-entree', 4, 'tour-des-abysses', 'entree', 'abysses-1',
@@ -81,7 +82,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     [{ interlocuteur: 'Le Pêcheur de perles', texte: 'Cette carte peut nous conduire jusqu’à l’autre rive.' }]),
   scene('atlas-04-sommet', 4, 'tour-des-abysses', 'sommet', 'abysses-4',
     'La cloche du port', 'Tour des Abysses · L’abîme',
-    'Le Dévoreur de l’abîme vous rend la carte. C’est lui qui sonne la cloche du port englouti, pour prévenir les bateaux quand la mer se referme. À marée basse, le passage mène chez les Corsaires. Vous savez maintenant comment rejoindre l’autre rive.',
+    'Le Dévoreur de l’abîme vous rend la carte. C’est lui qui sonne la cloche du port englouti, pour prévenir les bateaux quand la mer se referme. À marée basse, le passage mène chez les Corsaires. Pour ne pas s’y perdre, il faut aussi savoir à quelle heure les routes bougent.',
     [{ interlocuteur: 'Le Dévoreur de l’abîme', texte: 'Le passage est sûr à marée basse. La carte n’est pas perdue.' }]),
 
   scene('atlas-05-entree', 5, 'tour-des-corsaires', 'entree', 'corsaires-1',
@@ -99,7 +100,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     [{ interlocuteur: 'La Valkyrie du fjord', texte: 'Nous avons fermé les routes pour un seul hiver. Demandez au Maître pourquoi la porte est encore close.' }]),
   scene('atlas-06-sommet', 6, 'tour-du-fjord', 'sommet', 'fjord-4',
     'La machine du Fjord', 'Tour du Fjord · Le sommet des Neuf Hivers',
-    'Le Maître des Neuf Hivers vous explique le pacte. Les gardiens ont utilisé le Sablier pour éloigner les terres. La machine devait s’arrêter après un hiver, mais elle a continué. Le jour de rouvrir la porte, il a eu peur. Les instructions ont été gravées dans la Tour du Soleil rouge.',
+    'Le Maître des Neuf Hivers vous explique le pacte. Les gardiens ont utilisé le Sablier pour éloigner les terres. La machine devait s’arrêter après un hiver, mais elle a continué. Le jour de rouvrir la porte, il a eu peur. Les instructions ont été gravées dans la Tour du Soleil rouge. Les premières cartes, elles, dorment à la Nécropole.',
     [{ interlocuteur: 'Le Maître des Neuf Hivers', texte: 'Nous avons gagné du temps. Nous n’avons pas su arrêter le Sablier.' }]),
 
   scene('atlas-07-entree', 7, 'tour-du-soleil-rouge', 'entree', 'soleil-1',
@@ -108,7 +109,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     [{ interlocuteur: 'Le Kenshi du torii', texte: 'Une route doit pouvoir changer si elle n’est plus sûre.' }]),
   scene('atlas-07-sommet', 7, 'tour-du-soleil-rouge', 'sommet', 'soleil-4',
     'Deux chemins sûrs', 'Tour du Soleil rouge · Le Mont Ardent',
-    'Le Daimyō lit les instructions sous la cendre. Elles montrent deux chemins possibles entre les mêmes terres. La machine peut donc laisser un choix au lieu de fermer toutes les routes. Les premières cartes sont conservées dans la Nécropole.',
+    'Le Daimyō lit les instructions sous la cendre. Elles montrent deux chemins possibles entre les mêmes terres. La machine peut donc laisser un choix au lieu de fermer toutes les routes. Celui qui a gravé ces lignes n’a pas signé. Les archives du Corbeau gardent peut-être son nom.',
     [{ interlocuteur: 'Le Daimyō du Soleil rouge', texte: 'J’avais peur d’avoir deux chemins. J’aurais dû avoir peur de n’en avoir qu’un.' }]),
 
   scene('atlas-08-entree', 8, 'tour-de-la-necropole', 'entree', 'necropole-1',
@@ -172,28 +173,26 @@ function tourEstTerminee(tour, gagnees) {
   return tour.etages.length > 0 && tour.etages.every((etage) => gagnees.has(etage.id));
 }
 
-function tourEstOuverte(tourId, progression, gagnees) {
-  const entree = toursParId.get(tourId);
-  if (!entree) return false;
-  const { tour, index } = entree;
-  if (tourEstTerminee(tour, gagnees)) return true;
-  const requisId = tour.deblocage?.tour;
-  if (requisId) {
-    const requis = toursParId.get(requisId)?.tour;
-    return Boolean(requis && tourEstTerminee(requis, gagnees));
-  }
-  if (index === 0) return true;
-  const precedente = RPG_STORY_TOURS[index - 1];
-  return Boolean(precedente && tourEstTerminee(precedente, gagnees));
-}
-
 export function conqueteSceneEstDisponible(scene, progression) {
   if (!scene) return false;
   const gagnees = etagesVaincus(progression);
   const tour = toursParId.get(scene.tourId)?.tour;
   if (!tour) return false;
-  if (scene.moment === 'entree') return tourEstOuverte(scene.tourId, progression, gagnees);
+  if (scene.moment === 'entree') return tourOuverteParObjets(scene.tourId, [...gagnees]);
   return tourEstTerminee(tour, gagnees);
+}
+
+/** Les scènes à lire avant celle-ci : l'entrée avant le sommet, et le sommet
+ * de chaque tour dont l'objet ouvre l'entrée. Aux carrefours, l'ordre est libre. */
+function scenesPrealables(scene) {
+  return RPG_CONQUETE_RECIT_SCENES.filter((autre) => (scene.moment === 'entree'
+    ? autre.moment === 'sommet' && objetDeTour(scene.tourId)?.requiert.includes(autre.tourId)
+    : autre.moment === 'entree' && autre.tourId === scene.tourId));
+}
+
+function sceneEstLisible(scene, lues, progression) {
+  return !lues.includes(scene.id) && conqueteSceneEstDisponible(scene, progression)
+    && scenesPrealables(scene).every((autre) => lues.includes(autre.id));
 }
 
 export function conqueteRecitVide() {
@@ -201,7 +200,7 @@ export function conqueteRecitVide() {
 }
 
 /**
- * Ne conserve que le préfixe narratif cohérent : une sauvegarde trafiquée ne
+ * Ne conserve que les scènes dont tout le début a été lu : une sauvegarde trafiquée ne
  * peut pas révéler un dénouement sans avoir lu les scènes et conquis les tours.
  */
 export function normaliserRecitConquete(value, progression = {}) {
@@ -210,10 +209,10 @@ export function normaliserRecitConquete(value, progression = {}) {
   const etatParScene = { ...progression, etagesVaincus: [...gagnees] };
   const scenesVues = [];
   for (const entree of RPG_CONQUETE_RECIT_SCENES) {
-    if (!demandees.has(entree.id) || !conqueteSceneEstDisponible(entree, etatParScene)) break;
+    if (!demandees.has(entree.id) || !sceneEstLisible(entree, scenesVues, etatParScene)) continue;
     if (entree.choixFinal) {
       const choix = entree.choixFinal.options.some((option) => option.id === value?.choixFin) ? value.choixFin : null;
-      if (!choix) break;
+      if (!choix) continue;
     }
     scenesVues.push(entree.id);
   }
@@ -257,39 +256,35 @@ export function sceneConqueteParId(id) {
   return scenesParId.get(id) ?? null;
 }
 
-export function prochaineSceneConquete(progression) {
-  const recit = normaliserRecitConquete(progression?.recitConquete, progression);
-  const suivante = RPG_CONQUETE_RECIT_SCENES[recit.scenesVues.length] ?? null;
-  return conqueteSceneEstDisponible(suivante, progression) ? suivante : null;
+/** La prochaine scène lisible, dans cette tour seulement si `tourId` est donné. */
+export function prochaineSceneConquete(progression, tourId = null) {
+  const { scenesVues } = normaliserRecitConquete(progression?.recitConquete, progression);
+  return RPG_CONQUETE_RECIT_SCENES.find((entree) => (!tourId || entree.tourId === tourId)
+    && sceneEstLisible(entree, scenesVues, progression)) ?? null;
 }
 
-export function sceneVerrouilleeConquete(progression) {
-  const recit = normaliserRecitConquete(progression?.recitConquete, progression);
-  return RPG_CONQUETE_RECIT_SCENES[recit.scenesVues.length] ?? null;
-}
-
-/** Marque le prochain fragment comme lu, ou clôt le récit avec un choix valide. */
+/** Marque un fragment lisible comme lu, ou clôt le récit avec un choix valide. */
 export function lireSceneConquete(progression, sceneId, choixFin = null) {
   const recit = normaliserRecitConquete(progression?.recitConquete, progression);
-  const suivante = RPG_CONQUETE_RECIT_SCENES[recit.scenesVues.length] ?? null;
-  if (!suivante || suivante.id !== sceneId || !conqueteSceneEstDisponible(suivante, progression)) return recit;
+  const suivante = sceneConqueteParId(sceneId);
+  if (!suivante || !sceneEstLisible(suivante, recit.scenesVues, progression)) return recit;
   if (suivante.choixFinal && !suivante.choixFinal.options.some((option) => option.id === choixFin)) return recit;
   return {
     ...recit,
-    scenesVues: [...recit.scenesVues, suivante.id],
+    scenesVues: RPG_CONQUETE_RECIT_SCENES.map(({ id }) => id).filter((id) => id === sceneId || recit.scenesVues.includes(id)),
     choixFin: suivante.choixFinal ? choixFin : recit.choixFin,
   };
 }
 
 export function resumeRecitConquete(progression) {
   const recit = normaliserRecitConquete(progression?.recitConquete, progression);
-  const suivante = RPG_CONQUETE_RECIT_SCENES[recit.scenesVues.length] ?? null;
+  const lisible = prochaineSceneConquete(progression);
   return {
     lues: recit.scenesVues.length,
     total: RPG_CONQUETE_RECIT_SCENES.length,
     terminee: recit.scenesVues.length === RPG_CONQUETE_RECIT_SCENES.length && Boolean(recit.choixFin),
-    prochaine: suivante,
-    disponible: conqueteSceneEstDisponible(suivante, progression),
+    prochaine: lisible ?? RPG_CONQUETE_RECIT_SCENES.find(({ id }) => !recit.scenesVues.includes(id)) ?? null,
+    disponible: Boolean(lisible),
     choixFin: recit.choixFin,
   };
 }
@@ -297,11 +292,10 @@ export function resumeRecitConquete(progression) {
 export function fusionnerRecitsConquete(local, distant, progression) {
   const localNormalise = normaliserRecitConquete(local, progression);
   const distantNormalise = normaliserRecitConquete(distant, progression);
-  const principal = localNormalise.scenesVues.length >= distantNormalise.scenesVues.length
-    ? localNormalise : distantNormalise;
   const choixFin = localNormalise.choixFin ?? distantNormalise.choixFin;
   return normaliserRecitConquete({
-    ...principal,
+    // Deux appareils ont pu prendre chacun une route différente.
+    scenesVues: [...localNormalise.scenesVues, ...distantNormalise.scenesVues],
     choixFin,
     choixTours: { ...distantNormalise.choixTours, ...localNormalise.choixTours },
     gardiensVus: [...distantNormalise.gardiensVus, ...localNormalise.gardiensVus],

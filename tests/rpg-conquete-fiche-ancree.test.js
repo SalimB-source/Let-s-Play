@@ -47,7 +47,7 @@ test('Conquête : la fiche reste fixée à côté de la carte et suit la tour ch
     assert.equal(document.querySelector('.rpg-atlas-fiche'), fiche, 'la fiche garde sa place');
     assert.equal(fiche.dataset.tourFiche, autre.id);
     assert.equal(fiche.querySelector('h3').textContent, autre.nom);
-    assert.match(fiche.querySelector('.rpg-atlas-fiche__verrou').textContent, new RegExp(tour.nom));
+    assert.equal(fiche.querySelector('[data-objet-requis]').dataset.objetRequis, 'lampe', 'la tour fermée montre l’objet qui manque');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();
