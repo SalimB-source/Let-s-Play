@@ -10,7 +10,7 @@ import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
 import {
   RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif,
-  rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
+  rpgEtalEpuise, rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
 } from './rpgEtal.js';
 import { rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { regleDuDuel, regleSemaineParId } from './rpgReglesSemaine.js';
@@ -918,9 +918,9 @@ export function rpgPiocher(duel, cote) {
 }
 
 /** Tire une carte du paquet pour l'étal, selon son niveau. */
-function tirerCarteEtal(duel, cote, depasser = false) {
+function tirerCarteEtal(duel, cote) {
   const camp = duel[cote];
-  const index = rpgTirerIndexEtal(camp.deck, rpgNiveauEtal(camp), hasardParDuel.get(duel) ?? Math.random, depasser);
+  const index = rpgTirerIndexEtal(camp.deck, rpgNiveauEtal(camp), hasardParDuel.get(duel) ?? Math.random);
   if (index < 0) return null;
   const [carteId] = camp.deck.splice(index, 1);
   camp.main.push(carteId);
@@ -930,13 +930,13 @@ function tirerCarteEtal(duel, cote, depasser = false) {
 
 /** Remplit l'étal jusqu'à `taille`. Les cartes `sortantes` retournent sous le
  * paquet : elles ne reviennent en vente que si lui n'a plus rien aux coûts du
- * niveau. Une carte trop chère pour le niveau n'arrive qu'en dernier recours. */
+ * niveau. Sans carte à ces coûts, les places restent vides. */
 function remplirEtal(duel, cote, taille, sortantes = []) {
   const { main, deck } = duel[cote];
   while (main.length < taille && tirerCarteEtal(duel, cote));
   // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
   deck.unshift(...sortantes);
-  while (main.length < taille && tirerCarteEtal(duel, cote, true));
+  while (main.length < taille && tirerCarteEtal(duel, cote));
 }
 
 /**
@@ -7855,6 +7855,7 @@ export function rpgRefusRenouvelerEtal(duel, cote = 'joueur') {
   const camp = duel[cote];
   if (camp.etalRenouvele) return 'etal-renouvele';
   if (!(camp.deck?.length || camp.deckCount)) return 'paquet-vide';
+  if (rpgEtalEpuise(camp)) return 'etal-epuise';
   if ((camp.or ?? 0) < RPG_ETAL_PRIX_RENOUVELLEMENT) return 'or';
   return null;
 }
@@ -7911,6 +7912,8 @@ export function rpgAmeliorerEtal(duel, cote = 'joueur') {
 export function rpgAmeliorerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusAmeliorerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   const camp = duel[cote];
+  // Étal vide et paquet trop cher pour le niveau : sans amélioration, plus rien n'arrive.
+  if (!camp.main.length && rpgEtalEpuise(camp)) return rpgAmeliorerEtal(duel, cote);
   const prix = RPG_ETAL_PRIX_AMELIORATION;
   if (!rpgEtalSuivantUtile(camp)) return { ok: false, raison: 'inutile' };
   // Deux tours de revenu doivent suffire à payer la première carte favorisée.

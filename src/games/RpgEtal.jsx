@@ -12,8 +12,11 @@ const REFUS = {
   'moment-invalide': 'Attendez votre phase principale pour renouveler l’étal.',
   'etal-renouvele': 'Étal déjà renouvelé ce tour.',
   'paquet-vide': 'Votre paquet est vide.',
+  'etal-epuise': 'Votre paquet n’a plus de carte à ces coûts : améliorez l’étal.',
   or: 'Il vous manque 1 pièce d’or.',
 };
+/** Refus que le bouton annonce à la place de son prix. */
+const SANS_PRIX = { 'etal-renouvele': 'Renouvelé', 'etal-epuise': 'Épuisé' };
 export const rpgTexteRefusEtal = (raison) => REFUS[raison] ?? 'Renouvellement impossible pour le moment.';
 
 /** Les lanternes de l'enseigne : une par niveau, allumées jusqu'au niveau atteint. */
@@ -59,8 +62,8 @@ export function RpgEtalRenouveler({ niveau = 1, refus = null, onClick }) {
     aria-disabled={refus ? true : undefined} aria-label={`Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or : coûts 1 à ${coutMax}`}
     aria-description={refus ? rpgTexteRefusEtal(refus) : undefined}
     title={refus ? rpgTexteRefusEtal(refus) : 'Remplacer toutes les cartes de l’étal, une fois par tour'} onClick={onClick}>
-    <span><span className="rpg-etal__nom">{refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}</span><small><i>Coûts </i>1 à {coutMax}</small></span>
-    {refus !== 'etal-renouvele' && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
+    <span><span className="rpg-etal__nom">{SANS_PRIX[refus] ?? 'Renouveler'}</span><small><i>Coûts </i>1 à {coutMax}</small></span>
+    {!SANS_PRIX[refus] && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
   </button>;
 }
 

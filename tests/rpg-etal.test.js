@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgDemarrerManaEssai, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA } from '../src/games/rpgDuel.js';
-import { RPG_ETAL_TAILLE, rpgTailleEtal, rpgTirerIndexEtal } from '../src/games/rpgEtal.js';
+import { RPG_ETAL_NIVEAUX, RPG_ETAL_TAILLE, rpgTailleEtal, rpgTirerIndexEtal } from '../src/games/rpgEtal.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -249,10 +249,24 @@ test('amélioration refusée sans or, hors de son tour ou au niveau maximal', ()
   assert.equal(duel.joueur.or, 5);
 });
 
-test('un deck sans carte bon marché n’ouvre pas sur un étal vide : ses moins chères arrivent', () => {
+test('limite stricte : sans carte à ces coûts, l’étal reste vide jusqu’à l’amélioration', () => {
   const cher = [...Array(6).fill('lion-des-salines'), ...Array(14).fill('chevalier-dragon-des-salines')];
-  const duel = partie({ joueurDeck: cher });
-  assert.deepEqual(duel.joueur.main, Array(4).fill('lion-des-salines'));
+  const duel = partie({ joueurDeck: cher, sorcierDeck: cher });
+  assert.deepEqual(duel.joueur.main, []);
+  duel.joueur.or = 9;
+  assert.equal(rpgRefusRenouvelerEtal(duel, 'joueur'), 'etal-epuise');
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, false);
+  assert.equal(duel.joueur.or, 9, 'rien n’est payé pour un étal qui resterait vide');
+  while (rpgAmeliorerEtal(duel, 'joueur').ok) assert.ok(coutMax(duel.joueur.main) <= RPG_ETAL_NIVEAUX[duel.joueur.etalNiveau - 1].coutMax);
+  assert.equal(duel.joueur.main.length, 4);
+  duel.tour = 'sorcier';
+  duel.sorcier.or = 2;
+  assert.equal(rpgAmeliorerEtalIA(duel).ok, true, 'l’adversaire ne reste pas bloqué');
+});
+
+test('limite stricte : il ne reste qu’une carte à ces coûts, elle est seule en vente', () => {
+  const duel = partie({ joueurDeck: ['tislit-des-aures', ...Array(19).fill('chevalier-dragon-des-salines')] });
+  assert.deepEqual(duel.joueur.main, ['tislit-des-aures']);
 });
 
 test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’étal', () => {
