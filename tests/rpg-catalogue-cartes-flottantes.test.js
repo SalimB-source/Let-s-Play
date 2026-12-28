@@ -49,7 +49,7 @@ test('le vrai coût en or reste ancré sur l’illustration après chargement de
 });
 
 
-test('le format 4:5 du catalogue ne dépend pas de la hauteur native des illustrations', () => {
+test('le format 3:4 du catalogue ne dépend pas de la hauteur native des illustrations', () => {
   const css = lire('rpg-battle.css');
   const fixture = ['creature', 'magie', 'terrain', 'arme', 'site'].map((type, i) => `
     <article class="rpg-card-catalogue__card rpg-card-catalogue__card--${type}${i % 2 ? ' is-locked' : ''}">
@@ -59,7 +59,7 @@ test('le format 4:5 du catalogue ne dépend pas de la hauteur native des illustr
   try {
     for (const face of dom.window.document.querySelectorAll('.rpg-card-catalogue__art')) {
       const style = dom.window.getComputedStyle(face);
-      assert.equal(style.aspectRatio, '4 / 5');
+      assert.equal(style.aspectRatio, '3 / 4');
       assert.equal(style.boxSizing, 'border-box');
       assert.equal(style.width, '100%');
       assert.equal(parseFloat(style.minHeight), 0);

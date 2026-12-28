@@ -10,7 +10,8 @@ const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0
 /** Les repères d'une carte imprimée, à poser sur son illustration dans toute
  * vignette ou carte révélée : la même face qu'en main et sur la table. La
  * vignette est décorative, le nom et les règles se lisent à côté.
- * `haute` et `chrome` donnent la carte agrandie des aperçus. */
+ * `haute` : la carte est assez grande pour être lue, elle prend le 3:4.
+ * `chrome` : le cadre chromé des aperçus, pour une mythique. */
 export default function RpgFaceCarte({ carte, rechargeToursRestants, activationIndisponible = false, haute = false, chrome = false }) {
   if (!carte?.kind) return null;
   const creature = carte.kind === 'creature' || carte.kind === 'hero';
