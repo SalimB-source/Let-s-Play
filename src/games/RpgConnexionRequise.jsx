@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../auth/AuthContext';
 import { LoginForm } from './RpgDesktopLogin';
 import RpgAccueilInvite from './RpgAccueilInvite.jsx';
+import RpgAssetsJeu from './RpgAssetsJeu.jsx';
 import { InviteSablierContext, inviteDejaVenu, noterInvite, oublierInvite } from './inviteSablier.js';
 import { ecouterPlantages, mesurer } from './sablierMesure.js';
 
@@ -18,6 +19,17 @@ const dejaInstalle = () => typeof window !== 'undefined' && Boolean(window.letsP
  * reste obligatoire.
  */
 export default function RpgConnexionRequise({ children, invite = false }) {
+  return (
+    <>
+      {/* Versions PC et Android : les fichiers du jeu se téléchargent dès
+          l'ouverture, sans attendre l'accueil ni la connexion. */}
+      <RpgAssetsJeu />
+      <PorteDuSablier invite={invite}>{children}</PorteDuSablier>
+    </>
+  );
+}
+
+function PorteDuSablier({ children, invite }) {
   const auth = useContext(AuthContext);
   const attente = !auth || auth.loading;
   const connecte = Boolean(auth?.session?.user);
