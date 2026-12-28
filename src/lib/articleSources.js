@@ -170,6 +170,12 @@ const officialDomains = [
   // organisateur des StarSeries de Counter-Strike 2, qui y publie ses
   // annonces, formats et dotations ; aucun contenu utilisateur.
   'starladder.com',
+  // 28 décembre 2026 : esportsnationscup.com est le site officiel de
+  // l'Esports Nations Cup, édité par l'Esports Foundation, qui y publie ses
+  // annonces de compétitions ; samsung.com est le site du groupe Samsung, dont
+  // news.samsung.com héberge la Samsung Global Newsroom. Aucun contenu
+  // utilisateur sur l'un ou l'autre.
+  'esportsnationscup.com', 'samsung.com',
 ];
 
 export function officialSourceUrl(value) {

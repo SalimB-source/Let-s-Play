@@ -119,6 +119,32 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 28 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Les pages officielles de Nintendo
+  // (ygd2eLVMoAo), de l'ENC (EIYvYV0Jl0o) et de Samsung (4LTI-rGQ5cU) intègrent
+  // des vidéos YouTube, et le teaser de Bridgerton est hébergé sur Tudum, mais
+  // aucune chaîne n'a pu être contrôlée (oEmbed refusé) le 28.12.2026 : aucun
+  // identifiant non vérifié n'est intégré.
+  "nintendo-today-mise-a-jour-5-0-24-decembre": {
+    label: "NINTENDO TODAY! · VERSION 5.0", meta: "NINTENDO · APPLICATION MOBILE",
+    pending: "Note interne : la page de Nintendo intègre une vidéo (ygd2eLVMoAo) dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Nintendo.",
+  },
+  "esports/roblox-rivals-esports-nations-cup-2027": {
+    label: "RIVALS · ESPORTS NATIONS CUP", meta: "ESPORTS FOUNDATION · ROBLOX",
+    pending: "Note interne : l’annonce de l’ENC intègre une vidéo (EIYvYV0Jl0o) dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de l’Esports Nations Cup.",
+  },
+  "cinema/bridgerton-saison-5-13-mai-2027": {
+    label: "BRIDGERTON · SAISON 5", meta: "NETFLIX · SHONDALAND",
+    pending: "Note interne : le teaser est hébergé sur Tudum ; aucun identifiant YouTube n’a pu être contrôlé (oEmbed) pour cette édition.",
+    credit: "Photo officielle de Netflix.",
+  },
+  "tech/samsung-first-look-2027-ces-4-janvier": {
+    label: "SAMSUNG · THE FIRST LOOK 2027", meta: "SAMSUNG · CES 2027",
+    pending: "Note interne : le communiqué de Samsung intègre le teaser (4LTI-rGQ5cU), dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Samsung.",
+  },
   // ---- Édition du 27 décembre 2026 -----------------------------------------
   // Notes internes (jamais affichées). Le dossier de Xbox Wire et l'annonce de
   // StarLadder n'intègrent pas de vidéo YouTube. Des bandes-annonces de

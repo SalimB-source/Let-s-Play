@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY!",
+    "accent": "UPDATED TO 5.0.",
+    "dek": "On 24 December Nintendo updated its Nintendo Today! app: version 5.0 now sorts its content into five categories, including series and collections that everyone can follow according to their tastes.",
+    "imageAlt": "Official Nintendo visual presenting version 5.0 of the Nintendo Today! app.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS",
+    "accent": "JOINS THE ENC 2027.",
+    "dek": "The Esports Foundation is teaming up with Roblox to add RIVALS to the Esports Nations Cup 2027: 32 players, each representing their country, will compete for 250,000 dollars on 7 November 2027 in Riyadh.",
+    "imageAlt": "Official Esports Nations Cup visual announcing the arrival of RIVALS, a shooter on Roblox, in the 2027 line-up.",
+    "category": "ESPORTS · ENC 2027",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5",
+    "accent": "ON 13 MAY 2027.",
+    "dek": "On 25 December Netflix set the date for season 5 of Bridgerton: all eight episodes will arrive together on 13 May 2027. Francesca, played by Hannah Dodd, and Michaela, played by Masali Baduza, are its heroines.",
+    "imageAlt": "Official photo from Bridgerton season 5: women try on dresses in a period fitting room.",
+    "category": "SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG",
+    "accent": "TEASES ITS 2027 TVS.",
+    "dek": "On 21 December Samsung published the teaser for The First Look 2027, the press conference it will hold on 4 January in Las Vegas ahead of CES: the group will present its new TV line-up there, under the theme “The Next Era of TV Begins”.",
+    "imageAlt": "Official Samsung visual for the teaser of The First Look 2027, its TV showcase ahead of CES 2027.",
+    "category": "TECH · SAMSUNG",
+    "readTime": "3 MIN READ"
+  },
   "/news/xbox-creations-joueurs-impossibles-22-decembre": {
     "title": "XBOX",
     "accent": "CELEBRATES ITS CREATORS.",

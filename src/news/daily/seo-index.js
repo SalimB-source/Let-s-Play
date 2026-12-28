@@ -1703,5 +1703,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-27",
     "section": "Actualités tech"
+  },
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY! VERSION 5.0. — Let’s Play",
+    "description": "Nintendo a mis à jour le 24 décembre son application Nintendo Today! : la version 5.0 range désormais ses contenus en cinq catégories, dont des séries et des collections que chacun peut suivre selon ses goûts.",
+    "image": "https://assets.nintendo.com/image/upload/q_auto/f_auto/c_fill,w_813/dpr_2.0/ncom/en_US/articles/2026/nintendo-today-app-update-brings-new-ways-to-categorize-and-follow-your-interests/Nintnedo-Today-V5",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS REJOINT L’ENC 2027. — Let’s Play",
+    "description": "L’Esports Foundation s’associe à Roblox pour ajouter RIVALS à l’Esports Nations Cup 2027 : 32 joueurs, chacun sous les couleurs de son pays, se disputeront 250 000 dollars le 7 novembre 2027 à Riyad.",
+    "image": "https://d30fi9kdqxg7ko.cloudfront.net/roblox_editorial_thumbnail_1cdb34d4bb.png",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5 LE 13 MAI 2027. — Let’s Play",
+    "description": "Netflix a fixé le 25 décembre la date de la saison 5 de Bridgerton : les huit épisodes arriveront ensemble le 13 mai 2027. Francesca, jouée par Hannah Dodd, et Michaela, incarnée par Masali Baduza, en sont les héroïnes.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQWdB6SzngGaYN_S8DoTczhCyGpgNcwQmV64VGK2VBkS2z9ohGDPxfrdgsBqTrsU_MfRSVXA9IcorhBUDcTgTiIAg8TOpDP47AG1hMs0CbIHb6aGMPYaNaw1RrQuEW-fxYfo5GOL4NS-2NsEVRGo11vLfEsU.jpg?r=2ad",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG TEASE SES TV 2027. — Let’s Play",
+    "description": "Samsung a publié le 21 décembre le teaser de The First Look 2027, la conférence qu’il tiendra le 4 janvier à Las Vegas avant le CES : le groupe y présentera sa nouvelle gamme de téléviseurs, sur le thème « The Next Era of TV Begins ».",
+    "image": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/12/18164923/Samsung-TVs-and-Displays-CES-2027-The-First-Look-2027_main1.jpg",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités tech"
   }
 };

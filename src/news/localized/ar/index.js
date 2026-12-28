@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY!",
+    "accent": "الإصدار 5.0.",
+    "dek": "حدّثت Nintendo في 24 ديسمبر تطبيقها Nintendo Today!: يرتّب الإصدار 5.0 محتواه الآن في خمس فئات، من بينها سلاسل ومجموعات يمكن لكل مستخدم متابعتها حسب اهتماماته.",
+    "imageAlt": "صورة رسمية من Nintendo تقدّم الإصدار 5.0 من تطبيق Nintendo Today!.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS",
+    "accent": "تنضم إلى ENC 2027.",
+    "dek": "تتعاون Esports Foundation مع Roblox لإضافة RIVALS إلى كأس الأمم للرياضات الإلكترونية 2027: سيتنافس 32 لاعبًا، كلٌّ باسم بلده، على 250 ألف دولار في 7 نوفمبر 2027 بالرياض.",
+    "imageAlt": "صورة رسمية من كأس الأمم للرياضات الإلكترونية تعلن انضمام RIVALS، لعبة التصويب على Roblox، إلى برنامج 2027.",
+    "category": "رياضات إلكترونية · ENC 2027",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5",
+    "accent": "في 13 مايو 2027.",
+    "dek": "حدّدت Netflix في 25 ديسمبر موعد الموسم الخامس من Bridgerton: ستصدر الحلقات الثماني معًا في 13 مايو 2027. وبطلتاه فرانشيسكا، التي تؤديها Hannah Dodd، وميكايلا، التي تجسّدها Masali Baduza.",
+    "imageAlt": "صورة رسمية من الموسم الخامس لـBridgerton: نساء يجرّبن فساتين في غرفة قياس من تلك الحقبة.",
+    "category": "مسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG",
+    "accent": "تشوّق لتلفزيونات 2027.",
+    "dek": "نشرت Samsung في 21 ديسمبر الإعلان التشويقي لـThe First Look 2027، المؤتمر الذي ستعقده في 4 يناير بلاس فيغاس قبل معرض CES: ستقدّم فيه المجموعة تشكيلتها الجديدة من أجهزة التلفزيون تحت شعار «The Next Era of TV Begins».",
+    "imageAlt": "صورة رسمية من Samsung للإعلان التشويقي لـThe First Look 2027، عرضها لأجهزة التلفزيون قبل معرض CES 2027.",
+    "category": "تقنية · SAMSUNG",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/xbox-creations-joueurs-impossibles-22-decembre": {
     "title": "XBOX",
     "accent": "تحتفي بمبدعيها.",
