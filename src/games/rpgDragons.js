@@ -24,7 +24,7 @@ export const RPG_DRAGONS_CREATURES = [
     rapidite: true, clairvoyance: true, envol: true,
     activation: { nom: 'Déni des marées', cible: 'aucune', effet: { type: 'contresort', cible: 'carte' } },
     text: 'Rapidité. Clairvoyance. Envol.',
-    flavor: 'Il voit le sort avant que la vague ne se lève.',
+    flavor: 'Il voit la menace avant que la vague ne se lève.',
   },
   {
     id: 'dragon-des-profondeurs', name: 'Dragon des profondeurs', element: 'eau',

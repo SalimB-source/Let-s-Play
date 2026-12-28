@@ -24,13 +24,16 @@ for (const etat of [{}, { attaquee: true, ready: false }, { malInvocation: true 
   test(`contre direct sans préparation : ${JSON.stringify(etat)}`, () => {
     const d = partie(), e = placer(d, 'ombre-des-hauts-fonds');
     Object.assign(e, etat);
-    d.tour = 'sorcier'; d.sorcier.main = ['silence-decume'];
-    d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
+    d.tour = 'sorcier';
+    const source = placer(d, 'vampire-des-braises', 'sorcier');
+    const annonce = { cote: 'sorcier', carteId: source.carteId, entiteId: source.id, type: 'activation' };
+    d.effetCreatureEnAttente = { ...annonce }; d.fenetreReponse = true;
     assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(x => x.id), [e.id]);
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
-    assert.ok(d.sorcier.cimetiere.includes('silence-decume'));
+    assert.ok(d.sorcier.creatures.includes(source), 'la source reste en jeu');
+    assert.equal(d.effetCreatureEnAttente, null);
     assert.equal(e.activationUtiliseeMatch, true);
-    d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
+    d.effetCreatureEnAttente = { ...annonce }; d.fenetreReponse = true;
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, 'en recharge après utilisation');
   });
 }

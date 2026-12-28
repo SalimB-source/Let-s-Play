@@ -85,7 +85,7 @@ test('le plateau MOBA anime les deux camps, masque les cartes adverses et conser
     // Une recherche n'est pas une pioche ordinaire : le choix exact est visible
     // au joueur et la pagination signale où se trouve la nouvelle carte.
     duel.joueur.main = Array(6).fill('ashigaru-des-braises');
-    duel.joueur.deck = ['verglas', 'ressac'];
+    duel.joueur.deck = ['guetteur-du-beffroi', 'porteuse-de-cruches'];
     duel.mobaRechercheEnAttente = { cote: 'joueur', sourceCarteId: 'tiziri-du-djurdjura' };
     await render();
     const { rpgMobaResoudreRecherche } = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
@@ -94,21 +94,21 @@ test('le plateau MOBA anime les deux camps, masque les cartes adverses et conser
     await act(async () => document.querySelector('.moba__search-item button').click());
     const trouvee = document.querySelector('[data-moba-card-move="joueur-recherche"]');
     assert.ok(trouvee);
-    assert.match(trouvee.querySelector('.moba__card-flight-face').style.backgroundImage, /verglas/);
+    assert.match(trouvee.querySelector('.moba__card-flight-face').style.backgroundImage, /guetteur-du-beffroi/);
     assert.match(document.querySelector('.moba__hand-new-page').textContent, /page 2|p\. 2/);
     assert.equal(document.querySelector('[data-moba-received="recherche"]'), null, 'pas de faux surlignage sur la première page');
     await act(async () => document.querySelector('[aria-label="Page suivante de la main"]').click());
     assert.ok(document.querySelector('[data-moba-received="recherche"]'), 'la carte recherchée est signalée sur sa page');
 
     // Même trajet pour l'IA, mais jamais son illustration ni son nom dans le calque.
-    duel.sorcier.deck = ['verglas'];
+    duel.sorcier.deck = ['guetteur-du-beffroi'];
     duel.mobaRechercheEnAttente = { cote: 'sorcier', sourceCarteId: 'tiziri-du-djurdjura' };
-    assert.equal(rpgMobaResoudreRecherche(duel, 'sorcier', 'verglas').ok, true);
+    assert.equal(rpgMobaResoudreRecherche(duel, 'sorcier', 'guetteur-du-beffroi').ok, true);
     await render();
     const secret = document.querySelector('[data-moba-card-move="sorcier-recherche"]');
     assert.ok(secret);
     assert.equal(secret.querySelector('.moba__card-flight-face').style.backgroundImage, '');
-    assert.equal(secret.textContent.includes('verglas'), false);
+    assert.equal(secret.textContent.includes('guetteur-du-beffroi'), false);
   } finally {
     if (root) await act(async () => root.unmount());
     dom.window.Element.prototype.getBoundingClientRect = oldRect;

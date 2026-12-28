@@ -289,7 +289,12 @@ function texteActivationBase(carte) {
     return `${nom}${prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}.`;
   }
   if (effet?.type === 'contresort') {
-    const quoi = effet.cible === 'sort-ou-effet-creature' ? 'un sort ou un effet de créature adverse qui cible spécifiquement cette créature (hors effets de zone)' : effet.cible === 'sort-ou-activation' ? 'un sort ou un effet activé adverse annoncé' : effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
+    // Les clés mixtes restent comprises pour les anciennes parties ; les
+    // créatures actuelles n'annoncent plus de cartes de sort jouables.
+    const creature = ['creature', 'hero'].includes(carte.kind);
+    const quoi = (effet.cible === 'activation' || (creature && effet.cible === 'sort-ou-activation')) ? 'un effet activé adverse annoncé'
+      : (effet.cible === 'effet-creature' || (creature && effet.cible === 'sort-ou-effet-creature')) && effet.cibleSoiSeulement ? 'un effet de créature adverse qui cible spécifiquement cette créature (hors effets de zone)'
+      : effet.cible === 'sort-ou-effet-creature' ? 'un sort ou un effet de créature adverse qui cible spécifiquement cette créature (hors effets de zone)' : effet.cible === 'sort-ou-activation' ? 'un sort ou un effet activé adverse annoncé' : effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
     const bonus = effet.pioche > 0 ? `, puis piochez ${effet.pioche} carte${effet.pioche > 1 ? 's' : ''}` : '';
     return `${nom}Contrez ${quoi}${bonus}.`;
   }

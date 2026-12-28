@@ -633,7 +633,7 @@ test('Butin after human combat opens a discard choice and does not end the turn'
   }
 });
 
-test('human deck search shows eligible cards and transfers the selected spell', async () => {
+test('human deck search shows eligible cards and transfers the selected creature', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
@@ -644,29 +644,31 @@ test('human deck search shows eligible cards and transfers the selected spell', 
     const engine = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
     const { RPG_RENDU_MOBA } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     let duel;
-    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('gardienne-des-portes-de-sable'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['sable'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
+    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['sable'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
     const props = { onQuitter: () => {}, initialiser, rendu: { ApercuCarteAppuiLong: RPG_RENDU_MOBA.ApercuCarteAppuiLong } };
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Board, props)));
     const click = async (button) => { assert.ok(button); assert.equal(button.disabled, false); await act(async () => button.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))); };
     await click(document.querySelector('.moba__mulligan .moba__primary'));
-    duel.joueur.mana.sable = 10; duel.joueur.main = ['tiziri-du-djurdjura']; duel.joueur.deck = ['ressac', 'verglas', 'gardienne-des-portes-de-sable'];
+    duel.joueur.or = 10; duel.joueur.manaChoixEnAttente = false; duel.joueur.main = ['tiziri-du-djurdjura']; duel.joueur.deck = ['porteuse-de-cruches', 'guetteur-du-beffroi', 'chasseuse-de-braise'];
     await act(async () => root.render(React.createElement(Board, props)));
     await click([...document.querySelectorAll('.moba__card')].find((b) => b.textContent.includes('Tiziri')));
     await click([...document.querySelectorAll('.moba__slot.is-empty')].find((b) => b.getAttribute('aria-label').startsWith('Voie gauche, Vous') && !b.disabled));
     await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
-    const dialog = document.querySelector('[aria-label="Recherche dans votre deck"]');
-    assert.ok(dialog); assert.match(dialog.textContent, /Ressac/); assert.match(dialog.textContent, /Verglas/);
-    assert.doesNotMatch(dialog.textContent, /Gardienne/);
-    const verglas = [...dialog.querySelectorAll('.moba__mulligan-card')].find((b) => b.textContent.includes('Verglas'));
-    await act(async () => verglas.dispatchEvent(new dom.window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
-    assert.ok(document.querySelector('[role="dialog"][aria-label="Aperçu de Verglas"]'));
+    const dialog = document.querySelector('[aria-label="Choix de carte"]');
+    assert.ok(dialog); assert.match(dialog.textContent, /créature avec un effet, de coût 3 ou moins/);
+    assert.doesNotMatch(dialog.textContent, /\bsorts?\b|\bsorcellerie\b/iu);
+    assert.match(dialog.textContent, /Porteuse/); assert.match(dialog.textContent, /Guetteur/);
+    assert.doesNotMatch(dialog.textContent, /Chasseuse/);
+    const guetteur = [...dialog.querySelectorAll('.moba__mulligan-card')].find((b) => b.textContent.includes('Guetteur'));
+    await act(async () => guetteur.dispatchEvent(new dom.window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+    assert.ok(document.querySelector('[role="dialog"][aria-label="Aperçu de Guetteur du beffroi"]'));
     assert.equal(dialog.hasAttribute('inert'), true);
-    assert.ok(duel.joueur.deck.includes('verglas'), 'preview does not select the card');
+    assert.ok(duel.joueur.deck.includes('guetteur-du-beffroi'), 'preview does not select the card');
     await act(async () => document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-    await click(verglas);
-    assert.ok(!document.querySelector('[aria-label="Recherche dans votre deck"]'));
-    assert.ok(duel.joueur.main.includes('verglas')); assert.equal(engine.rpgMobaPlacementCoherent(duel), true);
+    await click(guetteur);
+    assert.ok(!document.querySelector('[aria-label="Choix de carte"]'));
+    assert.ok(duel.joueur.main.includes('guetteur-du-beffroi')); assert.equal(engine.rpgMobaPlacementCoherent(duel), true);
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); globalThis.window = oldWindow; globalThis.document = oldDocument;
@@ -684,22 +686,21 @@ test('AI search resolves privately, without rendering its deck contents', async 
     const { default: Board } = await server.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
     const engine = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
     let duel;
-    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('gardienne-des-portes-de-sable'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['sable'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
+    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['sable'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
     const props = { onQuitter: () => {}, initialiser };
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Board, props)));
     await act(async () => document.querySelector('.moba__mulligan .moba__primary').click());
-    duel.tour = 'sorcier'; duel.sorcier.mana.sable = 10; duel.sorcier.main = ['tiziri-du-djurdjura']; duel.sorcier.deck = ['ressac', 'verglas'];
-    await act(async () => root.render(React.createElement(Board, props)));
+    duel.tour = 'sorcier'; duel.numeroTour = 10; duel.premierTour = false; duel.sorcier.or = 10; duel.sorcier.manaChoixEnAttente = false; duel.sorcier.main = ['tiziri-du-djurdjura']; duel.sorcier.deck = ['porteuse-de-cruches', 'guetteur-du-beffroi'];
+    await act(async () => root.render(React.createElement(Board, { ...props, refresh: 1 })));
     await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
-    assert.equal(duel.mobaCreatureEnAttente?.carteId, 'tiziri-du-djurdjura');
-    await act(async () => [...document.querySelectorAll('.moba__controls button')].find(b => b.textContent.includes('Passer et laisser entrer')).click());
+    assert.ok(duel.sorcier.creatures.some(c => c.carteId === 'tiziri-du-djurdjura'), 'sans contre sur table, Tiziri entre automatiquement');
     assert.equal(duel.mobaRechercheEnAttente?.cote, 'sorcier');
-    assert.ok(!document.querySelector('[aria-label="Recherche dans votre deck"]'));
-    assert.doesNotMatch(document.body.textContent, /Ressac|Verglas/);
+    assert.ok(!document.querySelector('[aria-label="Choix de carte"]'));
+    assert.doesNotMatch(document.body.textContent, /Porteuse|Guetteur/);
     await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
-    assert.equal(duel.mobaRechercheEnAttente, null); assert.ok(duel.sorcier.main.includes('ressac'));
-    assert.doesNotMatch(document.body.textContent, /Ressac|Verglas/);
+    assert.equal(duel.mobaRechercheEnAttente, null); assert.ok(duel.sorcier.main.includes('porteuse-de-cruches'));
+    assert.doesNotMatch(document.body.textContent, /Porteuse|Guetteur/);
     assert.equal(engine.rpgMobaPlacementCoherent(duel), true);
   } finally {
     if (root) await act(async () => root.unmount());

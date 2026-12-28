@@ -410,7 +410,7 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'ombre-des-hauts-fonds', name: 'Ombre des hauts-fonds',
-    activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', effet: { type: 'contresort', cible: 'sort' } },
+    activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', effet: { type: 'contresort', cible: 'activation' } },
     element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Éclaireur des abysses',
     infiltration: true,
@@ -801,8 +801,8 @@ const RPG_CREATURE_CARDS_BASE = [
     rarity: 'commune',
     typeLine: 'Créature — Amazighe kabyle',
     art: 'tiziri-du-djurdjura',
-    arrivee: { type: 'recherche-deck-categories', sortSeulement: true, coutMax: 3 },
-    text: 'À distance — Son chant porte au-dessus de la mêlée. Quand Tiziri arrive en jeu : cherchez dans votre deck un sort de coût 3 ou moins et ajoutez-le à votre main.',
+    arrivee: { type: 'recherche-deck-categories', effetCreature: true, coutMax: 3 },
+    text: 'À distance — Son chant porte au-dessus de la mêlée. Quand Tiziri arrive en jeu : cherchez dans votre deck une créature avec un effet, de coût 3 ou moins, et ajoutez-la à votre main.',
     flavor: 'Son chant rassemble les villages avant la tempête — et fait descendre l’eau des crêtes.',
   },
   {

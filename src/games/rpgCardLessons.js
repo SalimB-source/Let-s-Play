@@ -8,7 +8,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['tislit-des-aures', 'tin-hinan'],
     title: 'Des cartes à jouer, aucun terrain',
-    text: 'Le deck contient 20 cartes sans terrain. Votre main est un étal de quatre cartes de votre deck, visibles de vous seul : acheter une carte, c’est la payer et la jouer aussitôt. Aucune carte n’arrive gratuitement au début du tour : une carte achetée laisse sa place vide. Une fois par tour, 1 pièce permet de renouveler l’étal : ses cartes passent sous le deck et quatre autres les remplacent. L’étal propose d’abord des cartes de coût 1 à 3. L’améliorer coûte 2 pièces et change aussitôt ses cartes : il propose des coûts 1 à 5, puis 1 à 10 après une seconde amélioration, avec plus de cartes chères. Si le deck n’a plus de carte à ces coûts, la place reste vide. Un effet de pioche ajoute des cartes à l’étal, jusqu’à six en fin de tour. Chaque camp gagne 1 pièce au début de son tour et commence avec la Structure de son deck, choisie dans l’éditeur. Au niveau 1, elle ne rapporte rien. Une fois par tour, vous pouvez l’améliorer : 1 pièce pour le niveau 2, 3 pour le niveau 3, 5 pour le niveau 4, 8 pour le niveau 5, puis 12 pour le niveau 6. Elle rapporte alors 1, 2, 3, 4 puis 5 pièces de plus par tour. Elle ne peut être ni attaquée, ni détruite. Les pièces non dépensées sont conservées. Le coût imprimé des cartes se paie en or ; une créature ne se sacrifie pas contre de l’or, mais envoyer un Site au cimetière rapporte 2 pièces. Tuer une créature ennemie ne rapporte pas d’or. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
+    text: 'Le deck contient 20 cartes sans terrain. Votre main est un étal de quatre cartes de votre deck, visibles de vous seul : acheter une carte, c’est la payer et la jouer aussitôt. Aucune carte n’arrive gratuitement au début du tour : une carte achetée laisse sa place vide. Une fois par tour, 1 pièce permet de renouveler l’étal : ses cartes passent sous le deck et quatre autres les remplacent. L’étal propose d’abord des cartes de coût 1 à 3. L’améliorer coûte 2 pièces et change aussitôt ses cartes : il propose des coûts 1 à 5, puis 1 à 10 après une seconde amélioration, avec plus de cartes chères. Si le deck n’a plus de carte à ces coûts, la place reste vide. Un effet de pioche ajoute des cartes à l’étal, jusqu’à six en fin de tour. Chaque camp gagne 1 pièce au début de son tour et commence avec la Structure de son deck, choisie dans l’éditeur. Au niveau 1, elle ne rapporte rien. Une fois par tour, vous pouvez l’améliorer : 1 pièce pour le niveau 2, 3 pour le niveau 3, 5 pour le niveau 4, 8 pour le niveau 5, puis 12 pour le niveau 6. Elle rapporte alors 1, 2, 3, 4 puis 5 pièces de plus par tour. Elle ne peut être ni attaquée, ni détruite. Les pièces non dépensées sont conservées. Le coût imprimé des cartes se paie en or ; une créature ne se sacrifie pas contre de l’or, mais envoyer un Site au cimetière rapporte 2 pièces. Tuer une créature ennemie ne rapporte pas d’or. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; les effets sont portés par les créatures et les équipements. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
   },
   {
     id: 'armes',
@@ -141,14 +141,14 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
     title: 'L’arrivée et l’Esquive changent les échanges',
-    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui donne +0/+2 jusqu’à la fin du tour adverse en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer ou utiliser son effet activé dès son arrivée, sauf au premier tour de la partie. Une attaque touche toujours, sauf si sa cible possède Esquive : 8 % de chances d’éviter une attaque ou un effet de créature adverse, dont l’effet sur elle ne porte alors pas du tout. Les effets alliés et les sorts ne sont pas esquivés ; les sources d’Esquive s’additionnent.',
+    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui donne +0/+2 jusqu’à la fin du tour adverse en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer ou utiliser son effet activé dès son arrivée, sauf au premier tour de la partie. Une attaque touche toujours, sauf si sa cible possède Esquive : 8 % de chances d’éviter une attaque ou un effet de créature adverse, dont l’effet sur elle ne porte alors pas du tout. Les effets alliés ne sont pas esquivés ; les sources d’Esquive s’additionnent.',
   },
   {
     id: 'contre-attaque',
     section: 'Capacités des créatures',
     cardIds: ['tojiro-le-pourfendeur', 'eirik-du-premier-serment', 'salem'],
     title: 'Contre-attaque : le coup se paie',
-    text: 'Contre-attaque rend chaque coup porté CONTRE la créature qui la porte : une créature adverse qui la frappe à distance ou avec Attaque ciblée, ou qui la cible avec une capacité, encaisse ses dégâts d’attaque en retour ; un sort qui l’atteint — que ce sort la désigne ou qu’il fasse partie d’une vague de zone — fait frapper le sorcier qui l’a lancé. Chaque créature à Contre-attaque touchée par une zone renvoie donc sa propre riposte, même si la vague la détruit ; une capacité de zone, elle, se paie sur la créature qui la porte. Un bouclier qui intercepte le coup empêche la riposte. Une Esquive réussie n’empêche jamais la riposte : Tojiro esquive, puis contre-attaque.',
+    text: 'Contre-attaque rend chaque coup porté CONTRE la créature qui la porte : une créature adverse qui la frappe à distance ou avec Attaque ciblée, ou qui la cible avec une capacité, encaisse ses dégâts d’attaque en retour ; si la source de l’effet a quitté le jeu, la riposte frappe le sorcier adverse. Chaque créature à Contre-attaque touchée par une zone renvoie donc sa propre riposte, même si la vague la détruit ; une capacité de zone, elle, se paie sur la créature qui la porte. Un bouclier qui intercepte le coup empêche la riposte. Une Esquive réussie n’empêche jamais la riposte : Tojiro esquive, puis contre-attaque.',
   },
   {
     id: 'envol',
@@ -162,7 +162,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['takouba-des-pistes'],
     title: 'Infiltration contourne les Défenseurs',
-    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts ne peuvent pas le cibler tant qu’il a Infiltration, même les sorts alliés. Les effets activés ne peuvent pas non plus la cibler. Les zones, arrivées et morts restent possibles. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Un nouvel effet peut la lui accorder de nouveau. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
+    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les effets activés, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Les zones, arrivées et morts restent possibles. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Un nouvel effet peut la lui accorder de nouveau. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
   },
   {
     id: 'a-distance',
@@ -197,14 +197,14 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tiziri-du-djurdjura', 'amayas-du-hoggar', 'lionne-du-midi-ardent', 'faucon-du-zenith'],
     title: 'Le bouclier bloque un effet adverse',
-    text: 'La Lionne du midi ardent porte un bouclier : le premier sort ou effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Les attaques et les effets alliés passent.',
+    text: 'La Lionne du midi ardent porte un bouclier : le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Les attaques et les effets alliés passent.',
   },
   {
     id: 'capacite-de-boualem',
     section: 'Capacités des créatures',
     cardIds: ['boualem'],
     title: 'Une capacité peut contrer sans être lancée',
-    text: 'Une fois par partie, si un effet ou une magie adverse cible Boualem, sa capacité le contre automatiquement : aucun paiement de mana, l’effet se déclenche depuis le champ de bataille. Le sort n’est pas annulé pour autant — celui qui JOUE Boualem, jamais son adversaire lanceur, choisit la nouvelle cible légale — n’importe quelle créature de la table, y compris celles du lanceur — et l’effet repart tel qu’il a été lancé. S’il ne reste aucune cible légale, l’effet se dissipe.',
+    text: 'Une fois par partie, si un effet adverse cible Boualem, sa capacité le contre automatiquement : aucun paiement de mana, l’effet se déclenche depuis le champ de bataille. L’effet n’est pas annulé pour autant — celui qui JOUE Boualem, jamais son adversaire lanceur, choisit la nouvelle cible légale — n’importe quelle créature de la table, y compris celles du lanceur — et l’effet repart tel qu’il a été lancé. S’il ne reste aucune cible légale, l’effet se dissipe.',
   },
   {
     id: 'furie',
@@ -259,8 +259,8 @@ export const RPG_CARD_LESSONS = Object.freeze([
     id: 'overkill-et-protection',
     section: 'Capacités des créatures',
     cardIds: ['serpent-du-monde', 'drakkar-a-tete-de-dragon'],
-    title: 'Overkill perce, la protection anti-magie blinde',
-    text: 'Le Serpent du monde cumule deux défenses d’exception. Son bouclier bloque une fois un sort ou un effet de créature adverse, puis disparaît ; les attaques et les effets alliés passent. Et quand il attaque, son Overkill perce : si les bloqueurs tombent sous ses dégâts, l’excédent passe au sorcier défenseur au lieu de se perdre. La capacité activée du Drakkar à tête de dragon prête aussi Overkill et +2/+0 à vos créatures jusqu’à la fin du tour.',
+    title: 'Overkill perce, le bouclier protège',
+    text: 'Le Serpent du monde cumule deux défenses d’exception. Son bouclier bloque une fois un effet de créature adverse, puis disparaît ; les attaques et les effets alliés passent. Et quand il attaque, son Overkill perce : si les bloqueurs tombent sous ses dégâts, l’excédent passe au sorcier défenseur au lieu de se perdre. La capacité activée du Drakkar à tête de dragon prête aussi Overkill et +2/+0 à vos créatures jusqu’à la fin du tour.',
   },
   {
     id: 'magie-gratuite',

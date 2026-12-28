@@ -32,7 +32,7 @@ test('les zones conservent leurs cibles, leurs exclusions, les échos et le gel 
 
 test('le contre précise ce qu’il contre et ne masque pas une pioche supplémentaire', () => {
   assert.match(courte('garde-du-voile'), /Contrez une créature adverse annoncée/);
-  assert.match(courte('ombre-des-hauts-fonds'), /Contrez un sort adverse annoncé/);
+  assert.match(courte('ombre-des-hauts-fonds'), /Contrez un effet activé adverse annoncé/);
   const carte = { activation: { nom: 'Contre et pioche', effet: { type: 'contresort', cible: 'sort', pioche: 2 } } };
   assert.match(texteActivationCourte(carte), /Contrez un sort adverse annoncé, puis piochez 2 cartes/);
 });

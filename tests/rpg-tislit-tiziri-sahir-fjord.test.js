@@ -93,9 +93,9 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : Tiziri sans sort admissible n’ouvre pas de choix vide`, () => {
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : Tiziri sans créature avec effet admissible n’ouvre pas de choix vide`, () => {
   const d = partie(moba);
-  d.joueur.deck = ['scalde-des-runes', 'confluence-des-etincelles'];
+  d.joueur.deck = ['ifrit-des-ergs', 'confluence-des-etincelles'];
   poser(d, 'joueur', 'tiziri-du-djurdjura');
   assert.ok(!d.renfortChoixEnAttente && !d.mobaRechercheEnAttente);
   assert.deepEqual(d.joueur.main, []);

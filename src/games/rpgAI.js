@@ -2688,7 +2688,7 @@ export function evaluerPositionIA(duel, cote) {
 export function choisirSourceContreIA(duel, cote = 'sorcier') {
   const cout = (entite) => {
     const effet = duelCardById(entite.carteId)?.activation?.effet;
-    const souplesse = { creature: 0, sort: 1, 'effet-creature': 1, 'sort-ou-activation': 3, carte: 4 }[effet?.cible] ?? 0;
+    const souplesse = { creature: 0, sort: 1, activation: 1, 'effet-creature': 1, 'sort-ou-activation': 3, carte: 4 }[effet?.cible] ?? 0;
     return souplesse * 3 + (entite.infiltration ? 2 : 0)
       + (moteur.rpgPeutAttaquer(entite) ? Math.max(0, entite.atk) * 0.25 : 0);
   };
