@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgDemarrerManaEssai, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA } from '../src/games/rpgDuel.js';
-import { RPG_ETAL_TAILLE, rpgTailleEtal, rpgTirerIndexEtal } from '../src/games/rpgEtal.js';
+import { RPG_ETAL_NIVEAUX, RPG_ETAL_TAILLE, rpgTailleEtal, rpgTirerIndexEtal } from '../src/games/rpgEtal.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -165,7 +165,10 @@ test('l’interface branche l’étal : prix, envoi en ligne et adversaire', () 
   assert.match(page, /<RpgEtalPrix carte=\{carte\}/);
   assert.match(page, /type: 'renouveler-etal' \}/);
   assert.match(page, /rpgRenouvelerEtalIA\(duel, 'sorcier'\)/);
-  assert.match(page, /etalVisible && \(!tutorielActif \|\| tutorielCourant\?\.economie\) && <div className="rpg-etal__actions">\s*<RpgEtalRenouveler[^>]*\/>\s*<RpgEtalAmeliorer/, 'dans les leçons, seule celle du shop montre le bouton');
+  assert.match(page, /const etalAmeliorable = etalVisible && \(!tutorielActif \|\| Boolean\(tutorielCourant\?\.economie\)\);/);
+  assert.match(page, /<RpgEtalDecor niveau=\{etalAmeliorable \? rpgNiveauEtal\(duel\.joueur\) : null\} \/>/, 'les lanternes du joueur');
+  assert.match(page, /etalNiveau=\{etalAmeliorable \? rpgNiveauEtal\(duel\.sorcier\) : null\}/, 'les lanternes de l’adversaire');
+  assert.match(page, /etalAmeliorable && <div className="rpg-etal__actions">\s*<RpgEtalRenouveler[^>]*\/>\s*<RpgEtalAmeliorer/, 'dans les leçons, seule celle du shop montre le bouton');
 });
 
 // Coûts 1 à 6 et 8 : assez de cartes à chaque niveau de l'étal.
@@ -188,23 +191,34 @@ test('pas de mulligan : le duel s’ouvre sur des cartes de coût 1 à 3', () =>
   }
 });
 
-test('améliorer coûte 2 or, garde les cartes en vente et élargit le prochain renouvellement', () => {
+test('améliorer coûte 2 or, change aussitôt les cartes et laisse le renouvellement du tour', () => {
   const vus = { 2: 0, 3: 0 };
   for (let graine = 1; graine <= 30; graine += 1) {
     for (const niveau of [2, 3]) {
       const duel = varie(graine);
-      const avant = [...duel.joueur.main];
+      const cartes = () => [...duel.joueur.main, ...duel.joueur.deck].sort();
+      const avant = cartes();
+      duel.joueur.main.pop();
       duel.joueur.or = 2 * (niveau - 1) + 1;
       for (let n = 2; n <= niveau; n += 1) assert.deepEqual(rpgAmeliorerEtal(duel, 'joueur'), { ok: true, niveau: n });
       assert.equal(duel.joueur.or, 1);
-      assert.deepEqual(duel.joueur.main, avant);
-      assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, true);
+      assert.equal(duel.joueur.main.length, 4, 'la place vide est remplie');
       const max = coutMax(duel.joueur.main);
       assert.ok(max <= (niveau === 2 ? 5 : 10));
       vus[niveau] = Math.max(vus[niveau], max);
+      assert.equal(cartes().length, avant.length - 1, 'aucune carte perdue ni créée');
+      assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, true);
     }
   }
   assert.deepEqual(vus, { 2: 5, 3: 6 });
+});
+
+test('paquet vide, améliorer garde les cartes en vente', () => {
+  const duel = varie(3);
+  const avant = [...duel.joueur.main];
+  Object.assign(duel.joueur, { or: 2, deck: [] });
+  assert.equal(rpgAmeliorerEtal(duel, 'joueur').ok, true);
+  assert.deepEqual(duel.joueur.main, avant);
 });
 
 test('les coûts débloqués sont favorisés par rapport à un tirage égal', () => {
@@ -235,10 +249,24 @@ test('amélioration refusée sans or, hors de son tour ou au niveau maximal', ()
   assert.equal(duel.joueur.or, 5);
 });
 
-test('un deck sans carte bon marché n’ouvre pas sur un étal vide : ses moins chères arrivent', () => {
+test('limite stricte : sans carte à ces coûts, l’étal reste vide jusqu’à l’amélioration', () => {
   const cher = [...Array(6).fill('lion-des-salines'), ...Array(14).fill('chevalier-dragon-des-salines')];
-  const duel = partie({ joueurDeck: cher });
-  assert.deepEqual(duel.joueur.main, Array(4).fill('lion-des-salines'));
+  const duel = partie({ joueurDeck: cher, sorcierDeck: cher });
+  assert.deepEqual(duel.joueur.main, []);
+  duel.joueur.or = 9;
+  assert.equal(rpgRefusRenouvelerEtal(duel, 'joueur'), 'etal-epuise');
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, false);
+  assert.equal(duel.joueur.or, 9, 'rien n’est payé pour un étal qui resterait vide');
+  while (rpgAmeliorerEtal(duel, 'joueur').ok) assert.ok(coutMax(duel.joueur.main) <= RPG_ETAL_NIVEAUX[duel.joueur.etalNiveau - 1].coutMax);
+  assert.equal(duel.joueur.main.length, 4);
+  duel.tour = 'sorcier';
+  duel.sorcier.or = 2;
+  assert.equal(rpgAmeliorerEtalIA(duel).ok, true, 'l’adversaire ne reste pas bloqué');
+});
+
+test('limite stricte : il ne reste qu’une carte à ces coûts, elle est seule en vente', () => {
+  const duel = partie({ joueurDeck: ['tislit-des-aures', ...Array(19).fill('chevalier-dragon-des-salines')] });
+  assert.deepEqual(duel.joueur.main, ['tislit-des-aures']);
 });
 
 test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’étal', () => {

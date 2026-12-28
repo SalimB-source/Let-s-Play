@@ -1,9 +1,10 @@
 import './rpg-signal-action.css';
 
 /** Pourquoi une créature en couleurs, mais assombrie, n'agit plus ce tour :
- * un sablier écoulé après une action, un écu pour une défense préparée. */
-export default function RpgSignalAction({ entite }) {
-  const etat = entite.defensePreparee ? 'defense' : entite.attaquee || entite.aActiveEffetCeTour ? 'agi' : null;
+ * un sablier après une action ou pendant le mal d'invocation (`arrivee`), un
+ * écu pour une défense préparée. */
+export default function RpgSignalAction({ entite, arrivee = false }) {
+  const etat = entite.defensePreparee ? 'defense' : entite.attaquee || entite.aActiveEffetCeTour ? 'agi' : arrivee ? 'arrivee' : null;
   if (!etat) return null;
   return <span className={`rpg-signal-action is-${etat}`} data-signal-action={etat} aria-hidden="true">
     <svg viewBox="0 0 24 24" focusable="false">

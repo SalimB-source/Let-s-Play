@@ -699,7 +699,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-etal__ameliorer',
         eyebrow: 'RÈGLE · AMÉLIORER LE SHOP',
         title: 'Des cartes plus chères',
-        text: `Votre étal propose d’abord des cartes de coût 1 à ${RPG_ETAL_NIVEAUX[0].coutMax}. « Améliorer » coûte ${RPG_ETAL_PRIX_AMELIORATION} or : au prochain renouvellement, il ira jusqu’au coût ${RPG_ETAL_NIVEAUX[1].coutMax}. Une seconde amélioration l’ouvre jusqu’au coût ${RPG_ETAL_NIVEAUX[2].coutMax}. À chaque fois, les cartes les plus chères sont favorisées.`,
+        text: `Votre étal propose d’abord des cartes de coût 1 à ${RPG_ETAL_NIVEAUX[0].coutMax}. « Améliorer » coûte ${RPG_ETAL_PRIX_AMELIORATION} or et change aussitôt les cartes en vente, jusqu’au coût ${RPG_ETAL_NIVEAUX[1].coutMax}. Une seconde amélioration l’ouvre jusqu’au coût ${RPG_ETAL_NIVEAUX[2].coutMax}. À chaque fois, les cartes les plus chères sont favorisées.`,
         nextLabel: 'Acheter ou investir ?',
         side: 'top',
       },

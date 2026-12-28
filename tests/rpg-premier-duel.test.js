@@ -235,7 +235,8 @@ test('sur un vrai premier tour : la Structure, puis une créature, puis la suite
   assert.equal(lire().id, 'acheter');
   assert.equal(situationPremierDuel(duel, () => true).prochainOr, 2, 'la Structure améliorée est comptée');
   assert.equal(rpgAmeliorerEtal(duel, 'joueur').ok, true);
-  assert.equal(situationPremierDuel(duel, () => true).etalAVoir, true);
+  duel.joueur.main = duel.joueur.main.map(() => 'tislit-des-aures');
+  assert.equal(situationPremierDuel(duel, () => true).etalAVoir, true, 'aucune carte plus chère n’est sortie');
 });
 
 test('la partie d’un visiteur rejoint le compte qu’il crée, et lui seul', () => {

@@ -17,7 +17,7 @@
 import { cardById } from './rpgCards.js';
 import { conseilAchat, conseilArme, pouvoirPratique } from './rpgConseilCreatures.js';
 import { rpgRefusAmeliorerEtal, rpgRefusAmeliorerStructure, rpgRefusRenouvelerEtal } from './rpgDuel.js';
-import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, RPG_ETAL_TAILLE, rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal } from './rpgEtal.js';
+import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, RPG_ETAL_TAILLE, rpgEtalEpuise, rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal } from './rpgEtal.js';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration } from './rpgStructuresNiveaux.js';
 
@@ -84,6 +84,7 @@ export function situationPremierDuel(duel, jouable, cote = 'joueur') {
     peutRenouveler: !rpgRefusRenouvelerEtal(duel, cote),
     // L'étal vient d'être amélioré, mais ses cartes sont encore les anciennes.
     etalAVoir: niveauEtal > 1 && !camp.main.some((id) => (cardById(id)?.cost ?? 0) > ancienCout),
+    etalEpuise: !camp.main.length && rpgEtalEpuise(camp),
     pvGardien: adverse.pv,
     gardienIntact: adverse.pv >= (adverse.pvMax ?? adverse.pv),
   };
@@ -136,8 +137,8 @@ export function conseilPremierDuel(s) {
   if (s.achat && (!s.creatures || s.creaturesAdverses > s.creatures)) return acheter();
 
   // Deux créatures suffisent pour tenir : l'or peut préparer la suite.
-  if (s.peutEtal && s.creatures >= 2) return dire('etal', 'Des créatures plus fortes',
-    `Touchez « Améliorer » (${RPG_ETAL_PRIX_AMELIORATION} or). Votre étal proposera des cartes jusqu’au coût ${s.coutMaxSuivant}, au lieu de ${s.coutMax}.`, 'etal');
+  if (s.peutEtal && (s.creatures >= 2 || s.etalEpuise)) return dire('etal', 'Des créatures plus fortes',
+    `Touchez « Améliorer » (${RPG_ETAL_PRIX_AMELIORATION} or). De nouvelles cartes arrivent, jusqu’au coût ${s.coutMaxSuivant}, au lieu de ${s.coutMax}.`, 'etal');
   if (s.etalAVoir && s.peutRenouveler) return dire('renouveler', 'Découvrez vos nouvelles cartes',
     `Touchez « Renouveler » (${RPG_ETAL_PRIX_RENOUVELLEMENT} or) : ${RPG_ETAL_TAILLE} autres cartes arrivent, jusqu’au coût ${s.coutMax}.`, 'renouveler');
   const investir = () => dire('structure', 'Investissez',

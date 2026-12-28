@@ -6,8 +6,9 @@
  * renouveler tout l'étal ; aucune carte ne peut être gardée.
  *
  * L'étal a trois niveaux. Il ouvre avec des cartes de coût 1 à 3 ; chaque
- * amélioration, payée 2 or, élargit les coûts tirés au prochain renouvellement
- * et favorise les plus chers. Les cartes déjà en vente ne changent pas.
+ * amélioration, payée 2 or, élargit les coûts tirés, favorise les plus chers et
+ * change aussitôt les cartes en vente, sans user le renouvellement du tour.
+ * La limite est stricte : sans carte à ces coûts dans le paquet, l'étal reste vide.
  * Il n'y a pas de mulligan : le premier tour s'ouvre aussitôt.
  *
  * L'état tient dans `duel.etal` (posé par la fabrique : les parties déjà
@@ -54,16 +55,18 @@ export function rpgEtalSuivantUtile(camp) {
   return Boolean(suivant) && (camp.deck ?? []).some((id) => cout(id) > RPG_ETAL_NIVEAUX[niveau - 1].coutMax && cout(id) <= suivant.coutMax);
 }
 
-/** Tire l'indice d'une carte du paquet pour ce niveau d'étal, ou -1. Avec
- * `depasser`, un paquet sans carte assez bon marché propose sa moins chère :
- * un deck de cartes chères n'ouvre jamais sur un étal vide. */
-export function rpgTirerIndexEtal(deck, niveau, rng = Math.random, depasser = false) {
+/** Le paquet n'a-t-il plus aucune carte aux coûts du niveau ? Seule une
+ * amélioration peut alors remplir l'étal. */
+export function rpgEtalEpuise(camp) {
+  const { coutMax } = RPG_ETAL_NIVEAUX[rpgNiveauEtal(camp) - 1];
+  return Boolean(camp?.deck?.length) && !camp.deck.some((id) => cout(id) <= coutMax);
+}
+
+/** Tire l'indice d'une carte du paquet pour ce niveau d'étal, ou -1 : jamais une
+ * carte plus chère que le niveau, quitte à laisser la place vide. */
+export function rpgTirerIndexEtal(deck, niveau, rng = Math.random) {
   const { coutMax, favori, poids } = RPG_ETAL_NIVEAUX[niveau - 1];
-  let choix = deck.flatMap((id, index) => (cout(id) <= coutMax ? [{ index, poids: cout(id) >= favori ? poids : 1 }] : []));
-  if (!choix.length && depasser && deck.length) {
-    const minimum = Math.min(...deck.map(cout));
-    choix = deck.flatMap((id, index) => (cout(id) === minimum ? [{ index, poids: 1 }] : []));
-  }
+  const choix = deck.flatMap((id, index) => (cout(id) <= coutMax ? [{ index, poids: cout(id) >= favori ? poids : 1 }] : []));
   if (!choix.length) return -1;
   let reste = rng() * choix.reduce((total, c) => total + c.poids, 0);
   for (const c of choix) {

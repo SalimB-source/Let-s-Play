@@ -12,12 +12,23 @@ const REFUS = {
   'moment-invalide': 'Attendez votre phase principale pour renouveler l’étal.',
   'etal-renouvele': 'Étal déjà renouvelé ce tour.',
   'paquet-vide': 'Votre paquet est vide.',
+  'etal-epuise': 'Votre paquet n’a plus de carte à ces coûts : améliorez l’étal.',
   or: 'Il vous manque 1 pièce d’or.',
 };
+/** Refus que le bouton annonce à la place de son prix. */
+const SANS_PRIX = { 'etal-renouvele': 'Renouvelé', 'etal-epuise': 'Épuisé' };
 export const rpgTexteRefusEtal = (raison) => REFUS[raison] ?? 'Renouvellement impossible pour le moment.';
 
-/** Le meuble et son auvent : décor seul, derrière et au-dessus des cartes. */
-export function RpgEtalDecor() {
+/** Les lanternes de l'enseigne : une par niveau, allumées jusqu'au niveau atteint. */
+function RpgEtalNiveau({ niveau }) {
+  return <span className="rpg-etal__niveau" role="img" aria-label={`Étal de niveau ${niveau} sur ${RPG_ETAL_NIVEAU_MAX}`} data-etal-lanternes={niveau}>
+    {RPG_ETAL_NIVEAUX.map((_, i) => <i key={i} className={i < niveau ? 'is-allumee' : undefined} />)}
+  </span>;
+}
+
+/** Le meuble et son auvent, derrière et au-dessus des cartes. Avec `niveau`,
+ * l'auvent porte les lanternes qui disent où en est l'étal. */
+export function RpgEtalDecor({ niveau = null }) {
   const ombre = `rpg-etal-ombre-${useId().replaceAll(':', '')}`;
   const pas = 100 / FESTONS;
   return <>
@@ -30,6 +41,7 @@ export function RpgEtalDecor() {
       })}
       <rect width="100" height="14" fill="#8a6230" />
     </svg>
+    {niveau != null && <RpgEtalNiveau niveau={niveau} />}
   </>;
 }
 
@@ -50,8 +62,8 @@ export function RpgEtalRenouveler({ niveau = 1, refus = null, onClick }) {
     aria-disabled={refus ? true : undefined} aria-label={`Renouveler l’étal pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or : coûts 1 à ${coutMax}`}
     aria-description={refus ? rpgTexteRefusEtal(refus) : undefined}
     title={refus ? rpgTexteRefusEtal(refus) : 'Remplacer toutes les cartes de l’étal, une fois par tour'} onClick={onClick}>
-    <span><span className="rpg-etal__nom">{refus === 'etal-renouvele' ? 'Renouvelé' : 'Renouveler'}</span><small><i>Coûts </i>1 à {coutMax}</small></span>
-    {refus !== 'etal-renouvele' && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
+    <span><span className="rpg-etal__nom">{SANS_PRIX[refus] ?? 'Renouveler'}</span><small><i>Coûts </i>1 à {coutMax}</small></span>
+    {!SANS_PRIX[refus] && <b><Piece />{RPG_ETAL_PRIX_RENOUVELLEMENT}</b>}
   </button>;
 }
 
@@ -60,13 +72,13 @@ const REFUS_AMELIORER = {
   or: `Améliorer l’étal coûte ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or.`,
 };
 
-/** Améliorer : des cartes plus chères au prochain renouvellement. */
+/** Améliorer : un niveau de plus, et des cartes plus chères aussitôt. */
 export function RpgEtalAmeliorer({ niveau = 1, refus = null, onClick }) {
   const max = niveau >= RPG_ETAL_NIVEAU_MAX;
   const { coutMax, favori } = RPG_ETAL_NIVEAUX[Math.min(niveau, RPG_ETAL_NIVEAU_MAX - 1)];
   const aide = max ? `Étal au niveau maximal : cartes de coût 1 à ${coutMax}.`
     : refus ? REFUS_AMELIORER[refus] ?? 'Amélioration impossible pour le moment.'
-      : `Au prochain renouvellement : cartes de coût 1 à ${coutMax}, avec plus de coûts ${favori} et plus`;
+      : `Change aussitôt les cartes : coûts 1 à ${coutMax}, avec plus de coûts ${favori} et plus`;
   return <button type="button" className="rpg-etal__bouton rpg-etal__ameliorer" data-etal-niveau={niveau}
     aria-disabled={refus || max ? true : undefined}
     aria-label={max ? 'Étal au niveau maximal' : `Améliorer l’étal pour ${RPG_ETAL_PRIX_AMELIORATION} pièces d’or : coûts 1 à ${coutMax}`}
