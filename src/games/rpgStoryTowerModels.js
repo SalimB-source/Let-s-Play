@@ -26,6 +26,14 @@ export const RPG_STORY_TOWER_THEMES = Object.freeze({
   'tour-des-souverains': Object.freeze({ stone: '#648274', dark: '#263f39', tile: '#284e61', ground: '#344b43', accent: '#ffdc88', fill: '#b7e7d0', particles: '#ffe7ac' }),
 });
 
+/** Ambiances des trois maquettes de l’expédition, en plus des tours historiques. */
+export const RPG_CONQUETE_TOWER_THEMES = Object.freeze({
+  ...RPG_STORY_TOWER_THEMES,
+  'tour-de-la-sylve': Object.freeze({ stone: '#4b7554', dark: '#203526', tile: '#497b5a', ground: '#344b38', accent: '#c8d88b', fill: '#82c087', particles: '#d9f0a0', leaf: '#547d42' }),
+  'tour-des-predateurs': Object.freeze({ stone: '#75463b', dark: '#281b20', tile: '#8f3d31', ground: '#3a2728', accent: '#f08c61', fill: '#c96549', particles: '#ff9a66', leaf: '#506344' }),
+  'tour-des-colosses': Object.freeze({ stone: '#497575', dark: '#20383c', tile: '#367b7b', ground: '#344744', accent: '#b8ce8e', fill: '#73b7aa', particles: '#b5e7ce', leaf: '#46786c' }),
+});
+
 function randomFrom(seed) {
   let value = seed >>> 0;
   return () => {
@@ -128,7 +136,7 @@ export function makeKit(theme, id) {
     cream: standard('parchemin', '#e3c999', { side: THREE.DoubleSide }),
     snow: standard('neige', '#e0eff5', { roughness: 0.95 }),
     ice: standard('glace', '#8dcbdc', { metalness: 0.25, roughness: 0.22 }),
-    leaf: standard('algues', '#3c8170', { side: THREE.DoubleSide }),
+    leaf: standard('feuillage', theme.leaf ?? '#3c8170', { side: THREE.DoubleSide }),
     window: standard('fenetres-allumees', '#f6c77a', { emissive: '#f7ab48', emissiveIntensity: 1.15, roughness: 0.35 }),
     glass: standard('verre-du-sablier', '#b6dbe0', { transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.18, metalness: 0.12 }),
     water: standard('eau', '#3ea4b3', { transparent: true, opacity: 0.48, depthWrite: false, metalness: 0.25, roughness: 0.25 }),
@@ -768,6 +776,96 @@ function buildSouverains(k) {
   k.sphere(m.ice, 0, 7.02, 0, [.2, .2, .2]);
 }
 
+function branche(k, depart, arrivee, rayon, materiau) {
+  const debut = new THREE.Vector3(...depart), fin = new THREE.Vector3(...arrivee);
+  const axe = new THREE.Vector3().subVectors(fin, debut);
+  const geo = new THREE.CylinderGeometry(rayon * .48, rayon, axe.length(), 8);
+  const mesh = new THREE.Mesh(geo, materiau);
+  mesh.position.copy(debut).add(fin).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axe.normalize());
+  k.root.add(mesh);
+  return mesh;
+}
+
+function pointe(k, materiau, x, y, z, rayon, hauteur, rotation = [0, 0, 0]) {
+  return k.mesh(new THREE.ConeGeometry(1, 1, 7), materiau, [x, y, z], [rayon, hauteur, rayon], rotation);
+}
+
+/** Un arbre-sentinelle : tronc, racines visibles, ramures et trois masses de
+ * feuillage composent une silhouette de tour sans peinture ni texture distante. */
+function buildSylve(k) {
+  const { materials: m } = k;
+  k.feature('arbre-des-anciens'); k.feature('racines-enlacees'); k.feature('canopée-en-etages');
+  k.cylinder(m.wood, 0, 1.82, 0, .4, 3.55, .62, 12);
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const x = Math.cos(angle), z = Math.sin(angle);
+    branche(k, [0, .42, 0], [x * 1.18, .17, z * 1.18], .2, m.wood);
+    const hauteur = 3.15 + (i % 3) * .22;
+    const boutX = x * (1.1 + (i % 2) * .22), boutZ = z * (1.1 + (i % 2) * .22);
+    branche(k, [0, hauteur - .55, 0], [boutX, hauteur + .52, boutZ], .16, m.wood);
+    k.sphere(m.leaf, boutX, hauteur + .62, boutZ, [.68, .5, .62]);
+  }
+  branche(k, [0, 2.65, 0], [0, 4.15, 0], .22, m.wood);
+  k.sphere(m.leaf, 0, 4.55, 0, [1.25, .82, 1.08]);
+  k.sphere(m.leaf, -.58, 5.15, .12, [.92, .68, .82]);
+  k.sphere(m.leaf, .58, 5.18, -.1, [.88, .68, .86]);
+  k.sphere(m.teal, 0, 5.78, 0, [.7, .47, .7]);
+  k.ring(m.gold, 0, 3.35, 0, .76, .04);
+  k.ring(m.gold, 0, 4.42, 0, 1.08, .025);
+  k.ribbon(m.teal, -.8, 4.15, .72, .34, 1.05, .38, true);
+  k.ribbon(m.teal, .84, 3.82, -.5, .3, .92, -.48, true);
+  k.sphere(m.gold, 0, 6.22, 0, [.12, .2, .12]);
+}
+
+/** L'éperon de chasse mêle des paliers brisés à des dents de basalte et des
+ * bannières de cendre; la géométrie reste compacte pour la prévisualisation. */
+function buildPredateurs(k) {
+  const { materials: m } = k;
+  k.feature('epine-de-basalte'); k.feature('crocs-de-cendre'); k.feature('bannieres-de-chasse');
+  k.roundTier(.34, 1.82, .78);
+  k.squareTier(1.12, 1.62, 1.12, { x: 0, z: 0, ruined: true });
+  k.squareTier(2.24, 1.28, 1.05, { x: .08, z: -.04, ruined: true });
+  k.roundTier(3.3, .82, 1.28, -.08, 0);
+  k.cylinder(m.dark, -.08, 5.28, 0, .55, 2.48, .16, 8);
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const rayon = i % 2 ? 1.18 : 1.52;
+    const haut = 3.35 + (i % 3) * .48;
+    pointe(k, i % 2 ? m.dark : m.stone, Math.cos(angle) * rayon, haut, Math.sin(angle) * rayon,
+      i % 2 ? .24 : .3, .72 + (i % 3) * .18, [Math.sin(angle) * .18, 0, -Math.cos(angle) * .18]);
+  }
+  k.ribbon(m.red, -.68, 3.05, .78, .54, 1.38, .28, true);
+  k.ribbon(m.red, .62, 4.15, .55, .42, 1.12, -.34, true);
+  k.ring(m.accent, -.08, 4.14, 0, .92, .035);
+  k.sphere(m.accent, -.08, 6.66, 0, [.16, .2, .16]);
+}
+
+/** Le rempart du gué s'élargit en carapace au-dessus de l'eau, puis se resserre
+ * en une tour centrale. Les plaques sont des pièces 3D distinctes, pas un décor peint. */
+function buildColosses(k) {
+  const { materials: m } = k;
+  k.feature('carapace-du-roi'); k.feature('quatre-piliers-du-gue'); k.feature('eaux-interieures');
+  k.cylinder(m.water, 0, .42, 0, 1.92, .09, 1, 32);
+  k.roundTier(.34, 1.98, .72);
+  k.sphere(m.stone, 0, 2.02, 0, [1.68, .78, 1.52]);
+  k.ring(m.gold, 0, 2.03, 0, 1.58, .045);
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const x = Math.cos(angle), z = Math.sin(angle);
+    k.sphere(i % 2 ? m.tile : m.dark, x * 1.08, 2.25, z * .98, [.55, .34, .46]);
+  }
+  for (const x of [-1.16, 1.16]) for (const z of [-1.16, 1.16]) {
+    k.cylinder(m.dark, x, 2.3, z, .22, 2.25, .72, 8);
+    k.ring(m.gold, x, 3.42, z, .24, .026);
+  }
+  k.roundTier(2.88, 1.25, 1.08);
+  k.squareTier(3.96, .98, 1.05, { x: 0, z: 0 });
+  k.dome(0, 5.01, 0, .62, .72);
+  k.cylinder(m.gold, 0, 6.05, 0, .09, .48, .7, 8);
+  k.sphere(m.water, 0, 6.38, 0, [.2, .24, .2]);
+}
+
 const BUILDERS = {
   'tour-des-listes': buildLists,
   'tour-du-souk': buildSouk,
@@ -781,11 +879,14 @@ const BUILDERS = {
   'tour-du-sablier-renverse': buildSablierRenverse,
   'tour-oubliee': buildOubliee,
   'tour-des-souverains': buildSouverains,
+  'tour-de-la-sylve': buildSylve,
+  'tour-des-predateurs': buildPredateurs,
+  'tour-des-colosses': buildColosses,
 };
 
 /** Une maquette autonome. L'identifiant inconnu ne produit pas une autre tour. */
 export function createStoryTowerModel(tourId) {
-  const theme = RPG_STORY_TOWER_THEMES[tourId];
+  const theme = RPG_CONQUETE_TOWER_THEMES[tourId];
   if (!theme || !BUILDERS[tourId]) return null;
   const kit = makeKit(theme, tourId);
   kit.pedestal();

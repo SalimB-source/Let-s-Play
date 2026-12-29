@@ -28,6 +28,7 @@ import {
   etageHistoireParId,
   etagePrecedent,
   prochainEtage,
+  RPG_CONQUETE_TOURS,
   RPG_STORY_DECKS,
   RPG_STORY_TOURS,
   tourHistoireParId,
@@ -38,7 +39,7 @@ import { RPG_RECETTES_HISTOIRE } from '../src/games/rpgDeckRecipes.js';
 
 // ── Données des tours ───────────────────────────────────────────────────────
 
-test('chaque deck de campagne est un deck valide de 40 cartes', () => {
+test('chaque deck de campagne est un deck valide de 20 cartes', () => {
   for (const [deckId, cartes] of Object.entries(RPG_STORY_DECKS)) {
     const validation = rpgValiderDeck(cartes);
     assert.equal(validation.ok, true, `deck ${deckId} : ${validation.raison}`);
@@ -49,7 +50,7 @@ test('chaque deck de campagne est un deck valide de 40 cartes', () => {
 
 test('les decks de campagne ne contiennent plus de terrain ni de variante', () => {
   for (const [deckId, cartes] of Object.entries(RPG_STORY_DECKS)) {
-    assert.equal(cartes.length, 30, deckId);
+    assert.equal(cartes.length, 20, deckId);
     assert.ok(cartes.every((id) => cardById(id)?.kind !== 'terrain'), deckId);
   }
 });
@@ -147,7 +148,7 @@ test('la Tour du Soleil rouge joue les Samouraïs neige/braise', () => {
   assert.equal(tour.etages.at(-1).ia.niveau, 'veilleur');
 
   const boss = deckHistoire(tour.etages.at(-1).deck);
-  assert.ok(boss.includes('daimyo-du-soleil-rouge') && boss.includes('samourai-du-torii'));
+  assert.ok(boss.includes('samourai-du-torii') && boss.includes('onna-musha-des-cendres'));
 });
 
 test('la Tour de la Nécropole joue les Tombes neige/ténèbres', () => {
@@ -171,7 +172,7 @@ test('la Tour de la Nécropole joue les Tombes neige/ténèbres', () => {
   assert.equal(tour.etages.at(-1).ia.niveau, 'veilleur');
 
   const boss = deckHistoire(tour.etages.at(-1).deck);
-  assert.ok(boss.includes('momie-de-lin') && boss.includes('celui-qui-juge'));
+  assert.ok(boss.includes('momie-de-lin') && boss.includes('la-devoreuse'));
 });
 
 test('la Tour du Sablier renversé aligne sept étages de types différents, au-dessus de toutes les tours', () => {
@@ -211,7 +212,8 @@ test('la Tour du Sablier renversé aligne sept étages de types différents, au-
   });
   assert.equal(new Set(tour.etages.map((etage) => etage.deck)).size, 7);
   assert.equal(new Set(signatures).size, 7, 'les sept combats jouent sept listes différentes');
-  assert.ok(deckHistoire('veilleurs-absolus').includes('bouchra-guerriere-des-cretes'));
+  const veilleurs = deckHistoire('veilleurs-absolus');
+  assert.ok(veilleurs.includes('eirik-du-premier-serment') && veilleurs.includes('valkyrie-au-corbeau'));
   assert.ok(deckHistoire('course-absolue').includes('la-barbe-rousse'));
   assert.ok(deckHistoire('le-sablier').includes('archonte-du-sablier-noir'));
 
@@ -303,6 +305,29 @@ test('les tours se débloquent séquentiellement : la première est libre, les a
   const souk = tourHistoireParId('tour-du-souk');
   for (const etage of souk.etages) progression = marquerEtageVaincu(progression, etage.id);
   assert.equal(tourEstDebloquee(progression, 'tour-des-sables'), true, 'la tour des Sables s’ouvre à son tour');
+});
+
+test('l’expédition du Monde sauvage suit les Souverains sans déplacer l’Atlas de Bab El', () => {
+  assert.equal(RPG_STORY_TOURS.length, 12, 'Bab El garde ses douze tours historiques');
+  assert.equal(RPG_STORY_TOURS.at(-1).id, 'tour-des-souverains');
+  assert.deepEqual(RPG_CONQUETE_TOURS.slice(0, RPG_STORY_TOURS.length), RPG_STORY_TOURS);
+  assert.deepEqual(RPG_CONQUETE_TOURS.slice(RPG_STORY_TOURS.length).map(({ id }) => id), [
+    'tour-de-la-sylve', 'tour-des-predateurs', 'tour-des-colosses',
+  ]);
+
+  let progression = progressionHistoireVide();
+  assert.equal(tourEstDebloquee(progression, 'tour-de-la-sylve'), false,
+    'la première escale attend la conquête des Souverains');
+  for (const etage of tourHistoireParId('tour-des-souverains').etages) {
+    progression = marquerEtageVaincu(progression, etage.id);
+  }
+  assert.equal(tourEstDebloquee(progression, 'tour-de-la-sylve'), true);
+  assert.equal(tourEstDebloquee(progression, 'tour-des-predateurs'), false,
+    'les tours de l’expédition s’ouvrent elles aussi dans l’ordre');
+  for (const etage of tourHistoireParId('tour-de-la-sylve').etages) {
+    progression = marquerEtageVaincu(progression, etage.id);
+  }
+  assert.equal(tourEstDebloquee(progression, 'tour-des-predateurs'), true);
 });
 
 test('marquer un étage vaincu est immuable et idempotent', () => {

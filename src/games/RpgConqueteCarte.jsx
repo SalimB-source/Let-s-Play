@@ -31,8 +31,11 @@ export function MonumentCarte({ tourId }) {
     data-tower-model={tourId} data-tower-detruite="non" />;
 }
 
-export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen }) {
-  const tours = bilan?.tours ?? [];
+export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, onOpenExpedition, pleinEcran = false, onExit, onToggleFullscreen }) {
+  // L’Atlas de Bab El garde ses douze repères et ses règles historiques ; les
+  // trois nouvelles tours vivent sur leur carte dédiée après les Souverains.
+  const tours = (bilan?.tours ?? []).filter(({ tour }) => RPG_CONQUETE_LIEUX[tour.id]);
+  const expeditionDisponible = Boolean(bilan?.tours?.some(({ tour, terminee }) => tour.id === 'tour-des-souverains' && terminee));
   const prochaine = prochaineTourCarte(tours);
   const active = tours.find(t => t.tour.id === selection) ?? prochaine ?? tours[0];
   const lieu = active && RPG_CONQUETE_LIEUX[active.tour.id];
@@ -312,6 +315,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
         {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><AtlasIcon type="ecran" /></button>}
         <button type="button" onClick={() => { setListe(!liste); setFicheOuverte(false); }} aria-pressed={liste} aria-label={liste ? 'Afficher la carte' : 'Afficher la liste des tours'}><AtlasIcon type={liste ? 'carte' : 'liste'} /><span>{liste ? 'Carte' : 'Liste'}</span></button>
         <button type="button" aria-label="Recentrer sur mon ascension" onClick={() => { setListe(false); setFicheOuverte(false); choisir(prochaine?.tour.id ?? active.tour.id, true); }}><AtlasIcon type="cible" /><span>Mon ascension</span></button>
+        {expeditionDisponible && onOpenExpedition && <button type="button" data-open-monde-sauvage aria-label="Ouvrir l’Atlas du Monde sauvage" onClick={onOpenExpedition}><AtlasIcon type="fleche" /><span>Monde sauvage</span></button>}
       </div>
     </div>
     <div className="rpg-atlas__deblocage-annonce" role="status" aria-live="polite" aria-atomic="true">

@@ -73,6 +73,17 @@ const personnages = {
   'necro-chacal': { nom: 'Le Chacal du seuil', fonction: 'Gardien des caveaux', carte: 'chacal-du-seuil', portrait: 'cards/chacal-du-seuil.jpg', position: '50% 22%', couleur: '#c9a24e', echelle: ECHELLE_STAND_PLAN_LARGE, stand: 'sablier-story/stands/stand-necro-chacal.webp' },
   'necro-peseuse': { nom: 'Celle qui pèse', fonction: 'Greffière de la Balance', carte: 'celle-qui-pese', portrait: 'cards/celle-qui-pese.jpg', position: '50% 22%', couleur: '#c9aa6a', echelle: ECHELLE_STAND_PLAN_LARGE, stand: 'sablier-story/stands/stand-necro-peseuse.webp' },
   'necro-devoreuse': { nom: 'La Dévoreuse des âmes', fonction: 'Bête sacrée du Jugement', carte: 'la-devoreuse', portrait: 'cards/la-devoreuse.jpg', position: '50% 22%', couleur: '#947bb0', echelle: ECHELLE_STAND_PLAN_LARGE, stand: 'sablier-story/stands/stand-necro-devoreuse.webp' },
+  // Le casting de l’expédition est raccordé sans inventer de portrait : la
+  // plaque adverse reprend temporairement la couverture 3D de sa tour.
+  'sylve-eclaireuse': { nom: 'Éclaireuse de la lisière', fonction: 'Vigie du rivage boisé', portrait: null, couleur: '#b5d58e' },
+  'sylve-gardiennes': { nom: 'Cercle des gardiennes', fonction: 'Défenseuses des clairières', portrait: null, couleur: '#91c58a' },
+  'sylve-ancien': { nom: 'Ancien des frondaisons', fonction: 'Gardien de la grande Sylve', portrait: null, couleur: '#c8d88b' },
+  'canopee-meute': { nom: 'Meute des fougères', fonction: 'Chasseurs de la lisière', portrait: null, couleur: '#df8a62' },
+  'canopee-chasse': { nom: 'Chasseuse des épines', fonction: 'Traqueuse de la piste rouge', portrait: null, couleur: '#ee9471' },
+  'canopee-tyran': { nom: 'Tyran de la canopée', fonction: 'Souverain des prédateurs', portrait: null, couleur: '#c96549' },
+  'sous-bois-troupeau': { nom: 'Troupeau des roseaux', fonction: 'Gardiens du gué', portrait: null, couleur: '#8dd0c3' },
+  'sous-bois-rempart': { nom: 'Rempart des fougères', fonction: 'Veilleurs de la rive intérieure', portrait: null, couleur: '#73b7aa' },
+  'sous-bois-roi': { nom: 'Roi des colosses forestiers', fonction: 'Souverain des eaux intérieures', portrait: null, couleur: '#b8ce8e' },
 };
 export const RPG_STORY_CAST = Object.freeze(Object.fromEntries(
   Object.entries(personnages).map(([id, personnage]) => [id, Object.freeze({ id, ...personnage })]),
@@ -111,6 +122,15 @@ export const RPG_STORY_OPPONENT_CAST = Object.freeze({
   'necropole-2': 'necro-chacal',
   'necropole-3': 'necro-peseuse',
   'necropole-4': 'necro-devoreuse',
+  'sylve-1': 'sylve-eclaireuse',
+  'sylve-2': 'sylve-gardiennes',
+  'sylve-3': 'sylve-ancien',
+  'predateurs-1': 'canopee-meute',
+  'predateurs-2': 'canopee-chasse',
+  'predateurs-3': 'canopee-tyran',
+  'colosses-1': 'sous-bois-troupeau',
+  'colosses-2': 'sous-bois-rempart',
+  'colosses-3': 'sous-bois-roi',
 });
 
 /**

@@ -43,6 +43,11 @@ import {
   RPG_TOUR_OUBLIEE_MAGIES,
   estCarteOubliee,
 } from './rpgTourOubliee.js';
+import {
+  RPG_TOUR_SAUVAGE_CARTES,
+  RPG_TOUR_SAUVAGE_CREATURES,
+  RPG_TOUR_SAUVAGE_MAGIES,
+} from './rpgToursMondeSauvage.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { composerDeck } from './rpgDeckComposer.js';
 import { RPG_RECETTES_DECKS } from './rpgDeckRecipes.js';
@@ -99,6 +104,9 @@ export const CARD_FRAME_COLORS = {
   sable: { label: 'Sable', color: '#d8bc86' },
   neige: { label: 'Neige', color: '#a9e0f5' },
   tenebres: { label: 'Ténèbres', color: '#4b2e83' },
+  // Nature n'est pas un élément global du catalogue : cette teinte ne sert qu'à
+  // peindre les fiches marquées `aiOnly` du Monde sauvage.
+  nature: { label: 'Nature', color: '#4d8b58' },
   'hybride-braise-eau': { label: 'Braise + Eau', color: '#a86ad6' },
   'hybride-braise-sable': { label: 'Braise + Sable', color: '#e2521f' },
   'hybride-braise-neige': { label: 'Braise + Neige', color: '#c98a86' },
@@ -1892,8 +1900,9 @@ export function creatureById(id) {
     ?? RPG_ASCENSION_CARDS.find((card) => card.id === id)
     ?? RPG_TOUR_CARDS.find((card) => card.id === id)
     ?? RPG_JETON_CARDS.find((card) => card.id === id)
-    // Les créatures de la Tour Oubliée : jouées par la seule IA, jamais
-    // collectionnables — elles n'entrent pas dans `RPG_DUEL_CARDS`.
+    // Les fiches des extensions IA restent lisibles par le moteur, mais
+    // n'entrent jamais dans le catalogue ni dans les decks des joueurs.
+    ?? RPG_TOUR_SAUVAGE_CREATURES.find((card) => card.id === id)
     ?? RPG_TOUR_OUBLIEE_CREATURES.find((card) => card.id === id)
     ?? null;
 }
@@ -2168,6 +2177,7 @@ export const RPG_HERO_CARDS = [
 
 export function heroById(id) {
   return RPG_HERO_CARDS.find((card) => card.id === id)
+    ?? RPG_TOUR_SAUVAGE_CREATURES.find((card) => card.id === id && card.kind === 'hero')
     ?? RPG_TOUR_OUBLIEE_CREATURES.find((card) => card.id === id && card.kind === 'hero')
     ?? null;
 }
@@ -2224,7 +2234,7 @@ export const carteVendueALUnite = (carte) => carteJouableSansTerrain(carte)
   && RARETES_A_LETAL.includes(carte.rarity);
 
 export const RPG_CARTES_HORS_FORMAT = Object.freeze([...RPG_SORTS_TRANSFERES, ...RPG_EQUIPEMENTS_RETIRES]);
-export const carteJouableSansTerrain = (carte) => Boolean(carte && carte.kind !== 'terrain' && !carte.ascension
+export const carteJouableSansTerrain = (carte) => Boolean(carte && !carte.aiOnly && carte.kind !== 'terrain' && !carte.ascension
   && !RPG_CARTES_HORS_FORMAT.includes(carte.id));
 
 /**
@@ -3306,6 +3316,7 @@ export const RPG_DUEL_CARDS = [
 
 export function magieById(id) {
   return RPG_MAGIE_CARDS_ARCHIVES.find((card) => card.id === id)
+    ?? RPG_TOUR_SAUVAGE_MAGIES.find((card) => card.id === id)
     ?? RPG_TOUR_OUBLIEE_MAGIES.find((card) => card.id === id)
     ?? null;
 }
@@ -3324,10 +3335,10 @@ const CATALOG = new Map(
     ...RPG_MAGIE_CARDS_ARCHIVES.filter((carte) => sortTransfere(carte.id)),
     ...RPG_ASCENSION_CARDS,
     ...RPG_JETON_CARDS,
-    // Le set de la Tour Oubliée est **connu du moteur mais hors catalogue** :
-    // `cardById` doit pouvoir le peindre et lire ses textes, tandis que
-    // `RPG_DUEL_CARDS` — le vivier du Souk, la collection, l'atelier de decks,
-    // l'essai mana et le PvP — l'ignore complètement.
+    // Les extensions réservées à l'IA restent lisibles par `cardById` et par
+    // les lookups de type, mais ne sont jamais fusionnées dans `RPG_DUEL_CARDS`.
+    ...RPG_TOUR_SAUVAGE_CARTES,
+    // La Tour Oubliée suit le même modèle historique.
     ...RPG_TOUR_OUBLIEE_CARTES,
     ...RPG_TOUR_OUBLIEE_JETONS,
   ].map((card) => [card.id, card]),
@@ -3373,7 +3384,11 @@ const RPG_CARD_COLORS = new Set(RPG_ELEMENTS);
 export function cardColors(cardOrId) {
   const card = typeof cardOrId === 'string' ? cardById(cardOrId) : cardOrId;
   const configured = Array.isArray(card?.colors) && card.colors.length ? card.colors : [card?.element];
-  return [...new Set(configured.filter((color) => RPG_CARD_COLORS.has(color)))];
+  // L'élément Nature est réservé à ces fiches IA : il reste absent de
+  // RPG_ELEMENTS/RPG_COULEURS et des filtres globaux du catalogue joueur.
+  const natureIA = card?.aiOnly === true && card?.element === 'nature';
+  return [...new Set(configured.filter((color) => RPG_CARD_COLORS.has(color)
+    || (natureIA && color === 'nature')))];
 }
 
 /** Bandes nettes, une par élément, pour les coûts hybrides.
@@ -3409,7 +3424,7 @@ export function cardResonanceGroup(card) {
 /** Libellé d'un groupe de Résonance, tel qu'il se lit dans les journaux et les
  *  descriptions : le nom d'un élément, ou le type imprimé au singulier. */
 export function resonanceGroupLabel(group) {
-  const elements = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres' };
+  const elements = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres', nature: 'Nature' };
   if (elements[group]) return elements[group];
   const tribus = { samourai: 'Samouraï', viking: 'Viking' };
   return tribus[group] ?? String(group ?? '').charAt(0).toUpperCase() + String(group ?? '').slice(1);

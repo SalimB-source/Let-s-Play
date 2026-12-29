@@ -11,7 +11,7 @@ import {
 } from './rpgConqueteRecit.js';
 import { cardArt } from './rpgCardArt.js';
 import { MS_PAR_CARACTERE, mouvementReduit } from './rpgStoryLecture.js';
-import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS } from './rpgStoryTours.js';
 import './rpg-conquete-recit.css';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
@@ -55,7 +55,7 @@ const ILLUSTRATIONS_SCENE = Object.freeze({
 });
 
 function tourParId(id) {
-  return RPG_STORY_TOURS.find((tour) => tour.id === id) ?? null;
+  return RPG_CONQUETE_TOURS.find((tour) => tour.id === id) ?? null;
 }
 
 function conditionDuProchainFragment(scene) {
@@ -63,10 +63,10 @@ function conditionDuProchainFragment(scene) {
   const tour = tourParId(scene.tourId);
   if (!tour) return 'La prochaine scène apparaîtra dans la Conquête.';
   if (scene.moment === 'sommet') return `Terminez tous les combats de ${tour.nom} pour lire cette scène.`;
-  const index = RPG_STORY_TOURS.findIndex((entree) => entree.id === tour.id);
+  const index = RPG_CONQUETE_TOURS.findIndex((entree) => entree.id === tour.id);
   const prerequise = tour.deblocage?.tour
     ? tourParId(tour.deblocage.tour)
-    : RPG_STORY_TOURS[index - 1];
+    : RPG_CONQUETE_TOURS[index - 1];
   return prerequise
     ? `Terminez ${prerequise.nom} pour débloquer ${tour.nom}.`
     : `La première scène de ${tour.nom} est prête.`;
@@ -76,7 +76,9 @@ function visuelDeScene(scene) {
   const tour = tourParId(scene?.tourId);
   const etage = tour?.etages.find((entree) => entree.id === scene?.etageId);
   const personnageId = etage?.avatar ?? VISUELS_SCENE[scene?.id] ?? null;
-  const miniature = `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
+  const miniature = tour?.miniature?.startsWith('sablier-conquete/tours/')
+    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-tours-1`
+    : `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
   return {
     src: personnageId ? cardArt(personnageId) : miniature,
     miniature,

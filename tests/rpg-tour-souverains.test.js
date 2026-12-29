@@ -35,14 +35,14 @@ test('chaque liste est légale, jouable et plus chargée que le renfort maximal 
     const theme = RPG_DECKS_THEMATIQUES.find(t => t.id === RPG_SOUVERAINS_THEMES[id]);
     assert.equal(deckHistoire(id), ids);
     assert.ok(Object.isFrozen(ids));
-    assert.equal(ids.length, 30);
+    assert.equal(ids.length, 20);
     assert.equal(rpgValiderDeck(ids).ok, true, id);
     assert.equal(rpgMobaValiderDeck({ cardIds: ids, elements: theme.elements }).ok, true, id);
     for (const carteId of new Set(ids)) assert.ok(ids.filter(c => c === carteId).length <= cardCopyLimit(cardById(carteId)), carteId);
     assert.equal(ids.filter(c => carteEstArme(cardById(c))).length, 2, id);
     assert.equal(new Set(ids.filter(c => carteEstArme(cardById(c)))).size, 2, id);
     assert.equal(ids.filter(c => cardById(c).structure).length, 2, id);
-    assert.ok(ids.filter(c => ['creature', 'hero'].includes(cardById(c).kind) && cardById(c).cost <= 3).length >= 10, id);
+    assert.ok(ids.filter(c => ['creature', 'hero'].includes(cardById(c).kind) && cardById(c).cost <= 3).length >= 5, id);
     assert.ok(score(ids) > score(renforcerDeckHistoire(theme.id, 99)), id);
   }
 });
@@ -54,7 +54,7 @@ test('les anciennes sauvegardes sont conservées et le verrou exige les six éta
   assert.equal(tourEstDebloquee(ancienne, tour.id), false);
   const progression = normaliserProgressionHistoire({ ...ancienne, etagesVaincus: ids });
   assert.deepEqual(progression.etagesVaincus, ids);
-  assert.equal(progression.version, 2);
+  assert.equal(progression.version, 3);
   assert.equal(tourEstDebloquee(progression, tour.id), true);
   assert.equal(etageEstDebloque(progression, tour.etages[0].id), true);
   assert.equal(etageEstDebloque(progression, tour.etages[1].id), false);

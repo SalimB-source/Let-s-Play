@@ -13,7 +13,7 @@
  * ne casse jamais le menu.
  */
 
-import { etageHistoireParId, etagePrecedent, tourHistoireParId, tourPrecedente, tousLesEtages } from './rpgStoryTours.js';
+import { etageHistoireParId, etagePrecedent, tourHistoireParId, tourPrecedente, tousLesEtagesConquete } from './rpgStoryTours.js';
 import {
   ecrireProgression,
   effacerProgression,
@@ -66,7 +66,7 @@ export function progressionHistoireVide() {
 
 /** Ne garde que des identifiants d'étages connus, sans doublon. */
 export function normaliserProgressionHistoire(value) {
-  const connus = new Set(tousLesEtages().map(({ etage }) => etage.id));
+  const connus = new Set(tousLesEtagesConquete().map(({ etage }) => etage.id));
   const vus = new Set();
   const etagesVaincus = [];
   for (const etageId of (Array.isArray(value?.etagesVaincus) ? value.etagesVaincus : [])) {

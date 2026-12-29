@@ -8,7 +8,17 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
-import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS } from '../src/games/rpgStoryTours.js';
+
+// Des identifiants passés sur la ligne de commande limitent un rendu ciblé
+// sans retoucher les couvertures historiques déjà approuvées.
+const idsDemandes = new Set(process.argv.slice(2));
+const toursARendre = idsDemandes.size
+  ? RPG_CONQUETE_TOURS.filter((tour) => idsDemandes.has(tour.id))
+  : RPG_CONQUETE_TOURS;
+if (idsDemandes.size && toursARendre.length !== idsDemandes.size) {
+  throw new Error(`Tour inconnue : ${[...idsDemandes].filter((id) => !RPG_CONQUETE_TOURS.some((tour) => tour.id === id)).join(', ')}`);
+}
 
 const serveur = await createServer({ server: { host: '0.0.0.0', port: 0 }, logLevel: 'error' });
 let browser;
@@ -20,7 +30,7 @@ try {
   await page.goto(`http://localhost:${port}/Let-s-Play/`);
   const dossier = new URL('../public/sablier-conquete/tours/', import.meta.url);
   await mkdir(dossier, { recursive: true });
-  for (const tour of RPG_STORY_TOURS) {
+  for (const tour of toursARendre) {
     const image = await page.evaluate(async ({ id }) => {
       const { mountStoryTowerScene } = await import('/Let-s-Play/src/games/rpgStoryTowerScene.js');
       const host = document.createElement('div'), canvas = document.createElement('canvas');

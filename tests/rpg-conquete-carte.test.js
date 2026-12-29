@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { resumeConquete } from '../src/games/rpgConqueteAccueil.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
+import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
 
 test('atlas : chaque tour sauvegardée possède un lieu distinct sur le fond de carte', () => {
   assert.deepEqual(Object.keys(RPG_CONQUETE_LIEUX).sort(), RPG_STORY_TOURS.map(t => t.id).sort());
@@ -99,14 +99,20 @@ test('atlas : une tour conquise garde sa maquette intacte sur la carte et dans l
 });
 
 
-test('atlas : la tour du Souk est posée dans l’enceinte du marché peint', () => {
+test('atlas : la tour du Souk reste posée dans l’enceinte du marché peint', () => {
   const souk = RPG_CONQUETE_LIEUX['tour-du-souk'];
-  assert.equal(souk.x, 36);
-  assert.equal(souk.y, 71);
   assert.equal(souk.type, 'souk');
-  // Les chemins utilisent ces mêmes coordonnées, sans changer les prérequis.
+  // La peinture n'occupe qu'une zone du canevas élargi : comparer au repère
+  // peint (36 %, 71 %) sans confondre ses coordonnées et celles du canevas.
+  const xPeinture = (souk.x * RPG_CARTE_LARGEUR / 100 - RPG_CARTE_PEINTURE.x)
+    / RPG_CARTE_PEINTURE.largeur * 100;
+  const yPeinture = (souk.y * RPG_CARTE_HAUTEUR / 100 - RPG_CARTE_PEINTURE.y)
+    / RPG_CARTE_PEINTURE.hauteur * 100;
+  assert.ok(Math.abs(xPeinture - 36) < 0.1, `abscisse peinte : ${xPeinture}`);
+  assert.ok(Math.abs(yPeinture - 71) < 0.2, `ordonnée peinte : ${yPeinture}`);
+  // Les chemins aboutissent exactement au repère canevas, sans déplacer les lieux.
   const trajet = cheminCarte(RPG_CONQUETE_LIEUX['tour-des-listes'], souk);
-  assert.ok(trajet.endsWith(`${36 * 1264 / 100} ${71 * 848 / 100}`));
+  assert.ok(trajet.endsWith(`${souk.x * RPG_CARTE_LARGEUR / 100} ${souk.y * RPG_CARTE_HAUTEUR / 100}`));
 });
 
 test('atlas : la peinture de Bab El est livrée en 4K et garde les proportions du canevas', async () => {

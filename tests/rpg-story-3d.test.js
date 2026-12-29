@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
-import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
-import { createStoryTowerModel, disposeStoryTowerModel, RPG_STORY_TOWER_THEMES } from '../src/games/rpgStoryTowerModels.js';
+import { RPG_CONQUETE_TOURS, RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { createStoryTowerModel, disposeStoryTowerModel, RPG_CONQUETE_TOWER_THEMES, RPG_STORY_TOWER_THEMES } from '../src/games/rpgStoryTowerModels.js';
 import { storyTowerFrame } from '../src/games/rpgStoryTowerScene.js';
 
 const FEATURES = {
@@ -19,6 +19,11 @@ const FEATURES = {
   'tour-du-corbeau': ['arbre-des-corbeaux', 'neige-noire', 'cercle-de-plumes'],
   'tour-du-sablier-renverse': ['sablier-geant', 'chambres-inversees', 'anneau-des-cinq-couleurs'],
   'tour-oubliee': ['fosse-sans-fond', 'chaines-rompues', 'cloche-felee', 'encre-du-registre'],
+};
+const FEATURES_SAUVAGE = {
+  'tour-de-la-sylve': ['arbre-des-anciens', 'racines-enlacees', 'canopée-en-etages'],
+  'tour-des-predateurs': ['epine-de-basalte', 'crocs-de-cendre', 'bannieres-de-chasse'],
+  'tour-des-colosses': ['carapace-du-roi', 'quatre-piliers-du-gue', 'eaux-interieures'],
 };
 
 test('les maquettes gardent une orientation fixe sans rotation automatique', () => {
@@ -74,6 +79,36 @@ test('les tours du catalogue ont chacune leur maquette et leur ambiance', () => 
   }
   assert.equal(signatures.size, RPG_STORY_TOURS.length, 'ce ne sont pas des recolorations du même modèle');
   assert.equal(createStoryTowerModel('tour-inconnue'), null);
+});
+
+test('les trois tours de l’expédition ont des maquettes 3D distinctes après les douze tours de Bab El', () => {
+  assert.deepEqual(RPG_CONQUETE_TOURS.slice(RPG_STORY_TOURS.length).map(({ id }) => id), Object.keys(FEATURES_SAUVAGE));
+  assert.deepEqual(Object.keys(RPG_CONQUETE_TOWER_THEMES), RPG_CONQUETE_TOURS.map(({ id }) => id));
+  const signatures = new Set();
+  for (const tour of RPG_CONQUETE_TOURS.slice(RPG_STORY_TOURS.length)) {
+    const model = createStoryTowerModel(tour.id);
+    try {
+      assert.ok(model?.isGroup, `${tour.id} possède une vraie maquette`);
+      assert.equal(model.userData.tourId, tour.id);
+      assert.deepEqual(model.userData.features, FEATURES_SAUVAGE[tour.id]);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      assert.ok(size.y > 6 && size.y < 9, `${tour.id} : silhouette entière`);
+      assert.ok(size.x > 3 && size.z > 3, `${tour.id} : profondeur en trois dimensions`);
+      let triangles = 0;
+      model.traverse((part) => {
+        if (!part.isMesh) return;
+        triangles += part.geometry.attributes.position.count / 3;
+        assert.ok(part.geometry.attributes.normal);
+        for (const attribute of Object.values(part.geometry.attributes)) {
+          assert.ok(attribute.array.every(Number.isFinite), `${tour.id}/${part.name} : géométrie finie`);
+        }
+      });
+      assert.ok(triangles > 1000 && triangles < 50000);
+      signatures.add(`${size.y}:${triangles}`);
+    } finally { disposeStoryTowerModel(model); }
+  }
+  assert.equal(signatures.size, 3, 'les tours ne sont pas de simples recolorations');
 });
 
 test('le portail de la Tour des Sables est vraiment ouvert en 3D', () => {

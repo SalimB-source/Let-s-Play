@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { RPG_STORY_TOURS, tousLesEtages, tourHistoireParId } from '../src/games/rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS, RPG_STORY_TOURS, tousLesEtages, tousLesEtagesConquete, tourHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   RPG_CONQUETE_RECIT_FINS,
   RPG_CONQUETE_RECIT_ID,
@@ -62,14 +62,16 @@ function dimensionsWebp(contenu, nom) {
   };
 }
 
-test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments aux entrées et sommets', () => {
+test('Bab El garde ses 12 tours et le récit ajoute l’expédition du Monde sauvage', () => {
   assert.equal(RPG_CONQUETE_RECIT_ID, 'atlas-des-douze-seuils');
   assert.equal(RPG_CONQUETE_RECIT_TITRE, 'Les routes de Veyra');
   assert.equal(RPG_CONQUETE_RECIT_MONDE, 'Veyra');
   assert.equal(RPG_STORY_TOURS.length, 12);
   assert.equal(tousLesEtages().length, 55);
-  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
-  assert.equal(new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id)).size, 24);
+  assert.equal(RPG_CONQUETE_TOURS.length, 15);
+  assert.equal(tousLesEtagesConquete().length, 64);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 30);
+  assert.equal(new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id)).size, 30);
 
   RPG_STORY_TOURS.forEach((tour, index) => {
     const entree = RPG_CONQUETE_RECIT_SCENES[index * 2];
@@ -82,9 +84,18 @@ test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments
     assert.equal(sommet.etageId, tour.etages.at(-1).id);
     assert.ok(Object.isFrozen(entree) && Object.isFrozen(sommet));
   });
+  const expedition = RPG_CONQUETE_RECIT_SCENES.slice(24);
+  assert.deepEqual(expedition.map(({ id, tourId, moment, etageId }) => [id, tourId, moment, etageId]), [
+    ['expedition-13-entree', 'tour-de-la-sylve', 'entree', 'sylve-1'],
+    ['expedition-13-sommet', 'tour-de-la-sylve', 'sommet', 'sylve-3'],
+    ['expedition-14-entree', 'tour-des-predateurs', 'entree', 'predateurs-1'],
+    ['expedition-14-sommet', 'tour-des-predateurs', 'sommet', 'predateurs-3'],
+    ['expedition-15-entree', 'tour-des-colosses', 'entree', 'colosses-1'],
+    ['expedition-15-sommet', 'tour-des-colosses', 'sommet', 'colosses-3'],
+  ]);
   assert.equal(RPG_CONQUETE_RECIT_FINS.length, 2);
   assert.deepEqual(RPG_CONQUETE_RECIT_FINS.map((fin) => fin.id), ['relier', 'preserver']);
-  assert.ok(RPG_CONQUETE_RECIT_SCENES.at(-1).choixFinal);
+  assert.ok(RPG_CONQUETE_RECIT_SCENES[23].choixFinal, 'le choix de Veyra précède l’expédition');
 });
 
 test('l’histoire explique simplement le problème, sa cause et les deux choix', () => {
@@ -137,7 +148,7 @@ test('le modèle ne permet ni saut de fragment, ni lecture d’un sommet prémat
   assert.equal(prochaineSceneConquete(progression).id, 'atlas-02-entree');
 });
 
-test('la chronique complète se termine par un choix valide sans modifier les tours jouables', () => {
+test('la chronique des douze terres puis l’expédition se termine sans modifier les tours jouables', () => {
   let progression = progressionHistoireVide();
   for (const scene of RPG_CONQUETE_RECIT_SCENES) {
     if (scene.moment === 'sommet') progression = finirTour(progression, scene.tourId);
@@ -152,13 +163,13 @@ test('la chronique complète se termine par un choix valide sans modifier les to
   }
 
   const resume = resumeRecitConquete(progression);
-  assert.equal(resume.lues, 24);
-  assert.equal(resume.total, 24);
+  assert.equal(resume.lues, 30);
+  assert.equal(resume.total, 30);
   assert.equal(resume.terminee, true);
   assert.equal(resume.choixFin, 'relier');
   assert.equal(prochaineSceneConquete(progression), null);
-  assert.equal(progression.etagesVaincus.length, 55, 'les scènes ne créent ni ne suppriment d’étage');
-  assert.equal(new Set(progression.etagesVaincus).size, 55);
+  assert.equal(progression.etagesVaincus.length, 64, 'les scènes ne créent ni ne suppriment d’étage');
+  assert.equal(new Set(progression.etagesVaincus).size, 64);
 });
 
 test('normalisation coupe les faux fragments et migrations v2 gardent l’ancien récit en archive', () => {
@@ -213,7 +224,7 @@ test('la fusion distante est monotone pour étages et fragments, sans mélanger 
     'la chronique de Conquête fusionne séparément de l’archive historique');
 });
 
-test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobiles et fondent les couches', () => {
+test('les scènes de Veyra gardent leurs illustrations; l’expédition utilise les maquettes sans inventer de portraits', () => {
   const dossierIllustrations = new URL('../public/sablier-conquete/recit/', import.meta.url);
   const dossierIllustrationsMobiles = new URL('../public/sablier-conquete/recit/mobile/', import.meta.url);
   const lecteur = readFileSync(new URL('../src/games/RpgConqueteRecit.jsx', import.meta.url), 'utf8');
@@ -222,8 +233,12 @@ test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobile
   const fichiersWebp = fichiers.filter((nom) => /^atlas-\d{2}-(?:entree|sommet|denouement)-\d{2}\.webp$/.test(nom));
   const fichiersMobiles = readdirSync(dossierIllustrationsMobiles)
     .filter((nom) => /^atlas-\d{2}-(?:entree|sommet|denouement)-\d{2}\.webp$/.test(nom));
+  const scenesVeyra = RPG_CONQUETE_RECIT_SCENES.filter((scene) => scene.id.startsWith('atlas-'));
+  const scenesExpedition = RPG_CONQUETE_RECIT_SCENES.filter((scene) => scene.id.startsWith('expedition-'));
 
-  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 30);
+  assert.equal(scenesVeyra.length, 24, 'les scènes historiques de Veyra restent illustrées');
+  assert.equal(scenesExpedition.length, 6, 'les six scènes nouvelles utilisent les couvertures des tours');
   assert.equal(fichiersWebp.length, 48, 'le dossier desktop conserve ses 48 images finales');
   assert.equal(fichiersMobiles.length, 48, 'chaque image desktop a sa variante mobile dédiée');
   assert.match(lecteur, /cheminsIllustrationsScene = \(sceneId, nombre = 2\)/,
@@ -250,7 +265,7 @@ test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobile
     'sur PC, le cadre 16:9 historique reste entier, sans recadrage');
   assert.match(styles, /data-conquete-image-layer-index="2"[^}]*animation-delay:\s*-20s;/,
     'les deux images ont des mouvements de zoom décalés');
-  for (const scene of RPG_CONQUETE_RECIT_SCENES) {
+  for (const scene of scenesVeyra) {
     assert.ok(lecteur.includes(`'${scene.id}': cheminsIllustrationsScene('${scene.id}')`),
       `${scene.id} est reliée aux deux formats`);
     for (let index = 1; index <= 2; index += 1) {
@@ -265,9 +280,19 @@ test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobile
         `${nom} conserve le ratio de source 9:16`);
     }
   }
+  for (const scene of scenesExpedition) {
+    const tour = tourHistoireParId(scene.tourId);
+    const etage = tour?.etages.find((entree) => entree.id === scene.etageId);
+    assert.ok(tour?.miniature.startsWith('sablier-conquete/tours/'), `${scene.id} utilise la couverture 3D de sa tour`);
+    assert.equal(etage?.avatar, null, `${scene.id} n’invente pas de référence de personnage`);
+    assert.equal(lecteur.includes(`'${scene.id}': cheminsIllustrationsScene('${scene.id}')`), false,
+      `${scene.id} attend ses références de portrait avant de recevoir de nouvelles illustrations`);
+  }
+  assert.match(lecteur, /const miniature = tour\?\.miniature\?\.startsWith\('sablier-conquete\/tours\/'\)/,
+    'l’expédition retombe sur la maquette de tour déjà livrée');
   for (const nom of fichiersMobiles) {
-    assert.ok(RPG_CONQUETE_RECIT_SCENES.some((scene) => nom.startsWith(`${scene.id}-`)),
-      `${nom} correspond à une scène connue`);
+    assert.ok(scenesVeyra.some((scene) => nom.startsWith(`${scene.id}-`)),
+      `${nom} correspond à une illustration historique de Veyra`);
     assert.ok(statSync(new URL(nom, dossierIllustrationsMobiles)).size > 0, `${nom} mobile n’est pas vide`);
   }
   assert.equal(fichiersWebp.some((nom) => nom.endsWith('-03.webp')), false,

@@ -522,7 +522,7 @@ function journaliserDestruction(duel, entite, sourceElements = []) {
   destructionsParDuel.set(duel, journal);
 }
 
-const ELEMENT_LABELS = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres' };
+const ELEMENT_LABELS = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres', nature: 'Nature' };
 const normaliserCouleurs = (couleurs) => [...new Set((Array.isArray(couleurs) ? couleurs.flat(Infinity) : [couleurs]).filter(Boolean))];
 // Libellé des couleurs d'une protection : « Braise », ou « l'Eau et la Neige »
 // quand `contre` est une liste (la Lionne du midi ardent).

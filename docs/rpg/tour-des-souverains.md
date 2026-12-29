@@ -1,8 +1,8 @@
 # La Tour des Souverains
 
-Douzième tour de Conquête, après les six étages de la Tour Oubliée. Six combats autonomes, tous au niveau d’IA `oubliee`, avec six listes explicites de trente cartes publiques dans `rpgTourSouverains.js` : Braises, Tempêtes, Éclipses, Conquêtes, Jugements et Couronne.
+Douzième tour de Conquête, après les six étages de la Tour Oubliée. Six combats autonomes, tous au niveau d’IA `oubliee`, avec six listes explicites de vingt cartes publiques dans `rpgTourSouverains.js` : Braises, Tempêtes, Éclipses, Conquêtes, Jugements et Couronne.
 
-Les listes partent des noyaux thématiques renforcés au maximum, puis remplacent plusieurs soutiens par des menaces et des figures supplémentaires. Chaque liste garde deux armes distinctes, deux Structures économiques, deux Sites, au moins dix créatures à coût ≤ 3, des couleurs légales et les limites d’exemplaires. Leur indicateur de puissance dépasse celui du renfort maximal de leur thème. Cet indicateur n’est pas une preuve de victoire : aucun taux de victoire ni caractère imbattable n’est revendiqué.
+Les listes partent des noyaux thématiques renforcés au maximum, puis remplacent plusieurs soutiens par des menaces et des figures supplémentaires. Chaque liste garde deux armes distinctes, deux Structures économiques, deux Sites, au moins cinq créatures à coût ≤ 3, des couleurs légales et les limites d’exemplaires. Leur indicateur de puissance dépasse celui du renfort maximal de leur thème. Cet indicateur n’est pas une preuve de victoire : aucun taux de victoire ni caractère imbattable n’est revendiqué.
 
 La difficulté affichée monte de 18 à 23. Le pacte utilise les plafonds existants : +20 PV, bouclier 10, +2 cartes au départ ; les deux derniers étages passent à +3 cartes. Aucun bonus de mana ajouté. Les six étages utilisent automatiquement **La Galaxie des Heures** sur toute la table, des deux côtés, sans sélection dans le profil. Le réglage 3D active sa rotation ; sans WebGL ou avec la 3D désactivée, le fond galaxie fixe reste affiché. Les autres tours conservent leurs terrains.
 

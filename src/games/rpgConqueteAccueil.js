@@ -1,5 +1,5 @@
 import { lireProgression, ecrireProgression } from '../lib/progressionScope.js';
-import { RPG_STORY_TOURS, tourHistoireParId } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS, RPG_STORY_TOURS, tourHistoireParId } from './rpgStoryTours.js';
 import { resumeTourHistoire, tourEstDebloquee, tourEstTerminee } from './rpgStory.js';
 import { gainsDeTour } from './rpgCredits.js';
 
@@ -12,8 +12,8 @@ export function enregistrerDerniereTour(id) {
   if (!tourHistoireParId(id)) return false;
   return ecrireProgression(CLE_DERNIERE_TOUR, id);
 }
-export function resumeConquete(progression, portefeuille) {
-  const tours = RPG_STORY_TOURS.map((tour) => {
+export function resumeConquete(progression, portefeuille, toursAInclure = RPG_STORY_TOURS) {
+  const tours = toursAInclure.map((tour) => {
     const resume = resumeTourHistoire(tour.id, progression);
     return { tour, resume, ouverte: tourEstDebloquee(progression, tour.id),
       terminee: tourEstTerminee(tour.id, progression),

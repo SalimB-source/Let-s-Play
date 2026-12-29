@@ -146,6 +146,8 @@ import './rpg-duel-mobile-polish.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
+import RpgConqueteCarteMondeSauvage from './RpgConqueteCarteMondeSauvage.jsx';
+import { RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
 import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
@@ -211,6 +213,7 @@ import {
   deckHistoire,
   etageHistoireParId,
   prochainEtage,
+  RPG_CONQUETE_TOURS,
   RPG_STORY_TOURS,
   tourHistoireParId,
   tourPrecedente,
@@ -5201,16 +5204,33 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   // prochaine entrée sans écraser ce choix pendant la navigation des tours.
   const [cartePleinEcran, setCartePleinEcran] = useState(() => screen === 'tours');
   useLayoutEffect(() => { setCartePleinEcran(screen === 'tours'); }, [screen]);
+  const [atlasMondeSauvage, setAtlasMondeSauvage] = useState(false);
+  // Les deux atlas gardent leur sélection indépendamment : ouvrir l’expédition
+  // ne change ni le dernier repère de Bab El ni ses routes historiques.
+  const [derniereTour, setDerniereTour] = useState(() => {
+    const id = lireDerniereTour();
+    return RPG_STORY_TOURS.some((tour) => tour.id === id) ? id : null;
+  });
+  const [derniereTourMondeSauvage, setDerniereTourMondeSauvage] = useState(() => {
+    const id = lireDerniereTour();
+    return RPG_TOUR_SAUVAGE_TOURS.some((tour) => tour.id === id) ? id : RPG_TOUR_SAUVAGE_TOURS[0]?.id ?? null;
+  });
   // La carte mémorise seulement l'ouverture effective d'une tour, jamais
   // sa simple consultation. Aucun identifiant de progression ne change.
-  const [derniereTour, setDerniereTour] = useState(lireDerniereTour);
   const ouvrirTourLibre = (id) => {
     if (!tourEstDebloquee(progressionHistoire, id)) return;
     enregistrerDerniereTour(id);
-    setDerniereTour(id);
+    if (RPG_TOUR_SAUVAGE_TOURS.some((tour) => tour.id === id)) setDerniereTourMondeSauvage(id);
+    else setDerniereTour(id);
     setTourLibreOuverteId(id);
   };
-  const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille) : null;
+  const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille, RPG_CONQUETE_TOURS) : null;
+  const bilanBabEl = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille, RPG_STORY_TOURS) : null;
+  const bilanMondeSauvage = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille, RPG_TOUR_SAUVAGE_TOURS) : null;
+  const expeditionDisponible = screen === 'tours' && tourEstTerminee('tour-des-souverains', progressionHistoire);
+  useEffect(() => {
+    if (screen !== 'tours' || !expeditionDisponible) setAtlasMondeSauvage(false);
+  }, [screen, expeditionDisponible]);
   const [confirmerResetConquete, setConfirmerResetConquete] = useState(false);
   const [erreurResetConquete, setErreurResetConquete] = useState(false);
   const libreRef = useRef(null);
@@ -5945,19 +5965,35 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetConquete(); setErreurResetConquete(!ok); if (ok) setConfirmerResetConquete(false); }}>Confirmer l’effacement</button>
                   <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetConquete(false)}>Annuler</button>
                 </div>}
-                <RpgConqueteCarte
-                  pleinEcran={cartePleinEcran}
-                  onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
-                  onExit={() => { play('menu'); onChangeScreen('jouer'); }}
-                  bilan={bilanConquete}
-                  selection={derniereTour}
-                  onSelect={(id) => { play('select'); setDerniereTour(id); }}
-                  onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
-                />
-                <div className="rpg-conquete-bilan" aria-label="Progression de la Conquête">
-                  <span><b>{bilanConquete.etages} / {bilanConquete.totalEtages}</b> étages déblayés</span>
-                  <span><b>{bilanConquete.terminees} / {bilanConquete.tours.length}</b> tours conquises</span>
-                  <span><b>{creditsLisible(bilanConquete.gains)}</b> crédits de progression*</span>
+                {atlasMondeSauvage ? (
+                  <RpgConqueteCarteMondeSauvage
+                    pleinEcran={cartePleinEcran}
+                    onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
+                    onExit={() => { play('menu'); setAtlasMondeSauvage(false); }}
+                    onBackToBabEl={() => { play('menu'); setAtlasMondeSauvage(false); }}
+                    bilan={bilanConquete}
+                    selection={derniereTourMondeSauvage}
+                    onSelect={(id) => { play('select'); setDerniereTourMondeSauvage(id); }}
+                    onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                  />
+                ) : (
+                  <RpgConqueteCarte
+                    pleinEcran={cartePleinEcran}
+                    onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
+                    onExit={() => { play('menu'); onChangeScreen('jouer'); }}
+                    bilan={bilanBabEl}
+                    selection={derniereTour}
+                    onSelect={(id) => { play('select'); setDerniereTour(id); }}
+                    onOpenExpedition={() => {
+                      if (expeditionDisponible) { play('select'); setAtlasMondeSauvage(true); }
+                    }}
+                    onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                  />
+                )}
+                <div className="rpg-conquete-bilan" aria-label={atlasMondeSauvage ? 'Progression de l’expédition Monde sauvage' : 'Progression de Bab El'}>
+                  <span><b>{atlasMondeSauvage ? bilanMondeSauvage.etages : bilanBabEl.etages} / {atlasMondeSauvage ? bilanMondeSauvage.totalEtages : bilanBabEl.totalEtages}</b> étages déblayés</span>
+                  <span><b>{atlasMondeSauvage ? bilanMondeSauvage.terminees : bilanBabEl.terminees} / {atlasMondeSauvage ? bilanMondeSauvage.tours.length : bilanBabEl.tours.length}</b> tours conquises</span>
+                  <span><b>{creditsLisible(atlasMondeSauvage ? bilanMondeSauvage.gains : bilanBabEl.gains)}</b> crédits de progression*</span>
                   <small>* Premières victoires et butins encaissés, hors récompenses de rejeu.</small>
                 </div>
               </section>
@@ -10422,7 +10458,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ?? (deployee ? null : pile.entites
       .map((membre) => boucliersVisibles[membre.id])
       .find(Boolean) ?? null);
-  const etageHistoire = histoireEtageId ? etageHistoireParId(histoireEtageId)?.etage ?? null : null;
+  const histoireCourante = histoireEtageId ? etageHistoireParId(histoireEtageId) : null;
+  const etageHistoire = histoireCourante?.etage ?? null;
+  const tourHistoire = histoireCourante?.tour ?? null;
   const etageSuivant = histoireEtageId ? prochainEtage(histoireEtageId) : null;
   const tourDuJoueur = duel.tour === 'joueur' && !vainqueur;
   // Fin de tour : le camp qui a fini ne joue plus ; l'AUTRE a la main pour une magie rapide.
@@ -10523,8 +10561,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ?? 'ifrit-des-ergs'
     );
   const personnageSorcier = personnageEtage(histoireEtageId);
+  // En attendant les portraits de l’expédition, le plateau reprend sa maquette
+  // 3D de tour. Les portraits historiques gardent leurs sources inchangées.
+  const portraitTourSorcier = tourHistoire?.miniature?.startsWith('sablier-conquete/tours/')
+    ? `${import.meta.env.BASE_URL}${tourHistoire.miniature}?v=monde-sauvage-tours-1`
+    : null;
   const portraitSorcierAdverse = (personnageSorcier && portraitHistoire(personnageSorcier, import.meta.env.BASE_URL, cardArt))
-    || (etageHistoire ? cardArt(etageHistoire.avatar ?? 'ifrit-al-ahmar') : (deckBoxArtUrl(deckAdverseAffiche) || cardArt(sorcierArtId)));
+    || (etageHistoire ? (etageHistoire.avatar ? cardArt(etageHistoire.avatar) : portraitTourSorcier ?? cardArt('ifrit-al-ahmar'))
+      : (deckBoxArtUrl(deckAdverseAffiche) || cardArt(sorcierArtId)));
   // Le plateau et ses éclats partagent un carré recadré sur le visage.
   // Les cartes, fiches et portraits narratifs gardent la peinture originale.
   const avatarPlateauAdverse = avatarDuel(personnageSorcier, import.meta.env.BASE_URL)

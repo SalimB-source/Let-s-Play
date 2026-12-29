@@ -9,10 +9,18 @@ import { RPG_AVATAR_CADRAGES, recadrageVisage } from '../src/games/rpgAvatarCadr
 
 const dossier = new URL('../public/sablier-story/avatars/', import.meta.url);
 
-test('chaque adversaire du récit et chaque avatar de profil a un visage de duel', () => {
-  for (const id of [...RPG_AVATAR_IDS, ...Object.values(RPG_STORY_OPPONENT_CAST)]) {
+test('les personnages ayant une référence validée et les avatars de profil ont un visage de duel', () => {
+  for (const id of [...RPG_AVATAR_IDS, ...Object.values(RPG_STORY_OPPONENT_CAST).filter((personnage) => RPG_AVATARS_DUEL_IDS.includes(personnage))]) {
     assert.ok(avatarDuel(id, '/Let-s-Play/'), `visage absent : ${id}`);
   }
+  const adversairesSansPortrait = Object.values(RPG_STORY_OPPONENT_CAST)
+    .filter((personnage) => !RPG_AVATARS_DUEL_IDS.includes(personnage));
+  assert.deepEqual(adversairesSansPortrait.sort(), [
+    'canopee-chasse', 'canopee-meute', 'canopee-tyran',
+    'sous-bois-rempart', 'sous-bois-roi', 'sous-bois-troupeau',
+    'sylve-ancien', 'sylve-eclaireuse', 'sylve-gardiennes',
+  ].sort(), 'les nouveaux adversaires attendent leurs références validées');
+  for (const id of adversairesSansPortrait) assert.equal(avatarDuel(id), null, `${id} ne reçoit pas un visage inventé`);
   assert.equal(avatarDuel(null), null);
   assert.equal(avatarDuel('absent'), null);
   assert.equal(avatarDuel('../salem'), null);

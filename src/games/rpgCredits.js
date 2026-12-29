@@ -163,7 +163,7 @@ export function ajouterExemplaireAuPortefeuille(portefeuille, cardId, { possedee
   const base = normaliserPortefeuille(portefeuille);
   const carte = cardById(cardId);
   const limite = cardCopyLimit(carte);
-  if (!carte || !Number.isFinite(limite)) return { portefeuille: base, ajoute: false, total: 0 };
+  if (!carte || carte.aiOnly || !Number.isFinite(limite)) return { portefeuille: base, ajoute: false, total: 0 };
   // La possession s'apprécie sur la collection du joueur quand l'appelant la
   // connaît (une carte héritée des Tours n'est pas dans `base.cartes`, qui ne
   // porte que les cartes du Souk) ; sinon sur le portefeuille lui-même.
@@ -197,7 +197,12 @@ export function ajouterExemplaireAuPortefeuille(portefeuille, cardId, { possedee
  */
 export function rangerCoffretDansPortefeuille(portefeuille, coffret) {
   const base = normaliserPortefeuille(portefeuille);
-  const ids = Array.isArray(coffret?.cardIds) ? coffret.cardIds.filter((id) => cardById(id)) : [];
+  const ids = Array.isArray(coffret?.cardIds)
+    ? coffret.cardIds.filter((id) => {
+      const carte = cardById(id);
+      return Boolean(carte) && !carte.aiOnly;
+    })
+    : [];
   if (ids.length === 0) return { portefeuille: base, modifie: false };
   const cartes = normaliserCollection([...base.cartes, ...ids]);
   const comptes = normaliserExemplaires(base.exemplaires, cartes);

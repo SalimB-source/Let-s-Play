@@ -1,4 +1,4 @@
-import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS } from './rpgStoryTours.js';
 
 /**
  * Le récit de la Conquête : Les routes de Veyra.
@@ -23,13 +23,13 @@ const fins = Object.freeze([
     id: 'relier',
     titre: 'Ouvrir les routes',
     consequence: 'Ouvrir des passages sûrs, choisis ensemble. Chaque terre garde ses lois.',
-    epilogue: 'Les douze terres choisissent ensemble où ouvrir des routes. Chaque terre garde ses lois et peut fermer un passage si le danger revient. Les voyageurs peuvent enfin se retrouver.',
+    epilogue: 'Les douze terres choisissent ensemble où ouvrir des routes. Chaque terre garde ses lois et peut fermer un passage si le danger revient. Les voyageurs peuvent enfin se retrouver. Sur la marge de l’Atlas apparaît une côte inconnue, au-delà de toutes les routes de Veyra. Les six souverains signent un pacte : partir ensemble en expédition, sans revendiquer le territoire et sans qu’une seule couronne commande aux autres. Le cartographe cherchera un chemin de retour avant tout.',
   }),
   Object.freeze({
     id: 'preserver',
     titre: 'Garder les routes fermées',
     consequence: 'Laisser les passages fermés, mais partager les alertes et l’aide en cas de danger.',
-    epilogue: 'Les frontières restent fermées. Les tours envoient des alertes dès qu’un danger approche et peuvent demander de l’aide. Les terres restent séparées, mais elles ne sont plus seules.',
+    epilogue: 'Les frontières restent fermées. Les tours envoient des alertes dès qu’un danger approche et peuvent demander de l’aide. Les terres restent séparées, mais elles ne sont plus seules. Pourtant, l’Atlas révèle au-delà de Veyra une terre inconnue où aucune de ses règles ne tient. Les six souverains forment une expédition commune : leurs frontières restent chez eux, mais, devant l’inconnu, nul ne part seul. Leur premier devoir sera de comprendre le danger et de retrouver le chemin du retour.',
   }),
 ]);
 
@@ -150,10 +150,37 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
       { interlocuteur: 'L’Atlas', texte: 'Le choix est clair. À vous de tracer la suite.' },
     ],
     { question: 'Que faire des routes entre les douze terres ?', options: fins }),
+
+  // Épilogue jouable : les deux choix de Veyra restent acquis; ils ouvrent
+  // ensuite la même expédition, racontée au fil des trois tours IA-only.
+  scene('expedition-13-entree', 13, 'tour-de-la-sylve', 'entree', 'sylve-1',
+    'Le débarquement', 'Monde sauvage · La côte inconnue',
+    'Après le choix des douze terres, les six souverains ont respecté le pacte d’expédition. Le cartographe pose le pied sur une côte inconnue et ajoute le débarquement à son Atlas. Des racines fraîches montent de la plage vers la forêt : le premier chemin conduit à la Sylve.',
+    [{ interlocuteur: 'Le cartographe', texte: 'La côte est derrière nous. Je vais marquer chaque étape jusqu’aux eaux intérieures.' }]),
+  scene('expedition-13-sommet', 13, 'tour-de-la-sylve', 'sommet', 'sylve-3',
+    'La mémoire des racines', 'Monde sauvage · La Sylve des Anciens',
+    'Au sommet de la Sylve, l’Ancien des frondaisons confirme que ces pistes existaient avant le débarquement. Veyra reconnaît dans les racines une route naturelle, vivante et sans couronne. Une trace rouge coupe pourtant la clairière et s’enfonce sous la canopée.',
+    [{ interlocuteur: 'L’Ancien des frondaisons', texte: 'La forêt garde les chemins. Elle n’appartient à personne.' }]),
+  scene('expedition-14-entree', 14, 'tour-des-predateurs', 'entree', 'predateurs-1',
+    'La piste rouge', 'Monde sauvage · La Canopée',
+    'La piste mène dans une canopée traversée de griffures. Les meutes occupent les passages étroits et chassent tout intrus. Les souverains avancent ensemble, sans quitter les repères que le cartographe vient de poser.',
+    [{ interlocuteur: 'La Chasseuse des épines', texte: 'La piste est à nous. Si vous la suivez, la meute vous trouvera.' }]),
+  scene('expedition-14-sommet', 14, 'tour-des-predateurs', 'sommet', 'predateurs-3',
+    'Le passage du Tyran', 'Monde sauvage · Le territoire des prédateurs',
+    'Le Tyran de la canopée finit par céder le passage. Au-delà de son territoire, la piste descend vers un réseau d’eaux intérieures. Les traces ne forment pas une route tracée par le Sablier : elles suivent le mouvement des troupeaux.',
+    [{ interlocuteur: 'Le Tyran de la canopée', texte: 'Passez. Le gué appartient à ceux qui savent le traverser.' }]),
+  scene('expedition-15-entree', 15, 'tour-des-colosses', 'entree', 'colosses-1',
+    'Le gué des colosses', 'Monde sauvage · Les eaux intérieures',
+    'La piste atteint un gué gardé par des troupeaux cuirassés. Les colosses barrent l’accès au cœur du territoire, mais leurs déplacements dessinent une voie entre les roseaux, les fougères et les eaux calmes.',
+    [{ interlocuteur: 'Le Veilleur de la rive intérieure', texte: 'Le troupeau ouvre le gué à son rythme. N’essayez pas de le forcer.' }]),
+  scene('expedition-15-sommet', 15, 'tour-des-colosses', 'sommet', 'colosses-3',
+    'Le chemin du retour', 'Monde sauvage · Le cœur intérieur',
+    'Au cœur du territoire, le Roi des colosses révèle une ancienne voie qui rejoint la côte. Le cartographe relie enfin le débarquement aux eaux intérieures sur son Atlas. L’expédition peut rentrer sans effacer les routes de Veyra ni revendiquer cette terre.',
+    [{ interlocuteur: 'Le Roi des colosses forestiers', texte: 'Le chemin est ouvert. Emportez la carte, pas le territoire.' }]),
 ]);
 
 const scenesParId = new Map(RPG_CONQUETE_RECIT_SCENES.map((entree) => [entree.id, entree]));
-const toursParId = new Map(RPG_STORY_TOURS.map((tour, index) => [tour.id, { tour, index }]));
+const toursParId = new Map(RPG_CONQUETE_TOURS.map((tour, index) => [tour.id, { tour, index }]));
 
 function etagesVaincus(progression) {
   return new Set(Array.isArray(progression?.etagesVaincus) ? progression.etagesVaincus : []);
@@ -174,7 +201,7 @@ function tourEstOuverte(tourId, progression, gagnees) {
     return Boolean(requis && tourEstTerminee(requis, gagnees));
   }
   if (index === 0) return true;
-  const precedente = RPG_STORY_TOURS[index - 1];
+  const precedente = RPG_CONQUETE_TOURS[index - 1];
   return Boolean(precedente && tourEstTerminee(precedente, gagnees));
 }
 
@@ -208,7 +235,7 @@ export function normaliserRecitConquete(value, progression = {}) {
     }
     scenesVues.push(entree.id);
   }
-  const finVue = scenesVues.at(-1) === 'atlas-12-denouement';
+  const finVue = scenesVues.includes('atlas-12-denouement');
   const choixFin = finVue && entreeFinConnue(value?.choixFin) ? value.choixFin : null;
   return { version: 1, scenesVues, choixFin };
 }

@@ -1,0 +1,72 @@
+/* Carte d'expédition autonome : la peinture approuvée et ses coordonnées ne
+   partagent ni canevas, ni marqueurs, ni fond avec l'Atlas de Bab El. */
+.rpg-atlas--monde-sauvage .rpg-atlas__monde { background: #142827; }
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__viewport { touch-action: none; }
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__terrain {
+  min-width: 100%; min-height: 0; margin-inline: auto; background: #172522;
+}
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__peinture {
+  inset: 0; width: 100%; height: 100%; object-fit: fill; filter: saturate(.88) brightness(.9);
+}
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__chemins path {
+  stroke: #211d1bd9; stroke-width: 5; stroke-dasharray: 2 10;
+  filter: drop-shadow(0 1px 3px #100e0d);
+}
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__chemins path.is-ouvert {
+  stroke: #f5d69a; stroke-width: 3; stroke-dasharray: 8 8;
+}
+.rpg-atlas--monde-sauvage .rpg-monde-sauvage__chemins path.is-conquis {
+  stroke: #b9e0ab; stroke-width: 3.2; stroke-dasharray: none;
+}
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu {
+  width: 146px; height: 154px; transform: translate(-50%, -72%);
+}
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu__socle {
+  bottom: 35px; border-color: #f4e1bd99; background: #17231fc4;
+}
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu__nom {
+  border-color: color-mix(in srgb, var(--lieu-couleur) 45%, transparent);
+  background: #151d1ced; text-shadow: 0 1px 2px #000;
+}
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu__nom small { color: #e1d7c3; }
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__socle {
+  border-color: var(--lieu-couleur); box-shadow: 0 0 22px color-mix(in srgb, var(--lieu-couleur) 65%, transparent);
+}
+.rpg-monde-sauvage__debarquement {
+  position: absolute; z-index: 2; display: grid; justify-items: center; gap: 3px;
+  transform: translate(-50%, -50%); color: #fff0c6; pointer-events: none;
+  filter: drop-shadow(0 2px 4px #080d0c);
+}
+.rpg-monde-sauvage__debarquement i {
+  width: 20px; height: 20px; border: 2px solid #ffdda0; border-radius: 50%;
+  background: #a15c36aa; box-shadow: 0 0 0 6px #f1c78432, 0 0 22px #ffcf7d99;
+}
+.rpg-monde-sauvage__debarquement b {
+  position: absolute; top: -9px; left: -13px; display: grid; place-items: center;
+  width: 25px; height: 25px; border: 1px solid #ffdda0a8; border-radius: 50%;
+  background: #17231feF; color: #ffdda0; font: 700 9px/1 system-ui;
+}
+.rpg-monde-sauvage__debarquement small {
+  padding: 5px 7px; border: 1px solid #e8d3a25c; border-radius: 4px;
+  background: #101a1ceF; color: #f5e4c5; font: 700 8px/1.2 system-ui;
+  letter-spacing: .1em; white-space: nowrap;
+}
+.rpg-monde-sauvage__fiche { border-color: color-mix(in srgb, var(--lieu-couleur) 55%, #e1c38a); }
+.rpg-monde-sauvage__zoom { z-index: 6; }
+.rpg-monde-sauvage__liste button > svg { color: var(--lieu-couleur, #e8d3a2); }
+.rpg-monde-sauvage__liste button.is-conquise > svg { color: #b8d4b5; }
+.rpg-monde-sauvage__liste button.is-verrouillee > svg { color: #98958d; }
+
+@media (max-width: 850px) {
+  .rpg-atlas--monde-sauvage .rpg-atlas__viewport { height: min(clamp(330px, 58svh, 520px), var(--atlas-hauteur-monde, 520px)); }
+  .rpg-atlas--monde-sauvage .rpg-atlas-lieu { width: 122px; height: 132px; }
+  .rpg-atlas--monde-sauvage .rpg-atlas-monument { width: 96px; height: 108px; }
+  .rpg-monde-sauvage__debarquement small { font-size: 7px; }
+}
+@media (max-width: 600px) {
+  .rpg-atlas--monde-sauvage .rpg-atlas__viewport { height: min(58svh, 520px); }
+  .rpg-atlas--monde-sauvage .rpg-atlas-lieu { width: 112px; height: 122px; }
+  .rpg-atlas--monde-sauvage .rpg-atlas-monument { width: 88px; height: 100px; }
+  .rpg-atlas--monde-sauvage .rpg-atlas-lieu__nom { min-width: 78px; padding: 4px 6px; font-size: 10px; }
+  .rpg-atlas--monde-sauvage .rpg-monde-sauvage__zoom { right: 10px; bottom: 52px; }
+}

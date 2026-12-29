@@ -28,6 +28,7 @@ import { niveauRenfortEtage, renforcerDeckHistoire } from './rpgStoryDeckRenfort
 import { appliquerPressionTours } from './rpgDifficulteTours.js';
 import { RPG_TOUR_OUBLIEE } from './rpgTourOubliee.js';
 import { RPG_TOUR_SOUVERAINS, RPG_SOUVERAINS_DECKS, RPG_SOUVERAINS_THEMES } from './rpgTourSouverains.js';
+import { RPG_TOUR_SAUVAGE_DECKS, RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
 
 /** Identifiants historiques de progression conservés dans les sauvegardes.
  * Le noyau vient des listes communes ; les renforts restent réservés aux
@@ -600,13 +601,21 @@ const TOURS_SANS_PRESSION = [
       },
     ],
   },
-  // La onzième tour garde ses identités narratives et s’ouvre après le Sablier.
-  // Ses decks joués restent les renforts publics ci-dessous.
+  // La Tour Oubliée conserve ses identités narratives; les Souverains ferment
+  // le parcours de Veyra. Le Monde sauvage est une expédition séparée, afin de
+  // garder l’Atlas de Bab El (12 tours) et ses sauvegardes historiques intacts.
   RPG_TOUR_OUBLIEE,
   RPG_TOUR_SOUVERAINS,
 ];
 
-export const RPG_STORY_TOURS = appliquerPressionTours(TOURS_SANS_PRESSION);
+/** Les douze tours historiques de l’Atlas de Bab El, dans leur ordre canonique. */
+export const RPG_STORY_TOURS = Object.freeze(appliquerPressionTours(TOURS_SANS_PRESSION));
+
+/** La Conquête complète : Bab El, puis l’expédition côtière vers l’intérieur. */
+export const RPG_CONQUETE_TOURS = Object.freeze([
+  ...RPG_STORY_TOURS,
+  ...appliquerPressionTours(RPG_TOUR_SAUVAGE_TOURS),
+]);
 
 // La liste est construite une seule fois depuis les étages réellement joués.
 // Les alias historiques non utilisés dans une tour gardent le préconstruit.
@@ -620,19 +629,24 @@ export const RPG_STORY_DECKS = Object.fromEntries(Object.entries(RPG_STORY_DECK_
     ? renforcerDeckHistoire(themeId, renfortParDeck.get(id))
     : themes.get(themeId))]));
 
-/** Tous les étages, dans l’ordre de gravée (tours puis étages). */
+/** Les étages historiques de Bab El, dans l’ordre (12 tours, 55 étages). */
 export function tousLesEtages() {
   return RPG_STORY_TOURS.flatMap((tour) => tour.etages.map((etage, index) => ({ tour, etage, index })));
 }
 
-/** L’étage par son identifiant, avec son tour et sa position. */
-export function etageHistoireParId(etageId) {
-  return tousLesEtages().find(({ etage }) => etage.id === etageId) ?? null;
+/** Les étages jouables de toute la Conquête, Monde sauvage compris. */
+export function tousLesEtagesConquete() {
+  return RPG_CONQUETE_TOURS.flatMap((tour) => tour.etages.map((etage, index) => ({ tour, etage, index })));
 }
 
-/** Le tour par son identifiant. */
+/** L’étage par son identifiant, avec son tour et sa position. */
+export function etageHistoireParId(etageId) {
+  return tousLesEtagesConquete().find(({ etage }) => etage.id === etageId) ?? null;
+}
+
+/** Le tour par son identifiant, y compris les tours de l’expédition. */
 export function tourHistoireParId(tourId) {
-  return RPG_STORY_TOURS.find((tour) => tour.id === tourId) ?? null;
+  return RPG_CONQUETE_TOURS.find((tour) => tour.id === tourId) ?? null;
 }
 
 /** L’étage suivant dans la même tour, ou null au sommet. */
@@ -652,12 +666,14 @@ export function etagePrecedent(etageId) {
 /** La tour précédente dans l’ordre de la Conquête, ou null pour la première.
  *  C’est elle qui ouvre la tour courante : l’ascension est séquentielle. */
 export function tourPrecedente(tourId) {
-  const index = RPG_STORY_TOURS.findIndex((tour) => tour.id === tourId);
+  const index = RPG_CONQUETE_TOURS.findIndex((tour) => tour.id === tourId);
   if (index <= 0) return null;
-  return RPG_STORY_TOURS[index - 1] ?? null;
+  return RPG_CONQUETE_TOURS[index - 1] ?? null;
 }
 
-/** Les cartes d’un deck de campagne (l’identifiant inconnu rend null). */
+/** Les cartes d’un deck de campagne (l’identifiant inconnu rend null).
+ * Les listes IA-only du Monde sauvage sont résolues à part : elles ne rejoignent
+ * ni `RPG_STORY_DECKS`, ni les catalogues et moteurs de decks des joueurs. */
 export function deckHistoire(deckId) {
-  return RPG_STORY_DECKS[deckId] ?? null;
+  return RPG_TOUR_SAUVAGE_DECKS[deckId] ?? RPG_STORY_DECKS[deckId] ?? null;
 }

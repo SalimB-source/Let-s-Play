@@ -14,7 +14,7 @@
  * avec elle et n'est jamais rogné par les coupes de la ruine.
  */
 import * as THREE from 'three';
-import { makeKit, disposeStoryTowerModel, RPG_STORY_TOWER_THEMES } from './rpgStoryTowerModels.js';
+import { makeKit, disposeStoryTowerModel, RPG_CONQUETE_TOWER_THEMES } from './rpgStoryTowerModels.js';
 
 // Direction horizontale de la caméra (voir `storyTowerFrame`) : le décor se
 // place à l'opposé, dans le demi-plan arrière, pour ne jamais masquer la tour.
@@ -294,7 +294,7 @@ const BATISSEURS = {
   },
 };
 
-export function createStoryTowerDecor(tourId, theme = RPG_STORY_TOWER_THEMES[tourId]) {
+export function createStoryTowerDecor(tourId, theme = RPG_CONQUETE_TOWER_THEMES[tourId]) {
   const batisseur = BATISSEURS[tourId];
   if (!theme || !batisseur) return null;
   const random = randomFrom(seedFromId(tourId));
