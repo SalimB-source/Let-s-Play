@@ -10,7 +10,7 @@ import { RPG_TOUR_SAUVAGE_TOURS } from '../src/games/rpgToursMondeSauvage.js';
 import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
 import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
-import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
+import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage, illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
 
 function dimensionsJpeg(fichier) {
   const data = readFileSync(fichier);
@@ -36,6 +36,8 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
       : cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
     assert.equal(illustration, sourceAttendue,
       `${etage.id} affiche le panorama dédié ou l’illustration de son adversaire`);
+    assert.equal(illustrationEcranChargementEtage(etage), illustration,
+      `${etage.id} conserve son illustration de chargement historique`);
     const chemin = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
     assert.ok(existsSync(chemin), `${etage.id} : ${chemin.pathname} livré`);
     const conseil = conseilChargementEtage(etage.id);
@@ -45,15 +47,41 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('les neuf étages du Monde sauvage chargent le portrait canonique de leur adversaire', () => {
+test('les neuf étages sauvages chargent le panorama 16:9 de leur tour sans remplacer les portraits', () => {
+  const imagesParTour = {
+    'tour-de-la-sylve': 'tour-de-la-sylve-chargement.jpg',
+    'tour-des-predateurs': 'tour-des-predateurs-chargement.jpg',
+    'tour-des-colosses': 'tour-des-colosses-chargement.jpg',
+  };
+  assert.equal(Object.keys(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE).length, 9,
+    'seuls les neuf étages des trois tours sauvages sont redirigés vers les panoramas');
+  assert.equal(new Set(Object.values(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE)).size, 3,
+    'chaque tour utilise sa propre scène de chargement');
+
   for (const tour of RPG_TOUR_SAUVAGE_TOURS) for (const etage of tour.etages) {
     const personnage = personnageEtage(etage.id);
     assert.ok(personnage, `${etage.id} a un gardien connu`);
-    assert.ok(RPG_STORY_OPPONENT_PORTRAITS[personnage], `${personnage} a un portrait dédié`);
-    const illustration = illustrationChargementEtage(etage);
-    assert.equal(illustration, portraitHistoire(personnage));
-    const chemin = new URL(`../public/${RPG_STORY_OPPONENT_PORTRAITS[personnage]}`, import.meta.url);
-    assert.ok(existsSync(chemin), `${etage.id} charge ${chemin.pathname}`);
+    const portrait = portraitHistoire(personnage);
+    assert.ok(RPG_STORY_OPPONENT_PORTRAITS[personnage], `${personnage} conserve son portrait canonique`);
+    assert.equal(illustrationChargementEtage(etage), portrait,
+      `${etage.id} garde le portrait utilisé par les autres vues`);
+    const cheminPortrait = new URL(`../public${new URL(portrait, 'https://example.test').pathname}`, import.meta.url);
+    assert.ok(existsSync(cheminPortrait), `${etage.id} : portrait conservé dans ${cheminPortrait.pathname}`);
+
+    const fichierPanorama = imagesParTour[tour.id];
+    assert.equal(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE[etage.id], fichierPanorama,
+      `${etage.id} pointe vers le panorama de ${tour.id}`);
+    const illustration = illustrationEcranChargementEtage(etage);
+    assert.equal(illustration,
+      `/sablier-conquete/tours/${fichierPanorama}?v=monde-sauvage-16x9-v1`);
+    assert.notEqual(new URL(illustration, 'https://example.test').pathname,
+      new URL(portrait, 'https://example.test').pathname,
+      `${etage.id} affiche le nouveau fond panoramique plutôt que le portrait vertical`);
+
+    const cheminPanorama = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
+    assert.ok(existsSync(cheminPanorama), `${etage.id} : panorama livré dans ${cheminPanorama.pathname}`);
+    const [largeur, hauteur] = dimensionsJpeg(cheminPanorama);
+    assert.equal(largeur * 9, hauteur * 16, `${fichierPanorama} est exactement en 16:9`);
   }
 });
 
@@ -106,7 +134,7 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
   const root = createRoot(document.getElementById('root'));
   try {
     const { default: Chargement } = await vite.ssrLoadModule('/src/games/RpgChargementEtage.jsx');
-    const tour = RPG_STORY_TOURS[0];
+    const tour = RPG_TOUR_SAUVAGE_TOURS[0];
     const demande = {tour, etage:tour.etages[0], index:0};
     const departs = [], annulations = [];
     const rendu = async (onPret, onAnnuler = () => annulations.push(true)) => act(async () => root.render(React.createElement(Chargement, {demande, onPret, onAnnuler})));
@@ -114,9 +142,9 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
     await rendu(() => departs.push('ancien'));
     assert.ok(document.querySelector('dialog[open]'));
     const sourceChargement = new URL(document.querySelector('dialog img').getAttribute('src'), window.location.origin);
-    const sourceAttendue = new URL(illustrationChargementEtage(demande.etage), window.location.origin);
+    const sourceAttendue = new URL(illustrationEcranChargementEtage(demande.etage), window.location.origin);
     assert.ok(sourceChargement.pathname.endsWith(sourceAttendue.pathname),
-      'le dialogue charge l’image du gardien précis, pas celle de la tour entière');
+      'le dialogue charge le panorama 16:9 dédié au chargement de la tour');
     assert.equal(sourceChargement.search, sourceAttendue.search, 'la révision de cache de l’image est conservée');
     assert.equal(document.querySelector('dialog').getAttribute('aria-modal'), 'true');
     assert.equal(timers.size, 1);
@@ -124,7 +152,7 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
     await rendu(requete => departs.push(requete.etage.id));
     assert.equal(timers.size, 1, 'le nouveau callback ne redémarre pas le délai');
     await avancer(1999); assert.deepEqual(departs, []);
-    await avancer(1); assert.deepEqual(departs, ['listes-1']);
+    await avancer(1); assert.deepEqual(departs, ['sylve-1']);
     await avancer(3000); assert.equal(departs.length, 1, 'un seul lancement');
     await act(async () => root.render(null));
     assert.equal(document.body.style.overflow, '');
@@ -133,7 +161,7 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
     await rendu(() => departs.push('annulé'), () => { annulations.push(true); root.render(null); });
     await act(async () => document.querySelector('dialog button').click());
     assert.equal(annulations.length, 1);
-    await avancer(3000); assert.deepEqual(departs, ['listes-1']);
+    await avancer(3000); assert.deepEqual(departs, ['sylve-1']);
     assert.equal(timers.size, 0);
 
     await rendu(() => departs.push('démonté'));
@@ -143,7 +171,7 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
     await act(async () => img.dispatchEvent(new window.Event('error')));
     assert.equal(img.hidden, true, 'un échec réseau ne boucle pas et ne masque pas le conseil');
     await act(async () => root.render(null));
-    await avancer(3000); assert.deepEqual(departs, ['listes-1']);
+    await avancer(3000); assert.deepEqual(departs, ['sylve-1']);
   } finally {
     await act(async () => root.unmount()); await vite.close(); dom.window.close();
     for (const cle of cles) { if (avant[cle]) Object.defineProperty(globalThis, cle, avant[cle]); else delete globalThis[cle]; }

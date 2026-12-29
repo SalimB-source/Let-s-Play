@@ -546,7 +546,7 @@ const CARD_ART_CACHE_VERSIONS = {
  */
 const SET_TOUR_OUBLIEE_ART_VERSION = 'souls-realiste-v1';
 const SETS_MONDE_SAUVAGE = new Set(Object.values(RPG_MONDE_SAUVAGE_SET_IDS));
-const SET_MONDE_SAUVAGE_ART_VERSION = 'monde-sauvage-creatures-v1';
+const SET_MONDE_SAUVAGE_ART_VERSION = 'monde-sauvage-creatures-v2';
 /**
  * Les illustrations alternatives **affichées** — celles que le joueur a
  * achetées puis choisies pour remplacer la peinture de la passe Souls sur la
