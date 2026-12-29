@@ -10,6 +10,7 @@ import { rpgFormeEvolution } from './rpgEvolution.js';
 
 import { cardArtId, cardById } from './rpgCards.js';
 import { RPG_TOUR_OUBLIEE_SET_ID } from './rpgTourOubliee.js';
+import { RPG_MONDE_SAUVAGE_SET_IDS } from './rpgToursMondeSauvage.js';
 import { alternativeDeCarte, illustrationAlternativeUrl } from './rpgCardArtAlternatives.js';
 
 const CARD_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
@@ -544,6 +545,8 @@ const CARD_ART_CACHE_VERSIONS = {
  * nouvelle passe sur le set.
  */
 const SET_TOUR_OUBLIEE_ART_VERSION = 'souls-realiste-v1';
+const SETS_MONDE_SAUVAGE = new Set(Object.values(RPG_MONDE_SAUVAGE_SET_IDS));
+const SET_MONDE_SAUVAGE_ART_VERSION = 'monde-sauvage-creatures-v1';
 /**
  * Les illustrations alternatives **affichées** — celles que le joueur a
  * achetées puis choisies pour remplacer la peinture de la passe Souls sur la
@@ -586,7 +589,9 @@ export const cardArt = (id) => {
     return `${CARD_ART_BASE_URL}cards/${artId}.webp?v=${CARD_ART_WEBP_VERSION}`;
   }
   const revision = CARD_ART_CACHE_VERSIONS[artId]
-    ?? (carte?.set === RPG_TOUR_OUBLIEE_SET_ID ? SET_TOUR_OUBLIEE_ART_VERSION : undefined);
+    ?? (carte?.set === RPG_TOUR_OUBLIEE_SET_ID ? SET_TOUR_OUBLIEE_ART_VERSION
+      : SETS_MONDE_SAUVAGE.has(carte?.set) && carte.kind !== 'magie'
+        ? SET_MONDE_SAUVAGE_ART_VERSION : undefined);
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
 };
 

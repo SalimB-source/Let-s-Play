@@ -39,6 +39,15 @@ export const RPG_AVATAR_CADRAGES = Object.freeze(Object.fromEntries(Object.entri
   tarek: [.47, .21, .32],
   'valkyrie-fjord': [.56, .29, .30],
   yamina: [.52, .23, .36],
+  'sylve-eclaireuse': [.50, .29, .36],
+  'sylve-gardiennes': [.50, .30, .38],
+  'sylve-ancien': [.50, .25, .60],
+  'canopee-meute': [.50, .29, .46],
+  'canopee-chasse': [.50, .28, .34],
+  'canopee-tyran': [.50, .28, .56],
+  'sous-bois-troupeau': [.50, .28, .46],
+  'sous-bois-rempart': [.50, .31, .56],
+  'sous-bois-roi': [.50, .23, .55],
 }).map(([id, cadrage]) => [id, Object.freeze(cadrage)])));
 
 /** Carré entier borné à l’image source : aucun bord vide ajouté au visage. */

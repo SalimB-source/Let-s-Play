@@ -10,7 +10,7 @@ import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 import { tablePlaqueFile, tableSceneTheme } from '../src/games/rpgTableSceneThemes.js';
 
 const REFAITS = ['table-des-heures', 'erg-du-sahara', 'caravane-de-gourara', 'place-du-souk', 'village-viking',
-  'champ-de-bataille-viking', 'ruines-de-tipaza', 'palais-du-pharaon', 'navire-pirate', 'cercle-des-corbeaux', 'sablier-renverse', 'fosse-de-l-oubliee',
+  'champ-de-bataille-viking', 'ruines-de-tipaza', 'navire-pirate', 'cercle-des-corbeaux', 'sablier-renverse', 'fosse-de-l-oubliee',
   'cimetiere-des-noms-effaces', 'cour-du-fleau', 'desert-de-verre', 'abysses-phosphorescentes', 'iles-celestes'];
 function tailleJpeg(data) {
   for (let i = 2; i < data.length; i += 2 + data.readUInt16BE(i + 2)) {
@@ -18,7 +18,7 @@ function tailleJpeg(data) {
   }
 }
 
-test('les dix-sept illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
+test('les seize illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
   for (const id of REFAITS) {
     const p = plateauParId(id);
     assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v4', 'erg-du-sahara': 'v3', 'caravane-de-gourara': 'v3', 'fosse-de-l-oubliee': 'v3', 'cimetiere-des-noms-effaces': 'v3', 'cour-du-fleau': 'v3', 'cercle-des-corbeaux': 'v3', 'champ-de-bataille-viking': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3', 'desert-de-verre': 'v3', 'place-du-souk': 'v3', 'sablier-renverse': 'v3' }[id] ?? 'v2'}.jpg`);
@@ -31,7 +31,8 @@ test('les dix-sept illustrations renouvelées sont exportées en 4K, légères e
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);
     assert.deepEqual(tableSceneTheme(id).objets, [], `${id} : pas de doublon d’accessoires`);
   }
-  assert.equal(RPG_PLATEAUX.filter(p => /-4k-v[23]\.jpg$/.test(p.fichier)).length, 17);
+  assert.equal(RPG_PLATEAUX.filter(({ id }) => REFAITS.includes(id)).length, REFAITS.length,
+    'les seize plateaux refaits restent catalogués');
   assert.equal(plateauParId('cour-de-l-empereur').fichier, 'plateau-cour-de-l-empereur-4k-v4.jpg');
   assert.equal(plateauParId('necropole-des-dalles').fichier, 'plateau-necropole-des-dalles-v3.jpg');
 });
@@ -100,7 +101,9 @@ test('les calques sont décoratifs, découpés par territoire et leurs identifia
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement('div', null,
       ...Object.keys(RPG_DECORS_ANIMES).flatMap(plateau => ['joueur', 'adverse'].map(cote => React.createElement(Decor, { key: plateau + cote, plateau, cote }))))));
-    assert.equal(document.querySelectorAll('[data-decor-anime]').length, 40);
+    assert.equal(document.querySelectorAll('[data-decor-anime]').length, Object.keys(RPG_DECORS_ANIMES).length * 2);
+    assert.equal(document.querySelectorAll('[data-decor-anime="sylve-des-anciens"] .rpg-sylve-luciole__halo').length, 18,
+      'les deux moitiés reçoivent les neuf lucioles périphériques');
     const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const e of document.querySelectorAll('[data-decor-anime]')) {

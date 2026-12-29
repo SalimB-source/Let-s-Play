@@ -260,6 +260,15 @@ export const RPG_PLATEAUX = [
     fichier: 'plateau-iles-celestes-4k-v3.jpg',
     resume: 'Un lac gelé au sommet d’une île flottante ; l’arbre-monde taillé dans la glace sous l’aurore, puis les sapins, les pierres levées et les proues échouées au bord du vide.',
   },
+  // Le terrain commun des trois Tours du Monde sauvage : la grande clairière
+  // des Anciens, où la même piste mène des racines aux eaux intérieures.
+  {
+    id: 'sylve-des-anciens',
+    nom: 'La Sylve des Anciens',
+    lieu: 'Au cœur du Monde sauvage, dans la clairière des racines anciennes',
+    fichier: 'plateau-sylve-des-anciens-4k-v1.jpg',
+    resume: 'Au milieu d’une forêt profonde, un cercle de dalles moussu reste dégagé pour les cartes, marqué d’une feuille ancienne. Un ruisseau clair serpente sous les arbres, entre fougères, fleurs sauvages, racines noueuses et rayons de lumière filtrés par la canopée.',
+  },
 ];
 
 /** Le terrain rendu quand aucun deck ne parle : la table d'origine de Bab El. */
@@ -346,6 +355,17 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'lames-du-soleil': 'plaines-de-yotei',
   'kenshi-du-torii': 'plaines-de-yotei',
   'maitre-du-soleil-rouge': 'cour-de-l-empereur',
+  // Les trois Tours du Monde sauvage partagent la clairière des Anciens :
+  // la côte, la Canopée et les eaux intérieures forment une même expédition.
+  'sylve-eclaireuse': 'sylve-des-anciens',
+  'sylve-gardiennes': 'sylve-des-anciens',
+  'sylve-ancien': 'sylve-des-anciens',
+  'canopee-meute': 'sylve-des-anciens',
+  'canopee-chasse': 'sylve-des-anciens',
+  'canopee-tyran': 'sylve-des-anciens',
+  'sous-bois-troupeau': 'sylve-des-anciens',
+  'sous-bois-rempart': 'sylve-des-anciens',
+  'sous-bois-roi': 'sylve-des-anciens',
   // La Tour de la Nécropole : les trois premières cryptes s'ouvrent sur les
   // dalles du Nil, en plein jour ; le tribunal du sommet siège dans la salle du
   // trône du Pharaon, le seuil où se rend la sentence.

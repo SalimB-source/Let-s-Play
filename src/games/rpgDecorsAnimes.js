@@ -373,4 +373,13 @@ export const RPG_DECORS_ANIMES = {
       lanternes: [[214, 236, 62], [995, 468, 62]],
     },
   },
+  // Clairière de la Sylve : quelques lucioles longent les marges feuillues,
+  // sans traverser le cercle de dalles réservé aux cartes.
+  'sylve-des-anciens': {
+    type: 'sylve',
+    sylve: {
+      lucioles: [[72, 116, 5], [164, 348, 4], [118, 676, 5], [288, 43, 3],
+        [914, 49, 4], [1063, 171, 5], [1112, 471, 4], [1008, 747, 5], [834, 779, 3]],
+    },
+  },
 };

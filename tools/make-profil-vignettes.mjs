@@ -15,7 +15,8 @@
  * Les visages ont leur propre cadrage explicite (`rpgAvatarCadrages.js`),
  * indépendant des portraits en pied du récit. Les carrés de duel (384 px)
  * et de profil (192 px) partagent la même découpe de la peinture canonique.
- *     node tools/make-profil-vignettes.mjs --visages # avatars uniquement
+ *     node tools/make-profil-vignettes.mjs --visages # avatars et portraits de profil
+ *     node tools/make-profil-vignettes.mjs --duel-visages-seuls # visages du duel uniquement
  *
  * L'outil lit les catalogues du jeu plutôt qu'une liste recopiée : ajouter un
  * personnage à `RPG_AVATAR_IDS` suffit pour que sa vignette existe au prochain
@@ -28,7 +29,7 @@
 
 import { recadrageVisage } from '../src/games/rpgAvatarCadrages.js';
 import { RPG_AVATARS_DUEL_IDS, AVATAR_DUEL_TAILLE, visageDuelRelative } from '../src/games/rpgDuelAvatars.js';
-import { personnageHistoire } from '../src/games/rpgStoryCast.js';
+import { portraitHistoireRelative } from '../src/games/rpgStoryCast.js';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +55,7 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(RACINE, 'public');
 const VERIFIER = process.argv.includes('--verifier');
 const VISAGES_SEULS = process.argv.includes('--visages');
+const DUEL_VISAGES_SEULS = process.argv.includes('--duel-visages-seuls');
 
 /** La taille d'une image, lue par ImageMagick. */
 function dimensions(fichier) {
@@ -114,9 +116,10 @@ const manquants = [];
 
 // ── Les avatars du duel : carrés centrés sur les visages ────────────────────
 for (const id of RPG_AVATARS_DUEL_IDS) {
-  const source = path.join(PUBLIC, personnageHistoire(id).portrait);
+  const portrait = portraitHistoireRelative(id);
+  const source = portrait ? path.join(PUBLIC, portrait) : null;
   const sortie = path.join(PUBLIC, visageDuelRelative(id));
-  if (!existsSync(source)) { manquants.push(source); continue; }
+  if (!source || !existsSync(source)) { manquants.push(source ?? `${id} : portrait de duel absent`); continue; }
   if (VERIFIER) {
     if (existsSync(sortie)) lignes.push(['duel', id, ko(sortie)]);
     else manquants.push(sortie);
@@ -127,7 +130,7 @@ for (const id of RPG_AVATARS_DUEL_IDS) {
 }
 
 // ── Le profil : exactement le même cadrage, dans un fichier plus léger ──────
-for (const id of RPG_AVATAR_IDS) {
+if (!DUEL_VISAGES_SEULS) for (const id of RPG_AVATAR_IDS) {
   const figure = figureDAvatar(id);
   const relative = vignetteAvatarRelative(id);
   const source = path.join(PUBLIC, figure.portrait);
@@ -142,7 +145,7 @@ for (const id of RPG_AVATAR_IDS) {
   lignes.push(['visage', id, ko(sortie)]);
 }
 
-if (!VISAGES_SEULS) {
+if (!VISAGES_SEULS && !DUEL_VISAGES_SEULS) {
 // ── Les terrains : le ratio 3:2 de leurs fonds, recadré au centre ───────────
 const ciblePlateau = {
   largeur: PLATEAU_VIGNETTE_LARGEUR,

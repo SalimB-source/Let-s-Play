@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { RPG_TOUR_SAUVAGE_TOURS } from '../src/games/rpgToursMondeSauvage.js';
+import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
 import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
 import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
@@ -40,6 +42,18 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
     assert.ok(RPG_CONSEILS_ETAGE.includes(conseil));
     assert.ok(conseil.length > 30 && conseil.length < 180);
     assert.equal(conseilChargementEtage(etage.id), conseil);
+  }
+});
+
+test('les neuf étages du Monde sauvage chargent le portrait canonique de leur adversaire', () => {
+  for (const tour of RPG_TOUR_SAUVAGE_TOURS) for (const etage of tour.etages) {
+    const personnage = personnageEtage(etage.id);
+    assert.ok(personnage, `${etage.id} a un gardien connu`);
+    assert.ok(RPG_STORY_OPPONENT_PORTRAITS[personnage], `${personnage} a un portrait dédié`);
+    const illustration = illustrationChargementEtage(etage);
+    assert.equal(illustration, portraitHistoire(personnage));
+    const chemin = new URL(`../public/${RPG_STORY_OPPONENT_PORTRAITS[personnage]}`, import.meta.url);
+    assert.ok(existsSync(chemin), `${etage.id} charge ${chemin.pathname}`);
   }
 });
 

@@ -5700,6 +5700,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     onExit={() => { play('menu'); setAtlasMondeSauvage(false); }}
                     onBackToBabEl={() => { play('menu'); setAtlasMondeSauvage(false); }}
                     bilan={bilanConquete}
+                    objets={bilanBabEl.tours.map(({ objet }) => objet).filter(Boolean)}
                     selection={derniereTourMondeSauvage}
                     onSelect={(id) => { play('select'); setDerniereTourMondeSauvage(id); }}
                     onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
@@ -5714,7 +5715,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     selection={derniereTour}
                     onSelect={(id) => { play('select'); if (id) setDerniereTour(id); }}
                     onOpenExpedition={() => {
-                      if (expeditionDisponible) { play('select'); setAtlasMondeSauvage(true); }
+                      if (expeditionDisponible) { play('select'); setCartePleinEcran(true); setAtlasMondeSauvage(true); }
                     }}
                     onOpen={(id) => { if (id === RPG_TOUR_SEMAINE_ID) { ouvrirTourSemaine(); return; } play('select'); ouvrirTourLibre(id); }}
                   />
@@ -10358,7 +10359,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const personnageSorcier = personnageEtage(etageHistoire?.source ?? histoireEtageId);
   // Sans portrait validé, l’expédition reprend la maquette 3D de sa tour.
   const portraitTourSorcier = tourHistoire?.miniature?.startsWith('sablier-conquete/tours/')
-    ? `${import.meta.env.BASE_URL}${tourHistoire.miniature}?v=monde-sauvage-tours-1`
+    ? `${import.meta.env.BASE_URL}${tourHistoire.miniature}?v=monde-sauvage-miniatures-2`
     : null;
   const portraitSorcierAdverse = (personnageSorcier && portraitHistoire(personnageSorcier, import.meta.env.BASE_URL, cardArt))
     || (etageHistoire ? (etageHistoire.avatar ? cardArt(etageHistoire.avatar) : portraitTourSorcier ?? cardArt('ifrit-al-ahmar'))

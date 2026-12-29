@@ -85,7 +85,7 @@ function visuelDeScene(scene) {
   const etage = tour?.etages.find((entree) => entree.id === scene?.etageId);
   const personnageId = etage?.avatar ?? VISUELS_SCENE[scene?.id] ?? null;
   const miniature = tour?.miniature?.startsWith('sablier-conquete/tours/')
-    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-tours-1`
+    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-miniatures-2`
     : `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
   return {
     src: personnageId ? cardArt(personnageId) : miniature,

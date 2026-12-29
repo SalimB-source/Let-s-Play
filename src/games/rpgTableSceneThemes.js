@@ -399,6 +399,14 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 60, color: '#f4fbff', size: 0.024, opacity: 0.6, additive: true, vx: 0.04, vy: -0.06, sway: 0.2, swayHz: 0.25, z: 1 }),
     overlay: null,
   }),
+  // La clairière du Monde sauvage : le cercle de pierre et les arbres sont
+  // peints sur la table ; seuls les pollens dorés dérivent au-dessus du sol.
+  'sylve-des-anciens': theme({
+    ambient: '#edf3df', ambientIntensity: 0.6, key: '#fff0c8', keyIntensity: 0.48,
+    keyDirection: [-0.52, 0.68, 1], relief: 0.35, roughness: 0.9, cameraFixe: true,
+    particles: motes({ count: 32, color: '#d8ed91', size: 0.018, opacity: 0.3, vx: 0.035, vy: 0.018, sway: 0.28, swayHz: 0.18, z: 0.55, zSpread: 0.35 }),
+    overlay: null,
+  }),
 };
 
 // Chaque plateau reçoit des volumes propres à son biome, posés uniquement sur les bordures.
