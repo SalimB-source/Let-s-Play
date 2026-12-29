@@ -791,31 +791,79 @@ function pointe(k, materiau, x, y, z, rayon, hauteur, rotation = [0, 0, 0]) {
   return k.mesh(new THREE.ConeGeometry(1, 1, 7), materiau, [x, y, z], [rayon, hauteur, rayon], rotation);
 }
 
-/** Un arbre-sentinelle : tronc, racines visibles, ramures et trois masses de
- * feuillage composent une silhouette de tour sans peinture ni texture distante. */
+/** Une tour vivante à quatre paliers de pierre moussue, enlacée par un arbre
+ * ancien : racines architecturales en bas, balcons lumineux et couronne au sommet. */
 function buildSylve(k) {
   const { materials: m } = k;
-  k.feature('arbre-des-anciens'); k.feature('racines-enlacees'); k.feature('canopée-en-etages');
-  k.cylinder(m.wood, 0, 1.82, 0, .4, 3.55, .62, 12);
+  k.feature('arbre-des-anciens');
+  k.feature('racines-enlacees');
+  k.feature('canopée-en-etages');
+  k.feature('paliers-de-la-sylve');
+  k.feature('lanternes-de-seve');
+
+  // La silhouette lit désormais comme une vraie tour, avec quatre niveaux
+  // habités qui se resserrent jusqu'à la cime.
+  const paliers = [
+    { bas: .34, rayon: 1.45, haut: .82 },
+    { bas: 1.25, rayon: 1.16, haut: .78 },
+    { bas: 2.12, rayon: .91, haut: .76 },
+    { bas: 2.97, rayon: .67, haut: .7 },
+  ];
+  for (const { bas, rayon, haut } of paliers) k.roundTier(bas, rayon, haut);
+
+  // Le vieux tronc traverse les chambres puis s'ouvre en branches au-dessus
+  // des toits. Sa silhouette reste visible entre les étages de la tour.
+  k.cylinder(m.wood, 0, 1.32, 0, .52, 2.12, .78, 12);
+  k.cylinder(m.wood, 0, 3.03, 0, .4, 1.44, .62, 12);
+  k.cylinder(m.wood, 0, 4.35, 0, .27, 1.22, .46, 10);
+
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4;
     const x = Math.cos(angle), z = Math.sin(angle);
-    branche(k, [0, .42, 0], [x * 1.18, .17, z * 1.18], .2, m.wood);
-    const hauteur = 3.15 + (i % 3) * .22;
-    const boutX = x * (1.1 + (i % 2) * .22), boutZ = z * (1.1 + (i % 2) * .22);
-    branche(k, [0, hauteur - .55, 0], [boutX, hauteur + .52, boutZ], .16, m.wood);
-    k.sphere(m.leaf, boutX, hauteur + .62, boutZ, [.68, .5, .62]);
+    // Racines qui verrouillent le premier palier dans son socle.
+    branche(k, [0, .48, 0], [x * 1.62, .2, z * 1.62], .19, m.wood);
+    // Épaules de branches sous les balcons et leurs garde-corps vivants.
+    for (const palier of paliers.slice(1)) {
+      const y = palier.bas + palier.haut * .72;
+      branche(k, [0, y - .26, 0], [x * (palier.rayon + .08), y, z * (palier.rayon + .08)], .095, m.wood);
+    }
+    const hauteur = 4.35 + (i % 3) * .16;
+    const boutX = x * (1.08 + (i % 2) * .17);
+    const boutZ = z * (1.08 + (i % 2) * .17);
+    branche(k, [0, hauteur - .35, 0], [boutX, hauteur + .34, boutZ], .14, m.wood);
+    k.sphere(m.leaf, boutX, hauteur + .43, boutZ, [.58, .42, .55]);
   }
-  branche(k, [0, 2.65, 0], [0, 4.15, 0], .22, m.wood);
-  k.sphere(m.leaf, 0, 4.55, 0, [1.25, .82, 1.08]);
-  k.sphere(m.leaf, -.58, 5.15, .12, [.92, .68, .82]);
-  k.sphere(m.leaf, .58, 5.18, -.1, [.88, .68, .86]);
-  k.sphere(m.teal, 0, 5.78, 0, [.7, .47, .7]);
-  k.ring(m.gold, 0, 3.35, 0, .76, .04);
-  k.ring(m.gold, 0, 4.42, 0, 1.08, .025);
-  k.ribbon(m.teal, -.8, 4.15, .72, .34, 1.05, .38, true);
-  k.ribbon(m.teal, .84, 3.82, -.5, .3, .92, -.48, true);
-  k.sphere(m.gold, 0, 6.22, 0, [.12, .2, .12]);
+
+  // La canopée en trois couronnes garde le signe de la Sylve, sans masquer
+  // les étages, les fenêtres ni le sommet de la tour.
+  branche(k, [0, 4.25, 0], [0, 5.06, 0], .2, m.wood);
+  k.sphere(m.leaf, 0, 4.62, 0, [1.02, .62, .88]);
+  k.sphere(m.leaf, -.56, 4.86, .08, [.78, .54, .7]);
+  k.sphere(m.leaf, .58, 4.88, -.08, [.8, .56, .72]);
+  k.sphere(m.leaf, 0, 5.28, 0, [.96, .65, .84]);
+  k.sphere(m.leaf, -.36, 5.68, .08, [.66, .48, .62]);
+  k.sphere(m.leaf, .38, 5.72, -.06, [.64, .5, .62]);
+  k.sphere(m.teal, 0, 5.94, 0, [.48, .35, .48]);
+
+  // Des balcons dorés et des fenêtres de sève donnent une échelle de tour
+  // lisible même lorsque la miniature est réduite sur la carte.
+  for (const palier of paliers) {
+    const niveau = palier.bas + palier.haut + .1;
+    k.ring(m.gold, 0, niveau, 0, palier.rayon + .13, .028);
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      const x = Math.cos(angle) * (palier.rayon + .03);
+      const z = Math.sin(angle) * (palier.rayon + .03);
+      k.sphere(m.window, x, niveau + .16, z, [.055, .07, .055]);
+    }
+  }
+  // Le portail frontal et deux ouvertures hautes restent dégagés du feuillage.
+  k.window(0, .58, .75, .38, .62, 0);
+  k.window(-.34, 1.63, 1.02, .27, .46, -.28);
+  k.window(.34, 2.49, .78, .25, .42, .28);
+  k.ribbon(m.teal, -.78, 4.04, .74, .28, .78, .38, true);
+  k.ribbon(m.teal, .8, 3.8, -.5, .25, .72, -.48, true);
+  k.sphere(m.ice, 0, 6.18, 0, [.15, .22, .15]);
 }
 
 /** L'éperon de chasse mêle des paliers brisés à des dents de basalte et des

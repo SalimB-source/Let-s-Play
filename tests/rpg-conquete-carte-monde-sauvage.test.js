@@ -111,6 +111,16 @@ test('l’interface sépare les deux atlas, expose la porte après les Souverain
       assert.ok(sauvage.querySelector('[data-map-monde-sauvage="oui"]'));
       assert.equal(sauvage.querySelector('[data-map-background]').getAttribute('data-map-background'), RPG_CARTE_MONDE_SAUVAGE_FICHIER);
       assert.equal(sauvage.querySelectorAll('[data-conquete-selection]').length, 3);
+      const repereSylve = sauvage.querySelector('[data-conquete-selection="tour-de-la-sylve"]');
+      assert.match(repereSylve.querySelector('img').getAttribute('src'), /tour-de-la-sylve\.webp\?v=sylve-tower-v2$/u, 'la miniature de la tour est cache-bustée');
+      const imageTourSylve = await readFile(new URL('../public/sablier-conquete/tours/tour-de-la-sylve.webp', import.meta.url));
+      assert.equal(imageTourSylve.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(imageTourSylve.toString('ascii', 8, 12), 'WEBP');
+      assert.ok(imageTourSylve.length < 100_000, 'la miniature redessinée reste légère pour la carte');
+      assert.equal(repereSylve.querySelector('.rpg-atlas-lieu__numero'), null, 'le chiffre d’index caché sous le nom est retiré');
+      assert.equal(repereSylve.querySelector('.rpg-atlas-lieu__statut'), null, 'une tour ouverte ne réserve plus un emplacement au chiffre');
+      assert.match(repereSylve.querySelector('.rpg-atlas-lieu__nom').textContent, /0\/3/u, 'la progression reste lisible dans le libellé');
+      assert.equal(sauvage.querySelectorAll('.rpg-atlas-lieu__statut').length, 2, 'les cadenas des tours verrouillées restent visibles');
       assert.equal(sauvage.querySelectorAll('[data-trajet-vers]').length, 3);
       assert.ok(sauvage.querySelector('[data-trajet-vers="tour-de-la-sylve"]'));
       assert.ok(sauvage.querySelector('.rpg-monde-sauvage__debarquement'));

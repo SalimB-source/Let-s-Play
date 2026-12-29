@@ -21,7 +21,7 @@ const FEATURES = {
   'tour-oubliee': ['fosse-sans-fond', 'chaines-rompues', 'cloche-felee', 'encre-du-registre'],
 };
 const FEATURES_SAUVAGE = {
-  'tour-de-la-sylve': ['arbre-des-anciens', 'racines-enlacees', 'canopée-en-etages'],
+  'tour-de-la-sylve': ['arbre-des-anciens', 'racines-enlacees', 'canopée-en-etages', 'paliers-de-la-sylve', 'lanternes-de-seve'],
   'tour-des-predateurs': ['epine-de-basalte', 'crocs-de-cendre', 'bannieres-de-chasse'],
   'tour-des-colosses': ['carapace-du-roi', 'quatre-piliers-du-gue', 'eaux-interieures'],
 };

@@ -33,8 +33,9 @@ export function BarreEtages({ vaincus, total }) {
  * ni mouvement sur la carte. Voir scripts/generate-conquete-towers.mjs.
  */
 export function MonumentCarte({ tourId }) {
+  const revision = tourId === 'tour-de-la-sylve' ? '?v=sylve-tower-v2' : '';
   return <img className="rpg-atlas-monument"
-    src={`${import.meta.env.BASE_URL}sablier-conquete/tours/${tourId}.webp`}
+    src={`${import.meta.env.BASE_URL}sablier-conquete/tours/${tourId}.webp${revision}`}
     width="320" height="384" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy"
     data-tower-model={tourId} data-tower-detruite="non" />;
 }
