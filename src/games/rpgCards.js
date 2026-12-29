@@ -3247,6 +3247,19 @@ export function cardById(id) {
 }
 
 /**
+ * Prépare le deck adverse sans terrains. Les paquets complets réservés à l'IA
+ * sont déjà composés et doivent rester intacts : `convertirDeckSansTerrain`
+ * est la normalisation des decks joueurs et retire volontairement ces cartes,
+ * avant de compléter avec le pool public.
+ */
+export function preparerDeckSorcierSansTerrain(ids) {
+  const deck = Array.isArray(ids) ? ids : [];
+  const deckIAOnly = deck.length === RPG_DECK_TAILLE
+    && deck.every((id) => cardById(id)?.aiOnly === true);
+  return deckIAOnly ? [...deck] : convertirDeckSansTerrain(deck);
+}
+
+/**
  * Cette carte appartient-elle au set secret de la Tour Oubliée ? Les cartes
  * oubliées sont peintes et jouées comme les autres, mais elles ne sont ni
  * collectionnables, ni vendables, ni jouables par le joueur, ni admises en PvP.

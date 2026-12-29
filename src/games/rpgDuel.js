@@ -538,12 +538,17 @@ const manaVide = () => ({ braise: 0, eau: 0, sable: 0, neige: 0, tenebres: 0 });
 // paquets classiques) : une clé absente compte pour zéro, jamais NaN.
 const totalMana = (camp) => RPG_COULEURS.reduce((somme, c) => somme + (Number(camp.mana[c]) || 0), 0);
 
-/** Identité fixée au lancement du duel d'essai ; une pioche ne change jamais
- * les couleurs proposées. Les decks historiques ne passent pas par ici. */
-function couleursManaEssai(deck, couleurs) {
+/** Identité fixée au lancement du mode sans terrains ; une pioche ne change
+ * jamais les couleurs proposées. Nature reste réservée aux decks IA du sorcier. */
+function couleursManaEssai(deck, couleurs, { autoriserNatureIA = false } = {}) {
+  // Nature reste hors de l'identité des decks joueurs. Elle n'est admise que
+  // pour un paquet entièrement IA-only côté sorcier, comme ceux de la Sylve.
+  const deckIAOnly = autoriserNatureIA && deck.length > 0
+    && deck.every((id) => cardById(id)?.aiOnly === true);
+  const couleursAdmissibles = deckIAOnly ? [...RPG_COULEURS, 'nature'] : RPG_COULEURS;
   const liste = couleurs ?? [...new Set(deck.flatMap((id) => cardColors(id)))];
   if (!Array.isArray(liste) || liste.length < 1 || liste.length > 2
-    || liste.length !== new Set(liste).size || liste.some((couleur) => !RPG_COULEURS.includes(couleur))) {
+    || liste.length !== new Set(liste).size || liste.some((couleur) => !couleursAdmissibles.includes(couleur))) {
     throw new Error('Un duel sans terrains exige une identité de 1 à 2 couleurs.');
   }
   const valides = [...liste];
@@ -631,7 +636,9 @@ export const RPG_DEFENSE_BONUS = 2;
 export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false, regle = null } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
-  const identiteSorcier = essaiMana ? couleursManaEssai(sorcierDeck, sorcierCouleurs) : null;
+  const identiteSorcier = essaiMana
+    ? couleursManaEssai(sorcierDeck, sorcierCouleurs, { autoriserNatureIA: !pvp })
+    : null;
   const atouts = pvp ? rpgAtoutsSorcier(null) : rpgAtoutsSorcier(sorcierAtouts);
   const duel = {
     ...(essaiMana ? { modeMana: RPG_MODE_MANA_ESSAI, manaEssaiDemarre: false } : {}),

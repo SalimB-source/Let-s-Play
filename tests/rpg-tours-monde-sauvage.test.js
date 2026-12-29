@@ -12,6 +12,7 @@ import {
   duelCardById,
   heroById,
   magieById,
+  preparerDeckSorcierSansTerrain,
   rpgValiderDeck,
 } from '../src/games/rpgCards.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
@@ -19,7 +20,15 @@ import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, normaliserCollection } from '../src/games/rpgCollection.js';
 import { ajouterExemplaireAuPortefeuille, portefeuilleVide } from '../src/games/rpgCredits.js';
 import { prixCarteCatalogue } from '../src/games/rpgCatalogueAchat.js';
-import { RPG_COULEURS, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import {
+  RPG_COULEURS,
+  rpgNouveauDuel,
+  rpgSorcierAnnonceSuivante,
+  rpgSorcierResoudreAnnonce,
+} from '../src/games/rpgDuel.js';
+import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { deckHistoire } from '../src/games/rpgStoryTours.js';
+import { etageJouableParId } from '../src/games/rpgTourSemaine.js';
 import { avatarDuel } from '../src/games/rpgDuelAvatars.js';
 import { personnageEtage, personnageHistoire, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { REPLIQUE_DEFAITE_GENERIQUE, repliqueDefaite } from '../src/games/rpgRepliquesDefaite.js';
@@ -121,6 +130,23 @@ test('Nature est connue uniquement pour les fiches IA et ne rejoint pas les coul
   assert.equal(RPG_ELEMENTS.length, 5, 'la liste globale conserve ses cinq éléments');
 });
 
+test('Nature reste interdite aux decks joueurs et aux identités PvP', () => {
+  const deckJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable').cardIds;
+  const deckNatureIA = RPG_TOUR_SAUVAGE_DECKS['sylve-eclaireuse'];
+
+  assert.throws(() => rpgNouveauDuel({
+    joueurDeck: deckNatureIA,
+    sorcierDeck: deckJoueur,
+    modeMana: RPG_MODE_MANA_ESSAI,
+  }), /identité/);
+  assert.throws(() => rpgNouveauDuel({
+    joueurDeck: deckJoueur,
+    sorcierDeck: deckNatureIA,
+    modeMana: RPG_MODE_MANA_ESSAI,
+    pvp: true,
+  }), /identité/);
+});
+
 test('les neuf decks d’adversaires font 20 cartes, restent dans leur pool et respectent les quotas', () => {
   const setParPrefixe = [
     ['sylve-', RPG_MONDE_SAUVAGE_SET_IDS.nature, RPG_NATURE_CARTES],
@@ -156,19 +182,57 @@ test('les neuf decks d’adversaires font 20 cartes, restent dans leur pool et r
   }
 });
 
-test('un deck Monde sauvage peut être chargé comme deck de sorcier IA dans un duel', () => {
+test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en joue une carte', () => {
   const themeJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable');
-  const deckIA = RPG_TOUR_SAUVAGE_DECKS['sylve-eclaireuse'];
-  const duel = rpgNouveauDuel({
-    joueurDeck: themeJoueur.cardIds,
-    sorcierDeck: deckIA,
-    rng: () => 0.5,
-  });
+  const etages = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages: niveaux }) => niveaux);
+  const pageDuel = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(pageDuel, /const cartesDeckSorcier = preparerDeckSorcierSansTerrain\(/,
+    'RpgDuelPage ne repasse pas les decks IA-only dans le convertisseur du joueur');
 
-  assert.equal(duel.sorcier.main.length, 3);
-  assert.equal(duel.sorcier.deck.length + duel.sorcier.main.length, 20);
-  assert.ok([...duel.sorcier.main, ...duel.sorcier.deck]
-    .every((id) => cardById(id)?.aiOnly === true));
+  for (const source of etages) {
+    const etage = etageJouableParId(source.id)?.etage;
+    assert.equal(etage?.id, source.id, `${source.id} est résolu par le parcours de Conquête`);
+    assert.equal(etage?.deck, source.deck, `${source.id} garde son deck déclaré`);
+
+    const deckDeclare = deckHistoire(etage.deck);
+    const deckIA = preparerDeckSorcierSansTerrain(deckDeclare);
+    assert.deepEqual(deckIA, deckDeclare, `${source.id} ne passe pas dans le convertisseur de deck joueur`);
+
+    const duel = rpgNouveauDuel({
+      joueurDeck: themeJoueur.cardIds,
+      sorcierDeck: deckIA,
+      sorcierPuissance: etage.puissance,
+      sorcierIA: etage.ia,
+      sorcierAtouts: etage.atouts,
+      modeMana: RPG_MODE_MANA_ESSAI,
+      lignes: true,
+      etal: true,
+      structuresEvolutives: true,
+      rng: () => 0.5,
+    });
+    const paquetCharge = [...duel.sorcier.main, ...duel.sorcier.deck].sort();
+    assert.deepEqual(paquetCharge, [...deckDeclare].sort(), `${source.id} : le sorcier pioche uniquement dans son deck`);
+    assert.ok(paquetCharge.every((id) => cardById(id)?.aiOnly === true), `${source.id} conserve son pool IA-only`);
+
+    const mainInitiale = [...duel.sorcier.main];
+    assert.ok(mainInitiale.length > 0, `${source.id} : l’étal adverse se remplit depuis son paquet`);
+    assert.ok(mainInitiale.every((id) => deckDeclare.includes(id)), `${source.id} : aucune carte de secours dans l’étal`);
+    duel.sorcier.or = 20;
+    duel.sorcier.invocationNormaleJouee = false;
+    duel.tour = 'sorcier';
+    duel.phase = 'principale';
+    duel.premierTour = false;
+    duel.numeroTour = 2;
+
+    const annonce = rpgSorcierAnnonceSuivante(duel, () => 0.5);
+    assert.ok(annonce && deckDeclare.includes(annonce.carteId),
+      `${source.id} : l’IA annonce une carte réellement tirée de son deck`);
+    assert.equal(cardById(annonce.carteId)?.aiOnly, true);
+    const resolution = rpgSorcierResoudreAnnonce(duel);
+    assert.equal(resolution.ok, true, `${source.id} : l’annonce est résolue`);
+    assert.ok(duel.sorcier.creatures.some(({ carteId }) => carteId === annonce.carteId),
+      `${source.id} : l’IA pose réellement une carte de son deck`);
+  }
 });
 
 test('les neuf adversaires ont des portraits, avatars et répliques dédiés sans modifier le cast dialogué', () => {
