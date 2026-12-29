@@ -399,12 +399,31 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 60, color: '#f4fbff', size: 0.024, opacity: 0.6, additive: true, vx: 0.04, vy: -0.06, sway: 0.2, swayHz: 0.25, z: 1 }),
     overlay: null,
   }),
-  // La clairière du Monde sauvage : le cercle de pierre et les arbres sont
-  // peints sur la table ; seuls les pollens dorés dérivent au-dessus du sol.
+  // La clairière de la Sylve : le cercle de pierre et les arbres sont peints
+  // sur la table ; seuls les pollens dorés dérivent au-dessus du sol.
   'sylve-des-anciens': theme({
     ambient: '#edf3df', ambientIntensity: 0.6, key: '#fff0c8', keyIntensity: 0.48,
     keyDirection: [-0.52, 0.68, 1], relief: 0.35, roughness: 0.9, cameraFixe: true,
     particles: motes({ count: 32, color: '#d8ed91', size: 0.018, opacity: 0.3, vx: 0.035, vy: 0.018, sway: 0.28, swayHz: 0.18, z: 0.55, zSpread: 0.35 }),
+    overlay: null,
+  }),
+  // La Canopée est plus sombre : des braises très légères flottent aux marges.
+  'predateurs-de-la-canopee': theme({
+    ambient: '#e8e7da', ambientIntensity: 0.56, key: '#ffe3b4', keyIntensity: 0.5,
+    keyDirection: [-0.62, 0.68, 1], relief: 0.34, roughness: 0.92, cameraFixe: true,
+    particles: motes({ count: 28, color: '#e5a566', size: 0.016, opacity: 0.24, vx: 0.025, vy: 0.012, sway: 0.2, swayHz: 0.16, z: 0.48, zSpread: 0.3 }),
+    overlay: null,
+  }),
+  // Les eaux intérieures restent fraîches : de discrètes lumières et gouttes
+  // turquoise accompagnent les rigoles sans masquer le gué.
+  'colosses-du-sous-bois': theme({
+    ambient: '#e6f1ec', ambientIntensity: 0.58, key: '#e5fff5', keyIntensity: 0.46,
+    keyDirection: [-0.48, 0.66, 1], relief: 0.34, roughness: 0.86, cameraFixe: true,
+    lights: [
+      light({ color: '#6ed5c7', intensity: 0.22, distance: 1.1, x: -0.78, y: 0.24, z: 0.24, pulse: 0.12, pulseHz: 0.1 }),
+      light({ color: '#6ed5c7', intensity: 0.22, distance: 1.1, x: 0.79, y: -0.28, z: 0.24, pulse: 0.12, pulseHz: 0.1 }),
+    ],
+    particles: motes({ count: 26, color: '#9debe1', size: 0.016, opacity: 0.28, vx: 0.014, vy: 0.025, sway: 0.15, swayHz: 0.12, z: 0.5, zSpread: 0.3 }),
     overlay: null,
   }),
 };
@@ -436,6 +455,9 @@ const TABLE_RELIEFS = Object.freeze({
   'abysses-phosphorescentes': [],
   'plaines-de-yotei': [],
   'iles-celestes': [],
+  'sylve-des-anciens': [],
+  'predateurs-de-la-canopee': [],
+  'colosses-du-sous-bois': [],
 });
 export const RPG_TABLE_SCENE_THEMES = Object.freeze(Object.fromEntries(
   Object.entries(TABLE_SCENE_THEMES).map(([id, value]) => [id, Object.freeze({

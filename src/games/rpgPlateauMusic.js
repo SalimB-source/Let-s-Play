@@ -80,8 +80,10 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   // Le Sablier renversé, table des Veilleurs absolus et du dernier duel :
   // le thème principal revient là où tout se retourne.
   'sablier-renverse': RPG_MAIN_THEME_FILE,
-  // La Sylve des Anciens partage l'instrumental fantasy méditatif déjà livré.
+  // Les trois Tours du Monde sauvage ont chacune leur plateau musical.
   'sylve-des-anciens': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
+  'predateurs-de-la-canopee': `${RPG_PUBLIC_BASE}Viking Howl.mp3`,
+  'colosses-du-sous-bois': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
 });
 export const RPG_PLATEAUX_MUSICAUX = Object.freeze(new Set(Object.keys(RPG_PLATEAU_MUSIC_FILES)));
 

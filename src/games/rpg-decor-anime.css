@@ -18,6 +18,7 @@
 .rpg-decor-anime--flammes .rpg-decor-foyer,
 .rpg-decor-foyer { color: #ffad54; }
 .rpg-decor-anime--caustiques { color: #a6fff3; }
+.rpg-decor-anime--predateurs { color: var(--decor-couleur, #e5a566); }
 
 .rpg-decor-halo {
   animation: rpg-decor-lueur calc(2.7s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;

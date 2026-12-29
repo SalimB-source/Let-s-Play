@@ -144,7 +144,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures', 'sylve-des-anciens']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures', 'sylve-des-anciens', 'predateurs-de-la-canopee', 'colosses-du-sous-bois']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -227,6 +227,26 @@ test('la Sylve des Anciens garde le cercle peint libre et ses lucioles aux marge
   assert.equal(decor.sylve.lucioles.length, 9);
   assert.ok(decor.sylve.lucioles.every(([x, y]) => x < 300 || x > 900 || y < 80 || y > 720),
     'les lucioles restent hors du cercle de pierre jouable');
+});
+
+test('la Canopée et le Sous-Bois gardent le centre libre sous leurs effets propres', () => {
+  const cas = [
+    ['predateurs-de-la-canopee', 'predateurs', '#e5a566'],
+    ['colosses-du-sous-bois', 'caustiques', '#9debe1'],
+  ];
+  for (const [id, type, couleur] of cas) {
+    const plateau = plateauParId(id);
+    const theme = tableSceneTheme(id);
+    assert.ok(plateau, `${id} : plateau connu`);
+    assert.deepEqual(theme.objets, [], `${id} : aucun accessoire sur la peinture`);
+    assert.deepEqual(theme.reliefs, [], `${id} : aucun volume ne couvre l'arène`);
+    assert.equal(theme.cameraFixe, true, `${id} : la peinture garde son cadrage`);
+    assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+    assert.ok(theme.particles.count > 0, `${id} : ambiance discrète`);
+    assert.equal(RPG_DECORS_ANIMES[id].type, type);
+  }
+  assert.equal(tableSceneTheme('predateurs-de-la-canopee').particles.color, cas[0][2]);
+  assert.equal(tableSceneTheme('colosses-du-sous-bois').particles.color, cas[1][2]);
 });
 
 test('le village viking a son relief modelé et anime eau, glaçons, braseros, fumée et drakkar', () => {
