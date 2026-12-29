@@ -160,27 +160,33 @@ export const RPG_REVELATIONS_PAR_ETAGE = Object.fromEntries(
   Object.entries(REVELATIONS_HISTORIQUES).map(([etage, ids]) => [etage, ids.filter(id => !sortTransfere(id) && !equipementRetire(id))]),
 );
 
-/** Ne garde que des identifiants de cartes connus, sans doublon, ordre préservé. */
+/** Ne garde que des identifiants connus et collectionnables, sans doublon. */
 export function normaliserCollection(value) {
   const vues = new Set();
   const cartes = [];
   for (const id of (Array.isArray(value) ? value : [])) {
-    if (typeof id !== 'string' || vues.has(id) || !cardById(id)) continue;
+    const carte = typeof id === 'string' ? cardById(id) : null;
+    if (!carte || carte.aiOnly || vues.has(id)) continue;
     vues.add(id);
     cartes.push(id);
   }
   return cartes;
 }
 
-/** Les cartes qu'un étage révèle (identifiants connus), liste vide sinon. */
+/** Les cartes collectionnables qu'un étage révèle, ou une liste vide. */
 export function cartesReveleesParEtage(etageId) {
   const revelation = RPG_REVELATIONS_PAR_ETAGE[etageId];
-  return Array.isArray(revelation) ? revelation.filter((id) => !sortTransfere(id) && cardById(id)) : [];
+  return Array.isArray(revelation)
+    ? revelation.filter((id) => {
+      const carte = cardById(id);
+      return !sortTransfere(id) && Boolean(carte) && !carte.aiOnly;
+    })
+    : [];
 }
 
 /** L'étage qui révèle une carte hors dotation : `{ etageId, etage, tour }`, sinon `null`. */
 export function carteReveleePar(cardId) {
-  if (sortTransfere(cardId)) return null;
+  if (sortTransfere(cardId) || cardById(cardId)?.aiOnly) return null;
   for (const [etageId, revelation] of Object.entries(RPG_REVELATIONS_PAR_ETAGE)) {
     if (!Array.isArray(revelation) || !revelation.includes(cardId)) continue;
     const histoire = etageHistoireParId(etageId);

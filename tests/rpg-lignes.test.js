@@ -128,4 +128,3 @@ test('les cases libres sont celles de la ligne de la carte, moins les occupants'
   // Le mode à quatre cases n'a pas de fond : plus aucune place pour un tireur.
   assert.deepEqual(casesLibresPour(camp, { id: 'archere', distance: true }, 4), []);
 });
-

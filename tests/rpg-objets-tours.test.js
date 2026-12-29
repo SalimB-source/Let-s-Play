@@ -78,5 +78,5 @@ test('aucun choix fait dans une tour ne ferme une route, et la dernière règle 
   assert.ok(IDS.every((id) => tourEstDebloquee(progression, id)));
   const texte = (choixFin) => objetsDuJoueur({ ...progression, recitConquete: { choixFin } }).at(-1).texte;
   assert.equal(new Set([texte(null), texte('relier'), texte('preserver')]).size, 3);
-  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 30, 'la chronique inclut les six scènes de l’expédition');
 });

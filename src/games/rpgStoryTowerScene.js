@@ -4,7 +4,7 @@
  * n'est capturée : on peut toujours faire défiler la galerie et ouvrir une tour.
  */
 import * as THREE from 'three';
-import { createStoryTowerModel, disposeStoryTowerModel, RPG_STORY_TOWER_THEMES } from './rpgStoryTowerModels.js';
+import { createStoryTowerModel, disposeStoryTowerModel, RPG_CONQUETE_TOWER_THEMES } from './rpgStoryTowerModels.js';
 import { createStoryTowerDecor } from './rpgStoryTowerDecor.js';
 
 const FPS = 24;
@@ -63,7 +63,7 @@ function makeMotes(theme, snow) {
  * particules en fond, image exportable et aucune animation.
  */
 export function mountStoryTowerScene({ host, canvas, tourId, detail = false, carte = false, onReady = () => {}, onUnavailable = () => {} }) {
-  const theme = RPG_STORY_TOWER_THEMES[tourId];
+  const theme = RPG_CONQUETE_TOWER_THEMES[tourId];
   if (!theme) { onUnavailable(); return null; }
   let renderer, model, shadow, motes, decor;
   let disposed = false, failed = false, ready = false, raf = 0;

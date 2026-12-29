@@ -13,7 +13,8 @@
  * ne casse jamais le menu.
  */
 
-import { etageHistoireParId, etagePrecedent, tourHistoireParId, tousLesEtages } from './rpgStoryTours.js';
+import { etageHistoireParId, etagePrecedent, tourHistoireParId, tousLesEtagesConquete } from './rpgStoryTours.js';
+import { RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
 import { tourOuverteParObjets } from './rpgObjetsTours.js';
 import {
   ecrireProgression,
@@ -69,7 +70,7 @@ export function progressionHistoireVide() {
 
 /** Ne garde que des identifiants d'étages connus, sans doublon. */
 export function normaliserProgressionHistoire(value) {
-  const connus = new Set(tousLesEtages().map(({ etage }) => etage.id));
+  const connus = new Set(tousLesEtagesConquete().map(({ etage }) => etage.id));
   const vus = new Set();
   const etagesVaincus = [];
   for (const etageId of (Array.isArray(value?.etagesVaincus) ? value.etagesVaincus : [])) {
@@ -97,7 +98,13 @@ export function etageEstVaincu(progression, etageId) {
  * déjà conquise reste accessible (on peut la rejouer).
  */
 export function tourEstDebloquee(progression, tourId) {
-  return tourOuverteParObjets(tourId, progression?.etagesVaincus);
+  const tourSauvage = RPG_TOUR_SAUVAGE_TOURS.find((entree) => entree.id === tourId);
+  if (!tourSauvage) return tourOuverteParObjets(tourId, progression?.etagesVaincus);
+
+  // Une tour déjà commencée reste rejouable. Les trois escales suivent leurs
+  // prérequis déclarés : Souverains → Sylve → Prédateurs → Colosses.
+  if (tourSauvage.etages.some((etage) => etageEstVaincu(progression, etage.id))) return true;
+  return Boolean(tourSauvage.deblocage?.tour && tourEstTerminee(tourSauvage.deblocage.tour, progression));
 }
 
 /**

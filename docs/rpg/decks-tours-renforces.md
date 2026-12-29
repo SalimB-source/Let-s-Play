@@ -26,9 +26,9 @@ Les **55 étages des 12 Tours** reçoivent des listes d’adversaire renforcées
 
 Chaque palier, y compris ceux entre deux étages, respecte :
 
-- 30 cartes, exactement les deux couleurs du thème, limites légales d’exemplaires ;
+- 20 cartes, exactement les deux couleurs du thème, limites légales d’exemplaires ;
 - deux sites identiques à ceux du noyau ;
-- au moins 18 créatures/héros, dont au moins 10 de coût imprimé ≤ 3 ;
+- au moins 10 créatures/héros, dont au moins 5 de coût imprimé ≤ 3 ;
 - au plus 8 cartes de coût imprimé ≥ 5 ;
 - noyaux tribaux et matériaux d’Ascension préservés ;
 - compatibilité de validation classique et MOBA, sans ouvrir les barrières d’audit du moteur.

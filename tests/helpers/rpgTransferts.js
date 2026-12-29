@@ -24,4 +24,3 @@ export function partieTransfert(mode, side, sourceId) {
   if(elemental)d[side].deck.push(elemental.id);
   return {d,source,allie,faible,fort};
 }
-

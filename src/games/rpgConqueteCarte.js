@@ -38,6 +38,12 @@ export function etatLieuConquete(entree) {
 export function prochaineTourCarte(tours) {
   return tours.find(t => t.ouverte && !t.terminee) ?? tours.find(t => t.ouverte) ?? null;
 }
+/** Le tour précédent explicite d'une expédition, sans influer sur les objets de Bab El. */
+export function prerequisTourCarte(tours, id) {
+  const index = tours.findIndex((entree) => entree.tour.id === id);
+  const requis = tours[index]?.tour.deblocage?.tour;
+  return requis ? tours.find((entree) => entree.tour.id === requis)?.tour ?? null : tours[index - 1]?.tour ?? null;
+}
 /** Les tours dont l'objet ouvre celle-ci : une route de la carte par objet. */
 export function prerequisToursCarte(tours, id) {
   return (objetDeTour(id)?.requiert ?? []).map(requis => tours.find(t => t.tour.id === requis)).filter(Boolean);

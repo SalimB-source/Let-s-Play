@@ -61,6 +61,15 @@ export const REPLIQUES_DEFAITE = Object.freeze({
   'necro-chacal': 'Le seuil garde son gardien.',
   'necro-peseuse': 'La balance penche. Je m’y range.',
   'necro-devoreuse': 'J’ai mangé des âmes plus rassises.',
+  'sylve-eclaireuse': 'La piste retourne aux racines.',
+  'sylve-gardiennes': 'La clairière retrouvera le silence.',
+  'sylve-ancien': 'Les frondaisons garderont ce chemin.',
+  'canopee-meute': 'La meute reprend la piste.',
+  'canopee-chasse': 'La trace s’efface sous les fougères.',
+  'canopee-tyran': 'La canopée a parlé plus fort.',
+  'sous-bois-troupeau': 'Le gué reste au troupeau.',
+  'sous-bois-rempart': 'La rive tient encore.',
+  'sous-bois-roi': 'Le chemin intérieur reste ouvert.',
 });
 
 /** La réplique d'un avatar, ou la phrase générique s'il n'en a pas. */

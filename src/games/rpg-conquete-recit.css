@@ -130,9 +130,14 @@
   color: #f6f0e5;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
-.rpg-conquete-lecture__image { position: absolute; z-index: -1; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 1.2s cubic-bezier(.22,.61,.36,1); }
+.rpg-conquete-lecture__image { position: absolute; z-index: -1; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 1.8s cubic-bezier(.22,.61,.36,1); }
 .rpg-conquete-lecture__image--active { opacity: 1; }
 .rpg-conquete-lecture__image .rpg-visuel { animation: rpg-conquete-image-zoom-lent 40s ease-in-out infinite alternate; }
+.rpg-conquete-lecture__image picture { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.rpg-conquete-lecture__illustration { width: 100%; height: 100%; object-fit: cover; opacity: 0; will-change: opacity, scale; animation: rpg-conquete-image-zoom-lent 40s ease-in-out infinite alternate; transition: opacity 1.8s cubic-bezier(.22,.61,.36,1); }
+.rpg-conquete-lecture__illustration--active { opacity: .88; }
+.rpg-conquete-lecture__illustration[data-conquete-image-layer-index="1"] { transform-origin: 47% 52%; }
+.rpg-conquete-lecture__illustration[data-conquete-image-layer-index="2"] { transform-origin: 53% 48%; animation-delay: -20s; }
 /* Comme au cinéma : l'image remplit l'écran, le texte se pose en bas, une
    réplique à la fois. Aucun cadre opaque devant les personnages. */
 .rpg-conquete-lecture { cursor: pointer; }
@@ -189,6 +194,34 @@
   .rpg-conquete-lecture__choix > div { grid-template-columns: 1fr; gap: 10px; }
   .rpg-conquete-lecture__choix button { min-height: 72px; padding: 10px 16px; }
   .rpg-conquete-lecture__actions button { flex: 1; }
+  .rpg-conquete-lecture__bande { max-height: min(30dvh, 260px); }
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+  .rpg-conquete-lecture__illustration {
+    width: min(100vw, 56.25dvh);
+    height: min(100dvh, 177.78vw);
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 899px) and (orientation: landscape) {
+  .rpg-conquete-lecture__illustration {
+    width: min(100vw, 177.78dvh);
+    height: min(100dvh, 56.25vw);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+}
+
+@media (min-width: 900px) {
+  .rpg-conquete-lecture__illustration {
+    width: min(100vw, 177.78dvh);
+    height: min(100dvh, 56.25vw);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -202,6 +235,7 @@
   .rpg-conquete-chronique__prochain-image,
   .rpg-conquete-lecture__image,
   .rpg-conquete-lecture__image .rpg-visuel,
+  .rpg-conquete-lecture__illustration,
   .rpg-conquete-lecture__choix,
   .rpg-conquete-lecture__choix button,
   .rpg-conquete-lecture__replique { animation: none; transition: none; }

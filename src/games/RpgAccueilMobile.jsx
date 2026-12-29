@@ -24,7 +24,7 @@ import { useMemo, useState } from 'react';
 import { cardArt } from './rpgCardArt.js';
 import { creditsLisible } from './rpgCredits.js';
 import { lireDerniereTour, resumeConquete } from './rpgConqueteAccueil.js';
-import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS } from './rpgStoryTours.js';
 import RpgCoffresQuetes from './RpgCoffresQuetes.jsx';
 import RpgCreditIcon from './RpgCreditIcon.jsx';
 import RpgMarketIcon from './RpgMarketIcon.jsx';
@@ -70,12 +70,12 @@ export default function RpgAccueilMobile({
   // L'arène de la Conquête : la tour que le joueur gravit en ce moment, sinon la
   // dernière jouée, sinon la première. C'est la même lecture que la galerie.
   const arene = useMemo(() => {
-    const bilan = resumeConquete(progressionHistoire, portefeuille);
+    const bilan = resumeConquete(progressionHistoire, portefeuille, RPG_CONQUETE_TOURS);
     const enCours = bilan.tours.find((entree) => entree.ouverte && !entree.terminee);
     const derniere = lireDerniereTour();
     const memoiree = bilan.tours.find((entree) => entree.tour.id === derniere);
     const choisie = enCours ?? memoiree ?? bilan.tours[0] ?? null;
-    const rang = choisie ? RPG_STORY_TOURS.findIndex((tour) => tour.id === choisie.tour.id) + 1 : 1;
+    const rang = choisie ? RPG_CONQUETE_TOURS.findIndex((tour) => tour.id === choisie.tour.id) + 1 : 1;
     return { ...choisie, rang, bilan };
   }, [progressionHistoire, portefeuille]);
 

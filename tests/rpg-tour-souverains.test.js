@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_STORY_TOURS, tourHistoireParId } from '../src/games/rpgStoryTours.js';
-import { cardById } from '../src/games/rpgCards.js';
+import { RPG_STORY_TOURS, deckHistoire, tourHistoireParId } from '../src/games/rpgStoryTours.js';
+import { RPG_SOUVERAINS_DECKS, RPG_SOUVERAINS_THEMES } from '../src/games/rpgTourSouverains.js';
+import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
+import { renforcerDeckHistoire } from '../src/games/rpgStoryDeckRenforts.js';
+import { cardById, cardCopyLimit, carteEstArme, rpgValiderDeck } from '../src/games/rpgCards.js';
+import { rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
+import { puissanceCarte } from '../src/games/rpgCardPower.js';
 import { tourEstDebloquee, etageEstDebloque, normaliserProgressionHistoire } from '../src/games/rpgStory.js';
 import { plateauDeDeck, resoudrePlateauxDuDuel } from '../src/games/rpgPlateaux.js';
 import { RPG_PLATEAUX_MUSICAUX } from '../src/games/rpgPlateauMusic.js';
@@ -21,6 +26,24 @@ test('six souverains distincts suivent la Tour Oubliée, tous avec l’IA termin
     assert.equal(etage.atouts.bouclier, undefined);
     assert.equal(etage.atouts.main, undefined);
     assert.ok(cardById(etage.avatar));
+  }
+});
+
+test('chaque liste est légale, jouable et plus chargée que le renfort maximal de son thème', () => {
+  const score = ids => ids.reduce((n, id) => n + puissanceCarte(cardById(id)), 0);
+  for (const [id, ids] of Object.entries(RPG_SOUVERAINS_DECKS)) {
+    const theme = RPG_DECKS_THEMATIQUES.find(t => t.id === RPG_SOUVERAINS_THEMES[id]);
+    assert.equal(deckHistoire(id), ids);
+    assert.ok(Object.isFrozen(ids));
+    assert.equal(ids.length, 20);
+    assert.equal(rpgValiderDeck(ids).ok, true, id);
+    assert.equal(rpgMobaValiderDeck({ cardIds: ids, elements: theme.elements }).ok, true, id);
+    for (const carteId of new Set(ids)) assert.ok(ids.filter(c => c === carteId).length <= cardCopyLimit(cardById(carteId)), carteId);
+    assert.equal(ids.filter(c => carteEstArme(cardById(c))).length, 2, id);
+    assert.equal(new Set(ids.filter(c => carteEstArme(cardById(c)))).size, 2, id);
+    assert.equal(ids.filter(c => cardById(c).structure).length, 0, `${id} garde les Structures hors des 20 cartes`);
+    assert.ok(ids.filter(c => ['creature', 'hero'].includes(cardById(c).kind) && cardById(c).cost <= 3).length >= 5, id);
+    assert.ok(score(ids) > score(renforcerDeckHistoire(theme.id, 99)), id);
   }
 });
 

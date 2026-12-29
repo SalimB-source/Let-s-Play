@@ -1,0 +1,71 @@
+/** Géographie de l’expédition, séparée de l’Atlas de Bab El. Les coordonnées
+ * normalisées se posent directement sur le fond 4K approuvé. */
+
+export const RPG_CARTE_MONDE_SAUVAGE_FICHIER = 'sablier-conquete/carte-monde-sauvage-4k.png';
+export const RPG_CARTE_MONDE_SAUVAGE_REVISION = 'monde-sauvage-4k-v1';
+export const RPG_CARTE_MONDE_SAUVAGE_LARGEUR = 3840;
+export const RPG_CARTE_MONDE_SAUVAGE_HAUTEUR = 2576;
+
+export const RPG_MONDE_SAUVAGE_TOUR_IDS = Object.freeze([
+  'tour-de-la-sylve',
+  'tour-des-predateurs',
+  'tour-des-colosses',
+]);
+
+/** Point d’arrivée à la côte, avant la première tour. */
+export const RPG_MONDE_SAUVAGE_DEBARQUEMENT = Object.freeze({
+  x: 91.5,
+  y: 85.5,
+  nom: 'Débarquement',
+  region: 'LA CÔTE INCONNUE',
+});
+
+/** Haltes ordonnées de la côte vers les eaux intérieures. */
+export const RPG_CONQUETE_LIEUX_MONDE_SAUVAGE = Object.freeze({
+  'tour-de-la-sylve': Object.freeze({
+    x: 78,
+    y: 65,
+    nom: 'La Sylve',
+    region: 'LA FORÊT DES ANCIENS',
+    couleur: '#b5d58e',
+    type: 'sylve',
+  }),
+  'tour-des-predateurs': Object.freeze({
+    x: 63,
+    y: 47,
+    nom: 'La Canopée',
+    region: 'LA PISTE ROUGE',
+    couleur: '#ee9471',
+    type: 'predateurs',
+  }),
+  'tour-des-colosses': Object.freeze({
+    x: 48,
+    y: 57,
+    nom: 'Les Colosses',
+    region: 'LES EAUX INTÉRIEURES',
+    couleur: '#8dd0c3',
+    type: 'colosses',
+  }),
+});
+
+export const RPG_MONDE_SAUVAGE_TRAJET = Object.freeze([
+  RPG_MONDE_SAUVAGE_DEBARQUEMENT,
+  ...RPG_MONDE_SAUVAGE_TOUR_IDS.map((tourId) => RPG_CONQUETE_LIEUX_MONDE_SAUVAGE[tourId]),
+]);
+
+/** Courbe normalisée entre deux jalons successifs. Chaque arrivée devient le
+ * départ exact du segment suivant, de la côte au cœur intérieur. */
+export function cheminMondeSauvage(depart, arrivee) {
+  if (!depart || !arrivee) return '';
+  const milieuX = (depart.x + arrivee.x) / 2;
+  return `M ${depart.x} ${depart.y} C ${milieuX} ${depart.y}, ${milieuX} ${arrivee.y}, ${arrivee.x} ${arrivee.y}`;
+}
+
+export const RPG_MONDE_SAUVAGE_SEGMENTS = Object.freeze(
+  RPG_MONDE_SAUVAGE_TRAJET.slice(1).map((arrivee, index) => Object.freeze({
+    id: index === 0 ? 'debarquement' : RPG_MONDE_SAUVAGE_TOUR_IDS[index - 1],
+    vers: RPG_MONDE_SAUVAGE_TOUR_IDS[index],
+    depart: RPG_MONDE_SAUVAGE_TRAJET[index],
+    arrivee,
+  })),
+);

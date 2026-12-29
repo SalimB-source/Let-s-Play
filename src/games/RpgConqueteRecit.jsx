@@ -9,28 +9,90 @@ import {
   resumeRecitConquete,
   sceneConqueteParId,
 } from './rpgConqueteRecit.js';
+import { cardArt } from './rpgCardArt.js';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import { MS_PAR_CARACTERE, mouvementReduit } from './rpgStoryLecture.js';
-import { RPG_STORY_TOURS } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS } from './rpgStoryTours.js';
 import { echosDeScene, enqueteDeTour, epilogueAvecChoix, optionDuChoixTour, tourAttendChoix } from './rpgEnqueteTours.js';
-import { objetsRequis } from './rpgObjetsTours.js';
+import { objetDeTour, objetsRequis } from './rpgObjetsTours.js';
 import RpgEnigmeTour from './RpgEnigmeTour.jsx';
 import RpgVisuelGardien from './RpgVisuelGardien.jsx';
 import './rpg-conquete-recit.css';
 
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+const VISUELS_SCENE = Object.freeze({
+  'atlas-10-sommet': 'archonte-du-sablier-noir',
+});
+const cheminsIllustrationsScene = (sceneId, nombre = 2) => Object.freeze(
+  Array.from({ length: nombre }, (_, index) => {
+    const nom = `${sceneId}-${String(index + 1).padStart(2, '0')}.webp`;
+    return Object.freeze({
+      desktop: `${BASE_URL}sablier-conquete/recit/${nom}`,
+      mobile: `${BASE_URL}sablier-conquete/recit/mobile/${nom}`,
+    });
+  }),
+);
+const ILLUSTRATIONS_SCENE = Object.freeze({
+  'atlas-01-entree': cheminsIllustrationsScene('atlas-01-entree'),
+  'atlas-01-sommet': cheminsIllustrationsScene('atlas-01-sommet'),
+  'atlas-02-entree': cheminsIllustrationsScene('atlas-02-entree'),
+  'atlas-02-sommet': cheminsIllustrationsScene('atlas-02-sommet'),
+  'atlas-03-entree': cheminsIllustrationsScene('atlas-03-entree'),
+  'atlas-03-sommet': cheminsIllustrationsScene('atlas-03-sommet'),
+  'atlas-04-entree': cheminsIllustrationsScene('atlas-04-entree'),
+  'atlas-04-sommet': cheminsIllustrationsScene('atlas-04-sommet'),
+  'atlas-05-entree': cheminsIllustrationsScene('atlas-05-entree'),
+  'atlas-05-sommet': cheminsIllustrationsScene('atlas-05-sommet'),
+  'atlas-06-entree': cheminsIllustrationsScene('atlas-06-entree'),
+  'atlas-06-sommet': cheminsIllustrationsScene('atlas-06-sommet'),
+  'atlas-07-entree': cheminsIllustrationsScene('atlas-07-entree'),
+  'atlas-07-sommet': cheminsIllustrationsScene('atlas-07-sommet'),
+  'atlas-08-entree': cheminsIllustrationsScene('atlas-08-entree'),
+  'atlas-08-sommet': cheminsIllustrationsScene('atlas-08-sommet'),
+  'atlas-09-entree': cheminsIllustrationsScene('atlas-09-entree'),
+  'atlas-09-sommet': cheminsIllustrationsScene('atlas-09-sommet'),
+  'atlas-10-entree': cheminsIllustrationsScene('atlas-10-entree'),
+  'atlas-10-sommet': cheminsIllustrationsScene('atlas-10-sommet'),
+  'atlas-11-entree': cheminsIllustrationsScene('atlas-11-entree'),
+  'atlas-11-sommet': cheminsIllustrationsScene('atlas-11-sommet'),
+  'atlas-12-entree': cheminsIllustrationsScene('atlas-12-entree'),
+  'atlas-12-denouement': cheminsIllustrationsScene('atlas-12-denouement'),
+});
+
 function tourParId(id) {
-  return RPG_STORY_TOURS.find((tour) => tour.id === id) ?? null;
+  return RPG_CONQUETE_TOURS.find((tour) => tour.id === id) ?? null;
 }
 
-function conditionDuProchainFragment(scene, etagesVaincus) {
+function conditionDuProchainFragment(scene, etagesVaincus = []) {
   if (!scene) return 'L’histoire est terminée.';
   const tour = tourParId(scene.tourId);
   if (!tour) return 'La prochaine scène apparaîtra dans la Conquête.';
   if (scene.moment === 'sommet') return `Terminez tous les combats de ${tour.nom} pour lire cette scène.`;
   const manquants = objetsRequis(tour.id, etagesVaincus).filter((objet) => !objet.gagne);
-  return manquants.length
-    ? `Pour entrer dans ${tour.nom}, il vous manque : ${manquants.map((objet) => objet.nom).join(' et ')}.`
+  if (manquants.length) {
+    return `Pour entrer dans ${tour.nom}, il vous manque : ${manquants.map((objet) => objet.nom).join(' et ')}.`;
+  }
+  const index = RPG_CONQUETE_TOURS.findIndex((entree) => entree.id === tour.id);
+  const prerequiseId = tour.deblocage?.tour ?? objetDeTour(tour.id)?.requiert?.[0] ?? RPG_CONQUETE_TOURS[index - 1]?.id;
+  const prerequise = prerequiseId ? tourParId(prerequiseId) : null;
+  return prerequise
+    ? `Terminez ${prerequise.nom} pour débloquer ${tour.nom}.`
     : `La première scène de ${tour.nom} est prête.`;
+}
+
+function visuelDeScene(scene) {
+  const tour = tourParId(scene?.tourId);
+  const etage = tour?.etages.find((entree) => entree.id === scene?.etageId);
+  const personnageId = etage?.avatar ?? VISUELS_SCENE[scene?.id] ?? null;
+  const miniature = tour?.miniature?.startsWith('sablier-conquete/tours/')
+    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-tours-1`
+    : `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
+  return {
+    src: personnageId ? cardArt(personnageId) : miniature,
+    miniature,
+    type: personnageId ? 'personnage' : 'tour',
+    illustrations: ILLUSTRATIONS_SCENE[scene?.id] ?? null,
+  };
 }
 
 function sceneDuSommet(tourId) {
@@ -39,7 +101,7 @@ function sceneDuSommet(tourId) {
 
 // « L’Oublié » et « L’OUBLIÉ », « Daimyō » et « Daimyo » : la même créature.
 const cleNom = (nom) => nom.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const GARDIENS = RPG_STORY_TOURS.flatMap((tour) => tour.etages.map((etage) => ({ tour, etage })));
+const GARDIENS = RPG_CONQUETE_TOURS.flatMap((tour) => tour.etages.map((etage) => ({ tour, etage })));
 const GARDIENS_PAR_NOM = new Map(GARDIENS.map((gardien) => [cleNom(gardien.etage.nom), gardien]));
 
 /** La créature à montrer à chaque étape : celle qui parle. Le gardien de la
@@ -130,6 +192,8 @@ function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
 function LecteurFragmentConquete({ scene, dejaLue, fin, choix, choixTours, onFermer, onLire, onChoisirFin, onPlaySfx }) {
   const titreRef = useRef(null);
   const [rang, setRang] = useState(0);
+  const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
+  const visuel = visuelDeScene(scene);
   // Les répliques sont figées à l'ouverture : un choix fait ici ne les change pas.
   const [repliques] = useState(() => repliquesDeScene(scene, choixTours));
   const texteFin = fin ? (scene.choixFinal ? epilogueAvecChoix(fin.epilogue, choixTours) : fin.epilogue) : '';
@@ -143,6 +207,16 @@ function LecteurFragmentConquete({ scene, dejaLue, fin, choix, choixTours, onFer
   const finie = auBout && lecture.termine;
   const gardiens = gardiensDesEtapes(scene, etapes);
   const gardienVisible = gardiens[Math.min(rang, etapes.length - 1)];
+  // La progression des sous-titres fait respirer les deux illustrations du
+  // fragment, sans mélanger leurs URL mobile et desktop.
+  const texteScene = repliques.reduce((somme, entree) => somme + entree.texte.length, 0);
+  const avantReplique = repliques.slice(0, Math.min(rang, repliques.length))
+    .reduce((somme, entree) => somme + entree.texte.length, 0);
+  const dansReplique = etape?.epilogue ? texteScene : lecture.visibles;
+  const imageCourante = visuel.illustrations?.length
+    ? Math.min(visuel.illustrations.length - 1,
+      Math.floor(((avantReplique + dansReplique) / Math.max(texteScene, 1)) * visuel.illustrations.length))
+    : -1;
   // L'image de la réplique suivante se charge d'avance, sous l'image courante.
   const gardiensMontes = [...new Set(gardiens.slice(0, rang + 2))];
   // La commande pressée disparaît avec la question ou sa réponse : le focus revient au titre.
@@ -207,6 +281,32 @@ function LecteurFragmentConquete({ scene, dejaLue, fin, choix, choixTours, onFer
         <div key={gardien.etage.id} data-conquete-image-layer={gardien.etage.id}
           className={`rpg-conquete-lecture__image${gardien === gardienVisible ? ' rpg-conquete-lecture__image--active' : ''}`}>
           <RpgVisuelGardien tour={gardien.tour} etage={gardien.etage} />
+          {visuel.illustrations?.map((illustration, index) => {
+            const cleImage = `${scene.id}-${index}`;
+            const mode = modesImagesEnErreur[cleImage] ?? 'illustration';
+            const image = {
+              index,
+              mobileSrc: mode === 'illustration' ? illustration.mobile : null,
+              src: mode === 'illustration' ? illustration.desktop : mode === 'visuel' ? visuel.src : visuel.miniature,
+            };
+            return <picture key={cleImage}>
+              {image.mobileSrc && <source media="(max-width: 899px) and (orientation: portrait)" srcSet={image.mobileSrc} data-conquete-mobile-source />}
+              <img
+                className={`rpg-conquete-lecture__illustration${index === imageCourante ? ' rpg-conquete-lecture__illustration--active' : ''}`}
+                data-conquete-image-layer-index={index + 1}
+                data-conquete-illustration={index === imageCourante ? '' : undefined}
+                data-illustration-index={index === imageCourante ? index + 1 : undefined}
+                data-illustration-count={index === imageCourante ? visuel.illustrations.length : undefined}
+                data-conquete-desktop-src={mode === 'illustration' ? image.src : undefined}
+                data-conquete-mobile-src={image.mobileSrc ?? undefined}
+                src={image.src} alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false"
+                onError={() => setModesImagesEnErreur((modes) => ({
+                  ...modes,
+                  [cleImage]: mode === 'illustration' ? 'visuel' : 'miniature',
+                }))}
+              />
+            </picture>;
+          })}
         </div>
       ))}
       <header className="rpg-conquete-lecture__entete">

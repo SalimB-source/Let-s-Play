@@ -39,10 +39,11 @@ export function MonumentCarte({ tourId }) {
     data-tower-model={tourId} data-tower-detruite="non" />;
 }
 
-export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen, semaine = null }) {
-  const tours = bilan?.tours ?? [];
-  // La Tour de la semaine se choisit comme les autres, sans devenir la dernière
-  // tour de Conquête du joueur : sa sélection reste ici.
+export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, onOpenExpedition, pleinEcran = false, onExit, onToggleFullscreen, semaine = null }) {
+  // Bab El garde ses douze repères ; l’expédition a son propre atlas. La tour
+  // de la semaine reste un raccourci isolé, hors de la progression historique.
+  const tours = (bilan?.tours ?? []).filter(({ tour }) => RPG_CONQUETE_LIEUX[tour.id]);
+  const expeditionDisponible = Boolean(bilan?.tours?.some(({ tour, terminee }) => tour.id === 'tour-des-souverains' && terminee));
   const [semaineChoisie, setSemaineChoisie] = useState(false);
   const surSemaine = Boolean(semaine) && semaineChoisie;
   const prochaine = prochaineTourCarte(tours);
@@ -263,7 +264,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     }}>
     <div className="rpg-atlas__barre">
       {pleinEcran && <button type="button" className="rpg-atlas__sortie" aria-label="Retour au menu" onClick={onExit}><AtlasIcon type="retour" /></button>}
-      <div className="rpg-atlas__titre"><strong>Les terres de Bab El</strong><small>{bilan.terminees} / {tours.length} tours conquises</small></div>
+      <div className="rpg-atlas__titre"><AtlasIcon type="carte" /><span><small>LE MONDE DU SABLIER</small><strong>Les terres de Bab El</strong><small>{bilan.terminees} / {tours.length} tours conquises</small></span></div>
     </div>
     <div className="rpg-atlas__deblocage-annonce" role="status" aria-live="polite" aria-atomic="true">
       {deblocage && <span key={deblocage} className="rpg-atlas__deblocage-message"><AtlasIcon type="coche" /><span><small>TOUR DÉBLOQUÉE</small><strong>{tours.find(e => e.tour.id === deblocage)?.tour.nom}</strong></span></span>}
@@ -330,6 +331,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           <button type="button" aria-label="Zoomer la carte" title="Zoomer" disabled={zoom >= maximum - .001} onClick={() => { setListe(false); changerZoom(zoom * 1.5, ...pointActif()); }}><AtlasIcon type="plus" /></button>
           <button type="button" onClick={() => setListe(!liste)} aria-pressed={liste} title={liste ? 'Carte' : 'Liste des tours'} aria-label={liste ? 'Afficher la carte' : 'Afficher la liste des tours'}><AtlasIcon type={liste ? 'carte' : 'liste'} /></button>
           <button type="button" onClick={() => setPanneau(panneau === 'objets' ? null : 'objets')} aria-pressed={panneau === 'objets'} title="Objets des tours" aria-label={panneau === 'objets' ? 'Fermer les objets des tours' : 'Afficher les objets des tours'}><AtlasIcon type="objet" /></button>
+          {expeditionDisponible && onOpenExpedition && <button type="button" data-open-monde-sauvage aria-label="Ouvrir l’Atlas du Monde sauvage" title="Monde sauvage" onClick={onOpenExpedition}><AtlasIcon type="fleche" /></button>}
           {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} title={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><AtlasIcon type="ecran" /></button>}
         </div>
         <p id={aideId} className="rpg-atlas__aide">Glissez ou utilisez les flèches pour déplacer la carte, pincez ou utilisez la molette pour zoomer, puis choisissez une tour.</p>

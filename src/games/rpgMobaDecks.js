@@ -1,5 +1,5 @@
 import { cardById, cardColors } from './rpgCards.js';
-import { RPG_STORY_TOURS, deckHistoire } from './rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS, deckHistoire } from './rpgStoryTours.js';
 import { MOBA_DECKS, rpgMobaValiderDeck } from './rpgMobaLocal.js';
 
 /** Adapt deck metadata only; never replace cards or bypass the MOBA audit. */
@@ -7,11 +7,19 @@ export function rpgMobaDeckMaison(deck) {
   return { ...deck, name: deck.name ?? deck.nom ?? 'Deck maison', elements: deck.elements ?? (deck.element ? [deck.element] : []) };
 }
 
-// Nombre d'étages disposant d'un deck, avant le filtre de compatibilité MOBA.
-export const MOBA_DECKS_TOURS_TOTAL = RPG_STORY_TOURS.reduce((total, tour) => total + tour.etages.filter((etage) => deckHistoire(etage.deck)).length, 0);
+// Les decks secrets IA du Monde sauvage restent hors de la sélection MOBA,
+// même si `deckHistoire` sait les résoudre pour les duels de Conquête.
+const deckTourCompatibleMoba = (etage) => {
+  const cardIds = deckHistoire(etage?.deck);
+  return cardIds && !cardIds.some((id) => cardById(id)?.aiOnly) ? cardIds : null;
+};
 
-export const MOBA_DECKS_TOURS = Object.freeze(RPG_STORY_TOURS.flatMap((tour) => tour.etages.flatMap((etage) => {
-  const cardIds = deckHistoire(etage.deck);
+// Nombre de listes publiques d'étage avant le filtre d'audit MOBA.
+export const MOBA_DECKS_TOURS_TOTAL = RPG_CONQUETE_TOURS.reduce((total, tour) => total
+  + tour.etages.filter((etage) => deckTourCompatibleMoba(etage)).length, 0);
+
+export const MOBA_DECKS_TOURS = Object.freeze(RPG_CONQUETE_TOURS.flatMap((tour) => tour.etages.flatMap((etage) => {
+  const cardIds = deckTourCompatibleMoba(etage);
   if (!cardIds) return [];
   const theme = MOBA_DECKS.find((candidate) => candidate.cardIds === cardIds);
   const deck = {
