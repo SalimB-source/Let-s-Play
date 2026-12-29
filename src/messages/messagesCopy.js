@@ -137,7 +137,7 @@ export const messagesCopy = {
     unreadCount: '{count} non lus',
     block: 'Bloquer',
     unblock: 'Débloquer',
-    blockConfirm: 'Bloquer {name} ? Vous n’échangerez plus de messages.',
+    blockConfirm: 'Bloquer {name} ? Vous ne pourrez plus échanger de messages.',
     blockedBanner: 'Tu as bloqué ce joueur — ses messages sont masqués.',
     blockedNote: 'Messages bloqués',
     blockedEmpty: 'Aucun joueur bloqué.',

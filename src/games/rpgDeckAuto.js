@@ -118,6 +118,32 @@ export const RPG_STYLES_JEU = [
   },
 ];
 
+/**
+ * Complète un deck commencé jusqu'à la taille voulue, sans retirer ni remplacer
+ * une seule carte du joueur. Les éléments sont ceux du deck, puis ceux que le
+ * joueur regarde (`couleurs`). Si la collection ne remplit pas un deck d'un seul
+ * élément, le second qui complète le mieux est ajouté.
+ */
+export function completerDeck({ cardIds = [], couleurs = [], catalogue, collection = null, taille = RPG_ASSISTANT_TAILLE } = {}) {
+  const parId = new Map((catalogue?.cartes ?? []).map((carte) => [carte.id, carte]));
+  const duDeck = new Set(cardIds.flatMap((id) => (parId.has(id) ? catalogue.couleursDe(parId.get(id)) : [])));
+  if (duDeck.size > 2) return { cardIds: [...cardIds], couleurs: [...duDeck] };
+  const identite = [...new Set([...duDeck, ...couleurs])].slice(0, 2);
+  const composer = (choix) => ({
+    couleurs: choix,
+    cardIds: genererDeckAssiste({ couleurs: choix, base: cardIds, catalogue, collection, taille }).cardIds,
+  });
+  let meilleur = composer(identite);
+  if (meilleur.cardIds.length < taille && identite.length < 2) {
+    const toutes = [...new Set((catalogue?.cartes ?? []).flatMap((carte) => catalogue.couleursDe(carte)))];
+    for (const autre of toutes.filter((couleur) => !identite.includes(couleur))) {
+      const essai = composer([...identite, autre]);
+      if (essai.cardIds.length > meilleur.cardIds.length) meilleur = essai;
+    }
+  }
+  return meilleur;
+}
+
 /** Le profil d'un style, avec repli sur `mix` si l'identifiant est inconnu. */
 export function profilStyle(style) {
   return RPG_STYLES_JEU.find((profil) => profil.id === style) ?? RPG_STYLES_JEU.find((profil) => profil.id === 'mix');
@@ -460,6 +486,7 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
   const identite = new Set(Array.isArray(couleurs) ? couleurs : []);
   const { cartes = [], couleursDe = () => [] } = catalogue ?? {};
   return cartes.filter((carte) => {
+    if (carte.structure) return false; // choisie à part des vingt cartes
     const familleCarte = familleDeCarte(carte);
     if (famille === 'creatures' && familleCarte !== 'creature') return false;
     if (famille === 'sorts' && familleCarte === 'creature') return false;
@@ -500,12 +527,13 @@ export function genererDeckAssiste({
   collection = null,
   catalogue,
   taille = RPG_ASSISTANT_TAILLE,
+  base = [],
 } = {}) {
   const identite = [...new Set(couleurs)].slice(0, 2);
   const { cartes = [], couleursDe = () => [], limiteDe = () => 2 } = catalogue ?? {};
   // Toutes les cartes portent leurs couleurs lues : le score et l'état de
   // construction n'ont plus jamais à redemander la règle au catalogue.
-  const cartesP = cartes.map((carte) => ({ ...carte, couleurs: couleursDe(carte) }));
+  const cartesP = cartes.filter((carte) => !carte.structure).map((carte) => ({ ...carte, couleurs: couleursDe(carte) }));
   const cartesParId = new Map(cartesP.map((carte) => [carte.id, carte]));
   const possedees = (id) => !Array.isArray(collection) || collection.includes(id);
   const demande = normaliserIntention(intention);
@@ -515,8 +543,11 @@ export function genererDeckAssiste({
   //    mythique).
   const choixIds = [...(demande?.signature ?? []), ...creatures, ...sorts]
     .filter((id, rang, liste) => liste.indexOf(id) === rang);
-  const cardIds = [];
+  // `base` : les cartes déjà choisies par le joueur. Elles restent toutes, dans
+  // leur ordre ; le moteur ne fait que compléter autour d'elles.
+  const cardIds = [...base];
   const compte = new Map();
+  for (const id of base) compte.set(id, (compte.get(id) ?? 0) + 1);
   /** Pose des exemplaires **en plus** de ceux déjà là, sans dépasser la limite. */
   const poser = (id, exemplaires) => {
     const carte = cartesParId.get(id);
@@ -595,7 +626,7 @@ function premierMot(nom) {
 export function particuleDe(nom) {
   const mot = premierMot(nom);
   if (!mot) return '';
-  return /^[aàâäéèêëîïôöùûüœy]/i.test(mot) ? `d’${mot}` : `de ${mot}`;
+  return /^[aàâäeéèêëiîïoôöuùûüœy]/i.test(mot) ? `d’${mot}` : `de ${mot}`;
 }
 
 /**

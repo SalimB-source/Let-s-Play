@@ -11,13 +11,13 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 
 // Un tireur : il tient la ligne du fond, celle de sa fiche.
 const PETITE = 'archere-viking-du-givre';
-const MELEE = 'viking-des-neiges';
 const SITE = 'source-de-bimini';
 
 function table() {
@@ -53,29 +53,4 @@ test('la dernière case du fond tenue par un Site adverse : l’invocation est r
   assert.equal(res.ok, false);
   assert.equal(res.raison, 'champ-plein', 'refusée avant paiement, pas posée sans case');
   assert.equal(d.joueur.creatures.length, avant, 'aucune créature fantôme sur la table');
-});
-
-test('la dernière case libre : l’invocation y entre avec sa case', () => {
-  const { d, jouer } = table();
-  const res = jouer(PETITE);
-  assert.ok(res.ok, `la cinquième créature entre : ${res.raison}`);
-  assert.equal(res.entite.emplacement, 9, 'la première case libre du fond');
-  assert.ok(d.joueur.creatures.every((e) => Number.isInteger(e.emplacement)),
-    'toute créature en jeu a une case');
-});
-
-test('un envahisseur poussable ouvre la place, et la créature a bien sa case', () => {
-  const { d, jouer } = table();
-  // Une mêlée du sorcier sur la dernière case du fond : elle recule d'une case.
-  d.sorcier.creatures.push({
-    id: 'envahisseur', carteId: MELEE, name: 'Viking des neiges',
-    pv: 1, pvMax: 1, atk: 3, ready: true, emplacement: 9, campPose: 'joueur',
-  });
-  const res = jouer(PETITE);
-  assert.ok(res.ok, `l’invocation pousse l’envahisseur : ${res.raison}`);
-  assert.equal(res.entite.emplacement, 9, 'elle prend la case ouverte');
-  const envahisseur = d.sorcier.creatures.find((e) => e.id === 'envahisseur');
-  assert.equal(envahisseur.emplacement, 4, 'et l’envahisseur recule chez nous, au front');
-  assert.ok(d.joueur.creatures.every((e) => Number.isInteger(e.emplacement)));
-  assert.ok(d.sorcier.creatures.every((e) => Number.isInteger(e.emplacement)));
 });

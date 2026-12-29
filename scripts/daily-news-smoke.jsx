@@ -1,3 +1,12 @@
+import { dailyStories as dailyStories20261228 } from '../src/news/daily/2026-12-28';
+import { dailyStories as dailyStories20261227 } from '../src/news/daily/2026-12-27';
+import { dailyStories as dailyStories20261226 } from '../src/news/daily/2026-12-26';
+import { dailyStories as dailyStories20261225 } from '../src/news/daily/2026-12-25';
+import { dailyStories as dailyStories20261224 } from '../src/news/daily/2026-12-24';
+import { dailyStories as dailyStories20261223 } from '../src/news/daily/2026-12-23';
+import { dailyStories as dailyStories20261222 } from '../src/news/daily/2026-12-22';
+import { dailyStories as dailyStories20261221 } from '../src/news/daily/2026-12-21';
+import { dailyStories as dailyStories20261220 } from '../src/news/daily/2026-12-20';
 import { dailyStories as dailyStories20261217 } from '../src/news/daily/2026-12-17';
 import { dailyStories as dailyStories20261216 } from '../src/news/daily/2026-12-16';
 import { dailyStories as dailyStories20261215 } from '../src/news/daily/2026-12-15';
@@ -49,6 +58,7 @@ import AllNews from '../src/pages/AllNews';
 import GamingNews from '../src/pages/GamingNews';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import CurrentNews from '../src/pages/CurrentNews';
 import ArticleTrailer from '../src/components/ArticleTrailer';
 import { dailyStories as cultureTechStories20261029 } from '../src/news/daily/2026-10-29-cinema-tech';
@@ -73,6 +83,15 @@ export { React, ArticleTrailer, searchContent, searchIndex, localizeListing };
 // Toutes les clés d'article des éditions quotidiennes, du plus récent au plus
 // ancien — l'ordre de l'archive et des hubs en dépend.
 export const editionKeys = {
+  '2026-12-28': Object.keys(dailyStories20261228),
+  '2026-12-27': Object.keys(dailyStories20261227),
+  '2026-12-26': Object.keys(dailyStories20261226),
+  '2026-12-25': Object.keys(dailyStories20261225),
+  '2026-12-24': Object.keys(dailyStories20261224),
+  '2026-12-23': Object.keys(dailyStories20261223),
+  '2026-12-22': Object.keys(dailyStories20261222),
+  '2026-12-21': Object.keys(dailyStories20261221),
+  '2026-12-20': Object.keys(dailyStories20261220),
   '2026-12-17': Object.keys(dailyStories20261217),
   '2026-12-16': Object.keys(dailyStories20261216),
   '2026-12-15': Object.keys(dailyStories20261215),
@@ -144,8 +163,9 @@ const pages = [
   ['/news/gaming', GamingNews],
   ['/news/cinema', CinemaNews],
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ...Object.values(editionKeys).flat().map((key) => {
-    const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
+    const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : key.startsWith('esports/') ? 'esports/' : '';
     return [`/news/${key}`, CurrentNews, `/news/${prefix}:slug`, { slug: key, ...(prefix ? { slugPrefix: prefix } : {}) }];
   }),
 ];

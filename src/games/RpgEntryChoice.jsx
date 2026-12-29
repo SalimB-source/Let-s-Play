@@ -5,6 +5,7 @@ import RpgMiseAJour from './RpgMiseAJour.jsx';
 import GameLoadBoundary from './GameLoadBoundary.jsx';
 import ChargementDuel from './ChargementDuel.jsx';
 import { importerAvecReprise } from './chargementJeu.js';
+import { useInviteSablier } from './inviteSablier.js';
 import {
   RpgMainThemeMusic,
   deposerThemePrincipal,
@@ -97,7 +98,9 @@ function LogoNavigateur() {
 }
 
 export default function RpgEntryChoice({ variantesPlateaux = false } = {}) {
-  const [montreEcran, setMontreEcran] = useState(() => !ecranInutile());
+  // Un visiteur qui a demandé à jouer a déjà choisi : son duel s'ouvre tout de suite.
+  const invite = useInviteSablier();
+  const [montreEcran, setMontreEcran] = useState(() => !invite?.entreeDirecte && !ecranInutile());
   const [retenir, setRetenir] = useState(false);
   const [meta, setMeta] = useState(null);
   const [androidMeta, setAndroidMeta] = useState(null);

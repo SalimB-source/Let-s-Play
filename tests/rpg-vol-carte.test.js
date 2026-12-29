@@ -27,6 +27,6 @@ test('toutes les étapes du vol utilisent une échelle uniforme', () => {
   assert.ok(keyframes);
   assert.match(keyframes, /scale\(var\(--rpg-flight-scale\)\)/);
   assert.doesNotMatch(keyframes, /rpg-flight-scale-[xy]/);
-  assert.match(jsx, /ajusterDestinationVol\(carteEnVol\.from, carteEnVol\.to\)/);
+  assert.match(jsx, /ajusterDestinationVol\(vol\.from, vol\.to\)/);
   assert.doesNotMatch(jsx, /rpg-flight-scale-[xy]/);
 });

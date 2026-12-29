@@ -3,7 +3,7 @@ const fields = {
   "title": "CORAL ISLAND",
   "accent": "THE HANDHELD FARM.",
   "dek": "Coral Island is finally out on Nintendo Switch 2 at $29.99 on the US eShop, with the free 1.4 “Kids Grow Up” update landing the same day on Steam, PS5 and Xbox Series X|S.",
-  "lead": "Stairway Games’ post he accompanies today’s launch: it is the first time the farming and island-life game runs on a Nintendo console, not the first time it ships. The Switch 2 version includes update 1.4 from the first boot.",
+  "lead": "Stairway Games’ post accompanies today’s launch: it is the first time the farming and island-life game runs on a Nintendo console, not the first time it ships. The Switch 2 version includes update 1.4 from the first boot.",
   "intro": "This article rests on Stairway Games’ official post, on Nintendo’s eShop listing and on the release-date trailer of 19 November, all read on 7 December 2026. We have not played this version.",
   "h2": "WHAT THE SWITCH 2 BUILD PROMISES",
   "p1": "Stairway Games gives numbers rather than talk. In single-player and as a multiplayer guest, the game targets 40 frames per second in handheld mode and 60 when docked; the host of a multiplayer session stays at 30 frames per second in both modes. The studio admits that getting a game this size onto a handheld was no small feat.",

@@ -1,9 +1,11 @@
 import './rpg-eclair-activation.css';
 
-/** Un éclair doré à facettes : même dessin, quelle que soit la police emoji. */
+/** Un éclair doré à facettes : même dessin, quelle que soit la police emoji.
+ * Son cadre carré serre le dessin, comme ceux de la spirale, du crâne et de la
+ * flèche : à taille égale, les quatre icônes ont la même hauteur visible. */
 export default function RpgEclairActivation() {
   return (
-    <svg className="rpg-eclair-activation" viewBox="0 0 24 28" aria-hidden="true" focusable="false">
+    <svg className="rpg-eclair-activation" viewBox="-.7 1.1 26.8 26.8" aria-hidden="true" focusable="false">
       {/* L'épaisseur sombre est décalée sous la face pour créer le relief. */}
       <path d="M13.5 1.6 3.5 15.2h6.4L7.4 26.3 21 10.1h-6.3l3.4-8.5Z" transform="translate(.8 1)" fill="#80500a" stroke="#3d2406" strokeWidth="1.2" strokeLinejoin="round" />
       <path d="M13.5 1.6 3.5 15.2h6.4L7.4 26.3 21 10.1h-6.3l3.4-8.5Z" fill="#e6a920" stroke="#693d08" strokeWidth="1" strokeLinejoin="round" />

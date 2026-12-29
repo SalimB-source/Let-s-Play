@@ -68,7 +68,6 @@ for (const [css, classe] of [
   [battleCss, 'rpg-mana-cost--hybride'],
   [battleCss, 'rpg-card-catalogue__cost--hybride'],
   [atelierCss, 'rpg-atelier__cout--hybride'],
-  [guideCss, 'rpg-card-guide__cost--hybride'],
 ]) {
   assert.match(css, new RegExp(`\\.${classe}\\s*\\{[^}]*background:\\s*var\\(--rpg-hybrid-cost-bg\\)`),
     `le coût ${classe} partage son disque en deux couleurs`);
@@ -440,7 +439,7 @@ assert.match(battlePage, /const resoudreAttaqueJoueur = \(combat = combatEntrant
   'la résolution accepte aussi le combat fraîchement déclaré sans attendre un rendu');
 assert.match(battlePage, /rpg-actions__combat[\s\S]*?rpg-actions__turn[\s\S]*?rpg-btn--endturn/,
   'les actions de combat restent dans la barre, les actions de tour vivent dans le rail');
-assert.match(battlePage, /disabled=\{!monTour \|\| phase \|\| Boolean\(cibleEnCours\) \|\| Boolean\(combatEntrant\) \|\| Boolean\(sacrificeEnCours\) \|\| mulliganOuvert \|\| choixManaEssaiOuvert\}/,
+assert.match(battlePage, /disabled=\{!monTour \|\| phase \|\| Boolean\(cibleEnCours\) \|\| Boolean\(combatEntrant\) \|\| Boolean\(sacrificeEnCours\) \|\| choixManaEssaiOuvert\}/,
   'Fin du tour attend le mulligan, le choix coloré ou la fin des sélections de combat et de cible');
 assert.match(battlePage, /const RPG_PHASE_STEPS = \[[\s\S]*?id: 'debut'[\s\S]*?id: 'principale'[\s\S]*?id: 'attaque'[\s\S]*?id: 'blocage'[\s\S]*?id: 'principale2'[\s\S]*?id: 'fin'/,
   'le rail représente les six phases du tour : début, principale, attaque, blocage, deuxième principale, fin');
@@ -803,8 +802,6 @@ assert.doesNotMatch(guideCss, /\.rpg-card-guide__example[^{]*\{[^}]*border(?:-wi
   'aucune fiche du guide ne garde un cadre plus fin que la plaque commune');
 assert.match(guideCss, /\.rpg-card-guide__example\.rpg-card--frame-brillant\s*\{\s*animation:\s*rpg-frame-shine-sweep/,
   'le guide n’anime que les cadres mythiques mono-élément');
-assert.match(guideCss, /\.rpg-card-guide__cost\s*\{\s*position: absolute;\s*z-index: 2;/,
-  'le coût du guide reste au-dessus du reflet de l’illustration');
 {
   assert.match(atelierCss, /\.rpg-atelier__carte-art\s*\{[^}]*background-size:\s*100% 100%, var\(--rpg-frame-motif-size, 8px 8px\), var\(--rpg-frame-material-size, 100% 100%\);/s,
     'l’atelier peint lui aussi la diagonale à la bonne taille');
@@ -1041,9 +1038,9 @@ assert.match(battleCss, /\.card-table--plateau-village-viking\s*\{[^}]*backgroun
   'Le Village Viking a sa propre couleur de repli');
 assert.match(plateauxSource, /id: 'village-viking'[\s\S]*?fichier: 'plateau-village-viking\.jpg'/,
   'Le Village Viking est un plateau déclaré, avec son fond dans public/');
-assert.match(plateauxSource, /id: 'ruines-de-tipaza'[\s\S]*?fichier: 'plateau-ruines-de-tipaza-4k-v3\.webp'/,
+assert.match(plateauxSource, /id: 'ruines-de-tipaza'[\s\S]*?fichier: 'plateau-ruines-de-tipaza-4k-v4\.jpg'/,
   'les ruines romaines de Tipaza sont un plateau déclaré, avec son fond dans public/');
-assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur-v3\.jpg'/,
+assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur-4k-v4\.jpg'/,
   'la cour de l’Empereur est un plateau déclaré, avec sa peinture japonaise dans public/');
 assert.match(plateauxSource, /'serment-du-soleil-rouge': 'cour-de-l-empereur'/,
   'le deck du Serment du Soleil rouge se bat dans la cour de l’Empereur');
@@ -1068,7 +1065,7 @@ assert.match(battleCss, /\.card-table--plateau-sablier-renverse\s*\{[^}]*backgro
 // Les Ténèbres : deux terrains, le désert du Nil et la salle du trône.
 assert.match(plateauxSource, /id: 'necropole-des-dalles'[\s\S]*?fichier: 'plateau-necropole-des-dalles\.jpg'/,
   'la Nécropole des dalles est un plateau déclaré, avec sa peinture égyptienne dans public/');
-assert.match(plateauxSource, /id: 'palais-du-pharaon'[\s\S]*?fichier: 'plateau-palais-du-pharaon\.jpg'/,
+assert.match(plateauxSource, /id: 'palais-du-pharaon'[\s\S]*?fichier: 'plateau-palais-du-pharaon-2d-v1\.svg'/,
   'Le Palais du Pharaon est un plateau déclaré, avec son intérieur dans public/');
 assert.match(plateauxSource, /'balance-des-heures': 'necropole-des-dalles'/,
   'la Balance des Heures se bat sur les dalles de la Nécropole');
@@ -1246,7 +1243,7 @@ assert.match(mobileCss, /\.rpg-battle--touch \.rpg-hover-card-preview--annonce\s
 assert.match(mobileCss, /\.rpg-battle--touch \.rpg-annonce-sort__pass,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__respond,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__compact-preview,[\s\S]*?\.rpg-battle--touch \.rpg-annonce-sort__compact-pass \{ min-height: 44px; \}/,
   'Répondre, Laisser passer et leurs commandes compactes gardent une zone tactile de 44 px sur mobile');
 // Victoire : pas de voile noir plein écran, le plateau final reste visible.
-assert.match(battlePage, /vainqueur === 'joueur' \? ' rpg-overlay--win' : ' rpg-overlay--loss'/,
+assert.match(battlePage, /victoire \? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'/,
   'l’écran de fin distingue la victoire (panneau) de la défaite et de la double chute (voile)');
 assert.match(battleCss, /\.rpg-overlay--win\s*\{[^}]*inset:\s*auto;[^}]*left:\s*50%;[^}]*top:\s*50%;[^}]*backdrop-filter:\s*none;/s,
   'en victoire, l’annonce est un panneau centré et borné, sans voile ni flou plein écran : le plateau reste visible autour');

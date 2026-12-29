@@ -1,62 +1,30 @@
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
-import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
-import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { choixAttaque, cibleAttaquePermiseDefenseur, estDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
+import { champMax, nombreCorps, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, rpgDegatsApresReductionDistance, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, rpgDegatsApresReductionDistance, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
 const creature = (entite) => Boolean(entite && duelCardById(entite.carteId) && duelCardById(entite.carteId).kind !== 'site');
 const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includes(cote));
 
-function accessible(attaquant, cible, ciblee, ecranDistance = false) {
-  if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return false;
+/** Aucune créature n'en couvre une autre : seuls comptent le vol, Infiltration
+ * et les protections. Les Défenseurs sont lus ensuite par `choixAttaque`. */
+function accessible(attaquant, cible, ciblee) {
   if (!(creature(cible) || rpgSiteEveille(cible)) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
-  if (!peutViserEnCombat(attaquant, cible) || !(ciblee || attaquant.envol || attaquant.distance || !cible.envol)) return false;
-  return !ecranDistance || ciblee || attaquant.envol || !cible.distance;
+  return peutViserEnCombat(attaquant, cible) && (ciblee || !volanteHorsDePortee(attaquant, cible));
 }
 
-
 function optionsAttaque(duel, cote, attaquant, ciblee) {
-  const adv = autre(cote);
-  // Toute cible adverse est à portée, quel que soit son emplacement. Une
-  // créature À distance reste toutefois couverte par une mêlée placée devant.
-  const devantDistance = (cible) => {
-    if (!lignesActives(duel) || !cible.distance) return false;
-    const positionCible = positionDe(cible, adv);
-    if (!positionCible || positionCible.index < RPG_LIGNES_CASES) return false;
-    const colonnesCible = casesEmpreinte(positionCible.index, largeurEntite(cible)) ?? [positionCible.index];
-    return (duel[adv]?.creatures ?? []).some((autreCible) => {
-      if (autreCible.id === cible.id || !creature(autreCible) || autreCible.pv <= 0 || autreCible.distance) return false;
-      const positionAutre = positionDe(autreCible, adv);
-      if (!positionAutre || positionAutre.camp !== positionCible.camp || positionAutre.index >= RPG_LIGNES_CASES) return false;
-      const colonnesDevant = casesEmpreinte(positionAutre.index, largeurEntite(autreCible)) ?? [positionAutre.index];
-      return colonnesDevant.some(index => colonnesCible.some(cibleIndex => index % RPG_LIGNES_CASES === cibleIndex % RPG_LIGNES_CASES));
-    });
-  };
-  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => creature(e) || rpgSiteEveille(e));
-  const possibles = adversaires.filter((e) => accessible(attaquant, e, ciblee,
-    devantDistance(e) && !ciblee && !attaquant.envol));
-  const colonneSource = positionDe(attaquant, cote)?.colonne;
-  const dansColonne = lignesActives(duel) && colonneSource !== undefined
-    ? adversaires.filter(e => positionDe(e, adv)?.colonne === colonneSource)
-    : adversaires;
-  const atteignablesColonne = possibles.filter(e => dansColonne.includes(e));
-  // Les Défenseurs attirent toute attaque légale, quelle que soit leur rangée
-  // ou leur colonne. Infiltration reste le seul mot-clé qui ignore ce devoir.
-  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) =>
-    defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
-      && accessible(attaquant, e, ciblee, devantDistance(e) && !ciblee && !attaquant.envol));
-  const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (ciblee
-    ? !dansColonne.some(creature)
-    : attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, atteignablesColonne, cote));
-  return { possibles, prioritaires, directe };
+  const possibles = !cibleAttaquePermiseDefenseur(attaquant) ? []
+    : (duel[autre(cote)]?.creatures ?? []).filter((e) => accessible(attaquant, e, ciblee));
+  return { possibles, ...choixAttaque(attaquant, possibles) };
 }
 
 /** Défenseurs qui imposent leur priorité à cet attaquant, pour le moteur et l'interface. */
@@ -68,15 +36,15 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : Attaque ciblée traverse les écrans
- * et atteint toutes les colonnes, sans limite de distance. */
+/** Cibles du duel classique et PvP, sur tout le plateau. `directe` : le sorcier
+ * peut être frappé. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return { cibles: [], directe: false };
   const source = rpgAttaquantPourInfiltration(attaquant, attaquant.repriseInfiltrationAnnoncee);
-  const { possibles, prioritaires, directe } = optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide));
-  return { cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id), directe };
+  const { cibles, directe } = optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide));
+  return { cibles: cibles.map((e) => e.id), directe };
 }
 
 /** La cible annoncée reste fixée : l'arrivée d'un Défenseur ne la redirige pas. */
@@ -118,7 +86,6 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   attaquant.attaquee = true;
   duel.log.push(`La créature ${attaquant.name} déclare une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
-  rpgDeclencherBlocage(duel, autre(cote), cible);
   duel.phase = 'blocage';
   duel.fenetreReponse = true;
   duel.combatDeclare = {
@@ -243,7 +210,7 @@ function renvoiSansGain(duel, cote, attaquant, cible) {
 }
 
 /** Seule face à un Défenseur intact avec Contre-attaque, Tislit ne doit pas
- * se perdre pour une ou deux blessures. Vérifier le raté et les deux issues
+ * se perdre pour une ou deux blessures. Vérifier les deux issues
  * de son critique imprimé avec le vrai moteur ;
  * conserver le candidat s'il existe d'autres créatures, un équipement ou le
  * moindre effet supplémentaire qui pourrait rendre le sacrifice utile. */
@@ -254,15 +221,14 @@ function sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible) {
     || attaquant.atk !== 1 || attaquant.pv !== 1
     || !estDefenseur(cible) || !cible.contreAttaque
     || cible.pv !== cible.pvMax || cible.pv < 4
-    || duel[cote].creatures.length !== 1 || duel[adv].creatures.length !== 1) return false;
-  const vueCamp = (camp, normaliserAttaque, normaliserBlessure, cimetiereBonus = false) => {
+    || nombreCorps(duel, duel[cote]) !== 1 || nombreCorps(duel, duel[adv]) !== 1) return false;
+  const vueCamp = (camp, { sansAttaquant = false, sansBlessure = false } = {}) => {
     const { main, deck, creatures, cimetiere, ...visible } = camp;
     return { ...visible, main: main.length, deck: deck.length,
-      cimetiere: cimetiereBonus ? [...cimetiere, attaquant.carteId] : cimetiere,
+      cimetiere: sansAttaquant ? [...cimetiere, attaquant.carteId] : cimetiere,
       creatures: creatures.flatMap((e) => {
-        if (normaliserAttaque === 'retire' && e.id === attaquant.id) return [];
-        if (normaliserAttaque === 'pret' && e.id === attaquant.id) return [{ ...e, attaquee: attaquant.attaquee }];
-        if (normaliserBlessure && e.id === cible.id) return [{ ...e, pv: cible.pv, def: cible.def }];
+        if (sansAttaquant && e.id === attaquant.id) return [];
+        if (sansBlessure && e.id === cible.id) return [{ ...e, pv: cible.pv, def: cible.def }];
         return [e];
       }) };
   };
@@ -272,26 +238,22 @@ function sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible) {
   };
   try {
     const scenarios = [
-      { tirages: [.01], degats: 0 },
-      { tirages: [.5, .5], degats: 1 },
-      ...(attaquant.coupCritique ? [{ tirages: [.5, .01], degats: 2 }] : []),
+      { tirage: .5, degats: 1 },
+      ...(attaquant.coupCritique ? [{ tirage: .01, degats: 2 }] : []),
     ];
-    return rpgAvecCompteurEntitesIsole(() => scenarios.every(({ tirages, degats }) => {
+    return rpgAvecCompteurEntitesIsole(() => scenarios.every(({ tirage, degats }) => {
       const probe = typeof structuredClone === 'function' ? structuredClone(duel) : JSON.parse(JSON.stringify(duel));
       let jets = 0;
-      rpgReglerHasard(probe, () => tirages[jets++] ?? .5);
+      rpgReglerHasard(probe, () => (jets++ === 0 ? tirage : .5));
       if (!rpgDeclarerAttaqueIndividuelleClassique(probe, cote, attaquant.id, cible.id).ok
-        || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (degats && attaquant.coupCritique ? 2 : 1)
+        || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 1 : 0)
         || rpgVainqueur(probe) || vueDuel(probe) !== vueDuel(duel)) return false;
-      const touche = degats > 0;
       const cibleApres = probe[adv].creatures.find((e) => e.id === cible.id);
       if (!cibleApres || cibleApres.pv !== cible.pv - degats
-        || cibleApres.def !== (touche ? Math.min(cible.def, cible.pv - degats) : cible.def)) return false;
-      if (touche === probe[cote].creatures.some((e) => e.id === attaquant.id)) return false;
-      const avant = vueCamp(duel[cote], touche ? 'retire' : null, false, touche);
-      const apres = vueCamp(probe[cote], touche ? null : 'pret', false);
-      return JSON.stringify(avant) === JSON.stringify(apres)
-        && JSON.stringify(vueCamp(duel[adv], null, false)) === JSON.stringify(vueCamp(probe[adv], null, touche));
+        || cibleApres.def !== Math.min(cible.def, cible.pv - degats)) return false;
+      if (probe[cote].creatures.some((e) => e.id === attaquant.id)) return false;
+      return JSON.stringify(vueCamp(duel[cote], { sansAttaquant: true })) === JSON.stringify(vueCamp(probe[cote]))
+        && JSON.stringify(vueCamp(duel[adv])) === JSON.stringify(vueCamp(probe[adv], { sansBlessure: true }));
     }));
   } catch {
     return false;
@@ -306,7 +268,7 @@ function perteSansGain(duel, probe, cote, attaquant) {
   const carte = duelCardById(attaquant.carteId);
   if (carte?.destruction || carte?.tenacite || attaquant.tenaciteDisponible
     // Sur un champ plein, libérer une place peut avoir une valeur ultérieure.
-    || (duel.modeMana === RPG_MODE_MANA_ESSAI && duel[cote].creatures.length >= champMax(duel))
+    || (duel.modeMana === RPG_MODE_MANA_ESSAI && nombreCorps(duel, duel[cote]) >= champMax(duel))
     || probe[cote].creatures.some((e) => e.id === attaquant.id) || rpgVainqueur(probe)) return false;
   const vueDuel = (etat) => {
     const { joueur, sorcier, log, combatDeclare, combatFeed, combatAnimations, combatAnimationSeq, ...visible } = etat;
@@ -552,7 +514,7 @@ function premiereAttaqueDeVictoire(duel, cote, attaquantImpose = null) {
  * aucun autre effet défavorable identifiable. L'adversaire est supposé passer. */
 function ordreFurtifPlusUtile(duel, cote, cible, furtif, durable) {
   const adv = autre(cote);
-  if (duel.brouillardCombat || duel[cote].creatures.length !== 2 || duel[adv].creatures.length !== 1
+  if (duel.brouillardCombat || nombreCorps(duel, duel[cote]) !== 2 || nombreCorps(duel, duel[adv]) !== 1
     || !furtif.detruireFinDuTour || durable.detruireFinDuTour || durable.atk <= furtif.atk
     || !rpgPeutAttaquer(furtif) || !rpgPeutAttaquer(durable)
     || !ephemereBlesseSansAutrePerte(duel, cote, furtif, cible)) return false;
@@ -618,8 +580,7 @@ function ordreFurtifPlusUtile(duel, cote, cible, furtif, durable) {
  * autre cible si le Ghul permet au joueur de tuer une alliée durable et que le
  * moteur confirme que les tirs touchés, critiques ou non, n'ont pas d'autres effets visibles.
  * Ce n'est pas une preuve d'équivalence stratégique des créatures restantes.
- * La branche de raté est identique pour ces tirs simples ; les simulations ne
- * consomment ni choix réel ni hasard réel. */
+ * Les simulations ne consomment ni choix réel ni hasard réel. */
 function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
   if (!dangereuse || !alternative) return false;
   const adv = autre(cote);
@@ -658,9 +619,9 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
       const essayer = (cible) => {
         const probe = typeof structuredClone === 'function' ? structuredClone(duel) : JSON.parse(JSON.stringify(duel));
         let jets = 0;
-        rpgReglerHasard(probe, () => (++jets === 2 ? jetCritique : .5));
+        rpgReglerHasard(probe, () => (++jets === 1 ? jetCritique : .5));
         if (!rpgDeclarerAttaqueIndividuelleClassique(probe, cote, attaquant.id, cible.id).ok
-          || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 2 : 1)
+          || !rpgResoudreAttaqueIndividuelleClassique(probe, cote).ok || jets !== (attaquant.coupCritique ? 1 : 0)
           || rpgVainqueur(probe) || probe[adv].creatures.some((e) => e.id === cible.id)) return null;
         return probe;
       };
@@ -703,6 +664,19 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
   }
 }
 
+/** Les créatures adverses visibles peuvent-elles abattre ce camp au prochain
+ * tour ? Le ciblage réel tient compte du vol des Défenseurs, de leurs
+ * protections et de l'Infiltration, pas seulement de leur présence. */
+function mortAnnoncee(duel, cote) {
+  if (duel.brouillardCombat) return false;
+  const adv = autre(cote);
+  const force = duel[adv].creatures
+    .filter((e) => creature(e) && cibleAttaquePermiseDefenseur(e)
+      && rpgCiblesIndividuellesClassique(duel, adv, e.id).directe)
+    .reduce((somme, e) => somme + Math.max(0, Number(e.atk) || 0), 0);
+  return force >= duel[cote].pv + (duel[cote].bouclier ?? 0);
+}
+
 /** Choix déterministe de l'IA : privilégier une victoire directe puis les
  * échanges favorables. La légalité est recalculée avant chaque déclaration. */
 export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier', attaquantImpose = null) {
@@ -711,6 +685,10 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
   const victoire = premiereAttaqueDeVictoire(duel, cote, attaquantImpose);
   if (victoire) return victoire;
   const choix = [];
+  // Rien d'autre qu'un Défenseur n'arrête les coups : quand la prochaine vague
+  // adverse suffirait à gagner, supprimer une attaquante vaut mieux que blesser
+  // le sorcier.
+  const enDanger = mortAnnoncee(duel, cote);
   // **La meute.** Ce que le camp peut réunir sur chaque proie ce tour-ci,
   // toutes créatures prêtes confondues. Une petite créature qui meurt en
   // entamant une proie que ses sœurs achèveront ne sacrifie rien : elle
@@ -734,7 +712,8 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
   for (const attaquant of duel[cote].creatures.filter((e) => rpgPeutAttaquer(e) && (!attaquantImpose || e.id === attaquantImpose))) {
     const cibles = rpgCiblesIndividuellesClassique(duel, cote, attaquant.id);
     if (cibles.directe && (attaquantImpose || !attaqueSansEffetSousVoile(duel, cote, attaquant, null))) {
-      choix.push({ attaquantId: attaquant.id, cibleId: null, score: scoreFrappeDirecteIndividuelle(duel, cote, attaquant) });
+      choix.push({ attaquantId: attaquant.id, cibleId: null,
+        score: scoreFrappeDirecteIndividuelle(duel, cote, attaquant) * (enDanger ? 0.25 : 1) });
     }
     for (const cibleId of cibles.cibles) {
       const cible = duel[adversaire].creatures.find((e) => e.id === cibleId);
@@ -742,7 +721,10 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
         || renvoiSansGain(duel, cote, attaquant, cible)
         || sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible)
         || mortSansGain(duel, cote, attaquant, cibleId))) continue;
-      const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCible.get(cibleId) ?? 0);
+      const force = forceSurCible.get(cibleId) ?? 0;
+      const abattue = Math.max(force, rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk)) >= cible.pv;
+      const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, force)
+        + (enDanger && abattue && cibleAttaquePermiseDefenseur(cible) ? 2 * Math.max(0, Number(cible.atk) || 0) : 0);
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
   }

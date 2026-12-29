@@ -11,8 +11,8 @@ test('MOBA mulligan alone fits five cards and its action in the viewport', () =>
   assert.match(layout, /--moba-mulligan-gap:\s*clamp\(12px, 1\.2vw, 16px\)/);
   assert.match(layout, /\.moba__mulligan-overlay \.moba__mulligan\s*\{[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\) auto auto/s);
   assert.match(layout, /\.moba__mulligan-overlay \.moba__mulligan-cards\s*\{[^}]*container-type:\s*size;[^}]*flex-wrap:\s*wrap/s);
-  assert.match(layout, /flex:\s*0 0 min\(calc\(\(100% - 4 \* var\(--moba-mulligan-gap\)\) \/ 5\), calc\(80cqh - 22px\), 112px\)/);
-  assert.match(layout, /@media \(max-width: 650px\) and \(orientation: portrait\)[\s\S]*flex-basis:\s*min\(calc\(\(100% - 2 \* var\(--moba-mulligan-gap\)\) \/ 3\), calc\(40cqh - 16px\), 112px\)/);
+  assert.match(layout, /flex:\s*0 0 min\(calc\(\(100% - 4 \* var\(--moba-mulligan-gap\)\) \/ 5\), calc\(66cqh - 18px\), 112px\)/);
+  assert.match(layout, /@media \(max-width: 650px\) and \(orientation: portrait\)[\s\S]*flex-basis:\s*min\(calc\(\(100% - 2 \* var\(--moba-mulligan-gap\)\) \/ 3\), calc\(33cqh - 14px\), 112px\)/);
   // The deck-search dialogue still uses the original, scrollable strip.
   assert.match(css, /\.moba__mulligan-cards\s*\{[^}]*overflow-x:\s*auto/s);
   assert.match(layout, /\.moba__mulligan-overlay \.moba__mulligan-card\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/s);

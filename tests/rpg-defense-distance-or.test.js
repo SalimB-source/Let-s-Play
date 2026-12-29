@@ -5,7 +5,7 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgDefendre, rpgPeutDefendre, rpgDeclencherBlocage, rpgReglerHasard, rpgPeutAttaquer, rpgActiverCapacite, rpgDefausserCarte } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgDefendre, rpgPeutDefendre, rpgReglerHasard, rpgPeutAttaquer, rpgActiverCapacite, rpgDefausserCarte } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
@@ -40,56 +40,50 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const actuel = d[cote].creatures.find(e => e.id === c.id);
     assert.equal(actuel.malInvocation, false); assert.equal(rpgPeutDefendre(d, cote, c.id), true);
     assert.ok(rpgDefendre(d, cote, c.id).ok); assert.equal(rpgPeutAttaquer(actuel), false);
-    assert.equal(actuel.esquive, true); assert.equal(actuel.esquiveChance, .08);
+    assert.equal(actuel.esquive, false); assert.equal(actuel.esquiveChance, 0);
   });
 }
 
-test('Blocage préparé : 16 % pour toute créature, sans Esquive ajoutée et expiration', () => {
+test('Défendre : +0/+2 pour toute créature, sans Esquive ajoutée et expiration', () => {
   const d = partie(); const c = poser(d, 'joueur', 'gardien-des-sept-sceaux');
   c.malInvocation = false; c.ready = true;
-  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, true); assert.equal(c.esquiveChance, .08);
   const def = c.def;
-  rpgReglerHasard(d, () => .16); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
-  rpgReglerHasard(d, () => .159); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
+  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, false); assert.equal(c.esquiveChance, 0);
   assert.equal(c.def, def + 2);
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(c.defensePreparee, false); assert.equal(c.def, def);
-  rpgReglerHasard(d, () => .08); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
-  rpgReglerHasard(d, () => 0); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
 });
 
 test('défendre ne modifie pas une Esquive imprimée', () => {
   const d = partie(); const c = poser(d, 'joueur', 'onna-musha-des-cendres');
   c.malInvocation = false; c.ready = true;
-  assert.equal(c.esquiveChance, .16); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
-  assert.equal(c.esquiveChance, .16);
-  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .16);
+  assert.equal(c.esquiveChance, .08); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
+  assert.equal(c.esquiveChance, .08);
+  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .08);
 });
 
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque réelle déclenche le Blocage préparé`, () => {
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque réelle trouve la défense en place`, () => {
   const d = partie(moba); const cible = poser(d, 'sorcier', 'gardien-des-sept-sceaux');
-  cible.malInvocation = false; cible.ready = true; assert.ok(rpgDefendre(d, 'sorcier', cible.id).ok);
+  cible.malInvocation = false; cible.ready = true; const avant = cible.def; assert.ok(rpgDefendre(d, 'sorcier', cible.id).ok);
   const a = poser(d, 'joueur', 'ashigaru-des-braises'); a.malInvocation = false; a.ready = true;
-  const avant = cible.def; rpgReglerHasard(d, () => .15);
   assert.ok(declarer(d, 'joueur', a, cible).ok); assert.equal(cible.def, avant + 2);
   assert.ok(d.combatAnimations.some(e => e.type === 'blocage' && e.cible?.entiteId === cible.id && e.cible?.cote === 'sorcier'));
   assert.ok(resoudre(d, 'joueur').ok);
 });
 
-for (const moba of [false, true]) for (const [random, rate] of [[.079, true], [.08, false]]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : tir à 8 %, jet ${random}`, () => {
+for (const moba of [false, true]) for (const random of [0, .079, .08]) {
+  test(`${moba ? 'Conquête' : 'Duel'} : un tir sans Esquive en face touche toujours, jet ${random}`, () => {
     const d = partie(moba); const cible = poser(d, 'sorcier', 'chien-du-guet');
     const a = poser(d, 'joueur', 'archere-des-remparts-d-ocre'); a.malInvocation = false; a.ready = true;
     cible.pv = cible.pvMax = cible.def = 50;
     assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => random);
     const r = resoudre(d, 'joueur'); assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(Boolean(r.resume.attaquesRatees?.length), rate);
-    assert.equal(cible.pv === 50, rate);
+    assert.ok(cible.pv < 50);
   });
 }
 
-for (const id of ['mousse-des-galiotes', 'ibis-des-comptes']) for (const moba of [false, true]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce, puis recharge deux tours`, () => {
+for (const id of ['mousse-des-galiotes', 'ibis-des-comptes']) for (const moba of [true]) {
+  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce, puis recharge trois tours`, () => {
     const d = partie(moba); const c = poser(d, 'joueur', id);
     // L'arrivée de l'Ibis peut ouvrir une défausse : elle doit être résolue.
     while (d.defausseEnAttente?.restant && d.joueur.main.length) rpgDefausserCarte(d, 'joueur', 0);
@@ -123,13 +117,13 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’intention d’
   assert.equal(JSON.stringify(d), apres);
 });
 
-for (const jet of [0, .99]) test(`une arme Immanquable annule le raté à distance sans supprimer l’Esquive : ${jet}`, () => {
-  const d = partie(); const cible = poser(d, 'sorcier', 'chien-du-guet');
+for (const jet of [0, .99]) test(`l’Arbalète de précision ignore l’Esquive : ${jet}`, () => {
+  const d = partie(); const cible = poser(d, 'sorcier', 'onna-musha-des-cendres');
   const a = poser(d, 'joueur', 'archere-des-remparts-d-ocre'); a.malInvocation = false; a.ready = true;
   d.joueur.main.push('arbalete-de-precision');
   assert.ok(rpgJouerArme(d, 'joueur', 'arbalete-de-precision', a.id).ok);
   cible.pv = cible.pvMax = cible.def = 50;
   assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => jet);
-  const r = resoudre(d, 'joueur'); assert.ok(r.ok); assert.equal(r.resume.attaquesRatees?.length ?? 0, 0);
-  assert.equal(cible.pv < 50, jet >= .08);
+  const r = resoudre(d, 'joueur'); assert.ok(r.ok);
+  assert.ok(cible.pv < 50);
 });

@@ -113,16 +113,17 @@ test('les conquêtes révèlent les ruines correspondantes sans bloquer les autr
   }
 });
 
-test('la fiche de contre classique nomme correctement le camp MOBA', async () => {
+test('le contre classique s’annonce aux lecteurs d’écran sans fiche en Conquête', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   try {
     const { RPG_RENDU_MOBA } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const annonce = { carteId: 'contresort-des-abimes', contre: true, cible: { nom: 'Javelot du beffroi' } };
     const vue = (camp, nomLanceur) => renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.SpellAnnouncement, { annonce, camp, nomLanceur }));
-    assert.match(vue('joueur', 'Vous'), /CONTRE · VOUS/);
-    assert.match(vue('sorcier', 'IA'), /CONTRE · IA/);
-    assert.match(vue('sorcier'), /CONTRE DU SORCIER/, 'le libellé classique reste inchangé');
+    assert.match(vue('joueur', 'Vous'), /Contre :/);
+    assert.match(vue('sorcier', 'IA'), /Contre :/);
+    for (const camp of ['joueur', 'sorcier']) assert.doesNotMatch(vue(camp, 'X'), /rpg-spell-played/, 'aucune fenêtre rectangulaire');
+    assert.match(vue('sorcier'), /sr-only/, 'le sort adverse reste annoncé aux lecteurs d’écran');
   } finally { await server.close(); }
 });
 

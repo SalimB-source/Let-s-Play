@@ -60,7 +60,8 @@ export function positionsReagencementCreatures(table) {
  * position dans leur rangée. La comparaison de géométrie couvre aussi bien
  * l'insertion d'une nouvelle créature que le retrait d'une carte ou le
  * dépliage d'une pile ; les arrivantes et les changements de rangée gardent
- * leur propre cinématique.
+ * leur propre cinématique. `accueil` signale une rangée qui reçoit une
+ * arrivante : ses voisines doivent lui faire place sans attendre.
  * @param {Map} avant positions avant le changement de disposition
  * @param {Map} apres positions après le changement de disposition
  */
@@ -69,6 +70,9 @@ export function deplacementsReagencementCreatures(avant, apres) {
 
   const mouvements = [];
   const blocsDejaAjoutes = new Set();
+  const rangeesAccueil = new Set([...apres]
+    .filter(([id, { rangee }]) => avant.get(id)?.rangee !== rangee)
+    .map(([, { rangee }]) => rangee));
   for (const [id, positionApres] of apres) {
     const positionAvant = avant.get(id);
     if (!positionAvant || positionAvant.rangee !== positionApres.rangee) continue;
@@ -79,7 +83,7 @@ export function deplacementsReagencementCreatures(avant, apres) {
     if (blocsDejaAjoutes.has(positionApres.element)) continue;
 
     blocsDejaAjoutes.add(positionApres.element);
-    mouvements.push({ element: positionApres.element, dx, dy });
+    mouvements.push({ element: positionApres.element, dx, dy, accueil: rangeesAccueil.has(positionApres.rangee) });
   }
   return mouvements;
 }
@@ -87,16 +91,19 @@ export function deplacementsReagencementCreatures(avant, apres) {
 /**
  * Joue le retour à la position calculée sans prendre la propriété `transform`
  * que les cartes utilisent déjà pour le survol et les états de combat.
- * @param {{element: Element, dx: number, dy: number}[]} mouvements
+ * @param {{element: Element, dx: number, dy: number, accueil?: boolean}[]} mouvements
  * @param {number} duree durée en millisecondes, réglage de vitesse appliqué
+ * @param {number} attente temps passé à l'ancienne place avant de glisser : les
+ *   places libérées par des mortes ne se comblent qu'après leur adieu
  * @returns {Animation[]}
  */
-export function animerDeplacementsCreatures(mouvements, duree = DUREE_REAGENCEMENT_CREATURE_MS) {
+export function animerDeplacementsCreatures(mouvements, duree = DUREE_REAGENCEMENT_CREATURE_MS, attente = 0) {
   const dureeSure = Math.max(16, Number(duree) || DUREE_REAGENCEMENT_CREATURE_MS);
+  const attenteSure = Math.max(0, Number(attente) || 0);
   const animations = [];
 
   for (const mouvement of mouvements ?? []) {
-    const { element, dx, dy } = mouvement ?? {};
+    const { element, dx, dy, accueil } = mouvement ?? {};
     if (typeof element?.animate !== 'function'
       || !Number.isFinite(dx)
       || !Number.isFinite(dy)) continue;
@@ -113,7 +120,9 @@ export function animerDeplacementsCreatures(mouvements, duree = DUREE_REAGENCEME
       ], {
         duration: dureeSure,
         easing: 'cubic-bezier(.22, .61, .36, 1)',
-        fill: 'none',
+        delay: accueil ? 0 : attenteSure,
+        // Pendant l'attente, la première image garde la carte à sa place.
+        fill: 'backwards',
       });
       if (!animation) continue;
       animation.onfinish = () => animation.cancel?.();

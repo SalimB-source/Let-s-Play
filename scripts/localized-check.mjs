@@ -157,12 +157,12 @@ for (const lang of TRANSLATED_LANGS) {
   assert.ok(results.length > 0, `${lang} : « lightyear » trouve l’article, même traduit`);
   const shown = searchTextFor(results[0], lang);
   assert.notEqual(shown.title, results[0].title, `${lang} : la recherche affiche le titre traduit`);
-  // Une actu non traduite reste trouvable et s'affiche en français.
-  const zelda = searchContent('zelda').filter((item) => item.type === 'news')[0];
-  if (zelda) {
-    const stillFrench = searchTextFor(zelda, lang);
-    assert.equal(stillFrench.title, zelda.title, `${lang} : actu non traduite affichée en français`);
-  }
+  // Cibler l'actu non traduite, pas le premier résultat Zelda qui peut changer
+  // lorsqu'un article traduit plus récent est ajouté.
+  const zelda = searchContent('zelda').find((item) => item.type === 'news' && item.route === UNTRANSLATED.to);
+  assert.ok(zelda, `${lang} : actu non traduite trouvable`);
+  const stillFrench = searchTextFor(zelda, lang);
+  assert.equal(stillFrench.title, zelda.title, `${lang} : actu non traduite affichée en français`);
 }
 
 // Le français ne doit rien changer du tout.

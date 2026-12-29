@@ -1,60 +1,114 @@
 /**
- * La cérémonie du coffre de quête — src/games/RpgCoffreOuverture.jsx
- * =================================================================
- * Le moment qui doit faire plaisir : le coffre tremble, son couvercle saute,
- * huit pièces jaillissent en éventail et le gain s'inscrit en grand. C'est la
- * récompense d'une quête finie, présentée comme un butin et non comme une ligne
- * de comptabilité.
+ * L'ouverture d'un coffre de quête — src/games/RpgCoffreOuverture.jsx
+ * ===================================================================
+ * Un petit jeu, pas un écran de compte : le coffre atterrit au milieu de la
+ * nuit et **le joueur le frappe**. Chaque coup le fait tressauter, sa lumière
+ * filtre un peu plus et des pièces sautent ; au troisième, il tremble puis
+ * éclate comme le Coffret du Souk, et les pièces rejoignent le gain qui défile.
  *
- * Deux règles de la maison, respectées ici :
+ * Les règles de la maison :
  *
- *   - **les crédits sont déjà en bourse** quand la cérémonie s'affiche (le
- *     portefeuille les a versés au tap) : fermer l'onglet en plein jaillissement
- *     ne coûte rien, exactement comme pour un paquet acheté au Souk ;
+ *   - **les crédits sont déjà en bourse** quand l'ouverture s'affiche (le
+ *     portefeuille les a versés au clic) : la quitter ne coûte rien ;
  *   - les coffres qui offrent des cartes (cycle, semaine) ont **déjà** ouvert
- *     leurs paquets au même instant : cette cérémonie passe devant, et le
- *     bouton « Voir les cartes » la referme pour découvrir la cérémonie de
- *     retournement (`RpgBoosterOuverture`) qui attendait dessous.
+ *     leurs paquets : « Voir les cartes » découvre la cérémonie de
+ *     retournement (`RpgBoosterOuverture`) qui attendait dessous ;
+ *   - l'intérieur du coffre ne se voit jamais : il vole en éclats ;
+ *   - « Ouvrir d'un coup » passe les trois frappes, Échap referme.
  *
- * `prefers-reduced-motion` montre le coffre ouvert et le gain, sans secousse.
+ * Le mouvement réduit montre directement le coffre éveillé et son gain.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { creditsLisible } from './rpgCredits.js';
-import { CoffreSvg } from './RpgCoffresQuetes.jsx';
+import { coffrePeint } from './rpgCoffreMetal.js';
+import { rpgAnimationsReduites } from './rpgAnimations.js';
+import RpgBoosterEclats from './RpgBoosterEclats.jsx';
 import RpgCreditIcon from './RpgCreditIcon.jsx';
+import './rpg-coffre-ouverture.css';
 
-/** Les huit pièces, en éventail : des angles fixes, jamais de hasard au rendu. */
-const PIECES = Array.from({ length: 8 }, (_, rang) => {
-  const angle = (-160 + rang * 22) * (Math.PI / 180);
-  return { rang, dx: Math.round(Math.cos(angle) * 78), dy: Math.round(Math.sin(angle) * 62) };
-});
+const BASE = import.meta.env?.BASE_URL ?? '/';
+/** Frapper trois fois : assez pour la tension, pas assez pour lasser. */
+export const COUPS = 3;
+/** L'explosion tombe à 0,97 s de `coffret-ouvre.wav`, après les secousses. */
+const ECLAT = 970;
+const DEFILE = 900;
+const INVITES = ['Frappez le coffre !', 'Encore !', 'Il va céder !'];
+
+/** Le gain défile de zéro au montant, en ralentissant. */
+function Compteur({ montant, immediat }) {
+  const [valeur, setValeur] = useState(immediat ? montant : 0);
+  useEffect(() => {
+    if (immediat) { setValeur(montant); return undefined; }
+    const depart = performance.now();
+    let trame = 0;
+    const avancer = () => {
+      const t = Math.min(1, (performance.now() - depart) / DEFILE);
+      setValeur(Math.round(montant * (1 - (1 - t) ** 3)));
+      if (t < 1) trame = window.requestAnimationFrame(avancer);
+    };
+    trame = window.requestAnimationFrame(avancer);
+    return () => window.cancelAnimationFrame(trame);
+  }, [montant, immediat]);
+  return creditsLisible(valeur);
+}
 
 export default function RpgCoffreOuverture({ coffre, paquetsObtenus = 0, onFermer, onPlaySfx }) {
-  const [ouvert, setOuvert] = useState(false);
+  const [reduit] = useState(() => rpgAnimationsReduites());
+  const [coups, setCoups] = useState(0);
+  // `scelle` (on frappe) → `cede` (il tremble) → `ouvert` (le gain).
+  const [phase, setPhase] = useState(reduit ? 'ouvert' : 'scelle');
+  const phaseRef = useRef(phase);
+  const coupsRef = useRef(0);
+  const eclatsRef = useRef(null);
+  const coffreRef = useRef(null);
+  const eveilRef = useRef(null);
+  const gainRef = useRef(null);
+  const suiteRef = useRef(null);
+  const minuteurs = useRef([]);
+  const image = coffrePeint(coffre?.genre);
+  const teintes = image.eclats;
 
-  const reduit = useMemo(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    try { return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
-  }, []);
+  useEffect(() => () => { minuteurs.current.forEach(clearTimeout); }, []);
+  const plusTard = (fn, ms) => { minuteurs.current.push(setTimeout(fn, ms)); };
+  const passer = (suivante) => { phaseRef.current = suivante; setPhase(suivante); };
 
+  const ceder = () => {
+    if (phaseRef.current !== 'scelle') return;
+    passer('cede');
+    onPlaySfx?.('coffret_ouvre');
+    eclatsRef.current?.emettre('charge', coffreRef.current, { teintes });
+    plusTard(() => {
+      eclatsRef.current?.emettre('coffret', coffreRef.current, { image: eveilRef.current, teintes, feu: teintes[0], table: false });
+      passer('ouvert');
+      plusTard(() => eclatsRef.current?.emettre('butin', gainRef.current), 120);
+    }, ECLAT);
+  };
+
+  const frapper = () => {
+    if (phaseRef.current !== 'scelle') return;
+    coupsRef.current += 1;
+    setCoups(coupsRef.current);
+    if (coupsRef.current >= COUPS) { ceder(); return; }
+    onPlaySfx?.('coffre_coup');
+    eclatsRef.current?.emettre('coup', coffreRef.current, { force: coupsRef.current, teintes });
+  };
+
+  // Le clavier suit le geste : d'abord le coffre, puis le bouton de sortie.
   useEffect(() => {
-    if (!coffre) return undefined;
-    if (reduit) { setOuvert(true); return undefined; }
-    setOuvert(false);
-    const minuteur = setTimeout(() => { setOuvert(true); onPlaySfx?.('bell'); }, 380);
-    return () => clearTimeout(minuteur);
-  }, [coffre, reduit, onPlaySfx]);
+    if (phase === 'scelle') coffreRef.current?.focus({ preventScroll: true });
+    if (phase === 'ouvert') suiteRef.current?.focus({ preventScroll: true });
+  }, [phase]);
 
-  // Échap referme, comme les autres couches du jeu.
+  const fermer = useCallback(() => onFermer?.(), [onFermer]);
   useEffect(() => {
-    if (!coffre) return undefined;
-    const surTouche = (event) => { if (event.key === 'Escape') { event.preventDefault(); onFermer?.(); } };
+    const surTouche = (event) => { if (event.key === 'Escape') { event.preventDefault(); fermer(); } };
     window.addEventListener('keydown', surTouche);
     return () => window.removeEventListener('keydown', surTouche);
-  }, [coffre, onFermer]);
+  }, [fermer]);
 
   if (!coffre) return null;
 
+  const ouvert = phase === 'ouvert';
   const avecCartes = paquetsObtenus > 0;
   const note = avecCartes
     ? `Et ${paquetsObtenus} paquet${paquetsObtenus > 1 ? 's' : ''} de cartes à retourner !`
@@ -64,43 +118,65 @@ export default function RpgCoffreOuverture({ coffre, paquetsObtenus = 0, onFerme
 
   return (
     <div
-      className="rpg-coffre-ouverture"
+      className={`rpg-coffre-ouverture is-${phase}${reduit ? ' is-reduit' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="coffre-ouverture-titre"
       data-coffre-ouverture={coffre.genre}
-      data-coffre-ouverture-ouvert={ouvert ? 'oui' : 'non'}
+      data-coffre-ouverture-phase={phase}
       data-coffre-ouverture-paquets={paquetsObtenus}
-      style={{ '--coffre-teinte': coffre.teinte }}
+      style={{ '--coffre-feu': teintes[0], '--coffre-coeur': teintes[1], '--coups': coups }}
     >
-      <div className="rpg-coffre-ouverture__boite">
-        <h2 id="coffre-ouverture-titre" className="rpg-coffre-ouverture__titre">{coffre.nom}</h2>
+      <h2 id="coffre-ouverture-titre" className="rpg-coffre-ouverture__titre">{coffre.nom}</h2>
 
-        <div className={`rpg-coffre-ouverture__scene${ouvert ? ' is-ouvert' : ''}`}>
-          <span className="rpg-coffre-ouverture__eclair" aria-hidden="true" />
-          <CoffreSvg ouvert={ouvert} genre={coffre.genre} />
-          <span className="rpg-coffre-ouverture__pieces" aria-hidden="true">
-            {PIECES.map((piece) => (
-              <span
-                key={piece.rang}
-                className="rpg-coffre-ouverture__piece"
-                style={{ '--rang': piece.rang, '--dx': piece.dx, '--dy': piece.dy }}
-              />
-            ))}
-          </span>
-        </div>
-
-        <p className="rpg-coffre-ouverture__gain" data-coffre-gain={coffre.credits}>
-          <RpgCreditIcon anime />
-          <b>+{creditsLisible(coffre.credits)}</b>
-          <span className="sr-only">crédits</span>
-        </p>
-        <p className="rpg-coffre-ouverture__note">{note}</p>
-
-        <button type="button" className="rpg-coffre-ouverture__suite" data-coffre-suite onClick={() => onFermer?.()}>
-          {avecCartes ? 'Voir les cartes' : 'Encaisser'}
-        </button>
+      <div className="rpg-coffre-ouverture__scene">
+        <span className="rpg-coffre-ouverture__lumiere" aria-hidden="true" />
+        {(!ouvert || reduit) && (
+          <button
+            ref={coffreRef}
+            type="button"
+            className="rpg-coffre-ouverture__coffre"
+            data-coffre-frapper={coups}
+            aria-label={`Frapper le coffre, coup ${Math.min(COUPS, coups + 1)} sur ${COUPS}`}
+            disabled={ouvert}
+            onClick={frapper}
+          >
+            <span className="rpg-coffre-ouverture__ombre" aria-hidden="true" />
+            {/* La clé rejoue la secousse à chaque coup. */}
+            <span key={coups} className={`rpg-coffre-ouverture__corps${coups > 0 ? ' is-frappe' : ''}`}>
+              <img src={`${BASE}${image.ferme}`} alt="" draggable="false" />
+              <img ref={eveilRef} className="rpg-coffre-ouverture__eveil" src={`${BASE}${image.eveille}`} alt="" draggable="false" />
+            </span>
+          </button>
+        )}
+        {ouvert && (
+          <div className="rpg-coffre-ouverture__butin">
+            <p ref={gainRef} className="rpg-coffre-ouverture__gain" data-coffre-gain={coffre.credits}>
+              <RpgCreditIcon anime />
+              <b aria-hidden="true">+<Compteur montant={coffre.credits} immediat={reduit} /></b>
+              <span className="sr-only">+{creditsLisible(coffre.credits)} crédits</span>
+            </p>
+            <p className="rpg-coffre-ouverture__note">{note}</p>
+          </div>
+        )}
       </div>
+
+      <div className="rpg-coffre-ouverture__pied">
+        {ouvert ? (
+          <button ref={suiteRef} type="button" className="rpg-coffre-ouverture__suite" data-coffre-suite onClick={fermer}>
+            {avecCartes ? 'Voir les cartes' : 'Encaisser'}
+          </button>
+        ) : (
+          <>
+            <p className="rpg-coffre-ouverture__invite" aria-live="polite">{INVITES[coups] ?? ' '}</p>
+            <span className="rpg-coffre-ouverture__coups" aria-hidden="true">
+              {INVITES.map((texte, i) => <i key={texte} className={i < coups ? 'is-porte' : ''} />)}
+            </span>
+            <button type="button" className="rpg-coffre-ouverture__passer" data-coffre-passer disabled={phase !== 'scelle'} onClick={ceder}>Ouvrir d’un coup</button>
+          </>
+        )}
+      </div>
+      <RpgBoosterEclats ref={eclatsRef} />
     </div>
   );
 }

@@ -181,6 +181,20 @@ export const EFFET_ICONE = {
 };
 
 /**
+ * Les effets qui se jouent une fois et que la règle raconte déjà : exil,
+ * destruction, pioche… Ils se lisent en toutes lettres, sans icône ni
+ * pastille. Les icônes restent aux capacités que la carte garde en jeu.
+ */
+export const EFFETS_PONCTUELS = new Set([
+  'exil', 'destruction-cible', 'destruction-totale', 'destruction-navire', 'destruction-arme', 'destruction-site-legendaire',
+  'retour-main', 'retour-apres-tours', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'recyclage',
+  'recherche', 'recherche-deck', 'pioche', 'pioche-defausse', 'defausse', 'defausse-adverse', 'defaussePaquet', 'mue-mondiale',
+  'degats', 'soin', 'soin-creatures', 'transfert', 'buff', 'debuff', 'jetons',
+  'silence', 'empeche-blocage', 'empeche-attaque', 'contresort',
+]);
+export const estEffetPonctuel = (cle) => EFFETS_PONCTUELS.has(cle);
+
+/**
  * Un `<svg>` d’icône prêt à poser.
  *
  * @param {string} cle — une clé d’`EFFET_ICONE` ou un id `i-…` déjà résolu ;
@@ -246,7 +260,7 @@ export const EFFET_LIBELLES = {
   traque: 'Traque',
   traquePirates: 'Traque',
   defenseur: 'Défenseur',
-  blocage: 'Blocage',
+  blocage: 'Défense',
   tenacite: 'Tenacité',
   infiltration: 'Infiltration',
   clairvoyance: 'Clairvoyance',
@@ -332,7 +346,7 @@ export function pastillesPourCarte(carte) {
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
   if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur');
-  if (carte.defensePreparee) ajouter('blocage', 'Blocage');
+  if (carte.defensePreparee) ajouter('blocage', 'Défense');
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
   // convoi, et le déclencheur de prise du Négociant.
@@ -500,7 +514,7 @@ export function effetsEpuisesPourEntite(carte, entite) {
   const epuises = [];
   if (carte.infiltration && entite.infiltrationImprimeeConsommee && !entite.infiltration) epuises.push('infiltration');
   if (carte.tenacite && entite.tenaciteDisponible === false) epuises.push('tenacite');
-  // L'icône d'activation reste grisée pendant toute la recharge de deux tours.
+  // L'icône d'activation reste grisée pendant toute la recharge de trois tours.
   if (carte.activation && rpgActivationRechargeRestante(entite) > 0) epuises.push('activation');
   if (carte.protection && !entite.protection) epuises.push('protection');
   const bouclierImprime = [carte.arrivee?.type, carte.effet?.type]
@@ -607,8 +621,13 @@ function iconeEffetStructure(effet) {
  *    créatures, blocage forcé) n'ont pas d'icône qui les dise : `null`.
  */
 export function iconePourLigne(carte, ligne = '') {
-  // « Magie Rapide » nomme la famille du sort, pas le mot-clé Rapidité.
-  const texte = String(ligne).replace(/magie rapide/giu, ' ');
+  const cle = effetDeLigne(carte, ligne);
+  return estEffetPonctuel(cle) ? null : cle;
+}
+
+/** L'effet que nomme une ligne de règle, qu'il porte une icône ou non. */
+export function effetDeLigne(carte, ligne = '') {
+  const texte = String(ligne);
   const phrase = texte.trim();
 
   // La phrase d'un LIEN — « Avec <ancre> en jeu : … » — ne porte pas le
@@ -676,21 +695,21 @@ export function iconePourLigne(carte, ligne = '') {
 /** La définition de chaque effet, au féminin de « la créature » (ou de la carte). */
 export const EFFET_DEFINITIONS = {
   reactionTourAdverse: 'Si sa condition est remplie, vous pouvez jouer cette carte pendant votre phase principale, sans sacrifice ni invocation normale. Sinon, vous pouvez l’invoquer normalement pendant votre tour.',
-  envol: 'Peut viser une créature au sol ou en vol, partout sur le plateau, et passer l’écran d’une créature À distance. Une attaque normale de mêlée au sol ne peut pas la viser ; À distance, Attaque ciblée et les autres créatures avec Envol le peuvent. Un Défenseur impose sa priorité, sauf à une créature avec Infiltration. Envol ne permet pas de frapper directement le sorcier lorsqu’une cible de créature reste atteignable ; Clairvoyance adverse bloque aussi cette frappe directe.',
-  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Utiliser un effet activé (y compris celui d’une arme) ou un effet de réponse lui fait aussi perdre Infiltration dès son annonce, même si cet effet est ensuite contré. Une nouvelle Infiltration peut lui être accordée. Ne peut pas être ciblée par des sorts, même alliés, tant qu’elle a Infiltration. Les effets activés ne peuvent pas non plus la cibler. Les zones, arrivées et morts restent possibles.',
-  clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
+  envol: 'Seuls Envol, À distance et Attaque ciblée peuvent la viser. Elle passe au-dessus des Défenseurs pour attaquer le sorcier ou une créature À distance, sauf si l’adversaire contrôle un Défenseur avec Envol.',
+  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Utiliser un effet activé (y compris celui d’une arme) ou un effet de réponse lui fait aussi perdre Infiltration dès son annonce, même si cet effet est ensuite contré. Une nouvelle Infiltration peut lui être accordée. Les effets activés, même alliés, ne peuvent pas la cibler tant qu’elle a Infiltration. Les zones, arrivées et morts restent possibles.',
+  clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
-  rapidite: 'Peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Sans Rapidité, elle attend le prochain tour de son camp.',
+  rapidite: 'Peut attaquer ou utiliser son effet activé dès son arrivée, sauf pendant le premier tour de la partie. Sans Rapidité, elle attend le prochain tour de son camp.',
   furtif: 'Cette créature est détruite à la fin du tour où elle arrive en jeu.',
-  coupRapide: 'Peut viser une créature adverse n’importe où sur le plateau et passer l’écran d’une créature À distance. Un Défenseur attire quand même son attaque, sauf si l’attaquante a Infiltration. Elle ne peut viser directement le sorcier que sans créature adverse dans sa colonne (ou sa voie en Conquête). Contre une créature, inflige ses dégâts sans riposte ordinaire, même si la cible a À distance ou Attaque ciblée ; seule une capacité explicite de Contre-attaque peut encore frapper l’attaquante. Une attaque à distance a 8 % de chances de rater, sauf effet contraire.',
+  coupRapide: 'Attaque une créature sans subir sa riposte ordinaire ; seule une Contre-attaque peut encore la frapper. Peut viser une créature avec Envol. Un Défenseur adverse doit être attaqué en premier, sauf si l’attaquante a Infiltration.',
   coupCritique: 'En combat, 8 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
-  blocage: 'Mode Défendre : à chaque attaque subie, 16 % de chances de gagner +2 DEF jusqu’à la fin du tour. Actif jusqu’au début de votre prochain tour. Les bonus gagnés se cumulent.',
-  defenseur: 'Ne peut pas attaquer. Peut bloquer et riposter normalement. Tant qu’un Défenseur adverse peut être visé, les attaques doivent le choisir, même avec Attaque ciblée ou Envol. Infiltration ignore cette priorité. Si plusieurs Défenseurs peuvent être visés, l’attaquant choisit entre eux. Une créature À distance protégée par une mêlée reste inaccessible aux attaques ordinaires ; Attaque ciblée et Envol passent cet écran.',
+  blocage: 'Défendre : cette créature renonce à attaquer et gagne +0/+2 jusqu’à la fin du tour adverse.',
+  defenseur: 'Ne peut pas attaquer, mais riposte normalement. Protège le sorcier et les autres créatures : les attaques adverses doivent viser un Défenseur en premier, au choix s’il y en a plusieurs. Infiltration l’ignore. Envol passe au-dessus pour attaquer le sorcier ou une créature À distance, sauf si un Défenseur a aussi Envol.',
   furie: (n) => `Tant qu’elle est blessée, hors armure des armes, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
   fauchage: 'En Duel, quand elle frappe une créature, elle inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible sur la même rangée uniquement, sans toucher les diagonales ni les autres rangées.',
-  esquive: () => 'Toute créature a 8 % de chances de base d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Chaque Esquive imprimée ou accordée ajoute 8 points : par exemple 8 % de base + 8 % = 16 %.',
+  esquive: () => 'Donne 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Chaque source d’Esquive ajoute 8 points : deux sources donnent 16 %. Sans Esquive, une créature ne fait jamais rater une attaque.',
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
@@ -717,18 +736,18 @@ export const EFFET_DEFINITIONS = {
   transfert: (n) => `Le sorcier adverse perd ${n ?? 'X'} PV et vous en gagnez ${n ?? 'X'}.`,
   'defausse-adverse': 'L’adversaire défausse une carte : il en choisit une, sa moins utile.',
   defaussePaquet: 'Les cartes du dessus du paquet adverse partent au cimetière.',
-  contresort: 'Annule une carte annoncée par l’adversaire, avant qu’elle ne se résolve.',
+  contresort: 'Annule une carte ou un effet annoncé par l’adversaire, selon les conditions indiquées sur la carte, avant sa résolution.',
   reanimation: 'Fait revenir en jeu une créature de votre cimetière.',
   recyclage: 'Renvoie une carte de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
   heures: 'Porte des compteurs d’Heures : on en retire un au début de chacun de vos tours ; quand le dernier part, l’effet se déclenche.',
   'retour-main': 'Renvoie une créature dans la main de son propriétaire : elle n’est pas détruite et pourra être rejouée. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
-  'destruction-cible': 'Détruit une créature ciblée respectant les conditions du sort, sans infliger de dégâts ; ses capacités de mort se déclenchent.',
+  'destruction-cible': 'Détruit une créature ciblée respectant les conditions de l’effet, sans infliger de dégâts ; ses capacités de mort se déclenchent.',
   'destruction-totale': 'Détruit les créatures des deux camps, sans infliger de dégâts. Les capacités de mort se déclenchent.',
   'destruction-site-legendaire': 'Détruit un Site légendaire adverse ciblé, même avant son éveil ; ne peut pas détruire une créature ou un Site ordinaire.',
   'destruction-arme': 'Détruit une arme équipée à une créature adverse : ses bonus et ses mots-clés quittent le porteur, et l’arme rejoint le cimetière.',
   exil: 'Retire une créature de la partie : elle ne va pas au cimetière.',
   'empeche-blocage': 'La créature visée ne peut pas bloquer pendant la durée indiquée.',
-  silence: 'Jusqu’à ce qu’elle quitte le jeu, la créature ciblée ne peut utiliser ses capacités ni recevoir les bonus des sorts et effets. Son équipement reste actif.',
+  silence: 'Jusqu’à ce qu’elle quitte le jeu, la créature ciblée ne peut utiliser ses capacités ni recevoir les bonus des effets. Son équipement reste actif.',
   debuff: (valeur) => `La créature visée encaisse un malus de ${valeur ?? '-X/-X'} : son attaque frappe moins fort et sa réserve de vie fond. Si sa défense tombe à 0, elle est détruite.`,
   buff: (valeur) => `La cible gagne un bonus de ${valeur ?? '+X/+X'} en attaque et en défense.`,
 };
@@ -740,7 +759,7 @@ const LIBELLES_IMPRIMES = [
   ['coupCritique', 'Coup critique'],
   ['traque', 'Traque'],
   ['defenseur', 'D[ée]fenseur'],
-  ['blocage', 'Blocage'],
+  ['blocage', 'Blocage|Défense'],
   ['overkill', 'Overkill'],
   ['fauchage', 'Fauchage'],
   ['envol', 'Envol'],
@@ -814,7 +833,6 @@ function texteCapacitesCombat(carte) {
     texte = texte.replace(/^(?:Embuscade|Invocation spéciale)\s*[—-]\s*[^.]*\.\s*/u, '');
     if (carte.id === 'sentinelle-des-sables') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
     if (carte.id === 'traqueur-des-nuits-sans-lune') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
-    if (carte.id === 'sorcier-du-ressac-noir') texte = 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.';
   }
   texte = texte.replace('Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible.',
     'Mur — Ne peut ni attaquer ni être équipée.');
@@ -900,6 +918,48 @@ export function definitionPastille(pastille) {
     : definition(pastille.valeur ?? null);
 }
 
+// Le sens d'un mot-clé en une ou deux phrases, pour la carte agrandie en partie.
+// Les cas particuliers restent dans la définition complète du catalogue.
+const EFFET_DEFINITIONS_COURTES = {
+  clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter.',
+  infiltration: 'Ne peut être visée que par Infiltration ou Clairvoyance, et jamais par un effet activé. Sa première attaque ignore les Défenseurs et la riposte, puis elle perd Infiltration.',
+  coupCritique: 'Peut multiplier ses dégâts en combat (8 % de chances par source). Toujours réussi contre une créature déjà blessée.',
+  defenseur: 'Ne peut pas attaquer. Protège le sorcier et les autres créatures : les attaques adverses doivent la viser en premier.',
+  contreAttaque: 'Riposte aussi aux attaques à distance, aux Attaques ciblées et aux effets de créature adverses.',
+  esquive: '8 % de chances d’éviter une attaque ou un effet de créature adverse. Les sources se cumulent.',
+  overkill: 'Les dégâts en trop sur une créature touchent aussi le sorcier adverse et, en Duel, la créature derrière elle.',
+  envol: 'Passe au-dessus des Défenseurs pour attaquer le sorcier ou une créature À distance, sauf face à un Défenseur avec Envol. Seuls Envol, À distance et Attaque ciblée peuvent l’attaquer.',
+  fauchage: 'Inflige aussi la moitié de ses dégâts aux créatures voisines de sa cible, sur la même rangée.',
+  bouclier: 'Bloque le premier effet de créature adverse qui la touche, puis se brise. Les attaques passent.',
+  coupRapide: 'Attaque une créature sans subir sa riposte, même si elle a Envol. Les Défenseurs restent prioritaires.',
+  abordage: 'Capture une créature adverse, selon la condition écrite sur la carte. Elle revient en jeu si son capteur meurt.',
+};
+
+/** Définition courte d'une pastille ; à défaut, sa description habituelle, ou
+ * sa première phrase quand la suite ne traite que des cas particuliers. */
+export function definitionCourtePastille(pastille) {
+  const complete = String(pastille?.description || definitionPastille(pastille) || '').trim();
+  if (pastille?.cle === 'bouclier' && pastille.parfait) return complete.split(/(?<=\.)\s+/u)[0];
+  const courte = EFFET_DEFINITIONS_COURTES[pastille?.cle];
+  if (courte) return courte;
+  if (['aura', 'malediction'].includes(pastille?.cle)) return complete.split(/(?<=\.)\s+/u)[0];
+  return complete && complete[0].toUpperCase() + complete.slice(1);
+}
+
+/** La place que prend une définition à l'écran : son titre, puis son texte. */
+const poidsDefinition = (pastille) => 60 + definitionCourtePastille(pastille).length;
+export const poidsMotsCles = (pastilles) => pastilles.reduce((total, pastille) => total + poidsDefinition(pastille), 0);
+
+/** Les mots-clés de chaque côté de la carte agrandie, dans leur ordre : la
+ * coupe qui donne les deux colonnes les plus proches. Un seul va à droite. */
+export function repartirMotsCles(pastilles) {
+  if (pastilles.length < 2) return { gauche: [], droite: pastilles };
+  const coupes = pastilles.slice(1).map((_, index) => index + 1);
+  const hauteur = (coupe) => Math.max(poidsMotsCles(pastilles.slice(0, coupe)), poidsMotsCles(pastilles.slice(coupe)));
+  const coupe = coupes.reduce((meilleure, essai) => (hauteur(essai) < hauteur(meilleure) ? essai : meilleure));
+  return { gauche: pastilles.slice(0, coupe), droite: pastilles.slice(coupe) };
+}
+
 /**
  * La lecture d’une fiche pour ses pastilles : chacune **avec ce qu’elle fait**
  * (`description`), et le texte de règle qui reste une fois les sections de
@@ -922,7 +982,9 @@ export function definitionPastille(pastille) {
  * @returns {{ pastilles: Array<{ cle, icone, label, valeur, description }>, texte: string }}
  */
 export function effetsDetailles(carte) {
-  const pastilles = pastillesPourCarte(carte).map((pastille) => ({ ...pastille, description: '' }));
+  const pastilles = pastillesPourCarte(carte)
+    .filter((pastille) => !estEffetPonctuel(pastille.cle))
+    .map((pastille) => ({ ...pastille, description: '' }));
   const brut = texteCapacitesCombat(carte);
   if (!brut || carte?.kind === 'terrain') {
     for (const pastille of pastilles) pastille.description = definitionPastille(pastille);

@@ -16,23 +16,6 @@
   42% { opacity: .7; transform: scale(1); }
 }
 
-/* Le halo est sous le contenu de l'annonce ; les bordures des cartes et les
-   couleurs de l'équipe restent inchangées. */
-.rpg-spell-played { position: relative; }
-.rpg-spell-played > :is(.rpg-spell-played__art, .rpg-spell-played__details) { position: relative; z-index: 1; }
-.rpg-lumiere-sort {
-  position: absolute;
-  inset: -70px -95px;
-  background: var(--rpg-lumiere-fond);
-  opacity: 0;
-  pointer-events: none;
-  animation: rpg-lumiere-sort calc(1s * var(--rpg-anim-scale, 1)) ease-out both;
-}
-@keyframes rpg-lumiere-sort {
-  0%, 100% { opacity: 0; transform: scale(.85); }
-  32% { opacity: .62; transform: scale(1); }
-}
-
 /* Une ombre et une onde écrasées sur le plan ajoutent du poids à l'impact.
    Elles utilisent uniquement les blessures réelles du bilan de combat. */
 .rpg-impact-ombre, .rpg-impact-onde {
@@ -85,7 +68,7 @@
     .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge
   ) > .rpg-relief-ombre { opacity: .7; }
 }
-.rpg-battle.is-reduced :is(.rpg-lumiere-invocation, .rpg-lumiere-sort, .rpg-impact-ombre, .rpg-impact-onde) { display: none; }
+.rpg-battle.is-reduced :is(.rpg-lumiere-invocation, .rpg-impact-ombre, .rpg-impact-onde) { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.rpg-lumiere-invocation, .rpg-lumiere-sort, .rpg-impact-ombre, .rpg-impact-onde) { display: none; }
+  :is(.rpg-lumiere-invocation, .rpg-impact-ombre, .rpg-impact-onde) { display: none; }
 }

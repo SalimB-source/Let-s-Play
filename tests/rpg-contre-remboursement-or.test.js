@@ -22,11 +22,13 @@ function placer(d, cote, id) {
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) {
   for (const id of ['rapport-du-greffier', 'offrande-de-lin', 'gardienne-des-portes-de-sable', 'dune-marchante']) {
+    // Les anciens sorts ne se jouent plus en Conquête.
+    if (mode === 'conquete' && cardById(id).kind === 'magie') continue;
     test(`${mode} ${cote} : ${id} contrée rembourse la moitié du coût imprimé`, () => {
       let d = partie(mode, cote);
       const carte = cardById(id), creature = carte.kind === 'creature';
       const defenseur = autre(cote);
-      const contreId = creature ? 'garde-du-voile' : 'ombre-des-hauts-fonds';
+      const contreId = creature ? 'garde-du-voile' : 'drake-des-marees';
       let entite;
       if (mode === 'conquete') {
         d.tour = defenseur; d[defenseur].main = [contreId];
@@ -79,7 +81,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
 
 test('une carte sans coût en or contrée ne crée aucun gain', () => {
   const d = partie('duel', 'sorcier');
-  const e = placer(d, 'joueur', 'ombre-des-hauts-fonds');
+  const e = placer(d, 'joueur', 'drake-des-marees');
   d.sorcier.main = ['silence-decume'];
   d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).contre, true);
@@ -108,4 +110,3 @@ test('contrer seulement un effet de créature ne rembourse pas sa carte', () => 
   assert.equal(d.animationsOr?.length ?? 0, 0);
   assert.ok(d.sorcier.creatures.includes(source));
 });
-

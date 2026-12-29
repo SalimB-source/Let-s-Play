@@ -1,418 +1,307 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   Piste de Maîtrise — src/games/rpg-piste-gains.css
-   Inspirée de l'écran Mastery de MTG Arena : 6 pages de 10 niveaux lisibles
-   d'un seul coup d'œil, sans texte entassé dans les colonnes.
+   La tour des récompenses — src/games/rpg-piste-gains.css
+   L'écran Progression occupe toute la place entre l'en-tête et la navigation :
+   la fiche du joueur reste en vue, seule la tour défile. Les mises en page
+   suivent la taille de l'écran lui-même (requêtes de conteneur), pas celle de
+   la fenêtre : la barre du menu est à gauche sur PC, en bas sur téléphone.
    ─────────────────────────────────────────────────────────────────────────── */
+.rpg-mode-menu--progression .rpg-mode-menu__content {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+.rpg-mode-menu--progression .rpg-mode-menu__footer { display: none; }
+.rpg-mode-menu--progression .rpg-xp-screen {
+  container: progression / size;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
 
 .rpg-piste {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  color: #f4ead5;
-}
-
-/* ── Barre supérieure : pagination ◀ Page X / 6 ▶ + prochain jalon ───────── */
-.rpg-piste__barre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 2px;
-}
-
-.rpg-piste__pagination {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.rpg-piste__fleche {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid rgba(226, 189, 117, 0.34);
-  border-radius: 6px;
-  background: rgba(16, 14, 22, 0.78);
-  color: #f3dfb4;
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-}
-
-.rpg-piste__fleche:hover:not(:disabled),
-.rpg-piste__fleche:focus-visible:not(:disabled) {
-  border-color: rgba(244, 208, 132, 0.78);
-  background: rgba(34, 27, 38, 0.92);
-  color: #fff6df;
-  outline: none;
-}
-
-.rpg-piste__fleche:disabled {
-  opacity: 0.32;
-  cursor: default;
-}
-
-.rpg-piste__page-label {
-  min-width: 96px;
-  text-align: center;
-  color: #f5ebd6;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.rpg-piste__barre-droite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.rpg-piste__retour-courant {
-  padding: 6px 12px;
-  border: 1px solid rgba(128, 198, 255, 0.45);
-  border-radius: 999px;
-  background: rgba(18, 34, 54, 0.72);
-  color: #d9eeff;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.rpg-piste__retour-courant:hover,
-.rpg-piste__retour-courant:focus-visible {
-  border-color: rgba(164, 218, 255, 0.85);
-  background: rgba(25, 48, 76, 0.9);
-  outline: none;
-}
-
-.rpg-piste__prochain-rang {
-  color: rgba(241, 229, 204, 0.76);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.rpg-piste__prochain-rang b {
-  color: #f5d48b;
-  font-weight: 700;
-}
-
-/* ── Grille MTG Arena : 10 colonnes égales par page ──────────────────────── */
-.rpg-piste__grille {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rpg-piste__palier {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-/* Étiquette « Niveau actuel » perchée au-dessus de la colonne active */
-.rpg-piste__ici {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 18px;
-  color: #f7e6be;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-align: center;
-  white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
-}
-
-.rpg-piste__colonne {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.rpg-piste__colonne:focus-visible {
-  outline: 2px solid rgba(243, 202, 118, 0.85);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-/* ── Case supérieure : numéro de palier + coche d'avancement ─────────────── */
-.rpg-piste__case-haut {
+  --nuit: #1a0f08;
+  --filet-or: #f0b145;
+  --filet-vide: #3a2c1e;
+  --etage: 104px;
+  --carte: 128px;
+  --carte-paquet: 86px;
+  --piece: 40px;
   position: relative;
   display: grid;
-  place-items: center;
-  width: 100%;
-  height: clamp(68px, 6.6vw, 84px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(22, 24, 34, 0.9), rgba(12, 13, 20, 0.94));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-}
-
-.rpg-piste__niveau {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  color: rgba(246, 239, 224, 0.9);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.rpg-piste__palier.is-verrouille .rpg-piste__niveau {
-  color: rgba(225, 217, 201, .62);
-}
-
-.rpg-piste__palier.is-courant .rpg-piste__niveau {
-  color: #fff6dc;
-}
-
-.rpg-piste__statut {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-top: 8px;
-  border-radius: 50%;
-}
-
-.rpg-piste__coche-svg {
-  width: 24px;
-  height: 24px;
-  color: #f09a36;
-  filter: drop-shadow(0 0 8px rgba(240, 154, 54, 0.55));
-}
-
-.rpg-piste__palier.is-courant .rpg-piste__statut {
-  border: 1.5px solid rgba(132, 206, 255, 0.85);
-  background: radial-gradient(circle, rgba(92, 174, 245, 0.28), rgba(240, 154, 54, 0.12) 72%, transparent);
-  box-shadow: 0 0 16px rgba(108, 192, 255, 0.45);
-}
-
-.rpg-piste__palier.is-courant .rpg-piste__coche-svg {
-  color: #ffd37a;
-}
-
-.rpg-piste__point-attente {
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  border: 1px solid rgba(226, 196, 138, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-/* ── Case inférieure : tuile récompense (style ambre sombre MTG Arena) ───── */
-.rpg-piste__case-bas {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: clamp(86px, 8.2vw, 106px);
-  border: 1px solid rgba(212, 166, 92, 0.28);
-  border-radius: 4px;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(214, 155, 68, 0.14), transparent 68%),
-    linear-gradient(180deg, rgba(43, 30, 19, 0.9), rgba(20, 15, 13, 0.96));
-  box-shadow: inset 0 1px 0 rgba(255, 232, 184, 0.07);
-  overflow: hidden;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
-}
-
-.rpg-piste__palier.is-verrouille .rpg-piste__case-bas {
-  border-color: rgba(180, 146, 92, 0.18);
-  background:
-    radial-gradient(circle at 50% 45%, rgba(150, 112, 58, 0.08), transparent 68%),
-    linear-gradient(180deg, rgba(28, 22, 18, 0.9), rgba(15, 12, 12, 0.96));
-}
-
-.rpg-piste__palier.is-verrouille .rpg-piste__tuile-face {
-  opacity: 0.8;
-}
-
-/* Surbrillance de la colonne active / sélectionnée */
-.rpg-piste__palier.is-courant .rpg-piste__case-haut,
-.rpg-piste__palier.is-courant .rpg-piste__case-bas {
-  border-color: rgba(242, 196, 109, 0.72);
-}
-
-.rpg-piste__colonne:hover .rpg-piste__case-haut,
-.rpg-piste__colonne:hover .rpg-piste__case-bas,
-.rpg-piste__palier.is-selectionne .rpg-piste__case-haut,
-.rpg-piste__palier.is-selectionne .rpg-piste__case-bas {
-  border-color: rgba(247, 212, 138, 0.88);
-  box-shadow:
-    0 0 0 1px rgba(247, 212, 138, 0.25),
-    0 8px 18px rgba(0, 0, 0, 0.42);
-}
-
-.rpg-piste__tuile-face {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
+  grid-template-columns: minmax(400px, 39%) minmax(0, 1fr);
   height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0a10;
+  color: #f6ead0;
+  font: 500 17px/1.35 'Alegreya Sablier', system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.rpg-piste :is(h2, h3, p) { margin: 0; }
+.rpg-piste :is(h2, h3) {
+  color: #fff1cd;
+  font: 800 38px/1.08 'Cinzel Sablier', Georgia, serif;
+  letter-spacing: 0;
+  text-shadow: 0 2px 6px #000a;
+}
+.rpg-piste h3 { font-size: 26px; }
+.rpg-piste b { font-weight: 800; }
+.rpg-piste__surtitre { display: block; color: #e9c37a; font-size: 15px; font-weight: 800; }
+.rpg-piste__lecture {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* Cadenas doré en coin haut-gauche des paliers verrouillés */
-.rpg-piste__verrou {
+/* La tour du prochain rang, voilée pour laisser lire le texte. */
+.rpg-piste__decor {
   position: absolute;
-  top: 9px;
-  left: 7px;
-  z-index: 3;
-  width: 11px;
-  height: 8px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #e2bc6e, #8f6729);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.55);
+  inset: 0;
+  z-index: -1;
+  background: center 40% / cover no-repeat;
 }
-
-.rpg-piste__verrou::before {
+.rpg-piste__decor::after {
   position: absolute;
-  top: -4px;
-  left: 2px;
-  width: 5px;
-  height: 4px;
-  border: 1.5px solid #d4af60;
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
+  inset: 0;
+  background: linear-gradient(90deg, #0b0a10e6 30%, #0b0a1080 50%, #0b0a1090);
   content: '';
 }
 
-/* Pastille « cosmétique porté » */
-.rpg-piste__badge-porte {
-  position: absolute;
-  top: 5px;
-  right: 6px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(238, 178, 78, 0.95);
-  color: #1a1208;
-  font-size: 10px;
-  font-weight: 900;
-  line-height: 1;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+/* ── La fiche du joueur ──────────────────────────────────────────────────── */
+.rpg-piste__tete {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 5cqh, 44px);
+  min-width: 0;
+  padding: clamp(20px, 5cqh, 44px) 20px 24px 48px;
 }
-
-/* ── Visuel 1 : Illustration alternative (mini carte 4:5 auréolée) ───────── */
-.rpg-piste__carte-alt {
-  position: relative;
+.rpg-piste__joueur { display: flex; align-items: center; gap: 28px; }
+.rpg-piste__identite { flex: 1; min-width: 0; }
+.rpg-piste__jauge {
+  height: 20px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #120d10;
+  box-shadow: 0 0 0 2px var(--nuit), 0 0 0 4px #b98a3e, 0 0 0 6px var(--nuit);
+}
+.rpg-piste__jauge > span {
   display: block;
-  width: clamp(42px, 3.8vw, 52px);
-  aspect-ratio: 4 / 5;
-  border-radius: 4px;
-  padding: 2px;
-  background: linear-gradient(145deg, #9ad8ff, #9b6bff 52%, #f0be69);
-  box-shadow:
-    0 0 14px rgba(132, 188, 255, 0.42),
-    0 5px 12px rgba(0, 0, 0, 0.65);
-}
-
-.rpg-piste__carte-alt.is-scellee {
-  background: linear-gradient(145deg, rgba(132, 184, 255, 0.7), rgba(138, 98, 224, 0.65));
-  box-shadow:
-    0 0 12px rgba(114, 168, 248, 0.28),
-    0 4px 10px rgba(0, 0, 0, 0.6);
-}
-
-.rpg-piste__carte-alt-img {
-  display: block;
-  width: 100%;
   height: 100%;
-  border-radius: 3px;
-  background-color: #161220;
-  background-position: center;
-  background-size: cover;
+  background: linear-gradient(#ffe39a, #f0a93a 55%, #c06a1c);
 }
+.rpg-piste__compteur { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding-top: 12px; font-size: 16px; }
+.rpg-piste__but { display: flex; align-items: center; gap: 26px; }
+.rpg-piste__but .rpg-piste__carte-gain { width: clamp(110px, 32cqh, 240px); }
+.rpg-piste__but p { margin-top: 8px; }
 
-/* ── Visuel 2 : Médaillon de Cadre, Titre ou Rang ────────────────────────── */
-.rpg-piste__jeton {
+/* La pièce d'or des cartes porte le numéro du niveau. */
+.rpg-piste__piece {
   position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: clamp(46px, 4.2vw, 56px);
-  height: clamp(46px, 4.2vw, 56px);
+  flex: none;
+  width: var(--piece);
+  height: var(--piece);
   border-radius: 50%;
-  border: 2px solid rgba(235, 195, 116, 0.78);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 232, 179, 0.26), rgba(29, 20, 14, 0.94) 72%);
-  box-shadow:
-    0 0 14px rgba(232, 184, 96, 0.25),
-    0 4px 10px rgba(0, 0, 0, 0.6);
+  background: radial-gradient(circle at 38% 30%, #fff3b0, #eeb435 45%, #8d5910);
+  box-shadow: 0 0 0 2px var(--nuit), inset 0 0 0 2px #a56c14;
+  color: #fff;
+  -webkit-text-stroke: calc(var(--piece) * .1) var(--nuit);
+  paint-order: stroke fill;
+  font: 800 calc(var(--piece) * .48)/1 'Cinzel Sablier', Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+.rpg-piste__piece--geante {
+  --piece: 108px;
+  font-size: calc(var(--piece) * .52);
+  box-shadow: 0 0 0 4px var(--nuit), inset 0 0 0 5px #a56c14, inset 0 0 0 8px #ffe08a88, 0 10px 26px #000a;
 }
 
-.rpg-piste__jeton--rang {
-  border-color: rgba(135, 208, 240, 0.82);
-  background: radial-gradient(circle at 35% 30%, rgba(150, 220, 255, 0.28), rgba(16, 28, 40, 0.94) 72%);
-  box-shadow:
-    0 0 14px rgba(120, 198, 238, 0.3),
-    0 4px 10px rgba(0, 0, 0, 0.6);
+/* ── Les boutons ─────────────────────────────────────────────────────────── */
+.rpg-piste .rpg-piste__action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(#ffe7a3, #e3a83f 60%, #b8751f);
+  box-shadow: 0 0 0 2px var(--nuit), 0 0 0 4px #c79543, 0 6px 14px #0008;
+  color: #2a1605;
+  font: 800 17px/1 'Alegreya Sablier', system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
+.rpg-piste .rpg-piste__action:hover { filter: brightness(1.1); }
+.rpg-piste .rpg-piste__action:active { transform: translateY(1px); }
+.rpg-piste .rpg-piste__action:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.rpg-piste .rpg-piste__action.is-porte { background: linear-gradient(#3fb878, #23794a); color: #fff; }
+.rpg-piste .rpg-piste__action--sobre { background: linear-gradient(#3a3040, #221a28); color: #fff1cd; }
+.rpg-piste__action--souk { align-self: flex-start; }
+.rpg-piste .rpg-piste__retour-courant { position: absolute; right: 24px; bottom: 20px; z-index: 5; }
 
-.rpg-piste__jeton--titre {
-  border-radius: 12px;
-  border-color: rgba(235, 205, 148, 0.75);
-  background: radial-gradient(circle at 35% 30%, rgba(246, 220, 166, 0.24), rgba(34, 24, 18, 0.94) 74%);
+/* ── La tour : le niveau 60 au sommet ────────────────────────────────────── */
+.rpg-piste__tour {
+  position: relative;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8d6a34 transparent;
 }
-
-.rpg-piste__jeton-glyphe {
-  color: #fff2d2;
-  font-size: clamp(20px, 2vw, 25px);
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+.rpg-piste__tour:focus-visible { outline: 3px solid #ffe7a3; outline-offset: -3px; }
+.rpg-piste__etages { margin: 0; padding: 48px 0; list-style: none; }
+.rpg-piste__palier {
+  --cote: 34px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: calc(var(--carte) * 1.25 + 14px);
+  padding: 0 20px 0 calc(var(--cote) + 52px);
 }
+.rpg-piste__palier--paquet { min-height: calc(var(--carte-paquet) * 1.25 + 14px); }
 
-.rpg-piste__jeton--rang .rpg-piste__jeton-glyphe {
-  color: #dcf3ff;
-}
-
-/* Petit sceau sachet en bas à droite quand le niveau donne AUSSI un paquet */
-.rpg-piste__bonus-paquet {
+/* Le filet entre deux étages : une moitié sous la pièce, une moitié au-dessus. */
+.rpg-piste__palier::before,
+.rpg-piste__palier::after {
   position: absolute;
-  right: -5px;
-  bottom: -4px;
-  width: 13px;
-  height: 18px;
-  border-radius: 2px;
-  background: linear-gradient(125deg, #cf9f4f, #3a2618 28%, #83592b 72%, #dfba6b);
-  box-shadow: 0 0 0 1px rgba(242, 204, 128, 0.9), 0 2px 5px rgba(0, 0, 0, 0.7);
-  clip-path: polygon(
-    0 0, 12% 14%, 25% 0, 38% 14%, 50% 0, 62% 14%, 75% 0, 88% 14%, 100% 0,
-    100% 100%, 0 100%
-  );
+  left: calc(var(--cote) - 5px);
+  width: 10px;
+  height: 50%;
+  box-shadow: -2px 0 0 var(--nuit), 2px 0 0 var(--nuit), -3px 0 0 #8d6a34, 3px 0 0 #8d6a34;
+  content: '';
+}
+.rpg-piste__palier::before { top: 0; background: linear-gradient(to top, var(--filet-or) var(--piste-haut), var(--filet-vide) var(--piste-haut)); }
+.rpg-piste__palier::after { bottom: 0; background: linear-gradient(to top, var(--filet-or) var(--piste-bas), var(--filet-vide) var(--piste-bas)); }
+.rpg-piste__palier:first-child::before,
+.rpg-piste__palier:last-child::after { display: none; }
+.rpg-piste__palier > .rpg-piste__piece {
+  position: absolute;
+  top: calc(50% - var(--piece) / 2);
+  left: calc(var(--cote) - var(--piece) / 2);
+}
+.rpg-piste__palier.is-verrouille > .rpg-piste__piece {
+  background: radial-gradient(circle at 38% 30%, #8d8794, #4c4653 50%, #25212b);
+  box-shadow: 0 0 0 2px var(--nuit), inset 0 0 0 2px #6d6675;
+}
+.rpg-piste__palier.is-courant > .rpg-piste__piece {
+  --piece: 52px;
+  box-shadow: 0 0 0 2px var(--nuit), inset 0 0 0 2px #a56c14, 0 0 18px #ffc65a;
+}
+.rpg-piste__palier > .rpg-piste__carte-gain { width: var(--carte); }
+.rpg-piste__palier--paquet > .rpg-piste__carte-gain { width: var(--carte-paquet); margin-inline: calc((var(--carte) - var(--carte-paquet)) / 2); }
+.rpg-piste__texte { display: flex; flex: 1; flex-direction: column; min-width: 0; color: #e9c37a; font-size: 16px; line-height: 1.25; text-shadow: 0 1px 4px #000; }
+.rpg-piste__texte > b { color: #fff1cd; font: 800 20px/1.12 'Cinzel Sablier', Georgia, serif; text-wrap: balance; }
+.rpg-piste__palier.is-verrouille .rpg-piste__texte > b { color: #ddd2bc; }
+.rpg-piste__encore { color: #d3c7b0; }
+.rpg-piste__gestes { display: flex; gap: 14px; margin-top: 10px; padding-left: 4px; }
+
+/* Assez de place : les étages alternent de part et d'autre du filet. */
+@container progression (min-width: 1200px) {
+  .rpg-piste__palier { width: 50%; margin-left: 50%; --cote: 0px; padding: 0 16px 0 48px; min-height: var(--etage); }
+  .rpg-piste__palier:nth-child(even) { flex-direction: row-reverse; margin-left: 0; padding: 0 48px 0 16px; text-align: right; }
+  .rpg-piste__palier:nth-child(even)::before,
+  .rpg-piste__palier:nth-child(even)::after { right: -5px; left: auto; }
+  .rpg-piste__palier:nth-child(even) > .rpg-piste__piece { right: calc(var(--piece) / -2); left: auto; }
+  .rpg-piste__palier > .rpg-piste__carte-gain { margin-block: -28px; }
+  .rpg-piste__palier--paquet > .rpg-piste__carte-gain { margin-inline: 0; }
+  .rpg-piste__palier:nth-child(even) .rpg-piste__gestes { justify-content: flex-end; padding: 0 4px 0 0; }
 }
 
-/* ── Visuel 3 : Le vrai paquet 3D du Souk en miniature ───────────────────── */
+/* ── Une récompense dans son cadre de carte ──────────────────────────────── */
+.rpg-piste__carte-gain {
+  position: relative;
+  flex: none;
+  container-type: inline-size;
+  aspect-ratio: 4 / 5;
+  filter: drop-shadow(0 8px 10px #0009);
+}
+.rpg-piste__palier.is-courant > .rpg-piste__carte-gain { filter: drop-shadow(0 0 14px #ffc65a); }
+.rpg-piste__carte-gain > span { position: absolute; }
+.rpg-piste__tuile-face {
+  inset: 5% 6.5% 19%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0 0 28% 28% / 0 0 16% 16%;
+  background: radial-gradient(circle at 50% 42%, #3f6d9c, #0e1826 72%);
+  /* Les peintures hors de l'écran ne se chargent qu'à l'approche. */
+  content-visibility: auto;
+}
+.rpg-piste__carte-gain--titre .rpg-piste__tuile-face { background: radial-gradient(circle at 50% 42%, #6f5226, #1b130a 74%); }
+.rpg-piste__carte-gain--paquet .rpg-piste__tuile-face { background: radial-gradient(circle at 50% 45%, #8a3b24, #1d0c0b 74%); }
+.rpg-piste__carte-gain.is-scellee .rpg-piste__tuile-face > * { filter: brightness(.74) saturate(.8); }
+.rpg-piste__peinture { width: 100%; height: 100%; background: center / cover no-repeat; }
+.rpg-piste__cadre { inset: 0; background: center / 100% 100% no-repeat; }
+.rpg-piste__bandeau {
+  inset: 74.5% 5% 6.5%;
+  display: grid;
+  place-items: center;
+  color: #fff1cd;
+  font-family: 'Cinzel Sablier', Georgia, serif;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+}
+.rpg-piste__sceau {
+  top: 2.4%;
+  right: 3%;
+  display: grid;
+  place-items: center;
+  width: max(20px, 17cqw);
+  height: max(20px, 17cqw);
+  border-radius: 50%;
+  background: #2f9e63;
+  box-shadow: 0 0 0 max(1.5px, 1cqw) var(--nuit), inset 0 0 0 max(1.5px, 1.2cqw) #a9efc6;
+  color: #fff;
+}
+.rpg-piste__sceau svg { width: 66%; }
+.rpg-piste__verrou { background: #2b2631; box-shadow: 0 0 0 max(1.5px, 1cqw) var(--nuit), inset 0 0 0 max(1.5px, 1.2cqw) #8d7850; color: #e8cf9b; }
+.rpg-piste__laurier { width: 78%; margin-top: -8%; }
+
+/* Le médaillon du joueur, cerné comme sur la carte de profil. */
+.rpg-piste__medaillon {
+  --anneau: #c9a15a;
+  display: grid;
+  place-items: center;
+  width: 70cqw;
+  height: 70cqw;
+  margin-top: -6cqw;
+  border-radius: 50%;
+  background: var(--anneau);
+  box-shadow: 0 0 0 1.4cqw var(--nuit);
+}
+.rpg-piste__medaillon > span {
+  display: grid;
+  place-items: center;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: #1d2535 center / cover no-repeat;
+  box-shadow: 0 0 0 1.4cqw var(--nuit);
+  color: #ffe7af;
+  font-size: 32cqw;
+  line-height: 1;
+}
+.rpg-piste__medaillon[data-cadre='chanvre'] { background: repeating-conic-gradient(#c4ac7a 0deg 6deg, #786442 6deg 12deg); }
+.rpg-piste__medaillon[data-cadre='argent'] { --anneau: #d6e2f0; }
+.rpg-piste__medaillon[data-cadre='verre'] { --anneau: #8fdcc0; }
+.rpg-piste__medaillon[data-cadre='pourpre'] { --anneau: #c44a54; }
+.rpg-piste__medaillon[data-cadre='astrolabe'] { background: repeating-conic-gradient(#ffe7af 0deg 4deg, #4a3a1c 4deg 12deg); }
+.rpg-piste__medaillon[data-cadre='eclipse'] { background: conic-gradient(from 200deg, #fff3d2, #ff8a4c 28%, #1c161e 52%, #ffe7af 78%, #fff3d2); }
+
+/* ── Le vrai paquet 3D du Souk en miniature ───────────────────── */
 .rpg-piste__paquet-reel {
   --pw: clamp(34px, 3.1vw, 42px);
   position: relative;
@@ -439,6 +328,7 @@
 
 .rpg-piste__sachet {
   transform-style: preserve-3d;
+  display: block;
 }
 
 .rpg-piste__sachet > i {
@@ -543,189 +433,68 @@
   letter-spacing: 0.06em;
 }
 
-/* ── Bandeau de détail lisible du niveau sélectionné ─────────────────────── */
-.rpg-piste__detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 18px;
-  padding: 12px 16px;
-  border: 1px solid rgba(226, 189, 117, 0.24);
-  border-radius: 8px;
-  background: rgba(15, 14, 22, 0.78);
+/* Dans son cadre, le sachet suit la largeur de la carte ; ses petites lignes
+   seraient illisibles, seule la marque reste. */
+.rpg-piste__carte-gain .rpg-piste__paquet-reel { --pw: 42cqw; margin-top: -2cqw; }
+.rpg-piste__carte-gain .rpg-souk__sachet-marque { top: auto; bottom: 8%; font: 800 8cqw/1 'Cinzel Sablier', Georgia, serif; letter-spacing: 0; }
+.rpg-piste__carte-gain :is(.rpg-souk__sachet-legende, .rpg-souk__sachet-languette span) { display: none; }
+/* `rpg-souk.css` retire le sachet animé quand le mouvement est réduit ; ici il est immobile. */
+.rpg-piste__carte-gain .rpg-souk__sachet-ancre { display: block; }
+/* Le dos de carte dépasse derrière le sachet. */
+.rpg-piste__carte-gain .rpg-piste__carte { left: 62%; width: 40cqw; transform: translateX(-50%) rotate(12deg); }
+.rpg-piste__carte-gain .rpg-piste__rune { width: 13cqw; height: 18cqw; }
+/* Seul le paquet du niveau en cours tourne. */
+.rpg-piste__palier:not(.is-courant) .rpg-souk__sachet { animation: none; transform: rotateY(-10deg) rotateZ(-3deg); }
+
+/* ── Téléphone couché et fenêtres basses ─────────────────────────────────── */
+@container progression (max-width: 1199px) {
+  .rpg-piste { --carte: 112px; --carte-paquet: 78px; }
+  .rpg-piste__tete { padding-left: 24px; }
+  .rpg-piste h2 { font-size: 28px; }
+  .rpg-piste h3 { font-size: 21px; }
+  .rpg-piste__piece--geante { --piece: 84px; }
+  .rpg-piste__joueur { gap: 18px; }
+  .rpg-piste__but { gap: 18px; }
+}
+@container progression (max-height: 420px) {
+  .rpg-piste { --carte: 92px; --carte-paquet: 66px; --piece: 34px; grid-template-columns: minmax(290px, 37%) minmax(0, 1fr); font-size: 14px; }
+  .rpg-piste__tete { justify-content: center; gap: 12px; padding: 8px 4px 8px 16px; }
+  .rpg-piste h2 { font-size: 20px; }
+  .rpg-piste h3 { font-size: 16px; }
+  .rpg-piste__surtitre { font-size: 13px; }
+  .rpg-piste__piece--geante { --piece: 58px; }
+  .rpg-piste__joueur { gap: 14px; }
+  .rpg-piste__jauge { height: 11px; margin-top: 7px; }
+  .rpg-piste__compteur { padding-top: 7px; font-size: 13px; }
+  .rpg-piste__but { gap: 12px; }
+  .rpg-piste__but .rpg-piste__carte-gain { width: 84px; }
+  .rpg-piste__but p { margin-top: 3px; }
+  .rpg-piste__but .rpg-piste__phrase { display: none; }
+  .rpg-piste__texte { font-size: 14px; }
+  .rpg-piste__texte > b { font-size: 16px; }
+  .rpg-piste__tete:has(.rpg-piste__action--souk) .rpg-piste__but .rpg-piste__carte-gain { display: none; }
 }
 
-.rpg-piste__detail-infos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  min-width: 0;
+/* ── Téléphone debout : la fiche en haut, la tour dessous ────────────────── */
+@container progression (max-width: 699px) {
+  .rpg-piste { --carte: 98px; --carte-paquet: 70px; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); font-size: 15px; }
+  .rpg-piste__tete { gap: 14px; padding: 14px 18px; background: #0f0c14e8; box-shadow: 0 2px 0 #7d5d2e; }
+  .rpg-piste__decor::after { background: #0b0a108c; }
+  .rpg-piste h2 { font-size: 25px; }
+  .rpg-piste__surtitre { font-size: 14px; }
+  .rpg-piste__piece--geante { --piece: 72px; }
+  .rpg-piste__jauge { height: 14px; margin-top: 9px; }
+  .rpg-piste__compteur { padding-top: 9px; font-size: 14px; }
+  .rpg-piste__but { display: none; }
+  .rpg-piste__action--souk { align-self: stretch; }
+  .rpg-piste__palier { gap: 14px; padding-right: 18px; }
+  .rpg-piste__texte { font-size: 14px; }
+  .rpg-piste__texte > b { font-size: 16px; }
+  .rpg-piste .rpg-piste__retour-courant { right: 0; bottom: 14px; left: 0; width: max-content; margin-inline: auto; }
 }
-
-.rpg-piste__detail-niveau {
-  color: #fff2d1;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rpg-piste__detail-etat {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(241, 229, 204, 0.78);
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.rpg-piste__detail-etat.is-gagne {
-  background: rgba(240, 154, 54, 0.16);
-  color: #f7bf73;
-}
-
-.rpg-piste__detail-etat.is-courant {
-  background: rgba(108, 192, 255, 0.18);
-  color: #b9e4ff;
-}
-
-.rpg-piste__detail-gains {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.rpg-piste__detail-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid rgba(232, 194, 113, 0.24);
-  border-radius: 6px;
-  background: rgba(31, 24, 20, 0.72);
-  color: rgba(247, 237, 218, 0.88);
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-.rpg-piste__detail-chip b {
-  color: #fff3d6;
-  font-weight: 700;
-}
-
-.rpg-piste__detail-chip--alternative {
-  border-color: rgba(164, 138, 255, 0.42);
-  background: rgba(32, 24, 48, 0.78);
-}
-
-.rpg-piste__detail-chip--rang {
-  border-color: rgba(132, 206, 255, 0.38);
-  background: rgba(18, 32, 46, 0.78);
-}
-
-.rpg-piste__detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.rpg-piste__action {
-  padding: 7px 14px;
-  border: 1px solid rgba(232, 194, 113, 0.48);
-  border-radius: 999px;
-  background: rgba(38, 29, 20, 0.88);
-  color: #f7e4b6;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.rpg-piste__action:hover,
-.rpg-piste__action:focus-visible {
-  border-color: rgba(250, 216, 142, 0.9);
-  background: rgba(56, 42, 26, 0.95);
-  color: #fff7e2;
-  outline: none;
-}
-
-.rpg-piste__action.is-porte {
-  border-color: rgba(240, 178, 78, 0.85);
-  background: rgba(240, 168, 68, 0.2);
-  color: #ffd98e;
-}
-
-.rpg-piste__action--souk {
-  border-color: rgba(244, 192, 95, 0.8);
-  background: linear-gradient(180deg, rgba(196, 132, 44, 0.36), rgba(108, 68, 20, 0.52));
-  color: #fff2cf;
-}
-
-/* ── Losanges de pagination (◇ ◇ ◇ ◇ ◆ ◇) + note sobre de bas d'écran ────── */
-.rpg-piste__points {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.rpg-piste__point {
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  transform: rotate(45deg);
-  border: 1.5px solid rgba(236, 206, 148, 0.55);
-  border-radius: 1px;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-}
-
-.rpg-piste__point:hover,
-.rpg-piste__point:focus-visible {
-  border-color: #fff2cf;
-  outline: none;
-}
-
-.rpg-piste__point.is-active {
-  border-color: #fff3d1;
-  background: #f2c166;
-  box-shadow: 0 0 8px rgba(242, 193, 102, 0.65);
-  transform: rotate(45deg) scale(1.15);
-}
-
-.rpg-piste__note {
-  margin: 0;
-  color: rgba(235, 224, 202, 0.62);
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: center;
-}
-
-/* ── Tablette & téléphone : 5 colonnes sur 2 rangées lisibles ────────────── */
-@media (max-width: 980px) {
-  .rpg-piste__grille {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
-  }
-}
-
-@media (max-width: 560px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-piste__grille {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rpg-piste__detail {
-    padding: 10px 12px;
-  }
+@container progression (max-width: 359px) {
+  .rpg-piste { --carte: 78px; --carte-paquet: 58px; }
+  .rpg-piste__palier { gap: 9px; padding-left: calc(var(--cote) + 34px); padding-right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

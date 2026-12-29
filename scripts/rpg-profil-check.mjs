@@ -389,24 +389,21 @@ assert.ok(!gainsCode.includes('rpgAvatars') && !gainsCode.includes('rpgPlateaux'
 for (const interdit of ['localStorage', 'sauverProfil', 'useSablierBourse', 'fetch(']) {
   assert.ok(!pisteCode.includes(interdit), `la piste ne persiste ni ne synchronise l’état (${interdit})`);
 }
-assert.match(pisteCode, /useState/, 'les sélections de page et de palier restent un état d’interface local');
+assert.match(pisteCode, /useState/, 'le retour au niveau en cours reste un état d’interface local');
 assert.match(piste, /import '\.\/rpg-piste-gains\.css';/, 'et elle porte sa propre feuille de style');
 assert.match(piste, /import '\.\/rpg-souk\.css';/, 'le vrai paquet du Souk vient avec sa feuille');
 assert.match(piste, /import RpgPaquetChemin from '\.\/RpgPaquetChemin\.jsx';/,
   'la piste délègue le paquet au composant du jeu');
-assert.match(pisteCode, /data-palier=\{palier\.niveau\}/, 'chaque palier est marqué pour les vérifications');
+assert.match(pisteCode, /data-palier=\{niveau\}/, 'chaque palier est marqué pour les vérifications');
 assert.match(pisteCode, /data-palier-etat=\{palier\.etat\}/, 'son état aussi');
-assert.match(pisteCode, /data-palier-gain=\{palier\.vedette\.sorte\}/, 'et ce qu’il rapporte');
+assert.match(pisteCode, /data-palier-gain=\{vedette\.sorte\}/, 'et ce qu’il rapporte');
 assert.match(pisteCode, /aria-current=\{estCourant \? 'step' : undefined\}/,
   'le palier en cours se dit à qui ne le voit pas');
-assert.match(pisteCode, /aria-pressed=\{estSelectionne\}/,
-  'la colonne annonce aussi si elle est sélectionnée');
-assert.match(pisteCode, /palier\.gagne \? 'is-gagne' : 'is-verrouille'/,
+assert.match(pisteCode, /aria-pressed=\{porte\}/, 'un cosmétique porté se dit aussi');
+assert.match(pisteCode, /gagne \? 'is-gagne' : 'is-verrouille'/,
   'les paliers verrouillés restent visibles sans présenter leur gain comme acquis');
-assert.match(pisteCode, /if \(palier\.gagne && palier\.cosmetique\)/,
+assert.match(pisteCode, /\{gagne && \(cosmetique \|\|/,
   'seul un cosmétique débloqué peut être porté depuis la piste');
-assert.match(pisteCode, /setNiveauSelectionne\(palier\.niveau\)/,
-  'le clic sélectionne localement le palier et son panneau de détail');
 assert.match(pisteCode, /onPlaySfx\?\.\('menu'\)/, 'la navigation de la piste sonne le menu');
 
 // ── Le vrai paquet sur la timeline ─────────────────────────────────────────
@@ -450,32 +447,13 @@ for (const face of ['face', 'cote', 'top']) {
 assert.match(cssPiste, /@keyframes rpg-piste-sachet \{/, 'et il tourne lentement sur lui-même');
 assert.match(cssPiste, /\.rpg-piste__paquet-reel \.rpg-souk__sachet-ancre \{/,
   'la miniature réduit le vrai sachet sans le redessiner');
-// Chaque récompense est annoncée en toutes lettres dans le nom accessible,
-// puis détaillée dans le panneau du palier sélectionné.
+// Chaque récompense est écrite en toutes lettres à côté de son image.
 assert.match(pisteCode, /const LIBELLES_SORTE = Object\.freeze\(/,
   'les familles de récompenses ont des libellés français');
-assert.match(pisteCode, /const resumeAccessible = \[/,
-  'le nom accessible regroupe niveau, récompense et état');
-assert.match(pisteCode, /aria-label=\{resumeAccessible\}/,
-  'chaque colonne annonce son contenu aux lecteurs d’écran');
-assert.match(pisteCode, /data-palier-gain=\{palier\.vedette\.sorte\}/,
-  'la sorte de récompense reste observable dans le DOM');
-assert.match(pisteCode, /rpg-piste__detail-chip--paquet/,
-  'le panneau détaille le paquet offert à chaque niveau');
-assert.match(pisteCode, /rpg-piste__detail-chip--rang/,
-  'le panneau détaille aussi le prochain rang');
-// La grille de maîtrise : une colonne par niveau — repère du niveau courant,
-// coche vectorielle pour les gains atteints et cadenas dessinés pour les suivants.
-assert.match(pisteCode, /\{estCourant \? 'Niveau actuel' : ''\}/,
-  'le repère « Niveau actuel » n’apparaît que sur la colonne courante');
-assert.match(pisteCode, /className="rpg-piste__coche-svg"/,
-  'les coches sont dessinées en SVG');
-assert.match(pisteCode, /!palier\.gagne && <span className="rpg-piste__verrou"/,
-  'une récompense à venir porte son cadenas');
-assert.match(cssPiste, /\.rpg-piste__palier\.is-courant \.rpg-piste__coche-svg/,
-  'la coche courante a un style propre');
-assert.match(cssPiste, /\.rpg-piste__verrou \{[\s\S]{0,400}border-radius: 2px;/, 'le cadenas a son corps');
-assert.match(cssPiste, /\.rpg-piste__verrou::before \{[\s\S]{0,300}border-bottom: 0;/, 'et son anse');
+assert.match(pisteCode, /, niveau actuel' : gagne \? ', débloqué' : ', verrouillé'/,
+  'l’état de chaque étage est annoncé aux lecteurs d’écran');
+assert.match(pisteCode, /className="rpg-piste__coche-svg"/, 'les coches sont dessinées en SVG');
+assert.match(pisteCode, /rpg-piste__sceau rpg-piste__verrou/, 'une récompense à venir porte son cadenas');
 
 // Des paquets dus ? La piste le dit, et mène au Souk — le seul endroit du menu où
 // la dette de paliers se règle d'un clic.
@@ -483,30 +461,17 @@ assert.match(pisteCode, /data-piste-du=\{dus\}/, 'les paquets qui attendent ont 
 assert.match(pisteCode, /data-piste-du=\{dus\}[\s\S]{0,240}onOuvrirSouk\(\)/,
   'le bouton des paquets dus sonne le menu et mène au Souk');
 
-// Les styles ont leur feuille dédiée et rendent la progression lisible en
-// grille paginée, avec une densité adaptée aux écrans tactiles.
+// Les styles ont leur feuille dédiée : une tour qui défile, adaptée à la place.
 assert.ok(!css.includes('rpg-piste'), 'la piste a sa propre feuille de style');
-assert.match(cssPiste, /\.rpg-piste__grille \{[\s\S]{0,180}display: grid;[\s\S]{0,180}grid-template-columns: repeat\(10, minmax\(0, 1fr\)\)/,
-  'chaque page affiche dix niveaux en grille');
-assert.match(cssPiste, /\.rpg-piste__colonne:focus-visible \{/, 'les niveaux ont un focus clavier visible');
-assert.match(cssPiste, /\.rpg-piste__case-haut \{[\s\S]{0,500}border-radius: 4px;/,
-  'le numéro et l’état du palier ont leur tuile');
-assert.match(cssPiste, /\.rpg-piste__case-bas \{[\s\S]{0,500}overflow: hidden;/,
-  'la tuile du gain contient ses éléments décoratifs');
-assert.match(cssPiste, /\.rpg-piste__palier\.is-courant \.rpg-piste__coche-svg/,
-  'la coche du niveau courant a son traitement visuel');
-assert.match(cssPiste, /\.rpg-piste__verrou \{[\s\S]{0,300}position: absolute;/,
-  'le verrou se place au-dessus de la tuile');
-assert.match(cssPiste, /\.rpg-piste__points \{[\s\S]{0,250}justify-content: center;/,
-  'les pages ont leurs repères de navigation');
-assert.match(cssPiste, /@media \(max-width: 980px\) \{[\s\S]{0,160}grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/,
-  'la grille passe à cinq colonnes sur tablette');
-assert.match(cssPiste, /@media \(max-width: 560px\)[\s\S]{0,200}grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
-  'elle passe à deux colonnes sur téléphone');
+assert.match(cssPiste, /\.rpg-piste__tour \{[\s\S]{0,120}overflow: hidden auto;/, 'seule la tour défile');
+assert.match(cssPiste, /\.rpg-piste__action:focus-visible \{/, 'les gestes ont un focus clavier visible');
+for (const palier of ['min-width: 1200px', 'max-height: 420px', 'max-width: 699px']) {
+  assert.ok(cssPiste.includes(`@container progression (${palier})`), `la mise en page a son palier « ${palier} »`);
+}
 assert.match(cssPiste, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,240}\.rpg-souk__sachet \{\s*animation: none;/,
   'la rotation du sachet s’arrête si la réduction des animations est demandée');
 assert.ok(!pisteCode.includes('scrollIntoView') && !pisteCode.includes('scrollLeft'),
-  'la pagination remplace l’ancien défilement horizontal');
+  'la tour s’ouvre sur le niveau en cours sans déplacer la page');
 
 // La piste est montée sur l’écran **Progression**, pas dans Jouer ni dans le
 // profil : cet onglet rassemble les récompenses de niveau.
@@ -564,11 +529,10 @@ assert.ok(cssChronique.includes('prefers-reduced-motion'),
 console.log('Le profil du Sablier est branché : un onglet Profil dans le menu, et une carte');
 console.log('dépouillée — pseudo, niveau, barre d’XP et trois gestes (visage, emblème, table),');
 console.log('une ligne quand un paquet attend, puis les récompenses déjà gagnées : cadre et titre.');
-console.log('La piste des gains vit sur l’écran Progression, distinct du profil : six pages');
-console.log('de dix niveaux en grille, avec une adaptation tablette et téléphone, le repère');
-console.log('du niveau actuel, les récompenses accessibles et les gains encore verrouillés.');
-console.log('Le panneau détaille chaque palier sélectionné ; le paquet reprend le vrai sachet');
-console.log('du Souk et sa vitrine, et les cosmétiques gagnés peuvent être portés depuis là.');
+console.log('La piste des gains vit sur l’écran Progression, distinct du profil : une tour');
+console.log('de soixante étages qui s’ouvre sur le niveau en cours, chaque récompense dans');
+console.log('un cadre de carte. Le paquet reprend le vrai sachet du Souk, et les cosmétiques');
+console.log('gagnés se portent depuis leur étage.');
 console.log('La chronique de Conquête est intégrée à la carte des tours, sans écran autonome');
 console.log('pour l’ancienne campagne : 24 fragments, deux fins, lecture sauvegardée');
 console.log('séparément des victoires. Les anciennes sauvegardes restent archivées lors de');

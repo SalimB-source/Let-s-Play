@@ -30,8 +30,6 @@ try {
       await page.getByRole('button', { name: 'Deck', exact: true }).click();
       await page.locator('.rpg-deck-choice__button').first().click();
       await page.locator('.rpg-deck-detail__play').click();
-      await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-      await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
     } else {
       await page.goto(`${base}/scripts/rpg-moba-plateau-visuel.html?test${mode === 'autonome' ? '&autonome' : ''}`);
       await page.locator('.moba__mulligan .moba__primary').click();

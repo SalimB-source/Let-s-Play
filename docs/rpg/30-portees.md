@@ -1,5 +1,9 @@
 # 30 — Les portées
 
+> **Règle actuelle :** voir [« Qui peut attaquer quoi »](03-combat.md#qui-peut-attaquer-quoi).
+> Seuls les Défenseurs protègent une créature ou le sorcier ; les passages
+> ci-dessous sur les colonnes, les écrans et la frappe directe sont historiques.
+
 > État : **branché (palier 2).** Le moteur (`src/games/rpgPortees.js`) est
 > utilisé par la liste des cibles, la revérification du clic, la frappe directe
 > contre le sorcier et le survol. Les créatures **avancent** désormais — c'est ce
@@ -165,7 +169,7 @@ C'est fini — une créature porte son effet aussi loin qu'elle, et la valeur es
 | Portée | Cartes | Mesure |
 |---|---|---|
 | `1` — contact | les duels : Bakunawa, Cavalier amazigh du désert, Souverain de la lune noire | une case, diagonales comprises |
-| `2` — tir | les tours de défense, la Völva soigneuse, l'Éclipse silencieuse, la Guetteuse des marées, les effets d'arrivée des archers | deux cases, même mesure |
+| `2` — tir | les tours de défense, la Völva soigneuse, la Guetteuse des marées, les effets d'arrivée des archers | deux cases, même mesure |
 | absente | les masses (zones, renvois, destructions) et tout ce qui ne désigne pas une créature en jeu | sans limite |
 
 `porteeDeCarte` lit la table (ou `arrivee.porteeCases` sur la fiche) ; le
@@ -280,3 +284,11 @@ possibles : un contre-effet annule la capacité ; une cible disparue ou
 devenue illégale la dissipe sans redirection. Le bouclier et les protections
 anti-effets restent respectés. Retirer la source après l’annonce ne contre
 pas une capacité déjà payée. L’effet reste consommé même s’il est contré.
+
+### Éclipse silencieuse : cible adverse sans limite de portée
+
+Son arrivée donne −2 ATQ à une créature adverse ciblée jusqu’à la fin du
+prochain tour, sans restriction de distance, de colonne ni de voie en
+Conquête. Cela vaut aussi après une réanimation. Ce n’est pas un effet de
+zone : une seule créature est choisie, et les protections habituelles ainsi
+que les réponses restent applicables.

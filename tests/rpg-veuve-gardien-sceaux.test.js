@@ -7,6 +7,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgBlesserCreatur
   rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite,
   rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('veuve-des-urnes');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false) {

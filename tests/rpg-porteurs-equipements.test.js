@@ -8,6 +8,10 @@ import { cardArt } from '../src/games/rpgCardArt.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chevalier-chien-des-salines');
 
 const mots = ['envol', 'fauchage', 'defenseur', 'contreAttaque', 'overkill', 'coupRapide', 'clairvoyance', 'rapidite', 'butin', 'distance', 'infiltration', 'volDeVie'];
 const empreinte = image => createHash('sha256').update(image).digest('hex');
@@ -129,7 +133,7 @@ test('la lionne garde son profil 4/4 et gagne Rapidité', () => {
 test('la Vieille tortue est le Chevalier de sel 0/3 au moteur de pioche et d’or', () => {
   const c = cardById('vieille-tortue-des-salines');
   assert.deepEqual([c.name, c.cost, c.atk, c.def, c.rarity, c.defenseur, c.typeLine],
-    ['Vieille tortue des salines', 2, 0, 3, 'inhabituelle', true, 'Créature — Tortue · Chevalier']);
+    ['Vieille tortue des salines', 3, 0, 3, 'inhabituelle', true, 'Créature — Tortue · Chevalier']);
   assert.deepEqual(cardColors(c), ['sable', 'neige']);
   assert.deepEqual(c.colorCost, { sable: 1, neige: 1 });
   assert.deepEqual(c.activation.effet, { type: 'gain-or', amount: 1, pioche: 1 });

@@ -1,6 +1,8 @@
 import RpgCardRules from './RpgCardRules.jsx';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
+import RpgElementCarte from './RpgElementCarte.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cardById } from './rpgCards.js';
 import { cardArt } from './rpgCardArt.js';
@@ -141,9 +143,10 @@ function useAncrageReserve(ref, ancre, actif, cote, nombre) {
 function ApercuAscension({ carte, selection, consultation, disponible, duel, HoverCardPreview, cartePourApercu, notesPourApercu }) {
   const fermerRef = useRef(null);
   useEffect(() => { fermerRef.current?.focus({ preventScroll: true }); }, [carte.id]);
+  const notes = notesPourApercu?.(carte) ?? [];
   const preparable = !consultation && disponible && ascensionDisponible(duel, 'joueur', carte);
-  return <div className="rpg-card-peek rpg-card-peek--catalogue rpg-ascension-card-preview" role="dialog" aria-modal="true" aria-label={`Aperçu de ${carte.name}`} data-ascension-preview={carte.id}
-    onClick={(event) => { if (event.target === event.currentTarget || event.target.classList.contains('rpg-card-peek__backdrop')) selection.fermerApercu(); }}
+  return <div className="rpg-card-peek rpg-card-peek--catalogue rpg-card-peek--centree rpg-ascension-card-preview" role="dialog" aria-modal="true" aria-label={`Aperçu de ${carte.name}`} data-ascension-preview={carte.id}
+    onClick={(event) => { if (!event.target.closest('.rpg-card-peek__pied')) selection.fermerApercu(); }}
     onPointerDown={(event) => event.stopPropagation()} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
     onKeyDown={(event) => {
       event.stopPropagation();
@@ -154,14 +157,16 @@ function ApercuAscension({ carte, selection, consultation, disponible, duel, Hov
     }}>
     <div className="rpg-card-peek__backdrop" aria-hidden="true" />
     <div className="rpg-card-peek__panel">
-      {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" />
-        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
-      {(notesPourApercu?.(carte) ?? []).map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} className="rpg-ascension-note" note={note} /> : <p key={note} className="rpg-ascension-note">{note}</p>)}
+      {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" motsClesSeuls
+        complement={notes.length > 0 && <aside className="moba__rule-note" aria-label="Adaptations MOBA"><strong>Règles MOBA — remplacent le texte imprimé si différent</strong>{notes.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={note} /> : <p key={note}>{note}</p>)}</aside>} />
+        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /><RpgElementCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
     </div>
+    {!consultation && <div className="rpg-card-peek__pied">
+      <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>
+      {!preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis. Une créature qui a attaqué ne peut pas être sacrifiée avant son prochain tour.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
+    </div>}
     <div className="rpg-card-peek__bar">
-      {!consultation && <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>}
-      <button type="button" ref={fermerRef} className="rpg-btn rpg-btn--ghost rpg-ascension-preview-close" onClick={selection.fermerApercu}>Fermer l’aperçu</button>
-      {!consultation && !preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis. Une créature qui a attaqué ne peut pas être sacrifiée avant son prochain tour.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
+      <button type="button" ref={fermerRef} className="rpg-btn rpg-btn--ghost rpg-card-peek__close rpg-ascension-preview-close" onClick={selection.fermerApercu}>Fermer l’aperçu</button>
     </div>
   </div>;
 }
@@ -196,7 +201,7 @@ function RituelAscension({ carte, duel, selection, disponible, onInvoquer, choix
   const lectureRecette = useSuiteDeLecture([carte.id]);
   const lectureSacrifices = useSuiteDeLecture([carte.id, recette.ok, recette.raison, ids.join('|')]);
   return <section className="rpg-ascension-ritual" role="region" aria-labelledby={titreId} inert={selection.apercuId ? true : undefined} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-    <button type="button" className="rpg-ascension-ritual-art" aria-label={`Voir l’aperçu de ${carte.name}`} onClick={(e) => selection.voir(carte.id, e.currentTarget)}><img src={cardArt(carte.id)} alt="" /><RpgCadreCarte carte={carte} /></button>
+    <button type="button" className="rpg-ascension-ritual-art" aria-label={`Voir l’aperçu de ${carte.name}`} onClick={(e) => selection.voir(carte.id, e.currentTarget)}><img src={cardArt(carte.id)} alt="" /><RpgFaceCarte carte={carte} /></button>
     <div className="rpg-ascension-board-wrap">
       <div ref={lectureRecette.ref} className="rpg-ascension-board-link" role="region" aria-label="Recette d’Ascension" tabIndex={0}>
         <strong id={titreId}>{carte.name}</strong>
@@ -249,7 +254,7 @@ export default function ReserveAscension({ duel, cote, selection, onClose, onInv
           const entite = { ...c, id: `reserve-${cote}-${c.id}`, carteId: c.id, pv: c.def, pvMax: c.def, ready: false };
           return <div role="listitem" key={c.id} className={`rpg-ascension-reserve-item${prete ? ' is-ready' : ''}`}>
             {TableCard ? <TableCard entite={entite} cote={cote === 'joueur' ? 'joueur' : 'ennemi'} reserveAscension onClick={ouvrir} />
-              : <button type="button" className="rpg-ascension-card-fallback" data-ascension-reserve-card={c.id} aria-label={`Voir l’aperçu de ${c.name}`} onClick={ouvrir}><img src={cardArt(c.id)} alt="" /><RpgCadreCarte carte={c} /><span className="rpg-ascension-card-fallback-stats">⚔ {c.atk} · ◆ {c.def}</span></button>}
+              : <button type="button" className="rpg-ascension-card-fallback" data-ascension-reserve-card={c.id} aria-label={`Voir l’aperçu de ${c.name}`} onClick={ouvrir}><img src={cardArt(c.id)} alt="" /><RpgCadreCarte carte={c} /><RpgElementCarte carte={c} /><span className="rpg-ascension-card-fallback-stats">⚔ {c.atk} · ◆ {c.def}</span></button>}
             <div className="rpg-ascension-reserve-info">
               <span className="rpg-ascension-reserve-name">{c.name}</span>
               <span className="rpg-ascension-reserve-status">{consultation ? 'Voir l’aperçu' : prete ? '✦ Invocable' : 'Conditions à réunir'}</span>

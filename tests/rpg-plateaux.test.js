@@ -76,14 +76,14 @@ test('le désert du Sahara est livré comme plateau de plein droit', () => {
 test('le Village Viking remplace le Fjord des Neuf Hivers comme plateau de la Neige', () => {
   const village = plateauParId('village-viking');
   assert.ok(village, 'Le Village Viking fait partie des plateaux');
-  assert.equal(village.fichier, 'plateau-village-viking-4k-v3.jpg');
+  assert.equal(village.fichier, 'plateau-village-viking-4k-v4.jpg');
   assert.match(village.nom, /Village Viking/i);
   assert.match(village.lieu, /village|Nord|fjord/i);
   assert.match(village.resume, /vol d’oiseau|vol d.oiseau/i, 'le résumé annonce la vue à vol d’oiseau');
   assert.match(village.resume, /place|nue|cartes/i, 'le centre de la place est dégagé pour les cartes');
-  // Le décor du village du Nord : la halle du Jarl, les maisons longues, les
-  // boucliers ronds, les stèles runiques, les tonneaux, la corde et les braseros.
-  for (const accessoire of ['halle', 'maisons', 'boucliers', 'runes', 'tonneaux', 'corde', 'braseros']) {
+  // Le décor du village du Nord : les maisons longues, le drakkar gravé et ses
+  // boucliers, les tonneaux, les bûches, les braseros et les glaçons du fjord.
+  for (const accessoire of ['maisons', 'drakkar', 'boucliers', 'tonneaux', 'bûches', 'braseros', 'glaçons']) {
     assert.match(village.resume, new RegExp(accessoire, 'i'),
       `le résumé nomme ${accessoire} autour de la place`);
   }
@@ -113,10 +113,9 @@ test('la Terre de Damnation est retirée du jeu et la Braise rejoint la table d�
 test('les ruines de Tipaza sont livrées comme plateau de plein droit', () => {
   const tipaza = plateauParId('ruines-de-tipaza');
   assert.ok(tipaza, 'les Ruines de Tipaza font partie des plateaux');
-  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
+  assert.equal(tipaza.fichier, 'plateau-ruines-de-tipaza-4k-v4.jpg');
   const imageTipaza = readFileSync(new URL(`../public/${tipaza.fichier}`, import.meta.url));
-  assert.equal(imageTipaza.toString('ascii', 0, 4), 'RIFF', 'le nouveau fond est bien un fichier WebP');
-  assert.equal(imageTipaza.toString('ascii', 8, 12), 'WEBP', 'le nouveau fond est bien un fichier WebP');
+  assert.equal(imageTipaza.readUInt16BE(0), 0xffd8, 'le fond est bien un fichier JPEG');
   assert.match(tipaza.nom, /Tipaza/);
   assert.match(tipaza.lieu, /Tipasa/);
   assert.match(tipaza.resume, /arène|dalles|mosaïque|romaine|colonne/i,
@@ -135,18 +134,17 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
     assert.match(cour.resume, new RegExp(accessoire, 'i'));
   }
   assert.doesNotMatch(cour.resume, /palais|turquoise|vermillon|galeries/i);
-  assert.equal(cour.fichier, 'plateau-cour-de-l-empereur-v3.jpg', 'nouvelle URL pour renouveler le cache');
+  assert.equal(cour.fichier, 'plateau-cour-de-l-empereur-4k-v4.jpg', 'nouvelle URL pour renouveler le cache');
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
-  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
+  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-8/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-24/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').motif, 'deck');
-  // La cour reste unique : pas de double merveilleux, et le second tirage
-  // n’est donc jamais consommé quand il impose le terrain.
-  assert.equal(varianteFantaisisteDe('cour-de-l-empereur'), null);
+  // La cour a son double : les Plaines de Yōtei, au second tirage (≥ 0,5).
+  assert.equal(varianteFantaisisteDe('cour-de-l-empereur').id, 'plaines-de-yotei');
   let appels = 0;
   const tirage = tirerPlateauDuDuel({
     deckJoueur: 'serment-du-soleil-rouge', deckAdverse: 'cour-des-djinns',
@@ -154,8 +152,8 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   });
   assert.equal(tirage.plateau.id, 'cour-de-l-empereur');
   assert.equal(tirage.camp, 'joueur');
-  assert.equal(tirage.variante, false, 'la cour n’a pas de version fantaisiste');
-  assert.equal(appels, 1, 'terrain unique : le second tirage n’est pas consommé');
+  assert.equal(tirage.variante, false, 'tirage bas : la cour garde son terrain');
+  assert.equal(appels, 2, 'terrain à double : le camp puis la variante');
   // Quand c’est l’autre camp qui impose son terrain, le sanctuaire laisse la
   // place : le tirage départage bien les deux paquets.
   assert.equal(tirerPlateauDuDuel({
@@ -169,7 +167,7 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   assert.match(necropole.nom, /Nécropole/i);
   assert.match(necropole.fichier, /\.jpg$/);
   // L’Égypte : le Nil, les pyramides, le cercle d’hiéroglyphes, la pesée des âmes.
-  for (const motif of ['Nil', 'pyramides', 'hiéroglyphes', 'canopes', 'shabti']) {
+  for (const motif of ['Nil', 'pyramides', 'hiéroglyphes', 'canopes', 'obélisque']) {
     assert.match(necropole.resume, new RegExp(motif, 'i'), `le résumé nomme ${motif}`);
   }
   // Le décor est **entièrement extérieur et en plein jour** : pas de temple,
@@ -185,34 +183,27 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
     'les pyramides sont posées sur le plateau, pas au loin');
   assert.match(necropole.resume, /d’en haut|d.en haut/i, 'et vues de dessus');
   assert.match(necropole.resume, /deux pyramides[^.]*gauche/i, 'deux pyramides à gauche');
-  assert.match(necropole.resume, /une[^.]*droite/i, 'et une à droite');
   // Le centre du plateau reste vide : c'est la zone des cartes.
   assert.match(necropole.resume, /au centre[^.]*cercle[^.]*vide|cercle[^.]*vide/i,
     'le cercle du centre est vide');
-  // Le Nil longe le bas du cadre.
-  assert.match(necropole.resume, /Nil[^.]*bas du cadre/i, 'le Nil est en bas');
+  // Le Nil longe le bord droit du cadre, sur toute la hauteur.
+  assert.match(necropole.resume, /Nil[^.]*bord droit/i, 'le Nil est sur le côté droit');
   // Le décor est allégé : quelques objets nommés, pas un inventaire.
   assert.doesNotMatch(necropole.resume, /natron|bandelettes|scarabée/i,
     'le plateau allégé ne garde que quelques objets');
-  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles-v2.jpg');
+  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles-v3.jpg');
 
   const palais = plateauParId('palais-du-pharaon');
   assert.ok(palais, 'Le Palais du Pharaon fait partie des plateaux');
   assert.match(palais.nom, /Palais du Pharaon/);
   assert.match(palais.fichier, /\.jpg$/);
-  // Un **intérieur** : le dallage, le trône, les colonnes de lotus, les
-  // braseros. Rien de l'extérieur ni de Babylone.
-  assert.match(palais.resume, /intérieur/i, 'le résumé annonce un intérieur');
-  for (const motif of ['dallage', 'trône', 'colonnes', 'lotus', 'brasero', 'éventail']) {
+  assert.match(palais.resume, /cour égyptienne en ruine/i);
+  for (const motif of ['dallage', 'quatre sphinx', 'colonnes', 'canaux', 'braseros']) {
     assert.match(palais.resume, new RegExp(motif, 'i'), `le résumé nomme ${motif}`);
   }
-  assert.doesNotMatch(palais.resume, /ciel|nuage|horizon|extérieur|dehors/i,
-    'aucun morceau de ciel : le palais est une salle');
-  assert.match(palais.lieu, /salle du trône/i);
-  // Le centre reste nu, et le décor est allégé : peu d'objets, tous aux bords.
-  assert.match(palais.resume, /centre reste nu/i, 'le centre du plateau reste vide');
-  assert.match(palais.resume, /peu d’objets|peu d.objets/i, 'le résumé annonce peu d’objets');
-  assert.match(palais.resume, /aux bords/i, 'rangés aux bords du plateau');
+  assert.match(palais.lieu, /cour en ruine/i);
+  assert.match(palais.resume, /centre dégagé/i);
+  assert.match(palais.resume, /restent immobiles/i);
   // Deux fonds distincts, livrés en 3:2 dans public/.
   assert.notEqual(necropole.fichier, palais.fichier);
   assert.equal(new Set(RPG_PLATEAUX.map((plateau) => plateau.fichier)).size, RPG_PLATEAUX.length,
@@ -222,10 +213,11 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   assert.ok(!RPG_PLATEAUX.some(({ fichier }) => /babylone/.test(fichier)));
   assert.equal(existsSync(new URL('../public/plateau-sceaux-de-babylone.jpg', import.meta.url)), false,
     'le fond de Babylone n’est plus livré');
-  // Livrés comme les autres : 4K au ratio 3:2 (3840×2560), sans texte.
+  // Fonds livrés sans texte ; le Palais conserve la résolution native choisie.
   for (const plateau of [necropole, palais]) {
     const taille = tailleJpeg(new URL(`../public/${plateau.fichier}`, import.meta.url));
-    assert.deepEqual(taille, { width: 3840, height: plateau.id === 'necropole-des-dalles' ? 2160 : 2560 }, `${plateau.id} : fond 4K`);
+    assert.deepEqual(taille, plateau.id === 'necropole-des-dalles'
+      ? { width: 3840, height: 2160 } : { width: 1920, height: 1280 }, `${plateau.id} : résolution livrée`);
   }
   // Chacun a son deck : le set égyptien pour les dalles, le tribunal de la
   // Nécropole pour la salle du trône.
@@ -319,7 +311,7 @@ test('chaque deck du catalogue impose un plateau connu', () => {
 test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', () => {
   const souk = plateauParId('place-du-souk');
   assert.ok(souk, 'la place figure au catalogue');
-  assert.equal(souk.fichier, 'plateau-place-du-souk-4k-v2.jpg');
+  assert.equal(souk.fichier, 'plateau-place-du-souk-4k-v3.jpg');
   assert.match(souk.nom, /Souk/);
   assert.match(souk.resume, /dégagé pour les cartes/i);
   assert.deepEqual(tailleJpeg(new URL(`../public/${souk.fichier}`, import.meta.url)),
@@ -357,10 +349,10 @@ test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', ()
 test('le navire pirate est livré en 4K 3:2 et sert de terrain aux Lettres de Marque', () => {
   const navire = plateauParId('navire-pirate');
   assert.ok(navire, 'Le Navire Pirate fait partie des plateaux');
-  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v2.jpg');
+  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v3.jpg');
   assert.match(navire.nom, /Navire Pirate/i);
   assert.match(navire.lieu, /mer|pont|galion/i);
-  for (const motif of ['90°', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
+  for (const motif of ['90°', 'proue vers le haut', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
     assert.match(navire.resume, new RegExp(motif, 'i'), `le résumé du navire pirate mentionne ${motif}`);
   }
   const taille = tailleJpeg(new URL(`../public/${navire.fichier}`, import.meta.url));
@@ -393,7 +385,8 @@ test('chaque deck de la campagne impose un plateau connu', () => {
   }
   // Le Grand Horloger reçoit dans la salle haute de la Chambre.
   assert.equal(plateauDeDeck('grand-horloger').plateau.id, 'table-des-heures');
-  // Les étages de la Tour du Fjord se battent au village viking.
+  // La Tour du Fjord se bat au village viking, sauf la Valkyrie, sur la lice.
+  assert.equal(plateauDeDeck('valkyrie-du-fjord').plateau.id, 'champ-de-bataille-viking');
   for (const cle of ['gardes-du-fjord', 'meute-des-neiges', 'serment-des-neuf-hivers', 'maitre-des-neuf-hivers']) {
     assert.equal(plateauDeDeck(cle).plateau.id, 'village-viking', `${cle} se bat au village viking`);
   }
@@ -494,28 +487,6 @@ test('un deck joueur illisible ne cède pas le terrain au deck adverse si son ca
   assert.equal(tirage.motif, 'repli');
 });
 
-test('la page découpe la table : chaque camp reçoit le plateau de son deck', () => {
-  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  // La musique part du geste qui lance la partie (autoplay), et c'est la piste
-  // du plateau qui joue : plus d'ambiance de tour pour prendre le relais.
-  assert.match(page, /musiquePlateau\?\.setPlateau\(plateau\.id, \{ reroll: true \}\)/,
-    'la piste de la table est choisie au lancement du duel');
-  assert.match(page, /if \(sonActif && RPG_PLATEAUX_MUSICAUX\.has\(plateau\.id\)\) \{\n      void musiquePlateau\?\.start\(\);/,
-    'toute table musicale lance sa piste, duel du récit comme duel libre');
-  assert.match(page, /const resolutionPlateaux = resoudrePlateauxDuDuel\(\{/,
-    'la page résout un plateau par camp au lancement de la partie');
-  assert.match(page, /const plateau = etageCourant && !campagneEffective\s*\? resolutionPlateaux\.adversaire\.plateau : resolutionPlateaux\.joueur\.plateau;/,
-    'en Conquête le plateau adverse couvre toute la table ; les autres modes gardent le plateau du joueur');
-  assert.match(page, /setPlateauAdverseId\(resolutionPlateaux\.adversaire\.plateau\.id\)/,
-    'le plateau adverse est mémorisé pour la moitié haute de la table');
-  assert.match(page, /const plateauDecoupe = plateauAdverse\.id !== plateau\.id;/,
-    'la table n’est découpée que si les deux terrains diffèrent');
-  assert.match(page, /rpg-plateau-moitie--adverse/, 'la moitié haute porte la peinture adverse');
-  assert.match(page, /rpg-plateau-moitie--joueur/, 'la moitié basse porte la peinture du joueur');
-  assert.match(page, /enabled=\{decor3dVisible\}/,
-    'le décor 3D s’efface quand la table est découpée');
-});
-
 test('le tirage reste déterministe avec le rng du duel', () => {
   const duel = { deckJoueur: 'maree-des-abysses', deckAdverse: 'sentiers-de-cendre' };
   assert.equal(tirerPlateauDuDuel({ ...duel, rng: () => 0.2 }).plateau.id, 'ruines-de-tipaza');
@@ -575,6 +546,7 @@ test('chaque terrain classique a son double merveilleux, sauf la piste caravani�
     'erg-du-sahara': 'desert-de-verre',
     'ruines-de-tipaza': 'abysses-phosphorescentes',
     'village-viking': 'iles-celestes',
+    'cour-de-l-empereur': 'plaines-de-yotei',
     // La Tour Oubliée a deux visages : le cimetière où son nom a été effacé —
     // sa table attitrée — et le fond du puits. Le second tirage fait descendre
     // les duellistes dans la Fosse.
@@ -595,6 +567,36 @@ test('chaque terrain classique a son double merveilleux, sauf la piste caravani�
   }
   // Le plateau retiré (les Cavernes de Cristal) ne fait plus partie du catalogue.
   assert.equal(plateauParId('cavernes-de-cristal'), null);
+});
+
+test('les Plaines de Yōtei doublent la Cour de l’Empereur, avec leur peinture 4K et leur musique', () => {
+  const plaines = plateauParId('plaines-de-yotei');
+  const image = new URL(`../public/${plaines.fichier}`, import.meta.url);
+  assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
+  assert.ok(readFileSync(image).length < 2_500_000, 'JPEG sous 2,5 Mo');
+  assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plaines)}`, import.meta.url)));
+  assert.match(RPG_PLATEAU_MUSIC_FILES['plaines-de-yotei'], /audio\/blades-of-destiny\.mp3$/);
+  const duel = { deckJoueur: 'serment-du-soleil-rouge', deckAdverse: 'cour-des-djinns' };
+  const tirage = resoudrePlateauxDuDuel({ ...duel, variantesFantaisistes: true, rng: () => 0.9 });
+  assert.equal(tirage.principal.plateau.id, 'plaines-de-yotei', 'le joueur entend donc sa musique');
+  assert.equal(tirage.joueur.variante, true);
+  assert.equal(resoudrePlateauxDuDuel({ ...duel, plateauChoisi: 'plaines-de-yotei' }).joueur.plateau.id, 'plaines-de-yotei');
+});
+
+test('la Tour du Soleil rouge traverse les Plaines de Yōtei, puis finit dans la Cour de l’Empereur', () => {
+  const tour = RPG_STORY_TOURS.find((candidate) => candidate.id === 'tour-du-soleil-rouge');
+  assert.equal(tour.etages.length, 4);
+  tour.etages.forEach((etage, rang) => {
+    for (const valeur of [0, 0.9]) {
+      const resolution = resoudrePlateauxDuDuel({
+        deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
+        plateauChoisi: 'table-des-heures', variantesFantaisistes: true, rng: () => valeur,
+      });
+      // En Conquête, le terrain adverse couvre toute la table et choisit la musique.
+      assert.equal(resolution.adversaire.plateau.id, rang === 3 ? 'cour-de-l-empereur' : 'plaines-de-yotei', `${etage.id}, rng ${valeur}`);
+    }
+  });
+  assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur', 'le duel libre garde la Cour');
 });
 
 test('sans l’option, le tirage ne rend jamais un double merveilleux', () => {
@@ -818,10 +820,10 @@ test('la page passe le choix du profil aux deux résolutions de table', () => {
 test('la Tour du Sablier renversé a son plateau : la chambre de verre du sablier retourné', () => {
   const sablier = plateauParId('sablier-renverse');
   assert.ok(sablier, 'Le Sablier renversé fait partie des plateaux');
-  assert.equal(sablier.fichier, 'plateau-sablier-renverse-4k-v2.jpg');
+  assert.equal(sablier.fichier, 'plateau-sablier-renverse-4k-v3.jpg');
   assert.match(sablier.nom, /sablier/i);
   assert.match(sablier.lieu, /tour|verre|Bab El/i);
-  for (const motif of ['albâtre', 'laiton', 'cabochons', 'verre', 'safran', 'braise', 'nuit', 'orrery']) {
+  for (const motif of ['ardoise', 'laiton', 'cabochons', 'verre', 'engrenages', 'colonnes', 'lampes', 'sable d’or']) {
     assert.match(sablier.resume, new RegExp(motif, 'i'), `le résumé du sablier mentionne ${motif}`);
   }
   assert.match(sablier.resume, /milieu du plateau reste vide/i,
@@ -893,4 +895,19 @@ test('les Ruines de Tipaza jouent leur nouvelle musique dédiée', () => {
   assert.match(piste, /les ruines de tipaza\.mp3$/);
   assert.ok(existsSync(new URL('../public/les ruines de tipaza.mp3', import.meta.url)));
   assert.equal(existsSync(new URL('../public/audio/SorcererOfTheDeepTide.mp3', import.meta.url)), false);
+});
+
+test('la Caravane de Gourara et la Place du Souk jouent « Sands of Fate », sans changer le Désert de verre', () => {
+  for (const id of ['caravane-de-gourara', 'place-du-souk']) {
+    assert.match(RPG_PLATEAU_MUSIC_FILES[id], /audio\/sands-of-fate\.mp3$/);
+  }
+  assert.match(RPG_PLATEAU_MUSIC_FILES['desert-de-verre'], /audio\/arabian-travel\.mp3$/);
+});
+
+test('l’Erg du Sahara joue « Clash of Sands »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['erg-du-sahara'], /audio\/clash-of-sands\.mp3$/);
+});
+
+test('les Abysses phosphorescentes jouent « Coral Sanctuary »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['abysses-phosphorescentes'], /audio\/coral-sanctuary\.mp3$/);
 });

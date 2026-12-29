@@ -124,6 +124,6 @@ test('les emplacements des sites ont un rail dédié en portrait tactile, sans t
   assert.match(rail, /\.card-row--ennemi \{[\s\S]*?top: 0;[\s\S]*?grid-column: 2 \/ 3/);
   assert.match(rail, /\.card-row--equipe \{[\s\S]*?top: 0;[\s\S]*?grid-column: 2 \/ 3/);
   assert.match(rail, /100vw - 16px - var\(--rpg-sites-rail\) - var\(--rpg-sites-field-gap\)/);
-  assert.match(rail, /var\(--rpg-portrait-field-band\)[\s\S]*?var\(--rpg-lignes-gap\)/,
+  assert.match(rail, /--rpg-portrait-carte: min\([\s\S]*?var\(--rpg-portrait-field-band\) - 15px/,
     'les deux rangées rétrécissent sur un téléphone portrait court');
 });

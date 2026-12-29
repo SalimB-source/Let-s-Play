@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
 import {
-  rpgMobaNouveauDuel, rpgMobaJouerCreature,
+  rpgMobaNouveauDuel,
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle,
 } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaJouerCreaturePrete as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
 
 function partie(side) {
   const deck = Array(30).fill('ashigaru-des-braises');
@@ -56,6 +57,11 @@ for (const side of ['joueur', 'sorcier']) {
     attacker.atk = 1;
     defender.atk = 10;
     defender.pv = defender.pvMax = defender.def = 10;
+    // Sans Défenseur en face, frapper la voie ne coûte rien : elle est préférée à l'échange perdant.
+    assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side)?.cibleId, null);
+    assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side)?.attaquantId, attacker.id);
+    // Un Défenseur ferme la voie : il ne reste que la perte sèche.
+    defender.defenseurAccorde = true;
     assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(duel, side), null);
   });
 }

@@ -11,7 +11,7 @@ export const editionDate = "13.12.2026";
 export const editionIsoDate = "2026-12-13";
 export const dailyStories = {
   "pgc-2026-finale-istanbul-13-decembre": {
-    "accent": "SEIZE ÉQUIPES, UN TITRE",
+    "accent": "LE TITRE MONDIAL",
     "category": "GAMING · ESPORT",
     "dek": "La finale du PUBG Global Championship se joue ce 13 décembre à Istanbul : seize équipes, cinq matchs, et 500 000 dollars pour le champion. Dernier jour du tournoi, dernier titre mondial de l’année.",
     "lead": "Trente-deux équipes ont commencé le 1er décembre ; il en reste seize, réunies au Turkcell Basketbol Gelişim Merkezi pour trois journées de finale. La troisième commence à 9 h UTC, soit 10 h à Alger.",

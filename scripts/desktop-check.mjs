@@ -498,8 +498,10 @@ assert.match(bundleCoque, /version:\s*paquetCoque\.version/,
   'le projet empaqueté reprend la version de la coque');
 assert.match(workflow, /if: github\.ref == 'refs\/heads\/main'/,
   'la Release ne se publie que depuis `main`');
-assert.match(workflow, /gh release delete "?\$TAG"?/,
-  'la Release du jeu est remplacée à chaque build (stockage borné)');
+assert.doesNotMatch(workflow, /gh release delete/,
+  'la Release ne doit jamais être supprimée : latest.yml répondrait 404 pendant l’envoi');
+assert.match(workflow, /desktop-release\.mjs --tag "\$TAG"/,
+  'la Release du jeu est mise à jour en place par scripts/desktop-release.mjs');
 assert.match(workflow, /TAG="?\$\{\{ matrix\.release \}\}"?/,
   'chaque jeu publie sur **sa** Release (`desktop`, `desktop-vice-city`)');
 assert.match(workflow, /LETSPLAY_JEU: \$\{\{ matrix\.jeu \}\}/,

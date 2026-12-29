@@ -140,7 +140,8 @@ for (const lang of ['en', 'fr', 'ar']) {
   const t = friendsCopy[lang];
   const st = socialCopy[lang];
   try {
-    const guest = renderApp('/auth', { lang });
+    const guest = renderApp('/communaute', { lang });
+    check(`[${lang}] inscription : le lanceur ne couvre pas le formulaire`, renderApp('/auth', { lang }).includes('social-launcher'), false);
     check(`[${lang}] visiteur : lanceur flottant visible`, guest.includes('social-launcher'), true);
     check(`[${lang}] visiteur : pas de panneau de conversations`, guest.includes('social-panel'), false);
   } catch (e) { check(`[${lang}] /auth visiteur se rend`, e.message, ''); }

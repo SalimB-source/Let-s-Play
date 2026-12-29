@@ -216,6 +216,7 @@ export function PlaqueVie({ pv, pvMax, bouclier = 0, soin = null, base = 25, dan
       {/* Masque d'écrêtage : le rond qui contient le nombre de PV et l'effet de vie qui baisse */}
       <span className="rpg-jauge-vie__rond" aria-hidden="false">
         <span className="rpg-jauge-vie__nappe" aria-hidden="true">
+          <span className="rpg-jauge-vie__trainee" />
           <span className="rpg-jauge-vie__sable" />
           {jauge.reserve > 0 && <span className="rpg-jauge-vie__reserve" />}
           {jauge.basePart < 1 && <span className="rpg-jauge-vie__trait" />}
@@ -242,7 +243,7 @@ export function PlaqueVie({ pv, pvMax, bouclier = 0, soin = null, base = 25, dan
       </span>
       <span className="rpg-wizard-plate__hp-icon rpg-wizard-plate__hp-icon--shield" aria-hidden="true">🛡</span>
       <span className="rpg-wizard-plate__hp-icon rpg-wizard-plate__hp-icon--heart" aria-hidden="true">♥</span>
-      {bouclier > 0 && <span className="rpg-wizard-plate__shield-value">· ◇ {bouclier}</span>}
+      {bouclier > 0 && <span className="rpg-wizard-plate__shield-value"><span className="rpg-wizard-plate__shield-sep">· </span>◇ {bouclier}</span>}
       {soin && <span key={soin.token} className="rpg-soin-montant" aria-hidden="true">+{soin.montant}</span>}
     </span>
   );

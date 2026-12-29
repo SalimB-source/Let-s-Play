@@ -1,0 +1,61 @@
+/** Les Structures évolutives : le cœur de l'économie du duel.
+ *
+ * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
+ * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
+ * la faire monter : chaque niveau gagné augmente l'or par tour (`RPG_STRUCTURE_OR`),
+ * et rien d'autre.
+ *
+ * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
+ * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
+ * `duel.structuresEvolutives` (posé par la fabrique : les leçons gardent le
+ * revenu par paliers), `structure.niveauStructure` et `camp.structureAmelioree`. */
+import { duelCardById } from './rpgCards.js';
+import { RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, RPG_STRUCTURES, rpgOrParTour } from './rpgStructures.js';
+
+export { RPG_REVENU_FIXE_OR, RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, rpgOrParTour } from './rpgStructures.js';
+
+export const RPG_STRUCTURE_NIVEAU_MAX = 6;
+export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
+
+/** Niveau d'une Structure posée ; 0 pour toute autre carte. */
+export function rpgNiveauStructure(entite) {
+  if (!duelCardById(entite?.carteId)?.structure) return 0;
+  return Math.max(1, Math.min(RPG_STRUCTURE_NIVEAU_MAX, Math.trunc(Number(entite.niveauStructure) || 1)));
+}
+
+/** Or produit chaque tour à un niveau donné, en plus du revenu de base. */
+export const rpgOrDuNiveau = (niveau) => RPG_STRUCTURE_OR[niveau] ?? 0;
+
+/** Prix de la prochaine amélioration, ou null au niveau maximal. */
+export function rpgPrixAmelioration(entite) {
+  const niveau = rpgNiveauStructure(entite);
+  return niveau ? RPG_STRUCTURE_PRIX[niveau + 1] ?? null : null;
+}
+
+export const estStructure = (id) => Boolean(duelCardById(id)?.structure);
+
+/** La Structure d'un deck : celle qu'il a choisie, sinon celle de l'élément le
+ * plus présent dans ses cartes. */
+export function rpgStructureDuDeck(deck = [], choix = null, couleurs = null) {
+  if (estStructure(choix)) return choix;
+  const compte = new Map();
+  for (const id of deck) {
+    const element = duelCardById(id)?.element;
+    if (element) compte.set(element, (compte.get(element) ?? 0) + 1);
+  }
+  const possibles = RPG_STRUCTURES.filter((s) => compte.has(s.element) || couleurs?.includes(s.element));
+  return (possibles.length ? possibles : RPG_STRUCTURES)
+    .reduce((mieux, s) => ((compte.get(s.element) ?? 0) > (compte.get(mieux.element) ?? 0) ? s : mieux)).id;
+}
+
+/** L'arbitre range le deck d'une invitation en une seule liste : les vingt
+ * cartes, puis la Structure choisie. */
+export function rpgSeparerStructure(liste = []) {
+  return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };
+}
+
+/** La carte telle qu'elle se lit à son niveau : l'or reçu par tour, revenu fixe compris. */
+export function rpgCarteAuNiveau(carte, entite) {
+  const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau)} or.` } : carte;
+}

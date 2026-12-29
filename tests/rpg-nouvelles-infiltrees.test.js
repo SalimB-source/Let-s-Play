@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardArtId, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
-import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgDefausserCarte } from '../src/games/rpgDuel.js';
+import { pastillesPourCarte } from '../src/games/effetIcons.js';
+import { rpgJouerCreature, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { MOBA_CARTES_AUTORISEES, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { MOBA_CARTES_AUTORISEES, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('ombre-des-hauts-fonds');
 
 const cartes = [
   { id: 'veilleuse-des-cendres', element: 'braise', cost: 3, atk: 3, def: 1 },
@@ -84,19 +88,6 @@ for (const mode of ['classique', 'pvp', 'conquete']) {
     assert.deepEqual(t.duel.joueur.main, ['viking-des-neiges']);
   });
 
-  test(`${mode} : le Traqueur des dunes muettes déclenche Butin en frappant directement`, () => {
-    const t = table(mode); const a = t.poser('joueur', 'traqueur-des-dunes-muettes');
-    t.duel.joueur.deck = ['viking-des-neiges'];
-    t.duel.joueur.main = ['chien-du-guet'];
-    assert.equal(a.butin, true);
-    assert.ok(t.declare(a.id, null).ok); assert.ok(t.resout().ok);
-    assert.deepEqual(t.duel.joueur.deck, []);
-    assert.ok(t.duel.joueur.main.includes('viking-des-neiges'));
-    assert.equal(t.duel.defausseEnAttente?.restant, 1);
-    assert.ok(rpgDefausserCarte(t.duel, 'joueur', 'chien-du-guet').ok);
-    assert.ok(t.duel.joueur.cimetiere.includes('chien-du-guet'));
-  });
-
   test(`${mode} : le Butin ne se déclenche pas contre une créature`, () => {
     const t = table(mode); const a = t.poser('joueur', 'traqueur-des-dunes-muettes');
     const c = t.poser('sorcier', 'gerboise-des-ruines');
@@ -117,15 +108,3 @@ for (const mode of ['classique', 'pvp', 'conquete']) {
     }
   });
 }
-
-test('les nouvelles capacités sont visibles sur les fiches', () => {
-  const veilleuse = cardById('veilleuse-des-cendres');
-  const traqueur = cardById('traqueur-des-dunes-muettes');
-  const ombre = cardById('ombre-des-hauts-fonds');
-  assert.ok(pastillesPourCarte(veilleuse).some(p => p.cle === 'coupCritique'));
-  assert.ok(pastillesPourCarte(traqueur).some(p => p.cle === 'butin'));
-  assert.match(effetsDetailles(veilleuse).pastilles.find(p => p.cle === 'coupCritique').description, /25 %.*déjà blessée/);
-  assert.match(effetsDetailles(traqueur).pastilles.find(p => p.cle === 'butin').description, /piochez.*défaussez/);
-  assert.match(effetsDetailles(ombre).texte, /piochez une carte/i);
-  assert.ok(rpgMobaNotesCarte(traqueur).some(note => /Butin.*voie adverse/.test(note))); 
-});

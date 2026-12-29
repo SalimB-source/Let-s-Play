@@ -29,18 +29,11 @@ import {
   rpgRetoursTenaciteEntreEtats,
 } from '../src/games/rpgArrivalVoices.js';
 import { cardById } from '../src/games/rpgCards.js';
-import {
-  rpgConsommerArriveesCreature,
-  rpgConsommerArriveesDwarf,
-  rpgConsommerArriveesNavire,
-  rpgConsommerArriveesPirate,
-  rpgJouerCreature,
-  rpgBlesserCreature,
-  rpgFinDeTour,
-  rpgNouveauDuel,
-} from '../src/games/rpgDuel.js';
+import { rpgConsommerArriveesCreature, rpgBlesserCreature, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { RpgAudioPlayer } from '../src/games/rpgAudio.js';
 import { gainVoixArrivee } from '../src/games/rpgNiveauxSons.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 
@@ -97,7 +90,7 @@ function donner(duel, cote, carteId) {
 }
 
 test('chaque voix appartient à une créature ou à un héros du jeu', () => {
-  assert.equal(RPG_ARRIVAL_VOICE_CARD_IDS.length, 104, 'les lots comptent 104 cartes');
+  assert.equal(RPG_ARRIVAL_VOICE_CARD_IDS.length, 222, 'les lots comptent 222 cartes');
   for (const carteId of RPG_ARRIVAL_VOICE_CARD_IDS) {
     const carte = cardById(carteId);
     assert.ok(carte, `${carteId} est une carte du jeu`);
@@ -220,7 +213,9 @@ test('chaque voix est un fichier court livré dans public/, une seule fois', () 
     assert.equal(vus.has(fichier), false, `${fichier} n'est attribué qu'à une carte (${carteId})`);
     vus.add(fichier);
     const octets = readFileSync(new URL(fichier, PUBLIC)).byteLength;
-    assert.ok(octets > 30_000, `${fichier} n'est pas un fichier vide`);
+    // Les cris de petites bêtes (gerboise, scarabée) tiennent en moins d'une
+    // seconde : 10 Ko suffisent à écarter un fichier vide.
+    assert.ok(octets > 10_000, `${fichier} n'est pas un fichier vide`);
     assert.ok(octets < 200_000,
       `${fichier} est une voix d'arrivée (${octets} octets), pas une piste de musique`);
   }
@@ -229,7 +224,7 @@ test('chaque voix est un fichier court livré dans public/, une seule fois', () 
 test('aucune voix du lot ne reste orpheline — et aucune musique ne s’y invite', () => {
   // Les pistes T01–T12 et les bruitages connus sont exclus du comptage ;
   // toutes les autres petites voix sont associées à une carte.
-  assert.equal(fichiersVoix.length, 104, 'le dépôt livre exactement 104 voix de créature utilisées');
+  assert.equal(fichiersVoix.length, 222, 'le dépôt livre exactement 222 voix de créature utilisées');
   const attribues = new Set(Object.values(RPG_ARRIVAL_VOICE_FILES));
   for (const nom of fichiersVoix) {
     assert.ok(attribues.has(nom), `${nom} est attribué à une carte`);
@@ -244,7 +239,7 @@ test('l’adresse publique encode le nom du fichier sans toucher à la base', ()
   assert.ok(url.endsWith("dame%20aux%20ailes%20d'or.mp3"), url);
   assert.ok(url.startsWith('/'), 'base publique de repli hors Vite');
   assert.equal(rpgArrivalVoiceUrl(cardById('salem')), '/Salem.mp3?v=674f8c1', 'une fiche de carte suffit et le cache est renouvelé');
-  assert.equal(rpgArrivalVoiceUrl('fennec-des-decombres'), null, 'les cartes sans voix se taisent');
+  assert.equal(rpgArrivalVoiceUrl('tour-de-braise'), null, 'les tours se taisent');
   assert.equal(rpgArrivalVoiceUrl('corsaire'), null, 'un jeton n’a pas de voix');
   assert.equal(rpgArrivalVoiceUrl(null), null);
   assert.equal(rpgArrivalVoiceUrl('toString'), null, 'aucune clé héritée ne fait parler une carte');
@@ -252,7 +247,7 @@ test('l’adresse publique encode le nom du fichier sans toucher à la base', ()
   assert.equal(rpgACarteUneVoix('susanoo-n-est-pas-une-carte'), false);
 });
 
-test('le moteur journalise toute entrée en jeu, voix ou non', () => {
+test('le moteur journalise toute entrée en jeu, dans les deux camps', () => {
   const duel = duelDeTest();
   donner(duel, 'joueur', 'susanoo');
   const pose = rpgJouerCreature(duel, 'joueur', 'susanoo');
@@ -264,13 +259,13 @@ test('le moteur journalise toute entrée en jeu, voix ou non', () => {
   }]);
   assert.deepEqual(rpgConsommerArriveesCreature(duel), [], 'le journal se vide à la consommation');
 
-  // Une carte sans voix passe par le même journal : la page décide.
+  // L'autre camp passe par le même journal.
   donner(duel, 'sorcier', 'fennec-des-decombres');
   assert.equal(rpgJouerCreature(duel, 'sorcier', 'fennec-des-decombres').ok, true);
-  const sansVoix = rpgConsommerArriveesCreature(duel);
-  assert.equal(sansVoix.length, 1);
-  assert.equal(sansVoix[0].cote, 'sorcier');
-  assert.equal(rpgACarteUneVoix(sansVoix[0].carteId), false);
+  const autreCamp = rpgConsommerArriveesCreature(duel);
+  assert.equal(autreCamp.length, 1);
+  assert.equal(autreCamp[0].cote, 'sorcier');
+  assert.equal(autreCamp[0].carteId, 'fennec-des-decombres');
 });
 
 test('Une voix de la Lune est journalisée à l’arrivée, même en réponse adverse', () => {
@@ -328,29 +323,6 @@ test('les instantanés PvP détectent uniquement les retours de Tenacité effect
   ]);
   assert.deepEqual(rpgRetoursTenaciteEntreEtats(apres, apres), [], 'une mise à jour identique ne rejoue rien');
   assert.deepEqual(rpgRetoursTenaciteEntreEtats(avant, avant), [], 'pas de voix si le retour attend');
-});
-
-test('La Barbe-Rousse et le Berserk du crépuscule entrent en jeu avec leur propre voix', () => {
-  const duel = duelDeTest();
-  donner(duel, 'joueur', 'la-barbe-rousse');
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'la-barbe-rousse').ok, true);
-  const arrivees = rpgConsommerArriveesCreature(duel);
-  assert.deepEqual(arrivees.map((entree) => entree.carteId), ['la-barbe-rousse']);
-  // Le jeton Corsaire créé par l'amiral n'est pas une arrivée : il ne parle pas.
-  assert.equal(duel.joueur.creatures.length, 2);
-  assert.deepEqual(rpgConsommerArriveesCreature(duel), []);
-  // Les journaux génériques existent toujours : la page les tait, pas le moteur.
-  assert.equal(rpgConsommerArriveesPirate(duel).length, 1);
-  assert.deepEqual(rpgConsommerArriveesNavire(duel), []);
-
-  donner(duel, 'sorcier', 'berserk-du-crepuscule');
-  assert.equal(rpgJouerCreature(duel, 'sorcier', 'berserk-du-crepuscule').ok, true);
-  assert.deepEqual(rpgConsommerArriveesCreature(duel).map((entree) => entree.carteId),
-    ['berserk-du-crepuscule']);
-  // Le Berserk garde sa réplique naine dans le journal générique — la voix
-  // propre de la carte la remplace à l'écoute.
-  assert.deepEqual(rpgConsommerArriveesDwarf(duel).map((entree) => entree.carteId),
-    ['berserk-du-crepuscule']);
 });
 
 class FakeAudio {

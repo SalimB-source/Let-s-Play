@@ -11,12 +11,13 @@ import { cardArt, CARD_ART_LARGEUR, CARD_ART_HAUTEUR } from '../src/games/rpgCar
 import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
-import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
+import { pastillesPourCarte, effetsDetailles, texteCombatIndividuel } from '../src/games/effetIcons.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
 import {
-  rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgResoudreArriveeCiblee,
+  rpgNouveauDuel, rpgLancerAttaque, rpgResoudreArriveeCiblee,
   arriveeACibleLegale,
 } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 const ID = 'le-cavalier-sans-nom';
 // Deux paliers de part et d'autre du seuil : la Dune (4) est renvoyable, le
@@ -120,7 +121,7 @@ test('son aperçu tient en pastilles : Envol, Tribut 2, Rebond — aucun mot per
     ...pastilles.map((p) => (p.valeur != null ? `${p.label} ${p.valeur}` : p.label)),
     ...pastilles.map((p) => p.description),
   ].filter(Boolean).join(' '));
-  for (const mot of mots(c.text)) {
+  for (const mot of mots(texteCombatIndividuel(c))) {
     assert.ok(affiches.has(mot), `« ${mot} » reste lisible dans l’aperçu`);
   }
   assert.match(texte, /coût 4 ou moins/u, 'le plafond reste écrit sur la fiche, pas seulement dans le moteur');

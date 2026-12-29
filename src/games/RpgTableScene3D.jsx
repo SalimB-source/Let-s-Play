@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { tablePlaqueFile } from './rpgTableSceneThemes.js';
+import { estErreurDeMorceau } from './chargementJeu.js';
+import { chargerMontageScene } from './rpgSceneModules.js';
+import { useFluidite } from './RpgFluidite.jsx';
+import { NIVEAU_MAX } from './rpgFluidite.js';
+import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
 
 /**
  * Le décor 3D de la table du duel (voir `rpgTableScene.js`).
@@ -9,22 +13,30 @@ import { tablePlaqueFile } from './rpgTableSceneThemes.js';
  * peinture CSS de la table reste en dessous : tant que la 3D n'est pas prête
  * — et pour toujours sans WebGL2, sans la peinture, ou si le contexte est
  * perdu — c'est elle que le joueur voit, exactement comme avant.
- * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
+ * Three.js n'est téléchargé que si le décor est activé, dès l'ouverture du
+ * Sablier (voir `rpgSceneModules.js`).
  */
 export default function RpgTableScene3D({ plateau, enabled = true, paused = false, cote = 'entier' }) {
+  const { peintureFixe: fixe, terrainModele = null } = tableSceneTheme(plateau.id);
+  const peintureFixe = Boolean(fixe);
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
-  const pausedRef = useRef(paused);
+  // Mode fluide : la scène s'allège, puis se fige sur une image.
+  const { niveau } = useFluidite();
+  const enPause = paused || niveau === NIVEAU_MAX;
+  const pausedRef = useRef(enPause);
+  const niveauRef = useRef(niveau);
   const [ready, setReady] = useState(false);
   const [diagnostic, setDiagnostic] = useState('');
-  pausedRef.current = paused;
+  pausedRef.current = enPause;
+  niveauRef.current = niveau;
 
   useEffect(() => {
     setReady(false);
     setDiagnostic('Initialisation du moteur 3D…');
     if (hostRef.current) delete hostRef.current.dataset.rendererError;
-    if (!enabled || !hostRef.current) return undefined;
+    if (!enabled || peintureFixe || !hostRef.current) return undefined;
     if (!window.WebGL2RenderingContext) {
       const detail = 'WebGL 2 indisponible dans cette application. Vérifier l’accélération matérielle.';
       setDiagnostic(detail);
@@ -34,9 +46,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     let disposed = false;
     const start = async () => {
       try {
-        const { mountTableScene } = plateau.id === 'galaxie-des-heures'
-          ? { mountTableScene: (await import('./rpgGalaxyScene.js')).mountGalaxyScene }
-          : await import('./rpgTableScene.js');
+        const mountTableScene = await chargerMontageScene();
         if (disposed) return;
         const scene = mountTableScene({
           host: hostRef.current,
@@ -44,6 +54,8 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           plateauId: plateau.id,
           // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
+          terrainUrl: terrainModele ? `${import.meta.env.BASE_URL}${terrainModele.fichier}` : null,
+          allegement: niveauRef.current,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) { setReady(true); setDiagnostic(''); } },
           onUnavailable: (error) => {
@@ -62,7 +74,11 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
         if (!disposed) {
           setReady(false);
           const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-          setDiagnostic(detail);
+          // Fichier disparu ou réseau coupé : une phrase pour le joueur, pas une
+          // URL. Aucun rechargement automatique : il couperait le duel en cours.
+          setDiagnostic(estErreurDeMorceau(error)
+            ? 'le décor n’a pas pu être téléchargé. Le duel continue sans lui ; recharge la page après la partie pour le retrouver.'
+            : detail);
           if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
           console.error('[Le Sablier] Impossible de charger la scène 3D :', error);
         }
@@ -74,11 +90,12 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [plateau.id, plateau.fichier, enabled]);
+  }, [plateau.id, plateau.fichier, enabled, peintureFixe]);
 
-  useEffect(() => { sceneRef.current?.setPaused(paused); }, [paused]);
+  useEffect(() => { sceneRef.current?.setAllegement(niveau); }, [niveau]);
+  useEffect(() => { sceneRef.current?.setPaused(enPause); }, [enPause]);
 
-  if (!enabled) return null;
+  if (!enabled || peintureFixe) return null;
   return (
     <div
       ref={hostRef}

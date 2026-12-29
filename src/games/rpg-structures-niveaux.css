@@ -1,0 +1,186 @@
+/* Structures évolutives (`rpgStructuresNiveaux.js`) : le niveau sur la carte
+   posée, la commande d'amélioration et le tableau de la carte agrandie. */
+.rpg-structure-niveau {
+  position: absolute;
+  z-index: 7;
+  bottom: .6cqw;
+  left: .6cqw;
+  display: grid;
+  place-items: center;
+  min-width: max(30px, 46cqw);
+  padding: max(3px, 4cqw) max(3px, 4cqw);
+  white-space: nowrap;
+  border: max(1.5px, 1.6cqw) solid #e6bb62;
+  border-radius: max(5px, 6cqw);
+  background: linear-gradient(160deg, #5b3a1c, #22130a);
+  box-shadow: 0 0 0 1px #1a0f08, 0 2px 5px #000a;
+  color: #ffe9b0;
+  font: 800 max(11px, 14cqw)/1 system-ui, sans-serif;
+  pointer-events: none;
+  animation: rpgStructureNiveau .5s ease-out;
+}
+.rpg-structure-niveau[data-niveau='2'] { background: linear-gradient(160deg, #94733a, #3b2611); color: #fff3cf; }
+.rpg-structure-niveau[data-niveau='3'] { background: linear-gradient(160deg, #c9992f, #6b430d); color: #fff8dc; }
+.rpg-structure-niveau[data-niveau='4'] { background: linear-gradient(160deg, #ffe08a, #a8690f); color: #2b1705; }
+.rpg-structure-niveau[data-niveau='5'] { border-color: #fffbe6; background: linear-gradient(160deg, #fffdf0, #f0b52e); color: #2b1705; }
+.rpg-structure-niveau[data-niveau='6'] { border-color: #fff; background: linear-gradient(160deg, #fff, #ffe9a8 45%, #ff9d2e); box-shadow: 0 0 0 1px #1a0f08, 0 0 9px #ffc65c; color: #2b1705; }
+/* Au niveau 1, la Structure ne produit rien : elle reste grise. */
+.rpg-card--site:has(> .rpg-structure-niveau[data-niveau='1']) .rpg-site-cube { filter: grayscale(1) brightness(.72); }
+.rpg-card--site .rpg-site-cube { transition: filter .6s ease; }
+/* Le cadre (`rpgCadreStructure.js`) gagne en matière à chaque niveau. Dès le
+   NIV.4 il porte le reflet des mythiques (`rpg-carte-moderne.css`), un peu plus
+   vif ensuite, et une lueur de son élément. */
+.rpg-structure-cadre {
+  position: absolute;
+  inset: -4px;
+  border-radius: 5px;
+  background: var(--cadre-structure) center / 100% 100% no-repeat;
+  pointer-events: none;
+  animation: rpgStructureCadre .7s ease-out;
+}
+.rpg-structure-cadre[data-niveau='4'] { box-shadow: 0 0 7px rgba(var(--site-eveil, 255, 206, 103), .5); }
+.rpg-structure-cadre[data-niveau='5'] { box-shadow: 0 0 11px rgba(var(--site-eveil, 255, 206, 103), .7); }
+.rpg-structure-cadre[data-niveau='6'] { box-shadow: 0 0 5px #fff3c4, 0 0 16px 2px rgba(var(--site-eveil, 255, 206, 103), .85); }
+.rpg-structure-cadre[data-niveau='5'] > .rpg-face-moderne__reflet::before { animation-duration: 3.9s; }
+.rpg-structure-cadre[data-niveau='6'] > .rpg-face-moderne__reflet::before { animation-duration: 3.3s; }
+.rpg-battle.is-reduced .rpg-structure-cadre { animation: none; }
+@keyframes rpgStructureCadre { from { filter: brightness(2.2); transform: scale(1.12); } }
+/* Assez d'or : une petite flèche invite à toucher la carte. */
+.rpg-structure-niveau i {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  width: max(12px, 17cqw);
+  aspect-ratio: 1.15;
+  translate: -50% 0;
+  background: #8df0a6;
+  clip-path: polygon(50% 0, 100% 56%, 70% 56%, 70% 100%, 30% 100%, 30% 56%, 0 56%);
+  filter: drop-shadow(0 0 2px #000);
+  animation: rpgStructureFleche 1.4s ease-in-out infinite;
+}
+.rpg-structure-niveau.is-ameliorable { border-color: #8df0a6; }
+@keyframes rpgStructureNiveau { from { scale: 1.9; filter: brightness(2); } }
+@keyframes rpgStructureFleche { 50% { transform: translateY(-3px); } }
+/* L'or reçu à chaque tour et, dessous, le coffre de la Structure, dans un même
+   encadré au coin droit de la carte. */
+.rpg-structure-coffre {
+  position: absolute;
+  z-index: 6;
+  right: .6cqw;
+  bottom: .6cqw;
+  display: grid;
+  justify-items: center;
+  gap: 2cqw;
+  box-sizing: border-box;
+  width: 40cqw;
+  padding: 3cqw 2.5cqw;
+  border: max(1.5px, 1.6cqw) solid #e6bb62;
+  border-radius: max(5px, 6cqw);
+  background: radial-gradient(90% 60% at 50% 30%, #6b4316, transparent), linear-gradient(160deg, #3a2412, #150b05);
+  box-shadow: 0 0 0 1px #1a0f08, 0 2px 5px #000a, inset 0 1px #ffe9b033;
+  pointer-events: none;
+  animation: rpgStructureCoffre .55s cubic-bezier(.3, 1.5, .5, 1);
+}
+.rpg-structure-coffre img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 1px #000c); }
+.rpg-structure-coffre[data-coffre='ferme'] { border-color: #8d8371; background: linear-gradient(160deg, #35302a, #15120f); }
+.rpg-structure-coffre[data-coffre='ferme'] img { aspect-ratio: 1.22; object-position: bottom; filter: grayscale(.7) brightness(.85) drop-shadow(0 1px 1px #000c); }
+.rpg-structure-coffre b {
+  color: #ffe08a;
+  font: 900 max(11px, 15cqw)/.9 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
+@keyframes rpgStructureCoffre { from { transform: scale(.6); filter: brightness(1.8); } }
+/* Case minuscule du téléphone debout : la flèche passe sous le niveau, à gauche du coffre. */
+@media (orientation: portrait) {
+  .rpg-battle--touch .rpg-structure-niveau { top: -3px; bottom: auto; left: -1px; min-width: 0; padding: 2px 3px; font-size: 11px; }
+  .rpg-battle--touch .rpg-structure-niveau i { top: calc(100% + 4px); bottom: auto; left: -1px; width: 10px; translate: none; }
+  .rpg-battle--touch .rpg-structure-coffre { right: -1px; bottom: -1px; gap: 0; width: 25px; padding: 1px 0; }
+  .rpg-battle--touch .rpg-structure-coffre img { width: 15px; }
+  .rpg-battle--touch .rpg-structure-coffre b { font-size: 10px; }
+}
+/* Très petit téléphone couché : le niveau prend tout le pied, le coffre se range au-dessus. */
+@media (orientation: landscape) and (max-height: 350px) {
+  .rpg-battle--touch .rpg-structure-coffre { right: 1px; bottom: 21px; gap: 0; width: 25px; padding: 1px 0; }
+  .rpg-battle--touch .rpg-structure-coffre img { width: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-structure-niveau, .rpg-structure-niveau i, .rpg-structure-coffre, .rpg-structure-cadre { animation: none; }
+}
+
+/* Un vrai bouton d'achat, le vert de « Améliorer » au shop. Le niveau
+   et ce qu'il rapporte à gauche, son prix à droite. */
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 6px;
+  width: auto;
+  height: 48px;
+  padding: 0 5px 0 8px;
+  border: 1.5px solid #8df0a6;
+  border-radius: 10px;
+  background: linear-gradient(#2c8472, #123c37);
+  box-shadow: 0 0 0 1px #06130f, 0 4px 12px #000c, 0 0 12px #8df0a666, inset 0 1px #ffffff40;
+  color: #f3fff6;
+  font: 900 17px/1 system-ui, sans-serif;
+  text-align: left;
+  white-space: nowrap;
+}
+.rpg-battle .rpg-card__effet-btn--ameliorer small { display: block; grid-area: 2 / 1; color: #ffe9b0; font: 700 11px/1 system-ui, sans-serif; }
+.rpg-battle .rpg-card__effet-btn--ameliorer b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  grid-area: 1 / 2 / 3 / 3;
+  height: 34px;
+  padding: 0 6px 0 5px;
+  border-radius: 7px;
+  background: linear-gradient(#f3dca4, #cfa45a);
+  box-shadow: inset 0 1px #fff8, 0 1px 3px #000a;
+  color: #2b1705;
+  font-size: 17px;
+}
+.rpg-battle .rpg-card__effet-btn--ameliorer img { width: 16px; height: 16px; }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:active:not(:disabled) { filter: brightness(1.2); transform: scale(.96); }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--ameliorer:disabled { border-color: #7d7667; background: linear-gradient(#4a453d, #211d18); box-shadow: 0 0 0 1px #000, 0 4px 12px #000c; opacity: 1; filter: none; }
+.rpg-battle .rpg-card__effet-btn--ameliorer:disabled b { filter: grayscale(.8) brightness(.8); }
+/* À la souris, la carte est plus grande : le bouton suit. */
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer { height: 60px; gap: 4px 10px; padding: 0 7px 0 12px; border-radius: 12px; font-size: 21px; cursor: pointer; }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer:hover:not(:disabled) { filter: brightness(1.15); }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--ameliorer:disabled { cursor: not-allowed; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer small { font-size: 13px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer b { height: 44px; padding: 0 9px 0 7px; border-radius: 8px; font-size: 21px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--ameliorer img { width: 20px; height: 20px; }
+@media (orientation: portrait) {
+  .rpg-battle--touch .card-table > .rpg-card__effet-menu:has(> .rpg-card__effet-btn--ameliorer) { --menu-a-cote: 1; }
+}
+
+.rpg-structure-niveaux ul { display: grid; gap: 4px; margin: 2px 0 8px; padding: 0; list-style: none; }
+.rpg-structure-niveaux li { display: flex; align-items: center; gap: 8px; padding: 3px 7px; border-radius: 6px; }
+.rpg-structure-niveaux li[aria-current] { background: rgba(224, 190, 132, .22); box-shadow: inset 0 0 0 1px rgba(224, 190, 132, .6); }
+.rpg-structure-niveaux li b { color: #ffd98a; white-space: nowrap; }
+.rpg-structure-niveaux li em { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: #ffe08a; font-style: normal; font-weight: 700; }
+.rpg-structure-niveaux img { width: 15px; height: 15px; }
+
+/* Éditeur et fiche de deck : la Structure choisie. */
+.rpg-choix-structure { margin: 0; padding: 0; border: 0; min-width: 0; color: #e8dcc2; font: 500 12px/1.4 system-ui, sans-serif; }
+.rpg-choix-structure legend { padding: 0 0 4px; color: #ffd98a; font-weight: 700; }
+.rpg-choix-structure__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.rpg-choix-structure__options button { position: relative; height: 48px; padding: 0; overflow: hidden; border: 2px solid #e6c58a45; border-radius: 8px; background: #0b0b12; cursor: pointer; }
+.rpg-choix-structure__options img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.rpg-choix-structure__options button[aria-checked='true'] { border-color: #ffd98a; box-shadow: 0 0 0 2px #ffd98a55; }
+.rpg-choix-structure__options button[aria-checked='true'] img { opacity: 1; }
+.rpg-choix-structure__options button:focus-visible, .rpg-choix-structure__nom:focus-visible, .rpg-structure-ligne:focus-visible { outline: 2px solid #fff3da; outline-offset: 2px; }
+.rpg-choix-structure__options span { position: absolute; bottom: 2px; left: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #0b0b12d9; }
+.rpg-choix-structure__options span svg { width: 16px; height: 16px; }
+.rpg-choix-structure p { margin: 5px 0 0; }
+.rpg-choix-structure__nom { padding: 0; border: 0; background: none; color: #fff3da; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rpg-structure-ligne { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 8px; border: 1px solid #e6c58a45; border-radius: 10px; background: #0b0b1299; color: #e8dcc2; font: 500 14px/1.4 system-ui, sans-serif; text-align: left; }
+button.rpg-structure-ligne { cursor: pointer; }
+.rpg-structure-ligne img { width: 64px; height: 48px; border-radius: 6px; object-fit: cover; }
+.rpg-structure-ligne span { display: grid; }
+.rpg-structure-ligne small { color: #ffd98a; font-size: 12px; }
+.rpg-structure-ligne strong { color: #fff3da; }
+.rpg-structure-ligne em { font-style: normal; }

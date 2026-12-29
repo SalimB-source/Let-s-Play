@@ -44,7 +44,7 @@ test('la règle activée est encadrée dans les fiches, le guide, le cimetière 
       const doc = documentPour(React.createElement(HoverCardPreview, { carte: scalde, variante, effetsEpuises: ['activation'] }));
       const bloc = doc.querySelector('.rpg-hover-card-preview__activation.rpg-activation-description');
       assert.ok(bloc, variante); assert.match(bloc.textContent, /Festin des vaillants/);
-      assert.match(bloc.textContent, /En recharge — Disponible dans 2 tours de son camp/);
+      assert.match(bloc.textContent, /En recharge — Disponible dans 3 tours de son camp/);
     }
     const prison = documentPour(React.createElement(HoverCardPreview, { carte: normal, prisonniere: scalde }));
     assert.match(prison.querySelector('.rpg-hover-card-preview__prisonniere .rpg-activation-description').textContent, /Festin/);

@@ -9,7 +9,6 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBle
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
-import { texteActivation } from '../src/games/rpgActivationTexte.js';
 
 const ID = 'salem';
 const autre = s => s === 'joueur' ? 'sorcier' : 'joueur';
@@ -42,7 +41,7 @@ test('Salem : coût 2, trois formes, trois peintures et capacités conservées',
  const c=cardById(ID);
  assert.equal(c.cost,2);assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
  assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[1,2],[2,3],[3,4]]);
- assert.match(cardArt(c),/salem-niveau-1\.jpg\?v=salem-evolution-jeunesse-v1$/);
+ assert.match(cardArt(c),/salem-niveau-1\.(?:jpg|webp)(?:\?v=[a-z0-9-]+)?$/);
  const images=[],urls=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},fiche=rpgCarteEvolution(c,e);
@@ -50,14 +49,13 @@ test('Salem : coût 2, trois formes, trois peintures et capacités conservées',
   if (niveauEvolution < 3) assert.equal(fiche.activation,null);
   else {
    assert.equal(fiche.activation,c.activation);assert.equal(fiche.activation.niveauMinimum,3);
-   assert.match(texteActivation(fiche), /Recharge pendant deux tours de son camp\./);
    assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'creature',amount:3,adversaireSeulement:true,etourdissement:true});
   }
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));urls.push(cardArtEntite(e));
   images.push(readFileSync(`public/cards/${fiche.art}.jpg`).toString('base64'));
  }
  assert.equal(new Set(images).size,3);assert.equal(new Set(urls).size,3);
- assert.match(urls[2],/\/salem\.jpg\?v=sable-souls-desore-v3$/);
+ assert.match(urls[2],/\/salem\.(?:jpg|webp)\?v=[a-z0-9-]+$/);
 });
 for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  const titre=`${moba?'Conquête':'Duel'} ${side}`;
@@ -65,7 +63,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const d=partie(moba),n=poser(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[1,1,2,2]);
   assert.equal(rpgPeutAttaquer(n),true);assert.equal(Boolean(n.coupRapide),false);
-  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'Rapidité ne permet pas l’activation à l’arrivée');
+  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'aucun effet au N1, même avec Rapidité');
   rpgBlesserCreature(d,side,n.id,1);
   n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
   finir(d);assert.equal(n.niveauEvolution,1);finir(d);

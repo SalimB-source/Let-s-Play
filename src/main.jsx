@@ -45,6 +45,7 @@ import ChargementDuel from './games/ChargementDuel.jsx';
 import MiseAJourDisponible from './components/MiseAJourDisponible';
 import GardeErreur from './components/GardeErreur';
 import SessionSablier from './games/SessionSablier';
+import LiveReturn from './quizzes/live/LiveReturn';
 
 /**
  * Pages à la demande — le shell (barre, thème, contexte de compte) se charge
@@ -66,6 +67,7 @@ const AllNews = lazy(() => import('./pages/AllNews'));
 const GamingNews = lazy(() => import('./pages/GamingNews'));
 const CinemaNews = lazy(() => import('./pages/CinemaNews'));
 const TechNews = lazy(() => import('./pages/TechNews'));
+const EsportsNews = lazy(() => import('./pages/EsportsNews'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Physint = lazy(() => import('./pages/Physint'));
 const MetroidRavenous = lazy(() => import('./pages/MetroidRavenous'));
@@ -77,7 +79,9 @@ const Gta6DualSense = lazy(() => import('./pages/Gta6DualSense'));
 const Zelda40th = lazy(() => import('./pages/Zelda40th'));
 const MonsterHunterWilds = lazy(() => import('./pages/MonsterHunterWilds'));
 const BlizzardNews = lazy(() => import('./pages/BlizzardNews'));
-const CurrentNews = lazy(() => import('./pages/CurrentNews'));
+// Une actu ne charge que son propre fichier (voir ArticlePage) ; le registre
+// complet, src/pages/CurrentNews.jsx, n'arrive qu'en secours.
+const CurrentNews = lazy(() => import('./pages/ArticlePage'));
 const Reviews = lazy(() => import('./pages/Reviews'));
 const TestArticle = lazy(() => import('./pages/TestArticle'));
 const Dossiers = lazy(() => import('./pages/Dossiers'));
@@ -88,8 +92,10 @@ const DzDevArticle = lazy(() => import('./pages/DzDevArticle'));
 const Search = lazy(() => import('./pages/Search'));
 const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
+const LiveQuizPage = lazy(() => import('./quizzes/live/LiveQuizPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Games = lazy(() => import('./pages/Games'));
+const Legal = lazy(() => import('./pages/Legal'));
 const Auth = lazy(() => import('./pages/Auth'));
 const Profile = lazy(() => import('./pages/Profile'));
 const MessagesPage = lazy(() => import('./messages/MessagesPage'));
@@ -116,6 +122,7 @@ function App() {
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <LiveReturn />
           {/* Les succès suivent les actions du joueur (navigation, lecture,
               vidéo, commentaires, langue, compte). Le fournisseur est placé
               dans le routeur : le suivi lit la route courante. */}
@@ -159,6 +166,12 @@ function App() {
                 tech/starship-flight-14-premier-vol-orbital). */}
             <Route path="/news/tech" element={<TechNews />} />
             <Route path="/news/tech/:slug" element={<CurrentNews slugPrefix="tech/" />} />
+            {/* Actus esports : quatrième zone du hub `/news`, même mécanique —
+                clés d'article préfixées « esports/ » dans CurrentNews. Les
+                actus esport antérieures gardent leur route d'origine (voir
+                src/news/esports.js). */}
+            <Route path="/news/esports" element={<EsportsNews />} />
+            <Route path="/news/esports/:slug" element={<CurrentNews slugPrefix="esports/" />} />
             <Route path="/calendrier" element={<Calendar />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/news/physint" element={<Physint />} />
@@ -205,6 +218,56 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actu gaming du 28.12.2026 : la seule clé sans préfixe de
+                l'édition du jour reçoit sa route explicite. Les actus esports,
+                cinéma et tech sont servies par /news/esports/:slug,
+                /news/cinema/:slug et /news/tech/:slug. */}
+            <Route path="/news/nintendo-today-mise-a-jour-5-0-24-decembre" element={<CurrentNews slug="nintendo-today-mise-a-jour-5-0-24-decembre" />} />
+            {/* Actu gaming du 27.12.2026 : la seule clé sans préfixe de
+                l'édition du jour reçoit sa route explicite. Les actus esports,
+                cinéma et tech sont servies par /news/esports/:slug,
+                /news/cinema/:slug et /news/tech/:slug. */}
+            <Route path="/news/xbox-creations-joueurs-impossibles-22-decembre" element={<CurrentNews slug="xbox-creations-joueurs-impossibles-22-decembre" />} />
+            {/* Actu gaming du 26.12.2026 : la seule clé sans préfixe de
+                l'édition du jour reçoit sa route explicite. Les actus esports,
+                cinéma et tech sont servies par /news/esports/:slug,
+                /news/cinema/:slug et /news/tech/:slug. */}
+            <Route path="/news/starward-collaboration-nanoha-exceeds-24-decembre" element={<CurrentNews slug="starward-collaboration-nanoha-exceeds-24-decembre" />} />
+            {/* Actu gaming du 25.12.2026 : la seule clé sans préfixe de
+                l'édition du jour reçoit sa route explicite. Les actus esports,
+                cinéma et tech sont servies par /news/esports/:slug,
+                /news/cinema/:slug et /news/tech/:slug. */}
+            <Route path="/news/nintendo-pux-filiale-1er-avril-2027" element={<CurrentNews slug="nintendo-pux-filiale-1er-avril-2027" />} />
+            {/* Actus gaming du 24.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/avengers-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/spacex-… »). */}
+            <Route path="/news/platinumgames-project-gg-en-pause-23-decembre" element={<CurrentNews slug="platinumgames-project-gg-en-pause-23-decembre" />} />
+            <Route path="/news/nintendo-switch-2-demos-gratuites-fetes-2026" element={<CurrentNews slug="nintendo-switch-2-demos-gratuites-fetes-2026" />} />
+            {/* Actus gaming du 23.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/avengers-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/nasa-voyager-… »). */}
+            <Route path="/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027" element={<CurrentNews slug="resident-evil-requiem-echoes-of-spencer-19-mars-2027" />} />
+            <Route path="/news/avatar-legends-fighting-game-tagah-patch-5-0" element={<CurrentNews slug="avatar-legends-fighting-game-tagah-patch-5-0" />} />
+            {/* Actus gaming du 22.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/one-piece-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/windows-11-… »). */}
+            <Route path="/news/stalker-2-mods-ps5-mise-a-jour-2-1-5" element={<CurrentNews slug="stalker-2-mods-ps5-mise-a-jour-2-1-5" />} />
+            <Route path="/news/xbox-bilan-2026-experience-console-21-decembre" element={<CurrentNews slug="xbox-bilan-2026-experience-console-21-decembre" />} />
+            {/* Actus gaming du 21.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/untold-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/anthropic-… »). */}
+            <Route path="/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre" element={<CurrentNews slug="wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre" />} />
+            <Route path="/news/raft-the-deep-expansion-2027" element={<CurrentNews slug="raft-the-deep-expansion-2027" />} />
+            {/* Actus gaming du 20.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/ray-gunn-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/meta-muse-… »). */}
+            <Route path="/news/xbox-sorties-21-25-decembre-neuf-jeux" element={<CurrentNews slug="xbox-sorties-21-25-decembre-neuf-jeux" />} />
+            <Route path="/news/game-pass-bethesda-dlc-17-decembre" element={<CurrentNews slug="game-pass-bethesda-dlc-17-decembre" />} />
             {/* Actus gaming du 14.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/girls-like-… »)
@@ -309,6 +372,9 @@ function App() {
             <Route path="/quizz" element={<QuizzesPage />} />
             <Route path="/quiz" element={<QuizzesPage />} />
             <Route path="/quizzes" element={<QuizzesPage />} />
+            {/* Quizz en direct : accueil des rooms, puis une room par code. */}
+            <Route path="/quizz/direct" element={<LiveQuizPage />} />
+            <Route path="/quizz/direct/:code" element={<LiveQuizPage />} />
             <Route path="/quizz/:slug" element={<QuizPage />} />
             <Route path="/quiz/:slug" element={<QuizPage />} />
             {/* Arcade : `/jeu` et ses alias présentent Le Sablier, avec un
@@ -321,7 +387,7 @@ function App() {
             <Route path="/lets-play" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
             <Route path="/jeu/mirage-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Mirage Rush…" />}><MirageRushPage /></Suspense>} />
             <Route path="/jeu/vice-city-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Vice City Rush…" />}><ViceCityRushPage /></Suspense>} />
-            <Route path="/jeu/sablier-de-bab-el" element={<RpgConnexionRequise><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense fallback={<ChargementDuel />}><RpgEntryChoice variantesPlateaux /></Suspense></GameLoadBoundary></SessionSablier></RpgConnexionRequise>} />
+            <Route path="/jeu/sablier-de-bab-el" element={<RpgConnexionRequise invite><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense fallback={<ChargementDuel />}><RpgEntryChoice variantesPlateaux /></Suspense></GameLoadBoundary></SessionSablier></RpgConnexionRequise>} />
             {/* Duel en ligne : le salon sans code crée un défi, le salon avec
                 code rejoint une invitation. Le lien d'invitation est un chemin
                 réel (`…/defi/AB12CD34`) pour qu'il se colle partout. */}
@@ -341,6 +407,8 @@ function App() {
             <Route path="/messages/:peerId" element={<MessagesPage />} />
             <Route path="/messagerie" element={<MessagesPage />} />
             <Route path="/messagerie/:peerId" element={<MessagesPage />} />
+            <Route path="/mentions-legales" element={<Legal page="notice" />} />
+            <Route path="/confidentialite" element={<Legal page="privacy" />} />
             <Route path="*" element={<NotFound />} />
               </Routes>
               </Suspense>
@@ -405,6 +473,8 @@ function retirerAmorce() {
   if (!amorce) return;
   if (racine && racine.childElementCount > 0) {
     amorce.remove();
+    // Texte statique de l'article (scripts/prerender-seo.mjs), relayé par React.
+    document.getElementById('contenu-statique')?.remove();
     // Si le panneau de secours s'était affiché (erreur signalée pendant le
     // chargement, fichier pas encore publié), le site qui démarre le referme :
     // une page qui marche ne doit jamais rester couverte par un message

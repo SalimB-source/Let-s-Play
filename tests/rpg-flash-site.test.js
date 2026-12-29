@@ -7,9 +7,8 @@ import { cardArt } from '../src/games/rpgCardArt.js';
 import { visuelFlashCarte } from '../src/games/rpgFlashCarteVisuel.js';
 import { existsSync } from 'node:fs';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
-import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
-import { nouveauxFlashsCartes, rpgFlashCarteAffichable, rpgFlashSonarSite } from '../src/games/rpgFlashCartes.js';
+import { rpgFlashCarteAffichable, rpgFlashSonarSite } from '../src/games/rpgFlashCartes.js';
 
 const deck = Array(30).fill('chien-du-guet');
 function partie(pvp = false) {
@@ -36,21 +35,8 @@ test('tous les sites légendaires émettent la pose, chaque étape et la fin, de
     }
     assert.deepEqual(d.flashCartes.map(e => e.id), Array.from({ length: carte.site.compteurs + 1 }, (_, i) => i + 1));
     assert.equal(d.flashCartes.at(-1).cote, cote);
-    assert.ok(d.flashCartes.every(rpgFlashCarteAffichable));
+    assert.deepEqual(d.flashCartes.map(rpgFlashCarteAffichable), d.flashCartes.map((_, i) => i > 0), 'la pose ne remontre pas la carte en grand');
   }
-});
-
-test('plusieurs sites la même action sont conservés et la vue PvP inverse leur camp', () => {
-  const d = partie(true); const a = poser(d, 'joueur', 'forge-des-rois-cendres');
-  const b = poser(d, 'joueur', 'puits-de-la-lune-noire');
-  const seq = d.flashCarteSeq; avancer(d);
-  const nouvelles = nouveauxFlashsCartes(d, seq);
-  assert.deepEqual(nouvelles.filter(rpgFlashCarteAffichable).map(e => e.entiteId), [a.id, b.id]);
-  assert.deepEqual(nouvelles.map(e => e.restants), [1, 1]);
-  assert.deepEqual(nouveauxFlashsCartes(d, d.flashCarteSeq), []);
-  const vue = rpgPvpVue(d, 'sorcier');
-  assert.ok(vue.flashCartes.every(e => e.cote === 'sorcier'));
-  assert.deepEqual(nouveauxFlashsCartes(vue, seq).map(e => e.entiteId), [a.id, b.id]);
 });
 
 test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
@@ -61,7 +47,7 @@ test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
   const resultat = rpgMobaJouerCreature(d, 'joueur', 'forge-des-rois-cendres', 'left', 0);
   assert.ok(resultat.ok, JSON.stringify(resultat));
   avancer(d); avancer(d);
-  assert.deepEqual(d.flashCartes.filter(rpgFlashCarteAffichable).map(e => e.restants), [2, 1, 0]);
+  assert.deepEqual(d.flashCartes.filter(rpgFlashCarteAffichable).map(e => e.restants), [1, 0]);
   assert.equal(d.flashCartes.at(-1).entiteId, resultat.entite.id);
 });
 

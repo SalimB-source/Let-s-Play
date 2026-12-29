@@ -1,11 +1,11 @@
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById, carteAdmissibleRechercheDeck } from '../src/games/rpgCards.js';
+import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActiverCapacite,
   rpgResoudreEffetCreatureEnAttente, rpgReprendreActivationApresFlash, rpgFinDeTour, rpgBlesserCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgPeutAttaquer, rpgPeutDefendre, rpgPeutActiverCapacite, rpgReglerHasard, rpgCiblesContresortBoualem, rpgResoudreContresortBoualem } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -46,12 +46,6 @@ test('fiches : Tislit sans Attaque ciblée, autres mots-clés conservés', () =>
   assert.deepEqual(c.coupCritique, { chance: .08, fois: 2 });
   assert.doesNotMatch(c.text, /Attaque ciblée|sans riposte/);
 });
-test('Tiziri : filtre de sort de coût 3 ou moins, sans les créatures ni armes', () => {
-  const c = cardById('tiziri-du-djurdjura'), e = c.arrivee;
-  assert.match(c.text, /un sort de coût 3 ou moins/);
-  for (const id of ['rapport-du-greffier', 'essor-des-dragons']) assert.equal(carteAdmissibleRechercheDeck(id, e), true, id);
-  for (const id of ['confluence-des-etincelles', 'scalde-des-runes', 'chien-du-guet', 'hache-du-faucheur']) assert.equal(carteAdmissibleRechercheDeck(id, e), false, id);
-});
 test('Sahir et Gardien : nouveaux effets et descriptions', () => {
   const s = cardById('sahir-des-braises'), g = cardById('gardien-viking-du-fjord');
   assert.equal(s.arrivee, undefined); assert.equal(s.combat, undefined); assert.equal(s.distance, true);
@@ -67,22 +61,6 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   test(`${mode} : Tislit en jeu n’a plus Attaque ciblée`, () => {
     const d = partie(moba), c = poser(d, cote, 'tislit-des-aures');
     assert.equal(Boolean(c.coupRapide), false); assert.equal(c.distance, true);
-  });
-  test(`${mode} : Tiziri cherche un sort admissible dans tout le deck`, () => {
-    const d = partie(moba);
-    d[cote].deck = ['scalde-des-runes', 'rapport-du-greffier', 'confluence-des-etincelles', 'essor-des-dragons', 'chien-du-guet'];
-    poser(d, cote, 'tiziri-du-djurdjura');
-    const candidats = moba ? rpgMobaCandidatsRecherche(d, cote) : rpgCartesRenfortChoisi(d, cote).map(c => c.id);
-    assert.deepEqual(new Set(candidats), new Set(['rapport-du-greffier', 'essor-des-dragons']));
-    const avant = JSON.stringify(d);
-    const mauvais = moba ? rpgMobaResoudreRecherche(d, cote, 'confluence-des-etincelles') : rpgResoudreRenfortChoisi(d, cote, 2);
-    assert.equal(mauvais.ok, false); assert.equal(JSON.stringify(d), avant);
-    const or = d[cote].or;
-    const r = moba ? rpgMobaResoudreRecherche(d, cote, 'essor-des-dragons') : rpgResoudreRenfortChoisi(d, cote, 3);
-    assert.ok(r.ok, JSON.stringify(r));
-    assert.deepEqual(d[cote].main, ['essor-des-dragons']);
-    assert.ok(!d[cote].deck.includes('essor-des-dragons'));
-    assert.equal(d[cote].or, or);
   });
   test(`${mode} : Sahir ne pioche plus à l’arrivée et invoque un Djinn de coût 4 sans le payer`, () => {
     const d = partie(moba);
@@ -115,9 +93,9 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : Tiziri sans sort admissible n’ouvre pas de choix vide`, () => {
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : Tiziri sans créature avec effet admissible n’ouvre pas de choix vide`, () => {
   const d = partie(moba);
-  d.joueur.deck = ['scalde-des-runes', 'confluence-des-etincelles'];
+  d.joueur.deck = ['ifrit-des-ergs', 'confluence-des-etincelles'];
   poser(d, 'joueur', 'tiziri-du-djurdjura');
   assert.ok(!d.renfortChoixEnAttente && !d.mobaRechercheEnAttente);
   assert.deepEqual(d.joueur.main, []);

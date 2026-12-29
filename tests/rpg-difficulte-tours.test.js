@@ -4,14 +4,14 @@
  *
  * Trois familles d'assertions :
  *
- *  1. **La rampe** — la puissance d'un étage se traduit en pacte (PV, cartes,
- *     bouclier) et en plancher d'IA, sans jamais dépasser les bornes du moteur,
+ *  1. **La rampe** — la puissance d'un étage se traduit en pacte (PV et
+ *     cartes) et en plancher d'IA, sans jamais dépasser les bornes du moteur,
  *     sans jamais redescendre, et sans jamais retirer un atout déclaré.
  *  2. **Les tours** — chaque étage des onze tours arrive à la table avec son
  *     pacte et son cerveau : les sommets se jouent au moins au niveau Veilleur,
  *     la Tour du Sablier au niveau Sablier, la Tour Oubliée à l'Oublié.
  *  3. **Le duel** — les atouts calculés arrivent bien dans l'état du duel
- *     (PV, bouclier, main de départ), et le PvP les ignore.
+ *     (PV, main de départ, jamais de bouclier), et le PvP les ignore.
  */
 
 import test from 'node:test';
@@ -36,7 +36,7 @@ import {
   rpgNouveauDuel,
   rpgSorcierPv,
 } from '../src/games/rpgDuel.js';
-import { RPG_NIVEAUX_IA, rpgProfilIA } from '../src/games/rpgAI.js';
+import { RPG_NIVEAUX_IA } from '../src/games/rpgAI.js';
 import {
   RPG_STORY_TOURS,
   deckHistoire,
@@ -57,21 +57,21 @@ test('les bornes de la pression sont celles du moteur, et l’ordre d’IA celui
 });
 
 test('un étage de puissance 0 reste une initiation : aucun pacte, l’IA la plus douce', () => {
-  assert.deepEqual(pressionEtage(0), { niveau: 'recit', atouts: { pv: 0, main: 0, bouclier: 0 } });
+  assert.deepEqual(pressionEtage(0), { niveau: 'recit', atouts: { pv: 0 } });
   assert.equal(libellePacte(atoutsPression(0)), '', 'aucun pacte à afficher');
   assert.equal(niveauPressionIA(undefined), 'recit');
   assert.deepEqual(atoutsPression(-3), atoutsPression(0), 'une puissance illisible vaut zéro');
 });
 
-test('la pression monte sans trou : PV, cartes, bouclier et niveau d’IA', () => {
+test('la pression monte sans trou : PV et niveau d’IA', () => {
   let precedent = atoutsPression(0);
   let niveauPrecedent = 0;
   for (let puissance = 1; puissance <= 40; puissance += 1) {
     const atouts = atoutsPression(puissance);
     assert.ok(atouts.pv >= precedent.pv, `PV non décroissants à ${puissance}`);
-    assert.ok(atouts.main >= precedent.main, `cartes non décroissantes à ${puissance}`);
-    assert.ok(atouts.bouclier >= precedent.bouclier, `bouclier non décroissant à ${puissance}`);
-    for (const cle of ['pv', 'main', 'bouclier']) {
+    assert.equal(atouts.main, undefined, `aucune carte de plus à ${puissance}`);
+    assert.equal(atouts.bouclier, undefined, `aucun bouclier à ${puissance}`);
+    for (const cle of ['pv']) {
       assert.ok(atouts[cle] <= RPG_PRESSION_CAPS[cle], `${cle} borné à ${puissance}`);
     }
     const rang = RPG_PRESSION_ORDRE_IA.indexOf(niveauPressionIA(puissance));
@@ -86,10 +86,8 @@ test('la pression monte sans trou : PV, cartes, bouclier et niveau d’IA', () =
   assert.equal(niveauPressionIA(7), 'veilleur');
   assert.equal(niveauPressionIA(8), 'sablier');
   assert.equal(niveauPressionIA(14), 'sablier');
-  // Les sommets du jeu tiennent les quatre leviers.
   const sommet = atoutsPression(16);
   assert.equal(sommet.pv, RPG_PRESSION_CAPS.pv);
-  assert.ok(sommet.main >= 1 && sommet.bouclier >= 5, 'le sommet ouvre large et protégé');
 });
 
 test('la pression ne descend jamais un étage et ne retire jamais un atout déclaré', () => {
@@ -107,7 +105,8 @@ test('la pression ne descend jamais un étage et ne retire jamais un atout décl
   assert.equal(JSON.stringify(etage), avant, 'les données d’origine ne sont pas mutées');
   assert.equal(presse.ia.niveau, 'oubliee', 'l’étage garde son cerveau');
   assert.equal(presse.ia.style, 'controle', 'le style est conservé');
-  assert.ok(presse.atouts.pv >= 18 && presse.atouts.bouclier >= 9, 'aucun atout déclaré n’est rogné');
+  assert.ok(presse.atouts.pv >= 18, 'les PV déclarés ne sont pas rognés');
+  assert.equal(presse.atouts.bouclier, undefined, 'un gardien de tour ne porte jamais de bouclier');
   assert.equal(presse.atouts.mana, 1, 'le vestige `mana` des fiches anciennes survit');
   assert.deepEqual(fusionnerAtouts(null, atoutsPression(0)), null, 'un pacte nul ne crée pas de champ');
 });
@@ -124,7 +123,7 @@ test('chaque tour applique sa pression à tous ses étages, sans toucher aux paq
     for (const etage of pressee.etages) {
       const paquet = deckHistoire(etage.deck);
       assert.ok(paquet, `${etage.id} : paquet connu`);
-      assert.equal(paquet.length, 30, `${etage.id} : trente cartes`);
+      assert.equal(paquet.length, 20, `${etage.id} : trente cartes`);
       assert.deepEqual(paquet, avant.get(etage.deck), `${etage.id} : le pacte ne modifie pas la liste renforcée`);
     }
   }
@@ -189,40 +188,19 @@ test('le pacte d’un étage croît avec lui dans chaque tour', () => {
   }
 });
 
-test('la fiche d’étage annonce le pacte en clair, PV et bouclier compris', () => {
+test('la fiche d’étage annonce le pacte en clair, sans bouclier', () => {
   const sommet = tourHistoireParId('tour-oubliee').etages.at(-1);
-  assert.equal(libellePacte(sommet.atouts), 'Pacte : +20 PV · +2 cartes · bouclier 10');
+  assert.equal(libellePacte(sommet.atouts), 'Pacte : +20 PV');
   assert.equal(libellePacte({ pv: 2 }), 'Pacte : +2 PV');
   assert.equal(libellePacte(null), '');
   assert.equal(libellePacte({}), '');
+  for (const { etage } of tousLesEtages()) {
+    assert.equal(etage.atouts?.bouclier, undefined, `${etage.id} : aucun bouclier de départ`);
+    assert.equal(etage.atouts?.main, undefined, `${etage.id} : aucune carte de plus`);
+  }
 });
 
 // ── 3. Le duel ──────────────────────────────────────────────────────────────
-
-test('les atouts d’un étage arrivent dans l’état du duel : PV, bouclier, main de départ', () => {
-  const etage = tourHistoireParId('tour-du-sablier-renverse').etages.at(-1);
-  const duel = rpgNouveauDuel({
-    joueurDeck: deckHistoire('veilleurs-absolus'),
-    sorcierDeck: deckHistoire(etage.deck),
-    sorcierPuissance: etage.puissance,
-    sorcierIA: etage.ia,
-    sorcierAtouts: etage.atouts,
-    rng: () => 0.5,
-  });
-  const pacte = rpgAtoutsSorcier(etage.atouts);
-  assert.equal(duel.sorcier.pv, rpgSorcierPv(etage.puissance) + pacte.pv, 'les PV du pacte sont posés');
-  assert.equal(duel.sorcier.pvMax, duel.sorcier.pv);
-  assert.equal(duel.sorcier.bouclier, pacte.bouclier, 'le bouclier du pacte est posé');
-  assert.equal(duel.sorcier.main.length, 5 + pacte.main, 'les cartes du pacte sont en main');
-  assert.deepEqual(duel.sorcier.atouts, pacte);
-  assert.equal(duel.joueur.pv, rpgSorcierPv(0), 'le joueur garde ses 25 PV');
-  assert.equal(duel.joueur.main.length, 5, 'le joueur garde sa main de départ');
-  assert.ok(rpgProfilIA(duel.sorcier.ia).profondeur >= 4, 'le gardien du sommet anticipe quatre coups');
-
-  // Et la pression ne double pas les atouts si on la repasse deux fois.
-  const deuxFois = appliquerPressionEtage(appliquerPressionEtage(etage));
-  assert.deepEqual(deuxFois.atouts, etage.atouts, 'appliquer la pression deux fois ne change rien');
-});
 
 test('le PvP ignore la pression des tours', () => {
   const etage = tourHistoireParId('tour-du-sablier-renverse').etages.at(-1);

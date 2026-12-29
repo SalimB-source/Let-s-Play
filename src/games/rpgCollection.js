@@ -1,3 +1,4 @@
+import { RPG_ASSOCIATIONS_SORTS, RPG_SORTS_SANS_PORTEUR } from './rpgAssociationsSorts.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -37,6 +38,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
  */
 
 import { RPG_DUEL_CARDS, cardById, cardCopyLimit } from './rpgCards.js';
+import { RPG_STRUCTURE_REMPLACANTES } from './rpgStructures.js';
 import { RPG_GEANTS_ODYSSEE_SET_ID } from './rpgGeantsOdyssee.js';
 import { coffretChoisiDeLAppareil } from './rpgCoffretBienvenue.js';
 import { chargerProgressionHistoire } from './rpgStory.js';
@@ -240,15 +242,22 @@ export function collectionJoueur({ acquis = null, distante = null, souk = null, 
   // pas en composer — la dotation du catalogue reste la base, et aucune
   // collection existante ne maigrit.
   const coffretDuJoueur = coffret === undefined ? coffretChoisiDeLAppareil() : coffret;
+  // La dotation des anciens comptes conserve aussi les sorts archivés :
+  // ils restent possédés, mais aucun catalogue jouable ne les propose.
   // Le Sanguinaire était fourni dans l'ancienne dotation : son passage en
   // mythique ne doit pas l'enlever aux joueurs sans coffret de bienvenue.
-  const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, 'sanguinaire-des-dunes'];
-  return fusionnerCollections(
+  const anciensSortsCommuns = Object.keys({ ...RPG_ASSOCIATIONS_SORTS, ...RPG_SORTS_SANS_PORTEUR }).filter(id => ['commune', 'inhabituelle'].includes(cardById(id)?.rarity));
+  const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, ...anciensSortsCommuns, 'sanguinaire-des-dunes'];
+  const collection = fusionnerCollections(
     base,
     acquisNormalise.cartes,
     distante,
     souk,
   );
+  // Les Structures ne sont plus des cartes de deck : qui en possédait reçoit
+  // les communes qui les remplacent (`rpgStructures.js`).
+  const remplacantes = collection.flatMap((id) => RPG_STRUCTURE_REMPLACANTES[id] ?? []);
+  return remplacantes.length ? fusionnerCollections(collection, remplacantes) : collection;
 }
 
 /** Les acquis d'un joueur neuf : rien de gelé, rien de gagné. */
@@ -314,13 +323,14 @@ export function figerAcquisitions({ acquis = null, progression = null } = {}) {
     gel: true,
     cartes: fusionnerCollections(base.cartes, revelationsDepuisEtages(etages),
       // La récompense d'avant retrait reste acquise aux anciens joueurs.
-      (Array.isArray(etages) ? etages : []).flatMap(id => (REVELATIONS_HISTORIQUES[id] ?? []).filter(equipementRetire))),
+      (Array.isArray(etages) ? etages : []).flatMap(id => (REVELATIONS_HISTORIQUES[id] ?? []).filter(id => equipementRetire(id) || sortTransfere(id)))),
   };
 }
 
 /** La carte est-elle possédée ? Une collection absente (ou vide) ne dit rien : seule la liste qu'on lui passe parle. */
 export function possedeCarte(collection, cardId) {
-  return normaliserCollection(collection).includes(cardId);
+  // Les Structures sont offertes à tous : elles se choisissent, une par deck.
+  return normaliserCollection(collection).includes(cardId) || Boolean(cardById(cardId)?.structure);
 }
 
 /**

@@ -50,13 +50,12 @@ export const RPG_SOLEIL_ROUGE_JETONS = [{
 
 export const RPG_SOLEIL_ROUGE_CREATURES = [
   carte({
-    id: 'susanoo', name: 'Susanoo',
+    id: 'susanoo', name: 'Susanoo', honneur: 0,
     activation: { nom: 'Nuage de cendres', cible: 'aucune', sortAssocie: 'nuage-de-cendres', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', echo: { amount: 1, tours: 1 } } },
     cost: 6, atk: 5, def: 3, rarity: 'mythique',
     typeLine: 'Créature légendaire — Kami · Tempête',
     esquive: true,
-    arrivee: { type: 'exil', cible: 'creature', coutMin: 5 },
-    text: 'Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Quand Susanoo arrive en jeu, retirez de la partie une créature de coût 5 ou plus de votre choix.',
+    text: 'Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'Sa tempête emporte jusqu’au souvenir de ses adversaires.',
   }),
   carte({
@@ -120,7 +119,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     colors: ['braise', 'tenebres'],
     colorCost: { braise: 1, tenebres: 1 },
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'Infiltration — Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Il perd Infiltration dès la déclaration de sa première attaque, qui frappe sans riposte sauf face à Clairvoyance. Harakiri 1.',
+    text: 'Infiltration — Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les effets activés, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Il perd Infiltration dès la déclaration de sa première attaque, qui frappe sans riposte sauf face à Clairvoyance. Harakiri 1.',
     flavor: 'La braise le réchauffe, la nuit le cache : on ne le voit qu’une fois la gorge ouverte.',
   }),
   carte({
@@ -147,11 +146,11 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     // La Contre-attaque est retirée : la naginata garde l'Esquive et le
     // Blocage, mais ne rend plus les coups. Tojiro, le pourfendeur, reste le
     // samouraï qui riposte.
-    text: 'Défenseur. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout.',
+    text: 'Défenseur. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout.',
     flavor: 'La naginata décrit un cercle ; personne n’en franchit le bord.',
   }),
   carte({
-    id: 'tengu-du-mont-ardent', distance: true, name: 'Tengu du mont ardent',
+    id: 'tengu-du-mont-ardent', distance: true, name: 'Tengu du mont ardent', honneur: 0,
     activation: { nom: 'Vent rouge', cible: 'aucune', sortAssocie: 'vent-rouge', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' } },
     cost: 4, atk: 2, def: 3, rarity: 'rare', envol: true,
     typeLine: 'Créature — Yōkai · Tengu',
@@ -164,15 +163,14 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     id: 'oni-de-la-fournaise', name: 'Oni de la fournaise', honneur: 0,
     cost: 5, atk: 4, def: 5, rarity: 'mythique',
     typeLine: 'Créature — Yōkai · Oni',
-    arrivee: { type: 'degats', amount: 3, cible: 'creature', nombre: 2 },
     fauchage: true,
-    text: 'Fauchage. Quand l’Oni de la fournaise arrive : il inflige 3 dégâts à deux créatures ciblées (ou 3 dégâts à une seule s’il n’y en a qu’une).',
+    text: 'Fauchage.',
     flavor: 'Même tombée, sa massue fait trembler la forge.',
   }),
   carte({
     id: 'kagutsuchi-flamme-originelle', distance: true, name: 'Kagutsuchi, Flamme originelle', honneur: 0,
     // Le Grand Hiver : colonne des deux camps, source comprise.
-    activation: { nom: 'Le Grand Hiver', cible: 'aucune', sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 2, cible: 'toutes-autres', peutCritique: true } },
+    activation: { nom: 'Le Grand Hiver', cible: 'aucune', sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 3, cible: 'toutes-autres', peutCritique: true } },
     cost: 6, atk: 2, def: 6, rarity: 'mythique',
     // Son prix accepte aussi un sort de la main remis dans le deck.
     retourDeck: { types: ['creature', 'magie'] },
@@ -191,7 +189,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'Il marche derrière son seigneur, et devant la mort.',
   }),
   carte({
-    id: 'kenshi-de-la-forge', name: 'Kenshi de la forge',
+    id: 'kenshi-de-la-forge', name: 'Kenshi de la forge', honneur: 0,
     activation: { nom: 'Travail de forge', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 1, def: 2, rarity: 'rare',
     typeLine: 'Créature — Humain · Samouraï',
@@ -218,12 +216,11 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     esquive: true,
     contreAttaque: true,
     coupCritique: { chance: 0.08, fois: 2 },
-    text: 'Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Ses trois lames ne dansent pas : elles répondent, coup pour coup, sans jamais reculer.',
   }),
   carte({
-    id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge',
-    activation: { nom: 'Serment de la forge', cible: 'aucune', sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 } },
+    id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge', honneur: 0,
     cost: 5, atk: 3, def: 4, rarity: 'mythique',
     typeLine: 'Créature — Humain · Samouraï',
     arrivee: { type: 'jetons', jeton: 'samourai-du-daimyo', nombre: 2 },
@@ -251,11 +248,7 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',
     bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.08 },
-    // Arme à distance : seul un porteur à distance peut la tenir. Le Lien du
-    // deuxième sabre veille — tant que le Cavalier des deux sabres est en jeu,
-    // la lame mord une fois de plus. Attaque ciblée et coup critique intacts.
-    lien: { ancre: 'cavalier-des-deux-sabres', bonus: { atk: 2, def: 0 } },
-    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (8 %). Avec Cavalier des deux sabres en jeu : +2/+0.',
+    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (8 %).',
     flavor: 'Une moitié mord ; l’autre choisit où.',
   }),
 ];
@@ -265,13 +258,10 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
   carte({
     id: 'frappe-iaijutsu', name: 'Frappe d’iaijutsu',
     kind: 'magie',  rarity: 'rare', instant: true,
-    typeLine: 'Magie Rapide — Technique · Braise',
+    typeLine: 'Sort — Technique · Braise',
     cibles: ['creature'],
     effet: { type: 'degats', amount: 2, cible: 'creature' },
-    // Le Lien du Pourfendeur : la frappe gagne le cran qui manquait, celui qui
-    // finit le duel — 3 au lieu de 2, pour 1 mana.
-    lien: { ancre: 'tojiro-le-pourfendeur', effet: { amount: 3 } },
-    text: 'Magie Rapide — Inflige 2 dégâts à une créature ciblée. Avec Tojiro, le pourfendeur, en jeu : 3 dégâts au lieu de 2.',
+    text: 'Inflige 2 dégâts à une créature ciblée.',
     flavor: 'Le fourreau n’a pas fini de résonner que le duel est terminé.',
   }),
   carte({
@@ -280,10 +270,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     typeLine: 'Sorcellerie — Feu follet · Braise',
     cibles: ['creature', 'creature'],
     effet: { type: 'degats', amount: 4, cible: 'creature', choixDegats: true },
-    // Le Lien de la fournaise : l'Oni frappe deux fois, et les deux feux
-    // montent d'un cran — 5 sur une cible, 3 sur chacune des deux.
-    lien: { ancre: 'oni-de-la-fournaise', effet: { amount: 5, secondAmount: 3 } },
-    text: 'Sorcellerie — Infligez 4 dégâts à une créature ou 2 dégâts à chacune de deux créatures ciblées. Avec Oni de la fournaise en jeu : 5 dégâts, ou 3 sur chacune des deux.',
+    text: 'Sorcellerie — Infligez 4 dégâts à une créature ou 2 dégâts à chacune de deux créatures ciblées.',
     flavor: 'Ne suivez pas les lumières entre les cèdres : elles connaissent déjà votre chemin.',
   }),
   carte({
@@ -292,8 +279,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     typeLine: 'Sorcellerie — Serment · Braise',
     cibles: ['soi'],
     effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 },
-    lien: { ancre: 'daimyo-du-soleil-rouge', effet: { atk: 3, def: 1 } },
-    text: 'Vos créatures gagnent +2/+1 et Coup critique (8 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées. Avec Daimyō du Soleil rouge en jeu : +3/+1 au lieu de +2/+1.',
+    text: 'Vos créatures gagnent +2/+1 et Coup critique (8 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées.',
     flavor: 'Ce n’est pas l’acier qui prête serment, mais la main qui le reçoit.',
   }),
 ];

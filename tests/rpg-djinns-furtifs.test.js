@@ -5,9 +5,10 @@ import { cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { carteReveleePar, COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgChoisirAttaquants } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgChoisirAttaquants } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const cartes = [
   ['djinn-des-braises-voilees', 2, 2, 1, 'souk-1'],
@@ -85,34 +86,6 @@ test('le dernier brasier a Overkill et perce avec ses dégâts excédentaires', 
 });
 
 
-test('le Djinn de la flèche doit choisir une cible et celui des ailes vole', () => {
-  const duel = duelNeuf();
-  const tireur = poser(duel, 'joueur', 'djinn-de-la-fleche-ardente');
-  const ailé = poser(duel, 'joueur', 'djinn-des-ailes-de-cendre');
-  const chien = poser(duel, 'sorcier', 'chien-du-guet');
-  assert.equal(tireur.coupRapide, true);
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [tireur.id], {}).raison, 'cible-obligatoire');
-  assert.equal(ailé.envol, true);
-  assert.equal(rpgPeutBloquerAttaquant(chien, ailé), false);
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [tireur.id], {}, null, null, { [tireur.id]: chien.id }).ok, true);
-});
-
-
-test('le Djinn de foudre conserve Rapidité et gagne Furtivité', () => {
-  const carte = cardById('djinn-de-foudre');
-  assert.deepEqual([carte.cost, carte.atk, carte.def, carte.rapidite, carte.furtif, carte.ephemere], [2, 2, 1, true, true, true]);
-  assert.match(carte.text, /Furtivité — Détruit à la fin du tour/);
-  assert.ok(pastillesPourCarte(carte).some((p) => p.label === 'Furtivité'));
-  for (const cote of ['joueur', 'sorcier']) {
-    const duel = duelNeuf(); duel.tour = cote;
-    const djinn = poser(duel, cote, carte.id);
-    assert.equal(djinn.ready, true);
-    assert.equal(djinn.detruireFinDuTour, true);
-    rpgFinDeTour(duel);
-    assert.ok(!duel[cote].creatures.includes(djinn));
-    assert.ok(duel[cote].cimetiere.includes(carte.id));
-  }
-});
 
 /** Duel en mode essai avec les deux lignes, comme sur le plateau : l'adversaire
  * occupe la colonne 0 du front, l'attaquant la même colonne au fond, si bien
@@ -144,6 +117,7 @@ test('Furtif : voué à la fin du tour, le Djinn attaque au lieu de s’éteindr
   // déclaration collective.
   const { duel, defense, attaquant } = duelDeuxLignes('djinn-de-la-premiere-etincelle', 'tengu-du-mont-ardent');
   assert.equal(attaquant.detruireFinDuTour, true);
+  defense.defenseurAccorde = true; // sinon il frapperait le joueur
   assert.equal(rpgCiblesIndividuellesClassique(duel, 'sorcier', attaquant.id).directe, false);
   assert.deepEqual(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'),
     { attaquantId: attaquant.id, cibleId: defense.id });

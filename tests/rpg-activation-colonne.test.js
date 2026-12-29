@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById, magieById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActiverCapacite, rpgActivationCibleUnique, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { cardById } from '../src/games/rpgCards.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActiverCapacite, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { cibleEffetCreatureAccessible } from '../src/games/rpgCiblageActivation.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('momie-de-lin', 'vipere-de-verre', 'geant-des-banquises', 'leviathan');
 
 function ajouter(d, cote, id, emplacement) {
   d.tour = cote;
@@ -103,38 +107,6 @@ test('Conquête : un combat à champion allié atteint une cible d’une autre v
   assert.equal(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: cible.id }).ok, false, 'le champion reste obligatoire');
   const resultat = rpgMobaActiverCapacite(d, 'joueur', source.id, { championId: champion.id, cibleId: cible.id });
   assert.equal(resultat.ok, true, JSON.stringify(resultat));
-});
-
-test('les cinq activations validées ont disparu sans supprimer les magies', () => {
-  for (const [id, sort] of [['oni-de-la-fournaise', 'feux-de-kitsune'], ['la-devoreuse', 'effacement-des-faibles'], ['geant-des-banquises', 'hurlement-du-blizzard'], ['leviathan', 'courant-de-retour'], ['le-cavalier-du-ressac-gele', 'verglas']]) {
-    assert.ok(cardById(id).arrivee, id);
-    assert.equal(cardById(id).activation, undefined, id);
-    assert.ok(magieById(sort), sort);
-  }
-});
-
-test('catalogues : ni Rapidité ni icône promise, texte de ciblage explicite', () => {
-  for (const id of ['oni-de-la-fournaise', 'la-devoreuse', 'geant-des-banquises', 'leviathan', 'le-cavalier-du-ressac-gele']) {
-    const c = cardById(id);
-    assert.ok(!c.rapidite && !c.donne?.rapidite, c.id);
-    assert.doesNotMatch(c.text ?? '', /rapidité/i, c.id);
-  }
-  assert.equal(rpgActivationCibleUnique(cardById('vampire-des-braises').activation), true);
-  assert.equal(rpgActivationCibleUnique(cardById('feriel').activation), false, 'le choix à une ou deux cibles garde ses règles');
-  assert.equal(rpgActivationCibleUnique(cardById('jarl-au-marteau-de-guerre').activation), true, 'le défi reste une cible ennemie unique malgré le choix du champion');
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'degats', zoneAttaqueSource: true } }), false);
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'degats', zoneAttaque: true } }), false);
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'etourdissement', porteeMelee: true } }), false);
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'exil', colonneSource: true } }), false);
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', sortAssocie: 'tempete-de-sable', effet: { type: 'degats', cible: 'creature' } }), false);
-  assert.equal(rpgActivationCibleUnique(cardById('cyclope-berger').activation), true, 'Distance reste obligatoire, sans rétablir la portée héritée');
-  for (const id of ['sentinelle-des-sables', 'tercio-de-cuivre', 'sonneur-fele', 'loup-briseur-de-banquise', 'momie-de-lin', 'ounes-le-berger-des-ames']) {
-    assert.equal(rpgActivationCibleUnique(cardById(id).activation), false, `${id} conserve sa restriction de portée imprimée`);
-  }
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'degats', nombre: 2 } }), false);
-  assert.equal(rpgActivationCibleUnique({ cible: 'creature-adverse', effet: { type: 'degats', degatsAdjacents: 1 } }), false);
-  assert.match(texteActivation(cardById('vampire-des-braises')), /à une créature ciblée/);
-  assert.doesNotMatch(texteActivation(cardById('vampire-des-braises')), /case adjacente|zone d’attaque|même colonne/);
 });
 
 test('Conquête : les dégâts ciblés ignorent la voie, mais gardent les conditions propres à la cible', () => {
@@ -274,18 +246,6 @@ for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('IA classique : une cible distante légale peut être choisie', async () => {
-  const { choisirActivationIA } = await import('../src/games/rpgAI.js');
-  const d = rpgNouveauDuel(); d.premierTour = false; d.numeroTour = 10;
-  const source = ajouter(d, 'sorcier', 'vampire-des-braises', 7);
-  const cible = ajouter(d, 'joueur', 'chien-du-guet', 0);
-  cible.pv = 1; cible.atk = 6;
-  d.tour = 'sorcier'; d.lignes = true;
-  const choix = choisirActivationIA(d, 'sorcier');
-  assert.equal(choix?.entiteId, source.id);
-  assert.equal(choix?.cibleId, cible.id);
-});
-
 test('les effets d’arrivée et de mort conservent leur propre géométrie', () => {
   const d = { lignes: true, joueur: { creatures: [] }, sorcier: { creatures: [] } };
   const source = { id: 'source', emplacement: 0 };
@@ -299,7 +259,7 @@ test('les effets d’arrivée à cible unique gardent leur portée diagonale', (
   const d = rpgNouveauDuel({ lignes: true }); d.numeroTour = 10; d.premierTour = false;
   const cible = ajouter(d, 'sorcier', 'chien-du-guet', 1);
   cible.pv = cible.pvMax = 10;
-  d.tour = 'joueur'; d.joueur.main = ['tour-de-braise'];
+  d.tour = 'joueur'; d.joueur.or = 10; d.joueur.main = ['tour-de-braise'];
   const r = rpgJouerCreature(d, 'joueur', 'tour-de-braise', cible.id, { emplacement: 0 });
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(cible.pv, 9);

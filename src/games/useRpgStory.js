@@ -13,7 +13,9 @@ import {
   RPG_STORY_STORAGE_KEYS,
   abonnerProgressionHistoire,
   chargerProgressionHistoire,
+  marquerChoixTour,
   marquerEtageVaincu,
+  marquerGardienEntendu,
   marquerSceneConqueteLue,
   normaliserProgressionHistoire,
   reinitialiserProgressionHistoire,
@@ -138,7 +140,15 @@ export function useRpgStory() {
     marquerSceneConqueteLue(etat, sceneId, choixFin)
   )), [modifier]);
 
+  const enregistrerChoixTour = useCallback((tourId, optionId) => modifier((etat) => (
+    marquerChoixTour(etat, tourId, optionId)
+  )), [modifier]);
+
+  const enregistrerGardienEntendu = useCallback((etageId) => modifier((etat) => (
+    marquerGardienEntendu(etat, etageId)
+  )), [modifier]);
+
   const effacerProgression = useCallback(() => modifier(() => reinitialiserProgressionHistoire()), [modifier]);
 
-  return { progression, progressionRef, sauvegardeOk, statutSync, enregistrerVictoire, enregistrerFragmentConquete, effacerProgression };
+  return { progression, progressionRef, sauvegardeOk, statutSync, enregistrerVictoire, enregistrerFragmentConquete, enregistrerChoixTour, enregistrerGardienEntendu, effacerProgression };
 }

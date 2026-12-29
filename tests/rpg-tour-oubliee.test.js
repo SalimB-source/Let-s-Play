@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { objetDeTour } from '../src/games/rpgObjetsTours.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import jpeg from 'jpeg-js';
@@ -102,7 +103,7 @@ test('le Bestiaire oublié compte dix-huit cartes jouables et un jeton, toutes e
     assert.equal(carte.element, 'tenebres', `${carte.id} est une carte Ténèbres`);
     assert.equal(carte.set, RPG_TOUR_OUBLIEE_SET_ID, `${carte.id} : set de la tour`);
     assert.ok(Object.hasOwn(carte, 'rarity'), `${carte.id} : rareté absente`);
-    if (carte.jeton) continue;
+    if (carte.jeton || carte.kind === 'magie') continue; // les anciens sorts ne se paient plus
     assert.ok(Number.isFinite(carte.cost) && carte.cost >= 0, `${carte.id} : coût`);
     if (['creature', 'hero'].includes(carte.kind ?? 'creature')) {
       assert.ok(carte.atk >= 0 && carte.def >= 1, `${carte.id} : attaque et défense`);
@@ -255,7 +256,7 @@ test('les six listes historiques restent valides ; la campagne joue des Vampires
     assert.notDeepEqual(deckHistoire(deckId), vampires.cardIds, `${deckId} reçoit des renforts`);
     assert.equal(rpgValiderDeck(deckHistoire(deckId)).ok, true);
     assert.ok(deckHistoire(deckId).every(id => cardColors(id).every(c => vampires.elements.includes(c))));
-    assert.equal(liste.length, 30, `${deckId} : trente cartes`);
+    assert.equal(liste.length, 20, `${deckId} : vingt cartes`);
     const validation = rpgValiderDeck(liste);
     assert.equal(validation.ok, true, `${deckId} : ${validation.raison}`);
     for (const id of liste) {
@@ -279,7 +280,7 @@ test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', 
   assert.ok(tour, 'la tour fait partie des tours de Bab El');
   assert.equal(RPG_STORY_TOURS.at(-2).id, 'tour-oubliee', 'elle se dresse après le Sablier renversé');
   assert.equal(tour.etages.length, 6, 'six étages');
-  assert.equal(tour.deblocage.tour, 'tour-du-sablier-renverse', 'elle s’ouvre après le Sablier');
+  assert.deepEqual(objetDeTour(tour.id).requiert, ['tour-du-corbeau', 'tour-du-sablier-renverse'], 'elle s’ouvre avec la Plume et le Grain');
 
   const puissances = tour.etages.map((etage) => etage.puissance);
   assert.deepEqual(puissances, [4, 5, 7, 9, 12, 16], 'la pente est celle du dossier 23');
@@ -329,8 +330,8 @@ test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', 
   const mythiquesSommet = RPG_TOUR_OUBLIEE_DECKS[sommet.deck]
     .filter((id) => cardById(id).rarity === 'mythique');
   assert.equal(new Set(mythiquesSommet).size, 4, 'les quatre mythiques du set sont alignées');
-  assert.ok(sommet.atouts.pv > 0 && sommet.atouts.mana > 0 && sommet.atouts.main > 0 && sommet.atouts.bouclier > 0,
-    'le pacte du sommet joue sur les quatre leviers');
+  assert.ok(sommet.atouts.pv > 0 && !sommet.atouts.main,
+    'le pacte du sommet donne des PV, jamais de cartes');
 });
 
 test('les atouts sont bornés, normalisés et refusés en PvP', () => {
@@ -342,7 +343,7 @@ test('les atouts sont bornés, normalisés et refusés en PvP', () => {
   assert.equal(rpgAtoutsActifs({ pv: 1 }), true);
 });
 
-test('le pacte du sommet se lit dans l’état du duel : PV, mana, main et bouclier', () => {
+test('le pacte du sommet se lit dans l’état du duel : PV et mana, sans carte ni bouclier', () => {
   const deck = RPG_TOUR_OUBLIEE_DECKS['le-roi-sans-nom'];
   const atouts = RPG_TOUR_OUBLIEE.etages.at(-1).atouts;
   const duel = rpgNouveauDuel({
@@ -356,9 +357,9 @@ test('le pacte du sommet se lit dans l’état du duel : PV, mana, main et boucl
   });
   assert.equal(duel.sorcier.pv, rpgSorcierPv(16) + atouts.pv);
   assert.equal(duel.sorcier.pvMax, duel.sorcier.pv);
-  assert.equal(duel.sorcier.bouclier, atouts.bouclier);
-  assert.equal(duel.sorcier.main.length, 5 + atouts.main, 'une carte de départ de plus');
-  assert.deepEqual(duel.sorcier.atouts, { pv: 12, mana: 1, main: 1, bouclier: 6 });
+  assert.equal(duel.sorcier.bouclier, 0);
+  assert.equal(duel.sorcier.main.length, duel.joueur.main.length, 'aucune carte de départ de plus');
+  assert.deepEqual(duel.sorcier.atouts, { pv: 12, mana: 1, main: 0, bouclier: 0 });
   // Le Sablier se joue sans mana : un atout `mana` reste lisible dans les
   // données (vestige des règles à terrains) mais n'offre aucune source, et
   // surtout aucune carte gratuite de plus.

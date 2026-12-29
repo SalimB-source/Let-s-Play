@@ -4,6 +4,10 @@ import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgLancerMagie, rpgSorcierResoudreAnnonce, rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgPeutActiverCapacite } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre', 'kraken', 'jormungandr');
 
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });

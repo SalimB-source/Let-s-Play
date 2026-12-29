@@ -13,9 +13,9 @@
  *   65, 70, 75 ◈        → argent   (les moyennes, et « le sorcier saigne »)
  *   80, 100 ◈           → or       (les difficiles, le Cachet, la Semaine)
  *
- * Le module est pur et sans dépendance : la palette vit ici pour que le dessin
- * (`RpgCoffreDore.jsx`) et les tests lisent la même source, et le CSS retrouve
- * le palier via l'attribut `data-coffre-metal`.
+ * Le module est pur et sans dépendance : l'accueil (`RpgCoffreDore.jsx`) et
+ * l'ouverture (`RpgCoffreOuverture.jsx`) y lisent la même image, et le CSS
+ * retrouve le palier via l'attribut `data-coffre-metal`.
  *
  * Les identifiants `bronze` / `argent` / `or` sont ceux de `rpgCoffresQuetes.js`
  * (la rangée mobile) : le joueur retrouve le même vocabulaire d'un écran à
@@ -30,58 +30,19 @@ export const SEUIL_ARGENT = 65;
 export const SEUIL_OR = 80;
 
 /**
- * Les trois métaux, du moins noble au plus noble.
+ * Les cinq coffres peints, un par genre. `eclats` donne les deux teintes de ce
+ * qui s'en échappe (le feu, puis son cœur presque blanc) : la lumière filtre
+ * de la même couleur sur l'accueil et pendant l'ouverture.
  *
- * Chaque palette décrit la matière sous la lumière : `face` dégradé vertical
- * de la caisse, `cote` le flanc droit dans l'ombre, `dessus` le couvercle
- * bombé, `bande` les ferrures, `lueur` ce qui sort du coffre ouvert, `gemme`
- * la pierre sertie sur le couvercle.
+ * Les images sont rendues par `tools/coffret/rendre-coffres.py`, fermées puis
+ * éveillées. L'intérieur n'existe pas : un coffre ne s'ouvre pas, il éclate.
  */
-export const METAUX_COFFRE = Object.freeze({
-  bronze: Object.freeze({
-    id: 'bronze',
-    nom: 'bois',
-    face: Object.freeze(['#bf8a4b', '#955b2d', '#70401e', '#3d210f']),
-    cote: Object.freeze(['#754320', '#321b0e']),
-    dessus: Object.freeze(['#d5a064', '#9d612f', '#70401d']),
-    bande: Object.freeze(['#877253', '#514332', '#2b211a']),
-    reflet: '#fff6e8',
-    lueur: Object.freeze(['#fff0d2', '#ff9d3c']),
-    gemme: Object.freeze(['#ffd08a', '#e07b2a', '#8a3f08']),
-  }),
-  argent: Object.freeze({
-    id: 'argent',
-    nom: 'argent',
-    face: Object.freeze(['#fdfeff', '#dfe9f4', '#9db0c6', '#5b6c81']),
-    cote: Object.freeze(['#7d8fa4', '#3f4c5c']),
-    dessus: Object.freeze(['#ffffff', '#e6eef7', '#a4b6c9']),
-    bande: Object.freeze(['#ffffff', '#c3d2e2', '#6d7f94']),
-    reflet: '#ffffff',
-    lueur: Object.freeze(['#f2f9ff', '#8fc4f0']),
-    gemme: Object.freeze(['#d8f4ff', '#5fb8e8', '#1f6d9e']),
-  }),
-  violet: Object.freeze({
-    id: 'violet',
-    nom: 'violet',
-    face: Object.freeze(['#d9c2ff', '#a878ec', '#7040c4', '#3d1f78']),
-    cote: Object.freeze(['#5a2fa8', '#2a1152']),
-    dessus: Object.freeze(['#efe4ff', '#bd93f5', '#7a49cc']),
-    bande: Object.freeze(['#f3ecff', '#b98cf0', '#4e2a92']),
-    reflet: '#fbf7ff',
-    lueur: Object.freeze(['#f0e2ff', '#b57bff']),
-    gemme: Object.freeze(['#ffd9f5', '#e879f9', '#86198f']),
-  }),
-  or: Object.freeze({
-    id: 'or',
-    nom: 'or',
-    face: Object.freeze(['#fff6c4', '#f7c944', '#c08c14', '#7a5205']),
-    cote: Object.freeze(['#9c6b0e', '#543703']),
-    dessus: Object.freeze(['#fffbcf', '#ffd75e', '#b8830f']),
-    bande: Object.freeze(['#fff8d8', '#dfa524', '#7d5406']),
-    reflet: '#fffdf0',
-    lueur: Object.freeze(['#fff6cf', '#ffc23c']),
-    gemme: Object.freeze(['#ffd2d2', '#e8434a', '#8c1220']),
-  }),
+export const COFFRES_PEINTS = Object.freeze({
+  bronze: Object.freeze({ eclats: Object.freeze(['#ff9d3c', '#fff0d2']) }),
+  argent: Object.freeze({ eclats: Object.freeze(['#5aa8ff', '#e6f3ff']) }),
+  or: Object.freeze({ eclats: Object.freeze(['#ffb84a', '#fff1c9']) }),
+  royal: Object.freeze({ eclats: Object.freeze(['#3fc8ff', '#e2f9ff']) }),
+  legende: Object.freeze({ eclats: Object.freeze(['#b060ff', '#f3e2ff']) }),
 });
 
 /**
@@ -111,9 +72,10 @@ export function metalPourGain(montant) {
   return 'bronze';
 }
 
-/** La palette d'un métal (`bronze` par défaut si l'identifiant est inconnu). */
-export function paletteCoffre(metal) {
-  return METAUX_COFFRE[metal] ?? METAUX_COFFRE.bronze;
+/** Le coffre peint d'un métal ou d'un genre (`bronze` s'il est inconnu). */
+export function coffrePeint(genre) {
+  const id = genre === METAL_SEMAINE ? 'legende' : COFFRES_PEINTS[genre] ? genre : 'bronze';
+  return { id, ferme: `coffres/coffre-${id}.webp`, eveille: `coffres/coffre-${id}-eveille.webp`, eclats: COFFRES_PEINTS[id].eclats };
 }
 
 /** Les trois libellés, pour les lecteurs d'écran et les infobulles. */
@@ -132,27 +94,4 @@ const LIBELLES_COFFRE = Object.freeze({
  */
 export function libelleCoffre(montant, metalForce = null) {
   return LIBELLES_COFFRE[metalForce ?? metalPourGain(montant)];
-}
-
-/**
- * La matière d'un coffre, en variables CSS.
- *
- * Le cube est construit en 3D CSS (six faces réelles) et non plus peint dans
- * un SVG : les dégradés vivent donc dans la feuille de style. Pour garder une
- * seule source de vérité — ce fichier — le composant injecte la palette en
- * variables sur le coffre, et le CSS n'a plus qu'à les consommer.
- */
-export function variablesCoffre(metal) {
-  const p = paletteCoffre(metal);
-  const vars = {
-    '--coffre-reflet': p.reflet,
-  };
-  const groupes = {
-    face: p.face, cote: p.cote, dessus: p.dessus,
-    bande: p.bande, lueur: p.lueur, gemme: p.gemme,
-  };
-  for (const [nom, couleurs] of Object.entries(groupes)) {
-    couleurs.forEach((couleur, i) => { vars[`--coffre-${nom}-${i}`] = couleur; });
-  }
-  return vars;
 }

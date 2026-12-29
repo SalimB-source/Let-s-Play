@@ -119,6 +119,343 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 28 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Les pages officielles de Nintendo
+  // (ygd2eLVMoAo), de l'ENC (EIYvYV0Jl0o) et de Samsung (4LTI-rGQ5cU) intègrent
+  // des vidéos YouTube, et le teaser de Bridgerton est hébergé sur Tudum, mais
+  // aucune chaîne n'a pu être contrôlée (oEmbed refusé) le 28.12.2026 : aucun
+  // identifiant non vérifié n'est intégré.
+  "nintendo-today-mise-a-jour-5-0-24-decembre": {
+    label: "NINTENDO TODAY! · VERSION 5.0", meta: "NINTENDO · APPLICATION MOBILE",
+    pending: "Note interne : la page de Nintendo intègre une vidéo (ygd2eLVMoAo) dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Nintendo.",
+  },
+  "esports/roblox-rivals-esports-nations-cup-2027": {
+    label: "RIVALS · ESPORTS NATIONS CUP", meta: "ESPORTS FOUNDATION · ROBLOX",
+    pending: "Note interne : l’annonce de l’ENC intègre une vidéo (EIYvYV0Jl0o) dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de l’Esports Nations Cup.",
+  },
+  "cinema/bridgerton-saison-5-13-mai-2027": {
+    label: "BRIDGERTON · SAISON 5", meta: "NETFLIX · SHONDALAND",
+    pending: "Note interne : le teaser est hébergé sur Tudum ; aucun identifiant YouTube n’a pu être contrôlé (oEmbed) pour cette édition.",
+    credit: "Photo officielle de Netflix.",
+  },
+  "tech/samsung-first-look-2027-ces-4-janvier": {
+    label: "SAMSUNG · THE FIRST LOOK 2027", meta: "SAMSUNG · CES 2027",
+    pending: "Note interne : le communiqué de Samsung intègre le teaser (4LTI-rGQ5cU), dont la chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Samsung.",
+  },
+  // ---- Édition du 27 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le dossier de Xbox Wire et l'annonce de
+  // StarLadder n'intègrent pas de vidéo YouTube. Des bandes-annonces de
+  // Mission: Cross 2 et une vidéo liée par la NASA (L_ii2GABPao) sont en ligne,
+  // mais leurs chaînes n'ont pas pu être contrôlées (oEmbed refusé) le
+  // 27.12.2026 : aucun identifiant non vérifié n'est intégré.
+  "xbox-creations-joueurs-impossibles-22-decembre": {
+    label: "XBOX · CRÉATIONS DES JOUEURS", meta: "XBOX WIRE · 25 ANS",
+    pending: "Note interne : le dossier de Xbox Wire du 22 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Visuel officiel publié sur Xbox Wire.",
+  },
+  "esports/starseries-21-chine-1-5-million-23-decembre": {
+    label: "STARLADDER · STARSERIES 21", meta: "STARLADDER · CS2",
+    pending: "Note interne : l’annonce de StarLadder du 23 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Visuel officiel de StarLadder.",
+  },
+  "cinema/mission-cross-2-netflix-25-decembre": {
+    label: "MISSION: CROSS 2 · NETFLIX", meta: "NETFLIX · ACTION CORÉENNE",
+    pending: "Note interne : des bandes-annonces sont en ligne sur YouTube, mais leurs chaînes n’ont pas pu être contrôlées (oEmbed) pour cette édition.",
+    credit: "Photo officielle de Netflix.",
+  },
+  "tech/curiosity-record-mission-mars-23-decembre": {
+    label: "CURIOSITY · 5 112 SOLS", meta: "NASA · JPL",
+    pending: "Note interne : la page de la NASA n’intègre pas de lecteur, et la chaîne de la vidéo liée n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Photo officielle de la NASA.",
+  },
+  // ---- Édition du 26 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le billet de Xbox Wire intègre une vidéo
+  // (E5MXu04zfPE) et une bande-annonce de The Trust est en ligne (xVjpzd-fsJU),
+  // mais leurs chaînes YouTube n'ont pas pu être contrôlées (oEmbed refusé) le
+  // 26.12.2026 : aucun identifiant non vérifié n'est intégré. Les pages de
+  // l'IESF et le billet de la NASA du 23 décembre n'intègrent pas de vidéo.
+  "starward-collaboration-nanoha-exceeds-24-decembre": {
+    label: "STARWARD · NANOHA EXCEEDS", meta: "XBOX WIRE · ID@XBOX",
+    pending: "Note interne : le billet de Xbox Wire intègre une vidéo YouTube, mais sa chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel publié sur Xbox Wire.",
+  },
+  "esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    label: "IESF · WEC26", meta: "IESF · BANTEN",
+    pending: "Note interne : les pages officielles du WEC26 lues pour cette édition n’intègrent pas de vidéo YouTube identifiable.",
+    credit: "Visuel officiel de l’IESF.",
+  },
+  "cinema/the-trust-idris-elba-netflix-26-decembre": {
+    label: "THE TRUST · NETFLIX", meta: "NETFLIX · DOCUMENTAIRE",
+    pending: "Note interne : une bande-annonce est en ligne sur YouTube, mais sa chaîne n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Netflix.",
+  },
+  "tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    label: "ARTEMIS III · SLS", meta: "NASA · ARTEMIS",
+    pending: "Note interne : le billet de la NASA du 23 décembre n’intègre pas de vidéo YouTube.",
+    credit: "Photo officielle de la NASA.",
+  },
+  // ---- Édition du 25 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Le communiqué de Nintendo et le
+  // communiqué du KIC 2026 n'intègrent pas de vidéo. La page de NBCUniversal
+  // intègre la bande-annonce officielle de Werwulf (cmjpadVj-Vk) et une
+  // featurette (EIel3XrdEpQ), mais leur chaîne YouTube n'a pas pu être
+  // contrôlée (oEmbed refusé) le 25.12.2026 : aucun identifiant non vérifié
+  // n'est intégré. La NASA a diffusé la sortie sur sa propre plateforme.
+  "nintendo-pux-filiale-1er-avril-2027": {
+    label: "NINTENDO · PUX", meta: "NINTENDO · COMMUNIQUÉ",
+    pending: "Note interne : le communiqué de Nintendo du 24 décembre est un texte sans vidéo.",
+    credit: "Visuel officiel de Nintendo.",
+  },
+  "esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    label: "HONOR OF KINGS · KIC 2026", meta: "HONOR OF KINGS · JAKARTA",
+    pending: "Note interne : le communiqué du 22 décembre n’intègre pas de vidéo, et les chaînes YouTube n’ont pas pu être contrôlées (oEmbed) pour cette édition.",
+    credit: "Visuel officiel d’Honor of Kings.",
+  },
+  "cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    label: "WERWULF · ROBERT EGGERS", meta: "FOCUS FEATURES · NBCUNIVERSAL",
+    pending: "Note interne : la page de NBCUniversal intègre la bande-annonce officielle et une featurette, mais leur chaîne YouTube n’a pas pu être contrôlée (oEmbed) pour cette édition.",
+    credit: "Visuel officiel de Focus Features.",
+  },
+  "tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    label: "ISS · SORTIE SPATIALE", meta: "NASA · STATION SPATIALE",
+    pending: "Note interne : les billets de la NASA du 24 décembre n’intègrent pas de vidéo YouTube ; la sortie a été diffusée sur la plateforme de la NASA.",
+    credit: "Photo officielle de la NASA.",
+  },
+  // ---- Actus esports ajoutées le 24 décembre 2026 --------------------------
+  // Notes internes (jamais affichées) : aucune des pages officielles lues
+  // n'intègre de vidéo YouTube identifiable, et les chaînes n'ont pas pu être
+  // contrôlées (oEmbed) le 24.12.2026.
+  "esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    label: "VCT · SAISON 2026", meta: "RIOT GAMES · VALORANT ESPORTS",
+    pending: "Note interne : la lettre de Riot du 18 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel de Riot Games.",
+  },
+  "esports/iem-beijing-2027-counter-strike-15-decembre": {
+    label: "IEM BEIJING 2027", meta: "ESL · COUNTER-STRIKE 2",
+    pending: "Note interne : l’annonce d’ESL du 15 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel d’ESL.",
+  },
+  "esports/vct-americas-kickoff-2027-14-decembre": {
+    label: "VCT AMERICAS · KICKOFF 2027", meta: "RIOT GAMES · SÃO PAULO",
+    pending: "Note interne : l’annonce de Riot du 14 décembre n’intègre pas de vidéo.",
+    credit: "Visuel officiel de Riot Games.",
+  },
+  "esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    label: "RLCS · CLUB KICK-OFF", meta: "ROCKET LEAGUE · LONDRES",
+    pending: "Note interne : aucune vidéo de la finale vérifiée pour l’instant.",
+    credit: "Visuel officiel de Psyonix.",
+  },
+  // ---- Édition du 24 décembre 2026 -----------------------------------------
+  // Aucune des quatre pages officielles (blog de PlatinumGames, billet de
+  // Nintendo, annonce de The Walt Disney Company, page de mission de SpaceX)
+  // n'intègre de vidéo YouTube, et le contrôle des chaînes (oEmbed) n'a pas pu
+  // être effectué le 24.12.2026 pendant l'édition automatique. SpaceX diffuse
+  // ses vols sur sa propre plateforme. Chaque entrée dit l'absence plutôt
+  // qu'un identifiant non vérifié.
+  "platinumgames-project-gg-en-pause-23-decembre": {
+    label: "PLATINUMGAMES · PROJECT G.G.",
+    meta: "PLATINUMGAMES · BLOG OFFICIEL",
+    pending: "Le billet de PlatinumGames du 23 décembre est une table ronde écrite, illustrée de photos, sans vidéo officielle. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Photo officielle de la table ronde publiée sur le blog de PlatinumGames. Aucun lecteur vidéo n’est intégré.",
+  },
+  "nintendo-switch-2-demos-gratuites-fetes-2026": {
+    label: "SWITCH 2 · DÉMOS GRATUITES",
+    meta: "NINTENDO · ESHOP",
+    pending: "Le billet de Nintendo du 21 décembre est une liste écrite et illustrée, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel de Nintendo issu du billet sur les démos et jeux gratuits. Aucun lecteur vidéo n’est intégré.",
+  },
+  "cinema/avengers-doomsday-un-milliard-six-jours": {
+    label: "AVENGERS · DOOMSDAY",
+    meta: "THE WALT DISNEY COMPANY · UN MILLIARD",
+    pending: "L’annonce de The Walt Disney Company du 22 décembre est un texte illustré, sans vidéo intégrée, et le contrôle des chaînes YouTube n’a pas pu être fait pour cette édition. Aucune bande-annonce non vérifiée n’est présentée comme officielle.",
+    credit: "Image officielle de l’annonce de The Walt Disney Company. Aucun lecteur vidéo n’est intégré.",
+  },
+  "tech/spacex-starship-flight-16-recuperation-complete": {
+    label: "STARSHIP · VOL 16",
+    meta: "SPACEX · STARBASE",
+    pending: "SpaceX a retransmis le vol 16 sur sa propre plateforme de diffusion en direct, et aucune chaîne YouTube officielle n’a pu être contrôlée pour cette édition. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Image officielle de SpaceX issue de la page de la mission. Aucun lecteur vidéo n’est intégré.",
+  },
+  // ---- Édition du 23 décembre 2026 -----------------------------------------
+  // Trois pages officielles (Capcom et Gameplay Group International sur le
+  // PlayStation Blog, The Walt Disney Company) mentionnent ou intègrent une
+  // vidéo, mais le contrôle de la chaîne YouTube (oEmbed) n'a pas pu être
+  // effectué le 23.12.2026 : accès à YouTube refusé ou limité pendant
+  // l'édition automatique. Plutôt qu'un identifiant non vérifié, chaque entrée
+  // dit l'absence. Le billet de la NASA n'a pas de vidéo dédiée.
+  "resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    label: "RE REQUIEM · ECHOES OF SPENCER",
+    meta: "CAPCOM · PLAYSTATION BLOG",
+    pending: "Capcom évoque un trailer récent dans son billet du 22 décembre, mais sa chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucune vidéo n’est intégrée plutôt qu’une vidéo non vérifiée.",
+    credit: "Visuel officiel de Capcom sur le PlayStation Blog. Aucun lecteur vidéo n’est intégré.",
+  },
+  "avatar-legends-fighting-game-tagah-patch-5-0": {
+    label: "AVATAR LEGENDS · TAGAH",
+    meta: "GAMEPLAY GROUP INTERNATIONAL · PATCH 5.0",
+    pending: "Le billet du PlayStation Blog du 21 décembre contient des vidéos de Tagah et du patch 5.0, mais leur chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucun clip non vérifié n’est présenté comme officiel.",
+    credit: "Visuel officiel de l’annonce sur le PlayStation Blog. Aucun lecteur vidéo n’est intégré.",
+  },
+  "cinema/avengers-doomsday-record-box-office-20-decembre": {
+    label: "AVENGERS · DOOMSDAY",
+    meta: "THE WALT DISNEY COMPANY · BOX-OFFICE",
+    pending: "La page de The Walt Disney Company contient une vidéo, mais sa chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucune bande-annonce non vérifiée n’est présentée comme officielle.",
+    credit: "Visuel officiel de l’annonce de The Walt Disney Company. Aucun lecteur vidéo n’est intégré.",
+  },
+  "tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    label: "VOYAGER 1 · RETOUR DES DONNÉES",
+    meta: "NASA · JPL",
+    pending: "La NASA a publié la nouvelle le 22 décembre dans un billet écrit, illustré d’une vue d’artiste, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Vue d’artiste de la NASA issue du blog officiel de la mission Voyager. Aucun lecteur vidéo n’est intégré.",
+  },
+  // ---- Édition du 22 décembre 2026 -----------------------------------------
+  // Trois vidéos publiées par des chaînes officielles, contrôlées le
+  // 22.12.2026 : PlayStation (vitrine des mods intégrée par GSC Game World),
+  // XBOX (épisode de l'Official Xbox Podcast) et la chaîne officielle ONE PIECE
+  // (teaser de God Valley). Microsoft publie un billet écrit sans vidéo :
+  // l'absence est dite, sans lecteur inventé.
+  "cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    label: "THE LEGEND OF ZELDA · LE FILM",
+    meta: "NINTENDO OF AMERICA · NINTENDO DIRECT",
+    credit: "Trailer officiel publié par Nintendo of America le 22 décembre 2026, après le Nintendo Direct consacré au film. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "nij2SeF120M", kind: "trailer",
+      title: "The Legend of Zelda – Official Trailer",
+      channel: "Nintendo of America",
+      note: "Premier trailer officiel du film en prises de vues réelles réalisé par Wes Ball, dévoilé lors du Nintendo Direct du 22 décembre 2026. Sortie mondiale en salles le 30 avril 2027.",
+      verified: "22.12.2026",
+    }],
+  },
+  "stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    label: "S.T.A.L.K.E.R. 2 · MODS PS5",
+    meta: "PLAYSTATION · GSC GAME WORLD",
+    credit: "Vidéo publiée par la chaîne officielle PlayStation et intégrée par GSC Game World à son annonce du 21 décembre 2026. Montage réalisé par Mozi, membre de la communauté : pas des images de notre rédaction.",
+    items: [{
+      id: "VRMTEPDWgBE", kind: "presentation",
+      title: "S.T.A.L.K.E.R. 2: Heart of Chornobyl - PS5 Mods Community Spotlight | PS5 Games",
+      channel: "PlayStation",
+      note: "Vitrine des mods disponibles sur PS5, publiée par PlayStation et intégrée au billet de GSC Game World. Le montage est signé par un membre de la communauté, Mozi.",
+      verified: "22.12.2026",
+    }],
+  },
+  "xbox-bilan-2026-experience-console-21-decembre": {
+    label: "XBOX · BILAN CONSOLE 2026",
+    meta: "XBOX · OFFICIAL XBOX PODCAST",
+    credit: "Épisode de l’Official Xbox Podcast publié par la chaîne officielle Xbox et lié par Xbox Wire le 21 décembre 2026. En anglais.",
+    items: [{
+      id: "UeJmKV8v2Lw", kind: "presentation",
+      title: "2026 XBOX Console Experience Wrap Up | Official XBOX Podcast",
+      channel: "XBOX",
+      note: "Épisode d’environ quinze minutes : Josh Stein et Jason Beaumont reviennent sur les fonctions de l’interface Xbox livrées en 2026. Aucune nouvelle fonction n’y est annoncée.",
+      verified: "22.12.2026",
+    }],
+  },
+  "cinema/one-piece-film-god-valley-6-aout-2027": {
+    label: "ONE PIECE · GOD VALLEY",
+    meta: "TOEI ANIMATION · ANNONCE DU 21 DÉCEMBRE",
+    credit: "Teaser officiel publié par la chaîne officielle ONE PIECE et intégré au site du film et à l’annonce de Toei. ©Eiichiro Oda/2027 « One Piece » Production Committee. En japonais.",
+    items: [{
+      id: "cywJXkBtHMY", kind: "teaser",
+      title: "【FILM GOD VALLEY】特報 Teaser Trailer／2027年8月6日（金）公開",
+      channel: "ONE PIECE公式YouTubeチャンネル",
+      note: "Teaser officiel dévoilé à la Jump Festa 2027 : Roger, Garp et Rocks apparaissent en rafale, puis des croquis d’Eiichiro Oda. Il annonce la sortie japonaise du 6 août 2027.",
+      verified: "22.12.2026",
+    }],
+  },
+  "tech/windows-11-insider-build-28120-braille-21-decembre": {
+    label: "WINDOWS 11 · BUILD 28120",
+    meta: "MICROSOFT · WINDOWS INSIDER",
+    pending: "Microsoft a publié la build 28120.3816 le 21 décembre avec un billet écrit et des captures, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Capture officielle du billet Windows Insider. Aucun lecteur vidéo n’est intégré.",
+  },
+  // ---- Édition du 21 décembre 2026 -----------------------------------------
+  // Trois des quatre sujets ont une vidéo publiée par leur chaîne officielle,
+  // contrôlée sur YouTube (oEmbed) le 21.12.2026 : l'animé « Beneath Promeus's
+  // Embrace » et le Special Broadcast de la version 4.0 pour Kuro Games, la
+  // bande-annonce de The Deep pour Redbeet Interactive, le trailer du
+  // documentaire pour Netflix. Seul le billet d'Anthropic n'en a pas : son
+  // absence est dite dans l'article, sans inventer de lecteur.
+  "wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    label: "WUTHERING WAVES · 4.0",
+    meta: "KURO GAMES · VERSION 4.0",
+    credit: "Bande-annonce animée et présentation officielles de la version 4.0, publiées par la chaîne Wuthering Waves (Kuro Games). Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "cChHhTZMWlI", kind: "trailer",
+      title: "Beneath Promeus's Embrace",
+      channel: "Wuthering Waves",
+      note: "Animé officiel de 1 min 44 publié le 18 novembre 2026 : la New Federation, ses drones de surveillance, les sept Résonateurs annoncés et Anna, la Résonatrice de la version 4.0.",
+      verified: "21.12.2026",
+    }, {
+      id: "Kb8wSnPD7FE", kind: "presentation",
+      title: "Wuthering Waves Version 4.0 Preview Special Broadcast",
+      channel: "Wuthering Waves",
+      note: "Présentation officielle du 11 décembre 2026 : le titre « Homebound, Into Twilight, Scars and All », les bannières d'Anna et Lucielle, le Strider Mechsuit et les récompenses de connexion.",
+      verified: "21.12.2026",
+    }],
+  },
+  "raft-the-deep-expansion-2027": {
+    label: "RAFT · THE DEEP",
+    meta: "REDBEET INTERACTIVE · STEAM",
+    credit: "Bande-annonce officielle de The Deep, publiée par Redbeet Interactive le 18 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "v_J1i9PC65k", kind: "trailer",
+      title: "Raft: The Deep - Expansion Reveal Trailer",
+      channel: "Redbeet Interactive",
+      note: "Bande-annonce officielle de 33 secondes : une cloche de plongée, une cité engloutie, une ferme aquatique et des créatures sous-marines. Elle ne donne ni date exacte, ni prix, ni plateforme.",
+      verified: "21.12.2026",
+    }],
+  },
+  "cinema/untold-one-giant-upset-netflix-21-decembre": {
+    label: "ONE GIANT UPSET · NETFLIX",
+    meta: "NETFLIX TUDUM · DOCUMENTAIRE",
+    credit: "Bande-annonce officielle du documentaire, publiée par Netflix le 3 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "z2GG7kWp5P8", kind: "trailer",
+      title: "Untold: One Giant Upset | Official Trailer | Netflix",
+      channel: "Netflix",
+      note: "Bande-annonce officielle parue le 3 décembre 2026 : Eli Manning, Michael Strahan, Tom Coughlin, David Tyree et Tom Brady racontent la saison 2007 des Giants et le Super Bowl XLII.",
+      verified: "21.12.2026",
+    }],
+  },
+  "tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    label: "ANTHROPIC · GARDE-FOUS IA",
+    meta: "ANTHROPIC · BILLET DE POLITIQUE",
+    pending: "Anthropic a publié le 18 décembre un billet de politique signé Sam McCandlish, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel repris de l’annonce officielle Anthropic du 18 décembre 2026. Aucun lecteur vidéo n’est intégré.",
+  },
+  // ---- Édition du 20 décembre 2026 -----------------------------------------
+  // Aucun des quatre sujets n'a de vidéo officielle vérifiée sur une chaîne
+  // YouTube officielle à la date de publication : le calendrier Xbox Wire et
+  // le billet Bethesda sont des annonces écrites, la bande-annonce de Ray Gunn
+  // est hébergée par Netflix Tudum (sans upload YouTube officiel contrôlé), et
+  // Meta a publié un billet de recherche sans vidéo dédiée. L'absence est donc
+  // dite dans chaque article, sans inventer de lecteur.
+  "xbox-sorties-21-25-decembre-neuf-jeux": {
+    label: "XBOX · SORTIES DU 21 AU 25",
+    meta: "XBOX WIRE · CALENDRIER",
+    pending: "Xbox Wire a publié le 18 décembre son calendrier des sorties du 21 au 25 décembre, sans bande-annonce dédiée à cette semaine. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel Xbox Wire. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+  },
+  "game-pass-bethesda-dlc-17-decembre": {
+    label: "GAME PASS · DLC BETHESDA",
+    meta: "XBOX WIRE · 17 DÉCEMBRE",
+    pending: "Xbox Wire a annoncé le 17 décembre l’arrivée de six DLC Bethesda dans Game Pass, sans publier de bande-annonce consacrée à ce lot. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel Xbox Wire. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+  },
+  "cinema/ray-gunn-netflix-disponible-18-decembre": {
+    label: "RAY GUNN · NETFLIX",
+    meta: "NETFLIX TUDUM · BANDE-ANNONCE",
+    pending: "Netflix Tudum héberge la bande-annonce officielle sur sa page du film. Nous n’avons pas vérifié d’upload correspondant sur une chaîne YouTube officielle Netflix ; la vidéo est donc accessible depuis le lien source, sans lecteur YouTube tiers.",
+    credit: "Visuel de presse officiel Netflix Tudum. Voir la bande-annonce sur la page source liée dans l’article.",
+  },
+  "tech/meta-muse-glimmer-1-5-18-decembre": {
+    label: "MUSE GLIMMER 1.5 · META",
+    meta: "META · BILLET DE RECHERCHE",
+    pending: "Meta a publié le 18 décembre un billet de recherche et le package muse-inference, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel repris de l’annonce officielle Meta du 18 décembre 2026. Aucun lecteur vidéo n’est intégré.",
+  },
   // ---- Édition du 17 décembre 2026 -----------------------------------------
   "nioh-3-bloody-insurrection-sortie-17-decembre": {
     label: "NIOH 3 · BLOODY INSURRECTION",
@@ -1551,27 +1888,6 @@ export const articleTrailers = {
     ],
     credit: 'Vidéos officielles : Netflix et Netflix Anime, sur YouTube — ©LUCKY LAND COMMUNICATIONS / SHUEISHA / JOJO’s Animation SBR Project.',
   },
-  'cinema/dune-messiah-trailer': {
-    label: 'DUNE, TROISIÈME CHAPITRE', meta: 'WARNER BROS · LEGENDARY',
-    items: [
-      {
-        id: 'NdvqHc56lE0', kind: 'trailer', title: 'Dune: Part Three | Official Trailer', channel: 'Warner Bros.', verified: '28.09.2026',
-        note: 'Mise à jour du 28.09.2026 : Warner Bros. a depuis publié la bande-annonce officielle, sous le titre Dune: Part Three et avec une sortie annoncée au 18 décembre 2026 — l’article ci-dessous, écrit le 26.09, faisait état d’une révélation « en fin d’année ».',
-      },
-    ],
-    credit: 'Vidéo officielle : Warner Bros. Pictures / Legendary Pictures, sur YouTube.',
-  },
-  'cinema/last-of-us-saison-3': {
-    label: 'THE LAST OF US', meta: 'HBO MAX · SAISONS 1 ET 2',
-    items: [
-      {
-        id: '_zHPsmXCjB0', kind: 'trailer', title: 'The Last of Us Season 2 | Official Trailer | Max', channel: 'HBO Max', verified: '28.09.2026',
-        note: 'À titre d’illustration : la saison 3 vient d’être commandée et n’a pas encore de bande-annonce.',
-      },
-      { id: 'uLtkt8BonwM', kind: 'trailer', title: 'The Last of Us | Official Trailer | Max', channel: 'HBO Max', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : HBO Max, sur YouTube.',
-  },
   'cinema/marvel-doctor-doom': {
     label: 'AVENGERS: DOOMSDAY', meta: 'MARVEL STUDIOS · MCU',
     items: [
@@ -1580,14 +1896,6 @@ export const articleTrailers = {
     ],
     credit: 'Vidéos officielles : Marvel Entertainment, sur YouTube.',
   },
-  'cinema/stranger-things-saison-5': {
-    label: 'STRANGER THINGS', meta: 'NETFLIX · SAISON FINALE',
-    items: [
-      { id: 'PssKpzB0Ah0', kind: 'trailer', title: 'Stranger Things 5 | Official Trailer | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-      { id: 'iKZyYdwS3Wg', kind: 'teaser', title: 'Stranger Things 5 | Official Teaser | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : Netflix, sur YouTube.',
-  },
   'cinema/joker-folie-a-deux': {
     label: 'FOLIE À DEUX', meta: 'WARNER BROS · TODD PHILLIPS',
     items: [
@@ -1595,25 +1903,6 @@ export const articleTrailers = {
       { id: 'xy8aJw1vYHo', kind: 'teaser', title: 'Joker: Folie à Deux | Official Teaser Trailer', channel: 'Warner Bros.', verified: '28.09.2026' },
     ],
     credit: 'Vidéos officielles : Warner Bros. Pictures, sur YouTube.',
-  },
-  'cinema/house-of-dragon-saison-3': {
-    label: 'HOUSE OF THE DRAGON', meta: 'HBO MAX · SAISON 3',
-    items: [
-      { id: 'i6w7O1kwuBk', kind: 'teaser', title: 'House of the Dragon Season 3 | Official Teaser | HBO Max', channel: 'HBO Max', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéo officielle : HBO Max, sur YouTube.',
-  },
-  'cinema/blade-reboot': {
-    label: 'BLADE', meta: 'MARVEL STUDIOS · MAHERSHALA ALI',
-    pending: 'Aucune bande-annonce officielle : Marvel Studios n’a encore rien publié pour le Blade de Mahershala Ali, toujours sans réalisateur confirmé ni date de sortie. Les « trailers » en circulation sont des montages de fans, y compris ceux présentés comme officiels — ils ne sont pas relayés ici.',
-  },
-  'cinema/arcane-saison-2': {
-    label: 'ARCANE', meta: 'NETFLIX · RIOT GAMES',
-    items: [
-      { id: 'ysqiEC6bLUI', kind: 'trailer', title: 'Arcane: Season 2 | Official Trailer | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-      { id: 'AEbfiLaOdJA', kind: 'teaser', title: 'Arcane: Season 2 | Official Teaser | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : Netflix, sur YouTube — animation Fortiche pour Riot Games.',
   },
 
   // ---- Fournée du 03-04.10.2026 -------------------------------------------
@@ -2417,7 +2706,7 @@ const articleKeyOf = (routeOrKey) =>
  * vidéo de l'article (« BANDE-ANNONCE », « TEASER »…), ou null si l'article
  * n'a aucune vidéo officielle à proposer.
  *
- * @param {string} routeOrKey route de la carte (ex. `/news/cinema/blade-reboot`)
+ * @param {string} routeOrKey route de la carte (ex. `/news/cinema/marvel-doctor-doom`)
  *   ou identifiant d'article
  */
 export function trailerFlagLabel(routeOrKey, media) {

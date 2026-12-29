@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './quiz.css';
+import './live/live.css';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useAchievements } from '../achievements/AchievementContext';
@@ -12,6 +13,7 @@ import {
 import { readLocalBest, formatBest } from './quizApi';
 import { isQuizFinished, levelsDone } from './quizProgress';
 import { useQuizProgress } from './useQuizProgress';
+import { liveCopy } from './live/liveCopy';
 import { bestDayRun, dailyQuizFor, survivalQuestionPool } from './engine';
 
 const SURVIVAL_QUESTION_COUNT = survivalQuestionPool(quizzes).length;
@@ -79,6 +81,8 @@ export default function QuizzesPage() {
     filterCategories: { ...FALLBACK.filterCategories, ...((t.quiz || {}).filterCategories || {}) },
   };
 
+  const live = liveCopy(lang);
+
   // Horloge simulée « ?at= » partagée avec les comptes à rebours du site.
   const [now, setNow] = useState(() => new Date(Date.now() + clockOffset()));
   useEffect(() => {
@@ -119,6 +123,24 @@ export default function QuizzesPage() {
         <div className="section-label"><span>{copy.label}</span><span>LET’S PLAY</span></div>
         <h1>{copy.titleA}<br /><em>{copy.titleB}</em></h1>
         <p className="quiz-intro">{copy.intro}</p>
+      </section>
+
+      <section className="wrap">
+        <Link className="ql-banner" to="/quizz/direct">
+          <div>
+            <p className="eyebrow"><span className="live-dot" /> {live.eyebrow}</p>
+            <h2>{live.bannerTitle}</h2>
+            <p>{live.bannerText}</p>
+            <span className="ql-banner-meta">
+              <span className="quiz-chip">1–20 {live.players}</span>
+              <span className="quiz-chip">5–15 {live.countLabel}</span>
+            </span>
+            <span className="arrow-link">{live.bannerCta} <Arrow /></span>
+          </div>
+          <span className="ql-banner-media" aria-hidden="true">
+            {['🎮', '🎬', '⚽', '🎵', '🍥', '🌍'].map((emoji) => <span key={emoji}>{emoji}</span>)}
+          </span>
+        </Link>
       </section>
 
       {daily && (

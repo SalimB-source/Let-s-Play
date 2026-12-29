@@ -948,7 +948,7 @@
 
 .rpg-terrain-mana-choice {
   position: absolute;
-  z-index: 48;
+  z-index: 60;
   display: grid;
   justify-items: center;
   gap: 7px;
@@ -1225,13 +1225,13 @@
     0 10px 26px rgba(0, 0, 0, .6);
 }
 
-/* Effet activé en recharge : la peinture s'éteint, comme un sort dépensé.
-   Seule l'illustration grise — le cadre, les pierres d'effets et les chiffres
+/* Effet activé en recharge : la peinture s'assombrit, comme un sort dépensé.
+   Seule l'illustration change — le cadre, les pierres d'effets et les chiffres
    ATQ/DÉF restent lisibles, et le givre d'une créature gelée continue de se
    voir par-dessus (`.rpg-card__frost`). On ne grise pas l'image si la créature
    est encore prête à attaquer : l'activation recharge, mais la carte reste jouable. */
 .rpg-card.is-activation-epuisee:not(.is-pret) .rpg-card__img {
-  filter: grayscale(.92) brightness(.6);
+  filter: brightness(.8) saturate(.9);
 }
 
 .rpg-card.is-down {
@@ -1244,13 +1244,30 @@
 }
 
 /* Cinématiques de cartes : bond vers la cible, esquive, impact, lueur de soin. */
-.rpg-card--equipe.fx-lunge { animation: card-lunge-team .55s ease; }
-.rpg-card--ennemi.fx-lunge { animation: card-lunge-foe .55s ease; }
+.rpg-card--equipe.fx-lunge { animation: card-lunge-team .46s linear both; }
+.rpg-card--ennemi.fx-lunge { animation: card-lunge-foe .46s linear both; }
 .rpg-card--equipe.fx-dodge { animation: card-dodge-team .72s cubic-bezier(.2, .8, .25, 1) both; }
 .rpg-card--ennemi.fx-dodge { animation: card-dodge-foe .72s cubic-bezier(.2, .8, .25, 1) both; }
 
-@keyframes card-lunge-team { 40% { translate: 0 -52px; } }
-@keyframes card-lunge-foe { 40% { translate: 0 52px; } }
+/* Le bond reste un geste à peine visible (une dizaine de pixels) : la carte
+   se ramasse un instant, pique vers sa cible, puis revient se poser.
+   La direction vient de `--rpg-bond-x/y`, posés par la page avec le vecteur
+   attaquant → cible (créature visée ou plaque du sorcier). Sans eux, le geste
+   part droit devant de 10 px. Ni `rotate` (réservé à l'inclinaison de la
+   table), ni `filter` (qui porte l'état épuisé de la carte), ni propriété de
+   mise en page. */
+@keyframes card-lunge-team {
+  0% { animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  18% { translate: calc(var(--rpg-bond-x, 0px) * -.3) calc(var(--rpg-bond-y, -10px) * -.3); scale: .99; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  42% { translate: var(--rpg-bond-x, 0px) var(--rpg-bond-y, -10px); scale: 1.025; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+  72% { translate: calc(var(--rpg-bond-x, 0px) * -.08) calc(var(--rpg-bond-y, -10px) * -.08); scale: .997; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+}
+@keyframes card-lunge-foe {
+  0% { animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  18% { translate: calc(var(--rpg-bond-x, 0px) * -.3) calc(var(--rpg-bond-y, 10px) * -.3); scale: .99; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  42% { translate: var(--rpg-bond-x, 0px) var(--rpg-bond-y, 10px); scale: 1.025; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+  72% { translate: calc(var(--rpg-bond-x, 0px) * -.08) calc(var(--rpg-bond-y, 10px) * -.08); scale: .997; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+}
 @keyframes card-dodge-team {
   0%, 100% { translate: 0 0; scale: 1; }
   20% { translate: 0 2px; scale: .99; }
@@ -1304,11 +1321,17 @@
    de lévitation d'une créature avec Envol, comme l'arrivée et le bond — une
    seule `animation` par élément, et c'est la règle la plus spécifique puis la
    plus basse dans la feuille qui l'emporte. */
-.rpg-card.fx-hit { animation: rpg-hit .45s steps(2, start); }
+.rpg-card.fx-hit { animation: rpg-hit .45s cubic-bezier(.2, .7, .3, 1) both; }
 
+/* Un éclair blanc franc à l'impact, la carte se tasse sous le choc, rougit,
+   puis reprend sa taille avec un rebond amorti — plus de clignotement. */
 @keyframes rpg-hit {
-  25%, 75% { filter: brightness(2.8) saturate(0); opacity: .35; }
-  50% { opacity: 1; }
+  0% { filter: brightness(3.2) saturate(0) contrast(1.25); scale: 1.03; }
+  10% { filter: brightness(2.3) saturate(.2); scale: .93; }
+  30% { filter: brightness(1.1) sepia(.6) saturate(2.8) hue-rotate(-42deg) drop-shadow(0 0 12px rgba(255, 58, 38, .8)); scale: .965; }
+  58% { filter: sepia(.15) saturate(1.3) hue-rotate(-12deg) drop-shadow(0 0 6px rgba(255, 58, 38, .4)); scale: 1.012; }
+  80% { filter: drop-shadow(0 0 2px rgba(255, 58, 38, .15)); scale: .998; }
+  100% { filter: none; scale: 1; }
 }
 
 /* Blessures de blocage et Attaque ciblée : secousse courte sur la carte qui
@@ -1316,17 +1339,21 @@
    L'illustration du fantôme reprend la secousse en cas de coup mortel. */
 .rpg-card.fx-combat-impact { animation: rpg-combat-impact .56s cubic-bezier(.24, .7, .28, 1) both; }
 .rpg-card-destruction-fx.is-impact-combat > img { animation: rpg-combat-impact .56s cubic-bezier(.24, .7, .28, 1) both; }
+/* Choc franc puis oscillation qui s'éteint d'elle-même (amplitude divisée à
+   chaque aller-retour). Pas de `rotate` : il écraserait l'inclinaison de la
+   carte posée sur la table le temps de la secousse. */
 @keyframes rpg-combat-impact {
-  0%, 100% { translate: 0 0; rotate: 0deg; scale: 1; filter: none; }
-  16% { translate: -5px 2px; rotate: -2deg; scale: .96; filter: brightness(1.65); }
-  31% { translate: 5px -2px; rotate: 1.8deg; scale: 1.015; filter: brightness(1.15); }
-  46% { translate: -3px 1px; rotate: -1.3deg; scale: .99; }
-  62% { translate: 2px -1px; rotate: .7deg; }
-  78% { translate: -1px 0; rotate: -.3deg; }
+  0% { translate: 0 0; scale: 1; filter: none; }
+  7% { translate: -7px 3px; scale: .935; filter: brightness(2.2) contrast(1.15) saturate(.35) drop-shadow(0 0 14px rgba(255, 86, 56, .9)); }
+  20% { translate: 6px -2px; scale: 1.025; filter: brightness(1.4) drop-shadow(0 0 11px rgba(255, 86, 56, .7)); }
+  34% { translate: -3.5px 1px; scale: .99; filter: brightness(1.14) drop-shadow(0 0 7px rgba(240, 110, 70, .5)); }
+  50% { translate: 2px 0; scale: 1.006; filter: drop-shadow(0 0 4px rgba(240, 110, 70, .3)); }
+  68% { translate: -1px 0; scale: 1; filter: none; }
+  100% { translate: 0 0; scale: 1; filter: none; }
 }
 
 /* La secousse de la créature que l'Éclair du marteau vient de toucher. Elle
-   part en même temps que le calque de foudre (`.rpg-eclair-marteau`) : la
+   part en même temps que le calque de foudre (`.rpg-tonnerre`) : la
    carte reste immobile avant la frappe, encaisse l'impact à
    28 % — là où le tonnerre craque — puis convulse en petits sursauts qui
    s'amortissent pendant que les arcs s'éteignent. `translate`, `rotate` et
@@ -1350,20 +1377,19 @@
 
 @keyframes rpg-glow { 30% { filter: drop-shadow(0 0 16px #ffd619) brightness(1.6); } }
 
-/* Lors d'une évolution, la carte quitte nettement son emplacement. Le recto
-   conserve l'ancienne peinture ; après le demi-tour, le verso révèle l'art du
-   nouveau niveau. Le bouton entier monte et se repose pendant que le plan des
-   deux faces pivote en 3D : stats et repères sont masqués le temps du rituel. */
+/* Lors d'une évolution, la carte reste à sa place sur la table : une ligne de
+   lumière la remonte et révèle l'art du nouveau niveau, puis « NIVEAU n »
+   s'affiche. Halo, lumière et poussière d'or sont dessinés par
+   `rpgEvolutionCanvas.js`. La durée (1,3 s) est celle de DUREE_EVOLUTION_MS. */
 .rpg-card.fx-evolution {
   z-index: 200 !important;
   overflow: visible !important;
   pointer-events: none;
   background: #09080a !important;
-  border-color: #ffe59a !important;
-  box-shadow: 0 0 26px rgba(255, 208, 104, .72), inset 0 0 18px rgba(0, 0, 0, .55) !important;
   opacity: 1 !important;
-  animation: rpg-evolution-levee calc(2s * var(--rpg-anim-scale, 1)) cubic-bezier(.18, .8, .22, 1) both;
-  will-change: translate, scale, filter;
+  transform-origin: 50% 50%;
+  /* Prioritaire sur les pulsations d'état (portée, cible…) le temps du rituel. */
+  animation: rpg-evolution-levee calc(1.3s * var(--rpg-anim-scale, 1)) ease-in-out both !important;
 }
 .rpg-card.fx-evolution > :not(.rpg-card__evolution-fx) { visibility: hidden; }
 .rpg-card__evolution-fx {
@@ -1375,25 +1401,18 @@
   overflow: visible;
   border-radius: inherit;
   pointer-events: none;
+  /* Horloge des deux canevas (halo, ligne de lumière, poussière). */
+  animation: rpg-evolution-horloge calc(1.3s * var(--rpg-anim-scale, 1)) linear both;
 }
-.rpg-card__evolution-fx::before,
-.rpg-card__evolution-fx::after {
-  content: '';
+@keyframes rpg-evolution-horloge { from { opacity: 1; } to { opacity: 1; } }
+/* Les canevas débordent de la carte ; leurs bords sont fondus. */
+.rpg-card__evolution-toile {
   position: absolute;
-  inset: 3px;
-  border-radius: inherit;
+  display: block;
+  pointer-events: none;
 }
-.rpg-card__evolution-fx::before {
-  z-index: 0;
-  border: 2px solid rgba(255, 230, 145, .95);
-  box-shadow: inset 0 0 24px rgba(255, 205, 82, .72), 0 0 24px rgba(255, 196, 71, .95);
-  animation: rpg-evolution-couronne 2s cubic-bezier(.15, .7, .25, 1) both;
-}
-.rpg-card__evolution-fx::after {
-  z-index: 2;
-  background: radial-gradient(ellipse at 50% 48%, rgba(255, 241, 183, .88), rgba(255, 194, 72, .32) 25%, transparent 70%);
-  animation: rpg-evolution-eclat .8s ease-out both;
-}
+.rpg-card__evolution-toile--arriere { z-index: 0; }
+.rpg-card__evolution-toile--avant { z-index: 3; }
 .rpg-card__evolution-card {
   position: absolute;
   z-index: 1;
@@ -1406,20 +1425,9 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: 2px solid #ffe59a;
   border-radius: inherit;
   background: #09080a;
-  box-shadow: 0 0 18px rgba(255, 208, 104, .55), inset 0 0 16px rgba(0, 0, 0, .45);
   opacity: 1;
-  will-change: opacity;
-}
-.rpg-card__evolution-face::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border: 1px solid rgba(255, 244, 205, .68);
-  border-radius: inherit;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, .35);
 }
 .rpg-card__evolution-face > img {
   position: absolute;
@@ -1428,131 +1436,65 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  image-rendering: high-quality;
-  transform: scale(1.015);
 }
 .rpg-card__evolution-face--recto {
-  z-index: 1;
-  animation: rpg-evolution-face-ancienne calc(2s * var(--rpg-anim-scale, 1)) ease-in-out both;
+  z-index: 2;
+  /* L'ancienne forme s'efface de bas en haut sous la ligne de lumière
+     dessinée sur le canevas avant (même loi : positionFront). La lisière du
+     masque est toujours couverte par cette ligne. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 45%, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000 0 45%, transparent 55%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: rpg-evolution-face-ancienne calc(1.3s * var(--rpg-anim-scale, 1)) linear both;
 }
 .rpg-card__evolution-face--verso {
-  z-index: 2;
-  opacity: 0;
-  animation: rpg-evolution-face-nouvelle calc(2s * var(--rpg-anim-scale, 1)) ease-in-out both;
+  z-index: 1;
+  opacity: 1;
+  animation: rpg-evolution-face-nouvelle calc(1.3s * var(--rpg-anim-scale, 1)) ease-out both;
 }
 .rpg-card__evolution-fx > strong {
   position: relative;
   z-index: 4;
-  padding: 7px 12px;
-  border: 1px solid #ffe59a;
-  background: linear-gradient(110deg, rgba(31, 20, 9, .96), rgba(105, 65, 20, .94), rgba(31, 20, 9, .96));
-  box-shadow: 0 0 20px rgba(255, 208, 104, .8), inset 0 0 12px rgba(255, 218, 132, .18);
-  color: #fff2c6;
-  font: 900 clamp(10px, 8cqw, 14px)/1 var(--mono, monospace);
-  letter-spacing: .12em;
-  text-shadow: 0 0 10px rgba(255, 211, 104, .85);
+  align-self: end;
+  margin-bottom: 12%;
+  color: #fff4d2;
+  font: 900 clamp(11px, 11cqw, 17px)/1 var(--font-gaming, 'Orbitron', sans-serif);
+  letter-spacing: .08em;
+  text-shadow: 0 1px 0 #6b3d0a, 0 0 3px #000, 0 2px 6px #000, 0 0 12px rgba(255, 170, 60, .8);
   white-space: nowrap;
-  animation: rpg-evolution-niveau .95s cubic-bezier(.16, .8, .25, 1) both;
+  animation: rpg-evolution-niveau calc(1.3s * var(--rpg-anim-scale, 1)) ease-out both;
 }
-.rpg-card__evolution-fx > i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 3;
-  width: 3px;
-  height: 16px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fff7d6, #ffc44d 70%, transparent);
-  filter: drop-shadow(0 0 5px #ffd06b);
-  transform-origin: 50% 100%;
-  animation: rpg-evolution-etincelle 1s ease-out both;
-}
-.rpg-card__evolution-fx > i:nth-of-type(1) { --rpg-evolution-angle: 0deg; }
-.rpg-card__evolution-fx > i:nth-of-type(2) { --rpg-evolution-angle: 90deg; animation-delay: 45ms; }
-.rpg-card__evolution-fx > i:nth-of-type(3) { --rpg-evolution-angle: 180deg; animation-delay: 90ms; }
-.rpg-card__evolution-fx > i:nth-of-type(4) { --rpg-evolution-angle: 270deg; animation-delay: 135ms; }
 @keyframes rpg-evolution-levee {
-  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
-  8% { translate: 0 4px 0; scale: .97; }
-  20% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
-  72% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
-  82% { translate: 0 -70px 140px; scale: 1.52; }
-  88% { translate: 0 7px 0; scale: .94; filter: drop-shadow(0 0 30px rgba(255, 222, 143, .95)) brightness(1.45); }
-  93% { translate: 0 -5px 24px; scale: 1.035; filter: drop-shadow(0 0 18px rgba(255, 208, 104, .8)); }
+  0%, 100% { translate: 0 0; scale: 1; }
+  /* Un seul souffle : la carte gonfle à peine quand sa nouvelle forme paraît. */
+  50% { translate: 0 -3px; scale: 1.04; }
 }
-/* La carte passe au premier plan. Le reste du plateau perd légèrement sa netteté,
-   puis encaisse le choc au moment où la carte revient sur son emplacement. */
-.card-table:has(.rpg-card.fx-evolution) {
-  perspective: 1100px;
-  animation: rpg-evolution-plateau-impact calc(360ms * var(--rpg-anim-scale, 1)) ease-out calc(1.76s * var(--rpg-anim-scale, 1)) both;
-}
-.card-table:has(.rpg-card.fx-evolution)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  background: rgba(5, 8, 14, .12);
-  backdrop-filter: blur(2.2px);
-  -webkit-backdrop-filter: blur(2.2px);
-}
-.card-row:has(.rpg-card.fx-evolution) {
-  z-index: 101;
-  transform-style: preserve-3d;
-}
-.card-row:has(.rpg-card.fx-evolution) > :not(:has(.rpg-card.fx-evolution)) {
-  filter: blur(2px);
-  opacity: .72;
-}
-.rpg-card.fx-evolution {
-  transform-style: preserve-3d;
-  transform-origin: 50% 50%;
-}
-@keyframes rpg-evolution-plateau-impact {
-  0%, 100% { translate: 0 0; }
-  18% { translate: -3px 1px; }
-  38% { translate: 3px -1px; }
-  58% { translate: -2px 1px; }
-  78% { translate: 1px 0; }
-}
+/* La carte passe au-dessus de ses voisines ; le reste du plateau ne bouge pas. */
+.card-row:has(.rpg-card.fx-evolution) { z-index: 101; }
 @keyframes rpg-evolution-face-ancienne {
-  0%, 43% { opacity: 1; }
-  54%, 100% { opacity: 0; }
+  0%, 18% { -webkit-mask-position: 0 0%; mask-position: 0 0%; opacity: 1; }
+  50% { -webkit-mask-position: 0 100%; mask-position: 0 100%; opacity: 1; }
+  52%, 100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; opacity: 0; }
 }
 @keyframes rpg-evolution-face-nouvelle {
-  0%, 43% { opacity: 0; }
-  54%, 100% { opacity: 1; }
-}
-@keyframes rpg-evolution-couronne {
-  0% { opacity: 0; transform: scale(.72); }
-  20% { opacity: .82; transform: scale(1); }
-  76% { opacity: .48; transform: scale(1.02); }
-  88% { opacity: 1; transform: scale(1.16); }
-  100% { opacity: 0; transform: scale(1.58); }
-}
-@keyframes rpg-evolution-eclat {
-  0% { opacity: 0; }
-  16% { opacity: 1; }
-  55% { opacity: .48; }
-  100% { opacity: 0; }
+  0%, 18% { opacity: 1; filter: brightness(1.35); }
+  50% { opacity: 1; filter: brightness(1.35); }
+  80%, 100% { opacity: 1; filter: none; }
 }
 @keyframes rpg-evolution-niveau {
-  0% { opacity: 0; transform: translateY(18px) scale(.72); }
-  18% { opacity: 1; transform: translateY(-3px) scale(1.08); }
-  32%, 72% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-10px) scale(.96); }
-}
-@keyframes rpg-evolution-etincelle {
-  0% { opacity: 0; transform: rotate(var(--rpg-evolution-angle)) translateY(-2px) scaleY(.2); }
-  22% { opacity: 1; transform: rotate(var(--rpg-evolution-angle)) translateY(-22px) scaleY(1); }
-  100% { opacity: 0; transform: rotate(var(--rpg-evolution-angle)) translateY(-38px) scaleY(.35); }
+  0%, 44% { opacity: 0; transform: translateY(8px); }
+  56%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
 }
 .rpg-battle.is-reduced .rpg-card__evolution-fx { display: none; }
-.rpg-battle.is-reduced .rpg-card.fx-evolution { animation: none; translate: 0 0; scale: 1; filter: none; }
+.rpg-battle.is-reduced .rpg-card.fx-evolution { animation: none !important; translate: 0 0; scale: 1; filter: none; }
 .rpg-battle.is-reduced .rpg-card__evolution-card { animation: none; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-card__evolution-fx { display: none; }
-  .rpg-card.fx-evolution { animation: none; translate: 0 0; scale: 1; filter: none; }
+  .rpg-card.fx-evolution { animation: none !important; translate: 0 0; scale: 1; filter: none; }
   .rpg-card__evolution-card { animation: none; transform: none; }
 }
 
@@ -1564,20 +1506,29 @@
   top: 16%;
   width: auto;
   text-align: center;
-  font: 700 24px/1 "Courier New", monospace;
-  color: #fff;
-  text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000;
-  animation: rpg-popfloat 1s ease forwards;
+  font: 900 25px/1 var(--font-gaming, 'Orbitron', sans-serif);
+  letter-spacing: .02em;
+  color: #fff3ea;
+  text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 0 0 14px rgba(255, 64, 40, .85);
+  animation: rpg-popfloat 1s linear forwards;
   z-index: 30;
   pointer-events: none;
 }
 
-.rpg-card .rpg-pop--heal { color: #7cfc9a; }
+.rpg-card .rpg-pop--heal {
+  color: #7cfc9a;
+  text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 0 0 14px rgba(80, 255, 140, .7);
+}
 
+/* Le chiffre jaillit (grossi puis rebond), tient un instant pour être lu,
+   puis s'élève en s'effaçant. */
 @keyframes rpg-popfloat {
-  from { opacity: 0; translate: 0 -6px; }
-  15% { opacity: 1; }
-  to { opacity: 0; translate: 0 -64px; }
+  0% { opacity: 0; translate: 0 4px; scale: .3; animation-timing-function: cubic-bezier(.2, .9, .3, 1.2); }
+  12% { opacity: 1; translate: 0 -10px; scale: 1.4; animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
+  24% { opacity: 1; translate: 0 -14px; scale: .94; animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
+  34% { opacity: 1; translate: 0 -16px; scale: 1.04; animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  62% { opacity: 1; translate: 0 -30px; scale: 1; animation-timing-function: cubic-bezier(.4, 0, 1, 1); }
+  100% { opacity: 0; translate: 0 -60px; scale: .88; }
 }
 
 /* ── La main : demi-cartes glissées sous le bord de l'écran, comme tenues ── */
@@ -2839,24 +2790,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 0 4px rgba(8, 24, 26, .9), 0 0 24px rgba(91, 240, 218, .72), 0 12px 28px rgba(0, 0, 0, .72);
   animation: rpg-target-pulse 1.2s ease-in-out infinite alternate;
 }
-/* La pulsation cyan habituelle éclaire la carte via `filter: brightness(...)`.
-   Au repos, une créature engagée reste grise même si elle est ciblable. Au
-   survol, elle reprend la pulsation colorée comme les autres cartes. */
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable {
-  animation-name: rpg-target-pulse-engage;
-}
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:focus-visible {
-  animation-name: rpg-target-pulse;
-}
-@media (hover: hover) and (pointer: fine) {
-  .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:hover {
-    animation-name: rpg-target-pulse;
-  }
-}
-@keyframes rpg-target-pulse-engage {
-  from { filter: grayscale(1) brightness(.72); }
-  to { filter: grayscale(1) brightness(.84); }
-}
 
 .rpg-card.is-protege::after {
   content: '◇';
@@ -2974,7 +2907,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-combat-window__foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .rpg-combat-window__foot p { flex: 1 1 220px; }
 
-/* Les terrains dégagés restent jouables pour payer une magie rapide en réponse. */
+/* Les terrains dégagés restent jouables pour payer un sort de réponse. */
 .rpg-hand-dock.is-open { transform: translateY(0); }
 /* Le « masque autour de la main » a disparu : plus de marge latérale, plus de
    recadrage — la rangée prend toute la largeur de la table, du bord gauche au
@@ -3130,23 +3063,23 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #1c1006;
 }
 .card-table--plateau-erg-du-sahara {
-  background-color: #a8804f;
+  background-color: #7d6345;
 }
 .card-table--plateau-caravane-de-gourara {
-  background-color: #a8764f;
+  background-color: #6e4634;
 }
 .card-table--plateau-place-du-souk {
-  background-color: #bd8059;
+  background-color: #45434a;
 }
 .card-table--plateau-ruines-de-tipaza {
   background-color: #9d9179;
 }
 .card-table--plateau-village-viking {
-  background-color: #b5b0ad;
+  background-color: #7d7f83;
 }
 .card-table--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .card-table--plateau-cour-de-l-empereur {
-  background-color: #5c594f;
+  background-color: #363d45;
 }
 .card-table--plateau-cour-de-l-empereur::before {
   content: '';
@@ -3159,14 +3092,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   transform: scale(1);
 }
+.card-table--plateau-plaines-de-yotei { background-color: #5b4a30; }
 .card-table--plateau-desert-de-verre {
-  background-color: #9aa48a;
+  background-color: #2c4a44;
 }
 .card-table--plateau-abysses-phosphorescentes {
-  background-color: #adc1b8;
+  background-color: #2c4a50;
 }
 .card-table--plateau-iles-celestes {
-  background-color: #50636b;
+  background-color: #24404c;
 }
 /* Les deux terrains des Ténèbres : le calcaire en plein soleil de la Nécropole
    et l'albâtre chaud de la salle du trône du Palais. */
@@ -3174,20 +3108,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-color: #cbb389;
 }
 .card-table--plateau-palais-du-pharaon {
-  background-color: #d9c4a0;
+  background-color: #172126;
 }
 .card-table--plateau-navire-pirate {
-  background-color: #9b6c3e;
+  background-color: #5c4028;
 }
 /* La clairière des neuf nuits : la neige bleuie par la nuit, sous les pierres
    levées du Cercle des corbeaux. */
 .card-table--plateau-cercle-des-corbeaux {
   background-color: #33405c;
 }
-/* La chambre de verre du sablier retourné : l'albâtre chaud du dallage, sous
-   les trois sables de la tour terminale. */
+/* La chambre du sablier retourné : l'ardoise violacée du dallage. */
 .card-table--plateau-sablier-renverse {
-  background-color: #6b5a72;
+  background-color: #45434c;
 }
 
 /* ── La conquête : deux peintures, une frontière mobile ────────────────────
@@ -3208,10 +3141,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    éclats volaient encore — les deux gestes se mélangeaient. Le filet doré
    s'efface au même instant, pour que la frontière bouge encore visible. */
 .card-table--decoupee[data-eclat-actif] {
-  transition-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 1900ms)) * var(--rpg-anim-scale, 1));
+  transition-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 2200ms)) * var(--rpg-anim-scale, 1));
 }
 .card-table[data-eclat-actif] .rpg-plateau-lisere {
-  transition-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 1900ms)) * var(--rpg-anim-scale, 1));
+  transition-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 2200ms)) * var(--rpg-anim-scale, 1));
 }
 /* Le double agrandi du sanctuaire ne doit pas dépasser les territoires. */
 .card-table--decoupee.card-table--plateau-cour-de-l-empereur::before { content: none; }
@@ -3230,19 +3163,20 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--joueur { background-position: center; }
 .rpg-plateau-moitie--plateau-cour-du-fleau { background-color: #211b1a; }
 .rpg-plateau-moitie--plateau-table-des-heures { background-color: #1c1006; }
-.rpg-plateau-moitie--plateau-erg-du-sahara { background-color: #a8804f; }
-.rpg-plateau-moitie--plateau-caravane-de-gourara { background-color: #a8764f; }
-.rpg-plateau-moitie--plateau-place-du-souk { background-color: #bd8059; }
+.rpg-plateau-moitie--plateau-erg-du-sahara { background-color: #7d6345; }
+.rpg-plateau-moitie--plateau-caravane-de-gourara { background-color: #6e4634; }
+.rpg-plateau-moitie--plateau-place-du-souk { background-color: #45434a; }
 .rpg-plateau-moitie--plateau-ruines-de-tipaza { background-color: #9d9179; }
-.rpg-plateau-moitie--plateau-village-viking { background-color: #b5b0ad; }
+.rpg-plateau-moitie--plateau-village-viking { background-color: #7d7f83; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }
-.rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #5c594f; }
-.rpg-plateau-moitie--plateau-desert-de-verre { background-color: #9aa48a; }
-.rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #adc1b8; }
-.rpg-plateau-moitie--plateau-iles-celestes { background-color: #50636b; }
+.rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #363d45; }
+.rpg-plateau-moitie--plateau-plaines-de-yotei { background-color: #5b4a30; }
+.rpg-plateau-moitie--plateau-desert-de-verre { background-color: #2c4a44; }
+.rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #2c4a50; }
+.rpg-plateau-moitie--plateau-iles-celestes { background-color: #24404c; }
 .rpg-plateau-moitie--plateau-necropole-des-dalles { background-color: #cbb389; }
-.rpg-plateau-moitie--plateau-palais-du-pharaon { background-color: #d9c4a0; }
-.rpg-plateau-moitie--plateau-navire-pirate { background-color: #9b6c3e; }
+.rpg-plateau-moitie--plateau-palais-du-pharaon { background-color: #172126; }
+.rpg-plateau-moitie--plateau-navire-pirate { background-color: #5c4028; }
 
 /* La découpe reste franche : un filet doré, fin et lumineux, suit la frontière
    sans recouvrir les illustrations ni gêner les cartes. */
@@ -3558,115 +3492,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 0 2px rgba(241, 206, 127, .78), 0 7px 16px rgba(0, 0, 0, .48);
 }
 .rpg-card-pile.is-clickable:focus-visible { box-shadow: 0 0 0 3px rgba(255, 236, 171, .95), 0 7px 16px rgba(0, 0, 0, .48); }
-/* Cimetière : inventaire et fiche partagent le même écrin, en duel comme en
-   Conquête. Seuls la liste et le détail défilent ; les filtres restent visibles. */
-.rpg-card-peek.rpg-graveyard-carousel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-}
-.rpg-graveyard-carousel__content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-  width: min(1000px, 100%);
-  height: min(720px, calc(100vh - 24px));
-  height: min(720px, calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))));
-  min-height: 0;
-  padding: clamp(16px, 2vw, 24px);
-  border: 1px solid #9e8052;
-  border-radius: 14px;
-  color: #f4eadb;
-  background: radial-gradient(ellipse at 25% 0%, #79533138, transparent 49%), linear-gradient(155deg, #261d27, #151219 72%);
-  box-shadow: 0 22px 75px #000c, inset 0 0 0 1px #ead1a018;
-}
-.rpg-graveyard-carousel__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex: none; }
-.rpg-graveyard-carousel__heading-copy { min-width: 0; }
-.rpg-graveyard-carousel__eyebrow { display: flex; align-items: center; gap: 8px; color: #d9bd82; font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
-.rpg-graveyard-carousel__eyebrow > span { color: #f0cc84; font-size: 14px; }
-.rpg-graveyard-carousel__heading h2 { margin: 4px 0; color: #fff3d9; font: 700 clamp(21px, 2.5vw, 27px)/1.15 Georgia, serif; }
-.rpg-graveyard-carousel__heading strong { display: block; color: #c9bba9; font: 400 12px/1.4 system-ui, sans-serif; }
-.rpg-graveyard-carousel__close { flex: none; width: 40px; height: 40px; border: 1px solid #8a755b; border-radius: 7px; background: #2b222b; color: #fff0d7; font: 25px/1 system-ui, sans-serif; cursor: pointer; }
-.rpg-graveyard-carousel__close:hover { background: #48343a; }
-.rpg-graveyard-carousel__filters { display: flex; flex: none; flex-wrap: wrap; gap: 7px; }
-.rpg-graveyard-carousel__filters button { min-height: 36px; padding: 7px 14px; border: 1px solid #695b50; border-radius: 6px; color: #e8dece; background: #29232c; font: 700 12px/1.2 system-ui, sans-serif; cursor: pointer; }
-.rpg-graveyard-carousel__filters button:hover { border-color: #c6a772; background: #3b2d32; }
-.rpg-graveyard-carousel__filters button[aria-pressed="true"] { color: #261b14; background: #d5b274; border-color: #efce92; }
-.rpg-graveyard-carousel__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 300px); gap: 16px; min-height: 0; flex: 1 1 auto; }
-.rpg-graveyard-carousel__collection { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.rpg-graveyard-carousel__collection-heading { display: flex; justify-content: space-between; gap: 8px; flex: none; padding: 0 4px 7px; color: #c5af8c; font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-.rpg-graveyard-carousel__collection-heading span:last-child { color: #a99d8e; font-weight: 500; text-align: right; }
-.rpg-graveyard-carousel__cards { display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; scrollbar-color: #a88758 #241d26; scrollbar-width: thin; }
-.rpg-graveyard-carousel__item { min-width: 0; }
-.rpg-graveyard-carousel__card-button { position: relative; display: block; box-sizing: border-box; width: 100%; padding: 5px; border: 1px solid #66554e; border-radius: var(--rpg-card-radius-sm, 4px); background: #2b232c; color: #f2e8d7; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
-.rpg-graveyard-carousel__card-button:hover { border-color: #c9aa74; background: #392a30; }
-.rpg-graveyard-carousel__card-button[aria-pressed="true"] { border-color: #efce91; background: #4a3734; box-shadow: inset 0 0 0 1px #d6ad70; }
-.rpg-graveyard-carousel__selection-mark { display: none; position: absolute; z-index: 8; bottom: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; place-items: center; background: #f4d18b; color: #211713; font: 800 13px/1 system-ui, sans-serif; box-shadow: 0 2px 5px #0008; }
-.rpg-graveyard-carousel__card-button[aria-pressed="true"] .rpg-graveyard-carousel__selection-mark { display: grid; }
-.rpg-graveyard-carousel__card-button[aria-pressed="true"] .rpg-graveyard-carousel__name { padding-bottom: 24px; }
-.rpg-graveyard-carousel__name { display: block; padding: 8px 3px 4px; font: 700 12px/1.3 system-ui, sans-serif; overflow-wrap: anywhere; }
-.rpg-graveyard-carousel__details { box-sizing: border-box; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px; border: 1px solid #69564b; border-radius: 10px; background: linear-gradient(155deg, #34272d, #1b1820 70%); font: 14px/1.5 system-ui, sans-serif; scrollbar-color: #a88758 #241d26; scrollbar-width: thin; }
-.rpg-graveyard-carousel__detail-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.rpg-graveyard-carousel__detail-heading > div { min-width: 0; }
-.rpg-graveyard-carousel__detail-art { display: block; position: relative; flex: 0 0 58px; height: 74px; overflow: hidden; border: 1px solid #aa8d64; border-radius: var(--rpg-card-radius-sm, 4px); background: linear-gradient(145deg, #594531, #24202a); }
-.rpg-graveyard-carousel__detail-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.rpg-graveyard-carousel__detail-eyebrow, .rpg-graveyard-carousel__rule-label { display: block; color: #d3b787; font: 700 10px/1.3 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-.rpg-graveyard-carousel__details h2 { margin: 5px 0; color: #fff0d8; font: 700 20px/1.15 Georgia, serif; overflow-wrap: anywhere; }
-.rpg-graveyard-carousel__type { margin: 0; color: #c9bba9; font: 12px/1.4 system-ui, sans-serif; }
-.rpg-graveyard-carousel__rule { margin-top: 17px; padding-top: 14px; border-top: 1px solid #caa67438; }
-.rpg-graveyard-carousel__rule p { margin: 8px 0 0; color: #e3d7c7; white-space: pre-line; overflow-wrap: anywhere; }
-.rpg-graveyard-carousel__choose { margin-top: 16px; }
-.rpg-graveyard-carousel__detail-empty { color: #c7bba9; }
-.rpg-graveyard-carousel__detail-empty > span { color: #d9bd82; font-size: 20px; }
-.rpg-graveyard-carousel__detail-empty p { margin: 8px 0 0; }
-.rpg-graveyard-carousel__empty { grid-column: 1 / -1; margin: 0; padding: 18px; border: 1px dashed #695952; border-radius: 8px; color: #d6c9b8; font: 14px/1.4 system-ui, sans-serif; }
-.rpg-graveyard-carousel__empty span { color: #d9bd82; margin-right: 5px; }
-.rpg-graveyard-carousel :is(.rpg-graveyard-carousel__close, .rpg-graveyard-carousel__filters button, .rpg-graveyard-carousel__card-button, .rpg-graveyard-carousel__choose):focus-visible { outline: 3px solid #ffde96; outline-offset: 2px; }
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview--graveyard { position: relative; inset: auto; display: block; width: 100%; max-height: none; overflow: visible; padding: 0; border: 0; background: transparent; box-shadow: none; pointer-events: none; animation: none; }
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview--graveyard .rpg-hover-card-preview__empile { width: 100%; }
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview--graveyard .rpg-hover-card-preview__face { --rpg-card-marker-size: 16px; border-width: 2px; border-radius: var(--rpg-card-radius-sm, 4px); }
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview--graveyard .rpg-hover-card-preview__details { display: none; }
-/* La fiche catalogue agrandit normalement les statistiques sur mobile. Les
-   vignettes du cimetière doivent au contraire les garder dans leur face. */
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview__face .rpg-card__foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
-.rpg-card-peek--catalogue.rpg-graveyard-carousel .rpg-graveyard-carousel__item .rpg-hover-card-preview__face :is(.rpg-card__stat--atk, .rpg-card__pt) { gap: 2px; min-width: 0; padding: 2px; border-width: 1px; border-radius: 4px; font-size: 10px; }
-
-@media (max-width: 600px) {
-  .rpg-graveyard-carousel__content { padding: 14px; gap: 11px; }
-  .rpg-graveyard-carousel__cards { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
-  .rpg-graveyard-carousel__details { padding: 12px; }
-  .rpg-graveyard-carousel__details h2 { font-size: 17px; }
-}
-@media (max-width: 600px) and (orientation: portrait) {
-  .rpg-graveyard-carousel__body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(100px, 34%); gap: 10px; }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .rpg-card-peek.rpg-graveyard-carousel { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .rpg-graveyard-carousel__content { height: calc(100vh - 16px); height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom))); padding: 9px 14px; gap: 7px; }
-  .rpg-graveyard-carousel__heading h2 { margin: 2px 0; font-size: 19px; }
-  .rpg-graveyard-carousel__heading strong { font-size: 11px; }
-  .rpg-graveyard-carousel__eyebrow { font-size: 10px; }
-  .rpg-graveyard-carousel__close { width: 36px; height: 36px; }
-  .rpg-graveyard-carousel__filters { gap: 5px; }
-  .rpg-graveyard-carousel__filters button { min-height: 30px; padding: 5px 11px; }
-  .rpg-graveyard-carousel__body { grid-template-columns: minmax(0, 1fr) minmax(155px, 34%); gap: 9px; }
-  .rpg-graveyard-carousel__collection-heading { padding-bottom: 3px; font-size: 10px; }
-  .rpg-graveyard-carousel__cards { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; }
-  .rpg-graveyard-carousel__details { padding: 9px; }
-  .rpg-graveyard-carousel__detail-art { flex-basis: 39px; height: 50px; }
-  .rpg-graveyard-carousel__details h2 { font-size: 16px; }
-  .rpg-graveyard-carousel__rule { margin-top: 8px; padding-top: 7px; }
-  .rpg-graveyard-carousel__rule p { margin-top: 5px; font-size: 12px; }
-  .rpg-graveyard-carousel__choose { margin-top: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rpg-graveyard-carousel__card-button { transition: none; }
-}
 /* Le dos gravé sert de fond ; le dégradé reste dessous, le temps que l'image
    arrive et pour les contextes qui ne définissent pas la variable. */
 .rpg-card-pile__card--back {
@@ -3676,15 +3501,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card-pile__card--back:first-child { transform: translate(-3px, -3px) rotate(-5deg); }
 .rpg-card-pile__card--back:nth-child(2) { transform: translate(-1px, -1px) rotate(-2deg); }
 .rpg-card-pile__card--top { transform: rotate(2deg); }
-.rpg-card-pile__card--top > img,
-.rpg-spell-played__art > img {
+.rpg-card-pile__card--top > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: inherit;
 }
-.rpg-card-pile--graveyard .rpg-card-pile__card--top { filter: saturate(.6) brightness(.82); }
 .rpg-card-pile b { margin-top: 1px; color: #ffebc3; font: 800 11px/1 var(--mono); }
 .rpg-card-pile small { color: rgba(244, 225, 190, .82); font: 700 10px/1.1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
 
@@ -4299,115 +4122,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-drop-indicator.is-over {
   display: none !important;
 }
-
-/* Magie jouée : une fiche compacte rectangulaire, pas un aperçu. Elle se pose
-   au **milieu du plateau**, quel que soit le lanceur : la carte en petit à
-   gauche, son texte à côté. Aucun voile, aucun flou — la table reste lisible
-   autour et le jeu continue. `pointer-events: none` : ni la pile ni les
-   fiches ne captent un geste.
-   Le conteneur est enfant direct de `.card-table` (plein cadre, contenu
-   centré, comme `.rpg-annonce-tour`) : le centre visé est donc bien celui de
-   la table, à tous les formats — accrochées aux `.rpg-card-piles` de leur
-   lanceur, les fiches vivaient aux coins, et au doigt elles disparaissaient
-   avec ces piles masquées (`rpg-mobile.css`). `z-index: 47` : devant les
-   cartes et les bandeaux de tour (46), sous le choix de mana (48), le voile
-   de fin de duel (49) et l'annonce de sort plein cadre (950) — ce qui prend
-   la scène ou attend un geste reste devant elle. Chaque camp garde sa fiche
-   et son minuteur : quand deux sorts partent dans la même seconde (un
-   contre, une réponse), les deux fiches s'empilent en colonne autour du
-   centre au lieu de se recouvrir au même point. */
-.rpg-spell-played-stack {
-  position: absolute;
-  z-index: 47;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-  pointer-events: none;
-}
-.rpg-spell-played {
-  flex: none;
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  width: min(360px, calc(100vw - 40px));
-  min-height: 86px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid rgba(114, 230, 208, .78);
-  border-radius: var(--rpg-card-radius-sm, 4px);
-  background: linear-gradient(120deg, rgba(13, 31, 32, .96), rgba(14, 17, 21, .95));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(91, 240, 218, .25), inset 0 1px rgba(255, 255, 255, .1);
-  color: #f4edda;
-  pointer-events: none;
-  animation: rpg-spell-arrival .28s ease-out both;
-}
-/* Contresort (joué par le joueur ou par le sorcier) : bordure dorée, pour qu'on
-   le reconnaisse d'un coup d'œil comme une réponse qui défait la carte visée.
-   Le rebond (`rpg-contresort-rebond`) remplace l'arrivée tranquille : la fiche
-   bondit depuis le camp du répondant, s'écrase au centre (squash), encaisse le
-   choc en arrière puis se stabilise. `--rebond` oriente le geste selon le camp
-   (1 = joueur, vers le haut ; -1 = sorcier, vers le bas). La fiche termine au
-   repos : son texte reste lisible pendant toute sa durée de vie (3,6 s). */
-.rpg-spell-played--contre {
-  --rebond: 1;
-  border-color: rgba(255, 206, 110, .9);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 196, 92, .28), inset 0 1px rgba(255, 255, 255, .1);
-  animation: rpg-contresort-rebond calc(.52s * var(--rpg-anim-scale, 1)) cubic-bezier(.35, .7, .3, 1) both;
-}
-/* Un contre du sorcier repart vers le bas, d'où venait sa réponse. */
-.rpg-spell-played--sorcier.rpg-spell-played--contre {
-  --rebond: -1;
-}
-/* Seconde vague d'un sort à écho (le Nuage de cendres) : bordure braise,
-   pour qu'on la reconnaisse comme le même sort qui retombe au tour suivant
-   de son lanceur — ni magie neuve (turquoise), ni contre (or). */
-.rpg-spell-played--vague {
-  border-color: rgba(255, 158, 100, .9);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 140, 80, .3), inset 0 1px rgba(255, 255, 255, .1);
-}
-/* Le sort du sorcier : même fiche, au même endroit — le milieu du plateau —,
-   même gabarit que celle du joueur, mais cerclée de rouge. Le rouge est celui
-   de l'adversaire partout dans le duel (sa plaque, la lueur de visée) : on
-   sait qui a lancé le sort sans lire une ligne, et le sur-titre le confirme
-   (« SORT DU SORCIER »). Le contre et la seconde vague gardent leur
-   sur-titre, mais l'anneau reste rouge — c'est le camp du lanceur qui parle
-   d'abord. La fiche du sorcier n'a plus son ancien gabarit réduit : il ne
-   tenait qu'à la place étroite sous ses piles, le centre de la table offre
-   aux deux camps la même fenêtre. */
-.rpg-spell-played--sorcier {
-  border-color: rgba(255, 118, 92, .92);
-  background: linear-gradient(120deg, rgba(38, 12, 12, .96), rgba(20, 10, 11, .95));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 84, 60, .32), inset 0 1px rgba(255, 255, 255, .1);
-}
-.rpg-spell-played--sorcier .rpg-spell-played__art {
-  border-color: #ff7a60;
-}
-.rpg-spell-played--sorcier .rpg-spell-played__eyebrow { color: #ff9d86; }
-.rpg-spell-played--sorcier.rpg-spell-played--contre .rpg-spell-played__eyebrow { color: #ffd27a; }
-.rpg-spell-played--sorcier .rpg-spell-played__details > strong { color: #ffd9c9; }
-.rpg-spell-played--sorcier .rpg-spell-played__details > p { color: rgba(255, 236, 228, .8); }
-.rpg-spell-played--sorcier .rpg-spell-played__target small { color: #ffb4a0; }
-.rpg-spell-played--sorcier .rpg-spell-played__target > img { border-color: rgba(255, 180, 160, .8); }
-.rpg-spell-played--sorcier .rpg-spell-played__target-mark { border-color: rgba(255, 180, 160, .7); color: #ffc0ad; }
-.rpg-spell-played__art {
-  position: relative;
-  display: block;
-  width: 58px;
-  height: 72px;
-  border: 2px solid #72e6d0;
-  border-radius: var(--rpg-card-radius-sm, 4px);
-  object-fit: cover;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .5);
-}
-.rpg-spell-played__details { display: grid; min-width: 0; gap: 2px; }
-.rpg-spell-played__eyebrow { color: #72e6d0; font: 800 10px/1.1 var(--display); letter-spacing: .18em; }
-.rpg-spell-played--contre .rpg-spell-played__eyebrow { color: #ffd27a; }
-.rpg-spell-played__details > strong { overflow: hidden; color: #ffe9a0; font: 700 15px/1.1 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
-.rpg-spell-played__details > p { display: -webkit-box; margin: 0; overflow: hidden; color: rgba(244, 237, 218, .82); font: 500 10px/1.25 Georgia, serif; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .rpg-spell-played__target { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 3px; }
 .rpg-spell-played__target > img { width: 22px; height: 28px; flex: none; border: 1px solid rgba(255, 230, 162, .8); border-radius: var(--rpg-card-radius-sm, 4px); object-fit: cover; }
 .rpg-spell-played__target-mark { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1px solid rgba(255, 230, 162, .7); border-radius: 50%; color: #ffe6a2; font-size: 16px; }
@@ -4544,27 +4258,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-btn--undo { border-color: rgba(234, 199, 128, .68); color: #f7e4b7; background: rgba(63, 43, 25, .72); }
 .rpg-btn--undo:hover { border-color: #ffe3a4; color: #fff2d5; background: rgba(108, 72, 35, .9); }
 
-@keyframes rpg-spell-arrival {
-  from { opacity: 0; translate: 0 -8px; scale: .96; }
-  to { opacity: 1; translate: 0 0; scale: 1; }
-}
 
 @media (max-width: 560px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-spell-played { grid-template-columns: 42px minmax(0, 1fr); gap: 7px; width: min(300px, calc(100vw - 24px)); min-height: 70px; padding: 6px 8px 6px 6px; }
-  .rpg-spell-played__art { width: 42px; height: 54px; }
-  .rpg-spell-played__details > strong { font-size: 12px; }
-  .rpg-spell-played__details > p { font-size: 10px; }
   .rpg-spell-played__target > img { width: 18px; height: 23px; }
   .rpg-spell-played__target-mark { width: 18px; height: 18px; font-size: 13px; }
   .rpg-spell-played__target b { font-size: 10px; }
   .rpg-btn--undo { font-size: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rpg-spell-played { animation: none; }
-  /* Le contresort ne rebondit pas : sa bordure dorée et son sur-titre
-     continuent à l'identifier, sans le geste. */
-  .rpg-spell-played--contre { animation: none; }
 }
 
 /* Les dimensions favorisent l’illustration full art et la lisibilité des repères de carte. */
@@ -5023,7 +4722,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    scène reste devant lui. */
 .rpg-annonce-tour {
   position: absolute;
-  z-index: 46;
+  z-index: 59;
   inset: 0;
   display: grid;
   place-content: center;
@@ -5076,7 +4775,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
      sur les cartes du joueur. Cette mesure suit aussi les écrans courts. */
   --rpg-annonce-action-remontee: clamp(18px, 3.5vh, 32px);
   position: absolute;
-  z-index: 46;
+  z-index: 59;
   inset: 0;
   display: grid;
   place-content: center;
@@ -5085,6 +4784,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   transform: translateY(calc(-1 * var(--rpg-annonce-action-remontee)));
   transition: transform 180ms ease;
 }
+/* Les textes du milieu restent devant les créatures en mouvement : fantômes de
+   destruction (55 à 58), montée de niveau (rangée à 101), carte adverse qui
+   vole vers la table (1600). La fin de duel (49) et l'annonce d'un sort (950)
+   restent devant eux. */
+.card-table:not([data-vainqueur]):has(.rpg-card.fx-evolution) > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 103; }
+.card-table:not([data-vainqueur]):has(> .rpg-card-flight) > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 1601; }
+.card-table[data-vainqueur] > :is(.rpg-annonce-tour, .rpg-annonce-action) { z-index: 46; }
 /* Au doigt, la séparation suit la piste du champ adverse, pas le centre
    géométrique de la table (les bandeaux et la main sont asymétriques). */
 .rpg-battle--touch .card-table > .rpg-annonce-action {
@@ -5230,6 +4936,26 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hover-card-preview__empile {
   position: relative;
   display: grid;
+  min-width: 0;
+}
+/* Le genre de créature se lit sous la carte, sans recouvrir la peinture,
+   les effets ni les statistiques. Les noms longs restent entiers. */
+.rpg-hover-card-preview__creature-type {
+  box-sizing: border-box;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(236, 214, 172, .38);
+  border-radius: 7px;
+  background: rgba(10, 9, 15, .94);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+  color: #f7dba9;
+  font: 600 13px/1.35 Georgia, serif;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rpg-hover-card-preview__prisonniere {
   border-color: rgba(127, 212, 200, .72);
@@ -5254,7 +4980,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
      repères y donne la plus grande pierre du jeu (plafond de 40 px). */
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   /* Les pierres d'effets de l'aperçu sont chevillées au bord de la face et en
      débordent de 45 % (`effet-icons.css`, « L'aperçu de carte ») : le rognage
      s'ouvre de 22 px, `clip` sans zone de défilement, et l'illustration reprend
@@ -5821,7 +5547,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
   /* Dimensionner le wrapper de la face : il garde sa largeur centrée sur
      petit écran sans modifier le gabarit de la carte. */
-  .rpg-card-peek--catalogue .rpg-hover-card-preview__empile { width: min(100%, 288px, 50dvh); }
+  .rpg-card-peek--catalogue .rpg-hover-card-preview__empile { width: min(100%, 288px, 42dvh); }
   .rpg-card-peek--catalogue .rpg-hover-card-preview__details { width: 100%; }
 }
 
@@ -5844,124 +5570,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card-peek--catalogue .rpg-hover-card-preview { animation: none; }
 }
 
-/* ── Le mulligan : la main de départ, en cartes 4:5 nues ─────────────────────
-   À l'ouverture du duel, le volet isole la table et montre la main de départ :
-   les cinq cartes, entières, toutes à l'écran — une rangée de cinq sur PC et en
-   paysage, deux lignes de trois puis deux en portrait tactile (`rpg-mobile.css`) ;
-   aucune ne défile, ni en largeur ni en hauteur. Chaque carte est la **face 4:5**
-   du jeu et rien d'autre : l'illustration plein cadre, le coût, les pierres d'effets et les
-   statistiques des créatures ou les bonus des armes, comme dans la main.
-   Aucun mot d'interface n'est imprimé dessus ; la fiche reste accessible par
-   les gestes de consultation du jeu. Ce
-   qui reste sur la carte, c'est la décision : l'illustration devient grise et
-   le cadre porte une lueur rouge pour une carte mise de côté. Pour que les
-   cinq tiennent, la largeur d'une carte se plafonne deux fois : par la hauteur
-   de la scène moins ce que la carte garde autour d'elle,
-   rapportée au 4:5 de la face, et par le cinquième de la largeur utile. Le
-   volet se mesure lui-même — `.rpg-mulligan__stage` est le conteneur des
-   requêtes de taille — donc ni la fenêtre ni des constantes en vh n'entrent
-   dans le calcul. On touche ce que l'on renvoie dans le paquet, on valide, et
-   l'on repioche autant. Derrière, la table est `inert` : rien ne se joue avant
-   la validation. Le volet reste sous l'écran de rotation (1200) et sous
-   l'aperçu au doigt (1250). */
-.rpg-mulligan {
-  position: fixed;
-  z-index: 1150;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: clamp(6px, 1.4vh, 18px);
-  /* Ce qu'une carte garde autour de sa face : son rembourrage, sa bordure et
-     les gouttières de la rangée. Réservé dans le calcul de la taille d'une
-     carte, il ne peut donc jamais la faire déborder. */
-  --rpg-mulligan-text: 18px;
-  /* Valeur de repli ; les présentations PC et tactile l'ajustent séparément. */
-  --rpg-mulligan-gap: clamp(4px, 1vh, 11px);
-}
-/* Sur PC, séparer les faces et les pierres qui débordent de leurs cadres.
-   Les quatre espaces sont déjà déduits dans le calcul des colonnes : les
-   cinq cartes restent visibles sans défilement même sur un écran plus étroit. */
-.rpg-battle:not(.rpg-battle--touch) .rpg-mulligan {
-  --rpg-mulligan-gap: clamp(36px, 3vw, 48px);
-}
-.rpg-mulligan__backdrop {
-  position: absolute;
-  inset: 0;
-  /* Un voile simple, sans flou : la table derrière est animée, et le volet doit
-     rester léger sur téléphone comme dans la WebView de l'APK. */
-  background: radial-gradient(circle at 50% 40%, rgba(28, 20, 10, .9), rgba(3, 5, 8, .97) 66%);
-}
-.rpg-mulligan__panel {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(6px, 1.2vh, 14px);
-  /* Le volet prend la place qu'il faut aux faces 4:5 : large sur un moniteur,
-     entier sur un téléphone — mais jamais plus que l'écran. */
-  width: min(1440px, 100%);
-  height: min(100%, 720px);
-  max-height: 100%;
-  padding: clamp(8px, 1.4vh, 16px) clamp(10px, 1.6vw, 20px);
-  border: 1px solid rgba(236, 214, 172, .28);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(17, 13, 8, .96), rgba(7, 8, 11, .98));
-  box-shadow: 0 22px 58px rgba(0, 0, 0, .74);
-  animation: rpg-mulligan-in .2s ease-out both;
-}
-@keyframes rpg-mulligan-in {
-  from { opacity: 0; transform: translateY(10px) scale(.985); }
-  to { opacity: 1; transform: none; }
-}
-.rpg-mulligan__head {
-  display: grid;
-  gap: 3px;
-  justify-items: center;
-  text-align: center;
-}
-.rpg-mulligan__eyebrow {
-  color: #e8c877;
-  font: 700 clamp(10px, 1.5vh, 11px)/1 var(--mono, monospace);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-.rpg-mulligan__head h2 {
-  margin: 0;
-  color: #fff3d6;
-  font: 900 clamp(15px, 3vh, 26px)/1.15 Georgia, serif;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
-}
-.rpg-mulligan__head p {
-  margin: 0;
-  max-width: 74ch;
-  color: #d8c7a5;
-  font: 500 clamp(10px, 1.7vh, 14px)/1.4 Georgia, serif;
-}
-/* La scène : la place mesurable de la main. Les cartes l'interrogent
-   (`cqw`/`cqh`), plutôt que la fenêtre — c'est ce qui fait tenir les cinq faces
-   4:5 dans le volet, quelle que soit la taille de l'écran. */
-.rpg-mulligan__stage {
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  box-sizing: border-box;
-  /* Les pierres de coût débordent à gauche, comme dans la main : réserver
-     leur place pour que la première ne soit pas rognée au bord de l'écran. */
-  padding-inline: clamp(12px, 2vw, 24px);
-  container-type: size;
-}
-.rpg-mulligan__cards {
-  display: grid;
-  grid-auto-flow: column;
-  /* Une carte : la face 4:5 d'abord — sa largeur vaut les 4/5 de la hauteur de
-     la scène moins ce que la carte garde autour d'elle —, ou le cinquième de
-     la largeur de la scène si celle-ci est plus contraignante. Le plancher de
-     0px garde le calcul valide sur un écran minuscule ; le premier jeu de
-     règles sert de repli aux WebView sans requêtes de conteneur. */
-  grid-auto-columns: min(max(0px, calc((100dvh - var(--rpg-mulligan-text)) * .42)), calc((100vw - 90px - 4 * var(--rpg-mulligan-gap)) / 5));
-  grid-auto-columns: min(max(0px, calc((100cqh - var(--rpg-mulligan-text)) * .8)), calc((100cqw - 4 * var(--rpg-mulligan-gap)) / 5));
-  gap: var(--rpg-mulligan-gap);
-}
-/* La carte : la face 4:5 du jeu, et son cadre. */
+/* ── La carte du mulligan de la Conquête à trois voies ───────────────────────
+   Le duel n'a plus de mulligan : l'étal le remplace. L'illustration grise et la
+   lueur rouge disent la carte mise de côté. */
+/* La carte : la face 4:5 de la main, et son cadre. */
 .rpg-mulligan__card {
   --rpg-card-element-marker-top: 5%;
   --rpg-card-element-marker-left: 6%;
@@ -6038,54 +5650,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   height: clamp(9px, 7cqw, 16px);
   font-size: clamp(6px, 4.4cqw, 10px);
 }
-.rpg-mulligan__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.rpg-mulligan__compteur {
-  color: #cbb894;
-  font: 600 clamp(10px, 1.5vh, 12px)/1.3 var(--mono, monospace);
-  letter-spacing: .06em;
-}
-.rpg-mulligan__valider,
-.rpg-mulligan__commencer { min-height: 44px; }
-/* L'aperçu rapide du mulligan passe au-dessus du volet : c'est lui qui porte le
-   nom, le type, le coût et les effets que les cartes n'impriment plus. */
-.rpg-hover-card-preview--mulligan { z-index: 1200; }
-/* Téléphones en paysage : la hauteur est la contrainte — la phrase
-   d'explication se replie, la main garde toute la place. */
-@media (max-height: 480px) {
-  .rpg-mulligan__head p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .rpg-mulligan__panel { gap: 5px; padding: 6px 8px; }
-}
-/* Écrans étroits : la rangée de cinq se serre en paysage ; en portrait tactile,
-   `rpg-mobile.css` la remplace par deux lignes de trois puis deux cartes.
-   La main reste entière sous les yeux, jamais coupée par un défilement. */
-@media (max-width: 620px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-mulligan__head p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .rpg-mulligan__panel { padding: 8px 6px; }
-}
-
 /* Les cartes entrent, frappent et encaissent un coup avec des animations,
    sans étiquette d'action affichée par-dessus. */
-.rpg-card.fx-enter { animation: rpg-card-arrive .5s cubic-bezier(.18, .76, .28, 1.12) both; }
+.rpg-card.fx-enter { animation: rpg-card-arrive .52s linear both; }
+/* La carte tombe sur la table : elle arrive d'au-dessus, plus grande,
+   accélère, se tasse au contact puis se redresse avec un petit rebond. Pas
+   de `filter` : il effacerait le temps du geste le grisé d'une créature qui
+   dort encore (mal d'invocation). */
 @keyframes rpg-card-arrive {
-  0% { opacity: 0; translate: 0 24px; scale: .82; filter: brightness(1.65); }
-  68% { opacity: 1; translate: 0 -4px; scale: 1.035; }
-  100% { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+  0% { opacity: 0; translate: 0 -22px; scale: 1.2; animation-timing-function: cubic-bezier(.55, 0, .85, .4); }
+  34% { opacity: 1; translate: 0 2px; scale: .955; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  60% { opacity: 1; translate: 0 -3px; scale: 1.022; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+  82% { opacity: 1; translate: 0 .5px; scale: .997; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
 }
 .rpg-card.fx-block,
 .rpg-card.fx-unblock { animation: rpg-block-impact .56s ease-out; }
@@ -6115,7 +5692,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background: #100e11;
   box-shadow: 0 0 24px rgba(255, 107, 64, .8), 0 8px 20px rgba(0, 0, 0, .65);
   pointer-events: none;
-  animation: rpg-card-destroy .72s ease-in both;
+  /* La carte s'érode de haut en bas, comme du sable qui s'écoule : un masque
+     en dégradé doux descend sur toute la carte (cadre, fond et nom compris),
+     pendant que les grains de `.rpg-carte-delitee` tombent jusqu'au sol. Sans
+     animation (mode réduit), la position de repos garde la carte entière. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0 44%, #000 56%);
+  mask-image: linear-gradient(to bottom, transparent 0 44%, #000 56%);
+  -webkit-mask-size: 100% 230%;
+  mask-size: 100% 230%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  animation: rpg-card-destroy .72s ease-in both, rpg-card-erosion .72s cubic-bezier(.45, 0, .7, 1) both;
 }
 .rpg-card-destruction-fx > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Le fantôme reprend la même face que la carte sur la table. Les portraits
@@ -6151,20 +5740,31 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   30% { opacity: 1; scale: 1.15; }
   100% { opacity: 0; scale: 1.8; }
 }
+@keyframes rpg-card-erosion {
+  0%, 18% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+  100% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
 @keyframes rpg-card-destroy {
   0% { opacity: 1; filter: brightness(1); scale: 1; translate: 0 0; }
-  22% { opacity: 1; filter: brightness(1.8) sepia(.65) saturate(1.7); scale: 1.04; }
+  8% { opacity: 1; filter: brightness(2.4) saturate(0) contrast(1.2); scale: 1.05; }
+  24% { opacity: 1; filter: brightness(1.5) sepia(.7) saturate(1.5); scale: 1.025; }
   /* La carte se délite : elle se tasse vers le bas (le sable tombe), elle ne
      s'évapore plus vers le haut. Les grains de `.rpg-carte-delitee` font le
      reste du récit, jusqu'au sol du plateau. */
-  100% { opacity: 0; filter: blur(3px) grayscale(1); scale: .55; translate: 0 10px; }
+  100% { opacity: 0; filter: blur(2px) grayscale(1) brightness(.75); scale: .9; translate: 0 10px; }
 }
 
 /* Une source Braise consume l'illustration depuis le bas, sans changer les
    destructions provoquées par l'Eau, le Sable ou une autre cause. */
 .rpg-card-destruction-fx.is-burning {
   box-shadow: 0 0 30px rgba(255, 107, 25, .92), 0 0 12px rgba(255, 221, 123, .9), 0 8px 20px rgba(0, 0, 0, .7);
-  animation: rpg-card-burn 1s ease-in both;
+  /* La flamme dévore la carte entière, du bas vers le haut — cadre, fond et
+     nom compris : plus de carte vide qui reste en suspens après l'image. */
+  -webkit-mask-image: linear-gradient(to top, transparent 0 42%, #000 58%);
+  mask-image: linear-gradient(to top, transparent 0 42%, #000 58%);
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  animation: rpg-card-burn 1s ease-in both, rpg-card-consume 1s cubic-bezier(.3, .15, .55, 1) both;
 }
 .rpg-card-destruction-fx.is-burning > img {
   animation: rpg-card-burn-art .95s ease-in both;
@@ -6179,15 +5779,18 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   z-index: 1;
   inset: 0;
   border-radius: inherit;
+  /* Le front de braise : une lisière incandescente et trois langues de feu
+     posées sur la ligne où le masque `rpg-card-consume` mange la carte, et
+     qui montent avec elle (même départ, même durée, même courbe). */
   background:
-    radial-gradient(ellipse at 15% 100%, rgba(255, 245, 151, .98) 0 5%, rgba(255, 130, 28, .9) 13%, transparent 43%),
-    radial-gradient(ellipse at 48% 102%, rgba(255, 225, 101, .98) 0 7%, rgba(237, 67, 20, .88) 17%, transparent 48%),
-    radial-gradient(ellipse at 83% 100%, rgba(255, 235, 126, .96) 0 5%, rgba(255, 91, 20, .86) 14%, transparent 42%),
-    linear-gradient(0deg, rgba(173, 36, 8, .36), transparent 62%);
+    radial-gradient(ellipse 22% 13% at 18% 56%, rgba(255, 245, 151, .95) 0 18%, rgba(255, 130, 28, .8) 52%, transparent 100%),
+    radial-gradient(ellipse 28% 17% at 52% 55%, rgba(255, 238, 140, .98) 0 18%, rgba(237, 80, 20, .82) 55%, transparent 100%),
+    radial-gradient(ellipse 22% 12% at 84% 56%, rgba(255, 235, 126, .95) 0 18%, rgba(255, 91, 20, .8) 52%, transparent 100%),
+    linear-gradient(to top, transparent 50%, rgba(255, 92, 18, .7) 54.5%, rgba(255, 246, 200, .98) 57%, rgba(255, 150, 40, .55) 61%, rgba(173, 36, 8, .22) 72%, transparent 86%);
   filter: saturate(1.2);
   mix-blend-mode: screen;
   pointer-events: none;
-  animation: rpg-burn-flames .95s ease-out both;
+  animation: rpg-burn-flames 1s cubic-bezier(.3, .15, .55, 1) both;
 }
 @keyframes rpg-card-burn {
   0% { opacity: 1; filter: brightness(1); scale: 1; translate: 0 0; }
@@ -6195,11 +5798,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   62% { opacity: .92; filter: brightness(1.25) sepia(.65) saturate(1.35); scale: 1.01; translate: 0 -3px; }
   100% { opacity: 0; filter: blur(5px) grayscale(.8); scale: .86; translate: 0 -16px; }
 }
+@keyframes rpg-card-consume {
+  0%, 8% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+}
 @keyframes rpg-card-burn-art {
-  0% { opacity: 1; clip-path: inset(0 0 0 0); filter: brightness(1) saturate(1); }
-  28% { opacity: 1; clip-path: inset(0 0 6% 0); filter: brightness(1.7) sepia(.3) saturate(1.8); }
-  62% { opacity: .85; clip-path: inset(0 0 48% 0); filter: brightness(1.25) sepia(.85) saturate(1.5); }
-  100% { opacity: 0; clip-path: inset(0 0 100% 0); filter: brightness(.4) sepia(1) grayscale(.45); }
+  0% { opacity: 1; filter: brightness(1) saturate(1); }
+  28% { opacity: 1; filter: brightness(1.7) sepia(.3) saturate(1.8); }
+  62% { opacity: .92; filter: brightness(1.25) sepia(.85) saturate(1.5); }
+  100% { opacity: .7; filter: brightness(.8) sepia(.9) saturate(1.6); }
 }
 @keyframes rpg-burn-glow {
   0% { opacity: 0; scale: .45; }
@@ -6207,10 +5814,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   100% { opacity: .12; scale: 1.65; }
 }
 @keyframes rpg-burn-flames {
-  0% { opacity: 0; transform: translateY(13%) scaleY(.42); }
-  22% { opacity: 1; transform: translateY(0) scaleY(1.08); }
-  66% { opacity: .86; transform: translateY(-18%) scaleY(.88); }
-  100% { opacity: 0; transform: translateY(-48%) scaleY(.66); }
+  0% { opacity: 0; transform: translateY(62%); }
+  8% { opacity: 1; transform: translateY(62%); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-72%); }
 }
 
 /* ── Renvoi en main : le tourbillon d'eau ────────────────────────────────────
@@ -6320,40 +5927,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   opacity: 0;
   animation: rpg-tourbillon-eau-goutte .95s cubic-bezier(.25, .6, .3, 1) both;
   animation-delay: var(--d, 0ms);
-}
-
-/* Exil : la même spirale et les mêmes images clés, dans un souffle blanc.
-   Seules les encres changent — la géométrie et la durée restent celles du
-   renvoi en main, qui conserve sa palette turquoise ci-dessus. */
-.rpg-tourbillon-eau--exil .rpg-tourbillon-eau__nappe {
-  background: radial-gradient(closest-side,
-    rgba(255, 255, 255, .82),
-    rgba(238, 238, 238, .5) 46%,
-    rgba(190, 190, 190, 0) 76%);
-}
-
-.rpg-tourbillon-eau--exil .rpg-tourbillon-eau__spirale {
-  background: conic-gradient(from 0deg,
-    transparent 0 40%,
-    rgba(255, 255, 255, .16) 52%,
-    rgba(232, 232, 232, .72) 68%,
-    rgba(255, 255, 255, .98) 80%,
-    transparent 88%);
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, .82));
-}
-
-.rpg-tourbillon-eau--exil .rpg-tourbillon-eau__anneau {
-  border-color: rgba(255, 255, 255, .9);
-  box-shadow: 0 0 12px rgba(255, 255, 255, .72), inset 0 0 10px rgba(255, 255, 255, .42);
-}
-
-.rpg-tourbillon-eau--exil .rpg-tourbillon-eau__anneau--deux {
-  border-color: rgba(255, 255, 255, .62);
-}
-
-.rpg-tourbillon-eau--exil .rpg-tourbillon-eau__goutte {
-  background: linear-gradient(150deg, #fff, #ededed 62%, #bcbcbc);
-  box-shadow: 0 0 8px rgba(255, 255, 255, .86);
 }
 
 @keyframes rpg-tourbillon-eau-vie {
@@ -6553,185 +6126,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 
-/* ── L'Éclair du marteau : la foudre tombe sur une créature ─────────────────
-   Un seul sort fait tomber le ciel : quand il touche une créature, l'éclair
-   principal descend du ciel jusqu'au point d'impact et la décharge traverse
-   la créature jusqu'au sol, qui se fissure sous la carte. Des arcs rampent
-   encore un instant sur les bords, et la secousse de la victime (`fx-foudre`)
-   bat au même rythme : impact à 28 %, convulsions qui s'amortissent.
-
-   Tout est DESSINÉ dans un calque SVG qui déborde vers le haut — l'éclair
-   vient de plus haut que la carte — en deux couches par trait (le halo bleu
-   qui éclaire, le cœur blanc qui se voit), comme les langues de la roue de
-   feu. Le calque ne capte rien et n'anime que `transform`, `translate`,
-   `rotate`, `scale`, `opacity` et `filter` : la table ne bouge pas d'un pixel. */
-.rpg-eclair-marteau {
-  position: absolute;
-  z-index: 57;
-  transform: rotate(var(--rpg-fx-rotation, 0rad));
-  transform-origin: center;
-  pointer-events: none;
-  animation: rpg-eclair-marteau-vie .95s ease-out both;
-}
-
-/* Le flash de l'impact : un éclat blanc-bleu centré là où la foudre frappe. */
-.rpg-eclair-marteau__flash {
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  width: 132%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side,
-    rgba(255, 255, 255, .95),
-    rgba(170, 225, 255, .55) 38%,
-    rgba(80, 160, 255, .22) 62%,
-    rgba(80, 160, 255, 0) 78%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: rpg-eclair-marteau-flash .95s ease-out both;
-}
-
-/* L'onde au sol : le choc court sur la table, sous la carte. */
-.rpg-eclair-marteau__onde {
-  position: absolute;
-  left: 50%;
-  bottom: -5%;
-  width: 118%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border: 2px solid rgba(160, 220, 255, .8);
-  border-radius: 50%;
-  opacity: 0;
-  animation: rpg-eclair-marteau-onde .95s ease-out both;
-}
-
-/* Le ciel fendu et les arcs. `overflow: visible` laisse l'éclair venir de
-   plus haut que la face et les fissures courir en dessous ; un seul halo
-   porte la lueur de tous les traits. */
-.rpg-eclair-marteau__ciel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(0 0 7px rgba(110, 200, 255, .55));
-}
-
-.rpg-eclair-marteau__eclair,
-.rpg-eclair-marteau__fourche,
-.rpg-eclair-marteau__fissure,
-.rpg-eclair-marteau__arc {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Les deux couches de l'éclair : le halo bleu, épais et flou, qui éclaire la
-   carte ; le cœur blanc, fin et net, qui dessine le zigzag. */
-.rpg-eclair-marteau__eclair--halo {
-  stroke: rgba(96, 180, 255, .5);
-  stroke-width: 5.5;
-  filter: blur(2.2px);
-  animation: rpg-eclair-marteau-frappe .95s linear both;
-}
-.rpg-eclair-marteau__eclair--coeur {
-  stroke: #fff;
-  stroke-width: 1.7;
-  animation: rpg-eclair-marteau-frappe .95s linear both;
-}
-.rpg-eclair-marteau__fourche {
-  stroke: rgba(220, 245, 255, .9);
-  stroke-width: 1.1;
-  animation: rpg-eclair-marteau-frappe .95s linear both;
-}
-
-/* Les fissures vivent plus longtemps que l'éclair : le sol fendu rougeoie
-   de bleu, puis s'éteint lentement. */
-.rpg-eclair-marteau__fissure {
-  stroke: rgba(150, 220, 255, .85);
-  stroke-width: 1.3;
-  animation: rpg-eclair-marteau-fissure .95s ease-out both;
-}
-
-/* Les arcs résiduels : chacun clignote à son retard, en deux battements
-   secs — l'électricité rampe sur les bords, jamais partout à la fois. */
-.rpg-eclair-marteau__arc {
-  stroke: #eaf7ff;
-  stroke-width: 1.2;
-  opacity: 0;
-  animation: rpg-eclair-marteau-arc .5s steps(2, start) both;
-  animation-delay: var(--d, 0ms);
-}
-/* Les étincelles arrachées à l'impact : de courtes traînées inclinées dans
-   leur direction de vol, qui retombent un peu avant de s'éteindre. */
-.rpg-eclair-marteau__etincelle {
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  width: 3px;
-  height: 10px;
-  translate: -50% -50%;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #fff, #9fdcff 55%, rgba(90, 170, 255, 0));
-  box-shadow: 0 0 7px rgba(140, 220, 255, .9);
-  opacity: 0;
-  animation: rpg-eclair-marteau-etincelle .55s cubic-bezier(.2, .7, .3, 1) both;
-  animation-delay: var(--d, 0ms);
-}
-
-@keyframes rpg-eclair-marteau-vie {
-  0% { opacity: 0; }
-  6% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { opacity: 0; }
-}
-/* L'éclair frappe en deux battements — le coup, puis son écho — et il
-   s'efface. */
-@keyframes rpg-eclair-marteau-frappe {
-  0%, 24% { opacity: 0; }
-  27% { opacity: 1; }
-  40% { opacity: .45; }
-  52% { opacity: .85; }
-  70%, 100% { opacity: 0; }
-}
-@keyframes rpg-eclair-marteau-flash {
-  0%, 25% { opacity: 0; scale: .3; }
-  30% { opacity: 1; scale: 1; }
-  46% { opacity: .35; scale: 1.12; }
-  62%, 100% { opacity: 0; scale: 1.25; }
-}
-@keyframes rpg-eclair-marteau-onde {
-  0%, 27% { opacity: 0; scale: .2 .07; }
-  34% { opacity: .9; }
-  78%, 100% { opacity: 0; scale: 1.18 .32; }
-}
-@keyframes rpg-eclair-marteau-fissure {
-  0%, 28% { opacity: 0; }
-  34% { opacity: 1; }
-  62% { opacity: .75; }
-  100% { opacity: 0; }
-}
-@keyframes rpg-eclair-marteau-arc {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  45% { opacity: .15; }
-  70% { opacity: .9; }
-  100% { opacity: 0; }
-}
-@keyframes rpg-eclair-marteau-etincelle {
-  0% { translate: -50% -50%; rotate: var(--r, 0deg); scale: calc(.5 * var(--taille, 1)); opacity: 0; }
-  15% { opacity: 1; }
-  100% {
-    translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px) + 26px);
-    rotate: var(--r, 0deg);
-    scale: calc(.9 * var(--taille, 1));
-    opacity: 0;
-  }
-}
-
 /* Les flèches d'attaque et de blocage se dessinent brièvement à leur affectation. */
 .rpg-attack-arrow__shaft,
 .rpg-attack-arrow__glow { animation: rpg-attack-arrow-in .22s ease-out both; }
@@ -6762,9 +6156,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-tourbillon-eau,
   .rpg-tourbillon-eau *,
   .rpg-roue-feu,
-  .rpg-roue-feu *,
-  .rpg-eclair-marteau,
-  .rpg-eclair-marteau * { animation: none !important; transition: none !important; }
+  .rpg-roue-feu * { animation: none !important; transition: none !important; }
   .rpg-tempete-sable,
   .rpg-tempete-sable *,
   .rpg-tempete-sable-zone,
@@ -7760,7 +7152,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .card-table[data-eclat-actif][data-vainqueur="joueur"] .rpg-wizard-plate--ennemi,
 .card-table[data-eclat-actif][data-vainqueur="sorcier"] .card-row--equipe,
 .card-table[data-eclat-actif][data-vainqueur="sorcier"] .rpg-wizard-plate--joueur {
-  animation-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 1900ms)) * var(--rpg-anim-scale, 1));
+  animation-delay: calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 2200ms)) * var(--rpg-anim-scale, 1));
 }
 /* L'Astrolabe s'arrête : l'indicateur se fige d'un dernier mouvement sec. */
 .rpg-turn-indicator.is-finished {
@@ -7835,44 +7227,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rpg-carte-delitee__grain { animation: none; opacity: 0; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   LE REBOND DU CONTRESORT — la réponse qui heurte et renvoie le sort adverse
-   ──────────────────────────────────────────────────────────────────────────
-   La fiche du contresort (`.rpg-spell-played--contre`) arrive depuis le camp
-   du répondant, s'écrase au centre (squash), encaisse le choc en sens inverse
-   puis se stabilise au repos. Transform et opacity seulement : aucune mise en
-   page, et la fiche redevient parfaitement stable et lisible à la fin du geste.
-   Le sens vertical est piloté par `--rebond` (1 = joueur, -1 = sorcier). */
-@keyframes rpg-contresort-rebond {
-  0% {
-    opacity: 0;
-    transform: translateY(calc(var(--rebond, 1) * 28px)) scale(.82) rotate(calc(var(--rebond, 1) * 5deg));
-  }
-  32% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-  /* L'impact au centre : la fiche s'aplatit un instant comme un ressort. */
-  44% {
-    opacity: 1;
-    transform: scale(1.07, .91);
-  }
-  /* Le choc la renvoie vers l'origine du sort contré, en légère rotation. */
-  58% {
-    opacity: 1;
-    transform: translateY(calc(var(--rebond, 1) * -12px)) scale(.95, 1.05) rotate(calc(var(--rebond, 1) * -4deg));
-  }
-  76% {
-    opacity: 1;
-    transform: translateY(calc(var(--rebond, 1) * 5px)) scale(1.01) rotate(calc(var(--rebond, 1) * 1.5deg));
-  }
-  /* Repos complet : la fiche garde ses informations pendant ses 3,6 s de vie. */
-  100% {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -8473,7 +7827,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle.is-reduced .rpg-balance-tenebres__fleau,
 .rpg-battle.is-reduced .rpg-balance-tenebres__coupelle,
 .rpg-battle.is-reduced .rpg-balance-tenebres__grain,
-.rpg-battle.is-reduced .rpg-spell-played--contre,
 .rpg-battle.is-reduced .rpg-btn--endturn.is-tour-neuf .rpg-btn--endturn__label,
 .rpg-battle.is-reduced .rpg-flux-track.is-maree .rpg-flux-track__slot.is-lit {
   animation: none;
@@ -8498,50 +7851,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-table-3d.is-ready { opacity: 1; }
 
-/* Repli visible des Abysses si WebGL échoue ou n'est pas disponible.
-   Le relief reste lisible au lieu de laisser le canvas transparent. */
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] {
-  opacity: 1;
-  background:
-    radial-gradient(ellipse at 50% 48%, #061d2a 0 27%, #0a3540 43%, transparent 69%),
-    radial-gradient(ellipse at 12% 16%, #73958b 0 5%, #315b61 13%, transparent 25%),
-    radial-gradient(ellipse at 88% 18%, #8ca99a 0 5%, #315b61 14%, transparent 26%),
-    radial-gradient(ellipse at 10% 84%, #76958b 0 5%, #294f58 15%, transparent 27%),
-    radial-gradient(ellipse at 90% 83%, #8ca99a 0 5%, #315b61 14%, transparent 26%),
-    linear-gradient(145deg, #163e49, #071b29 55%, #24545a);
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] .rpg-table-3d__canvas {
-  display: none;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::before,
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::before {
-  background:
-    radial-gradient(ellipse at 8% 24%, #9cc2ae 0 2%, #547f7d 5%, transparent 13%),
-    radial-gradient(ellipse at 25% 7%, #719b91 0 3%, #315b61 8%, transparent 17%),
-    radial-gradient(ellipse at 75% 8%, #9bbca9 0 3%, #426c6b 9%, transparent 18%),
-    radial-gradient(ellipse at 94% 31%, #9bb9a8 0 2%, #416c6c 8%, transparent 16%),
-    radial-gradient(ellipse at 7% 72%, #8eafa0 0 3%, #315b61 9%, transparent 18%),
-    radial-gradient(ellipse at 27% 95%, #789d91 0 3%, #315b61 9%, transparent 18%),
-    radial-gradient(ellipse at 72% 94%, #a0c1ac 0 3%, #416c6c 9%, transparent 18%),
-    radial-gradient(ellipse at 95% 70%, #91b5a5 0 3%, #315b61 9%, transparent 18%);
-  filter: drop-shadow(0 5px 7px #020b12);
-  opacity: .95;
-}
-.rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]::after {
-  background:
-    radial-gradient(ellipse at 50% 50%, transparent 0 37%, #50e8c0 38%, transparent 39%),
-    radial-gradient(ellipse at 36% 42%, #35dcb5 0 1px, transparent 3px),
-    radial-gradient(ellipse at 63% 57%, #35dcb5 0 1px, transparent 3px),
-    linear-gradient(110deg, transparent 20%, #49e4c0 21%, transparent 22%, transparent 78%, #49e4c0 79%, transparent 80%);
-  opacity: .24;
-  mix-blend-mode: screen;
-}
 .rpg-table-3d__canvas {
   display: block;
   width: 100%;
@@ -9497,7 +8806,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card-catalogue__art {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border: var(--rpg-card-border-large, 6px) solid var(--rpg-frame-color, #f1f3f5);
   border-radius: var(--rpg-card-radius, 6px);
@@ -10472,7 +9781,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   border: var(--rpg-card-border-large, 6px) solid var(--rpg-frame-color, #f1f3f5);
 }
 .rpg-terrain[class*="rpg-card--frame-"],
-.rpg-spell-played__art,
 .rpg-card-pile__card--top,
 .rpg-card-pile--deck .rpg-card-pile__card--top {
   border: var(--rpg-card-border-small, 3px) solid var(--rpg-frame-color, #f1f3f5);
@@ -10499,7 +9807,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hand__card[class*="rpg-card--frame-"],
 .rpg-terrain[class*="rpg-card--frame-"],
 .rpg-hover-card-preview__face[class*="rpg-card--frame-"],
-.rpg-spell-played__art[class*="rpg-card--frame-"],
 .rpg-card-destruction-fx[class*="rpg-card--frame-"],
 .rpg-card-pile__card--top[class*="rpg-card--frame-"],
 .rpg-mulligan__card[class*="rpg-card--frame-"],
@@ -11409,15 +10716,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    Trois pièces, trois canaux indépendants, pour que la distinction tienne même
    sans couleur, même sans lecture, même en 40 px :
 
-   - la FORME du jeton — chanfreiné pour la Magie Rapide (le coin coupé de ce
+   - la FORME du jeton — chanfreiné pour le sort de réponse (le coin coupé de ce
      qui part en réponse), rond pour la Sorcellerie — qui reste lisible en noir
      et blanc ; les deux socles, eux, partagent la même voûte, où la teinte et
      le sigle suffisent à séparer les familles ;
-   - la TEINTE du sceau — jaune pour la Magie Rapide, violet pour la
+   - la TEINTE du sceau — jaune pour le sort de réponse, violet pour la
      Sorcellerie, quel que soit l'élément de la carte ; le socle et le jeton
      reprennent la couleur de la même famille (le halo de jouabilité, lui, ne
      parle plus de famille : il est en azur, l'or restant aux mythiques) ;
-   - le SIGLE et le MOT — l'éclair ou l'étincelle, « Magie Rapide » ou
+   - le SIGLE et le MOT — l'éclair ou l'étincelle, « Sort de réponse » ou
      « Sorcellerie » — qui disent la règle à qui découvre le duel.
 
    Rien de tout cela n'existe sur une créature, un héros, un terrain ou une
@@ -11456,7 +10763,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-sort-socle__mot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Magie Rapide : la voûte, et l'or dessus. Le bandeau se courbe exactement
+/* Sort de réponse : la voûte, et l'or dessus. Le bandeau se courbe exactement
    comme celui de la Sorcellerie — un chanfrein laissait son liseré d'or suivre
    la seule arête haute et couper la carte en travers — et l'or dit « jouable
    en réponse ». La forme, elle, est portée par le jeton (voir plus bas). */
@@ -11495,7 +10802,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-sort-sceau .rpg-sort-sigil { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)); }
 /* C'est ici que vit la FORME : les deux socles sont la même voûte, mais le
-   jeton de la Magie Rapide est un **losange** — la taille que grave l'anneau de
+   jeton du sort de réponse est un **losange** — la taille que grave l'anneau de
    ses cartes, son éclair au milieu — quand celui de la Sorcellerie est un
    **médaillon rond**. Le repère se lit donc aussi de loin, sans distinguer les
    couleurs, et il ne se confond pas avec la pastille d'élément, qui garde le
@@ -11600,7 +10907,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    suite ? » — le mana est là, c'est mon tour, ou la fenêtre de réponse est
    ouverte. Sa couleur ne dépend plus du TYPE ni de la FAMILLE de la carte :
    toute la main s'allume en **azur**, le cyan des cartes jouables de MTG
-   Arena, créature, héros, terrain, arme, Magie Rapide, Sorcellerie. Seule la
+   Arena, créature, héros, terrain, arme, Sort de réponse, Sorcellerie. Seule la
    rareté change la teinte hors créatures et héros — une mythique prend l'**or** (bloc « Lueur d'or »,
    plus haut). Les Invocations spéciales disponibles partagent le halo doré.
 
@@ -11622,7 +10929,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    sur la border-box (voir « Cadres ornés ») : seule l'image change, l'épaisseur
    du cadre, sa couleur et sa matière restent celles de l'élément.
 
-   Les magies rapides portent un **losange taillé** — quatre arêtes nettes, la
+   Les sorts de réponse portent un **losange taillé** — quatre arêtes nettes, la
    table claire et le pavillon sombre —, les sorcelleries l'**étincelle** de
    leur sigle (voir `rpgSortSignature.jsx`), les terrains les **strates** de
    leurs assises, décalées d'un rang à l'autre comme des pierres posées. Tous
@@ -11652,7 +10959,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    et on allège fortement l'opacité. */
 .rpg-card.is-frozen {
   filter: saturate(0.72) brightness(1.06) contrast(1.02) hue-rotate(4deg);
-  transition: filter 0.45s ease;
+  transition: filter .35s ease calc(.3s * var(--rpg-anim-scale, 1));
   /* Seul le calque de givre est rogné ; coût, couleurs et effets débordent. */
   overflow: visible;
 }
@@ -11689,7 +10996,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   overflow: hidden;
   isolation: isolate;
-  animation: rpg-freeze-spread 700ms ease-out both;
+  /* Le voile se pose quand la glace prend (`PRISE_GEL`), sous le souffle peint. */
+  animation: rpg-freeze-spread calc(.42s * var(--rpg-anim-scale, 1)) ease-out calc(.36s * var(--rpg-anim-scale, 1)) both;
 }
 
 .rpg-card__frost-ice,
@@ -11715,21 +11023,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     radial-gradient(ellipse at 82% 88%, rgba(160,230,255,0.18) 0%, transparent 52%),
     radial-gradient(ellipse at 50% 50%, transparent 32%, rgba(120,210,255,0.10) 68%, rgba(180,240,255,0.18) 100%),
     linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(180,235,255,0.06) 48%, rgba(100,200,255,0.10) 100%);
-  backdrop-filter: blur(0.3px) saturate(1.08);
   opacity: 0.68;
-  animation: rpg-freeze-ice-in 700ms cubic-bezier(0.16,1,0.3,1) both;
 }
 
-/* Fissures de glace : très légères */
+/* Fougères de givre, peintes comme celles de l'effet (`rpgCoupGel.js`) : elles
+   gagnent les bords et laissent le centre de l'illustration dégagé. */
 .rpg-card__frost-cracks {
-  background-image:
-    linear-gradient(112deg, transparent 48.5%, rgba(255,255,255,0.32) 49.2%, rgba(190,236,255,0.42) 50%, transparent 50.8%),
-    linear-gradient(28deg, transparent 48.5%, rgba(255,255,255,0.22) 49.2%, rgba(165,225,255,0.32) 50%, transparent 50.8%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath d='M0 22 Q52 27 102 12 T200 32 M22 0 Q27 52 12 102 T32 200 M0 102 Q82 92 122 102 T200 97 M62 0 Q72 62 82 122 T92 200' stroke='%23e6f9ff' stroke-width='0.7' fill='none' opacity='0.28'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 124px 124px;
-  opacity: 0;
-  mix-blend-mode: screen;
-  animation: rpg-freeze-cracks-in 600ms ease-out 200ms both;
+  background: url('./assets/givre-carte.webp') center / 100% 100% no-repeat;
+  opacity: .82;
 }
 
 /* Cristaux étincelants : allégés */
@@ -11781,15 +11082,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 /* Keyframes */
-@keyframes rpg-freeze-ice-in {
-  0% { opacity: 0; transform: scale(1.1); clip-path: inset(0 0 100% 0); filter: brightness(1.6); }
-  42% { opacity: 0.92; clip-path: inset(0 0 0 0); }
-  100% { opacity: 1; transform: scale(1); clip-path: inset(0); filter: brightness(1); }
-}
-@keyframes rpg-freeze-cracks-in {
-  0% { opacity: 0; transform: scale(0.88) rotate(-1deg); }
-  100% { opacity: 0.88; transform: scale(1) rotate(0deg); }
-}
 @keyframes rpg-freeze-crystals-in {
   0% { opacity: 0; transform: scale(0.68) rotate(-12deg); filter: blur(1px); }
   62% { opacity: 1; transform: scale(1.06) rotate(2.5deg); filter: blur(0); }
@@ -11861,8 +11153,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 
 /* Compat : anciens noms conservés pour les tests existants */
 @keyframes rpg-freeze-spread {
-  0% { opacity: 0; clip-path: inset(0 0 100% 0); }
-  100% { opacity: 1; clip-path: inset(0); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 @keyframes rpg-freeze-crystals {
   from { opacity: 0; transform: scale(.75); }
@@ -11881,8 +11173,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   overflow: hidden;
   height: 46%;
-  border-radius: 14px;
   isolation: isolate;
+  /* Le souffle se fond dans la table : aucun bord de rectangle visible. */
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent);
   animation: rpg-cold-breath-in 260ms ease-out both;
 }
 /* Joueur lance → souffle sur ennemi (haut) ; Sorcier lance → sur joueur (bas) */
@@ -11911,7 +11205,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background:
     linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(220,245,255,0.32) 22%, rgba(185,232,255,0.42) 56%, rgba(200,240,255,0.20) 92%, transparent 100%),
     radial-gradient(ellipse at 50% 12%, rgba(255,255,255,0.42) 0%, transparent 62%);
-  backdrop-filter: blur(1.2px) saturate(1.12);
   animation: rpg-cold-breath-descend 1.4s cubic-bezier(0.16,1,0.3,1) both;
 }
 
@@ -11940,30 +11233,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-cold-breath__particle:nth-child(3n),
 .rpg-mass-freeze__flake:nth-child(3n) { width: 1.6px; height: 1.6px; opacity: 0.8; }
 
-.rpg-cold-breath__ice-flakes {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.rpg-cold-breath__ice-flake {
-  position: absolute;
-  top: -12%;
-  left: calc(var(--i) * 18% + 10% + var(--j) * 2%);
-  font-size: 14px;
-  line-height: 1;
-  color: rgba(210, 245, 255, 0.92);
-  text-shadow: 0 0 6px rgba(255,255,255,0.85), 0 0 12px rgba(168,236,255,0.65);
-  opacity: 0;
-  transform: translate3d(0,0,0) rotate(0deg) scale(0.8);
-  animation: rpg-cold-breath-ice-flake 2.1s cubic-bezier(0.25,0.46,0.45,0.94) both;
-  animation-delay: calc(var(--i) * 180ms + 120ms);
-  will-change: transform, opacity;
-}
-.rpg-cold-breath__ice-flake:nth-child(2) { font-size: 12px; }
-.rpg-cold-breath__ice-flake:nth-child(3) { font-size: 16px; }
-.rpg-cold-breath__ice-flake:nth-child(4) { font-size: 11px; }
-.rpg-cold-breath__ice-flake:nth-child(5) { font-size: 15px; }
-
 /* Intensité : brume = léger mais visible, verglas/blizzard/geant = plus dense */
 .rpg-cold-breath--light,
 .rpg-mass-freeze--brume {
@@ -11972,16 +11241,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-cold-breath--light .rpg-cold-breath__flow,
 .rpg-mass-freeze--brume .rpg-mass-freeze__veil {
   background: linear-gradient(180deg, transparent 0%, rgba(220,242,255,0.20) 30%, rgba(185,228,255,0.28) 68%, transparent 100%);
-  backdrop-filter: blur(0.8px);
 }
 .rpg-cold-breath--light .rpg-cold-breath__particle,
 .rpg-mass-freeze--brume .rpg-mass-freeze__flake {
   animation-duration: 2s;
-}
-.rpg-cold-breath--light .rpg-cold-breath__ice-flake {
-  font-size: 11px;
-  opacity: 0.88;
-  animation-duration: 2.6s;
 }
 
 .rpg-cold-breath--heavy,
@@ -12025,12 +11288,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   82% { opacity: 0.8; }
   100% { opacity: 0; transform: translate3d(-8px, 52vh, 0); }
 }
-@keyframes rpg-cold-breath-ice-flake {
-  0% { opacity: 0; transform: translate3d(0,-14px,0) rotate(-28deg) scale(0.5); filter: blur(1px); }
-  12% { opacity: 1; transform: translate3d(2px, 8vh, 0) rotate(12deg) scale(1); filter: blur(0); }
-  68% { opacity: 0.92; transform: translate3d(-6px, 32vh, 0) rotate(168deg) scale(1); }
-  100% { opacity: 0; transform: translate3d(-14px, 58vh, 0) rotate(280deg) scale(0.85); }
-}
 
 /* Compat anciens noms */
 @keyframes rpg-mass-freeze-in { from { opacity: 0; } to { opacity: 1; } }
@@ -12043,13 +11300,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-cold-breath__flow,
   .rpg-mass-freeze__veil,
   .rpg-cold-breath__particle,
-  .rpg-mass-freeze__flake,
-  .rpg-cold-breath__ice-flake {
+  .rpg-mass-freeze__flake {
     animation: none !important;
   }
   .rpg-cold-breath__flow,
   .rpg-mass-freeze__veil { opacity: 0.22; transform: none; }
-  .rpg-cold-breath__ice-flake { opacity: 0.6; transform: none; }
 }
 
 /* Accueil du Sablier — tableau de bord fantasy inspiré des hubs de jeux de cartes.
@@ -12232,7 +11487,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hand__card[class*="rpg-card--frame-"],
 .rpg-terrain[class*="rpg-card--frame-"],
 .rpg-hover-card-preview__face[class*="rpg-card--frame-"],
-.rpg-spell-played__art[class*="rpg-card--frame-"],
 .rpg-card-destruction-fx[class*="rpg-card--frame-"],
 .rpg-card-pile__card--top[class*="rpg-card--frame-"],
 .rpg-mulligan__card[class*="rpg-card--frame-"],
@@ -12833,34 +12087,35 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle.is-reduced .rpg-card__resonance:not(.rpg-card__resonance--malediction) .rpg-card__resonance-onde--2 { opacity: .14; transform: scale(1); }
 .rpg-battle.is-reduced .rpg-card__resonance:not(.rpg-card__resonance--malediction) .rpg-card__resonance-onde--3 { opacity: .08; transform: scale(1.12); }
 
-/* ── Infiltration : la carte brumeuse et transparente ────────────────────────
-   Une créature qui ne peut pas être bloquée se fond dans le décor : la face
-   devient translucide (la table transparaît), l'illustration pâlit et se
-   trouble légèrement, et deux nappes de nuages gris défilent sur la face, à
-   des vitesses et en sens différents. La transparence ne passe PAS par l'opacité de la
-   carte — elle rendrait aussi ses repères translucides : seuls le fond, le
-   cadre et l'illustration s'effacent. La pastille de couleur, les icônes
-   d'effets et ATQ/DEF restent opaques, au-dessus de la brume. Pas de
-   `box-shadow` non plus : la carte porte déjà les anneaux d'état (attaquante,
-   sélectionnée, ciblée…). Le mouvement réduit garde la brume, immobile. */
+/* ── Infiltration : la carte hologramme qui « glitch » ──────────────────────
+   Une créature infiltrée devient une projection numérique instable : la face
+   est translucide (la table transparaît), l'illustration pâlit et vire au
+   froid, des lignes de balayage la parcourent et, par salves irrégulières,
+   elle se décale en tranches avec une aberration chromatique cyan/magenta
+   (calque `.rpg-card__glitch`, plus bas). La transparence ne passe PAS par
+   l'opacité de la carte — elle rendrait aussi ses repères translucides :
+   seuls le fond, le cadre et l'illustration s'effacent. La pastille, les
+   icônes et ATQ/DEF restent opaques, au-dessus. Pas de `box-shadow` sur la
+   carte : elle porte déjà les anneaux d'état. */
 .rpg-card.has-infiltration {
   /* Le fond sous l'illustration s'efface, et le cadre devient un liseré
      voilé de sa propre couleur. */
   --rpg-frame-fill: transparent;
   --rpg-frame-gradient: linear-gradient(
-    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 45%, transparent),
-    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 45%, transparent)
+    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 40%, rgba(90, 235, 255, .35)),
+    color-mix(in srgb, var(--rpg-frame-color, #f1f3f5) 40%, rgba(170, 90, 255, .35))
   );
   background-color: transparent;
 }
 .rpg-card.has-infiltration .rpg-card__img {
-  opacity: .55;
-  filter: saturate(.7) brightness(1.1) blur(.4px);
+  opacity: .74;
+  filter: saturate(.65) brightness(1.22) contrast(1.05) hue-rotate(-12deg);
 }
 
-/* L'arme reste une vraie carte, derrière le porteur, dont seule la bande
-   supérieure dépasse. Les boutons sont frères (jamais imbriqués) : chaque
-   arme est consultable sans déclencher le clic de combat de la créature. */
+/* L'arme se lit dans un médaillon cerclé d'acier, au coin supérieur droit de
+   son porteur : aucune rangée voisine ne le couvre. Le dessin vit dans la carte
+   et suit ses mouvements. Le bouton posé dessus est son frère (jamais
+   imbriqué) : l'arme se consulte sans déclencher le clic de combat. */
 .rpg-card.has-arme {
   overflow: clip;
   overflow-clip-margin: 24px;
@@ -12868,55 +12123,59 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card.has-arme:is(.has-resonance, .has-aura, .has-malediction),
 .rpg-card.has-arme.has-garde { overflow-clip-margin: 58px; }
 .rpg-card.has-arme > :is(.rpg-card__img, .rpg-card__blood, .rpg-card__frost) { border-radius: inherit; }
-/* La bande visible doit rester au-dessus d'une rangée voisine sur téléphone. */
+/* Le médaillon déborde un peu : il reste au-dessus d'une rangée voisine. */
 .rpg-battle[data-mode-mana="essai"] .card-row > .rpg-card-avec-arme { z-index: 3; }
 .rpg-card-avec-arme > .rpg-card { z-index: 10; }
-.rpg-card-avec-arme:has(> .rpg-card.is-sacrifice-animating) > .rpg-card__arme-derriere {
+.rpg-card-avec-arme:has(> .rpg-card.is-sacrifice-animating) > .rpg-card__arme-bouton {
   visibility: hidden;
   pointer-events: none;
 }
-.rpg-card__arme-derriere {
+:is(.rpg-card__arme-medaillon, .rpg-card__arme-bouton) {
   position: absolute;
-  z-index: calc(9 - var(--rpg-arme-index, 0));
-  /* Dix pixels au minimum restent visibles et touchables sur petit écran. */
-  top: calc(-1 * max(12%, 10px) - var(--rpg-arme-index, 0) * max(9%, 8px));
-  left: 4%;
-  width: 92%;
-  aspect-ratio: 4 / 5;
+  top: calc(-4% + var(--rpg-arme-index, 0) * 25%);
+  right: -5%;
+  width: 33%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.rpg-card__arme-medaillon {
+  z-index: 6;
   overflow: hidden;
-  padding: 0;
-  border: 2px solid #d4b57a;
-  border-radius: var(--rpg-card-radius, 6px);
+  border: max(1.5px, 1.4cqw) solid #c9d2da;
   background: #17120f;
-  box-shadow: 0 2px 6px #000b;
-  transform: rotate(-5deg);
-  transform-origin: center center;
+  box-shadow: 0 0 0 max(1px, .8cqw) #1a0f08, 0 2px 5px #000c;
+  pointer-events: none;
+}
+/* `--cadrage` (rpg-cadrage-illustrations.css) dit où commence la moitié utile de
+   la peinture : le médaillon se centre sur elle, sans découvrir ses bords. */
+.rpg-card__arme-medaillon > img {
+  position: absolute;
+  left: -17.5%;
+  top: clamp(-68.75%, calc(50% - (var(--cadrage, 0) + 26) * 1.6875%), 0%);
+  width: 135%;
+  height: 168.75%;
+  max-width: none;
+  display: block;
+  object-fit: cover;
+}
+.rpg-card__arme-bouton {
+  z-index: calc(12 - var(--rpg-arme-index, 0));
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-.rpg-card__arme-derriere:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 2px; }
-.rpg-card__arme-derriere > img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.rpg-card__arme-titre {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 2px 3px;
-  color: #fff1d3;
-  background: rgba(20, 15, 13, .88);
-  font: 700 clamp(7px, 1vw, 11px)/1.1 system-ui, sans-serif;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
+.rpg-card__arme-bouton:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 2px; }
 .rpg-card__arme-compteurs {
   --rpg-card-counter-size: clamp(10px, 8cqw, 14px);
   position: absolute;
-  top: 1px;
-  right: 2px;
+  bottom: -7px;
+  left: 50%;
   display: flex;
   gap: 2px;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .rpg-card__arme-compteurs .rpg-card__compteur {
@@ -12932,58 +12191,140 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card__arme-compteurs .rpg-card__compteur:is(.is-perte--a, .is-perte--b) > span { animation: none; }
 .rpg-card__arme-compteurs .rpg-card__compteur.is-derniere::after { inset: 0; border-radius: inherit; }
 
-.rpg-card__brume {
+/* Le calque d'hologramme : au-dessus de l'illustration, sous ATQ/DEF, la
+   pastille et les icônes (même niveau 2, mais avant eux dans la carte). Un
+   voile cyan-violet très léger donne la teinte « numérique ». */
+.rpg-card__glitch {
   position: absolute;
   inset: 0;
-  /* Même niveau que ATQ/DEF (z-index 2) mais avant eux dans la carte : la
-     brume passe sous les statistiques, la pastille et les icônes. */
   z-index: 2;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  /* Un voile laiteux plus dense sur les bords, plus clair au centre. */
-  background: radial-gradient(ellipse at 50% 50%, rgba(235, 242, 248, 0) 35%, rgba(225, 235, 244, .38) 100%);
-  box-shadow: inset 0 0 18px rgba(230, 238, 246, .45);
+  background:
+    linear-gradient(180deg, rgba(60, 230, 255, .12), rgba(150, 80, 255, .10) 60%, rgba(60, 230, 255, .14));
+  box-shadow: inset 0 0 0 1px rgba(110, 240, 255, .35), inset 0 0 14px rgba(70, 210, 255, .28);
+  --glitch-cycle: 3.4s;
 }
-/* Les nuages gris : chaque nappe fait deux largeurs de carte et répète deux
-   fois le même motif de nuages (`background-size: 50%`) ; elle glisse d'une
-   demi-largeur en boucle, donc sans à-coup au raccord. Deux nappes à des
-   hauteurs, des vitesses et des sens différents donnent du relief. */
-.rpg-card__brume-nappe {
+/* Copies de l'illustration : même cadrage que `.rpg-card__img`, que les faces
+   modernes précisent dans `rpg-carte-moderne.css`. */
+.rpg-card__glitch img {
   position: absolute;
-  top: -10%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* Aberration chromatique : deux copies réduites à un canal (cyan, magenta),
+   posées en `screen`. Un léger décalage permanent, qui s'écarte pendant les
+   salves. */
+.rpg-card__glitch-rgb {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: screen;
+  opacity: .32;
+  /* La teinte s'arrête à la fenêtre de l'illustration, sans couvrir le cadre. */
+  background-clip: content-box;
+}
+.rpg-card__glitch-rgb > img { mix-blend-mode: multiply; }
+.rpg-card__glitch-rgb--cyan { background-color: #00f0ff; translate: -1px 0; animation: rpg-glitch-rgb-cyan var(--glitch-cycle) steps(1, end) infinite; }
+.rpg-card__glitch-rgb--magenta { background-color: #ff2bd6; translate: 1px 0; animation: rpg-glitch-rgb-magenta var(--glitch-cycle) steps(1, end) infinite; }
+@keyframes rpg-glitch-rgb-cyan {
+  0%, 61%, 66%, 71%, 100% { translate: -1px 0; opacity: .32; }
+  62% { translate: -5px 1px; opacity: .7; }
+  64% { translate: 3px 0; opacity: .55; }
+  69% { translate: -3px -1px; opacity: .65; }
+}
+@keyframes rpg-glitch-rgb-magenta {
+  0%, 61%, 66%, 71%, 100% { translate: 1px 0; opacity: .32; }
+  62% { translate: 5px -1px; opacity: .7; }
+  64% { translate: -3px 0; opacity: .55; }
+  69% { translate: 3px 1px; opacity: .65; }
+}
+
+/* Les tranches : une bande horizontale de l'illustration, invisible au repos,
+   qui saute de côté pendant une salve. Chaque tranche a sa hauteur et son
+   propre cycle : les salves ne se répètent jamais à l'identique. */
+.rpg-card__glitch-tranche {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: saturate(1.4) brightness(1.15);
+  animation: rpg-glitch-tranche var(--glitch-cycle) steps(1, end) infinite;
+}
+.rpg-card__glitch-tranche--1 { clip-path: inset(18% 0 74% 0); --decalage: 9%; }
+.rpg-card__glitch-tranche--2 { clip-path: inset(41% 0 52% 0); --decalage: -12%; animation-duration: 4.3s; animation-delay: -1.1s; }
+.rpg-card__glitch-tranche--3 { clip-path: inset(63% 0 30% 0); --decalage: 6%; animation-duration: 5.1s; animation-delay: -2.6s; }
+.rpg-card__glitch-tranche--4 { clip-path: inset(8% 0 88% 0); --decalage: -7%; animation-duration: 2.9s; animation-delay: -.7s; }
+@keyframes rpg-glitch-tranche {
+  0%, 61%, 71%, 100% { opacity: 0; translate: 0 0; }
+  62% { opacity: .95; translate: var(--decalage) 0; }
+  64% { opacity: .9; translate: calc(var(--decalage) * -.6) 0; }
+  67% { opacity: .85; translate: calc(var(--decalage) * .35) 0; }
+  69% { opacity: .9; translate: calc(var(--decalage) * -1) 0; }
+}
+
+/* Lignes de balayage fines qui dérivent lentement vers le bas. */
+.rpg-card__glitch-lignes {
+  position: absolute;
+  inset: -4px 0 0;
+  background: repeating-linear-gradient(180deg, rgba(150, 245, 255, .16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+  animation: rpg-glitch-lignes .6s linear infinite;
+}
+@keyframes rpg-glitch-lignes { to { translate: 0 3px; } }
+
+/* Une bande lumineuse parcourt la carte de haut en bas. */
+.rpg-card__glitch-balayage {
+  position: absolute;
   left: 0;
-  width: 200%;
-  height: 120%;
-  background-image:
-    radial-gradient(ellipse 13% 10% at 12% 22%, rgba(140, 147, 156, .95), transparent 72%),
-    radial-gradient(ellipse 10% 8% at 20% 18%, rgba(170, 176, 184, .8), transparent 72%),
-    radial-gradient(ellipse 15% 9% at 38% 52%, rgba(125, 132, 142, .9), transparent 72%),
-    radial-gradient(ellipse 9% 7% at 46% 47%, rgba(165, 171, 179, .75), transparent 72%),
-    radial-gradient(ellipse 14% 10% at 70% 30%, rgba(135, 142, 151, .9), transparent 72%),
-    radial-gradient(ellipse 11% 8% at 78% 26%, rgba(172, 178, 186, .75), transparent 72%),
-    radial-gradient(ellipse 16% 9% at 88% 78%, rgba(138, 145, 155, .75), transparent 72%),
-    radial-gradient(ellipse 12% 8% at 24% 84%, rgba(155, 162, 170, .7), transparent 72%);
-  background-size: 50% 100%;
-  background-repeat: repeat-x;
-  filter: blur(1.6px);
-  opacity: .95;
-  animation: rpg-nuages-defilent 16s linear infinite;
+  right: 0;
+  top: 0;
+  height: 14%;
+  background: linear-gradient(180deg, transparent, rgba(120, 245, 255, .32) 55%, rgba(220, 255, 255, .55) 62%, transparent);
+  mix-blend-mode: screen;
+  animation: rpg-glitch-balayage 2.8s cubic-bezier(.45, 0, .55, 1) infinite;
 }
-.rpg-card__brume-nappe--b {
-  top: 5%;
-  opacity: .7;
-  transform: scale(1.3) scaleY(-1);
-  animation-duration: 24s;
-  animation-direction: reverse;
+@keyframes rpg-glitch-balayage {
+  0% { translate: 0 -120%; opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { translate: 0 720%; opacity: 0; }
 }
-@keyframes rpg-nuages-defilent {
-  from { translate: 0 0; }
-  to { translate: -50% 0; }
+
+/* Pixels morts : quelques blocs qui clignotent pendant les salves. */
+.rpg-card__glitch-pixels {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    linear-gradient(#7ff6ff, #7ff6ff) 14% 27% / 9% 2.5% no-repeat,
+    linear-gradient(#ff4fe0, #ff4fe0) 72% 44% / 13% 2% no-repeat,
+    linear-gradient(#ffffff, #ffffff) 38% 66% / 6% 1.6% no-repeat,
+    linear-gradient(#3fe7ff, #3fe7ff) 83% 15% / 5% 3% no-repeat,
+    linear-gradient(#c26bff, #c26bff) 22% 81% / 11% 1.8% no-repeat;
+  mix-blend-mode: screen;
+  animation: rpg-glitch-pixels var(--glitch-cycle) steps(1, end) infinite;
 }
+@keyframes rpg-glitch-pixels {
+  0%, 61%, 71%, 100% { opacity: 0; translate: 0 0; }
+  62% { opacity: .9; }
+  65% { opacity: .5; translate: 4% -3%; }
+  68% { opacity: .85; translate: -3% 5%; }
+}
+
+/* Mouvement réduit : l'hologramme reste (teinte, lignes, léger décalage des
+   couleurs), sans salves ni balayage. */
 @media (prefers-reduced-motion: reduce) {
-  .rpg-card__brume-nappe { animation: none; }
+  .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche, .rpg-card__glitch-lignes, .rpg-card__glitch-pixels) { animation: none; }
+  .rpg-card__glitch-balayage { display: none; }
 }
+.rpg-battle.is-reduced .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-card__glitch-tranche, .rpg-card__glitch-lignes, .rpg-card__glitch-pixels) { animation: none; }
+.rpg-battle.is-reduced .rpg-card__glitch-balayage { display: none; }
 
 /* Les créatures équipées restent des cartes ordinaires de la rangée :
    l'équipement est lisible dans leurs effets et leur aperçu, sans cadre
@@ -13020,15 +12361,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    Les annonces de sorts restent accessibles aux lecteurs d'écran ; les aperçus
    demandés par le joueur et la fenêtre de réponse ne sont pas concernés. */
 .rpg-battle--touch .rpg-auto-preview { display: none; }
-.rpg-battle--touch .rpg-spell-played-stack {
-  inset: auto;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 /* La réponse de fin de tour ne prend plus toute la largeur sur téléphone. */
 .rpg-battle--touch .rpg-fin-tour {
@@ -13253,23 +12585,18 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-partie-rapide__deck { transition: none; }
 }
 
-/* Coup critique : explosion, cercle, entailles et multiplicateur. Les calques
+/* Coup critique : explosion, cercle, rayons et mot « Critique ». Les calques
    restent indépendants des mouvements et des interactions de la carte. */
 .rpg-critique-fx { position: absolute; inset: 0; z-index: 13; pointer-events: none; overflow: visible; }
 .rpg-critique-fx i { position: absolute; display: block; pointer-events: none; }
 .rpg-critique-fx__flash { inset: -22%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,221,.95) 0%, rgba(255,189,65,.6) 18%, rgba(255,75,21,.24) 38%, transparent 67%); mix-blend-mode: screen; animation: rpg-crit-flash calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
 .rpg-critique-fx__anneau { inset: 8% -8%; border: 3px solid #ffe7a0; border-radius: 50%; box-shadow: 0 0 10px #fff1b3, 0 0 30px #ff702b, inset 0 0 18px #ff8a35; animation: rpg-crit-ring calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
 .rpg-critique-fx__rayons { inset: -32%; border-radius: 50%; background: repeating-conic-gradient(from 8deg, transparent 0deg 17deg, rgba(255,211,100,.8) 18deg 19deg, transparent 20deg 30deg); -webkit-mask-image: radial-gradient(ellipse, transparent 24%, #000 38%, transparent 70%); mask-image: radial-gradient(ellipse, transparent 24%, #000 38%, transparent 70%); animation: rpg-crit-rays calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
-.rpg-critique-fx__entaille { left: -12%; width: 125%; height: 5px; border-radius: 100%; background: #fff8d0; box-shadow: 0 0 8px 3px #ffb340, 0 0 22px 5px #f43c13; transform: rotate(-37deg) scaleX(0); animation: rpg-crit-slash calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
-.rpg-critique-fx__entaille--a { top: 42%; }
-.rpg-critique-fx__entaille--b { top: 60%; transform: rotate(-37deg) scaleX(0); animation-delay: calc(.09s * var(--rpg-anim-scale, 1)); }
-.rpg-card__critique { position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 1; font: italic 900 clamp(24px, 26cqw, 42px)/1 var(--display, Georgia, serif); letter-spacing: .04em; white-space: nowrap; color: #fff0b0; -webkit-text-stroke: 1px #5f1c08; text-shadow: 0 2px 0 #a3310b, 0 0 12px #ff8c28, 0 0 28px #ff4b0c, 0 4px 8px #000; animation: rpg-crit-label calc(1.5s * var(--rpg-anim-scale, 1)) cubic-bezier(.2,.8,.28,1) both; }
-.rpg-critique-disparue { position: absolute; z-index: 28; pointer-events: none; }
+/* Le mot « CRITIQUE » suit le style commun de rpg-miss.css. */
+.rpg-critique-disparue { position: absolute; z-index: 59; pointer-events: none; }
 @keyframes rpg-crit-flash { 0% { opacity: 0; transform: scale(.35); } 12% { opacity: 1; transform: scale(1); } 45% { opacity: .4; } 100% { opacity: 0; transform: scale(1.25); } }
 @keyframes rpg-crit-ring { 0% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; } 65% { opacity: .7; } 100% { opacity: 0; transform: scale(1.4); } }
 @keyframes rpg-crit-rays { 0% { opacity: 0; transform: scale(.4) rotate(-15deg); } 18% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2) rotate(16deg); } }
-@keyframes rpg-crit-slash { 0%, 8% { opacity: 0; transform: rotate(-37deg) scaleX(0); } 20% { opacity: 1; transform: rotate(-37deg) scaleX(1); } 65% { opacity: .7; } 100% { opacity: 0; transform: rotate(-37deg) scaleX(1.1); } }
-@keyframes rpg-crit-label { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.4) rotate(-10deg); } 16% { opacity: 1; transform: translate(-50%, -5px) scale(1.3) rotate(-4deg); } 35% { transform: translate(-50%, -8px) scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -26px) scale(.95) rotate(-4deg); } }
 /* Une indication stable, sans flash ni mouvement, pour les deux préférences. */
 .rpg-battle.is-reduced .rpg-critique-fx i { display: none; }
 .rpg-battle.is-reduced .rpg-card__critique { animation: none; opacity: 1; transform: translate(-50%, 0); }
@@ -15080,216 +14407,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 
-/* ── ÉCRAN DÉDIÉ À LA PROGRESSION D'XP (.rpg-xp-screen — style Mastery MTG Arena) ── */
-.rpg-mode-menu--progression .rpg-xp-screen {
-  width: min(1240px, 100%);
-  min-height: calc(100dvh - 36px);
-  margin: 0 auto;
-  padding: clamp(18px, 2.6vh, 32px) clamp(16px, 3vw, 44px);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.rpg-xp-screen__scene {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: clamp(18px, 2.2vw, 28px);
-  border: 1px solid rgba(226, 189, 117, 0.22);
-  border-radius: 14px;
-  background:
-    radial-gradient(85% 70% at 18% 0%, rgba(72, 118, 196, 0.16), transparent 65%),
-    radial-gradient(80% 75% at 85% 100%, rgba(196, 132, 48, 0.12), transparent 68%),
-    linear-gradient(180deg, rgba(14, 15, 24, 0.9), rgba(10, 10, 16, 0.95));
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 238, 198, 0.08);
-}
-
-.rpg-xp-screen__maitrise {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 2.2vw, 26px);
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(226, 189, 117, 0.16);
-}
-
-.rpg-xp-screen__blason {
-  position: relative;
-  flex: 0 0 auto;
-  width: 118px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-}
-
-.rpg-xp-screen__blason-ailes {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
-}
-
-.rpg-xp-screen__blason-coeur {
-  position: relative;
-  z-index: 1;
-  margin-top: -10px;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(240, 200, 118, 0.55);
-  background: radial-gradient(circle at 40% 32%, rgba(56, 76, 120, 0.65), rgba(16, 15, 26, 0.96) 74%);
-  color: #ffe6a8;
-  font-size: 24px;
-  line-height: 1;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
-}
-
-.rpg-xp-screen__blason-niveau {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  min-width: 38px;
-  padding: 4px 10px 5px;
-  border: 1.5px solid #f7d588;
-  border-radius: 6px 6px 12px 12px;
-  background: linear-gradient(180deg, #5d4019 0%, #2a1b0b 100%);
-  color: #fff5d9;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 240, 198, 0.45);
-}
-
-.rpg-xp-screen__corps {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.rpg-xp-screen__ligne-titre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-
-.rpg-xp-screen__titres {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.rpg-xp-screen__surtitre {
-  color: rgba(235, 205, 146, 0.75);
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.rpg-xp-screen__titres h2 {
-  margin: 0;
-  color: #fff4dc;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(20px, 2.3vw, 28px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-}
-
-.rpg-xp-screen__souk-pill {
-  padding: 8px 18px;
-  border: 1.5px solid rgba(246, 204, 122, 0.78);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(64, 48, 28, 0.92), rgba(32, 23, 14, 0.96));
-  color: #fff3d2;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 238, 198, 0.25);
-  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.rpg-xp-screen__souk-pill:hover,
-.rpg-xp-screen__souk-pill:focus-visible {
-  border-color: #ffe5a3;
-  box-shadow: 0 0 16px rgba(242, 190, 96, 0.35), 0 6px 14px rgba(0, 0, 0, 0.5);
-  transform: translateY(-1px);
-  outline: none;
-}
-
-.rpg-xp-screen__barre {
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(6, 10, 20, 0.78);
-  border: 1px solid rgba(226, 194, 132, 0.28);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  overflow: hidden;
-}
-
-.rpg-xp-screen__barre-remplie {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #4b8fe8 0%, #86c9ff 45%, #f4be5c 100%);
-  box-shadow: 0 0 12px rgba(134, 201, 255, 0.5);
-  transition: width 0.35s ease;
-}
-
-.rpg-xp-screen__compteur {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  color: rgba(235, 226, 208, 0.74);
-  font-size: 13px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.rpg-xp-screen__compteur strong {
-  color: #ffe5a3;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: 12.5px;
-  font-weight: 800;
-}
-
-.rpg-xp-screen .rpg-piste {
-  margin: 0;
-  max-height: none;
-}
-
-@media (max-width: 640px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-xp-screen__maitrise {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
-  .rpg-xp-screen__blason {
-    margin: 0 auto;
-  }
-
-  .rpg-xp-screen__ligne-titre {
-    justify-content: center;
-  }
-}
-
 /* ══════════════════════════════════════════════════════════════════════════
    ONGLETS DES MODES — TÉLÉPHONE PORTRAIT : TOUCHES 3D CÔTE À CÔTE EN HAUT
    ──────────────────────────────────────────────────────────────────────────
@@ -16323,16 +15440,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-attack-arrow__shaft { fill: none; stroke: rgba(255, 65, 65, .9); stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(210, 20, 20, .7)); }
 .rpg-attack-arrow__tip { fill: #ff4141; }
 
-/* L'orage bicolore alterne les éclairs glacés et les impacts de Braise. */
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__ciel { filter: drop-shadow(0 0 7px rgba(255, 108, 28, .7)); }
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__eclair--halo { stroke: rgba(255, 95, 30, .7); }
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__eclair--coeur { stroke: #fff1cf; }
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__fourche,
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__arc,
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__fissure { stroke: #ff9a42; }
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__onde { border-color: rgba(255, 137, 46, .8); }
-.rpg-eclair-marteau--braise .rpg-eclair-marteau__flash { background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,180,94,.55) 38%, rgba(255,80,18,.22) 62%, rgba(255,80,18,0) 78%); }
-
 /* Défense de la créature et points d’armure encore disponibles. */
 
 /* Le duel en ligne verrouillé est grisé, sans diminuer le contraste du texte. */
@@ -16722,7 +15829,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 /* Les sorts confiés à des créatures gardent la signature du sort d'origine :
    la plume de ce qui se pioche ou se défausse, la ruine de ce qui tombe
-   (détruit ou brisé). L’exil garde son tourbillon blanc. */
+   (détruit ou brisé). L’exil garde son trou noir. */
 .rpg-projectile-combat--plume .rpg-projectile-combat__tete {
   width: 22px;
   height: 9px;
@@ -16858,7 +15965,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   --rpg-cout-taille: calc(var(--rpg-plaque-taille) * 1.12);
 }
 /* Hors du flux : une peinture plus haute ne doit pas étirer la vignette
-   au-delà du ratio 4:5, ni déplacer les lignes lors de son chargement. */
+   au-delà du ratio 3:4, ni déplacer les lignes lors de son chargement. */
 .rpg-battle .rpg-card-catalogue__art > img {
   position: absolute;
   inset: 0;
@@ -17469,12 +16576,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font-size: 22px;
 }
 
-/* Agrandir très légèrement l'éclair sur les créatures en jeu seulement. */
-.rpg-battle .rpg-card--img .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
-  width: 1.15em;
-  height: 1.3em;
-}
-
 /* Aperçu et mulligan utilisent le même repère, gardé dans leur cadre pour ne
    pas être coupé par les conteneurs de ces deux écrans. */
 .rpg-hover-card-preview__face .rpg-card__effet-badge,
@@ -17875,7 +16976,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   clip-path: inset(0 0 calc(100% - var(--rpg-frontiere, 50%)) 0);
 }
 .card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
-.rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #242957; }
+.card-table--plateau-galaxie-des-heures,
+.rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #14141f; }
 
 /* Le catalogue mobile réutilise la face d’aperçu, mais ses petites vignettes
    n’ont pas besoin des grands repères réservés à la fiche ouverte. */
@@ -17981,9 +17083,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 
-/* Évolution : garder les illustrations nettes pendant l'approche en profondeur.
-   Le zoom excessif et les filtres appliqués à la carte entière forçaient le
-   navigateur à agrandir une texture déjà composée à la taille de la carte. */
+/* Évolution : garder les illustrations nettes. Un filtre appliqué à la carte
+   entière forcerait le navigateur à agrandir une texture déjà composée à la
+   taille de la carte ; le halo vient de l'ombre portée et des canevas. */
 .rpg-card.fx-evolution {
   will-change: auto;
   filter: none !important;
@@ -17995,14 +17097,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card__evolution-face > img {
   image-rendering: auto;
   transform: none;
-}
-@keyframes rpg-evolution-levee {
-  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
-  8% { translate: 0 4px 0; scale: .98; }
-  20%, 72% { translate: 0 -78px 180px; scale: 1.18; filter: none; }
-  82% { translate: 0 -70px 140px; scale: 1.12; }
-  88% { translate: 0 7px 0; scale: .98; }
-  93% { translate: 0 -5px 24px; scale: 1.01; }
 }
 
 
@@ -18068,4 +17162,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-sites-lateraux__slot .rpg-card { max-width: 48px; }
   .rpg-sites-lateraux__label { font-size: 6px; }
   .rpg-sites-lateraux__empty small { font-size: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .rpg-hover-card-preview__creature-type {
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
 }

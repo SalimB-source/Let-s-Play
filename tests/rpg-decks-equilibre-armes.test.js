@@ -19,7 +19,7 @@ for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES]) {
     assert.equal(new Set(weapons.map(c => c.id)).size, weapons.length, 'pas de doublon d’équipement');
     assert.ok(creatures.length >= 12);
     assert.ok(creatures.filter(c => c.cost <= 3).length >= 6);
-    assert.equal(cards.filter(c => c.structure).length, 2);
+    assert.equal(cards.filter(c => c.structure).length, 0);
     assert.equal(rpgValiderDeck(deck.cardIds).ok, true);
     assert.deepEqual(rpgMobaValiderDeck(deck), { ok: true });
     assert.deepEqual(validerDeckManaEssai(deck), { ok: true });

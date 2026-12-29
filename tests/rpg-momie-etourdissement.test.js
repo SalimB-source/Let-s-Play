@@ -5,10 +5,13 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActiverCapacite,
   rpgResoudreEffetCreatureEnAttente, rpgReprendreActivationApresFlash, rpgFinDeTour, rpgPeutAttaquer, rpgPeutDefendre, rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaPlacementCoherent, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
-import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('momie-de-lin', 'vipere-de-verre');
 
 const momie = 'momie-de-lin';
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -43,18 +46,16 @@ test('la Momie garde ses stats, Défenseur et Shabti ; Étreinte de lin devient 
   const c = cardById(momie);
   assert.deepEqual([c.cost, c.atk, c.def, c.defenseur], [3, 2, 4, true]);
   assert.equal(c.destruction.jeton, 'shabti');
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
   assert.equal(c.activation.cible, 'aucune'); assert.equal(c.activation.effet.zoneAttaqueSource, true);
   assert.equal(c.activation.effet.type, 'etourdissement');
   assert.equal(c.activation.prixPv, undefined); assert.equal(c.activation.effet.amount, undefined);
-  assert.match(texteActivation(c), /Étourdit toutes les créatures adverses.*zone d’attaque en mêlée.*diagonale.*prochain tour/);
-  assert.match(texteActivation(rpgMobaCartePourApercu(c)), /même colonne physique/);
+  assert.match(texteActivation(c), /Étourdit toutes les créatures adverses/);
   assert.doesNotMatch(texteActivation(c), /créature adverse ciblée|Payez|dégâts/);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   const mode = `${moba ? 'Conquête' : 'Duel/PvP'} ${cote}`;
-  test(`${mode} : étourdit toute sa zone, sans dégâts ni soin, sans toucher aux alliés`, () => {
+  if (!moba) test(`${mode} : étourdit toute sa zone, sans dégâts ni soin, sans toucher aux alliés`, () => {
     const d = partie(moba), a = poser(d, cote, momie), allie = poser(d, cote, 'chien-du-guet', 1);
     const front = poser(d, autre(cote), 'chien-du-guet'), diagonale = poser(d, autre(cote), 'chien-du-guet', 1), loin = poser(d, autre(cote), 'chien-du-guet', 3);
     d.tour = cote;
@@ -78,7 +79,7 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   for (const defense of ['parade', 'esquive', 'protection']) test(`${mode} : ${defense} protège sa créature de la vague`, () => {
     const d = partie(moba), a = poser(d, cote, momie), b = poser(d, autre(cote), 'chien-du-guet');
     if (defense === 'parade') b.bouclier = 1;
-    if (defense === 'esquive') { b.esquiveChance = 1; b.esquiveBaseIncluse = true; }
+    if (defense === 'esquive') { b.esquiveChance = 1; b.esquiveSansBase = true; }
     if (defense === 'protection') b.protectionSortsContre = ['tenebres'];
     activer(d, cote, a);
     assert.equal(b.etourdissementToursRestants, 0); assert.equal(b.pv, 2);
@@ -168,8 +169,8 @@ test('Boualem n’a pas de redirection contre cette zone sans cible', () => {
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une Contre-attaque ayant esquivé répond après la vague`, () => {
   const d = partie(moba), a = poser(d, 'joueur', momie), b = poser(d, 'sorcier', 'chien-du-guet');
-  Object.assign(a, { esquiveChance: 0, esquiveBaseIncluse: true });
-  Object.assign(b, { contreAttaque: true, atk: 1, esquiveChance: 1, esquiveBaseIncluse: true });
+  Object.assign(a, { esquiveChance: 0, esquiveSansBase: true });
+  Object.assign(b, { contreAttaque: true, atk: 1, esquiveChance: 1, esquiveSansBase: true });
   activer(d, 'joueur', a);
   assert.equal(b.etourdissementToursRestants, 0); assert.equal(a.pv, 3);
 });

@@ -57,11 +57,12 @@
  * En duel en ligne, le choix est une préférence **locale** : chaque client
  * peint sa propre moitié, l'arbitre ne lit ni l'un ni l'autre.
  *
- * Quatre terrains ont leur **double merveilleux** : quand la partie l'autorise
+ * Cinq terrains ont leur **double merveilleux** : quand la partie l'autorise
  * (`variantesFantaisistes`), un tirage par camp peut échanger le terrain imposé
  * contre sa version fantaisiste — l'Erg contre le Désert de Verre, les Ruines
  * contre les Abysses Phosphorescentes, le Village Viking contre les Îles
- * Célestes et le Cimetière contre la Fosse de l'Oubliée. Les autres terrains,
+ * Célestes, la Cour de l'Empereur contre les Plaines de Yōtei et le Cimetière
+ * contre la Fosse de l'Oubliée. Les autres terrains,
  * notamment la piste caravanière, la Place du Souk et la Table des Heures,
  * restent uniques. Le
  * motif et le camp ne bougent pas : ils disent toujours quel deck a imposé le
@@ -84,29 +85,29 @@ export const RPG_PLATEAUX = [
     id: 'galaxie-des-heures',
     nom: 'La Galaxie des Heures',
     lieu: 'Au-delà du Sablier, la spirale des étoiles',
-    fichier: 'plateau-galaxie-des-heures-4k-v2.jpg',
-    resume: 'Une galaxie à quatre bras tourne lentement dans un ciel profond. Une spirale bleu clair et un cœur bleu givré brillent sur un fond bleu nuit teinté de violet, sous les cartes immobiles. Activez le décor 3D pour voir la rotation.',
+    fichier: 'plateau-galaxie-des-heures-4k-v3.jpg',
+    resume: 'L’observatoire en ruine des souverains, suspendu dans le vide. Au centre, un anneau d’heures incrusté d’or s’ouvre sur une galaxie violette et bleue qui tourne lentement ; autour, une statue couronnée tombée, une sphère armillaire, une couronne oubliée et des cristaux qui luisent. Activez le décor 3D pour voir la rotation.',
   },
   {
     id: 'table-des-heures',
     nom: 'La Table des Heures',
     lieu: 'Bab El, salle haute de la Chambre',
-    fichier: 'plateau-table-des-heures-4k-v2.jpg',
-    resume: 'Le bois des Veilleurs, l’astrolabe doré gravé au centre et quatre bougies : la table d’origine du duel.',
+    fichier: 'plateau-table-des-heures-4k-v3.jpg',
+    resume: 'Le bois sombre des Veilleurs et son grand astrolabe : étoiles, lunes et planètes tournent autour du sablier gravé, parmi les bougies, les livres et les instruments.',
   },
   {
     id: 'erg-du-sahara',
     nom: 'L’Erg du Sahara',
     lieu: 'Le grand désert, hors les murs',
-    fichier: 'plateau-erg-du-sahara-4k-v2.jpg',
-    resume: 'La rose des sables tracée à même la dune ; la lanterne de laiton, l’outre et la corde posées au bord du plateau.',
+    fichier: 'plateau-erg-du-sahara-4k-v3.jpg',
+    resume: 'Une halte de caravane dans les grandes dunes, vue de dessus : un soleil gravé cerclé de turquoises au milieu des dalles à demi mangées par le sable. De chaque côté, une tente de laine sombre, des palmiers, un feu de camp, le thé servi sur son plateau de laiton et des colonnes brisées. Le centre reste nu pour les cartes.',
   },
   {
     id: 'caravane-de-gourara',
     nom: 'La Caravane de Gourara',
     lieu: 'Le Gourara, pays des foggaras',
-    fichier: 'plateau-caravane-de-gourara-4k-v2.jpg',
-    resume: 'Le lit sec de l’oued et sa piste de caravane : les deux empreintes du campement, l’outre, la corde et le compas abandonné.',
+    fichier: 'plateau-caravane-de-gourara-4k-v3.jpg',
+    resume: 'Une halte de caravane dans la terre rouge, vue de dessus : une grande boussole de laiton cerclée d’ambres, dont l’aiguille ne tient pas en place. De chaque côté, maisons de terre, bagages, tapis roulés, dattes et palmiers ; au bord, l’eau des foggaras court d’un peigne de pierre à l’autre. Le centre reste nu pour les cartes.',
   },
   // La Tour du Souk : une place de marché vue de dessus, dont le centre reste
   // libre pour les cartes. Les quatre étages y reçoivent leurs adversaires.
@@ -114,39 +115,48 @@ export const RPG_PLATEAUX = [
     id: 'place-du-souk',
     nom: 'La Place du Souk',
     lieu: 'Bab El, la place des étals de la Tour du Souk',
-    fichier: 'plateau-place-du-souk-4k-v2.jpg',
-    resume: 'Une place de grès ensoleillée vue de dessus : une mosaïque de laiton et de bleu repose à plat au centre, et le dallage reste dégagé pour les cartes. Tout autour, les étals sous leurs auvents rayés rassemblent épices, tapis, verrerie turquoise, poteries de cuivre, balances et lanternes de laiton.',
+    fichier: 'plateau-place-du-souk-4k-v3.jpg',
+    resume: 'Le souk endormi, vu de dessus : un médaillon de laiton et de zelliges bleus repose à plat au centre, et le dallage reste dégagé pour les cartes. De chaque côté, les étals sous leurs toiles rayées rassemblent épices, tapis, jarres et caisses, à la lueur des lanternes, entre deux rigoles d’eau sombre.',
   },
   {
     id: 'village-viking',
     nom: 'Le Village Viking',
     lieu: 'Le village du Nord, au bord du fjord enneigé',
-    fichier: 'plateau-village-viking-4k-v3.jpg',
-    resume: 'Un village viking sous la neige, vu strictement d’en haut à 90°, en plan orthographique à vol d’oiseau, sans perspective inclinée : au centre, une vaste place rectangulaire de dalles givrées, entièrement nue pour accueillir les rangées de créatures, bordée d’une fine frise de runes gravées dans la pierre. Aux seuls bords du cadre, les petits toits enneigés de la halle du Jarl et des maisons longues, les sapins, les tas de bûches, les boucliers ronds, les runes, les tonneaux, la corde lovée et deux petits braseros de fer enflammés en bas à droite. Aucun bâtiment ni accessoire n’empiète sur le cœur de la place.',
+    fichier: 'plateau-village-viking-4k-v4.jpg',
+    resume: 'Un village viking sous la neige, vu strictement d’en haut à 90°, en plan orthographique à vol d’oiseau : au centre, une vaste place ronde de dalles givrées, nue pour accueillir les cartes, autour d’un drakkar gravé dans la pierre que cernent des entrelacs et huit boucliers. De chaque côté, les toits de chaume enneigés de deux maisons longues, leurs tonneaux, leurs bûches, leurs enclumes et quatre braseros rougeoyants ; tout au bord, deux bras de fjord charrient leurs glaçons.',
   },
-  // Un second terrain nordique, choisi dans le profil : les decks de Neige
-  // conservent le Village Viking comme terrain attitré.
+  // Un second terrain nordique : la table de la Valkyrie, au 3e étage de la Tour
+  // du Fjord. Les autres decks de Neige gardent le Village Viking.
   {
     id: 'champ-de-bataille-viking',
-    choixSeulement: true,
     nom: 'Le Champ de bataille viking',
     lieu: 'Au nord du fjord, la lice des clans sous le ciel de cendre',
-    fichier: 'plateau-champ-de-bataille-viking-4k-v2.jpg',
-    resume: 'Une lice viking vue parfaitement de dessus, sous un ciel froid : une vaste arène de pierre bleutée, sobre et dégagée pour lire les cartes, cerclée d’entrelacs nordiques. Au milieu, un Valknut — trois triangles entrelacés — est discrètement gravé dans la pierre. Sur les bords, des palissades, des boucliers ronds, des haches, des lances brisées, des bannières au corbeau et des plaques de neige. Des plumes claires et noires flottent doucement dans le vent, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
+    fichier: 'plateau-champ-de-bataille-viking-4k-v3.jpg',
+    resume: 'Une lice viking au matin, vue de dessus à 90°, une fois la bataille finie : au milieu, un Valknut — trois triangles entrelacés — d’argent terni, serti dans un disque de granit cerclé d’entrelacs et de huit ombons de fer. De chaque côté, boucliers fendus, haches croisées, lance, épée, casque, corne, tambour et bannières déchirées, entre deux bandes de hautes herbes couchées par le vent. Des plumes claires et noires flottent doucement, avec quelques particules de feu le long des bords, loin du cœur du champ de bataille. Aucun brasero ni flamme.',
   },
   {
     id: 'ruines-de-tipaza',
     nom: 'Les Ruines de Tipaza',
     lieu: 'Tipasa, la ville romaine au bord de la mer',
-    fichier: 'plateau-ruines-de-tipaza-4k-v3.webp',
-    resume: "Une vaste arène rectangulaire de dalles romaines patinées, encadrée d'une frise de mosaïque bleue et or. Des colonnes antiques, des ruines, des palmiers et la Méditerranée turquoise entourent le terrain, dont le centre reste dégagé pour les cartes.",
+    fichier: 'plateau-ruines-de-tipaza-4k-v4.jpg',
+    resume: 'Les ruines romaines vues de dessus à 90°, au crépuscule, sur un promontoire battu par la Méditerranée à gauche comme à droite. Au centre, une grande place de dalles calcaires, dégagée pour les cartes, qu’encadre une frise de mosaïque bleue et ocre autour d’un médaillon étoilé. Le long des deux rivages, des colonnes brisées, des chapiteaux, des amphores, des oliviers et quatre braseros allumés.',
   },
   {
     id: 'cour-de-l-empereur',
     nom: 'La Cour de l’Empereur',
     lieu: 'Kyō, une ancienne cour de duel à ciel ouvert',
-    fichier: 'plateau-cour-de-l-empereur-v3.jpg',
-    resume: 'Une cour japonaise sans bâtiment, vue de dessus : de grandes dalles de pierre patinées, riches en fissures, en grains et en aspérités, alternent avec du gravier ratissé. Quelques pierres moussues, des branches de pins, des pétales de cerisier et une lanterne de pierre bordent le terrain. Le centre reste plat et dégagé pour poser les cartes.',
+    fichier: 'plateau-cour-de-l-empereur-4k-v4.jpg',
+    resume: 'Une cour japonaise abandonnée, la nuit, vue de dessus : un chrysanthème d’or repose à plat au centre des grandes dalles moussues, riches en fissures. De chaque côté, le gravier ratissé ondule entre les lanternes de pierre, puis viennent les cerisiers en fleur, les pins et un ruisseau à nénuphars ; quelques pétales jonchent le sol. Le centre reste plat et dégagé pour poser les cartes.',
+  },
+  // Le double de la Cour : les grandes plaines du Nord. Il tient la Tour
+  // du Soleil rouge, sort au second tirage des decks de l'Est, ou se choisit
+  // dans le profil.
+  {
+    id: 'plaines-de-yotei',
+    nom: 'Les Plaines de Yōtei',
+    lieu: 'Ezo, au pied du volcan Yōtei, un soir d’automne',
+    fichier: 'plateau-plaines-de-yotei-4k-v1.jpg',
+    resume: 'Une clairière de dalles usées, vue de dessus, au milieu des hautes herbes dorées que le vent couche par vagues. Au centre, un sceau gravé à plat montre le volcan, le vent et les herbes ; le reste du sol est dégagé pour les cartes. Sur les bords, un ginkgo d’or, un érable rouge, deux lanternes de pierre allumées, un shamisen, un sabre au fourreau et un chapeau de paille oubliés sur les rochers.',
   },
   // Les deux terrains des Ténèbres : le plateau du désert égyptien, dehors, et
   // la salle du trône du palais, dedans. Le set `balance-des-heures` (doc 16)
@@ -155,23 +165,23 @@ export const RPG_PLATEAUX = [
   {
     id: 'necropole-des-dalles',
     nom: 'La Nécropole des dalles',
-    lieu: 'Le plateau du désert égyptien, au pied des pyramides, à midi',
-    fichier: 'plateau-necropole-des-dalles-v2.jpg',
-    resume: 'Un décor entièrement extérieur, vu de dessus en plein jour : le plateau de calcaire blanchi par le soleil, fendu et à demi ensablé, et, au centre, le grand cercle de pierre, vide, cerclé d’hiéroglyphes et de plumes de Maât. Deux pyramides se dressent sur le plateau, à gauche, une troisième à droite, toutes vues d’en haut — base carrée, arêtes au centre, ombre portée sur le sable. Le reste du plateau est laissé nu : seuls quelques objets posés dans les deux angles du haut — la balance et sa plume contre le cœur, le khopesh d’or, deux vases canopes et un shabti de faïence —, et le Nil turquoise qui longe le bas du cadre, avec ses roseaux et ses palmeraies.',
+    lieu: 'Le plateau du désert égyptien, au bord du Nil, en fin de jour',
+    fichier: 'plateau-necropole-des-dalles-v3.jpg',
+    resume: 'Un décor entièrement extérieur, vu de dessus en plein jour, sous un soleil bas et doré : un dallage de calcaire fendu et à demi ensablé et, au centre, le grand cercle de pierre, vide, cerclé de hiéroglyphes, d’ailes déployées et de faucons. Deux pyramides se dressent sur le plateau, vues d’en haut, dans les angles de gauche, près de deux rangées de vases canopes, d’un obélisque couché et de blocs tombés. Le Nil turquoise longe tout le bord droit du cadre, derrière une rive de roseaux, de papyrus et de palmiers ; quelques stèles brisées marquent la berge.',
   },
   {
     id: 'palais-du-pharaon',
     nom: 'Le Palais du Pharaon',
-    lieu: 'Memphis, la salle du trône du palais, derrière la grande cour',
-    fichier: 'plateau-palais-du-pharaon-4k-v2.jpg',
-    resume: 'Un intérieur, vu de dessus : le dallage d’albâtre et de granit, encadré de bandes d’or, de lapis et de turquoise, et le grand disque de granit noir, vide, qu’entoure une frise de pétales de lotus. Très peu d’objets, tous aux bords : en bas, les marches d’albâtre et le trône doré, vus du dessus ; à gauche et à droite, les colonnes à chapiteau de lotus qui sortent du cadre ; dans les deux angles bas, un brasero de bronze et un éventail de plumes d’autruche. Le centre reste nu : c’est là que les cartes se posent.',
+    lieu: 'Memphis, la cour en ruine du palais',
+    fichier: 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg',
+    resume: 'Une cour égyptienne en ruine, vue de dessus dans une lumière sombre : un vaste dallage de pierre usée, quatre sphinx monumentaux, des colonnes érodées et des escaliers encadrent le centre dégagé. Deux canaux latéraux et deux braseros animent seuls ce palais abandonné ; les statues, les palmes et l’architecture restent immobiles.',
   },
   {
     id: 'navire-pirate',
     nom: 'Le Navire Pirate',
     lieu: 'En pleine mer, sur le pont supérieur du galion corsaire',
-    fichier: 'plateau-navire-pirate-4k-v2.jpg',
-    resume: 'Vue parfaitement verticale à 90° de dessus, serrée à bord du pont supérieur à ciel ouvert d’un navire pirate en plein soleil : le grand plancher de chêne blond patiné et sa rose des vents dorée incrustée à plat au centre occupent presque tout le cadre, entièrement nus et dégagés au milieu pour poser les cartes. Aux bords haut et bas, les bastingages de bois sombre armés de quatre canons cerclés de laiton laissent voir l’eau turquoise et l’écume blanche du large ; dans les quatre angles, quatre fanaux dorés allumés veillent près d’un coffre au trésor débordant de pièces d’or, d’une carte marine déroulée avec longue-vue, boussole et sabre d’abordage, de tonneaux et de cordages lovés.',
+    fichier: 'plateau-navire-pirate-4k-v3.jpg',
+    resume: 'Un galion corsaire vu de dessus à 90°, proue vers le haut, qui fend une mer turquoise sombre au crépuscule : l’eau et l’écume filent de chaque côté de la coque. Le grand pont de chêne patiné, aux planches verticales, reste nu et dégagé pour les cartes, avec sa rose des vents de bronze incrustée à plat au centre. Le long des deux bastingages, six canons pointés vers le large et six fanaux de laiton allumés ; dans les angles, un coffre au trésor débordant de pièces d’or, une carte marine avec longue-vue, boussole et sabre d’abordage, des tonneaux et des cordages lovés.',
   },
   // Le terrain de la Tour du Corbeau : la clairière des neuf nuits, dehors,
   // sous la neige noire. Le cercle de pierres reste vide au centre — c'est
@@ -180,20 +190,20 @@ export const RPG_PLATEAUX = [
     id: 'cercle-des-corbeaux',
     nom: 'Le Cercle des corbeaux',
     lieu: 'La clairière des neuf nuits, au-dessus du village du fjord',
-    fichier: 'plateau-cercle-des-corbeaux-4k-v2.jpg',
-    resume: 'Une clairière sous la neige, vue de dessus par une nuit sans lune : le sol de givre bleui et la neige fraîche, et, au centre, le grand cercle de pierres levées, vide, que borde une couronne de plumes noires. Tout autour, les bouleaux noirs chargés de givre et leurs branches nues, le corbeau perché sur la souche, les neuf pierres levées aux runes gravées, une lanterne de fer au verre cassé, la corde lovée et un brasero éteint. Le milieu de la clairière reste nu : c’est là que les cartes se posent.',
+    fichier: 'plateau-cercle-des-corbeaux-4k-v3.jpg',
+    resume: 'Une clairière enneigée sous la lune, vue de dessus à 90° : au centre, un grand disque d’ardoise où une tête de corbeau veille dans une couronne de plumes, entre des entrelacs nordiques et huit pierres de lune qui s’éveillent tour à tour. De chaque côté : pierres levées, bouleaux nus, souches, lanterne brisée, corde lovée, brasero éteint et plumes noires, entre deux ruisseaux à demi gelés. Parfois, l’ombre d’un corbeau traverse la neige.',
   },
   // Le terrain de la Tour du Sablier renversé : l'intérieur du grand sablier
   // retourné, vu de dessus. Ses sept étages s'y battent tous — la tour est
   // elle-même le plateau, comme la clairière l'est pour la Tour du Corbeau.
-  // Le dallage d'albâtre reste nu au centre, et les trois sables — safran,
-  // braise, nuit — remontent du sol vers la taille de verre.
+  // Le dallage d'ardoise reste nu au centre, et deux rivières de sable d'or
+  // remontent le long des bords.
   {
     id: 'sablier-renverse',
     nom: 'Le Sablier renversé',
     lieu: 'Les Tours de Bab El, la chambre de verre de la tour terminale',
-    fichier: 'plateau-sablier-renverse-4k-v2.jpg',
-    resume: 'L’intérieur du grand sablier retourné, vu de dessus à 90° : le dallage circulaire d’albâtre et de sable poli, entièrement nu au centre pour poser les cartes, que borde un anneau de laiton lisse où sont sertis des cabochons de verre coloré — crème, ambre, rouge, turquoise, glace et violet. Autour de la bague, des arcs d’orrery de laiton s’ouvrent vers les bords ; des éclats de verre, du sable d’or renversé et des traces de pas de pierre se sont répandus sur les dalles, et trois sables — safran, braise et nuit — remontent du sol vers la taille de l’heure, en spirales près de la gauche et de la droite. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-sablier-renverse-4k-v3.jpg',
+    resume: 'L’intérieur du grand sablier retourné, vu de dessus à 90° : un dallage d’ardoise fendue et, au centre, un sablier de laiton gravé dans une bague où sont sertis six cabochons — crème, ambre, rouge, turquoise, glace et violet. Sur les côtés, des engrenages, des colonnes brisées, des éclats de verre et des lampes à huile ; tout au bord, deux rivières de sable d’or remontent leur lit. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
   },
   // Le second visage de la Tour Oubliée : la Fosse, le fond du puits sous la
   // tour, vu de dessus. Le cimetière (`cimetiere-des-noms-effaces`) est la
@@ -206,8 +216,8 @@ export const RPG_PLATEAUX = [
     id: 'fosse-de-l-oubliee',
     nom: 'La Fosse de l’Oubliée',
     lieu: 'Sous la Tour Oubliée, le fond du puits comblé de dalles',
-    fichier: 'plateau-fosse-de-l-oubliee-4k-v2.jpg',
-    resume: 'Le fond d’un puits de pierre, vu de dessus à 90° par une nuit froide : un dallage circulaire de basalte noir et de calcaire pâle, fendu, suintant d’humidité, entièrement nu au centre pour poser les cartes, que cerclent des anneaux de pierre et quatre pitons de fer scellés dans les dalles. Aux bords seulement : la chaîne rouillée lovée dans l’angle haut gauche, la cloche de bronze fêlée couchée sur le flanc à droite, des lambeaux de parchemin vierge éparpillés, une tache d’encre séchée, et les parois du puits qui remontent en courbe sur le pourtour du cadre. Une brume violette rampe depuis les deux angles bas ; la lumière tombe de très haut, froide et blafarde. Le milieu du plateau reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-fosse-de-l-oubliee-4k-v3.jpg',
+    resume: 'Le fond d’un puits de pierre noire, vu de dessus : au milieu des dalles humides, un sceau de fer et de basalte, sa chaîne et ses huit cristaux violets, et un œil de pierre qui dort — parfois il s’entrouvre. Aux bords : colonnes brisées, cloche fêlée, cage rouillée, parchemins vierges, encre renversée, trois bougies à flamme violette, et deux canaux d’eau noire où rampe la brume. Le centre reste nu pour les cartes.',
   },
   // Le terrain de la Tour Oubliée : le cimetière où la tour a été effacée du
   // registre. Ses six étages s'y battent — le cercle de terre battue au milieu
@@ -217,16 +227,15 @@ export const RPG_PLATEAUX = [
     id: 'cimetiere-des-noms-effaces',
     nom: 'Le Cimetière des noms effacés',
     lieu: 'Autour de la Tour Oubliée, le cimetière des morts sans registre',
-    fichier: 'plateau-cimetiere-des-noms-effaces-4k-v2.jpg',
-    resume: 'Un cimetière de nuit, vu de dessus à 90° : une grande aire circulaire de terre battue et de dalles brisées, entièrement nue au centre pour poser les cartes, qu’entoure un muret de pierres sèches. Autour du muret seulement : les tombes blanchies à coupole, les stèles nues penchées, deux cyprès noirs dont l’ombre s’allonge, la grille de fer rouillée, les palmes sèches, quelques lambeaux de parchemin vierge et une lampe à huile restée allumée. La lune éclaire le sol en biais ; une brume violette rampe le long du mur. Les pierres sont parfaitement lisses et sans inscription. Le milieu du cimetière reste vide : c’est là que les cartes se posent.',
+    fichier: 'plateau-cimetiere-des-noms-effaces-4k-v3.jpg',
+    resume: 'Un cimetière de nuit, vu de dessus à 90° : au milieu de la terre battue, un sceau de calcaire où un croissant de lune enserre une pierre nue, qui s’éclaire et s’éteint. De chaque côté : tombes blanchies à coupole, stèles sans inscription, murets de pierres sèches, cyprès noirs, grille de fer rouillée, palmes sèches et lampes à huile. La brume violette coule dans deux fossés et des feux follets errent entre les tombes. Le centre reste vide pour les cartes.',
   },
   {
     id: 'cour-du-fleau',
-    choixSeulement: true,
     nom: 'La Cour du Fléau',
     lieu: 'La cité de la lune noire, dans la forteresse du Fléau',
-    fichier: 'plateau-cour-du-fleau-4k-v2.jpg',
-    resume: 'Une cour de basalte noir vue du dessus, dallage dégagé au centre pour les cartes, bordée de colonnes brisées, de bannières rouge sombre et des marches du trône.',
+    fichier: 'plateau-cour-du-fleau-4k-v3.jpg',
+    resume: 'Une cour de basalte noir vue du dessus, dallage dégagé au centre pour les cartes : une éclipse cerclée de rouge y bat dans une couronne d’épines de fer sertie de grenats. De chaque côté, colonnes brisées, bannières rouge sombre, marches du trône, braseros, épées rompues, chaînes et ronces noires, entre deux tranchées de lave.',
   },
   // Les doubles merveilleux : atteints par le second tirage
   // (`RPG_PLATEAUX_VARIANTES_FANTAISISTES`), jamais par un deck directement.
@@ -234,22 +243,22 @@ export const RPG_PLATEAUX = [
     id: 'desert-de-verre',
     nom: 'Le Désert de Verre',
     lieu: 'Au-delà de l’Erg, là où la foudre a fondu le sable',
-    fichier: 'plateau-desert-de-verre-4k-v2.jpg',
-    resume: 'L’étendue de sable vitrifié, ambrée et aigue-marine ; l’anneau de cristal pilé au centre, les roses de verre, l’astrolabe de laiton, l’outre et la corde aux coins.',
+    fichier: 'plateau-desert-de-verre-4k-v3.jpg',
+    resume: 'Une dalle de verre sombre née de la foudre ; la rose aux éclairs gravée au centre, puis les cristaux, les colonnes tombées et les fulgurites, entre deux coulées de verre en fusion.',
   },
   {
     id: 'abysses-phosphorescentes',
     nom: 'Les Abysses Phosphorescentes',
     lieu: 'Sous la mer de Tipasa, la faille luminescente',
-    fichier: 'plateau-abysses-phosphorescentes-4k-v2.jpg',
-    resume: 'Le sable pâle vu à travers l’eau claire ; l’anneau de coquillages au centre, les coraux, les colonnes tombées, les amphores et la raie manta aux bords.',
+    fichier: 'plateau-abysses-phosphorescentes-4k-v3.jpg',
+    resume: 'Le parvis d’un temple englouti ; le sceau du Léviathan au centre, puis les colonnes tombées, une tête de statue, les coraux et les anémones qui luisent au bord de deux fosses.',
   },
   {
     id: 'iles-celestes',
     nom: 'Les Îles Célestes',
     lieu: 'Au-dessus du fjord, les glaces flottantes du ciel',
-    fichier: 'plateau-iles-celestes-4k-v2.jpg',
-    resume: 'Le lac de glace polie où danse l’aurore ; l’anneau gravé au centre, les sapins, les rochers, la lanterne de fer et la corde lovée aux bords.',
+    fichier: 'plateau-iles-celestes-4k-v3.jpg',
+    resume: 'Un lac gelé au sommet d’une île flottante ; l’arbre-monde taillé dans la glace sous l’aurore, puis les sapins, les pierres levées et les proues échouées au bord du vide.',
   },
 ];
 
@@ -261,10 +270,12 @@ export const RPG_PLATEAU_DE_REPLI = 'table-des-heures';
  * (`rpgCards.js`) et les clés des decks de campagne (`rpgStoryTours.js`).
  */
 export const RPG_PLATEAUX_PAR_DECK = {
-  // Toute la Tour des Souverains se joue dans la galaxie, sans choix de profil.
+  // La Tour des Souverains se joue dans la galaxie, sans choix de profil, sauf
+  // son troisième étage : le Souverain de l'Éclipse totale reçoit à la Cour du
+  // Fléau, autour de son éclipse cerclée de rouge.
   'souverains-braises': 'galaxie-des-heures',
   'souverains-tempetes': 'galaxie-des-heures',
-  'souverains-eclipses': 'galaxie-des-heures',
+  'souverains-eclipses': 'cour-du-fleau',
   'souverains-conquetes': 'galaxie-des-heures',
   'souverains-jugements': 'galaxie-des-heures',
   'souverains-couronne': 'galaxie-des-heures',
@@ -298,8 +309,8 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'essai-mana-vampires': 'necropole-des-dalles',
   // Campagne (clés de `RPG_STORY_DECKS`) : la Souffleuse tient la piste de
   // caravane du deck hybride dont elle vient ; le Grand Horloger, lui, reçoit
-  // dans la salle haute de la Chambre, sur la table d'origine. Les quatre
-  // étages de la Tour du Fjord se battent au village viking.
+  // dans la salle haute de la Chambre, sur la table d'origine. La Tour du
+  // Fjord se bat au village viking, sauf la Valkyrie (étage 3), sur la lice.
   'souffleuse-de-verre': 'caravane-de-gourara',
   'grand-horloger': 'table-des-heures',
   // Les Tours, étage par étage (rpgDeckRecipes.js `rampeEtage`) : chaque
@@ -323,14 +334,17 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'marche-des-ranscons': 'navire-pirate',
   'flotte-du-rais': 'navire-pirate',
   'amiral-des-deux-mers': 'navire-pirate',
-  'valkyrie-du-fjord': 'village-viking',
-  'kenshi-du-torii': 'cour-de-l-empereur',
+  'valkyrie-du-fjord': 'champ-de-bataille-viking',
   'peseuse-des-ames': 'necropole-des-dalles',
   'gardes-du-fjord': 'village-viking',
   'meute-des-neiges': 'village-viking',
   'maitre-des-neuf-hivers': 'village-viking',
-  'gardes-du-soleil': 'cour-de-l-empereur',
-  'lames-du-soleil': 'cour-de-l-empereur',
+  // La Tour du Soleil rouge : trois étages dans les Plaines de Yōtei, puis le
+  // Daimyō reçoit au sommet dans la Cour de l'Empereur, table du deck
+  // « Serment du Soleil rouge » en duel libre.
+  'gardes-du-soleil': 'plaines-de-yotei',
+  'lames-du-soleil': 'plaines-de-yotei',
+  'kenshi-du-torii': 'plaines-de-yotei',
   'maitre-du-soleil-rouge': 'cour-de-l-empereur',
   // La Tour de la Nécropole : les trois premières cryptes s'ouvrent sur les
   // dalles du Nil, en plein jour ; le tribunal du sommet siège dans la salle du
@@ -386,7 +400,8 @@ export const RPG_PLATEAUX_PAR_COULEUR = {
 /**
  * Le double merveilleux d'un terrain classique, par identifiant de plateau.
  * L'Erg s'effile en Désert de Verre, les Ruines sombrent en Abysses
- * Phosphorescentes, le Village Viking s'allège en Îles Célestes. La piste caravanière
+ * Phosphorescentes, le Village Viking s'allège en Îles Célestes, la Cour de
+ * l'Empereur s'ouvre sur les Plaines de Yōtei. La piste caravanière
  * et la Table des Heures — la table d'origine, depuis le retrait des Cavernes
  * de Cristal — restent uniques.
  */
@@ -394,11 +409,24 @@ export const RPG_PLATEAUX_VARIANTES_FANTAISISTES = {
   'erg-du-sahara': 'desert-de-verre',
   'ruines-de-tipaza': 'abysses-phosphorescentes',
   'village-viking': 'iles-celestes',
+  // La Cour de l'Empereur s'ouvre sur les grandes plaines du Nord.
+  'cour-de-l-empereur': 'plaines-de-yotei',
   // La Tour Oubliée a deux visages : le cimetière où son nom a été effacé — sa
   // table attitrée —, et le fond du puits sous la tour. Le second tirage peut
   // faire descendre les duellistes dans la Fosse.
   'cimetiere-des-noms-effaces': 'fosse-de-l-oubliee',
 };
+
+/** Les paquets dont le terrain est fixe : jamais de tirage vers le double merveilleux. */
+const RPG_DECKS_SANS_VARIANTE = new Set([
+  // Le sommet de la Tour du Soleil rouge : toujours la Cour, jamais Yōtei.
+  'maitre-du-soleil-rouge',
+]);
+
+function varianteTirableDe(deck, plateau) {
+  const identifiant = typeof deck === 'string' ? deck : deck?.id;
+  return RPG_DECKS_SANS_VARIANTE.has(identifiant) ? null : varianteFantaisisteDe(plateau);
+}
 
 /** Le motif d'une moitié de table imposée par la carte de profil. */
 export const RPG_PLATEAU_MOTIF_CHOIX = 'choix-du-joueur';
@@ -419,7 +447,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-8';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-24';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
@@ -438,8 +466,9 @@ export function vignettePlateauRelative(plateauOuId) {
 export function vignettePlateau(plateauOuId, baseUrl = '/') {
   const relative = vignettePlateauRelative(plateauOuId);
   const id = typeof plateauOuId === 'string' ? plateauOuId : plateauOuId?.id;
-  const revision = id === 'necropole-des-dalles' ? 'nil-4k-v2'
-    : id === 'galaxie-des-heures' ? 'galaxie-bleu-clair-v2' : PLATEAU_VIGNETTE_REVISION;
+  const revision = id === 'palais-du-pharaon' ? 'pharaon-dark-fantasy-v1'
+    : id === 'necropole-des-dalles' ? 'nil-cote-v3'
+    : id === 'galaxie-des-heures' ? 'galaxie-puits-v3' : PLATEAU_VIGNETTE_REVISION;
   return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }
 
@@ -563,7 +592,7 @@ export function tirerPlateauDuDuel({ deckJoueur = null, deckAdverse = null, rng 
     if (autre.motif !== 'repli') tirage = { ...autre, camp: second.camp };
   }
   if (variantesFantaisistes) {
-    const merveilleux = varianteFantaisisteDe(tirage.plateau);
+    const merveilleux = varianteTirableDe(tirage.camp === 'joueur' ? deckJoueur : deckAdverse, tirage.plateau);
     if (merveilleux && borneDeTirage(rng) >= 0.5) {
       return { ...tirage, plateau: merveilleux, variante: true };
     }
@@ -597,7 +626,7 @@ export function resoudrePlateauxDuDuel({ deckJoueur = null, deckAdverse = null, 
   const resoudre = (deck) => {
     const resolu = plateauDeDeck(deck);
     if (variantesFantaisistes) {
-      const merveilleux = varianteFantaisisteDe(resolu.plateau);
+      const merveilleux = varianteTirableDe(deck, resolu.plateau);
       if (merveilleux && borneDeTirage(rng) >= 0.5) {
         return { ...resolu, plateau: merveilleux, variante: true };
       }

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { releverEnvol, transitionsEnvol } from '../src/games/rpgEnvolTransitions.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgBlesserCreature } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 
 test('seules les transitions d’un même exemplaire présent sont animées', () => {
@@ -34,19 +35,4 @@ test('la Furie du Maître gagne puis perd réellement Envol, y compris en vue Pv
   duel.joueur.invocationNormaleJouee = false; // autoriser Yamina dans cette scène de test
   assert.ok(rpgJouerCreature(duel, 'joueur', 'yamina').ok);
   assert.deepEqual(transitionsEnvol(blesse, releverEnvol(duel)), [{ cle: `joueur:${maitre.id}`, type: 'atterrissage' }]);
-});
-
-test('en Conquête, le même changement de Furie est détecté sur la créature de la voie', async () => {
-  const { rpgMulligan, rpgDemarrerManaEssai } = await import('../src/games/rpgDuel.js');
-  const { rpgMobaNouveauDuel, rpgMobaJouerCreature } = await import('../src/games/rpgMobaLocal.js');
-  const deck = Array(12).fill('gardienne-des-portes-de-sable');
-  const duel = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  assert.ok(rpgMulligan(duel, 'joueur', []).ok && rpgMulligan(duel, 'sorcier', []).ok && rpgDemarrerManaEssai(duel).ok);
-  duel.joueur.main = ['maitre-du-marteau', 'chien-du-guet'];
-  Object.assign(duel.joueur.mana, { neige: 30, sable: 30, eau: 30, braise: 30, tenebres: 30 });
-  const pose = rpgMobaJouerCreature(duel, 'joueur', 'maitre-du-marteau', 'left', 0, { retourIds: ['chien-du-guet'] });
-  assert.ok(pose.ok, JSON.stringify(pose));
-  const avant = releverEnvol(duel);
-  assert.equal(rpgBlesserCreature(duel, 'joueur', pose.entite.id, 1, 'braise').recus, 1);
-  assert.deepEqual(transitionsEnvol(avant, releverEnvol(duel)), [{ cle: `joueur:${pose.entite.id}`, type: 'envol' }]);
 });

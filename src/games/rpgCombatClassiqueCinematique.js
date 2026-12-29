@@ -1,3 +1,16 @@
+/** Le point qu'une attaque directe frappe : les points de vie du sorcier, pas
+ * son portrait. `camp` vaut `joueur` ou `ennemi`. Une jauge absente ou sans
+ * taille laisse la place au portrait, puis à la plaque entière. */
+export function elementVieSorcier(table, camp) {
+  const plaque = `.rpg-wizard-plate--${camp}`;
+  const candidats = [`${plaque} .rpg-jauge-vie__rond`, `${plaque} .rpg-wizard-plate__avatar`,
+    `${plaque} [data-scene-avatar]`, plaque].map((selecteur) => table?.querySelector(selecteur)).filter(Boolean);
+  return candidats.find((element) => {
+    const r = element.getBoundingClientRect();
+    return r.width && r.height;
+  }) ?? candidats[0] ?? null;
+}
+
 /** Positions figées avant la résolution, dans le repère local de la table.
  * Une carte détruite ou empilée garde ainsi son point d'impact. */
 export function positionsCombatClassique(table, cartes) {
@@ -17,7 +30,7 @@ export function positionsCombatClassique(table, cartes) {
   const entities = Object.fromEntries(cartes.filter((carte) => !carte.isTerrain).map((carte) => [carte.entityId,
     point(elements.get(carte.entityId) ?? faces.find((el) => el.dataset.cardId === carte.cardId))]));
   const avatars = Object.fromEntries(['joueur', 'sorcier'].map((cote) => [cote,
-    point(table.querySelector(`.rpg-wizard-plate--${cote === 'joueur' ? 'joueur' : 'ennemi'} .rpg-wizard-plate__avatar`))]));
+    point(elementVieSorcier(table, cote === 'joueur' ? 'joueur' : 'ennemi'))]));
   return { width, height, entities, avatars };
 }
 
@@ -37,7 +50,9 @@ export function cinematiqueCombatClassique(combat, cote, resultat, positions, no
   }));
   const direct = resultat.resume?.frappeSorcier ?? 0;
   if (direct > 0) impacts.push({ id: `avatar:${defenseur}`, montant: direct,
-    point: positions?.avatars?.[defenseur], critique: critiques.some((c) => c.entiteId === sourceId) });
+    point: positions?.avatars?.[defenseur], critique: critiques.some((c) => c.entiteId === sourceId),
+    // Une barre de vie collée au bord haut : le chiffre s'écrit dessous.
+    ...(positions?.avatars?.[defenseur]?.y < 66 ? { chiffreDessous: true } : {}) });
   const annonce = impacts.map(({ id, montant }) => `${noms[id] ?? (id.startsWith('avatar:') ? 'Sorcier' : 'Créature')} : ${montant} dégâts`).join(' ; ');
   const tirCible = Boolean(ciblee && cibleId);
   const choc = !tirCible && cibleId && source && destination && (resultat.resume?.blessures ?? []).some((b) => b.montant > 0)

@@ -1,6 +1,5 @@
 /* Les six boosters du Souk : décor, sachet et texte sont des calques séparés.
  * Ainsi la vitrine change de ratio sans couper les mots ni le produit. */
-export const RPG_PROMO_DEBUT = 3;
 export const RPG_PROMO_SLIDES = Object.freeze([
   {
     id: 'vampires', annonce: 'Booster Vampires', fond: 'fond-vampires.webp', paquet: 'paquet-vampires.webp',
@@ -39,4 +38,3 @@ export const RPG_PROMO_SLIDES = Object.freeze([
     description: 'Booster Égyptiens — La Balance des Heures. Tribut : quand une créature touche le sorcier adverse, il perd des points de vie et vous en gagnez autant. 140 crédits, cinq cartes, une rare garantie ; les cartes du thème sont plus fréquentes sans être garanties.',
   },
 ]);
-export const RPG_OFFRE_DIAPO = RPG_PROMO_DEBUT + RPG_PROMO_SLIDES.length;

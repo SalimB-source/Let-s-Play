@@ -36,9 +36,10 @@ export function fauchagesCombat(animations, instantane, reduit = false) {
     const right = cases.length ? Math.max(...cases.map((p) => p.left + p.width)) : left + pas * 3;
     const top = cases.length ? Math.min(...cases.map((p) => p.top)) : cible.top;
     const height = cases.length ? Math.max(...cases.map((p) => p.top + p.height)) - top : cible.height;
-    return [{ id: a.id, x: left, y: top + height * .15, width: right - left, height: height * .7,
+    const victimes = instantane.filter((p) => p.width && !p.isTerrain && p.entityId !== source.entityId
+      && p.left + p.width / 2 > left && p.left + p.width / 2 < right && p.top + p.height / 2 > top && p.top + p.height / 2 < top + height);
+    const boite = (p) => ({ entityId: p.entityId, left: p.left, top: p.top, width: p.width, height: p.height });
+    return [{ id: a.id, source: boite(source), cible: cible.entityId, victimes: (victimes.length ? victimes : [cible]).map(boite), x: left, y: top + height * .15, width: right - left, height: height * .7,
       inverse: source.top + source.height / 2 < cible.top + cible.height / 2 }];
   });
 }
-
-export const FAUCHAGE_ANIMATION_DUREE = 720;

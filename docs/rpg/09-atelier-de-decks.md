@@ -1,12 +1,11 @@
 # 09 — L'atelier de decks : construire ses propres boîtiers
 
 > La création de deck vit **dans l'onglet Deck** du menu — aucun nouvel onglet.
-> La crate « Nouveau deck » ouvre d'abord un **seuil à deux portes**
-> (`RpgDeckModeChoice`, `src/games/RpgDeckModeChoice.jsx`) : la **création
-> assistée** (`RpgDeckAssistant`, qui s'ouvre sur une **invite de texte** —
-> « Quel type de deck voulez-vous ? » — puis deux questions, couleurs et style
-> de jeu, pré-remplies par la lecture) et la **création manuelle**, qui mène à
-> l'atelier minimaliste
+> Le bandeau « Créer un deck », en tête de l'étagère, ouvre un **écran de
+> départ unique** (`RpgDeckAssistant`) : un ou deux éléments, un style, et le
+> jeu compose un deck avec les cartes possédées ; on peut aussi décrire son
+> idée avec des mots, ou partir d'un deck vide. Dans tous les cas on arrive
+> dans l'atelier
 > (`RpgDeckAtelier`, `src/games/RpgDeckAtelier.jsx`). Le tout est orchestré par
 > `RpgDeckCreation` (`src/games/RpgDeckCreation.jsx`). À l'enregistrement, le
 > deck rejoint l'étagère comme un boîtier de plus, étiqueté **DECK MAISON**. Ce
@@ -16,44 +15,28 @@
 
 ## Le parcours
 
-1. **La crate « Nouveau deck »** — un boîtier entrouvert (`.rpg-deck-choice--neuf`)
-   termine l'étagère, **après les decks de la maison** — le coffret de
-   bienvenue, puis ceux de l'atelier. L'étagère du catalogue est vide depuis
-   [`24-coffrets-de-bienvenue.md`](24-coffrets-de-bienvenue.md) : le joueur ne
-   reçoit plus de paquet tout fait. Un clic n'ouvre **pas** directement
-   l'atelier : il mène au **seuil de création** (`.rpg-creation`), deux grandes
-   cartes-boutons :
-   - **✦ Création assistée** — le joueur **décrit son deck** dans une invite de
-     texte (ou choisit ses couleurs puis son style de jeu), et le moteur compose
-     le deck avec ses cartes possédées ;
-   - **✎ Création manuelle** — l'atelier minimaliste, carte par carte.
+1. **« Créer un deck »** (`.rpg-deck-choice--neuf`) — un bandeau en tête de
+   l'étagère, suivi des decks du joueur puis des decks de départ. Il ouvre
+   l'écran de départ (`.rpg-depart`) :
+   - **un ou deux éléments** (un troisième remplace le plus ancien) et un
+     **style** (Rapide, Équilibré, Contrôle) ;
+   - **« Décrire mon idée avec des mots »**, replié : la lecture règle les
+     choix du dessus ;
+   - **« Composer mon deck »** remplit les 20 places avec les cartes
+     possédées ; **« Partir d'un deck vide »** ouvre l'atelier déjà filtré sur
+     les éléments choisis.
 
-   L'**édition** et la **copie** d'un deck existant ignorent le seuil : le
-   joueur sait déjà ce qu'il vient retoucher, l'atelier s'ouvre directement
-   avec les cartes du deck chargées.
-2. **L'atelier manuel** — pleine largeur, **minimaliste à la Hearthstone**
-   (voir « La disposition » plus bas) : à gauche **la collection en grille**
-   de cartes illustrées, surmontée d'une barre d'outils réduite à la
-   recherche, aux cinq pips de couleur et à « Possédées » — les filtres fins
-   (coût, type, rareté, hybrides, tri) sont repliés derrière un seul bouton
-   **« ⚙ Filtres »** ; à droite **le panneau du deck** — le **nom**
-   (60 caractères), le grand compteur `N / 30 cartes` et sa jauge, le verdict
-   de validation, la **courbe de mana**, une ligne de chiffres ténue
-   (créatures, magies, armes, coût moyen, pips de couleur), la liste par
-   type et, repliée dans des « Options du boîtier », la **carte
-   emblématique**. La validation (`rpgValiderDeckMaison`) court **en
-   direct** : elle dit à chaque instant si le deck tiendrait le format, et
-   **vérifie la collection** — une carte verrouillée refuse de rejoindre le
-   deck et annonce où se débloquer (« Le Souk la vendra après « Le Pêcheur de
-   perles » — La Tour des Abysses »).
-3. **Enregistrer** — un deck peut être enregistré **en brouillon** (moins de
-   30 cartes) : il rejoint l'étagère, mais son bouton reste « Indisponible »
-   tant que le format n'est pas tenu, et sa fiche l'explique. Un deck
-   complet est **jouable aussitôt**. Quand le joueur enregistre, le jeu
-   **propose de donner un nom au deck** (panneau `.rpg-atelier__nommage`) :
-   trois suggestions tirées de son contenu, et le champ reste libre. La
-   sauvegarde referme l'atelier, ouvre la fiche du deck et confirme sur la
-   ligne d'état.
+   L'**édition** et la **copie** d'un deck existant ouvrent directement
+   l'atelier.
+2. **L'atelier** — plein écran (voir « La disposition » plus bas). La
+   validation (`rpgValiderDeckMaison`) court **en direct**. **« Compléter »**
+   (`completerDeck`) garde les cartes du joueur et remplit les places libres ;
+   si un élément ne suffit pas, il ajoute le second qui va le mieux.
+3. **Enregistrer** — un deck incomplet s'enregistre **en brouillon** : il
+   rejoint l'étagère mais ne se joue pas encore. Un deck neuf reçoit trois
+   propositions de nom (`.rpg-atelier__nommage`), le champ reste libre ; un
+   deck déjà nommé s'enregistre d'un geste. Quitter avec des changements non
+   enregistrés demande confirmation.
 4. **La fiche maison** — comme celle du catalogue : répartition, liste,
    bouton de jeu — plus trois gestes propres (**Modifier**, **Supprimer**,
    **Copier** dans `.rpg-deck-detail__actions`) :
@@ -76,61 +59,24 @@
 
 ## La création assistée
 
-La porte **« ✦ Création assistée »** du seuil ouvre un assistant en **trois
-étapes** (`RpgDeckAssistant.jsx`, fil `.rpg-assistant__fil`) — le joueur ne
-choisit plus de cartes une à une : il **décrit** son deck, puis confirme
-l'**identité** et le **plan de jeu** que la lecture a reconnus.
+L'écran de départ (`RpgDeckAssistant.jsx`, `.rpg-depart`) tient sur **une
+seule page** : éléments, style, idée écrite (repliée), et le bouton
+**« Composer mon deck »**. Un message dit si la collection suffit.
 
-1. **Votre idée** — l'invite de texte (`#rpg-assistant-demande`) : le jeu
-   demande « Quel type de deck voulez-vous ? » et le joueur répond en français
-   courant, par exemple
+L'idée écrite (`#rpg-assistant-demande`) est lue **pendant la frappe**
+(`lireIntention` puis `verifierIntention`, `src/games/rpgDeckIntention.js`) :
+elle règle les éléments et le style affichés au-dessus, et la page dit ce
+qu'elle a compris ou non. Des demandes d'exemple (`RPG_DEMANDES_EXEMPLES`)
+remplissent le champ d'un geste.
 
-   > « un deck viking neige ténèbres, avec quelques sorts de contrôle »
-
-   **« ✦ Interroger l'IA »** lance la lecture (`lireIntention` puis
-   `verifierIntention`, `src/games/rpgDeckIntention.js`) — voir « L'IA de
-   l'invite » plus bas. Quatre demandes d'exemple (`RPG_DEMANDES_EXEMPLES`)
-   remplissent l'invite d'un clic. La lecture s'affiche en **puces**
-   (`.rpg-assistant__puce`) : couleurs, thème et nombre de cartes possédées,
-   style et son intensité, effets, familles, courbe, cartes nommées — suivie
-   des **alertes** (`.rpg-assistant__message--info` / `--alerte`) qui disent ce
-   qui a été déduit et ce qui manque. Deux sorties : **« ✦ Générer le deck »**,
-   qui compose aussitôt, ou **« Ajuster → »**, qui mène aux deux étapes
-   suivantes déjà pré-remplies. **« Choisir moi-même → »** passe l'invite : le
-   parcours couleurs → style reste entier, inchangé.
-2. **Couleurs** — une à trois des cinq couleurs du jeu (les hybrides de ces
-   couleurs sont retenus d'office) ;
-3. **Style de jeu** — trois grandes cartes sélectionnables
-   (`RPG_STYLES_JEU`, `src/games/rpgDeckAuto.js`) :
-   - **⚔️ Aggro** — courbe basse (7 places à 1 mana, 8 à 2 mana…), 22
-     créatures pour 8 sorts, bonus aux corps précoces, aux capacités de
-     tempo (rapidité, coup rapide, furie, envol) et aux sorts de dégâts ;
-   - **🛡️ Contrôle** — courbe haute (jusqu'à 4 cartes à 7+), 14 créatures
-     pour 16 sorts, bonus aux retraits (dégâts, contresort, gel, exil,
-     débord, brouillard), à la pioche / recyclage, aux soins et boucliers,
-     et aux finishers tardifs ;
-   - **⊙ Mix** — la courbe et le mix historiques de l'atelier (18 créatures,
-     12 sorts), sans bonus de style : c'est aussi le style par défaut du
-     deck de départ composé automatiquement.
-
-Un compteur annonce sous les styles le nombre de cartes possédées dans les
-couleurs retenues ; si la collection ne permet pas d'atteindre 30 exemplaires,
-un message prévient que le deck généré sera un **brouillon incomplet**. Le
-rappel de la demande lue (« Demande lue : Neige + Ténèbres · Vikings ·
-Contrôle léger ») suit le joueur jusqu'à cette dernière étape.
-
-Puis **« ✦ Générer le deck »** : `genererDeckAssiste`
-(`src/games/rpgDeckAuto.js`, paramètres `style` et `intention`) bâtit les
-trente cartes dans la collection, dans la limite du stock d'exemplaires payés
-(× 2 par carte, × 1 pour une mythique). Chaque candidat est toujours noté sur
-la synergie entre familles de mots-clés, la couverture des effets absents, la
-**courbe cible du style**, le **mix créatures / sorts du style**, les couleurs,
-la puissance intrinsèque, le **bonus de style** (`bonusStyle`, neutre en `mix`,
-pondéré par l'intensité dictée) et enfin le **bonus d'intention**
-(`bonusIntention`) — le thème demandé tant que sa part du deck n'est pas
-servie, puis les sorts et les armes qui le complètent. Le deck fini atterrit
-dans l'atelier manuel, annoncé **prêt à jouer** quand la collection suffit ;
-chaque carte reste remplaçable à la main avant l'enregistrement.
+`genererDeckAssiste` (`src/games/rpgDeckAuto.js`, paramètres `style`,
+`intention` et `base`) bâtit les vingt cartes dans la collection, dans la limite
+des exemplaires possédés. Chaque candidate est notée sur la synergie entre
+mots-clés, la couverture des effets absents, la courbe et le mix du style
+(`RPG_STYLES_JEU`), les éléments, la puissance, le bonus de style
+(`bonusStyle`) et le bonus d'intention (`bonusIntention`). Si un seul élément
+ne donne pas vingt cartes, `completerDeck` ajoute le second qui complète le
+mieux. Le deck arrive dans l'atelier, où chaque carte reste remplaçable.
 
 ### L'IA de l'invite : une lecture locale, annoncée avant d'être jouée
 
@@ -158,55 +104,44 @@ Ce qui n'est pas reconnu est **dit**, jamais deviné en silence :
 `verifierIntention` rend ses `alertes` — un thème sans carte dans les couleurs
 retenues est écarté et annoncé, une carte nommée hors collection ou hors
 identité est signalée, et une demande muette renvoie « Aucun mot du jeu
-reconnu ». Le joueur peut toujours corriger à l'étape suivante : la lecture
+reconnu ». Le joueur peut toujours corriger les choix du dessus : la lecture
 pré-remplit, elle n'enferme pas.
 
-À l'enregistrement, le **nommage** s'ouvre pour tout deck, assisté ou non :
+À l'enregistrement, le **nommage** s'ouvre pour tout deck neuf, composé ou non :
 trois suggestions sont tirées du contenu (« Les Disciples de … », « Le Serment
 de … », « La Garde de … », particules respectées — « d'Anqa »), et le champ
 reste libre.
 
-## La disposition : un atelier minimaliste, façon Hearthstone
+## La disposition de l'atelier
 
-Le constructeur manuel se veut **le plus discret possible** : deux colonnes,
-peu de commandes visibles au premier abord, dans la matière du Sablier (nuit,
-laiton, encres claires — `src/games/rpg-deck-atelier.css`). Les gestes
-hérités d'Arena restent, mais les filtres fins se replient pour ne garder
-que l'essentiel.
+`src/games/rpg-deck-atelier.css`. L'atelier occupe tout l'écran : seules la
+grille et la liste défilent, les actions restent sous la main.
 
-| Arena | L'atelier |
+| Écran | Disposition |
 |---|---|
-| La collection est une **grille de cartes**, pas une liste | `.rpg-atelier__cartes` : vignettes plein art au cadre de la couleur de la carte (`cardFrameColor`), médaillon de coût avec pips, attaque / défense des créatures, losange de rareté |
-| **Clic gauche +1, clic droit −1** | le bouton `.rpg-atelier__carte-ajout` couvre la vignette ; `contextmenu` sur la vignette ou sur une rangée du deck retire un exemplaire (et ne montre pas le menu du navigateur) ; un petit « − » (`.rpg-atelier__carte-retrait`) apparaît au survol, toujours visible au doigt |
-| Compteur « 2/4 » posé sur la carte | `.rpg-atelier__carte-count` : `×N/limite` ; une carte au quota s'éteint (`.is-full`), une carte verrouillée porte un cadenas et dit où se gagner (`.is-locked`) |
-| **Aperçu grand format au survol** | le même `HoverCardPreview` que le duel et le catalogue : la page passe `onHoverCard` / `onLeaveHoverCard`, l'atelier les pose sur les vignettes (souris **et** focus clavier) et les rangées du deck |
-| Barre d'outils **minimale** | `.rpg-atelier__toolbar--simple` : la recherche (nom, ligne de type **et texte**), les cinq **pips de couleur** (`aria-pressed`, cumulables en OU) et le bouton **« Possédées »**. Un seul bouton **« ⚙ Filtres »** (`aria-expanded`) déploie `.rpg-atelier__filtres-avances` : « Hybrides », coûts **1 à 6 et 7+**, types, raretés — **commune, inhabituelle, rare, mythique** (losange coloré) — et le tri (coût, nom, couleur, rareté) ; « ↺ Réinitialiser » n'apparaît que si un filtre est actif |
-| Panneau du deck à droite : nom en titre, compteur, **courbe de mana**, liste par type | `.rpg-atelier__deck` (collant à l'écran sur PC) : nom en champ-titre, grand `N / 30 cartes` et jauge (verte à 30, rouge au-delà), verdict de validation, **une seule ligne de chiffres** `.rpg-atelier__mini-stats` (créatures, magies, armes, coût moyen, pips de couleur) ; `courbeDeMana` dessine sept barres (1…6, 7+) ; la liste va **Créatures → Magies → Armes**, rangées « vignette · médaillon de coût · nom · − × N + » triées par coût ; la carte emblème est rangée dans le repli `.rpg-atelier__options` |
-| **« Ajouter des terrains »** | *(retiré)* : les terrains ont quitté le jeu, le mana est automatique — `completerEnTerrains` ne fait plus rien et le bouton a disparu |
-| Vider le deck | « ⌫ Vider le deck », confirmation en deux temps sur le bouton lui-même |
-| **Créer sans cliquer** | la création assistée ne vit plus dans l'atelier : elle se choisit **en amont, sur le seuil** `.rpg-creation` — l'invite de texte lue par l'IA, puis les couleurs et le style, et `genererDeckAssiste` ; le deck généré revient dans cet atelier, retouchable avant le **nommage** à l'enregistrement |
+| Ordinateur, tablette couchée | le même bandeau que sur téléphone (retour, nom, compte, « Enregistrer »), et les deux vues côte à côte |
+| Téléphone couché | deux colonnes serrées ; le bandeau est rangé dans les colonnes |
+| Téléphone et petite tablette debout (`UNE_VUE`, même seuil dans la feuille de style) | une vue à la fois ; en haut le retour, le nom, le compte et « Enregistrer » ; en bas « Voir mon deck » et « Compléter » |
 
-Les règles pures du panneau (`courbeDeMana`, `repartitionCouleurs`,
-`completerEnTerrains`, `RPG_DECK_TAILLE`) vivent dans
-`src/games/rpgDeckBuilder.js` et sont testées par
-`tests/rpg-deck-builder.test.js` ; les profils de style et le score de
-génération (`RPG_STYLES_JEU`, `bonusStyle`, `bonusIntention`,
-`genererDeckAssiste`) sont testés par `tests/rpg-deck-auto.test.js` ; la
-lecture de la demande (vocabulaire, intensités, refus, thèmes, cartes nommées,
-déduction des couleurs, génération dictée) est testée par
-`tests/rpg-deck-intention.test.js`. Le parcours complet — seuil à deux portes,
-assistant invite de texte → couleurs → style, génération dans la collection,
-atelier manuel et enregistrement — est joué dans jsdom par
-`scripts/rpg-deck-creation-smoke.jsx`
-(`npm run check:rpg-deck-creation`, ou `npm run check:rpg-deck-ia` avec les
-tests de lecture) ; les garde-fous de source de l'atelier restent dans
-`scripts/rpg-deck-ui-check.mjs`.
+- **Toucher une carte l'ouvre en grand**, sans jamais modifier le deck.
+  « Ajouter » est **sous** la carte et devient `− 1/2 +` une fois la carte
+  prise ; la carte passe alors en gris.
+- **La grille ne montre que ce qui se joue** : cartes possédées, et deux
+  éléments au plus dès que le deck en a deux. « Voir aussi les cartes que je ne
+  peux pas jouer », dans les filtres, montre le reste.
+- **Barre d'outils** : les cinq éléments, la recherche (nom, type et texte) et
+  « Filtres » (coût, type, rareté, tri). Le bouton compte les filtres actifs.
+- **Panneau du deck** : courbe de mana, verdict, puis les cartes par famille,
+  triées par coût. La Structure, l'image du boîtier et « Vider » sont au bas de
+  la liste.
 
-Sous 1100 px les deux colonnes se resserrent ; sous 820 px le panneau du deck
-passe sous la grille, les cartes de style et les deux portes du seuil
-s'empilent, et le « − » des vignettes reste visible (pas de survol au doigt).
-`prefers-reduced-motion` coupe les transitions des vignettes, de la jauge,
-des barres et des cartes de style.
+Les règles pures (`courbeDeMana`, `repartitionCouleurs`, `RPG_DECK_TAILLE`)
+vivent dans `src/games/rpgDeckBuilder.js` (`tests/rpg-deck-builder.test.js`) ;
+la génération et `completerDeck` dans `src/games/rpgDeckAuto.js`
+(`tests/rpg-deck-auto.test.js`) ; la lecture de la demande est testée par
+`tests/rpg-deck-intention.test.js`. L'écran de départ et l'atelier sont joués
+dans jsdom par `tests/rpg-deck-atelier.test.js`
+(`npm run check:rpg-deck-creation`).
 
 ## La collection : ce que l'on possède
 
@@ -468,7 +403,7 @@ casse.
 | `src/games/rpgDeckBuilder.js` | limites (nom, plafond, `RPG_DECK_TAILLE = 30`), `peutAjouterCarte`, `rpgValiderDeckMaison`, `deckMaisonEstSelectionnable`, `normaliserDeckMaison`, `fusionnerEtatsSablier`, le rangement des decks hors stock (`reparerDeckHorsStock`, `reparerCasierHorsStock`), et le panneau du deck : `courbeDeMana`, `repartitionCouleurs` (`completerEnTerrains` ne fait plus rien : le mana est automatique) |
 | `src/games/rpgDeckAuto.js` | la création assistée : `genererDeckAssiste` (complétion notée), `scoreComplementarite`, `bonusStyle`, `normaliserIntention`, `bonusIntention`, `suggestionsNomsDeck`, `particuleDe` |
 | `src/games/rpgDeckIntention.js` | l'IA de l'invite de texte : le vocabulaire déclaré (`RPG_MOTS_COULEURS`, `RPG_THEMES_DECK`, `RPG_MOTS_STYLE`, `RPG_MOTS_EFFETS`, `RPG_MOTS_FAMILLES`, `RPG_INTENSITES`, `RPG_DEMANDES_EXEMPLES`), la lecture (`lireIntention`, `cartesNommees`, `couleursDeTheme`), la confrontation au catalogue et à la collection (`verifierIntention`, `themesDuCatalogue`) et le récapitulatif (`resumerIntention`) — pur, déterministe, hors ligne |
-| `src/games/RpgDeckAssistant.jsx` | l'assistant en trois étapes (l'idée dictée, les couleurs, le style) : composant pur, `onGenerer({ couleurs, style, intention })` rend la main à l'atelier ; son catalogue passe le **stock** en `limiteDe`, pour qu'un deck né assisté soit enregistrable tel quel |
+| `src/games/RpgDeckAssistant.jsx` | l'écran de départ (éléments, style, idée écrite) : composant pur, `onGenerer({ couleurs, style, intention })` rend la main à l'atelier ; son catalogue passe le **stock** en `limiteDe`, pour qu'un deck né assisté soit enregistrable tel quel |
 | `src/games/RpgDeckAtelier.jsx` + `rpg-deck-atelier.css` | l'éditeur façon Arena (grille, bascules, panneau du deck) : composant pur, tout état vient en props, la persistance et l'aperçu au survol restent au parent |
 | `src/games/rpgLongPress.js`, `src/games/RpgDuelPage.jsx` | le geste d'aperçu au doigt, délégué au menu entier (l'atelier compris) par `onPointerDown` |
 | `src/games/useDecksSablier.js` | casier local, collection, **stock d'exemplaires** (`exemplaires` du portefeuille), `statutSync`, suppression à pierre tombale, et la passe de rangement au montage comme après fusion |
@@ -516,8 +451,8 @@ casse.
   Android) dont chaque règle se vérifie en test. La lecture est donc un
   **vocabulaire déclaré** confronté au catalogue : elle reconnaît ce qui
   existe (les tribus imprimées, les effets réels), dit ce qu'elle déduit, et
-  avoue ce qu'elle n'a pas reconnu. Le joueur garde deux portes de sortie :
-  corriger les couleurs et le style pré-remplis, ou passer l'invite d'un clic.
+  avoue ce qu'elle n'a pas reconnu. Le joueur peut toujours
+  corriger les éléments et le style réglés par la lecture, ou ne rien écrire.
 - **L'assistant choisit, l'algorithme complète** : les huit cartes posées à la
   main disent ce que le joueur veut jouer ; la notation (synergie, couverture,
   courbe, mix) ne fait que traduire ce vœu en trente cartes. « Sorts » veut

@@ -11,10 +11,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import {
   rpgBlesserCreature,
   rpgJouerCreature,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
 import { RPG_ELEMENTS, cardById, duelCardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
@@ -44,7 +44,7 @@ const poser = (duel, cote, carteId, emplacement = null) => {
   duel[cote].main.push(carteId);
   const tour = duel.tour;
   duel.tour = cote; // scène de laboratoire : chacun pose sur son tour
-  const res = rpgJouerCreature(duel, cote, carteId, null);
+  const res = rpgJouerCreature(duel, cote, carteId, null, { emplacement });
 
   duel.tour = tour;
   assert.equal(res.ok, true, `${carteId} doit entrer en jeu : ${res.raison}`);
@@ -94,13 +94,12 @@ test('une case voisine reçoit le renfort, une case vide le coupe', () => {
   assert.deepEqual(stats(kenshi), [1, 2], 'Kenshi reste à sa valeur imprimée');
 });
 
-test('la rangée compte : le fond n’est pas voisin du front', () => {
+test('la diagonale ne compte pas : le fond n’est voisin que de sa colonne', () => {
   const duel = table();
   poser(duel, 'joueur', 'kenshi-de-la-forge', 0); // front, colonne 0
-  const archer = poser(duel, 'joueur', 'archere-viking-du-givre', null); // fond
-  assert.equal(archer.emplacement, 5, 'l’archère se range au fond, colonne 0');
-  // Toute créature entre par l'arrière : le Kenshi posé sans case a rejoint le fond.
-  assert.deepEqual(stats(archer), [2, 5], 'même colonne, autre rangée : aucune aura');
+  const archer = poser(duel, 'joueur', 'archere-viking-du-givre', 5); // fond, colonne 1
+  assert.equal(archer.emplacement, 5, 'l’archère se tient au fond, colonne 1');
+  assert.deepEqual(stats(archer), [2, 5], 'ni la même rangée, ni la même colonne : aucune aura');
 });
 
 test('une créature qui a franchi la trouée n’est plus voisine de ses anciens voisins', () => {

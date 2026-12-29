@@ -84,29 +84,25 @@ ne se superpose à leur sacrifice. Les vrais renvois, exils et effets de mort
 sur les autres cartes restent animés. Le filtrage conserve les métadonnées
 de l’instantané (projectiles déjà joués et rectangles des avatars).
 
-## Choix de case lors d’un retour ou d’une création de jeton
+## Placement automatique des retours et des jetons
 
-En jeu sans terrains, une créature réanimée depuis le cimetière, revenue d’exil
-temporaire ou revenue par un effet programmé (dont Ténacité) prend
-automatiquement la première case libre légale. Le joueur ne choisit plus sa
-case. Une réanimation proposant plusieurs cartes demande d’abord la créature,
-puis le moteur la place automatiquement. Les jetons gardent leur choix de case.
+Le jeu ne demande jamais où placer une créature qui revient ni un jeton.
 
-Pour les jetons, le panneau montre les cases occupées et les cases non
-autorisées. Le placement respecte la ligne imposée, les réservations et les
-voies encore jouables. En Conquête, un jeton garde les restrictions de sa voie.
-Les créatures déjà présentes ne bougent pas.
+Une créature réanimée, revenue d’exil temporaire ou revenue par un effet
+programmé (dont Ténacité) prend la première case libre légale. Une réanimation
+proposant plusieurs cartes demande seulement la créature.
 
-Les retours de créatures sont placés dès qu'une case légale se libère. Leurs
-effets d’arrivée et leurs animations partent après ce placement. Les jetons
-restent en attente du choix de case. Plusieurs retours et créations se résolvent
-**un par un**, avec revalidation des cases après chacun. Un plateau plein ne
-permet aucun écrasement. Les retours programmés ou d’exil attendent une place
-selon leurs règles habituelles.
+Un jeton entre dès la résolution de l’effet qui le crée, avec la même règle
+pour le joueur, en ligne et pour l’IA :
 
-La file sérialisable des renforts (`placementRetour`) et l’intention PvP
-`choisir-renfort` restent utilisées pour les jetons. Seul leur propriétaire
-choisit la case, y compris pendant le tour adverse. Le changement de tour reste
-suspendu pendant ce choix. La reprise ne répète ni pioche ni revenu ni effet
-d’arrivée. L’IA solo garde son placement automatique. L’IA de Conquête résout
-les choix de jetons avec les mêmes listes légales que l’interface.
+- il prend la première case libre de sa ligne, de gauche à droite : le front
+  pour un corps à corps, le fond pour une créature À distance ;
+- avec `prioriteGaucheDroite` (Tarek, Chevalier-chien), il se place d’abord à
+  gauche puis à droite de sa source, ensuite sur les autres cases libres ;
+- en Conquête, il reste dans la voie de sa source ou une voie voisine permise.
+  La Lame des ergs se joue sur une case : son chien arrive sur cette case.
+
+Un plateau plein ne permet aucun écrasement : les jetons en trop ne sont pas
+créés. Les retours programmés ou d’exil attendent une place selon leurs règles
+habituelles. La file sérialisable (`placementRetour`) ne sert plus qu’aux
+retours, et aux parties en ligne suspendues avant ce changement.

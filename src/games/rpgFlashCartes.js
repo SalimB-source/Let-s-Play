@@ -1,9 +1,11 @@
 /** Une seconde par carte, aussi bien sur la table que pour l'arbitre PvP. */
 export const RPG_FLASH_CARTE_DUREE = 1000;
 
-/** Les étapes de sites, capacités et la cinématique du Défi du Jarl. */
+/** Les étapes de sites, capacités et la cinématique du Défi du Jarl. La pose
+ * d'un site n'en est pas une : sa carte vole vers sa case, rien ne la remontre
+ * en grand. Son événement reste au journal. */
 export function rpgFlashCarteAffichable(evenement) {
-  return evenement?.type === 'site' || evenement?.type === 'activation' || evenement?.type === 'reponse' || evenement?.type === 'defi-jarl';
+  return (evenement?.type === 'site' && !evenement.pose) || evenement?.type === 'activation' || evenement?.type === 'reponse' || evenement?.type === 'defi-jarl';
 }
 
 /** Le sonar correspond à la résolution finale, pas aux étapes précédentes. */

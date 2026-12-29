@@ -3,37 +3,229 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
-  '/news/haul-yeah-sortie-16-decembre': {
-    title: 'هول ياه!',
-    accent: 'حمّل واربط وانطلق.',
-    dek: 'لعبة التوصيل الملونة من Moonjump تصدر اليوم على الحاسوب وPlayStation 5 وXbox. العب بمفردك أو شارك المهمة في نمط تعاوني محلي بشاشة منقسمة.',
-    imageAlt: 'صورة مصغّرة لعرض اللعب الرسمي للعبة Haul Yeah! الذي نشرته Moonjump.',
-    category: 'ألعاب · MOONJUMP',
-    readTime: '٣ دقائق للقراءة'
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY!",
+    "accent": "الإصدار 5.0.",
+    "dek": "حدّثت Nintendo في 24 ديسمبر تطبيقها Nintendo Today!: يرتّب الإصدار 5.0 محتواه الآن في خمس فئات، من بينها سلاسل ومجموعات يمكن لكل مستخدم متابعتها حسب اهتماماته.",
+    "imageAlt": "صورة رسمية من Nintendo تقدّم الإصدار 5.0 من تطبيق Nintendo Today!.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
   },
-  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
-    title: 'ألعاب XBOX',
-    accent: 'لعبتان جديدتان اليوم.',
-    dek: 'تقدم Dancin’ Divas قتالاً أركيدياً برسوم البكسل عبر 16 مرحلة، بينما تتبع Roll in Paradise قصة فتى يساعد كائناً فضائياً على إصلاح سفينته. تصدر اللعبتان اليوم على Xbox.',
-    imageAlt: 'رسم تحريري أصلي من Let’s Play: وحدة تحكم تحيط بها بكسلات ملونة.',
-    category: 'ألعاب · XBOX',
-    readTime: '٣ دقائق للقراءة'
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS",
+    "accent": "تنضم إلى ENC 2027.",
+    "dek": "تتعاون Esports Foundation مع Roblox لإضافة RIVALS إلى كأس الأمم للرياضات الإلكترونية 2027: سيتنافس 32 لاعبًا، كلٌّ باسم بلده، على 250 ألف دولار في 7 نوفمبر 2027 بالرياض.",
+    "imageAlt": "صورة رسمية من كأس الأمم للرياضات الإلكترونية تعلن انضمام RIVALS، لعبة التصويب على Roblox، إلى برنامج 2027.",
+    "category": "رياضات إلكترونية · ENC 2027",
+    "readTime": "3 دقائق قراءة"
   },
-  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
-    title: 'غيف مي سم سَغاه',
-    accent: 'مخبز وحلم جديد.',
-    dek: 'أصبح فيلم تاشا سميث من بطولة تراجي بي. هنسون متاحاً اليوم على Netflix. يستلهم الفيلم قصة حقيقية ويتابع صاحبة مخبز في شيكاغو تسعى إلى بداية جديدة.',
-    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Give Me Some Sugah من Netflix.',
-    category: 'سينما ومسلسلات · NETFLIX',
-    readTime: '٣ دقائق للقراءة'
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5",
+    "accent": "في 13 مايو 2027.",
+    "dek": "حدّدت Netflix في 25 ديسمبر موعد الموسم الخامس من Bridgerton: ستصدر الحلقات الثماني معًا في 13 مايو 2027. وبطلتاه فرانشيسكا، التي تؤديها Hannah Dodd، وميكايلا، التي تجسّدها Masali Baduza.",
+    "imageAlt": "صورة رسمية من الموسم الخامس لـBridgerton: نساء يجرّبن فساتين في غرفة قياس من تلك الحقبة.",
+    "category": "مسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
   },
-  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
-    title: 'DUNE: PART THREE',
-    accent: 'بداية العرض الدولي.',
-    dek: 'يبدأ Dune: Part Three عرضه السينمائي الدولي اليوم، قبل إطلاقه في أمريكا الشمالية يوم 18 ديسمبر. قد تختلف مواعيد العروض المحلية من بلد إلى آخر.',
-    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Dune: Part Three من Warner Bros.',
-    category: 'سينما · WARNER BROS.',
-    readTime: '٣ دقائق للقراءة'
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG",
+    "accent": "تشوّق لتلفزيونات 2027.",
+    "dek": "نشرت Samsung في 21 ديسمبر الإعلان التشويقي لـThe First Look 2027، المؤتمر الذي ستعقده في 4 يناير بلاس فيغاس قبل معرض CES: ستقدّم فيه المجموعة تشكيلتها الجديدة من أجهزة التلفزيون تحت شعار «The Next Era of TV Begins».",
+    "imageAlt": "صورة رسمية من Samsung للإعلان التشويقي لـThe First Look 2027، عرضها لأجهزة التلفزيون قبل معرض CES 2027.",
+    "category": "تقنية · SAMSUNG",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX",
+    "accent": "تحتفي بمبدعيها.",
+    "dek": "خصّص Xbox Wire ملفًا لأكثر إبداعات لاعبيه جنونًا: حاسوب يشغّل Minecraft داخل Minecraft، وبرج عملاق في Forza Horizon 5، ومسرّع جسيمات في World of Warcraft.",
+    "imageAlt": "صورة رسمية لطور Custom Seas في Sea of Thieves، في أعلى ملف Xbox Wire عن إبداعات اللاعبين.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21",
+    "accent": "وجهتها الصين.",
+    "dek": "كشفت StarLadder في 23 ديسمبر عن نظام StarSeries Season 21 للعبة Counter-Strike 2: ستتنافس ثمانية فرق على 1.5 مليون دولار في بطولة حضورية (LAN) في الصين، من 21 إلى 24 أكتوبر 2027.",
+    "imageAlt": "صورة رسمية لبطولة StarSeries Season 21 للعبة Counter-Strike 2، نشرتها StarLadder.",
+    "category": "رياضات إلكترونية · STARLADDER",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2",
+    "accent": "عودة الزوجين.",
+    "dek": "أصبح فيلم Mission: Cross 2 متاحًا على Netflix منذ 25 ديسمبر. يستعيد هوانغ جونغ-مين ويوم جونغ-آه ثنائي العميلين المتزوجين، هذه المرة في مواجهة شبكة تستهدف الكنوز الثقافية لكوريا.",
+    "imageAlt": "صورة رسمية من Netflix من فيلم Mission: Cross الأول: يوم جونغ-آه بدور كانغ مي-سون توجّه سلاحًا في ممر.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY",
+    "accent": "يحطم الرقم القياسي.",
+    "dek": "أصبحت مركبة Curiosity التابعة لـNASA في 23 ديسمبر أطول مهمة نُفّذت على الإطلاق على سطح المريخ: 5112 يومًا مريخيًا، أي بيوم واحد أكثر من Opportunity. وتحتفل المركبة بهذا الإنجاز بصورة ذاتية جديدة.",
+    "imageAlt": "صورة ذاتية رسمية لمركبة Curiosity التابعة لـNASA على أرض مريخية مغبرة، التُقطت احتفالًا برقمها القياسي في طول العمر.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD",
+    "accent": "تستضيف Nanoha.",
+    "dek": "أطلقت لعبة القتال ثلاثية الأبعاد Starward في 24 ديسمبر تعاونًا مع Magical Girl Lyrical Nanoha Exceeds. تنضم أربع مقاتلات إلى موسمها السابع عشر، من بينهن Nanoha Takamachi التي يتيح الحدث الحصول عليها مجانًا.",
+    "imageAlt": "الصورة الرسمية للتعاون بين Starward وMagical Girl Lyrical Nanoha Exceeds، المنشورة على Xbox Wire.",
+    "category": "ألعاب · ID@XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26",
+    "accent": "ذهب لإندونيسيا.",
+    "dek": "فازت إندونيسيا، البلد المضيف، بثلاثة من الألقاب السبعة في بطولة العالم للرياضات الإلكترونية 2026 التي ينظمها الاتحاد الدولي IESF، واختُتمت في 20 ديسمبر في بانتن: Dota 2 وMobile Legends: Bang Bang ونسختها النسائية.",
+    "imageAlt": "الصورة الرسمية لبطولة العالم للرياضات الإلكترونية 2026 التابعة لـIESF، مأخوذة من الموقع الرسمي للمنافسة.",
+    "category": "رياضات إلكترونية · IESF",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST",
+    "accent": "إلبا والملك.",
+    "dek": "يصل الفيلم الوثائقي The Trust إلى Netflix في 26 ديسمبر. يلتقي فيه إدريس إلبا بالملك تشارلز الثالث للاحتفال بمرور 50 عامًا على The King’s Trust، الجمعية التي أسسها الملك عام 1976 والتي ساعدت الممثل على إطلاق مسيرته.",
+    "imageAlt": "الصورة الرسمية لـThe Trust، الفيلم الوثائقي من Netflix الذي يجمع إدريس إلبا والملك تشارلز الثالث.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III",
+    "accent": "نحو منصة الإطلاق.",
+    "dek": "تستعد NASA لنقل صاروخ SLS الخاص بمهمة Artemis III إلى منصة الإطلاق 39B في مركز كينيدي. وقد اكتملت الاختبارات الهندسية للمرحلة المركزية والمعززات، وسيليها اختبار لملء الخزانات في الموقع.",
+    "imageAlt": "صورة رسمية من NASA: قاعدة صاروخ SLS الخاص بـArtemis III من الأسفل، داخل مبنى تجميع المركبات في مركز كينيدي.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO",
+    "accent": "تستحوذ على PUX.",
+    "dek": "سترفع Nintendo حصتها في PUX من 49.22% إلى 70% لتصبح شركة تابعة موحّدة في 1 أبريل 2027. وتتولى هذه الشركة اليابانية المتخصصة في التعرّف على الصور بالفعل تطوير واختبار أنظمة وبرمجيات مرتبطة بألعاب Nintendo.",
+    "imageAlt": "الشعار الرسمي لـ Nintendo، مأخوذ من الموقع الرسمي للمجموعة.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS",
+    "accent": "بطولة KIC في جاكرتا.",
+    "dek": "تنطلق بطولة Honor of Kings الدولية KIC 2026 في 26 ديسمبر في جاكرتا: يتنافس ستة عشر فريقًا من ست مناطق على مليون دولار، وصولًا إلى نهائي كبير مقرر في 10 يناير 2027.",
+    "imageAlt": "صورة رسمية للرياضات الإلكترونية في Honor of Kings، مأخوذة من الموقع الرسمي للعبة.",
+    "category": "رياضات إلكترونية · HONOR OF KINGS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF",
+    "accent": "Eggers في الصالات.",
+    "dek": "يُعرض فيلم الرعب الجديد لـ Robert Eggers، Werwulf، حصريًا في صالات السينما الأمريكية في 25 ديسمبر. وتجمع Focus Features فيه Aaron Taylor-Johnson وWillem Dafoe وLily-Rose Depp، مع عروض بشريط 35 ملم في ست مدن.",
+    "imageAlt": "صورة رسمية لفيلم Werwulf للمخرج Robert Eggers الذي توزعه Focus Features، نشرتها NBCUniversal.",
+    "category": "سينما · FOCUS FEATURES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS",
+    "accent": "سير ليلة الميلاد.",
+    "dek": "في 24 ديسمبر، خرج رائدا فضاء من محطة الفضاء الدولية لاستبدال مضخة تبريد معطلة. ولم يكتمل العمل: إذ تجبر قطعة عالقة NASA على التخطيط لسير فضائي جديد اعتبارًا من 27 ديسمبر.",
+    "imageAlt": "صورة رسمية من NASA: رائد الفضاء أنيل مينون يمسك بدرابزين على محطة الفضاء الدولية في نهاية السير الفضائي يوم 24 ديسمبر.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    "title": "VALORANT",
+    "accent": "حصيلة 2026.",
+    "dek": "تختتم Riot Games موسم 2026 من VALORANT Champions Tour: ثلاثة أبطال مختلفون، ورقم قياسي في المشاهدة لبطولة Masters، و96 مليون دولار وُزّعت على الفرق، وروزنامة لعام 2027 تضم أكثر من 50 بطولة.",
+    "imageAlt": "صورة رسمية لحصيلة موسم 2026 من VALORANT Champions Tour، نشرتها Riot Games.",
+    "category": "رياضات إلكترونية · VALORANT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/iem-beijing-2027-counter-strike-15-decembre": {
+    "title": "IEM BEIJING",
+    "accent": "CS2 في الصين.",
+    "dek": "تكشف ESL تفاصيل IEM Beijing 2027: ينتظر حضور ستة عشر فريقًا من Counter-Strike 2 في بكين من 1 إلى 7 نوفمبر 2027، مقابل مليون دولار من الجوائز في المجموع.",
+    "imageAlt": "صورة رسمية من ESL تعلن معلومات IEM Beijing 2027.",
+    "category": "رياضات إلكترونية · COUNTER-STRIKE 2",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/vct-americas-kickoff-2027-14-decembre": {
+    "title": "VCT AMERICAS",
+    "accent": "إلى ساو باولو.",
+    "dek": "تطلق Riot Games موسم 2027 من VCT Americas في 14 يناير بساو باولو: اثنا عشر فريقًا، أربعة منها قادمة من التصفيات المفتوحة، تتنافس على مقعد في Masters سيول.",
+    "imageAlt": "صورة رسمية لـ Kickoff 2027 من VCT Americas نشرتها Riot Games.",
+    "category": "رياضات إلكترونية · VALORANT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    "title": "GENTLE MATES",
+    "accent": "ملك RLCS.",
+    "dek": "يفوز Gentle Mates في لندن بمرحلة انطلاق أول RLCS Club Championship في Rocket League، بعد تغلّبه على Twisted Minds بنتيجة 4-1 في النهائي أمام جمهور Copper Box Arena.",
+    "imageAlt": "صورة رسمية لـ RLCS Club Kick-Off في Rocket League بقاعة Copper Box Arena في لندن.",
+    "category": "رياضات إلكترونية · ROCKET LEAGUE",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G.",
+    "accent": "متوقف مؤقتًا.",
+    "dek": "تؤكد PlatinumGames في مدونتها الرسمية أن تطوير Project G.G. متوقف مؤقتًا. ويقول استوديو Bayonetta إنه منح الأولوية لمشروع كبير آخر ويعيد النظر في طريقة صنع ألعابه.",
+    "imageAlt": "صورة للمائدة المستديرة لإدارة PlatinumGames، منشورة على المدونة الرسمية للاستوديو.",
+    "category": "ألعاب · PLATINUMGAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2",
+    "accent": "عروض الأعياد التجريبية.",
+    "dek": "تجمع Nintendo العروض التجريبية والألعاب المجانية على متجر eShop لجهازي Switch 2 وSwitch: يمكن تجربة Donkey Kong Bananza وResident Evil Requiem وMonster Hunter Wilds أو Fortnite مجانًا خلال الأعياد.",
+    "imageAlt": "صورة رسمية من Nintendo عن العروض التجريبية والألعاب المجانية على Nintendo Switch 2 وNintendo Switch.",
+    "category": "ألعاب · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS",
+    "accent": "مليار في 6 أيام.",
+    "dek": "بحسب Disney، تجاوز فيلم Avengers: Doomsday عتبة المليار دولار في شباك التذاكر العالمي خلال ستة أيام فقط. وهو سادس فيلم في 2026 يبلغ هذا الرقم، والفيلم الأربعون الذي يحقق المليار من استوديوهات المجموعة.",
+    "imageAlt": "صورة رسمية من Avengers: Doomsday نشرتها The Walt Disney Company للإعلان عن بلوغ المليار دولار.",
+    "category": "سينما · MARVEL STUDIOS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP",
+    "accent": "استعادة كاملة.",
+    "dek": "في رحلته السادسة عشرة، استُعيد Starship بالكامل: عاد معزز Super Heavy V3 ثم المركبة إلى ذراعَي برج Starbase. وتصف SpaceX ذلك بأنه أول صاروخ مداري يُستعاد بأكمله.",
+    "imageAlt": "صورة رسمية للرحلة 16 لـ Starship نشرتها SpaceX.",
+    "category": "تقنية · SPACEX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL",
+    "accent": "المحتوى الإضافي في مارس.",
+    "dek": "تكشف Capcom تفاصيل Echoes of Spencer، المحتوى القصصي الإضافي للعبة Resident Evil Requiem، وتفتح الطلبات المسبقة: يصدر في 19 مارس 2027، بالتزامن مع Anniversary Edition احتفاءً بمرور 30 عامًا على السلسلة.",
+    "imageAlt": "صورة رسمية لـ Echoes of Spencer، المحتوى الإضافي للعبة Resident Evil Requiem، نشرتها Capcom على مدونة PlayStation.",
+    "category": "ألعاب · RESIDENT EVIL",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR",
+    "accent": "تاغاه يدخل الحلبة.",
+    "dek": "يضيف التحديث 5.0 للعبة Avatar Legends: The Fighting Game المقاتل تاغاه على PS5. وهو مجاني حتى 27 ديسمبر، ثم يصبح سعره 6.99 دولار؛ كما تصل حلبة وحزمتان من الأزياء.",
+    "imageAlt": "صورة رسمية لوصول تاغاه إلى Avatar Legends: The Fighting Game، منشورة على مدونة PlayStation.",
+    "category": "ألعاب · AVATAR LEGENDS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS",
+    "accent": "رقم قياسي تاريخي.",
+    "dek": "بحسب Disney، حقق Avengers: Doomsday أكبر عطلة افتتاحية في تاريخ الولايات المتحدة بـ 365 مليون دولار، وثاني أكبر انطلاقة عالمية على الإطلاق بـ 977.2 مليون دولار.",
+    "imageAlt": "صورة نشرتها The Walt Disney Company للإعلان عن الرقم القياسي لأول عطلة نهاية أسبوع لفيلم Avengers: Doomsday.",
+    "category": "سينما · MARVEL STUDIOS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1",
+    "accent": "عودة البيانات العلمية.",
+    "dek": "بعد صمت منذ 14 نوفمبر، عاد المسبار Voyager 1 لإرسال بيانات علمية إلى الأرض، بحسب ما أعلنته NASA. ووصلت أولى البيانات في 19 ديسمبر، من مسافة تزيد على يوم ضوئي.",
+    "imageAlt": "تصور فني لمسبار Voyager في الفضاء، نشرته NASA.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
@@ -83,6 +275,14 @@ export const listings = {
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "قراءة دقيقتين"
   },
+  "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
+    "title": "DUNE: PART THREE",
+    "accent": "إصدار دولي",
+    "dek": "يبدأ Dune: Part Three عرضه الدولي في 16 ديسمبر، قبل إطلاقه في أمريكا الشمالية المعلن في 18 منه. ويختتم الاقتباس الجديد لـDenis Villeneuve ثلاثيته، وتدور أحداثه بعد نحو عشرين عامًا من استيلاء Paul Atreides على السلطة.",
+    "imageAlt": "مرئي مقدَّم لمقال Dune: Part Three.",
+    "category": "سينما · WARNER BROS.",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/gentle-monster-netflix-18-novembre": {
     "title": "GENTLE MONSTER",
     "accent": "الثقة تبدأ بالتصدع.",
@@ -97,6 +297,14 @@ export const listings = {
     "dek": "يصل Gift، مسلسل كيم وو-بين الكوري، إلى Netflix في 5 ديسمبر: اثنتا عشرة حلقة من دراما البيسبول، حيث يقرأ مدرّب موهبة اللاعبين كأنها نقط، في ثانوية تحتلّ آخر الترتيب في البلد.",
     "imageAlt": "المظهر الرسمي لمسلسل Gift: كيم وو-بين، بقبعة ونظارات شمسية على رأسه، في سترة رياضية زرقاء وبيضاء بشعار DC، داخل ملعب. © Netflix / tvN.",
     "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
+    "title": "GIVE ME SOME SUGAH",
+    "accent": "على NETFLIX",
+    "dek": "فيلم Give Me Some Sugah، العمل الجديد لـTasha Smith من بطولة Taraji P. Henson، متاح على Netflix ابتداءً من 16 ديسمبر. وهو مستوحى من قصة حقيقية، ويتابع صاحبة مخبز في شيكاغو تكتشف أمرًا قادرًا على قلب حياتها رأسًا على عقب.",
+    "imageAlt": "صورة مصغّرة للمقطورة الرسمية لفيلم Give Me Some Sugah على Netflix، نشرتها المنصة.",
+    "category": "سينما · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
@@ -187,6 +395,14 @@ export const listings = {
     "category": "سينما · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE",
+    "accent": "GOD VALLEY في أغسطس 2027.",
+    "dek": "تعلن Toei عن عرض One Piece Film God Valley في اليابان يوم الجمعة 6 أغسطس 2027، وتكشف أول مقطع تشويقي وملصق، عُرضا خلال Jump Festa 2027 في Makuhari Messe.",
+    "imageAlt": "مرئي رسمي لفيلم One Piece Film God Valley نشرته Toei مع إعلان موعد العرض.",
+    "category": "سينما · TOEI",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
     "title": "ONLY MURDERS",
     "accent": "الثلاثي في لندن.",
@@ -210,6 +426,14 @@ export const listings = {
     "imageAlt": "فينسان كاسل في دور كازيمودو في الإعلان الرسمي لفيلم The Hunchback, Soul of Paris من نتفليكس. © نتفليكس.",
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "راي غون",
+    "accent": "نوار رسوم متحركة.",
+    "dek": "يتوفر فيلم Ray Gunn من إخراج Brad Bird على Netflix منذ 18 ديسمبر. ويؤدي Sam Rockwell وScarlett Johansson الأصوات الرئيسية في هذا النوار الخيالي.",
+    "imageAlt": "صورة صحفية من نتفليكس تُظهر Ray Gunn وVenus Nova في مركبة مستقبلية لفيلم Ray Gunn.",
+    "category": "سينما · نتفليكس",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/salish-12-games-of-christmas-netflix-28-novembre": {
     "title": "SALISH",
@@ -275,6 +499,14 @@ export const listings = {
     "category": "سينما / مسلسلات · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA",
+    "accent": "الفيلم يكشف عن نفسه.",
+    "dek": "تكشف Nintendo عن أول مقطورة لفيلم The Legend of Zelda بالتمثيل الحي من إخراج Wes Ball، خلال عرض Nintendo Direct مخصص بُث في 22 ديسمبر. ويُعرض في دور السينما حول العالم في 30 أبريل 2027.",
+    "imageAlt": "لقطة من أول مقطورة رسمية لفيلم The Legend of Zelda، نشرتها Nintendo of America.",
+    "category": "سينما · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/the-mosquito-bowl-netflix-25-novembre": {
     "title": "موستيكيتو بول",
     "accent": "على نتفليكس الآن.",
@@ -289,6 +521,22 @@ export const listings = {
     "dek": "يصل Trinity، مسلسل Jed Mercurio مع Richard Madden و Gugu Mbatha-Raw، بحلقاته السبع إلى نتفليكس في 1 ديسمبر. صاحب Bodyguard يقدّم إثارة نووية بين غوّاصة والبنتاغون.",
     "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw و Richard Madden فوق غوّاصة، مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
     "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    "title": "UNACCUSTOMED EARTH",
+    "accent": "أسرار في كامبريدج.",
+    "dek": "المسلسل المستوحى من أعمال جومبا لاهيري متاح على Netflix ابتداءً من 17 ديسمبر. وتجتمع فريدا بينتو وسيدهارث في هذه الدراما العائلية المكوّنة من ثماني حلقات.",
+    "imageAlt": "مرئي صحفي من Netflix يُظهر امرأتين في شرفة زجاجية لمسلسل Unaccustomed Earth.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET",
+    "accent": "على Netflix في 21 ديسمبر.",
+    "dek": "يعود الوثائقي الرياضي الجديد من Netflix، عنوانه Untold: One Giant Upset، إلى فوز New York Giants على New England Patriots الذين لم يهزموا في Super Bowl XLII. وهو متاح منذ 21 ديسمبر.",
+    "imageAlt": "صورة صحفية من Netflix للفيلم Untold: One Giant Upset.",
+    "category": "سينما · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/coral-island-switch-2-7-decembre": {
@@ -377,6 +625,14 @@ export const listings = {
     "dek": "ينتقل Players’ Voice في جوائز The Game Awards إلى الجولة الثانية في 3 ديسمبر بعشر ألعاب، فيما تغلق مدوّنة PlayStation فئاتها التسع عشرة في 9 ديسمبر. تصويتان جماهيريان وتقويمان مختلفان في شهر واحد.",
     "imageAlt": "صورة رسمية للجولة الأولى من Players’ Voice: عنوان «Players’ Voice Round 1» وتاريخ الحفل وفسيفساء الألعاب الثلاثين المرشّحة. © The Game Awards.",
     "category": "ألعاب · جوائز الجمهور",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "جيم باس",
+    "accent": "ست إضافات من بيثيسدا.",
+    "dek": "تنضم ست إضافات من Bethesda إلى Game Pass اعتبارًا من 17 ديسمبر: Starfield وDOOM Eternal وWolfenstein II وPrey وThe Evil Within وRAGE، حسب الفئة.",
+    "imageAlt": "مرئي رسمي للعبة Starfield: Shattered Space مُعاد من إعلان Xbox Wire عن إضافات Bethesda.",
+    "category": "ألعاب · XBOX GAME PASS",
     "readTime": "3 دقائق قراءة"
   },
   "/news/game-pass-deux-jeux-arrivent-15-decembre": {
@@ -491,6 +747,14 @@ export const listings = {
     "category": "ألعاب · HALO",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/haul-yeah-sortie-16-decembre": {
+    "title": "HAUL YEAH!",
+    "accent": "الشاحنة تنطلق على الطريق",
+    "dek": "تصدر لعبة التوصيل Haul Yeah! في 16 ديسمبر على الحاسوب وPlayStation 5، مع نسخة Xbox Series مؤرخة أيضًا لهذا اليوم. فكرتها: تحميل شاحنة، وتثبيت الحمولة المبعثرة، ومحاولة التوصيل دون أن ينقلب كل شيء.",
+    "imageAlt": "صورة مصغّرة للمقطورة الرسمية للعبة Haul Yeah!، نشرها مطوّرها Moonjump.",
+    "category": "ألعاب · MOONJUMP",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "لايت يير فرونتير",
     "accent": "يبلغ الإصدار 1.0.",
@@ -531,6 +795,14 @@ export const listings = {
     "category": "ألعاب · CAPCOM",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/nioh-3-bloody-insurrection-sortie-17-decembre": {
+    "title": "NIOH 3",
+    "accent": "شيمابارا تنتفض.",
+    "dek": "تصدر Bloody Insurrection، الإضافة الثانية للعبة Nioh 3، في 17 ديسمبر على PS5 والحاسوب. ويأخذ Team Ninja تاكيتشيو إلى قلب تمرد شيمابارا.",
+    "imageAlt": "صورة مصغّرة من المقطورة الرسمية للعبة Nioh 3: Bloody Insurrection، نشرتها KOEI TECMO America.",
+    "category": "ألعاب · TEAM NINJA",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/palworld-epic-games-store-v1-1-15-decembre": {
     "title": "PALWORLD",
     "accent": "مكافأة FORTNITE",
@@ -557,7 +829,7 @@ export const listings = {
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
-    "accent": "ستة عشر فريقًا",
+    "accent": "اللقب العالمي",
     "dek": "تُقام نهائيات PUBG Global Championship اليوم 13 ديسمبر في إسطنبول: ستة عشر فريقًا، خمس مباريات، و500 ألف دولار للبطل. آخر أيام البطولة، وآخر لقب عالمي في السنة.",
     "imageAlt": "صورة مصغّرة من البثّ الرسمي لليوم الثالث من نهائي PUBG Global Championship 2026، نشرتها قناة PUBG: BATTLEGROUNDS.",
     "category": "ألعاب · رياضة إلكترونية",
@@ -586,6 +858,14 @@ export const listings = {
     "imageAlt": "لقطة رسمية من Professor Layton and the New World of Steam: البروفيسور، وقبعته العالية في يده، يحيّي الشارع في ستيم بايسون، بين واجهات من الآجر وممرّات معدنية وسيّارة بخارية. © LEVEL-5 Inc.",
     "category": "ألعاب · LEVEL-5",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT",
+    "accent": "The Deep في 2027.",
+    "dek": "يعلن Redbeet Interactive عن The Deep، أول إضافة للعبة Raft، في أوائل 2027: جرس غطس لاستكشاف أنقاض مغمورة وألغاز وبيئات بحرية جديدة.",
+    "imageAlt": "مرئي للعبة Raft مُعاد من صفحتها الرسمية في Steam؛ لم يُنشر مرئي مخصص لـThe Deep.",
+    "category": "ألعاب · RAFT",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "رايمان ريتولد",
@@ -635,6 +915,22 @@ export const listings = {
     "category": "ألعاب · REDOCTANE",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2",
+    "accent": "التعديلات على PS5.",
+    "dek": "تفتح GSC Game World التعديلات الرسمية للعبة S.T.A.L.K.E.R. 2: Heart of Chornobyl على PS5 مع التحديث 2.1.5: متصفح مدمج في القائمة، و20 غيغابايت محجوزة للتعديلات، وتعطيل الجوائز أثناء استخدامها.",
+    "imageAlt": "مرئي رسمي من إعلان تعديلات S.T.A.L.K.E.R. 2 على PS5، منشور على مدونة PlayStation.",
+    "category": "ألعاب · S.T.A.L.K.E.R. 2",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/steam-soldes-hiver-2026-awards-vote": {
+    "title": "STEAM",
+    "accent": "انطلاق التخفيضات.",
+    "dek": "تنطلق تخفيضات الشتاء على Steam في 17 ديسمبر عند الساعة 19:00 بتوقيت الجزائر. وتفتح Valve أيضًا التصويت النهائي لجوائز Steam Awards 2026 حتى 2 يناير.",
+    "imageAlt": "مرئي من الإعلان الرسمي لـSteam News حول مواعيد نهاية العام.",
+    "category": "ألعاب · STEAM",
+    "readTime": "قراءة دقيقتين"
+  },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
     "accent": "الغطسة الكبرى.",
@@ -649,6 +945,14 @@ export const listings = {
     "dek": "يصدر The Talos Principle 3 في 11 مارس 2027 على PC وPS5 وXbox Series X|S: Croteam وDevolver Digital تحدّدان موعد الجزء الأخير من ثلاثية الألغاز، بعالم جديد اسمه Anomaly.",
     "imageAlt": "المظهر الرسمي لـ The Talos Principle 3: بيئة بجدران بيضاء ونخيل وأشجار مزهرة يجتازها شعاع ليزر أزرق من برج ألغاز. © Croteam / Devolver Digital.",
     "category": "ألعاب · CROTEAM",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC",
+    "accent": "حجب أبحاث الذكاء الاصطناعي.",
+    "dek": "تعلن Anthropic أنه بدءًا من الإصدار التالي من Opus، سيرفض Claude الطلبات المتعلقة بالتدريب المسبق للنماذج اللغوية الكبيرة، وأنه أبطأ تقدمه في أبحاث الذكاء الاصطناعي منذ Fable 5.2.",
+    "imageAlt": "مرئي لإعلان Anthropic «Expanding our safeguards on AI research».",
+    "category": "تقنية · ANTHROPIC",
     "readTime": "3 دقائق قراءة"
   },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
@@ -771,6 +1075,22 @@ export const listings = {
     "category": "تقنية · OpenAI",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5",
+    "accent": "30 مليار محليًا.",
+    "dek": "تنشر Meta في 18 ديسمبر Muse Glimmer 1.5، نموذج مفتوح بـ30 مليار معامل يعمل على بطاقة رسوميات منزلية واحدة، مع نافذة سياق بمليون رمز.",
+    "imageAlt": "مرئي من مدونة أبحاث Meta لإعلان Muse Glimmer 1.5.",
+    "category": "تقنية · ميتا",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/meta-muse-video-2-audio-synchronise": {
+    "title": "MUSE VIDEO 2",
+    "accent": "صوت متزامن.",
+    "dek": "تعلن Meta عن مقاطع مولَّدة تصل مدتها إلى 30 ثانية، مع صوت متزامن ومونتاج متعدد المشاهد. ويبدأ طرح Muse Video 2 وMuse Image 2 في عدة تطبيقات.",
+    "imageAlt": "مرئي من Meta Newsroom لإعلان Muse Image 2 وMuse Video 2.",
+    "category": "تقنية · ذكاء اصطناعي",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "نيورالينك",
     "accent": "تجربة مُجازة.",
@@ -827,6 +1147,14 @@ export const listings = {
     "category": "تقنية · META",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11",
+    "accent": "الترجمة المباشرة بالبرايل.",
+    "dek": "تنشر Microsoft آخر إصدار تجريبي Insider لهذا العام من Windows 11: تصل الترجمة المباشرة إلى شاشات برايل، ويحافظ Bluetooth LE Audio على الصوت المجسم مع تشغيل الميكروفون، ويُجري البحث الحسابات مباشرة.",
+    "imageAlt": "لقطة رسمية للبحث الجديد في Windows تعرض إجراء VPN وتحويلًا للوحدات وعملية حسابية مباشرة.",
+    "category": "تقنية · MICROSOFT",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",
     "accent": "تاريخك بالأرقام.",
@@ -875,6 +1203,38 @@ export const listings = {
     "category": "ألعاب · INSOMNIAC GAMES",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING 4.0",
+    "accent": "إصدار 4.0 في 22 دجنبر.",
+    "dek": "ينشر Kuro Games الإصدار 4.0 «Homebound, Into Twilight, Scars and All» في 22 ديسمبر: منطقة Sierra Buffalo الجديدة، وResonators اثنان، وStrider Mechsuit مجاني، وأول «Chapter of the Year».",
+    "imageAlt": "مرئي رسمي للعبة Wuthering Waves بالإصدار 4.0.",
+    "category": "ألعاب · WUTHERING WAVES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX",
+    "accent": "حصيلة المنصة لعام 2026.",
+    "dek": "في حلقة من بودكاست Xbox الرسمي نُشرت في 21 ديسمبر، يستعرض فريق Xbox Experiences مستجدات واجهة المنصة في 2026: المجموعات في الشاشة الرئيسية، ورسوم الإقلاع، وأسماء Gamertag أطول، والإنجازات الأسطورية.",
+    "imageAlt": "مرئي رسمي لحلقة بودكاست Xbox الرسمي المخصصة لحصيلة واجهة المنصة في 2026.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise": {
+    "title": "XBOX",
+    "accent": "لعبتان للاكتشاف",
+    "dek": "تصل Dancin’ Divas وRoll in Paradise إلى Xbox في 16 ديسمبر. الأولى تعيد تقديم ألعاب القتال الأركيدية بأسلوب البكسل؛ والثانية تروي لقاء صبي بكائن فضائي عالق على الأرض.",
+    "imageAlt": "يد تحكم منمّقة تحيط بها بكسلات ملونة، رسم توضيحي لإصدارين من إصدارات اليوم على Xbox.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "إكس بوكس",
+    "accent": "تسع ألعاب قادمة.",
+    "dek": "ينشر Xbox Wire في 18 ديسمبر تقويم الأسبوع من 21 إلى 25: تسع ألعاب مستقلة، من Cast n Chill إلى Warhounds، دون إصدار في يوم الميلاد.",
+    "imageAlt": "مرئي رسمي من تقويم Xbox Wire للإصدارات من 21 إلى 25 ديسمبر 2026.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
     "title": "XENOBLADE 3",
     "accent": "نسخة بـ60 إطارًا.",
@@ -902,7 +1262,7 @@ export const listings = {
   "/reviews/rayman-legends-retold": {
     "title": "رايمان ليجندز ريتولد",
     "accent": "السحر يعود.",
-    "dek": "مراحل دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان في نسخة محدّثة.",
+    "dek": "مراحل دقيقة وموسيقية وتنانين: أستعيد سحر رايمان في نسخة محدّثة.",
     "imageAlt": "صورة رسمية للعبة Rayman Legends Retold: رايمان وغلوبوكس وباربرا فوق تنين، مع شعار اللعبة. © Ubisoft.",
     "category": "مراجعة · UBISOFT · ألعاب المنصات",
     "readTime": "4 دقائق للقراءة",
@@ -911,7 +1271,77 @@ export const listings = {
     "detail": "لعب فردي · تعاون محلي من لاعب إلى أربعة",
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
-    "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
+    "seoDescription": "مراجعتي للعبة Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمي: 9/10."
+  },
+  "/reviews/zelda-ocarina-of-time-remake": {
+    "title": "زيلدا: أوكارينا أوف تايم",
+    "accent": "تحفة متألقة، لكنها شديدة الحذر.",
+    "dek": "هايرول خلابة وتحكم حديث ومغامرة وفية للأصل: أعود إلى نسخة جميلة، لكنها حذرة.",
+    "imageAlt": "صورة رسمية لنسخة Ocarina of Time المعاد صنعها: لينك ونافي في الغابة بجوار شعار اللعبة. © Nintendo.",
+    "category": "مراجعة · NINTENDO · أكشن ومغامرة",
+    "readTime": "3 دقائق للقراءة",
+    "byline": "بقلم BAKURYUU · مصمم جرافيك ولاعب",
+    "kicker": "NINTENDO · أكشن ومغامرة",
+    "detail": "NINTENDO SWITCH 2",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Zelda: Ocarina of Time — رأي Bakuryuu — Let’s Play",
+    "seoDescription": "مراجعتي لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية. تقييمي: 9/10."
+  },
+  "/reviews/gta-6-technique": {
+    "title": "GTA 6",
+    "accent": "أجمل عالم مفتوح صُنع على الإطلاق؟",
+    "dek": "ليونيدا والإضاءة والأداء: تحليلي التقني لـGTA 6 على PS5 القياسية.",
+    "imageAlt": "رسم رسمي للعبة GTA VI: جيسون ولوسيا على سيارة بين النخيل عند الغروب، إلى جانب شعار اللعبة. © Rockstar Games.",
+    "category": "مراجعة تقنية · ROCKSTAR GAMES",
+    "readTime": "10 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "ROCKSTAR GAMES · مراجعة تقنية",
+    "detail": "PS5 القياسية · تلفاز OLED مقاس 55 بوصة",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "GTA 6: التحليل التقني بقلم شافت — Let’s Play",
+    "seoDescription": "تحليلي التقني لـGTA 6 على PS5 القياسية: ليونيدا والإضاءة والأداء. تقييمي: 9/10."
+  },
+  "/reviews/phantom-blade-zero": {
+    "title": "PHANTOM BLADE ZERO",
+    "accent": "فن القتال.",
+    "dek": "قتال مصمم بعناية وزعماء مرعبون وعالم ووشيا: أكتشف مغامرة تقترب من الإتقان.",
+    "imageAlt": "صورة رسمية للعبة Phantom Blade Zero: سول يشهر سيفه ووجهه نصف مخفي تحت قبعته.",
+    "category": "مراجعة · S-GAME · أكشن وتقمص أدوار",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "S-GAME · أكشن وتقمص أدوار فردي",
+    "detail": "مغامرة فردية · PC وPS5",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Phantom Blade Zero — رأي شافت — Let’s Play",
+    "seoDescription": "مراجعتي للعبة Phantom Blade Zero: قتال الكونغ فو والزعماء وعالم الووشيا وحكمي النهائي. التقييم: 8.5/10."
+  },
+  "/reviews/ace-combat-8-wings-of-theve": {
+    "title": "ACE COMBAT 8",
+    "accent": "السماء لنا.",
+    "dek": "معارك جوية حماسية وسحب مذهلة وقيادة أركيد ممتعة: أنطلق إلى السماء.",
+    "imageAlt": "صورة رسمية للعبة Ace Combat 8: طيار يقف أمام مقاتلة على سطح حاملة طائرات.",
+    "category": "مراجعة · WINGS OF THEVE · أكشن جوي",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "WINGS OF THEVE · فردي وعبر الإنترنت",
+    "detail": "الحملة · نحو 30 مهمة",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Ace Combat 8: Wings of Theve — رأي شافت — Let’s Play",
+    "seoDescription": "مراجعتي للعبة Ace Combat 8: الحملة والقتال الجوي والتقدم واللعب عبر الإنترنت. تقييمي: 9/10."
+  },
+  "/reviews/call-of-duty-modern-warfare-4": {
+    "title": "MODERN WARFARE 4",
+    "accent": "الحملة الفردية تضرب بقوة.",
+    "dek": "حملة حماسية ومذهلة ومشوقة: أستعيد Call of Duty التي أحبها، رغم بعض اللحظات البطيئة.",
+    "imageAlt": "صورة رسمية لحملة Modern Warfare 4: جندي مغطى بالطين يصوب بندقيته أمام غابة مشتعلة.",
+    "category": "مراجعة · CALL OF DUTY · الحملة الفردية",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "CALL OF DUTY · الحملة الفردية",
+    "detail": "اختُبرت على PC · نحو 9 ساعات",
+    "scoreScope": "تقييم الحملة",
+    "seoTitle": "مراجعة حملة Call of Duty: Modern Warfare 4 بقلم شافت — Let’s Play",
+    "seoDescription": "أنهيت حملة Modern Warfare 4 على PC: القصة وأسلوب اللعب والإخراج والعيوب وحكمي النهائي 8/10."
   }
 };
 export default listings;

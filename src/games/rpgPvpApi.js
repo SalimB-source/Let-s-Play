@@ -126,13 +126,13 @@ async function appeler(corps) {
 }
 
 /** Crée un défi. `visibilite: 'amis'` exige `inviteId` ; `'lien'` ouvre le défi à qui a le code. */
-export function ouvrirDefi({ deck, visibilite = 'amis', inviteId = null, mode = 'live' }) {
-  return appeler({ action: 'ouvrir', deck, visibilite, invite_id: inviteId, mode });
+export function ouvrirDefi({ deck, structure = null, visibilite = 'amis', inviteId = null, mode = 'live' }) {
+  return appeler({ action: 'ouvrir', deck, structure, visibilite, invite_id: inviteId, mode });
 }
 
 /** Rejoint un défi : rend la vue du siège `sorcier`. */
-export function rejoindreDefi({ code, deck }) {
-  return appeler({ action: 'rejoindre', code, deck });
+export function rejoindreDefi({ code, deck, structure = null }) {
+  return appeler({ action: 'rejoindre', code, deck, structure });
 }
 
 /** Relit une partie (à faire au montage, puis au sondage). */

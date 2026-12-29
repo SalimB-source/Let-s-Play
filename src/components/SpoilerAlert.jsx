@@ -6,10 +6,10 @@ const copy = {
   fr: {
     badge: 'SPOILER ALERT',
     title: 'Contenu sensible — détails de l’intrigue',
-    hint: 'Cet encadré contient des révélations sur l’histoire. Cliquez pour révéler.',
+    hint: 'Cet encadré contient des révélations sur l’histoire. Clique pour révéler.',
     reveal: 'Révéler le spoiler',
     hide: 'Masquer le spoiler',
-    revealed: 'Spoiler révélé — vous pouvez le masquer à nouveau.',
+    revealed: 'Spoiler révélé — tu peux le masquer à nouveau.',
   },
   en: {
     badge: 'SPOILER ALERT',

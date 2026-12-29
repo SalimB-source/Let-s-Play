@@ -1,0 +1,227 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   L'OUVERTURE D'UN COFFRE — trois coups, et il éclate en pièces
+   ──────────────────────────────────────────────────────────────────────────
+   Le coffre tient seul au milieu de la nuit, éclairé par sa propre lumière,
+   qui grandit coup après coup (`--coups`). Les particules sont peintes par le
+   canvas de l'ouverture des boosters (`RpgBoosterEclats`).
+   ══════════════════════════════════════════════════════════════════════════ */
+.rpg-coffre-ouverture {
+  /* La taille du coffre : bornée par la largeur en portrait, la hauteur couché. */
+  --coffre-l: min(76vw, 58vh, 460px);
+  position: fixed;
+  inset: 0;
+  /* Devant les paquets et les paliers (10040) : le coffre s'ouvre d'abord, et
+     « Voir les cartes » découvre la cérémonie de retournement qui attendait. */
+  z-index: 10060;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-items: center;
+  padding: max(16px, 5vh) 16px max(16px, 5vh);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 50%, rgba(26, 18, 16, .93), rgba(4, 4, 8, .98) 72%);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rpg-coffre-ouverture .rpg-ouverture__eclats { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; }
+.rpg-coffre-ouverture__titre {
+  margin: 0;
+  color: var(--coffre-coeur);
+  font: 800 clamp(20px, 4.4vh, 38px)/1.15 var(--font-gaming, Georgia, serif);
+  text-shadow: 0 0 24px var(--coffre-feu), 0 2px 4px #000;
+}
+.rpg-coffre-ouverture__scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+.rpg-coffre-ouverture__scene > * { grid-area: 1 / 1; }
+.rpg-coffre-ouverture__lumiere {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(var(--coffre-l) * 2);
+  height: calc(var(--coffre-l) * 1.7);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--coffre-feu), transparent);
+  opacity: calc(.14 + var(--coups) * .1);
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+
+/* ── Le coffre ───────────────────────────────────────────────────────────── */
+.rpg-coffre-ouverture__coffre {
+  position: relative;
+  z-index: 2;
+  width: var(--coffre-l);
+  aspect-ratio: 10 / 9;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: rpg-coffre-tombe .55s cubic-bezier(.5, 0, .75, .6) both;
+}
+.rpg-coffre-ouverture__coffre:focus { outline: none; }
+.rpg-coffre-ouverture__coffre:focus-visible { outline: 2px solid var(--coffre-coeur); outline-offset: 8px; border-radius: 18px; }
+.rpg-coffre-ouverture__ombre {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -2%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .85), transparent);
+}
+.rpg-coffre-ouverture__corps { position: absolute; inset: 0; transform-origin: 50% 88%; }
+.rpg-coffre-ouverture__corps img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rpg-coffre-ouverture__eveil { opacity: calc(.12 + var(--coups) * .32); }
+/* Au repos, il s'impatiente. */
+.rpg-coffre-ouverture__corps:not(.is-frappe) { animation: rpg-coffre-impatient 2.4s 1s ease-in-out infinite; }
+.rpg-coffre-ouverture__corps.is-frappe { animation: rpg-coffre-frappe .46s cubic-bezier(.3, .7, .4, 1); }
+.rpg-coffre-ouverture__coffre:active .rpg-coffre-ouverture__corps { transform: scale(1.03, .94); }
+/* Le dernier coup : il tremble de plus en plus fort, presque blanc. */
+.rpg-coffre-ouverture.is-cede .rpg-coffre-ouverture__corps { animation: rpg-coffre-tremble .97s linear both; }
+.rpg-coffre-ouverture.is-cede .rpg-coffre-ouverture__eveil { opacity: 1; animation: rpg-coffre-blanchit .97s ease-in both; }
+.rpg-coffre-ouverture.is-cede .rpg-coffre-ouverture__lumiere { opacity: .7; transition-duration: .97s; }
+
+/* ── Les coups portés ────────────────────────────────────────────────────── */
+.rpg-coffre-ouverture__pied {
+  position: relative;
+  z-index: 7;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: clamp(6px, 1.4vh, 12px);
+  min-height: clamp(84px, 17vh, 130px);
+}
+.rpg-coffre-ouverture__invite {
+  margin: 0;
+  min-height: 1.2em;
+  color: #fff6e2;
+  font: 800 clamp(18px, 3.6vh, 28px)/1.2 var(--font-gaming, Georgia, serif);
+  text-shadow: 0 2px 6px #000;
+}
+.rpg-coffre-ouverture__coups { display: flex; gap: 10px; }
+.rpg-coffre-ouverture__coups i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--coffre-feu);
+  border-radius: 3px;
+  transform: rotate(45deg);
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.rpg-coffre-ouverture__coups i.is-porte { background: var(--coffre-coeur); box-shadow: 0 0 12px 3px var(--coffre-feu); }
+.rpg-coffre-ouverture__passer {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: rgba(255, 246, 226, .72);
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rpg-coffre-ouverture__passer:hover { color: #fff; }
+.rpg-coffre-ouverture__passer:disabled { visibility: hidden; }
+
+/* ── Le butin ────────────────────────────────────────────────────────────── */
+.rpg-coffre-ouverture.is-ouvert .rpg-coffre-ouverture__lumiere { opacity: .34; transition-duration: 1.2s; }
+.rpg-coffre-ouverture.is-ouvert:not(.is-reduit) .rpg-coffre-ouverture__scene { animation: rpg-coffre-choc .5s linear; }
+.rpg-coffre-ouverture__butin {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  animation: rpg-coffre-butin .6s .12s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.rpg-coffre-ouverture__gain {
+  display: inline-flex;
+  align-items: center;
+  gap: .22em;
+  margin: 0;
+  color: #ffdf8a;
+  font: 900 clamp(56px, min(17vh, 21vw), 132px)/1 var(--font-gaming, Georgia, serif);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 0 #7a4a0c, 0 0 46px rgba(255, 178, 48, .75);
+}
+.rpg-coffre-ouverture__gain .rpg-credit { width: .8em; height: .8em; }
+.rpg-coffre-ouverture__note { margin: 0; color: #f3e6cd; font: 600 clamp(14px, 2.4vh, 18px)/1.4 system-ui, sans-serif; text-shadow: 0 1px 4px #000; }
+.rpg-coffre-ouverture__suite {
+  min-height: 50px;
+  padding: 12px 34px;
+  border: 2px solid #dcffc0;
+  border-radius: 14px;
+  background: linear-gradient(#9cea68, #439f29);
+  box-shadow: 0 4px 0 #1d5410, 0 10px 22px rgba(0, 0, 0, .5);
+  color: #0d2c04;
+  font: 900 18px/1.2 var(--font-gaming, system-ui, sans-serif);
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: rpg-coffre-butin .5s .7s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.rpg-coffre-ouverture__suite:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d5410; }
+.rpg-coffre-ouverture__suite:focus-visible { outline: 3px solid #fff6e2; outline-offset: 3px; }
+
+@keyframes rpg-coffre-tombe {
+  0% { opacity: 0; transform: translateY(-70vh) rotate(-7deg); }
+  30% { opacity: 1; }
+  62% { transform: translateY(0) scale(1.08, .88); }
+  80% { transform: translateY(-5%) scale(.98, 1.03); }
+  100% { transform: none; }
+}
+@keyframes rpg-coffre-impatient {
+  0%, 62%, 100% { transform: none; }
+  70% { transform: translateY(-4%) rotate(-2.5deg); }
+  80% { transform: rotate(2.5deg); }
+  90% { transform: rotate(-1deg); }
+}
+@keyframes rpg-coffre-frappe {
+  0% { transform: scale(1.1, .84); }
+  28% { transform: translateY(-9%) scale(.95, 1.08) rotate(-5deg); }
+  52% { transform: scale(1.05, .93) rotate(4deg); }
+  76% { transform: translateY(-2%) rotate(-2deg); }
+  100% { transform: none; }
+}
+@keyframes rpg-coffre-tremble {
+  0% { transform: scale(1.1, .84); }
+  12% { transform: translate(-1%, 0) rotate(-1deg); }
+  24% { transform: translate(1%, -1%) rotate(1.4deg) scale(1.01); }
+  36% { transform: translate(-1.4%, 0) rotate(-1.8deg) scale(1.02); }
+  48% { transform: translate(1.6%, -1%) rotate(2.2deg) scale(1.03); }
+  60% { transform: translate(-2%, 0) rotate(-2.6deg) scale(1.05); }
+  70% { transform: translate(2.2%, -1%) rotate(3deg) scale(1.07); }
+  80% { transform: translate(-2.6%, 0) rotate(-3.4deg) scale(1.09); }
+  90% { transform: translate(2.8%, -1%) rotate(3.6deg) scale(1.12); }
+  100% { transform: scale(1.18); }
+}
+@keyframes rpg-coffre-blanchit { from { filter: none; } to { filter: brightness(2.1) saturate(1.2); } }
+@keyframes rpg-coffre-choc {
+  0%, 100% { transform: none; }
+  12% { transform: translate(-9px, 6px); }
+  28% { transform: translate(8px, -5px); }
+  46% { transform: translate(-5px, 3px); }
+  68% { transform: translate(3px, -2px); }
+}
+@keyframes rpg-coffre-butin { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+
+/* Téléphone couché : le pied passe sur une ligne pour laisser sa hauteur au coffre. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .rpg-coffre-ouverture { padding-block: 10px; }
+  .rpg-coffre-ouverture__pied { grid-auto-flow: column; align-items: center; align-content: center; gap: 18px; min-height: 54px; }
+}
+
+/* Sans mouvement : le coffre éveillé, éteint derrière son gain. */
+.rpg-coffre-ouverture.is-reduit *,
+.rpg-coffre-ouverture.is-reduit { animation: none !important; transition: none !important; }
+.rpg-coffre-ouverture.is-reduit .rpg-coffre-ouverture__scene { align-content: center; gap: 12px; }
+.rpg-coffre-ouverture.is-reduit .rpg-coffre-ouverture__scene > .rpg-coffre-ouverture__butin { grid-area: 2 / 1; }
+.rpg-coffre-ouverture.is-reduit .rpg-coffre-ouverture__coffre { --coffre-l: min(50vw, 30vh, 260px); cursor: default; }
+.rpg-coffre-ouverture.is-reduit .rpg-coffre-ouverture__eveil { opacity: 1; }
+.rpg-coffre-ouverture.is-reduit .rpg-coffre-ouverture__gain { font-size: clamp(38px, 10vh, 84px); }

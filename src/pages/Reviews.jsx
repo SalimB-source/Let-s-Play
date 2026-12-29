@@ -8,7 +8,7 @@ import { localizeReviewFeature } from '../news/localized/reviews';
 import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
 import VideoReviewCard from '../components/VideoReviewCard';
-import FeaturedVideoReview from '../components/FeaturedVideoReview';
+import FeaturedWrittenReview from '../components/FeaturedWrittenReview';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
@@ -53,20 +53,35 @@ const blackFlagReview = {
   score: 8.5,
   platform: 'PS5',
   duration: '9:39',
+  byline: {
+    fr: 'PAR CHAFT · RÉDACTEUR EN CHEF',
+    en: 'BY CHAFT · EDITOR-IN-CHIEF',
+    ar: 'بقلم شافت · رئيس التحرير',
+  },
   description: {
-    fr: 'Graphismes, combats navals et exploration : retrouvez le test complet en vidéo.',
+    fr: 'Graphismes, combats navals et exploration : retrouve le test complet en vidéo.',
     en: 'Graphics, naval combat and exploration: watch the full video review.',
     ar: 'الرسوم والمعارك البحرية والاستكشاف: شاهد المراجعة الكاملة بالفيديو.',
   },
 };
 
-// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
-// récent ne remplace pas la review. Le bandeau garde le lien vers le test écrit.
-const featuredVideoReview = getTest('rayman-legends-retold');
-
-// Tests de la rédaction : le plus récent en premier. Le test déjà mis en
-// avant en vidéo est masqué dans la grille pour éviter une carte en double.
+// La sélection éditoriale ouvre la page sans être répétée dans la grille.
+const featuredWrittenSlug = 'gta-6-technique';
 const reviewFeatures = [
+  {
+    slug: 'gta-6-technique',
+    kicker: 'ROCKSTAR GAMES · TEST TECHNIQUE',
+    credit: 'ROCKSTAR GAMES',
+    detail: 'PS5 STANDARD · TV OLED 55″',
+    scoreScope: 'Note du jeu',
+  },
+  {
+    slug: 'zelda-ocarina-of-time-remake',
+    kicker: 'NINTENDO · ACTION-AVENTURE',
+    credit: 'NINTENDO',
+    detail: 'NINTENDO SWITCH 2',
+    scoreScope: 'Note du jeu',
+  },
   {
     slug: 'rayman-legends-retold',
     kicker: 'UBISOFT · PLATEFORME',
@@ -110,15 +125,17 @@ export default function Reviews(){
   const sr = t.reviews.shortReview;
   const written = reviewCopy(lang);
   const listingsReady = useArticleListingsReady(lang);
-  const featuredReviews = reviewFeatures.flatMap((feature) => {
+  const availableReviews = reviewFeatures.flatMap((feature) => {
     if (feature.kind === 'video') return [feature];
     const review = getTest(feature.slug);
-    if (!review || (featuredVideoReview?.reviewVideo && feature.slug === featuredVideoReview.slug)) return [];
+    if (!review) return [];
     // Un test sans traduction garde sa carte en français (bandeau affiché sur
     // la page du test) : la liste ne perd jamais une entrée.
     return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
   });
-  const latestWrittenReview = featuredReviews.find((feature) => feature.review)?.review;
+  const featuredWrittenReview = availableReviews.find((feature) => feature.slug === featuredWrittenSlug);
+  const featuredReviews = availableReviews.filter((feature) => feature.slug !== featuredWrittenReview?.slug);
+  const latestWrittenReview = availableReviews.find((feature) => feature.review)?.review;
   const tcl = tclFeature[lang] || tclFeature.fr;
   const [player, setPlayer] = useState(null);
   const videoTriggerRef = useRef(null);
@@ -160,17 +177,17 @@ export default function Reviews(){
 
   return (
     <>
-      {/* Test vidéo à la une, puis grille de tests écrits et vidéo ; le short et les dossiers restent ci-dessous. */}
-      {(featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
+      {/* GTA 6 ouvre la page ; Rayman et les autres reviews restent dans la grille. */}
+      {(featuredWrittenReview || featuredReviews.length > 0) && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
-          <FeaturedVideoReview featuredReview={featuredVideoReview} />
+          <FeaturedWrittenReview feature={featuredWrittenReview} />
           {featuredReviews.length > 0 && (
             <>
-              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.featured}</span>{latestWrittenReview && <span>{written.latest} · {latestWrittenReview.date}</span>}</div>
+              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.others}</span>{latestWrittenReview && <span>{written.latest}{latestWrittenReview.date && ` · ${latestWrittenReview.date}`}</span>}</div>
               <div className="written-review-list">
                 {featuredReviews.map((feature) => {
                   const { slug, review, kicker, credit, detail, scoreScope } = feature;
@@ -182,11 +199,13 @@ export default function Reviews(){
                       <Link className="written-review-link" to={review.route}>
                         <div className="written-review-image">
                           <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
-                          <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
-                          <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
-                            <small>{written.ourScore}</small>
-                            <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
-                          </span>
+                          <span className="written-review-image-credit"><span className="written-review-credit-label">{written.officialVisual} · </span>{credit}</span>
+                          {Number.isFinite(review.score) && (
+                            <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
+                              <small>{written.ourScore}</small>
+                              <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
+                            </span>
+                          )}
                         </div>
                         <div className="written-review-copy">
                           <span className="written-review-kicker">{kicker}</span>
@@ -194,7 +213,7 @@ export default function Reviews(){
                           <p>{review.excerpt}</p>
                           <div className="written-review-meta">
                             <span>{review.byline}</span>
-                            <span>{detail} · {review.readTime} {written.readLabel}</span>
+                            <span><span className="written-review-detail">{detail} · </span>{review.readTime} {written.readLabel}</span>
                           </div>
                           <span className="written-review-read">{written.read} <Arrow /></span>
                         </div>

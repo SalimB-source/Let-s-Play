@@ -7,12 +7,12 @@ import { RPG_SFX_NAMES } from '../src/games/rpgAudio.js';
 function duel() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true }); d.numeroTour = 10; d.premierTour = false; d.mulliganFait = { joueur: true, sorcier: true }; return d; }
 function poser(d, side, id) { d.tour = side; d[side].main.push(id); d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; }
 
-test('le son block_impact est défini et le pipeline visuel détecte un événement Blocage', () => {
+test('le son block_impact est défini et le pipeline visuel détecte une créature qui se défend', () => {
   assert.ok(RPG_SFX_NAMES.includes('block_impact'), 'block_impact est un son connu');
   const d = duel();
   d.joueur.or = 10;
   const c = poser(d, 'joueur', 'chien-du-guet');
-  // Injecter un événement Blocage (ce que rpgDeclencherBlocage produit).
+  // Injecter l'événement que rpgDefendre produit.
   const seq = (d.combatAnimationSeq || 0) + 1;
   d.combatAnimationSeq = seq;
   d.combatAnimations = [...(d.combatAnimations ?? []), { id: seq, type: 'blocage', cible: { type: 'creature', cote: 'joueur', entiteId: c.id } }];
@@ -21,7 +21,7 @@ test('le son block_impact est défini et le pipeline visuel détecte un événem
   // pour simuler un déclenchement récent.
   const avantRecent = { ids: new Set(), presents: avant.presents };
   const evenements = nouvellesDefensesVisuelles(d, avantRecent, instantaneDefenseVisuelle(d));
-  assert.ok(evenements.some((event) => event.type === 'blocage'), 'un événement Blocage est détecté pour le son');
+  assert.ok(evenements.some((event) => event.type === 'blocage'), 'l’événement est détecté pour le son');
 });
 
 test('un deuxième déclenchement est un événement distinct (nouveau id)', () => {

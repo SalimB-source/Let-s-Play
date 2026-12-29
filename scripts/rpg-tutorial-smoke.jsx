@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import RpgDuelPage from '../src/games/RpgDuelPage.jsx';
 import { RPG_TUTORIELS } from '../src/games/rpgTutorial.js';
-import { cardHybridGradient } from '../src/games/rpgCards.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -369,15 +368,8 @@ export async function checkRpgTutorialAutresLecons(assert) {
     await harnais.click(harnais.next(), 'la règle du Dernier souffle');
     assert.equal(harnais.step(), 'fin-tour-tenebres');
     await harnais.click(container.querySelector('[data-tutorial-target="end-turn"]'), 'la fin du tour Ténèbres');
-    for (let i = 0; i < 24 && !container.querySelector('.rpg-annonce-sort__pass'); i += 1) {
-      await act(async () => { await wait(300); });
-    }
-    assert.equal(harnais.step(), 'annonce-tenebres');
-    assert.equal(Boolean(container.querySelector('.rpg-tutorial__shade--full')), false, 'pas de voile plein écran sur l’annonce Ténèbres');
-    assert.equal(container.querySelector('.rpg-annonce-sort__respond')?.disabled, true, 'Répondre est désactivé quand la leçon demande de Laisser passer');
-    assert.equal(document.activeElement, container.querySelector('.rpg-annonce-sort__pass'), 'le focus va à Laisser passer quand Répondre est désactivé');
-    await harnais.click(container.querySelector('.rpg-annonce-sort__pass'), 'Laisser passer');
-    for (let i = 0; i < 16 && harnais.step() !== 'shabtis'; i += 1) {
+    for (let i = 0; i < 40 && harnais.step() !== 'shabtis'; i += 1) {
+      assert.equal(container.querySelector('.rpg-annonce-sort__pass'), null, 'la créature adverse arrive sans demande');
       await act(async () => { await wait(250); });
     }
     assert.equal(harnais.step(), 'shabtis');
@@ -558,15 +550,14 @@ export async function checkRpgCardGuide(assert) {
     assert.equal(harnais.step(), 'card-guide-armes');
     await harnais.click(harnais.next(), 'la fiche du mana multicolore');
     assert.equal(harnais.step(), 'card-guide-terrain-hybride');
-    const coutVentRouge = container.querySelector('[data-card-id="vent-rouge"] .rpg-card-guide__cost--hybride');
-    assert.equal(coutVentRouge?.textContent, '3', 'le coût hybride garde son chiffre dans le guide');
-    assert.equal(coutVentRouge?.style.getPropertyValue('--rpg-hybrid-cost-bg'), cardHybridGradient('vent-rouge'));
+    const coutVentRouge = container.querySelector('[data-card-id="vent-rouge"] .rpg-mana-cost');
+    assert.equal(coutVentRouge?.querySelector('b')?.textContent, '3', 'le coût hybride garde son chiffre dans le guide');
 
     while (harnais.step() !== 'card-guide-contresorts') await harnais.click(harnais.next(), 'la fiche de notion suivante');
     assert.ok(exempleIds().includes('contresort-des-abimes'), 'la fiche Contresorts pointe vers une vraie carte');
     await harnais.click(container.querySelector('.rpg-tutorial__close'), 'la fermeture du guide');
     assert.equal(container.querySelector('.rpg-card-guide'), null, 'fermer le guide revient au menu Jouer');
-    assert.ok(container.querySelector('.rpg-mode-menu__play'), 'le menu principal réapparaît sans démarrer un duel');
+    assert.ok(container.querySelector('.rpg-accueil'), 'le menu principal réapparaît sans démarrer un duel');
   } finally {
     await act(async () => { harnais.root.unmount(); });
     container.remove();

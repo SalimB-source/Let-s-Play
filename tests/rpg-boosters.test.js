@@ -167,7 +167,7 @@ test('la garantie des nouvelles ne sert pas toujours la même carte', () => {
   // Le vivier fusionné est bien plus vaste qu'un rayon à deux couleurs : la
   // rare neuve se noie dans une bande de rares beaucoup plus large, et il faut
   // davantage de tirages pour voir la variété promise se révéler.
-  for (let graine = 1; graine <= 150; graine += 1) {
+  for (let graine = 1; graine <= 400; graine += 1) {
     const tirage = ouvrirBooster({ portefeuille, rayonId: 'souk', collection: possedees, rng: rngSeme(graine * 7919) });
     assert.equal(tirage.ok, true);
     const servies = tirage.tirage.cartes.filter((id) => !possedees.includes(id));
@@ -251,13 +251,13 @@ test('un paquet de doublons n’enrichit jamais son acheteur', () => {
 
 test('le deuxième exemplaire d’une carte possédée se garde sans remboursement', () => {
   // `samourai-du-torii` : rare non-dotation, deux exemplaires max en deck.
-  // La graine 81 le fait sortir dans le paquet (déterministe).
+  // La graine 13 le fait sortir dans le paquet (déterministe).
   const cible = 'samourai-du-torii';
   const tirage = ouvrirBooster({
     portefeuille: journalier(100000),
     rayonId: 'souk',
     collection: [cible],
-    rng: rngSeme(81),
+    rng: rngSeme(13),
   });
   assert.equal(tirage.ok, true);
   const detail = tirage.tirage.details.find((carte) => carte.id === cible);
@@ -278,7 +278,7 @@ test('l’étiquette d’une carte révélée dit ce qui vient de se passer', ()
     portefeuille: journalier(100000),
     rayonId: 'souk',
     collection: [cible],
-    rng: rngSeme(81),
+    rng: rngSeme(13),
   });
   const detail = tirage.tirage.details.find((carte) => carte.id === cible);
   assert.equal(etatDeCarteRevelee(detail), 'exemplaire');
@@ -310,7 +310,7 @@ test('le troisième exemplaire d’une carte complète est remboursé au barème
     portefeuille,
     rayonId: 'souk',
     collection: [cible],
-    rng: rngSeme(81),
+    rng: rngSeme(13),
   });
   assert.equal(tirage.ok, true);
   const detail = tirage.tirage.details.find((carte) => carte.id === cible);
@@ -359,7 +359,7 @@ test('dans un coffret, le doublon d’un paquet précédent se rembourse au bar�
   // La graine choisie fait tomber cette rare dans deux paquets.
   const cible = 'samourai-du-torii';
   const depart = { ...journalier(100000), cartes: [cible], exemplaires: { [cible]: 1 } };
-  const coffret = ouvrirCoffret({ portefeuille: depart, rayonId: 'souk', collection: [cible], rng: rngSeme(68) });
+  const coffret = ouvrirCoffret({ portefeuille: depart, rayonId: 'souk', collection: [cible], rng: rngSeme(26) });
   assert.equal(coffret.ok, true);
   const details = coffret.paquets.flatMap((paquet) => paquet.details).filter((carte) => carte.id === cible);
   assert.equal(details.length, 2, 'la rare tombe dans deux paquets du coffret');

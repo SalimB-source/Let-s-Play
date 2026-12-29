@@ -3,37 +3,229 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
-  '/news/haul-yeah-sortie-16-decembre': {
-    title: 'HAUL YEAH!',
-    accent: 'LOAD IT, STRAP IT, DRIVE IT.',
-    dek: 'Moonjump’s colourful delivery-driving sandbox launches today on PC, PlayStation 5 and Xbox. Play solo or share the work in local split-screen co-op.',
-    imageAlt: 'Thumbnail of Moonjump’s official Haul Yeah! gameplay trailer.',
-    category: 'GAMING · MOONJUMP',
-    readTime: '3 MIN READ'
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY!",
+    "accent": "UPDATED TO 5.0.",
+    "dek": "On 24 December Nintendo updated its Nintendo Today! app: version 5.0 now sorts its content into five categories, including series and collections that everyone can follow according to their tastes.",
+    "imageAlt": "Official Nintendo visual presenting version 5.0 of the Nintendo Today! app.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
   },
-  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
-    title: 'XBOX',
-    accent: 'TWO NEW GAMES TODAY.',
-    dek: 'Dancin’ Divas brings pixel-art arcade brawling across 16 stages, while Roll in Paradise follows a boy helping an alien repair its ship. Both arrive on Xbox today.',
-    imageAlt: 'Original Let’s Play illustration: a controller surrounded by colorful pixels.',
-    category: 'GAMING · XBOX',
-    readTime: '3 MIN READ'
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS",
+    "accent": "JOINS THE ENC 2027.",
+    "dek": "The Esports Foundation is teaming up with Roblox to add RIVALS to the Esports Nations Cup 2027: 32 players, each representing their country, will compete for 250,000 dollars on 7 November 2027 in Riyadh.",
+    "imageAlt": "Official Esports Nations Cup visual announcing the arrival of RIVALS, a shooter on Roblox, in the 2027 line-up.",
+    "category": "ESPORTS · ENC 2027",
+    "readTime": "3 MIN READ"
   },
-  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
-    title: 'GIVE ME SOME SUGAH',
-    accent: 'A BAKERY OF HER OWN.',
-    dek: 'Tasha Smith’s new film starring Taraji P. Henson is now streaming on Netflix. Inspired by a true story, it follows a Chicago bakery owner chasing a fresh start.',
-    imageAlt: 'Thumbnail of Netflix’s official Give Me Some Sugah trailer.',
-    category: 'CINEMA & SERIES · NETFLIX',
-    readTime: '3 MIN READ'
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5",
+    "accent": "ON 13 MAY 2027.",
+    "dek": "On 25 December Netflix set the date for season 5 of Bridgerton: all eight episodes will arrive together on 13 May 2027. Francesca, played by Hannah Dodd, and Michaela, played by Masali Baduza, are its heroines.",
+    "imageAlt": "Official photo from Bridgerton season 5: women try on dresses in a period fitting room.",
+    "category": "SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
   },
-  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
-    title: 'DUNE: PART THREE',
-    accent: 'INTERNATIONAL RELEASE BEGINS.',
-    dek: 'Dune: Part Three begins its international theatrical rollout today, ahead of its North American release on 18 December. Local cinema schedules may differ.',
-    imageAlt: 'Thumbnail of Warner Bros.’ official Dune: Part Three trailer.',
-    category: 'CINEMA · WARNER BROS.',
-    readTime: '3 MIN READ'
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG",
+    "accent": "TEASES ITS 2027 TVS.",
+    "dek": "On 21 December Samsung published the teaser for The First Look 2027, the press conference it will hold on 4 January in Las Vegas ahead of CES: the group will present its new TV line-up there, under the theme “The Next Era of TV Begins”.",
+    "imageAlt": "Official Samsung visual for the teaser of The First Look 2027, its TV showcase ahead of CES 2027.",
+    "category": "TECH · SAMSUNG",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX",
+    "accent": "CELEBRATES ITS CREATORS.",
+    "dek": "Xbox Wire has published a feature on its players’ wildest creations: a computer that runs Minecraft inside Minecraft, a giant tower in Forza Horizon 5 and a particle accelerator in World of Warcraft.",
+    "imageAlt": "Official visual of Sea of Thieves’ Custom Seas mode, at the top of the Xbox Wire feature on player creations.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21",
+    "accent": "HEADS TO CHINA.",
+    "dek": "On 23 December StarLadder unveiled the format of Counter-Strike 2’s StarSeries Season 21: eight teams will compete for 1.5 million dollars at a LAN in China, from 21 to 24 October 2027.",
+    "imageAlt": "Official visual of Counter-Strike 2’s StarSeries Season 21, published by StarLadder.",
+    "category": "ESPORTS · STARLADDER",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2",
+    "accent": "THE COUPLE IS BACK.",
+    "dek": "Mission: Cross 2 has been available on Netflix since 25 December. Hwang Jung-min and Yum Jung-ah reprise their married agent duo, this time against a network targeting Korea’s cultural treasures.",
+    "imageAlt": "Official Netflix photo from the first Mission: Cross: Yum Jung-ah, as Kang Mi-seon, points a gun down a hallway.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY",
+    "accent": "BREAKS THE RECORD.",
+    "dek": "NASA’s Curiosity rover became on 23 December the longest mission ever conducted on the surface of Mars: 5,112 Martian days, one more than Opportunity. It is celebrating the feat with a new self-portrait.",
+    "imageAlt": "Official self-portrait of NASA’s Curiosity rover on dusty Martian ground, taken to celebrate its longevity record.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD",
+    "accent": "WELCOMES NANOHA.",
+    "dek": "The 3D fighting game Starward launched a collaboration with Magical Girl Lyrical Nanoha Exceeds on 24 December. Four fighters join its Season 17, including Nanoha Takamachi, whom players can get for free through the event.",
+    "imageAlt": "Official visual for the collaboration between Starward and Magical Girl Lyrical Nanoha Exceeds, published on Xbox Wire.",
+    "category": "GAMING · ID@XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26",
+    "accent": "INDONESIA STRIKES GOLD.",
+    "dek": "Host nation Indonesia won three of the seven titles at the IESF World Esports Championship 2026, which ended on 20 December in Banten: Dota 2, Mobile Legends: Bang Bang and its women’s edition.",
+    "imageAlt": "Official visual of the IESF World Esports Championship 2026, taken from the competition’s official website.",
+    "category": "ESPORTS · IESF",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST",
+    "accent": "ELBA AND THE KING.",
+    "dek": "The documentary The Trust arrives on Netflix this 26 December. Idris Elba joins King Charles III to mark 50 years of The King’s Trust, the charity the monarch founded in 1976, which helped the actor launch his career.",
+    "imageAlt": "Official visual for The Trust, the Netflix documentary bringing together Idris Elba and King Charles III.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III",
+    "accent": "HEADING FOR THE PAD.",
+    "dek": "NASA is preparing to move the Artemis III SLS rocket to Launch Pad 39B at Kennedy Space Center. Engineering tests of the core stage and boosters are complete, and a tanking test will follow at the pad.",
+    "imageAlt": "Official NASA photo: the base of the Artemis III SLS rocket seen from below, inside Kennedy’s Vehicle Assembly Building.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO",
+    "accent": "BUYS INTO PUX.",
+    "dek": "Nintendo will raise its stake in PUX from 49.22% to 70% and make it a consolidated subsidiary on 1 April 2027. The Japanese image-recognition specialist already develops and tests systems and software related to Nintendo’s games.",
+    "imageAlt": "Official Nintendo logo, taken from the group’s official website.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS",
+    "accent": "THE KIC IN JAKARTA.",
+    "dek": "The Honor of Kings International Championship, KIC 2026, opens on 26 December in Jakarta: sixteen teams from six regions compete for one million dollars, through to a grand final scheduled for 10 January 2027.",
+    "imageAlt": "Official Honor of Kings esports visual, taken from the game’s official website.",
+    "category": "ESPORTS · HONOR OF KINGS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF",
+    "accent": "EGGERS IN THEATERS.",
+    "dek": "Robert Eggers’ new horror film, Werwulf, opens exclusively in US theaters this 25 December. Focus Features brings together Aaron Taylor-Johnson, Willem Dafoe and Lily-Rose Depp, with 35mm screenings in six cities.",
+    "imageAlt": "Official visual for Werwulf, Robert Eggers’ film distributed by Focus Features, published by NBCUniversal.",
+    "category": "CINEMA · FOCUS FEATURES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS",
+    "accent": "A CHRISTMAS EVE WALK.",
+    "dek": "On 24 December, two astronauts stepped outside the International Space Station to replace a failed cooling pump. The work could not be finished: a stuck part forces NASA to plan a new spacewalk as early as 27 December.",
+    "imageAlt": "Official NASA photo: astronaut Anil Menon holds a handrail on the International Space Station at the end of the 24 December spacewalk.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/valorant-vct-bilan-saison-2026-18-decembre": {
+    "title": "VALORANT",
+    "accent": "2026 IN REVIEW.",
+    "dek": "Riot Games closes the 2026 VALORANT Champions Tour season: three different champions, a viewership record for a Masters, $96 million shared with teams and a 2027 calendar of more than 50 tournaments.",
+    "imageAlt": "Official visual for the review of the 2026 VALORANT Champions Tour season, published by Riot Games.",
+    "category": "ESPORTS · VALORANT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/iem-beijing-2027-counter-strike-15-decembre": {
+    "title": "IEM BEIJING",
+    "accent": "CS2 HEADS TO CHINA.",
+    "dek": "ESL details IEM Beijing 2027: sixteen Counter-Strike 2 teams are expected in Beijing from 1 to 7 November 2027, for one million dollars in total winnings.",
+    "imageAlt": "Official ESL visual announcing the information for IEM Beijing 2027.",
+    "category": "ESPORTS · COUNTER-STRIKE 2",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/vct-americas-kickoff-2027-14-decembre": {
+    "title": "VCT AMERICAS",
+    "accent": "TO SÃO PAULO.",
+    "dek": "Riot Games kicks off the 2027 VCT Americas season on 14 January in São Paulo: twelve teams, four of them from the open qualifiers, battle for a spot at Masters Seoul.",
+    "imageAlt": "Official visual for the 2027 VCT Americas Kickoff published by Riot Games.",
+    "category": "ESPORTS · VALORANT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/rlcs-club-kick-off-gentle-mates-13-decembre": {
+    "title": "GENTLE MATES",
+    "accent": "RLCS KINGS.",
+    "dek": "Gentle Mates win the kick-off stage of Rocket League’s first RLCS Club Championship in London, beating Twisted Minds 4-1 in the final in front of the Copper Box Arena crowd.",
+    "imageAlt": "Official visual for Rocket League’s RLCS Club Kick-Off at London’s Copper Box Arena.",
+    "category": "ESPORTS · ROCKET LEAGUE",
+    "readTime": "3 MIN READ"
+  },
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G.",
+    "accent": "PUT ON HOLD.",
+    "dek": "PlatinumGames confirms on its official blog that development of Project G.G. is on hold. The Bayonetta studio says it gave priority to another major project and is rethinking the way it makes its games.",
+    "imageAlt": "Photo of the PlatinumGames leadership roundtable, published on the studio’s official blog.",
+    "category": "GAMING · PLATINUMGAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2",
+    "accent": "THE HOLIDAY DEMOS.",
+    "dek": "Nintendo gathers the free demos and free-to-play games on the eShop for Switch 2 and Switch: Donkey Kong Bananza, Resident Evil Requiem, Monster Hunter Wilds or Fortnite can be tried at no cost over the holidays.",
+    "imageAlt": "Official Nintendo visual about free demos and free-to-play games on Nintendo Switch 2 and Nintendo Switch.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS",
+    "accent": "A BILLION IN 6 DAYS.",
+    "dek": "According to Disney, Avengers: Doomsday has passed one billion dollars at the global box office in just six days. It is the sixth film of 2026 to cross that mark and the 40th billion-dollar film from the group’s studios.",
+    "imageAlt": "Official image from Avengers: Doomsday published by The Walt Disney Company to announce the billion-dollar milestone.",
+    "category": "CINEMA · MARVEL STUDIOS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP",
+    "accent": "ALL OF IT RECOVERED.",
+    "dek": "On its 16th flight, Starship was caught in full: the Super Heavy V3 booster, then the ship, returned into the arms of the Starbase tower. SpaceX calls it the first orbital rocket ever recovered in its entirety.",
+    "imageAlt": "Official image of Starship Flight 16 published by SpaceX.",
+    "category": "TECH · SPACEX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL",
+    "accent": "THE DLC IN MARCH.",
+    "dek": "Capcom details Echoes of Spencer, the story DLC for Resident Evil Requiem, and opens pre-orders: it launches on 19 March 2027, alongside an Anniversary Edition marking the series’ 30th anniversary.",
+    "imageAlt": "Official visual of Echoes of Spencer, the Resident Evil Requiem DLC, published by Capcom on the PlayStation Blog.",
+    "category": "GAMING · RESIDENT EVIL",
+    "readTime": "3 MIN READ"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR",
+    "accent": "TAGAH STEPS IN.",
+    "dek": "Patch 5.0 for Avatar Legends: The Fighting Game adds Tagah on PS5. The fighter is free until 27 December, then costs $6.99; a stage and two skin packs arrive too.",
+    "imageAlt": "Official visual of Tagah’s arrival in Avatar Legends: The Fighting Game, published on the PlayStation Blog.",
+    "category": "GAMING · AVATAR LEGENDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS",
+    "accent": "A HISTORIC RECORD.",
+    "dek": "According to Disney, Avengers: Doomsday scores the biggest opening weekend in US history, with $365 million, and the second-biggest global debut of all time, with $977.2 million.",
+    "imageAlt": "Visual published by The Walt Disney Company to announce Avengers: Doomsday’s opening weekend record.",
+    "category": "CINEMA · MARVEL STUDIOS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1",
+    "accent": "SCIENCE IS BACK.",
+    "dek": "Silent since 14 November, the Voyager 1 probe is once again sending science data back to Earth, NASA announces. The first data arrived on 19 December, from more than one light-day away.",
+    "imageAlt": "Artist’s concept of the Voyager probe in space, published by NASA.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
   },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
@@ -83,6 +275,14 @@ export const listings = {
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "2 MIN READ"
   },
+  "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
+    "title": "DUNE: PART THREE",
+    "accent": "INTERNATIONAL RELEASE",
+    "dek": "Dune: Part Three begins its international release on 16 December, ahead of its North American launch announced for the 18th. Denis Villeneuve’s new adaptation closes his trilogy and is set nearly twenty years after Paul Atreides seized power.",
+    "imageAlt": "Visual supplied for the Dune: Part Three article.",
+    "category": "CINEMA · WARNER BROS.",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/gentle-monster-netflix-18-novembre": {
     "title": "GENTLE MONSTER",
     "accent": "TRUST BEGINS TO CRACK.",
@@ -97,6 +297,14 @@ export const listings = {
     "dek": "Gift, Kim Woo-bin’s Korean series, reaches Netflix on 5 December: twelve episodes of a baseball drama in which a coach reads players’ talent like grade marks, at a high school ranked last in the country.",
     "imageAlt": "Official Gift visual: Kim Woo-bin, cap and sunglasses on his head, in a blue and white DC sports jacket, in a stadium. © Netflix / tvN.",
     "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
+    "title": "GIVE ME SOME SUGAH",
+    "accent": "ON NETFLIX",
+    "dek": "Give Me Some Sugah, Tasha Smith’s new film starring Taraji P. Henson, is available on Netflix from 16 December. Inspired by a true story, it follows a Chicago bakery owner who discovers something capable of turning her life upside down.",
+    "imageAlt": "Thumbnail of the official Netflix trailer for Give Me Some Sugah, published by the streamer.",
+    "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
@@ -187,6 +395,14 @@ export const listings = {
     "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE",
+    "accent": "GOD VALLEY IN AUG. 2027.",
+    "dek": "Toei announces the Japanese release of One Piece Film God Valley on Friday 6 August 2027 and unveils a first teaser and poster, revealed at Jump Festa 2027 at Makuhari Messe.",
+    "imageAlt": "Official One Piece Film God Valley visual published by Toei for the release date announcement.",
+    "category": "CINEMA · TOEI",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
     "title": "ONLY MURDERS",
     "accent": "THE TRIO IN LONDON.",
@@ -210,6 +426,14 @@ export const listings = {
     "imageAlt": "Vincent Cassel as Quasimodo in Netflix’s official trailer for The Hunchback, Soul of Paris. © Netflix.",
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "4 MIN READ"
+  },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "RAY GUNN",
+    "accent": "ANIMATED NOIR.",
+    "dek": "Ray Gunn, Brad Bird's animated film, has been available on Netflix since 18 December. Sam Rockwell and Scarlett Johansson lead the voice cast of this science-fiction noir.",
+    "imageAlt": "Netflix press image showing Ray Gunn and Venus Nova in a futuristic vehicle for the film Ray Gunn.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
   },
   "/news/cinema/salish-12-games-of-christmas-netflix-28-novembre": {
     "title": "SALISH",
@@ -275,6 +499,14 @@ export const listings = {
     "category": "CINEMA / SERIES · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA",
+    "accent": "THE FILM UNVEILED.",
+    "dek": "Nintendo reveals the first trailer for The Legend of Zelda, the live-action film directed by Wes Ball, in a dedicated Nintendo Direct broadcast on 22 December. Worldwide theatrical release on 30 April 2027.",
+    "imageAlt": "Still from the first official trailer for The Legend of Zelda film, published by Nintendo of America.",
+    "category": "CINEMA · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/the-mosquito-bowl-netflix-25-novembre": {
     "title": "MOSQUITO BOWL",
     "accent": "NOW ON NETFLIX.",
@@ -289,6 +521,22 @@ export const listings = {
     "dek": "Trinity, Jed Mercurio’s series with Richard Madden and Gugu Mbatha-Raw, releases its seven episodes on Netflix on 1 December. The creator of Bodyguard delivers a nuclear thriller between a submarine and the Pentagon.",
     "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
     "category": "FILM & TV · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    "title": "UNACCUSTOMED EARTH",
+    "accent": "SECRETS IN CAMBRIDGE.",
+    "dek": "The series inspired by Jhumpa Lahiri is available on Netflix from 17 December. Freida Pinto and Siddharth star together in this eight-episode family drama.",
+    "imageAlt": "Netflix press visual showing two women on a veranda for the series Unaccustomed Earth.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET",
+    "accent": "NETFLIX ON THE 21ST.",
+    "dek": "Untold: One Giant Upset, Netflix’s new sports documentary, looks back at the New York Giants’ victory over the undefeated New England Patriots in Super Bowl XLII. It has been available since 21 December.",
+    "imageAlt": "Netflix press image for Untold: One Giant Upset.",
+    "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
   "/news/coral-island-switch-2-7-decembre": {
@@ -377,6 +625,14 @@ export const listings = {
     "dek": "The Game Awards Players’ Voice moves to round two on 3 December with ten games, while the PS Blog closes its nineteen categories on 9 December. Two public ballots, two calendars, one month.",
     "imageAlt": "Official Players’ Voice round one visual: the “Players’ Voice Round 1” title, the ceremony date and a mosaic of the thirty nominated games. © The Game Awards.",
     "category": "GAMING · PUBLIC AWARDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "GAME PASS",
+    "accent": "SIX BETHESDA DLC.",
+    "dek": "Six Bethesda expansions join Game Pass from 17 December: Starfield, DOOM Eternal, Wolfenstein II, Prey, The Evil Within and RAGE, depending on your plan.",
+    "imageAlt": "Official Starfield: Shattered Space visual reused from the Xbox Wire announcement of the Bethesda DLC.",
+    "category": "GAMING · XBOX GAME PASS",
     "readTime": "3 MIN READ"
   },
   "/news/game-pass-deux-jeux-arrivent-15-decembre": {
@@ -491,6 +747,14 @@ export const listings = {
     "category": "GAMING · HALO",
     "readTime": "3 MIN READ"
   },
+  "/news/haul-yeah-sortie-16-decembre": {
+    "title": "HAUL YEAH!",
+    "accent": "THE TRUCK HITS THE ROAD",
+    "dek": "The delivery game Haul Yeah! launches on 16 December on PC and PlayStation 5, with an Xbox Series version also dated for today. The idea: load a truck, strap down the clutter and try to deliver without tipping everything over.",
+    "imageAlt": "Thumbnail of the official Haul Yeah! trailer, published by its developer Moonjump.",
+    "category": "GAMING · MOONJUMP",
+    "readTime": "3 MIN READ"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "LIGHTYEAR FRONTIER",
     "accent": "HITS 1.0.",
@@ -531,6 +795,14 @@ export const listings = {
     "category": "GAMING · CAPCOM",
     "readTime": "3 MIN READ"
   },
+  "/news/nioh-3-bloody-insurrection-sortie-17-decembre": {
+    "title": "NIOH 3",
+    "accent": "SHIMABARA RISES UP.",
+    "dek": "Bloody Insurrection, the second expansion for Nioh 3, is out on 17 December on PS5 and PC. Team Ninja takes Takechiyo into the heart of the Shimabara rebellion.",
+    "imageAlt": "Thumbnail of the official Nioh 3: Bloody Insurrection trailer, published by KOEI TECMO America.",
+    "category": "GAMING · TEAM NINJA",
+    "readTime": "3 MIN READ"
+  },
   "/news/palworld-epic-games-store-v1-1-15-decembre": {
     "title": "PALWORLD",
     "accent": "FORTNITE BONUS",
@@ -557,7 +829,7 @@ export const listings = {
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
-    "accent": "SIXTEEN TEAMS, ONE TITLE",
+    "accent": "THE WORLD TITLE",
     "dek": "The PUBG Global Championship final is played this 13 December in Istanbul: sixteen teams, five matches, and $500,000 for the champion. Last day of the tournament, last world title of the year.",
     "imageAlt": "Thumbnail of the official stream of day three of the PUBG Global Championship 2026 final, published by the PUBG: BATTLEGROUNDS channel.",
     "category": "GAMING · ESPORTS",
@@ -586,6 +858,14 @@ export const listings = {
     "imageAlt": "Official screenshot of Professor Layton and the New World of Steam: the professor, top hat in hand, greets the street in Steam Bison, between brick façades, metal walkways and a steam car. © LEVEL-5 Inc.",
     "category": "GAMING · LEVEL-5",
     "readTime": "4 MIN READ"
+  },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT",
+    "accent": "THE DEEP IN 2027.",
+    "dek": "Redbeet Interactive announces The Deep, the first Raft expansion, for early 2027: a diving bell to explore sunken ruins, puzzles and new underwater biomes.",
+    "imageAlt": "Visual of the game Raft reused from its official Steam page; no visual dedicated to The Deep has been published.",
+    "category": "GAMING · RAFT",
+    "readTime": "3 MIN READ"
   },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "RAYMAN RETOLD",
@@ -635,6 +915,22 @@ export const listings = {
     "category": "GAMING · REDOCTANE",
     "readTime": "4 MIN READ"
   },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2",
+    "accent": "MODS ON PS5.",
+    "dek": "GSC Game World opens official mods for S.T.A.L.K.E.R. 2: Heart of Chornobyl on PS5 with update 2.1.5: a browser built into the menu, 20 GB reserved for mods and trophies disabled while they are in use.",
+    "imageAlt": "Official visual from the S.T.A.L.K.E.R. 2 mods on PS5 announcement, published on the PlayStation Blog.",
+    "category": "GAMING · S.T.A.L.K.E.R. 2",
+    "readTime": "3 MIN READ"
+  },
+  "/news/steam-soldes-hiver-2026-awards-vote": {
+    "title": "STEAM",
+    "accent": "THE SALE OPENS.",
+    "dek": "The Steam Winter Sale starts on 17 December at 7 p.m. Algiers time. Valve is also opening the final vote of the Steam Awards 2026, until 2 January.",
+    "imageAlt": "Visual from the official Steam News announcement about the end-of-year events.",
+    "category": "GAMING · STEAM",
+    "readTime": "2 MIN READ"
+  },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
     "accent": "THE BIG DIVE.",
@@ -649,6 +945,14 @@ export const listings = {
     "dek": "The Talos Principle 3 will release on 11 March 2027 on PC, PS5 and Xbox Series X|S: Croteam and Devolver Digital have dated the final chapter of their puzzle trilogy, built around a new world called the Anomaly.",
     "imageAlt": "Official The Talos Principle 3 visual: a white-walled environment with palms and flowering trees, crossed by a blue laser beam from a puzzle tower. © Croteam / Devolver Digital.",
     "category": "GAMING · CROTEAM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC",
+    "accent": "AI RESEARCH BLOCKED.",
+    "dek": "Anthropic announces that from the next Opus onward, Claude will refuse requests about the pretraining of large language models, and has slowed its progress in AI research since Fable 5.2.",
+    "imageAlt": "Visual of the Anthropic announcement “Expanding our safeguards on AI research”.",
+    "category": "TECH · ANTHROPIC",
     "readTime": "3 MIN READ"
   },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
@@ -771,6 +1075,22 @@ export const listings = {
     "category": "TECH · OPENAI",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5",
+    "accent": "30 BILLION, RUN LOCALLY.",
+    "dek": "Meta publishes Muse Glimmer 1.5 on 18 December, an open 30-billion-parameter model that runs on a single consumer GPU, with a one-million-token context window.",
+    "imageAlt": "Visual from the Meta research blog for the Muse Glimmer 1.5 announcement.",
+    "category": "TECH · META",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/meta-muse-video-2-audio-synchronise": {
+    "title": "MUSE VIDEO 2",
+    "accent": "SYNCHRONISED AUDIO.",
+    "dek": "Meta announces generated clips of up to 30 seconds, with synchronised audio and multi-scene editing. Muse Video 2 and Muse Image 2 are starting to roll out across several apps.",
+    "imageAlt": "Meta Newsroom visual for the Muse Image 2 and Muse Video 2 announcement.",
+    "category": "TECH · AI",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "NEURALINK",
     "accent": "TRIAL CLEARED.",
@@ -827,6 +1147,14 @@ export const listings = {
     "category": "TECH · META",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11",
+    "accent": "LIVE CAPTIONS IN BRAILLE.",
+    "dek": "Microsoft releases the year’s last Insider build for Windows 11: live captions come to Braille displays, Bluetooth LE Audio keeps stereo with the microphone on and search calculates directly.",
+    "imageAlt": "Official screenshot of the new Windows Search showing a VPN action, a unit conversion and a calculation directly.",
+    "category": "TECH · MICROSOFT",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",
     "accent": "YOUR HISTORY IN NUMBERS.",
@@ -875,6 +1203,38 @@ export const listings = {
     "category": "GAMING · INSOMNIAC GAMES",
     "readTime": "3 MIN READ"
   },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING WAVES",
+    "accent": "4.0 ON 22 DEC.",
+    "dek": "Kuro Games releases version 4.0 “Homebound, Into Twilight, Scars and All” on 22 December: the new Sierra Buffalo region, two Resonators, a free Strider Mechsuit and the first “Chapter of the Year”.",
+    "imageAlt": "Official Wuthering Waves visual for version 4.0.",
+    "category": "GAMING · WUTHERING WAVES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX",
+    "accent": "THE 2026 CONSOLE RECAP.",
+    "dek": "In an Official Xbox Podcast episode published on 21 December, the Xbox Experiences team looks back at the console interface’s new features in 2026: groups on Home, boot animations, longer Gamertags and Mythic Achievements.",
+    "imageAlt": "Official visual of the Official Xbox Podcast episode dedicated to the 2026 console interface recap.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise": {
+    "title": "XBOX",
+    "accent": "TWO GAMES TO DISCOVER",
+    "dek": "Dancin’ Divas and Roll in Paradise arrive on Xbox on 16 December. The first revisits the arcade beat ’em up in pixel art; the second tells of the meeting between a boy and a stranded alien.",
+    "imageAlt": "Stylised controller surrounded by colourful pixels, an illustration of two of today’s Xbox releases.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "XBOX",
+    "accent": "NINE GAMES AHEAD.",
+    "dek": "Xbox Wire publishes its 21–25 December calendar on 18 December: nine independent games, from Cast n Chill to Warhounds, with nothing due on Christmas Day.",
+    "imageAlt": "Official visual from the Xbox Wire calendar for releases from 21 to 25 December 2026.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
     "title": "XENOBLADE 3",
     "accent": "A 60-FPS PORT.",
@@ -902,7 +1262,7 @@ export const listings = {
   "/reviews/rayman-legends-retold": {
     "title": "RAYMAN LEGENDS RETOLD",
     "accent": "THE MAGIC IS BACK.",
-    "dek": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
+    "dek": "Precise platforming, musical stages and dragons: I rediscover the magic of Rayman in a modernised version.",
     "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox and Barbara above a dragon, with the game logo. © Ubisoft.",
     "category": "REVIEW · UBISOFT · PLATFORMER",
     "readTime": "4 MIN READ",
@@ -911,7 +1271,77 @@ export const listings = {
     "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
     "scoreScope": "Game score",
     "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
-    "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
+    "seoDescription": "My Rayman Legends Retold review: platforming, music, dragon rides and local co-op. My verdict: 9/10."
+  },
+  "/reviews/zelda-ocarina-of-time-remake": {
+    "title": "ZELDA: OCARINA OF TIME",
+    "accent": "A MAGNIFICENT CLASSIC, PLAYING IT A LITTLE TOO SAFE.",
+    "dek": "A sumptuous Hyrule, modern controls and a faithful adventure: I revisit a beautiful but cautious remake.",
+    "imageAlt": "Official Ocarina of Time remake artwork: Link and Navi in the forest beside the game logo. © Nintendo.",
+    "category": "REVIEW · NINTENDO · ACTION-ADVENTURE",
+    "readTime": "3 MIN READ",
+    "byline": "BY BAKURYUU · GRAPHIC DESIGNER AND GAMER",
+    "kicker": "NINTENDO · ACTION-ADVENTURE",
+    "detail": "NINTENDO SWITCH 2",
+    "scoreScope": "Game score",
+    "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
+    "seoDescription": "My Ocarina of Time remake review: visuals, music, controls and faithfulness to the original adventure. My score: 9/10."
+  },
+  "/reviews/gta-6-technique": {
+    "title": "GTA 6",
+    "accent": "THE MOST BEAUTIFUL OPEN WORLD EVER CREATED?",
+    "dek": "Leonida, lighting and performance: my GTA 6 technical analysis on the standard PS5.",
+    "imageAlt": "Official GTA VI artwork: Jason and Lucia sit on a car among palm trees at sunset, alongside the game’s logo. © Rockstar Games.",
+    "category": "TECHNICAL REVIEW · ROCKSTAR GAMES",
+    "readTime": "10 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "ROCKSTAR GAMES · TECHNICAL REVIEW",
+    "detail": "STANDARD PS5 · 55-INCH OLED TV",
+    "scoreScope": "Game score",
+    "seoTitle": "GTA 6: Chaft’s technical analysis — Let’s Play",
+    "seoDescription": "My GTA 6 technical analysis on standard PS5: Leonida, lighting and performance. My score: 9/10."
+  },
+  "/reviews/phantom-blade-zero": {
+    "title": "PHANTOM BLADE ZERO",
+    "accent": "THE ART OF COMBAT.",
+    "dek": "Choreographed combat, formidable bosses and a wuxia world: I discover an adventure that comes close to a masterclass.",
+    "imageAlt": "Official Phantom Blade Zero artwork: Soul, his face half hidden by his hat, brandishes his sword.",
+    "category": "REVIEW · S-GAME · ACTION RPG",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "S-GAME · SINGLE-PLAYER ACTION RPG",
+    "detail": "SINGLE-PLAYER · PC & PS5",
+    "scoreScope": "Game score",
+    "seoTitle": "Phantom Blade Zero review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "My Phantom Blade Zero review: kung-fu combat, bosses, the wuxia world and my verdict. Score: 8.5/10."
+  },
+  "/reviews/ace-combat-8-wings-of-theve": {
+    "title": "ACE COMBAT 8",
+    "accent": "THE SKY IS OURS.",
+    "dek": "Intense aerial combat, spectacular clouds and addictive arcade flying: I take to the skies.",
+    "imageAlt": "Official Ace Combat 8 artwork: a pilot faces a fighter jet on an aircraft carrier deck.",
+    "category": "REVIEW · WINGS OF THEVE · AERIAL ACTION",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "WINGS OF THEVE · SOLO & ONLINE",
+    "detail": "CAMPAIGN · APPROX. 30 MISSIONS",
+    "scoreScope": "Game score",
+    "seoTitle": "Ace Combat 8: Wings of Theve review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "My Ace Combat 8 review: campaign, aerial combat, progression and online play. My score: 9/10."
+  },
+  "/reviews/call-of-duty-modern-warfare-4": {
+    "title": "MODERN WARFARE 4",
+    "accent": "THE CAMPAIGN HITS HARD.",
+    "dek": "An intense, spectacular and gripping campaign: I rediscover the Call of Duty I love, despite a few slow stretches.",
+    "imageAlt": "Official Modern Warfare 4 campaign artwork: a mud-covered soldier shoulders his rifle in front of a burning forest.",
+    "category": "REVIEW · CALL OF DUTY · SINGLE-PLAYER CAMPAIGN",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "CALL OF DUTY · SINGLE-PLAYER CAMPAIGN",
+    "detail": "TESTED ON PC · APPROX. 9 HOURS",
+    "scoreScope": "Campaign score",
+    "seoTitle": "Call of Duty: Modern Warfare 4 campaign review by Chaft — Let’s Play",
+    "seoDescription": "I completed the Modern Warfare 4 campaign on PC: story, gameplay, presentation, flaws and my verdict of 8/10."
   }
 };
 export default listings;

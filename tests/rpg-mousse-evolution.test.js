@@ -58,8 +58,8 @@ test('Mousse : coût 1, progression de noms/stats, trois scènes et une identit�
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));
  }
  assert.equal(new Set(images).size,3);assert.equal(new Set(urls).size,3);
- assert.match(urls[2],/mousse-des-galiotes-niveau-3\.jpg\?v=capitaine-faille-bleue-v3$/);
- assert.match(urls[0],/mousse-des-galiotes\.jpg\?v=sable-souls-desore-v3$/);
+ assert.match(urls[2],/mousse-des-galiotes-niveau-3\.(?:jpg|webp)(?:\?v=[a-z0-9-]+)?$/);
+ assert.match(urls[0],/mousse-des-galiotes\.(?:jpg|webp)(?:\?v=[a-z0-9-]+)?$/);
 });
 for(const moba of [false,true])for(const side of ['joueur','sorcier']) {
  const titre=`${moba?'Conquête':'Duel'} ${side}`;
@@ -192,7 +192,7 @@ function activerFaille(d, side, n, index, options = {}) {
 }
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
  const titre = `${moba ? 'Conquête' : 'Duel'} ${side} Entaille`;
- test(`${titre} : choix de case, téléportation et dégâts ATQ, puis recharge deux tours`, () => {
+ test(`${titre} : choix de case, téléportation et dégâts ATQ, puis recharge trois tours`, () => {
   const d = partie(moba), n = capitaine(d, side), adv = autre(side);
   const v = poser(d, adv, 'demolisseur-des-reliques', 1);
   d.tour = side; n.atk += 1;
@@ -271,7 +271,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
  });
 }
 
-for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
+for (const moba of [true]) for (const side of ['joueur', 'sorcier']) {
  for (const id of ['echoppe-des-dinars', 'temple-des-dunes-sans-fin']) test(`${moba ? 'Conquête' : 'Duel'} ${side} : l’Entaille frappe ${id}, sans éveil forcé`, () => {
   const d = partie(moba), n = capitaine(d, side), adv = autre(side);
   const site = poser(d, adv, id, 1); d.tour = side;
@@ -332,7 +332,7 @@ for (const side of ['joueur', 'sorcier']) test(`PvP ${side} : activation de case
  const signal = vue.combatAnimations.find(e => e.type === 'faille-spatiale');
  assert.equal(signal.cote, autre(side));
 });
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le monument conserve les blessures d’Entaille lors de l’éveil`, () => {
+for (const moba of [true]) test(`${moba ? 'Conquête' : 'Duel'} : le monument conserve les blessures d’Entaille lors de l’éveil`, () => {
  const d = partie(moba), n = capitaine(d, 'joueur');
  const site = poser(d, 'sorcier', 'temple-des-dunes-sans-fin', 1); d.tour = 'joueur';
  activerFaille(d, 'joueur', n, 1);

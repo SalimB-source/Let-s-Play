@@ -23,22 +23,13 @@ function partie(mode, side, ciblee) {
     resout: () => moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : mode === 'pvp' ? rpgPvpAppliquer(d, autre(side), { type: 'bloquer', blocages: {} }) : rpgResoudreAttaqueIndividuelleClassique(d, side) };
 }
 
-for (const mode of ['classique', 'pvp', 'conquete']) for (const side of ['joueur', 'sorcier']) for (const ciblee of [false, true]) {
-  test(`${mode} ${side} : whoosh unique pour une attaque ${ciblee ? 'ciblée' : 'à distance'} ratée`, () => {
-    const { d, a, declare, resout } = partie(mode, side, ciblee);
+for (const mode of ['classique', 'pvp', 'conquete']) for (const ciblee of [false, true]) {
+  test(`${mode} : une attaque ${ciblee ? 'ciblée' : 'à distance'} ne rate plus, même au pire jet`, () => {
+    const { d, c, declare, resout } = partie(mode, 'joueur', ciblee);
     rpgReglerHasard(d, () => 0); assert.ok(declare().ok);
-    const deja = new Set((d.combatAnimations ?? []).map(e => e.id));
     const r = resout(); assert.ok(r.ok, JSON.stringify(r));
-    if (mode === 'pvp') {
-      for (const spectateur of ['joueur', 'sorcier']) {
-        const animations = rpgPvpVue(d, spectateur).combatAnimations;
-        assert.deepEqual(rpgSonsAttaquesRateesAnimations(animations, deja).map(s => s.nom), [RPG_ARROW_MISS_SFX]);
-        assert.deepEqual(rpgSonsAttaquesRateesAnimations(animations, new Set(animations.map(e => e.id))), []);
-      }
-    } else {
-      assert.equal(r.resume.attaquesRatees[0].attaquantId, a.id);
-      assert.deepEqual(rpgSonsResolutionCombat(r.resume).map(s => s.nom), [RPG_ARROW_MISS_SFX]);
-    }
+    assert.ok(c.pv < 10);
+    assert.deepEqual(rpgSonsAttaquesRateesAnimations(d.combatAnimations ?? [], new Set()), []);
   });
 }
 

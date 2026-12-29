@@ -13,7 +13,7 @@ import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { estDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.js';
+import { estDefenseur, choixAttaque } from '../src/games/rpgDefenseur.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreEchangeIndividuelClassique } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
@@ -75,7 +75,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.equal(d[side].or, 0);
     assert.deepEqual([e.atk, e.pv, e.pvMax], [3, 8, 8]);
     assert.ok(estDefenseur(e)); assert.ok(e.contreAttaque); assert.ok(e.fauchage);
-    assert.equal(attaqueDirectePermise(e, []), false, 'ne peut pas attaquer directement le sorcier');
+    assert.equal(choixAttaque(e, []).directe, false, 'ne peut pas attaquer directement le sorcier');
   });
   test(`${mode} ${side} : sept pièces ne suffisent pas`, () => {
     const d = partie(mode, side); d[side].or = 7; d[side].main = [ID];

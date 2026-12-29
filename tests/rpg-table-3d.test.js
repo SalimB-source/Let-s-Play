@@ -14,9 +14,15 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
+import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
+import { ASTROLABE_CRAN, angleAnneau } from '../src/games/rpgAstrolabeVivant.js';
+import { directionMer, balancementNavire, NAVIRE_ECART } from '../src/games/rpgMerPeinte.js';
+import { CORBEAUX_PASSAGE, CORBEAUX_TOUR, CORBEAUX_VOL } from '../src/games/rpgCorbeauxVivants.js';
+import { LICE_CYCLE, LICE_TOUR } from '../src/games/rpgLiceVivante.js';
+import { NAVIRE_DEBATTEMENT, courseNavire, decalagePont, porterCreatures } from '../src/games/rpgCreaturesNavire.js';
 
 test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
   const geometry = buildTipazaPavingGeometry(10, 6);
@@ -31,16 +37,25 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
   assert.ok(minV > 0.05 && maxV < 0.95, 'le champ de jeu reste compact et laisse des marges aux extrémités');
   assert.ok(maxU - minU < 0.86 && maxV - minV < 0.88, 'la surface jouable ne déborde plus sur les marges du plateau');
-  const rowBounds = new Map();
+  let topMin = Infinity, topMax = -Infinity, bottomMin = Infinity, bottomMax = -Infinity;
+  let centreMin = Infinity, centreMax = -Infinity;
   for (let i = 0; i < uv.count; i += 1) {
-    const row = Math.round(uv.getY(i) * 100);
-    const bounds = rowBounds.get(row) || { min: Infinity, max: -Infinity };
-    bounds.min = Math.min(bounds.min, uv.getX(i));
-    bounds.max = Math.max(bounds.max, uv.getX(i));
-    rowBounds.set(row, bounds);
+    const u = uv.getX(i), v = uv.getY(i);
+    if (v < 0.18) {
+      topMin = Math.min(topMin, u);
+      topMax = Math.max(topMax, u);
+    } else if (v > 0.82) {
+      bottomMin = Math.min(bottomMin, u);
+      bottomMax = Math.max(bottomMax, u);
+    }
+    if (v > 0.4 && v < 0.6) {
+      centreMin = Math.min(centreMin, u);
+      centreMax = Math.max(centreMax, u);
+    }
   }
-  const rows = [...rowBounds.values()];
-  assert.ok(rows[0].max - rows[0].min < rows[Math.floor(rows.length / 2)].max - rows[Math.floor(rows.length / 2)].min, 'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
+  const centreWidth = centreMax - centreMin;
+  assert.ok(topMax - topMin < centreWidth && bottomMax - bottomMin < centreWidth,
+    'les deux extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
@@ -48,10 +63,16 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   geometry.dispose();
 });
 
+test('Tipaza sans WebGL montre simplement sa peinture, qui contient déjà la mer', () => {
+  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
+  assert.ok(!css.includes('data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]'),
+    'aucun faux bandeau d’eau par-dessus la peinture');
+});
+
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
   const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(sceneSource, /hasTipazaPaving \? buildTipazaPavingGeometry\(width, height\)/, 'le centre utilise le pavage 3D agrandi');
-  assert.match(sceneSource, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/, 'le relief du pavage utilise une texture dédiée');
+  assert.match(sceneSource, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/, 'le relief du pavage utilise une texture dédiée');
   assert.match(sceneSource, /if \(overlay && !hasTipazaPaving\)/,
     'les ombres nuageuses de Tipaza restent fixes et ne créent plus de bande mobile');
 });
@@ -63,21 +84,21 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
   assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
-  assert.ok(ocean.material.opacity > 0.6 && ocean.material.opacity < 0.75, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
-  assert.ok(ocean.material.roughness <= 0.08 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
-  assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
+  assert.ok(ocean.material.opacity > 0.5 && ocean.material.opacity < 0.65, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
+  assert.ok(ocean.material.roughness <= 0.2 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
+  assert.ok(ocean.material.clearcoat >= 0.5, 'le vernis conserve des reflets contrôlés à la surface');
   const mask = ocean.material.alphaMap.image.data;
   const size = ocean.material.alphaMap.image.width;
   const center = (Math.floor(size / 2) * size + Math.floor(size / 2)) * 4;
   const outer = (Math.floor(size / 2) * size + size - 2) * 4;
   assert.ok(mask[center + 1] < 20, 'le centre reste transparent pour ne pas recouvrir le terrain jouable');
   const verticalClear = (Math.floor(size * 0.08) * size + Math.floor(size / 2)) * 4;
-  assert.ok(mask[verticalClear + 1] < 20, 'la mer laisse libres les dalles jusque près des deux extrémités verticales');
+  assert.ok(mask[verticalClear + 1] > 200, 'la mer recouvre les marges au-delà des deux extrémités verticales');
   const horizontalClear = (Math.floor(size / 2) * size + Math.floor(size * 0.2)) * 4;
   assert.ok(mask[horizontalClear + 1] < 20, 'la mer ne recouvre pas les dalles sur les deux côtés du champ');
   assert.ok(ocean.material.normalMap, 'la surface possède une normale animable pour les vagues et les reflets');
   assert.ok(ocean.material.envMapIntensity > 2.5 && ocean.material.roughness < 0.08, 'les reflets physiques sont nets et visibles');
-  assert.ok(ocean.material.normalScale.x > 0.7 && ocean.material.specularIntensity === 1,
+  assert.ok(ocean.material.normalScale.x > 0.3 && ocean.material.specularIntensity === 1,
     'les vagues et les reflets spéculaires ont une intensité visible');
   assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
   const seabed = buildTipazaSeabed(10, 6);
@@ -93,19 +114,45 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   ocean.material.dispose();
 });
 
-test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive nord', () => {
+test('les Îles Célestes ont leur relief modelé et une aurore qui ondule sur la glace', () => {
   const theme = tableSceneTheme('iles-celestes');
-  assert.deepEqual(theme.objets, [], 'la peinture d’origine reste intacte');
-  assert.equal(theme.plaque, null, 'aucune plaque retouchée nécessaire');
-  assert.equal(theme.reliefs.length, 3, 'une chaîne et deux groupes de sapins');
-  assert.ok(Object.isFrozen(theme.reliefs));
-  assert.equal(theme.reliefs[0].kind, 'chaine-montagne');
-  assert.ok(theme.reliefs.every((relief) => relief.v < 0.1), 'les reliefs restent sur la bordure nord');
-  assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
+  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { aurore } = RPG_DECORS_ANIMES['iles-celestes'];
+  assert.equal(aurore.cieux.length, 2, 'le vide borde l’île à gauche et à droite');
+  assert.ok(aurore.sapins.every(([x]) => x < 340 || x > 890), 'les sapins restent sur les rives');
+  assert.equal(aurore.lanternes.length, theme.lights.length, 'une lumière 3D par lanterne peinte');
+  const source = readFileSync(new URL('../src/games/rpgAuroreVivante.js', import.meta.url), 'utf8');
+  assert.match(source, /auroreRideau/);
+  assert.match(source, /animer\(temps\)/);
 });
+
+test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se décharge', () => {
+  const theme = tableSceneTheme('desert-de-verre');
+  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { verre } = RPG_DECORS_ANIMES['desert-de-verre'];
+  assert.deepEqual(verre.rose.slice(0, 2), [600, 400], 'la rose est centrée sur la table');
+  assert.equal(verre.coulees.length, 2, 'une coulée de verre en fusion par bord');
+  assert.ok(verre.cristaux.every(([x]) => x < 340 || x > 860), 'les cristaux restent sur les rives');
+  const source = readFileSync(new URL('../src/games/rpgVerreVivant.js', import.meta.url), 'utf8');
+  assert.match(source, /VERRE_DECHARGE/);
+  assert.match(source, /animer\(temps\)/);
+});
+
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
+    // Plateaux dont le volume vient de la peinture ou du terrain modelé : aucun objet 3D ne s'y ajoute.
+    if (PLATEAUX_SANS_RELIEFS.includes(id)) {
+      assert.deepEqual(theme.reliefs, [], `${id} : aucun volume 3D ne se superpose à l'illustration`);
+      continue;
+    }
     assert.ok(theme.reliefs.length >= 2, `${id} : au moins deux volumes décoratifs`);
     for (const relief of theme.reliefs) {
       assert.ok(RPG_TABLE_OBJECT_KINDS.includes(relief.kind), `${id} : genre ${relief.kind} connu`);
@@ -116,16 +163,21 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
   }
 });
 
-test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D', () => {
+test('la Cour de l’Empereur a son relief modelé et anime eau, carpes, feuillages et lanternes', () => {
   const plateau = plateauParId('cour-de-l-empereur');
   const theme = tableSceneTheme(plateau.id);
-  // Les accessoires du palais (portes, galeries, tambour, bannières, bassin,
-  // pins, cerisiers) sont peints : rien n'est reconstruit en 3D, donc la
-  // peinture sert de plan.
   assert.deepEqual(theme.objets, []);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
   assert.equal(theme.plaque, null);
-  assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
+  assert.equal(theme.cameraFixe, true);
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { cour } = RPG_DECORS_ANIMES[plateau.id];
+  assert.deepEqual(cour.sceau.slice(0, 2), [600, 400], 'le chrysanthème est centré sur la table');
+  assert.equal(cour.ruisseaux.length, 2, 'un ruisseau par bord');
+  assert.ok(cour.carpes.every(({ bassin: [x] }) => x < 130 || x > 1070), 'les carpes restent dans les ruisseaux');
+  assert.ok(cour.arbres.every(([x, , rx]) => x + rx < 340 || x - rx > 860), 'les feuillages laissent les dalles libres');
+  assert.match(readFileSync(new URL('../src/games/rpgCourVivante.js', import.meta.url), 'utf8'), /animer\(temps\)/);
   const feuille = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\)/,
     'le fond CSS de repli garde le même zoom que WebGL');
@@ -135,47 +187,256 @@ test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D',
   assert.ok(petals.vx > 0, 'le vent les pousse vers la droite');
   const item = particleLayout(petals, 1, 3)[0];
   assert.ok(particleAt(petals, item, 3).y < item.y, 'la chute se voit');
-  // Le jour se lève sur le parvis : la lumière vient de la droite.
-  assert.ok(theme.keyDirection[0] > 0 && theme.keyDirection[1] > 0, ' lumière du matin');
+  // Le clair de lune peint vient d'en haut à gauche : la lumière 3D aussi.
+  assert.ok(theme.keyDirection[0] < 0 && theme.keyDirection[1] > 0, 'clair de lune');
 });
 
-test('le village viking garde sa peinture à vol d’oiseau : deux braseros vacillants et de la neige qui tombe', () => {
+test('le Sablier renversé a son relief modelé et anime sable, engrenages, gemmes et lampes', () => {
+  const plateau = plateauParId('sablier-renverse');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.objets, []);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const { sablier } = RPG_DECORS_ANIMES[plateau.id];
+  for (const fichier of [theme.terrainModele.fichier, sablier.imageRoue]) {
+    assert.ok(existsSync(new URL(`../public/${fichier}`, import.meta.url)), `${fichier} est livré`);
+  }
+  assert.equal(sablier.rivieres.length, 2, 'une rivière de sable par bord');
+  assert.ok(sablier.axes.every((axe) => axe.length === 17 && axe.every((x) => x < 230 || x > 950)), 'le sable reste aux bords');
+  assert.equal(sablier.roues.length, 3);
+  assert.ok(sablier.roues.every(({ x, r, vitesse }) => (x + r < 340 || x - r > 860) && Math.abs(vitesse) < 0.2), 'les roues tournent lentement, hors du centre');
+  assert.ok(sablier.roues[1].vitesse * sablier.roues[2].vitesse < 0, 'les deux roues voisines tournent en sens inverse');
+  assert.equal(sablier.gemmes.length, 6);
+  assert.match(readFileSync(new URL('../src/games/rpgSablierVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.ok(theme.particles.vy > 0, 'le sable remonte');
+});
+
+test('le village viking a son relief modelé et anime eau, glaçons, braseros, fumée et drakkar', () => {
   const plateau = plateauParId('village-viking');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-village-viking-4k-v3.jpg');
-  assert.equal(theme.lights.length, 2, 'les deux braseros peints en bas à droite scintillent en 3D');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.lights.length, 4, 'une lumière par brasero');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque brasero vacille');
   assert.ok(theme.particles.vy < 0, 'la neige tombe sur la place du village');
   assert.ok(theme.particles.count >= 120, 'la neige profite du profil graphique renforcé');
+  const { village } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(village.bras.length, 2, 'un bras de fjord par bord');
+  assert.ok(village.axes.every((axe) => axe.length === 17 && axe.every((x) => x < 170 || x > 1030)), 'l’eau reste aux bords');
+  assert.equal(village.braseros.length, 4);
+  assert.equal(village.foyers.length, 2, 'un trou à fumée par toit');
+  assert.match(readFileSync(new URL('../src/games/rpgVillageVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
 });
 
-test('la Place du Souk garde sa peinture et anime les lanternes et la poussière', () => {
+test('l’Erg du Sahara a son relief modelé et anime dunes, tentes, palmes, feux et soleil gravé', () => {
+  const plateau = plateauParId('erg-du-sahara');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { erg } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(erg.dunes.length, 4, 'une dune par coin');
+  assert.equal(erg.tentes.length, 2);
+  assert.equal(erg.feux.length, theme.lights.length, 'une lumière par feu de camp');
+  assert.ok(erg.palmes.every(([x, , r]) => x + r < 400 || x - r > 800), 'les palmes laissent la place aux cartes');
+  assert.equal(erg.gemmes.length, 8);
+  assert.match(readFileSync(new URL('../src/games/rpgErgVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.ok(theme.particles.vx > 0, 'le vent pousse le sable vers la droite');
+});
+
+test('la Caravane de Gourara a son relief modelé et anime l’eau, l’aiguille, les palmes, les lanternes et les ambres', async () => {
+  const plateau = plateauParId('caravane-de-gourara');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const { gourara } = RPG_DECORS_ANIMES[plateau.id];
+  for (const fichier of [theme.terrainModele.fichier, gourara.imageAiguille]) {
+    assert.ok(existsSync(new URL(`../public/${fichier}`, import.meta.url)), fichier);
+  }
+  assert.equal(gourara.eau.length, 2, 'un canal par bord');
+  assert.equal(gourara.lanternes.length, theme.lights.length, 'une lumière par lanterne');
+  assert.ok(gourara.palmes.every(([x, , r]) => x + r < 400 || x - r > 800), 'les palmes laissent la place aux cartes');
+  assert.equal(gourara.ambres.length, 8);
+  // L'aiguille hésite autour du cap peint, puis fait un tour sans saut.
+  const { angleAiguille, GOURARA_AFFOLEMENT } = await import('../src/games/rpgGouraraVivant.js');
+  for (let t = 0; t < GOURARA_AFFOLEMENT - 6; t += 0.1) assert.ok(Math.abs(angleAiguille(t)) < 0.17);
+  for (let t = 0; t < GOURARA_AFFOLEMENT * 2; t += 0.02) {
+    const pas = angleAiguille(t + 0.02) - angleAiguille(t);
+    assert.ok(Math.abs(Math.atan2(Math.sin(pas), Math.cos(pas))) < 0.08, `saut à ${t.toFixed(2)} s`);
+  }
+});
+
+test('la Fosse de l’Oubliée a son relief modelé et anime l’œil, la chaîne, l’eau, la brume et les lueurs', async () => {
+  const plateau = plateauParId('fosse-de-l-oubliee');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { fosse } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(fosse.canaux.length, 2, 'un canal par bord');
+  assert.equal(fosse.cristaux.length, 8);
+  assert.equal(fosse.bougies.length, 3);
+  // L'œil dort la plupart du temps, regard au centre quand il est clos.
+  const { ouvertureOeil, regardOeil, FOSSE_EVEIL } = await import('../src/games/rpgFosseVivante.js');
+  let ouvert = 0, pas = 0;
+  for (let t = 0; t < FOSSE_EVEIL; t += 0.05, pas += 1) {
+    const o = ouvertureOeil(t);
+    assert.ok(o >= 0 && o <= 1);
+    assert.ok(Math.abs(regardOeil(t)) <= 1 + 1e-9);
+    if (o > 0.5) ouvert += 1;
+  }
+  assert.ok(ouvert > 0 && ouvert / pas < 0.4, 'l’éveil reste rare');
+  assert.equal(ouvertureOeil(0), 0);
+  assert.ok(Math.abs(regardOeil(FOSSE_EVEIL - 0.01)) < 1e-9);
+});
+
+test('le Cimetière des noms effacés a son relief modelé et anime la lune, la brume, les lampes et les feux follets', async () => {
+  const plateau = plateauParId('cimetiere-des-noms-effaces');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { cimetiere } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(cimetiere.lampes.length, theme.lights.length, 'une lumière par lampe à huile');
+  assert.equal(cimetiere.perles.length, 8);
+  // L'errance d'un feu follet couvre moins de 60 unités autour de son centre.
+  assert.ok(cimetiere.follets.every(([x]) => x + 60 < 400 || x - 60 > 800), 'les feux follets laissent la place aux cartes');
+  const { phaseLune, CIMETIERE_LUNAISON } = await import('../src/games/rpgCimetiereVivant.js');
+  assert.equal(phaseLune(0), -1, 'le croissant seul au départ');
+  assert.ok(Math.abs(phaseLune(CIMETIERE_LUNAISON / 2) - 1) < 1e-9, 'pleine lune à mi-cycle');
+});
+
+test('la Cour du Fléau a son relief modelé et anime la lave, l’éclipse, les bannières et les braises', () => {
+  const plateau = plateauParId('cour-du-fleau');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { fleau } = RPG_DECORS_ANIMES[plateau.id];
+  assert.equal(fleau.braseros.length, theme.lights.length, 'une lumière par brasero');
+  assert.equal(fleau.grenats.length, 8);
+  assert.ok(fleau.tranchees.every(([gauche, droite]) => droite < 200 || gauche > 1000), 'la lave reste au bord');
+  assert.ok(fleau.bannieres.every(([x, , portee]) => (portee > 0 ? x + portee < 400 : x + portee > 800)), 'les bannières laissent la place aux cartes');
+  assert.ok(theme.particles.vy > 0, 'les escarbilles montent');
+});
+
+test('le Cercle des corbeaux a son relief modelé et anime l’eau, les pierres de lune, les plumes et l’ombre', () => {
+  const plateau = plateauParId('cercle-des-corbeaux');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { corbeaux } = RPG_DECORS_ANIMES[plateau.id];
+  const [cx, cy, rayon] = corbeaux.sceau;
+  assert.equal(corbeaux.lunes.length, 8);
+  assert.ok(corbeaux.lunes.every(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - 194) < 6), 'les pierres de lune font le tour du sceau');
+  assert.ok(corbeaux.plumes.every(([x, y]) => Math.hypot(x - cx, y - cy) > rayon), 'les plumes sont dans la neige');
+  assert.equal(corbeaux.ruisseaux.length, 2);
+  for (const contour of corbeaux.ruisseaux) {
+    const xs = [...contour.matchAll(/(\d+) \d+/g)].map(([, x]) => Number(x));
+    assert.ok(xs.every((x) => x < 200) || xs.every((x) => x > 980), 'l’eau reste au bord');
+  }
+  assert.ok(CORBEAUX_TOUR > 0.6 + 0.95 * 8 && CORBEAUX_PASSAGE + 6 < CORBEAUX_VOL, 'chaque cycle a le temps de finir');
+  assert.ok(theme.lights.every(({ flicker }) => !flicker), 'aucune flamme : le brasero reste éteint');
+  assert.ok(theme.particles.vy < 0, 'la neige tombe');
+});
+
+test('le Champ de bataille viking a son relief modelé et anime les herbes, les bannières et le Valknut', () => {
+  const plateau = plateauParId('champ-de-bataille-viking');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { lice } = RPG_DECORS_ANIMES[plateau.id];
+  const [cx, cy] = lice.sceau;
+  assert.equal(lice.ombons.length, 8);
+  assert.ok(lice.ombons.every(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - 193) < 6), 'les ombons font le tour du sceau');
+  assert.equal(lice.herbes.length, 4);
+  for (const contour of lice.herbes) {
+    const xs = [...contour.matchAll(/(\d+) \d+/g)].map(([, x]) => Number(x));
+    assert.ok(xs.every((x) => x <= 270) || xs.every((x) => x >= 870), 'l’herbe laisse la place aux cartes');
+  }
+  assert.ok(LICE_TOUR + 5 < LICE_CYCLE, 'le Valknut a le temps de s’éteindre');
+});
+
+test('la Place du Souk a son relief modelé et anime toiles, eau, lanternes et poussière', () => {
   const plateau = plateauParId('place-du-souk');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, [], 'les étals restent peints aux bords');
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk-4k-v2.jpg');
-  assert.equal(theme.lights.length, 4, 'une lumière par lanterne d’angle');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk-4k-v3.jpg');
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  const { souk } = RPG_DECORS_ANIMES['place-du-souk'];
+  assert.deepEqual(souk.medaillon.slice(0, 2), [600, 400], 'le médaillon est centré sur la table');
+  assert.equal(souk.toiles.length, 4, 'une toile par étal');
+  assert.equal(souk.rigoles.length, 2, 'une rigole par bord');
+  assert.ok(souk.toiles.flat().every(([x]) => x < 270 || x > 930), 'les toiles restent hors du centre');
+  assert.match(readFileSync(new URL('../src/games/rpgSoukVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.equal(theme.lights.length, 4, 'quatre lumières au plus, posées sur des lanternes peintes');
   assert.ok(theme.lights.every((lampe) => lampe.flicker > 0), 'les lanternes vacillent');
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
 });
 
-test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
+test('le Palais du Pharaon pose sa peinture sur un terrain modelé, caméra fixe', () => {
+  const plateau = plateauParId('palais-du-pharaon');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.reliefs, [], 'le volume vient du terrain, pas d’objets ajoutés');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg');
+  assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
+  assert.equal(theme.peintureFixe, undefined, 'la scène 3D est active');
+  assert.equal(theme.cameraFixe, true, 'le fond ne subit aucun mouvement de caméra');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)), 'la carte de hauteurs est livrée');
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0, 'canaux en creux, socles en relief');
+  assert.equal(theme.lights.length, 2, 'les deux braseros éclairent les pierres');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && lamp.flicker < 0.6), 'leur lumière vacille sans s’éteindre');
+  assert.ok(theme.lights.every((lamp) => lamp.jitter > 0 && lamp.jitter <= 0.03), 'le foyer tremble autour de la braise, sans quitter le brasero');
+  assert.equal(theme.particles, null, 'aucune poussière ajoutée');
+  assert.equal(theme.overlay, null, 'aucun voile animé sur l’architecture');
+});
+
+test('la Nécropole des dalles est en relief, sans volume posé sur la peinture', () => {
+  const theme = tableSceneTheme('necropole-des-dalles');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)), 'la carte de hauteurs est livrée');
+  assert.ok(theme.terrainModele.bas < 0, 'la berge descend vers le Nil');
+  assert.ok(theme.terrainModele.haut > 0.05, 'les pyramides s’élèvent');
+  assert.deepEqual(theme.reliefs, [], 'plus de dunes ni de colonnes flottantes');
+  assert.ok(theme.particles, 'la poussière du désert reste en suspension');
+});
+
+test('le terrain modelé suit le cadrage cover de la peinture', () => {
+  const heightMap = { width: 2, height: 1, data: new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255]) };
+  const geometry = buildModeledTerrainGeometry(3, 2, heightMap, coverTransform(1.5, 1.5), { bas: -0.1, haut: 0.2 });
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.min.z < 0, 'le creux descend sous la table');
+  assert.ok(geometry.boundingBox.max.z > 0.5, 'le relief monte vers la caméra');
+  geometry.dispose();
+});
+
+test('le navire pirate vertical a son relief modelé, ses fanaux et une caméra calée sur la mer animée', () => {
   const plateau = plateauParId('navire-pirate');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
-  assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v2.jpg');
-  assert.equal(theme.reliefs.filter((relief) => relief.kind === 'navire-pirate-3d').length, 2, 'les bastingages 3D encadrent le pont');
-  assert.ok(RPG_TABLE_OBJECT_KINDS.includes('navire-pirate-3d'));
-  const rail = createTableObject('navire-pirate-3d');
-  assert.ok(rail.children.length >= 35, 'le bastingage comprend lisses, montants, canons et ferrures');
-  disposeTableObject(rail);
-  assert.equal(theme.lights.length, 4, 'les quatre fanaux peints aux angles scintillent en 3D');
-  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque fanal vacille légèrement');
-  assert.ok(theme.particles.vx > 0, 'la brise du large pousse les embruns le long du pont');
+  assert.deepEqual(theme.reliefs, [], 'aucun bloc posé sur les canons peints');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v3.jpg');
+  assert.equal(theme.terrainModele.fichier, 'plateau-navire-pirate-relief.png');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0.05, 'mer en creux, bastingages en relief');
+  assert.equal(theme.cameraFixe, true, 'la mer animée reste calée sur la peinture');
+  assert.equal(theme.lights.length, 4, 'les fanaux des angles éclairent le pont');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && Math.abs(lamp.x) > 0.5), 'ils vacillent, sur les bords');
+  assert.ok(theme.particles.vy < 0, 'les embruns filent vers la poupe');
 });
 
 test('chaque plateau du catalogue a son décor 3D, et seulement eux', () => {
@@ -192,6 +453,10 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     // La peinture garde sa luminosité d'origine : ambiante + clé ≈ 1 en face.
     const exposure = theme.ambientIntensity + theme.keyIntensity;
     assert.ok(exposure > 0.9 && exposure < 1.2, `${id} : exposition ${exposure}`);
+    if (theme.peintureFixe) {
+      assert.equal(theme.relief, 0); assert.equal(theme.particles, null);
+      signatures.add(`peinture-fixe-${id}`); continue;
+    }
     assert.ok(theme.relief > 0 && theme.relief <= 2, `${id} : relief`);
     assert.ok(theme.roughness >= 0.2 && theme.roughness <= 1, `${id} : rugosité`);
     assert.ok(Object.isFrozen(theme), `${id} : thème gelé`);
@@ -201,9 +466,12 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
       assert.ok(lamp.flicker + lamp.pulse < 0.95, `${id} : une lampe ne s'éteint pas complètement`);
     }
     assert.ok(theme.lights.length <= 4, `${id} : au plus quatre lampes (coût du fragment shader)`);
-    const motes = theme.particles;
-    assert.ok(motes.count > 0 && motes.count <= 150, `${id} : budget de particules`);
-    assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
+    // Un plateau à caméra fixe peut renoncer à toute poussière en suspension.
+    const motes = theme.particles ?? (theme.cameraFixe ? {} : null);
+    if (theme.particles || !theme.cameraFixe) {
+      assert.ok(motes.count > 0 && motes.count <= 150, `${id} : budget de particules`);
+      assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
+    }
     if (theme.overlay) {
       assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));
       assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= (theme.overlay.kind === 'nuages' ? 0.4 : 0.25), `${id} : opacité adaptée au type de voile`);
@@ -345,50 +613,9 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
   } finally { geometry.dispose(); }
 });
 
-test('le village viking possède un vrai terrain 3D avec une place centrale plane', () => {
-  const width = 10, height = 6, mapWidth = 64, mapHeight = 40;
-  const data = new Uint8Array(mapWidth * mapHeight * 4);
-  for (let i = 0; i < mapWidth * mapHeight; i += 1) data.set([220, 220, 220, 255], i * 4);
-  const geometry = buildVikingTerrainGeometry(width, height, { data, width: mapWidth, height: mapHeight });
-  try {
-    const positions = geometry.attributes.position;
-    let centreMax = 0, borderMax = 0;
-    for (let i = 0; i < positions.count; i += 1) {
-      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
-      const edge = Math.max(Math.abs(x) / (width / 2), Math.abs(y) / (height / 2));
-      if (edge < 0.4) centreMax = Math.max(centreMax, z);
-      if (edge > 0.75) borderMax = Math.max(borderMax, z);
-      assert.ok(Number.isFinite(z) && z >= 0);
-    }
-    assert.equal(centreMax, 0, 'la zone des cartes reste plane');
-    assert.ok(borderMax > 0.25, 'les bordures prennent du volume');
-    assert.ok(geometry.attributes.normal, 'le terrain possède des normales pour la lumière');
-  } finally { geometry.dispose(); }
-});
-
-
-test('le village viking possède une halle et trois maisons longues en vraie géométrie 3D', () => {
-  const reliefs = RPG_TABLE_SCENE_THEMES['village-viking'].reliefs;
-  const houses = reliefs.filter((item) => ['maison-longue-viking-3d', 'halle-jarl-3d'].includes(item.kind));
-  assert.equal(houses.filter((item) => item.kind === 'halle-jarl-3d').length, 1);
-  assert.equal(houses.filter((item) => item.kind === 'maison-longue-viking-3d').length, 3);
-  const forests = reliefs.filter((item) => item.kind === 'foret-sapins-3d');
-  const rocks = reliefs.filter((item) => item.kind === 'rocher');
-  assert.equal(forests.length, 4, 'quatre bosquets ferment les bords nord et sud');
-  assert.equal(rocks.length, 4, 'quatre rochers enneigés ponctuent les flancs');
-  for (const forest of forests) {
-    assert.ok(forest.u < 0.2 || forest.u > 0.8, 'les bosquets restent sur les côtés');
-    assert.ok(forest.size <= 0.15, 'les bosquets du sud restent discrets');
-  }
-  for (const rock of rocks) {
-    assert.ok(rock.u < 0.1 || rock.u > 0.9, 'les rochers restent en bordure');
-    assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
-  }
-  for (const house of houses) {
-    assert.ok(house.v < 0.16 || house.v > 0.9, 'les maisons restent collées aux bordures');
-    assert.ok(house.size <= 0.165, 'les bâtiments restent petits et discrets');
-    if (house.u < 0.2 || house.u > 0.8) assert.ok(house.u < 0.1 || house.u > 0.9, 'les maisons latérales sont repoussées vers les côtés');
-    const group = createTableObject(house.kind);
+test('la halle et la maison longue viking restent de vraies géométries 3D', () => {
+  for (const kind of ['halle-jarl-3d', 'maison-longue-viking-3d']) {
+    const group = createTableObject(kind);
     try {
       assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
       assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
@@ -426,7 +653,7 @@ test('le budget graphique du village viking privilégie la haute définition sur
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
-  assert.ok(viking.overlay.opacity >= 0.35 && viking.overlay.opacity <= 0.4, 'ombres de nuages assez contrastées pour être visibles');
+  assert.ok(viking.overlay.opacity >= 0.2 && viking.overlay.opacity <= 0.3, 'ombres de nuages visibles sans éteindre la neige');
   const cloudTexture = tileableNoise('nuages');
   try {
     const { data } = cloudTexture.image;
@@ -530,7 +757,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
       assert.equal(group.userData.kind, kind);
       assert.ok(bounds.min.z >= -0.03, `${kind} : ne s'enfonce pas dans la table (${bounds.min.z})`);
       assert.ok(bounds.min.z <= 0.03, `${kind} : ne flotte pas (${bounds.min.z})`);
-      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
+      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief', 'japanese-stone-lantern-3d', 'japanese-pine-3d'];
       if (verticalReliefs.includes(kind)) assert.ok(size.z > 0.12, `${kind} : volume vertical visible`);
       else assert.ok(size.z < Math.max(size.x, size.y), `${kind} : posé à plat, pas dressé`);
       // La plus grande dimension suit l'`extent` annoncé : c'est lui qui règle l'échelle à l'écran.
@@ -641,6 +868,27 @@ test('Tipaza applique une texture de calcaire usé aux pierres périphériques',
   });
 });
 
+test('les dalles et les colonnes de Tipaza utilisent des textures minérales haute définition', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const objects = readFileSync(new URL('../src/games/rpgTableObjects.js', import.meta.url), 'utf8');
+  assert.match(scene, /const size = 768;[\s\S]*?const pores = hash\(x, y\)/, 'le relief des dalles combine plusieurs échelles de grain et des pores');
+  assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/, 'les fissures et micro-reliefs restent lisibles sous la lumière');
+  assert.match(objects, /createTipazaLimestoneTexture\(size = 512\)/, 'le calcaire des colonnes dispose d’une texture dédiée');
+  assert.match(objects, /bumpScale: 0\.052/, 'les colonnes ont un relief minéral visible');
+  const ruin = createTableObject('tipaza-ruines-romaines-3d');
+  try {
+    const textured = [];
+    ruin.traverse((part) => {
+      if (!part.isMesh || !part.material?.bumpMap) return;
+      textured.push(part);
+    });
+    assert.ok(textured.length >= 25, 'les fûts, chapiteaux et blocs reçoivent le relief du calcaire');
+    assert.ok(textured.every((part) => part.material.roughness >= 0.9), 'la pierre reste mate et ancienne');
+  } finally {
+    disposeTableObject(ruin);
+  }
+});
+
 test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () => {
   const masonry = buildTipazaEdgeMasonry(10, 6);
   try {
@@ -672,7 +920,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     for (let i = 0; i < positions.count; i += 1) {
       const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
       assert.ok(Number.isFinite(z), 'chaque dalle garde une hauteur valide');
-      if (Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
+      if (z > 0.058 && Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
         centreMin = Math.min(centreMin, z);
         centreMax = Math.max(centreMax, z);
       }
@@ -686,9 +934,9 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     assert.ok(Math.abs(base.boundingBox.max.z - 0.505) < 1e-6, 'le dessus du socle garde son chanfrein');
     assert.ok(base.boundingBox.max.z - base.boundingBox.min.z > 0.5, 'le socle possède une vraie épaisseur');
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-    assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
+    assert.match(scene, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
-    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.095/,
+    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/,
       'la texture accentue les joints des dalles sans exagérer le relief');
     assert.match(scene, /table\.geometry =[\s\S]*?hasTipazaPaving \? buildTipazaPavingGeometry/,
       'le pavage est un vrai maillage Three.js');
@@ -699,24 +947,24 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
 });
 
 
-test('Tipaza active les ombres 3D et un voile de nuages animé sur les dalles', () => {
+test('Tipaza a son relief modelé, quatre braseros et une caméra calée sur la mer animée', () => {
   const theme = tableSceneTheme('ruines-de-tipaza');
-  assert.deepEqual(theme.overlay, {
-    kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2,
-  });
+  assert.equal(theme.terrainModele.fichier, 'plateau-ruines-de-tipaza-relief.png');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0.05, 'mer en creux, ruines en relief');
+  assert.deepEqual(theme.reliefs, [], 'plus de colonnes grises posées sur la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(theme.sunOrbit, undefined, 'la lumière suit les ombres peintes');
+  assert.equal(theme.lights.length, 4);
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'les braseros vacillent');
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /hasTerrainRelief \|\| hasVikingTerrain \|\| hasTipazaPaving\) \{/,
-    'le shadow map Three.js est actif sur Tipaza');
-  assert.match(scene, /noise\.offset\.x = \(t \* theme\.overlay\.speed\) % 1/,
-    'les ombres nuageuses se déplacent au fil du temps');
-  assert.match(scene, /overlay\.position\.z = RIM_HEIGHT \+ 0\.05/,
-    'le voile passe au-dessus des dalles sans modifier leur géométrie');
+  assert.match(scene, /hasTipazaPaving = plateauId === 'ruines-de-tipaza' && !hasModeledTerrain/, 'plus de pavage qui découpe la peinture');
 });
 
 test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () => {
   const plateau = plateauParId('ruines-de-tipaza');
   const theme = tableSceneTheme(plateau.id);
-  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
+  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v4.jpg');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.deepEqual(theme.objets, [], 'aucun objet de l’ancienne peinture ne flotte sur la nouvelle');
   assert.equal(theme.plaque, null);
@@ -748,12 +996,37 @@ test('les deux plateaux d’un duel partagé disposent chacun de leur scène 3D'
 });
 
 
-test('les Abysses gardent un relief visible si le rendu WebGL est indisponible', () => {
-  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]\s*\{[^}]*opacity: 1/s);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\] \.rpg-table-3d__canvas\s*\{[^}]*display: none/s);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::before/);
-  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::after/);
+test('les Abysses ont leur relief modelé, leurs lueurs animées, et leur peinture sans WebGL', () => {
+  const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
+  assert.ok(!lire('rpg-battle.css').includes('data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"]'),
+    'aucun dégradé ne recouvre la peinture quand la 3D manque');
+  const theme = tableSceneTheme('abysses-phosphorescentes');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  assert.deepEqual(theme.reliefs, []);
+  const scene = lire('rpgTableScene.js');
+  assert.match(scene, /hasTerrainRelief = plateauId === 'abysses-phosphorescentes' && !hasModeledTerrain/, 'l’ancien terrain ne cache plus la peinture');
+  assert.match(scene, /vivant = installerAbysseVivant\(tableMaterial, abysse\)/);
+  assert.ok(THREE.ShaderLib.standard.fragmentShader.includes('#include <emissivemap_fragment>'));
+  const { abysse } = RPG_DECORS_ANIMES['abysses-phosphorescentes'];
+  for (const [x] of [...abysse.algues, ...abysse.anemones]) assert.ok(x < 300 || x > 900, 'rien n’ondule sous les cartes');
+  for (const contour of abysse.fosses) assert.match(contour, /^M[\d ML]+Z$/);
+});
+
+test('les Plaines de Yōtei ont leur relief modelé et un vent qui épargne la place des cartes', () => {
+  const theme = tableSceneTheme('plaines-de-yotei');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /vivant = installerPlaineVivante\(tableMaterial, plaine\)/);
+  const { plaine, feux } = RPG_DECORS_ANIMES['plaines-de-yotei'];
+  for (const contour of plaine.herbes) {
+    assert.match(contour, /^M[\d L]+Z$/);
+    const abscisses = [...contour.matchAll(/[ML](\d+) /g)].map((m) => Number(m[1]));
+    assert.ok(Math.max(...abscisses) <= 400 || Math.min(...abscisses) >= 800, 'les herbes restent sur les bords');
+  }
+  for (const [x, , rx] of [...plaine.feuillages, ...plaine.fixes]) assert.ok(x + rx < 400 || x - rx > 800);
+  assert.equal(feux.length, 2, 'une lueur par lanterne');
 });
 
 test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repli', () => {
@@ -807,11 +1080,7 @@ test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux 
 });
 
 
-test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', () => {
-  const theme = tableSceneTheme('ruines-de-tipaza');
-  assert.equal(theme.reliefs.length, 6);
-  assert.ok(theme.reliefs.every((item) => item.kind === 'tipaza-ruines-romaines-3d'));
-  assert.ok(theme.reliefs.every((item) => item.u < 0.1 || item.u > 0.9), 'les ruines restent sur les côtés');
+test('les ruines romaines 3D restent un objet détaillé du catalogue', () => {
   const ruin = createTableObject('tipaza-ruines-romaines-3d');
   assert.ok(ruin);
   assert.equal(ruin.userData.kind, 'tipaza-ruines-romaines-3d');
@@ -825,20 +1094,6 @@ test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', 
 });
 
 
-test('Tipaza reçoit une lumière solaire qui fait lentement le tour du plateau', () => {
-  const orbit = RPG_TABLE_SCENE_THEMES['ruines-de-tipaza'].sunOrbit;
-  assert.ok(orbit, 'le thème de Tipaza définit son orbite solaire');
-  assert.equal(orbit.radius, 10);
-  assert.equal(orbit.height, 10);
-  assert.ok(orbit.speed > 0 && orbit.speed < 0.01, 'le déplacement reste lent');
-  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /if \(theme\.sunOrbit\)[\s\S]*?Math\.cos\(angle\) \* orbit\.radius[\s\S]*?Math\.sin\(angle\) \* orbit\.radius/,
-    'la position du soleil suit une orbite circulaire');
-  assert.match(scene, /key\.castShadow = current\.shadows &&[\s\S]*?theme\.reliefs/,
-    'les ruines continuent de projeter leurs ombres');
-});
-
-
 test('les nuages de Tipaza ont une texture haute définition et des formes irrégulières', () => {
   const cloud = tileableNoise('nuages');
   assert.equal(cloud.image.width, 256);
@@ -848,4 +1103,129 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
   for (let i = 1; i < values.length; i += 4) unique.add(values[i]);
   assert.ok(unique.size > 80, 'les contours nuageux présentent plusieurs niveaux de douceur');
   cloud.dispose();
+});
+
+
+test('les vagues de Tipaza gardent une houle naturelle et des textures marines détaillées', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /waveAmplitude = Math\.min\(width, height\) \* 0\.0042/);
+  assert.match(scene, /const swellOne = Math\.sin\(x \* 0\.72/);
+  assert.match(scene, /const calmWaterDamping = 0\.28 \+ edgeStrength \* 0\.72/);
+  assert.match(scene, /buildTipazaOceanNormalTexture\(size = 512\)/);
+  assert.match(scene, /buildTipazaOceanColorTexture\(size = 768\)/);
+  assert.match(scene, /const causticField = noise/);
+  assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
+  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.52, 0\.46\)/);
+});
+
+test('la mer du Navire et de Tipaza coule dans la scène 3D, le SVG ne sert que de repli', () => {
+  const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
+  assert.match(lire('rpgTableScene.js'), /if \(mers\) vivant = installerMerPeinte\(tableMaterial, mers, navire\)/);
+  assert.match(lire('rpgTableScene.js'), /vivant\?\.animer\(elapsed, /, 'la mer avance avec l’horloge de la scène');
+  for (const cote of ['joueur', 'adverse', 'entier']) {
+    assert.ok(lire('rpg-decor-anime.css').includes(`.rpg-table-3d--${cote}.is-ready ~ .rpg-decor-anime--${cote} [data-peint-animation="mer"]`));
+  }
+  // Les points d'ancrage du shader existent toujours dans la version de Three.js installée.
+  const { fragmentShader } = THREE.ShaderLib.standard;
+  for (const morceau of ['common', 'map_fragment', 'normal_fragment_maps']) assert.ok(fragmentShader.includes(`#include <${morceau}>`), morceau);
+  assert.match(THREE.ShaderChunk.normal_fragment_begin, /nonPerturbedNormal/);
+  assert.deepEqual(directionMer({ dx: 90, dy: 0 }), { x: 1, y: 0 });
+  assert.deepEqual(directionMer({}), { x: 0, y: 1 }, 'par défaut l’eau descend le long du bateau');
+});
+
+test('le Navire Pirate se balance de gauche à droite, Tipaza reste à terre', () => {
+  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].navire, undefined);
+  const { navire, feux } = RPG_DECORS_ANIMES['navire-pirate'];
+  assert.deepEqual(navire.feux, feux, 'les halos suivent les fanaux peints');
+  let gauche = 0, droite = 0;
+  for (let t = 0; t < 120; t += 0.1) {
+    const { ecart, lacet, roulis } = balancementNavire(t);
+    gauche = Math.min(gauche, ecart); droite = Math.max(droite, ecart);
+    assert.ok(Math.abs(ecart) <= NAVIRE_ECART && Math.abs(lacet) < 0.01 && Math.abs(roulis) < 0.07);
+    assert.ok(Math.abs(balancementNavire(t + 0.1).ecart - ecart) < 1.6, 'aucun à-coup');
+  }
+  assert.ok(gauche < -14 && droite > 14, 'le mouvement va franchement des deux côtés');
+  for (const morceau of ['common', 'uv_vertex', 'beginnormal_vertex', 'begin_vertex']) assert.ok(THREE.ShaderLib.standard.vertexShader.includes(`#include <${morceau}>`), morceau);
+});
+
+test('sur le Navire Pirate, les créatures font exactement le mouvement du pont', () => {
+  const rangee = (offsetTop) => ({ style: {}, offsetTop, offsetHeight: 200 });
+  const rangees = { ennemi: rangee(100), equipe: rangee(420) };
+  let visee = false;
+  const table = {
+    querySelector: () => (visee ? {} : null),
+    querySelectorAll: (s) => Object.entries(rangees).filter(([nom]) => s.endsWith('.card-row') || s.endsWith(`--${nom}`)).map(([, r]) => r),
+  };
+  const host = (cote) => ({ closest: () => table, classList: { contains: (c) => c === `rpg-table-3d--${cote}` } });
+  const entier = porterCreatures(host('entier'));
+
+  // La pose CSS d'un point de rangée tombe sur celle du pont peint (`navireEcart`), à l'image près.
+  for (const [peinture, largeur, hauteur] of [[1440, 1440, 810], [1290, 412, 860]]) {
+    const course = courseNavire(peinture, largeur);
+    assert.equal(course === 1, largeur > 1000, 'pleine course sur ordinateur, réduite sur téléphone');
+    for (let t = 0; t < 40; t += 0.25) {
+      const route = entier.animer(t, peinture, { width: largeur, height: hauteur });
+      assert.ok(Math.abs(route.ecart - balancementNavire(t).ecart * course) < 1e-9, 'la coque garde sa route');
+      assert.ok(Math.abs(route.ecart) * peinture / 1200 <= largeur * NAVIRE_DEBATTEMENT + 1e-9, 'une rangée pleine reste à l’écran');
+      for (const { style, offsetTop } of Object.values(rangees)) {
+        const pente = Number(style.transform.match(/^matrix\(1, 0, (-?[\d.]+), 1, 0, 0\)$/)[1]);
+        for (const y of [0, 100, 200]) {
+          const css = parseFloat(style.translate) + pente * (y - 100);
+          const yPeinture = 400 + (offsetTop + y - hauteur / 2) * 1200 / peinture;
+          const pont = (route.ecart + route.lacet * (400 - yPeinture)) * peinture / 1200;
+          assert.ok(Math.abs(css - pont) < 0.02, `${css} ≠ ${pont}`);
+        }
+      }
+    }
+    entier.reposer();
+  }
+  assert.equal(rangees.equipe.style.translate, '');
+  assert.equal(rangees.equipe.style.transform, '');
+  assert.equal(decalagePont({ ecart: 12, lacet: 0 }, 0, 0), 0, 'table pas encore mesurée');
+
+  // Pendant une visée, coque et créatures s'arrêtent ensemble, puis repartent sans saut.
+  for (let t = 0; t < 3; t += 0.05) entier.animer(t, 1440, { width: 1440, height: 810 });
+  const avant = entier.animer(3, 1440, { width: 1440, height: 810 });
+  const pose = rangees.equipe.style.translate;
+  visee = true;
+  const vise = entier.animer(9, 1440, { width: 1440, height: 810 });
+  assert.equal(vise.ecart, avant.ecart);
+  assert.equal(Math.abs(vise.elan), 0);
+  assert.equal(rangees.equipe.style.translate, pose);
+  visee = false;
+  assert.ok(Math.abs(entier.animer(9.05, 1440, { width: 1440, height: 810 }).ecart - avant.ecart) < 0.1);
+  // Animations réduites : tout reste droit, chaque créature sur sa case.
+  assert.equal(entier.animer(10, 1440, { width: 1440, height: 810 }, true).ecart, 0);
+  assert.equal(Math.abs(parseFloat(rangees.equipe.style.translate)), 0);
+  entier.reposer();
+
+  // Table découpée : seule la moitié du Navire bouge.
+  porterCreatures(host('adverse')).animer(3, 1440, { width: 1440, height: 810 });
+  assert.notEqual(rangees.ennemi.style.translate, '');
+  assert.equal(rangees.equipe.style.translate, '');
+});
+
+test('la Table des Heures a son relief modelé et un astrolabe dont les anneaux tournent', () => {
+  const theme = tableSceneTheme('table-des-heures');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)));
+  assert.equal(theme.cameraFixe, true);
+  assert.deepEqual(theme.reliefs, [], 'plus de colonnes grises posées sur la peinture');
+  const { astrolabe } = RPG_DECORS_ANIMES['table-des-heures'];
+  assert.deepEqual(astrolabe.centre, [600, 400], 'au centre : les deux moitiés de table se rejoignent');
+  astrolabe.anneaux.slice(1).forEach((anneau, i) => assert.equal(anneau.r0, astrolabe.anneaux[i].r1, 'les anneaux se touchent sans se chevaucher'));
+  for (const [x] of astrolabe.flammes) assert.ok(x < 200 || x > 1000, 'les bougies restent aux bords');
+  // L'anneau d'horlogerie avance, puis attend le cran suivant.
+  const lunes = astrolabe.anneaux.find((anneau) => anneau.cran);
+  assert.equal(angleAnneau(lunes, ASTROLABE_CRAN * 0.5), angleAnneau(lunes, ASTROLABE_CRAN * 0.9));
+  assert.ok(Math.abs(angleAnneau(lunes, ASTROLABE_CRAN) - angleAnneau(lunes, ASTROLABE_CRAN * 0.9)) < 1e-9, 'aucun saut entre deux crans');
+  assert.match(readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8'), /installerAstrolabeVivant\(tableMaterial, astrolabe\)/);
+});
+
+test('la galerie impériale garde sa charpente détaillée au catalogue des volumes', () => {
+  const galerie = createTableObject('japanese-palace-gallery-3d');
+  const pieces = (nom) => galerie.children.filter((part) => part.name === nom).length;
+  assert.ok(pieces('chevron-charpente-toiture') >= 18, 'chevrons apparents rapprochés');
+  assert.ok(pieces('embout-chevron-laiton') >= 36, 'embouts métalliques aux extrémités des chevrons');
+  assert.ok(pieces('bague-de-faîtage') >= 16, 'le faîtage est rythmé par des bagues');
+  disposeTableObject(galerie);
 });

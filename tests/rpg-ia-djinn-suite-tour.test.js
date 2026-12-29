@@ -30,7 +30,7 @@ function scenario({ collectif = false, main = ['djinn-de-foudre'], choisir = ind
     rpgSorcierActiverArmes: () => [], rpgSorcierActiverCapacitesIA: () => [],
     rpgChoisirAttaqueIndividuelleClassiqueIA: choisir,
     finirTourSorcier: () => { terminaisons++; moteur.rpgOuvrirFinDeTour(duel); },
-    setCombatEntrant: noop, animerModificationsChamp: noop,
+    setCombatEntrant: noop, animerModificationsChamp: noop, preparerReagencement: noop,
   };
   const noms = ['apresCombatSorcier', 'annoncerSuivantSorcier', 'annoncerSuivantSorcierInterne', 'poursuivreAnnonceSorcier', 'declarerAttaqueSorcier'];
   const actions = new Function(...Object.keys(dependances), `

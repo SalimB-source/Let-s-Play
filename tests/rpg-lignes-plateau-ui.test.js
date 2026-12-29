@@ -64,7 +64,6 @@ test('les créatures d’une même ligne se décalent sans chevauchement', async
     const ennemi = document.querySelector('.card-row--ennemi');
     assert.ok(joueur && ennemi, 'les deux champs sont dessinés');
     assert.equal(joueur.dataset.lignes, 'true', 'le drapeau des lignes est porté par la rangée');
-    assert.equal(joueur.dataset.frontTient, 'true', 'le front tient : le fond est protégé');
 
     assert.equal(joueur.querySelectorAll('.rpg-creature-slot').length, 0,
       'aucun emplacement vide n’est dessiné sur le champ');

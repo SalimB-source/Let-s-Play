@@ -21,7 +21,8 @@
 #
 # Publication, comme pour l'APK (android-apk.yml) :
 #   - artefacts de run (rétention 30 jours) ;
-#   - GitHub Release sur le tag « desktop », remplacée à chaque build de main :
+#   - GitHub Release sur le tag « desktop », mise à jour à chaque build de main
+#     sans jamais être vidée (scripts/desktop-release.mjs) :
 #     lien de téléchargement permanent et métadonnées latest.yml/.blockmap pour
 #     electron-updater.
 #
@@ -49,6 +50,7 @@ on:
       - 'desktop/**'
       - 'scripts/desktop-bundle.mjs'
       - 'scripts/desktop-check.mjs'
+      - 'scripts/desktop-release.mjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop-windows.yml'
@@ -57,6 +59,7 @@ on:
       - 'desktop/**'
       - 'scripts/desktop-bundle.mjs'
       - 'scripts/desktop-check.mjs'
+      - 'scripts/desktop-release.mjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop-windows.yml'
@@ -69,9 +72,9 @@ permissions:
 concurrency:
   group: desktop-windows
   # Une PR peut annuler son propre build ; un build de `main` ne doit jamais
-  # être coupé en pleine publication (l'étape Release supprime le tag `desktop`
-  # avant de le recréer : une annulation au mauvais moment laisserait le lien de
-  # téléchargement cassé). Les builds de `main` font donc la queue.
+  # être coupé en pleine publication (l'étape Release met ses fichiers en place
+  # un par un : une annulation au mauvais moment laisserait un mélange de deux
+  # versions). Les builds de `main` font donc la queue.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -95,6 +98,9 @@ jobs:
 
       - name: La mise à jour pilotée depuis le jeu
         run: npm run check:maj-desktop
+
+      - name: La publication ne vide jamais la Release
+        run: node --test tests/desktop-release.test.js
 
   installeur:
     needs: verifs
@@ -330,7 +336,6 @@ jobs:
           # côté, pour archiver.
           cp "${FICHIER}-${VERSION}-setup.exe" "${FICHIER}-setup.exe"
           cp "${FICHIER}-${VERSION}-portable.exe" "${FICHIER}-portable.exe"
-          FICHIERS=$(ls *.exe *.blockmap latest*.yml)
           {
             if [ "${{ matrix.jeu }}" = "vice-city" ]; then
               echo "Version PC de **Vice City Rush**, la conduite libre de Let's Play."
@@ -369,11 +374,11 @@ jobs:
             echo "- **Commit** : ${GITHUB_SHA::7}"
           } > notes.md
           TAG="${{ matrix.release }}"
-          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          git push origin ":refs/tags/$TAG" 2>/dev/null || true
-          gh release create "$TAG" $FICHIERS \
-            --title "${{ matrix.titre }} — v${VERSION}" --notes-file notes.md
-          echo "Release publiée : $TAG ($FICHIERS)"
+          # Jamais de suppression de la Release : la mise à jour des joueurs
+          # répondrait 404 pendant tout l'envoi (voir le script).
+          node ../../scripts/desktop-release.mjs --tag "$TAG" --fichier "$FICHIER" \
+            --version "$VERSION" --titre "${{ matrix.titre }} — v${VERSION}" \
+            --notes notes.md --dossier .
 
   # ---------------------------------------------------------------------------
   # Pack hors ligne — sur demande seulement

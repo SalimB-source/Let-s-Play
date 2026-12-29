@@ -56,6 +56,33 @@
   box-shadow: 0 6px 12px #000b, 0 0 12px var(--site-pierre);
 }
 
+.rpg-card--site:has(> .rpg-site-cube) { container-type: inline-size; }
+/* Les PV se lisent dans le bouclier bleu des créatures (`rpg-carte-moderne.css`),
+   posé sur le coin bas droit de la peinture : ce calque en suit le carré. */
+.rpg-card--site > .rpg-card__foot--site {
+  position: absolute; z-index: 6; inset: 50% auto auto 10%;
+  display: block; width: 80%; height: auto; aspect-ratio: 1;
+  margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  transform: translateY(-50%); pointer-events: none;
+}
+:is(body, #carte-moderne) .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { right: -5cqw; bottom: -5cqw; }
+.rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site { inset: 0; width: auto; aspect-ratio: auto; transform: none; }
+:is(body, #carte-moderne) .rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { right: .6cqw; bottom: .6cqw; }
+/* Sur un téléphone, les Heures passent au coin gauche, à la place de l'attaque
+   d'une créature : au centre, le bouclier les couvrirait. */
+.rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteurs-creature {
+  --rpg-card-counter-size: 14px;
+  inset: auto auto 6px 6px; transform: none;
+}
+@media (orientation: portrait) {
+  :is(body, #carte-moderne) .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__foot--site > .rpg-card__pt { --medaillon: 20px; }
+  .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteurs-creature {
+    --rpg-card-counter-size: 11px;
+    inset: auto auto 7px 2px;
+  }
+  .rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-card__compteur--heures > span { font-size: 10px; }
+}
+
 /* L'éveil accompagne chaque Heure retirée : il reste lisible même lorsque la
    peinture de l'étape est la même. Le décor et les règles ne changent pas. */
 .rpg-card--site.rpg-card--elem-braise { --site-eveil: 255, 113, 32; }
@@ -157,9 +184,12 @@
   min-width: 0;
   aspect-ratio: .72;
 }
+/* La peinture remplit la carte, comme celle des créatures. */
 .rpg-sites-lateraux__slot > .rpg-card--site .rpg-site-cube {
-  width: 88%;
-  left: 6%;
+  inset: 3px;
+  width: auto;
+  aspect-ratio: auto;
+  transform: none;
 }
 @media (max-width: 1100px) {
   .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
@@ -180,50 +210,13 @@
   .rpg-sites-lateraux__empty { min-height: 38px; }
 }
 
-/* Le duel tactile paysage garde une vraie gouttière latérale, même sur une
-   tablette large. Les deux groupes restent séparés et chaque carte conserve
-   un format vertical proche des piles du cimetière et du deck. */
-@media (orientation: landscape) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    left: 390px;
-    width: clamp(50px, 3.7vw, 58px);
-    gap: clamp(5px, .7vh, 8px);
+/* Décalage vertical léger des réserves sur PC uniquement. Celles du joueur
+   remontent au niveau de sa plaque et de ses piles. */
+@media (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--ennemi {
+    top: 16%;
   }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
-    top: 11%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
-    bottom: 11%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
-    gap: 3px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
-    font-size: clamp(6px, .43vw, 7px);
-    letter-spacing: .02em;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
-    aspect-ratio: .74;
-    min-height: 42px;
-    gap: 2px;
-    border-radius: 5px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > span {
-    font-size: 17px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small {
-    font-size: 6px;
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    width: 46px;
-    gap: 3px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
-    top: 7%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
-    bottom: 7%;
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--joueur {
+    bottom: 28%;
   }
 }

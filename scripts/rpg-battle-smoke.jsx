@@ -173,7 +173,7 @@ export async function checkRpgBattle(assert) {
   'la barre expose Jouer, Deck et Catalogue, sans onglet Conquête');
   assert.equal(modeButtons.some((button) => button.textContent.includes('Conquête')), false,
     'la Conquête a quitté la barre de navigation');
-  assert.ok(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'),
+  assert.ok(container.querySelector('.rpg-accueil .rpg-menu-button--conquete'),
     'la Conquête reste accessible comme carte de la page Jouer');
   assert.ok(container.querySelector('.rpg-mode-menu__accueil'),
     'l’accueil Jouer reste atteignable par le bouton sablier, en plus de son onglet');
@@ -185,7 +185,7 @@ export async function checkRpgBattle(assert) {
     'aucun bouton de plateau : ni verrou, ni pastille aléatoire');
   assert.equal(container.querySelectorAll('.rpg-board-choice, .rpg-board-grid').length, 0,
     'le sélecteur de plateau a disparu du rendu');
-  assert.doesNotMatch(container.querySelector('.rpg-mode-menu__play').textContent, /terrain d’affrontement/i,
+  assert.doesNotMatch(container.querySelector('.rpg-accueil').textContent, /terrain d’affrontement/i,
     'le menu Jouer ne parle plus de choisir son terrain');
   // Chaque deck du catalogue garde son terrain : c'est lui, pas le joueur, qui décide.
   assert.equal(plateauDeDeck('veilleurs-du-desert').plateau.id, 'erg-du-sahara',

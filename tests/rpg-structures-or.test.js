@@ -6,6 +6,7 @@ import { RPG_DUEL_CARDS, RPG_ELEMENTS, cardById, cardTypeLine, carteJouableSansT
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgBlesserCreature, rpgReglerHasard, rpgEnvoyerCreatureCimetiere } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
@@ -22,9 +23,9 @@ function jouer(d, mode, cote, carteId, slot = 0) {
   return mode === 'moba' ? rpgMobaJouerCreature(d, cote, carteId, slot === 1 ? 'left' : 'right', 0)
     : mode === 'pvp' ? rpgPvpAppliquer(d, cote, { type: 'jouer-carte', carteId }) : rpgJouerCreature(d, cote, carteId);
 }
-const revenu = camp => camp.creatures.some(e => e.pv > 0 && !cardById(e.carteId)?.site) ? 2 : 3;
+const revenu = camp => rpgRevenuBaseOr(camp.toursRevenuOr);
 
-test('cinq structures de coût 2, une par couleur, illustrées et disponibles dans les deux modes', () => {
+test('cinq structures, une par couleur, illustrées, hors des cartes de deck', () => {
   assert.equal(RPG_STRUCTURES.length, 5);
   assert.deepEqual(RPG_STRUCTURES.map(c => c.element), RPG_ELEMENTS);
   for (const fiche of RPG_STRUCTURES) {
@@ -32,10 +33,10 @@ test('cinq structures de coût 2, une par couleur, illustrées et disponibles da
     assert.ok(RPG_DUEL_CARDS.includes(c)); assert.ok(c.structure);
     assert.equal(cardTypeLine(c), 'Structure'); assert.equal(c.cost, 2); assert.equal(c.def, 5);
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
-    assert.match(c.detailsRegles, /5 PV/);
-    assert.ok(carteJouableSansTerrain(c)); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
-    assert.equal(c.text, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
-    assert.match(c.detailsRegles, /prochain tour/);
+    assert.match(c.detailsRegles, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
+    assert.equal(carteJouableSansTerrain(c), false); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
+    assert.equal(c.text, 'Améliorez-la pour gagner plus d’or à chaque tour.');
+    assert.deepEqual(c.site.effets, [], 'une Structure ne sert qu’à l’or');
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));
     assert.ok(existsSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url)));
@@ -85,7 +86,7 @@ for (const mode of ['classique', 'pvp', 'moba']) test(`${mode} : or insuffisant 
   assert.equal(res.ok, false); assert.equal(JSON.stringify(d), avant);
 });
 
-for (const mode of ['classique', 'moba']) test(`${mode} : deux structures cumulent leurs revenus sans consommer le quota de créature`, () => {
+for (const mode of ['moba']) test(`${mode} : deux structures cumulent leurs revenus sans consommer le quota de créature`, () => {
   const d = partie(mode);
   assert.ok(jouer(d, mode, 'joueur', RPG_STRUCTURES[0].id, 0).ok);
   assert.ok(jouer(d, mode, 'joueur', RPG_STRUCTURES[1].id, 1).ok);

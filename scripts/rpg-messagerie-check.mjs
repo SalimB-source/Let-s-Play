@@ -90,7 +90,9 @@ for (const chemin of ['/jeu', '/jeu/mirage-rush', '/jeu/sablier-de-bab-el2', '/m
 assert.match(socialDock, /onSablierRoute \? ' social-dock--sablier' : ''/,
   'la classe qui monte la fenêtre sociale n’est posée que sur les routes du Sablier');
 assert.match(socialDock, /const dockVisible = !connexionEnAttente && !onSocialRoute && !\(onSablierRoute && isMobile\) && open;/,
-  'sur téléphone, dans le jeu, le lanceur flottant s’efface : la messagerie y a son onglet et son voile');
+  'sur téléphone, dans le jeu, la fenêtre du site s’efface : la messagerie y a son onglet et son voile');
+assert.match(socialDock, /const launcherVisible = [^;]*&& !onSablierRoute;/,
+  'dans le jeu, le lanceur flottant « Let’s Talk » n’apparaît sur aucun écran');
 
 /* ── 3. La messagerie a son onglet dans le menu du jeu ─────────────────────── */
 

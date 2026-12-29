@@ -192,3 +192,25 @@ Trois rounds, cinq décisions, **zéro milliseconde**. C'est la cible du jeu.
 - **Pas de combat aléatoire** : les ennemis sont visibles sur la carte.
 - **Défaite = retour au dernier palier**, objets consommés perdus, rien
   d'autre.
+
+### Qui peut attaquer quoi
+
+Cette règle vaut pour le duel, le PvP et la Conquête. Elle vit dans
+`choixAttaque` (`src/games/rpgDefenseur.js`).
+
+- Une créature attaque une créature adverse au choix ou directement le sorcier
+  (en Conquête, sa voie). Ni la colonne, ni la ligne, ni les autres créatures
+  ne l'en empêchent.
+- **Seul un Défenseur protège son camp** : les attaques doivent le viser en
+  premier, y compris contre le sorcier, une créature À distance ou une autre
+  voie. Une mêlée sans Défenseur ne couvre personne.
+- Un Défenseur ne peut pas attaquer.
+- **Envol** passe au-dessus des Défenseurs au sol pour attaquer le sorcier ou
+  une créature À distance ; les autres créatures restent protégées. Si l'un des
+  Défenseurs a Envol, la volante doit attaquer un Défenseur.
+- **Infiltration** ignore tous les Défenseurs.
+- Un Défenseur que l'attaquant ne peut pas viser n'arrête pas l'attaque : un
+  Défenseur volant ne retient donc pas une mêlée au sol.
+- Le choix est relu à la résolution : un Défenseur arrivé pendant la réponse
+  annule une frappe directe, mais ne détourne pas une attaque contre une
+  créature déjà désignée.

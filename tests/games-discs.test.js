@@ -14,23 +14,24 @@ test('la vitrine Jeux est activée et ne présente que Le Sablier jouable dans l
   assert.match(page, /id: 'sablier-de-bab-el'[\s\S]*?route: '\/jeu\/sablier-de-bab-el'/);
   assert.doesNotMatch(page, /mirage-rush|vice-city-rush|projet-03/i);
   assert.match(page, /play: 'JOUER EN LIGNE'/);
-  assert.match(page, /directement dans votre navigateur[^\n]*aucune application à télécharger/);
+  assert.match(page, /directement dans ton navigateur[^\n]*aucune application à télécharger/);
   assert.match(page, /accountNote:/);
   assert.match(page, /aria-label=\{`\$\{head\.playLabel\} \$\{game\.title\}`\}/);
   assert.match(flags, /PAGE_JEUX_ACTIVEE = true/);
   assert.match(layout, /label: t\.nav\.games \|\| t\.nav\.videoGames/);
   assert.match(layout, /LE SABLIER \/ JEU EN LIGNE/);
-  assert.match(main, /path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise>/);
+  assert.match(main, /path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise invite>/);
 
   for (const route of ['/jeu', '/jeux', '/jeux-video', '/lets-play']) {
     assert.ok(main.includes(`<Route path="${route}" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />`), `${route} affiche la vitrine activée`);
-    const debut = seo.indexOf(`'${route}': {`);
-    assert.notEqual(debut, -1, `${route} a des métadonnées dédiées`);
-    const fin = seo.indexOf('\n  },', debut);
-    const bloc = seo.slice(debut, fin);
-    assert.match(bloc, /Le Sablier de Bab El/);
-    assert.doesNotMatch(bloc, /Mirage Rush|Vice City Rush/);
+    // Les adresses secondaires reprennent les métadonnées de /jeu.
+    if (route !== '/jeu') assert.ok(seo.includes(`'${route}': '/jeu',`), `${route} désigne /jeu`);
   }
+  const debut = seo.indexOf("'/jeu': {");
+  assert.notEqual(debut, -1, '/jeu a des métadonnées dédiées');
+  const bloc = seo.slice(debut, seo.indexOf('\n  },', debut));
+  assert.match(bloc, /Le Sablier de Bab El/);
+  assert.doesNotMatch(bloc, /Mirage Rush|Vice City Rush/);
 });
 
 test('le disque reste rond, en relief, centré, adaptatif et respecte le mouvement réduit', () => {

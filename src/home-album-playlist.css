@@ -33,10 +33,10 @@
   background:rgba(13,9,24,.85);box-shadow:0 7px 20px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.12);
   text-shadow:0 2px 6px #000;
 }
-.home-album-trigger-copy small{font:700 9px/1.2 var(--mono);letter-spacing:.12em;color:#ff9acb}
+.home-album-trigger-copy small{font:700 12px/1.2 var(--mono);letter-spacing:.12em;color:#ff9acb}
 .home-album-trigger-copy strong{font:800 15px/1.18 var(--display);text-transform:uppercase;letter-spacing:.02em}
-.home-album-trigger-copy > span{font:700 10px/1.2 var(--mono);color:#f6d45e;text-transform:uppercase;letter-spacing:.07em}
-.home-album-trigger-copy > span b{font-size:9px;margin-inline-start:3px}
+.home-album-trigger-copy > span{font:700 12px/1.2 var(--mono);color:#f6d45e;text-transform:uppercase;letter-spacing:.07em}
+.home-album-trigger-copy > span b{font-size:12px;margin-inline-start:3px}
 [dir='rtl'] .home-album-trigger{text-align:right}
 
 .home-album-dialog{
@@ -52,14 +52,14 @@
   max-height:calc(100dvh - 40px);overflow:auto;z-index:1100;
 }
 .home-album-dialog--mini .home-album-dialog-head{padding:9px 10px}
-.home-album-dialog--mini .home-album-dialog-head span{font-size:8px}
+.home-album-dialog--mini .home-album-dialog-head span{font-size:12px}
 .home-album-dialog--mini .home-album-dialog-head strong{font-size:12px}
 .home-album-dialog--mini .home-album-dialog-control{width:34px;height:34px;font-size:21px}
 .home-album-dialog--mini .home-album-dialog-foot{display:none}
 
 .home-album-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
 .home-album-dialog-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
-.home-album-dialog-head span{font:700 10px var(--mono);letter-spacing:.15em;color:#ff9acb}
+.home-album-dialog-head span{font:700 12px var(--mono);letter-spacing:.15em;color:#ff9acb}
 .home-album-dialog-head strong{font:800 17px/1.2 var(--display);text-transform:uppercase}
 /* Poignée séparée des boutons et du lecteur : la playlist reste interactive. */
 .home-album-drag{flex:none;width:34px;height:40px;border:0;background:transparent;color:#ffb0d7;font-size:23px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -69,7 +69,7 @@
 .home-album-dialog-control:hover{background:#fff;color:#111}
 .home-album-dialog-player{position:relative;aspect-ratio:16/9;background:#000}
 .home-album-dialog-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.home-album-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 20px;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ccc}
+.home-album-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 20px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ccc}
 .home-album-dialog-foot a{color:#ffb0d7;text-decoration:none}
 .home-album-dialog-foot a:hover{text-decoration:underline}
 @media(max-width:1050px){
@@ -80,10 +80,13 @@
   .home-album-trigger{width:min(300px,100%);padding:9px;gap:10px;margin-top:20px}
   .home-album-tile-wrap{width:68px}
   .home-album-trigger-copy{padding:9px 10px}
-  .home-album-trigger-copy strong{font-size:12px}.home-album-trigger-copy small,.home-album-trigger-copy > span{font-size:9px}
+  .home-album-trigger-copy strong{font-size:12px}.home-album-trigger-copy small,.home-album-trigger-copy > span{font-size:12px}
   .home-album-dialog-head,.home-album-dialog-foot{padding:12px 14px}
   .home-album-dialog-head strong{font-size:14px}
   .home-album-dialog--mini{right:12px;bottom:76px;width:min(300px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
-  .home-album-dialog--mini .home-album-dialog-head strong{font-size:11px}
+  .home-album-dialog--mini .home-album-dialog-head strong{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.home-album-tile{transition:none}.home-album-trigger:hover .home-album-tile{transform:rotateX(10deg) rotateY(-15deg) rotateZ(-4deg)}}
+
+/* La vignette garde son fond sombre dans les deux thèmes : son titre aussi reste clair. */
+[data-theme='light'] .home-album-trigger .home-album-trigger-copy strong{color:#fff}

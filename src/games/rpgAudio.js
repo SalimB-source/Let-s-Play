@@ -87,6 +87,20 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['card_draw', new URL('./assets/card-draw.wav', import.meta.url), 'cardDrawAudio'],
   // Cliquetis métallique court, produit hors ligne par tools/make-piece-or.mjs.
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
+  // Ancien son de montée de niveau d'une créature (tools/make-son-montee-niveau.mjs).
+  ['montee_niveau', new URL('./assets/montee-niveau.wav', import.meta.url), 'monteeNiveauAudio'],
+  // Évolution d'une créature, des deux camps, et d'une Structure : un souffle
+  // de braise qui enfle, puis une cloche de bronze grave à 0,64 s, quand la
+  // nouvelle forme est révélée (bruitages ElevenLabs, montés avec ffmpeg).
+  ['montee_niveau_creature', new URL('./assets/evolution-creature.mp3', import.meta.url), 'monteeNiveauCreatureAudio'],
+  // Montée de niveau du joueur (profil) : son fourni par le joueur
+  // (« level up, adult, fan 3 », MP3 48 kHz stéréo, 2,04 s).
+  ['montee_niveau_joueur', new URL('./assets/level-up-joueur.mp3', import.meta.url), 'monteeNiveauJoueurAudio'],
+  // Ouverture des boosters et du coffret (tools/make-sons-ouverture.mjs).
+  ['booster_dechire', new URL('./assets/booster-dechire.wav', import.meta.url), 'boosterDechireAudio'],
+  ['cartes_posees', new URL('./assets/cartes-posees.wav', import.meta.url), 'cartesPoseesAudio'],
+  ['coffre_coup', new URL('./assets/coffre-coup.wav', import.meta.url), 'coffreCoupAudio'],
+  ['coffret_ouvre', new URL('./assets/coffret-ouvre.wav', import.meta.url), 'coffretOuvreAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
   ['weapon_break', new URL('./assets/weapon-break.mp3', import.meta.url), 'weaponBreakAudio'],
@@ -101,6 +115,7 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['furie_viking', new URL('./assets/furie-viking.mp3', import.meta.url), 'furieVikingAudio'],
   ['furie_viking_femelle', new URL('./assets/furie-viking-femelle.mp3', import.meta.url), 'furieVikingFemelleAudio'],
   ['furie_loup_neige', new URL('./assets/furie-loup-neige.mp3', import.meta.url), 'furieLoupNeigeAudio'],
+  ['furie_dragon_givre', new URL('./assets/furie-dragon-givre.mp3', import.meta.url), 'furieDragonGivreAudio'],
   ['soin_vie', new URL('./assets/healing-sacred-voice.mp3', import.meta.url), 'healingSacredVoiceAudio'],
   ['soin_vie_adverse', new URL('./assets/healing-sacred-voice.mp3', import.meta.url), 'healingSacredVoiceAudio'],
   ['defaite', new URL('./assets/game-lost.mp3', import.meta.url), 'gameLostAudio'],
@@ -182,7 +197,7 @@ export const RPG_NAVIRE_ARRIVEE_SFX = 'navire_arrivee';
 
 /**
  * Le trait de l'**Attaque ciblée** : une flèche, pas une épée. La frappe
- * ciblée d'une créature (coup rapide, 8 % de chances de rater à distance) est un tir à
+ * ciblée d'une créature (coup rapide) est un tir à
  * distance : elle siffle, et le coup d'épée commun (`player_attack_hit`)
  * reste au corps à corps — les deux ne se superposent jamais pour un même
  * attaquant.
@@ -217,6 +232,22 @@ const RPG_SFX_TABLE = {
   card_draw: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   // Cliquetis de la pièce gagnée : dose discrète (voir DOSE_PIECE_OR).
   piece_or: [{ kind: 'sample', at: 0, dur: 0.82, g: DOSE_PIECE_OR }],
+  // Souffle d'énergie, arpège de cloches au front de lumière, choc et cloche
+  // grave quand la carte retombe (montee-niveau.wav, 2,9 s).
+  montee_niveau: [{ kind: 'sample', at: 0, dur: 2.9, g: 1 }],
+  // Chaque évolution de créature, la vôtre comme celle de l'adversaire
+  // (evolution-creature.mp3, 2,2 s).
+  montee_niveau_creature: [{ kind: 'sample', at: 0, dur: 2.2, g: 1 }],
+  // Montée de niveau du joueur (level-up-joueur.mp3, fourni par le joueur, 2,04 s).
+  montee_niveau_joueur: [{ kind: 'sample', at: 0, dur: 2.04, g: 1 }],
+  // Le sachet métallisé qui se déchire (0,62 s).
+  booster_dechire: [{ kind: 'sample', at: 0, dur: 0.62, g: 0.7 }],
+  // Cinq cartes qui claquent sur le bois, une toutes les 110 ms (1,45 s).
+  cartes_posees: [{ kind: 'sample', at: 0, dur: 1.45, g: 0.8 }],
+  // Un coup sur un coffre de quête, les pièces sautent dedans (0,6 s).
+  coffre_coup: [{ kind: 'sample', at: 0, dur: 0.6, g: 0.8 }],
+  // Le coffret tremble, son fermoir cède, la lumière éclate (2,1 s).
+  coffret_ouvre: [{ kind: 'sample', at: 0, dur: 3, g: 0.9 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],
@@ -236,6 +267,8 @@ const RPG_SFX_TABLE = {
   furie_viking_femelle: [{ kind: 'sample', at: 0, dur: 1.512, g: 1 }],
   // Grognement du Loup des neiges fourni par le joueur (environ 1,5 s).
   furie_loup_neige: [{ kind: 'sample', at: 0, dur: 1.48, g: 1 }],
+  // Rugissement glacé du Dragon du givre, généré avec ElevenLabs (1,36 s).
+  furie_dragon_givre: [{ kind: 'sample', at: 0, dur: 1.36, g: 1 }],
   // Même voix sacrée pour le soin de chaque camp ; les deux noms gardent le routage.
   soin_vie: [{ kind: 'sample', at: 0, dur: 2.0, g: 1 }],
   soin_vie_adverse: [{ kind: 'sample', at: 0, dur: 2.0, g: 1 }],
@@ -295,6 +328,8 @@ const RPG_NOMS_VIKINGS_FEMININES_FURIE = new Set([
 ]);
 const RPG_LOUPS_DES_NEIGES_FURIE = new Set(['loup-des-neiges']);
 const RPG_NOMS_LOUPS_DES_NEIGES_FURIE = new Set(['Loup des neiges']);
+const RPG_DRAGONS_GIVRE_FURIE = new Set(['dragon-du-givre']);
+const RPG_NOMS_DRAGONS_GIVRE_FURIE = new Set(['Dragon du givre']);
 
 /** Les groupes de cris distincts à jouer pour les créatures qui viennent
  *  réellement d’entrer en Furie durant une même résolution de combat. */
@@ -306,6 +341,9 @@ export function rpgSonsFurie(activations = []) {
   const estFurieLoupDesNeiges = ({ carteId, name }) => (
     RPG_LOUPS_DES_NEIGES_FURIE.has(carteId) || RPG_NOMS_LOUPS_DES_NEIGES_FURIE.has(name)
   );
+  const estFurieDragonGivre = ({ carteId, name }) => (
+    RPG_DRAGONS_GIVRE_FURIE.has(carteId) || RPG_NOMS_DRAGONS_GIVRE_FURIE.has(name)
+  );
   const sons = [];
   if (furies.some(estFurieVikingFeminine)) {
     sons.push('furie_viking_femelle');
@@ -313,7 +351,11 @@ export function rpgSonsFurie(activations = []) {
   if (furies.some(estFurieLoupDesNeiges)) {
     sons.push('furie_loup_neige');
   }
-  if (furies.some((activation) => !estFurieVikingFeminine(activation) && !estFurieLoupDesNeiges(activation))) {
+  if (furies.some(estFurieDragonGivre)) {
+    sons.push('furie_dragon_givre');
+  }
+  if (furies.some((activation) => !estFurieVikingFeminine(activation)
+    && !estFurieLoupDesNeiges(activation) && !estFurieDragonGivre(activation))) {
     sons.push('furie_viking');
   }
   return sons;

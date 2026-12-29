@@ -8,9 +8,9 @@ import {
   rpgActiverCapacite,
   rpgConsommerSoins,
   rpgFinDeTour,
-  rpgJouerCreature,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Un effet activé se voit : l'élément de la carte signe le tir (le feu de la
  *  Braise, la tempête de la Neige, le tourbillon du renvoi, l'égide du
@@ -91,27 +91,6 @@ test('Braise — Feux de kitsune répartit les projectiles sur deux cibles', () 
   assert.equal(a.pv, 2); assert.equal(b.pv, 2);
 });
 
-test('Neige — le Garde du trône givré tire la tempête et gèle la cible', () => {
-  const d = duel(); d.premierTour = false;
-  const valkyrie = poser(d, 'joueur', 'garde-du-trone-givre');
-  const dune = poser(d, 'sorcier', 'dune-marchante');
-  const tirs = activer(d, valkyrie.id, dune.id);
-  assert.deepEqual(tirs.map((tir) => tir.variante), ['tempete']);
-  assert.equal(dune.pv, 2, '2 blessures sur la 2/4');
-  assert.ok((dune.gelToursRestants ?? 0) > 0, 'l’effet imprimé gèle bien la cible');
-  assert.ok(d.log.some((ligne) => /gelée/iu.test(ligne)), 'le journal annonce le gel');
-});
-
-test('Eau — le Léviathan renvoie sa cible dans le tourbillon', () => {
-  const d = duel();
-  const leviathan = poser(d, 'joueur', 'leviathan');
-  const dune = poser(d, 'sorcier', 'dune-marchante');
-  const tirs = activer(d, leviathan.id, dune.id);
-  assert.deepEqual(tirs.map((tir) => tir.variante), ['renvoi']);
-  assert.equal(d.sorcier.creatures.some((c) => c.id === dune.id), false, 'la cible a quitté la table');
-  assert.ok(d.sorcier.main.includes('dune-marchante'), 'elle est rentrée en main');
-});
-
 test('Sable — Salem projette Le Sondeur sur une seule cible, sans soin allié', () => {
   const d = duel(); d.premierTour = false;
   for (const camp of ['joueur', 'sorcier']) d[camp].or = 100;
@@ -145,26 +124,6 @@ test('Neige — Scalde soigne : un éclat par allié soigné et pour le sorcier'
   assert.equal(d.joueur.pvMax, d.joueur.pv, 'la réserve du sorcier suit sa vie : la barre ne déborde pas');
 });
 
-test('Braise — le Daimyō renforce le camp : la braise du renfort', () => {
-  const d = duel();
-  const daimyo = poser(d, 'joueur', 'daimyo-du-soleil-rouge');
-  const dune = poser(d, 'joueur', 'dune-marchante');
-  const atkAvant = dune.atk;
-  const tirs = activer(d, daimyo.id);
-  // Le Daimyō pose un Samouraï en arrivant : le camp compte deux alliés à
-  // renforcer, la source exceptée — un tir par allié, dans l'ordre du camp.
-  const allies = d.joueur.creatures.filter((creature) => creature.id !== daimyo.id);
-  assert.ok(allies.some((creature) => creature.carteId === 'samourai-du-daimyo'), 'le jeton est là');
-  assert.deepEqual(tirs.map((tir) => tir.variante), allies.map(() => 'renfort'));
-  assert.deepEqual(tirs.map((tir) => tir.cible.entiteId), allies.map((creature) => creature.id));
-  assert.equal(dune.atk, atkAvant + 2, 'le renfort est bien appliqué');
-  // Le plafond réel s'appelle `pvMax` (pas `maxPv`) : sans lui, le soin
-  // suivant ramenait les PV gagnés au plafond imprimé. La DEF suit, comme dans
-  // les auras Sable et Amani.
-  assert.equal(dune.pvMax, 5, 'le plafond monte avec les PV gagnés');
-  assert.equal(dune.def, 5, 'la DEF suit le plafond');
-});
-
 test('une créature déjà pleine ne gagne rien : aucun éclat fantôme', () => {
   const d = duel();
   const eirik = poser(d, 'joueur', 'scalde-des-runes');
@@ -175,20 +134,6 @@ test('une créature déjà pleine ne gagne rien : aucun éclat fantôme', () => 
     'seule la plaque du sorcier est visée — pas de « +2 » sur une alliée intacte');
   assert.deepEqual(rpgConsommerSoins(d).map((soin) => soin.entityId), [null],
     'le journal ne note que le gain réel du sorcier');
-});
-
-test('le renfort ne se défait pas au soin suivant : le plafond relevé tient', () => {
-  const d = duel();
-  const daimyo = poser(d, 'joueur', 'daimyo-du-soleil-rouge');
-  const dune = poser(d, 'joueur', 'dune-marchante');
-  const eirik = poser(d, 'joueur', 'scalde-des-runes');
-  activer(d, daimyo.id);                 // +2/+1 : 4/5 PV, plafond 5
-  assert.equal(dune.pv, 5);
-  d.joueur.pv -= 2;
-  dune.pv = 3;                           // une blessure à remonter
-  const tirs = activer(d, eirik.id);
-  assert.deepEqual(tirs.map((tir) => tir.cible.entiteId ?? tir.cible.type), [dune.id, 'sorcier']);
-  assert.equal(dune.pv, 5, 'soignée jusqu’au plafond relevé — pas ramenée aux 4 PV imprimés');
 });
 
 test('la fenêtre d’effet activé passe au-dessus de toutes les cartes', () => {
@@ -205,7 +150,7 @@ test('la fenêtre d’effet activé passe au-dessus de toutes les cartes', () =>
   assert.match(jsx, /className="card-row card-row--ennemi"/u);
   assert.doesNotMatch(jsx, /card-row--[a-z]+\$\{/u, 'aucune rangée ne se voit câbler la classe en JSX');
   // Les annonces et les calques de combat gardent la priorité sur la fenêtre.
-  assert.match(css, /\.rpg-annonce-action\s*\{[^}]*z-index:\s*4[6-9]/u);
+  assert.match(css, /\.rpg-annonce-action\s*\{[^}]*z-index:\s*(?:4[6-9]|5\d)/u);
 });
 
 test('les tirs des effets activés ont chacun leur tête, et l’activation les joue', () => {

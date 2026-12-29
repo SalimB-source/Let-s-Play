@@ -120,28 +120,24 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await render(entite, true, false);
     await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
-    let envois = 0, defenses = 0;
+    let defenses = 0;
     const renderActions = (entity, moba = null, defensePossible = true) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, {
         entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++, moba,
-        onEnvoyerCimetiere: () => envois++,
+        onEnvoyerCimetiere: () => assert.fail('aucun envoi pour une créature'),
         onDefendre: () => defenses++, defensePossible,
       })) )));
     await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
     const defense = document.querySelector('.rpg-card__effet-btn--defense');
     assert.ok(defense.disabled, 'défense indisponible au tour de l’arrivée');
-    assert.match(defense.title, /16 % de chances de gagner \+2 DEF/);
+    assert.match(defense.title, /\+0\/\+2 jusqu’à la fin du tour adverse/);
     await act(async () => defense.click()); assert.equal(defenses, 0);
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--defense').disabled, false);
     await act(async () => document.querySelector('.rpg-card__effet-btn--defense').click()); assert.equal(defenses, 1);
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'attaque même sans effet activé');
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
-    const crane = document.querySelector('.rpg-card__effet-btn--cimetiere');
-    await act(async () => crane.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
-    assert.match(document.getElementById(crane.getAttribute('aria-describedby')).textContent, /Envoyer la créature au cimetière/);
-    assert.match(document.getElementById(crane.getAttribute('aria-describedby')).textContent, /Après avoir attaqué.*avant le début de son prochain tour/);
-    await act(async () => crane.click()); assert.equal(envois, 1);
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'une créature ne se sacrifie pas contre de l’or');
     await renderActions({ ...entite, carteId: 'chien-du-guet', attaquee: true });
     assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'le sacrifice disparaît après une attaque');
     assert.match(document.querySelector('.rpg-card').getAttribute('aria-label'), /ne peut pas être sacrifiée avant ce moment/);
@@ -149,7 +145,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'en Conquête aussi');
     await renderActions({ ...entite, carteId: 'garde-du-voile' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur ne propose pas Attaquer');
-    assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'Défenseur peut quitter le champ');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'un Défenseur non plus ne se vend pas');
     const oeil = document.querySelector('.rpg-card__effet-btn--oeil');
     assert.equal(oeil, null);
     for (const carteId of ['tour-de-neige', 'drakkar-a-tete-de-dragon']) {
@@ -242,8 +238,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await click(document.querySelector('[data-entity-id="chien-test"]'));
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
-    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
-    assert.ok(intentions.some(i => i.type === 'envoyer-cimetiere' && i.entiteId === chien.id));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'pas de crâne sur une créature');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();
@@ -281,7 +276,7 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
       await render({ ...entite, [key]: true });
       assert.match(document.querySelector('.rpg-card .rpg-card__effet-badge').className, /is-recharge/);
       assert.match(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge').className, /is-recharge/);
-      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /En recharge — Disponible dans 2 tours de son camp/);
+      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /En recharge — Disponible dans 3 tours de son camp/);
       assert.equal(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'), null, 'une nouvelle carte en main n’a pas encore atteint le niveau d’activation');
     }
     await render(entite, ['activation']);

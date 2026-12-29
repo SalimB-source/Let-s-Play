@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardColorCost, cardColors, cardHasPrintedType, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgJouerCreature, rpgNouveauDuel, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgLancerAttaque, rpgFinDeTour, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgLancerAttaque, rpgFinDeTour, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
@@ -48,9 +50,9 @@ test('L’Archonte ne renforce plus les Vampires à son arrivée', () => {
   const chien = rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite;
   d.tour = 'sorcier'; const ennemi = rpgJouerCreature(d, 'sorcier', 'sentinelle-des-sables').entite; d.tour = 'joueur';
   const archonte = jouerArchonte(d).entite;
-  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
+  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 3]);
   rpgFinDeTour(d);
-  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
+  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 4], 'seule la Sentinelle a monté de niveau');
 });
 test('La Danseuse rend la moitié des dégâts qu’elle inflige en points de vie', () => {
   const d = duel(); d.joueur.main.push(ids[1]); d.joueur.pv = 10;

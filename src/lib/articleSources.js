@@ -12,6 +12,9 @@ const officialDomains = [
   'deepmind.google', 'openai.com', 'nvidia.com', 'netflix.com',
   'koeitecmoamerica.com', 'merlinentertainments.biz', 'minecraft.net',
   'bandainamcoent.com', 'bandainamcoent.eu',
+  // Official publisher/studio pages for the archived review screenshots:
+  // Orbitals (Kepler), Resonance (Focus), and Wolverine (Sony Interactive).
+  'kepler-interactive.com', 'focus-entmt.com', 'sonyinteractive.com',
   'thewitcher.com', 'remedygames.com', 'tgs.cesa.or.jp', 'callofduty.com',
   'research.google',
   // Figma product release notes and vendor help reviewed for 19 November.
@@ -123,6 +126,56 @@ const officialDomains = [
   'pocketpair.jp',
   // AI for All, portail officiel du programme sud-coréen, copiloté par le MSIT et NIPA.
   'ai4all.go.kr',
+  // 20 décembre 2026 : le billet de recherche Meta annonçant Muse Glimmer 1.5 est
+  // publié sur research.meta.ai (le laboratoire de recherche lui-même), avec les
+  // poids et le moteur muse-inference cités en source. Billet technique, pas un
+  // média tiers.
+  'research.meta.ai',
+  // 21 décembre 2026 : le site officiel de Wuthering Waves (Kuro Games) porte
+  // les notes de version et de maintenance, éditées par le studio — page produit
+  // et actualités, sans contenu utilisateur. Le billet de politique d'Anthropic
+  // est déjà couvert par « anthropic.com ».
+  'wutheringwaves.kurogames.com',
+  // 22 décembre 2026 : le blog Windows Insider (blogs.windows.com) est le canal
+  // officiel de Microsoft pour ses builds de test, et toei.co.jp le site
+  // corporate de Toei, distributeur des films One Piece — deux sites d'éditeur,
+  // sans contenu utilisateur. Xbox Wire et le PlayStation Blog sont déjà
+  // couverts par « xbox.com » et « playstation.com ».
+  'blogs.windows.com', 'toei.co.jp',
+  // 23 décembre 2026 : thewaltdisneycompany.com est la salle de presse
+  // corporate de Disney (annonces de box-office, sans contenu utilisateur), et
+  // science.nasa.gov le site scientifique de la NASA, qui héberge les blogs
+  // officiels de ses missions (dont Voyager, tenu par le JPL).
+  'thewaltdisneycompany.com', 'science.nasa.gov',
+  // 24 décembre 2026 : platinumgames.com est le site du studio PlatinumGames
+  // (blog officiel édité par le studio, sans contenu utilisateur), et
+  // spacex.com le site de SpaceX (pages de mission publiées par l'entreprise).
+  'platinumgames.com', 'spacex.com',
+  // 24 décembre 2026 (rubrique esports) : valorantesports.com est le site
+  // officiel de l'esport VALORANT édité par Riot Games, et pro.eslgaming.com
+  // celui de l'ESL Pro Tour édité par ESL ; ni l'un ni l'autre n'héberge de
+  // contenu utilisateur. rocketleague.com est le site officiel de Psyonix.
+  'valorantesports.com', 'pro.eslgaming.com', 'rocketleague.com',
+  // 25 décembre 2026 : nintendo.co.jp est le site du groupe Nintendo
+  // (communiqués officiels), honorofkings.com le site officiel du jeu et de son
+  // esport (édité par l'éditeur, sans contenu utilisateur), nbcuniversal.com le
+  // site du groupe NBCUniversal, maison mère de Focus Features, et nasa.gov le
+  // site de la NASA (blog officiel de la Station spatiale internationale).
+  'nintendo.co.jp', 'honorofkings.com', 'nbcuniversal.com', 'nasa.gov',
+  // 26 décembre 2026 : iesf.org est le site de la Fédération internationale
+  // d'esport (IESF), organisatrice du World Esports Championship, dont
+  // wec.iesf.org publie les résultats officiels ; aucun contenu utilisateur.
+  'iesf.org',
+  // 27 décembre 2026 : starladder.com est le site officiel de StarLadder,
+  // organisateur des StarSeries de Counter-Strike 2, qui y publie ses
+  // annonces, formats et dotations ; aucun contenu utilisateur.
+  'starladder.com',
+  // 28 décembre 2026 : esportsnationscup.com est le site officiel de
+  // l'Esports Nations Cup, édité par l'Esports Foundation, qui y publie ses
+  // annonces de compétitions ; samsung.com est le site du groupe Samsung, dont
+  // news.samsung.com héberge la Samsung Global Newsroom. Aucun contenu
+  // utilisateur sur l'un ou l'autre.
+  'esportsnationscup.com', 'samsung.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -152,6 +205,14 @@ export function officialSourceUrl(value) {
     if (url.href === 'https://store.steampowered.com/news/app/593110/view/685272339021037992') return url.href;
     // Moonjump’s official Steam listing, checked for the 16 December edition.
     if (url.href === 'https://store.steampowered.com/app/3091040/') return url.href;
+    // Redbeet Interactive’s own Raft news post announcing The Deep, checked for
+    // the 21 December 2026 edition — page exacte du hub Steam du jeu, jamais la
+    // plateforme entière.
+    if (url.href === 'https://store.steampowered.com/news/app/648800/view/618845604788830830') return url.href;
+    // Page officielle des résultats du RLCS Club Championship Kick-Off, tenue par
+    // BLAST et liée depuis rocketleague.com, relue le 24.12.2026 — page exacte,
+    // jamais tout blast.tv.
+    if (url.href === 'https://rocketleague.blast.tv/tournaments/rlcs-club-championship-kick-off-2027') return url.href;
     // Official Dune film site, exact publisher-controlled release calendar.
     if (url.href === 'https://www.dunemovie.com/') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;

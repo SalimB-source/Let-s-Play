@@ -4,10 +4,10 @@ import { existsSync } from 'node:fs';
 import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { RPG_TENEBRES_CREATURES } from '../src/games/rpgTenebres.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgNombreTributs, rpgTributsDepuis, rpgPeutAttaquer, rpgPeutBloquerAttaquant } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgReglerHasard, rpgNombreTributs, rpgPeutBloquerAttaquant } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 
 const ID = 'ba-du-dernier-souffle';
 const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';
@@ -43,31 +43,6 @@ test('fiche et catalogue : Ténèbres 3/1, Envol, Infiltration et Tribut 3, avec
   for (const cle of ['envol', 'infiltration', 'tribut']) assert.ok(effetsDetailles(c).pastilles.some(p => p.cle === cle && p.description), cle);
   assert.match(c.text, /il perd 3 PV et vous en gagnez 3/);
 });
-
-for (const mode of ['classique', 'pvp', 'moba']) for (const side of ['joueur', 'sorcier']) {
-  test(`${mode} ${side} : pose 3/1 pour 4 or et attaque directe : 3 dégâts puis Tribut 3`, () => {
-    const d = partie(mode, side), adv = autre(side), e = poser(d, mode, side, ID);
-    assert.equal(d[side].or, 96); assert.equal(e.atk, 3); assert.equal(e.pv, 1);
-    assert.ok(e.envol && e.infiltration); assert.equal(e.tribut, 3);
-    assert.equal(rpgPeutAttaquer(e), false, 'pas de Rapidité implicite');
-    Object.assign(e, { malInvocation: false, ready: true });
-    const voie = d.moba?.lanes.find(l => l.id === 'left');
-    if (voie) voie.hp[side] = 10; else d[side].pv = 10;
-    const avant = voie ? { ...voie.hp } : { [side]: d[side].pv, [adv]: d[adv].pv };
-    const autresVoies = d.moba?.lanes.filter(l => l.id !== 'left').map(l => ({ ...l.hp }));
-    const dec = declarer(d, mode, side, e); assert.ok(dec.ok, JSON.stringify(dec));
-    assert.equal(e.infiltration, false, 'consommée à la première déclaration');
-    const r = resoudre(d, mode, side); assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(voie ? voie.hp[adv] : d[adv].pv, avant[adv] - 6);
-    assert.equal(voie ? voie.hp[side] : d[side].pv, avant[side] + 3);
-    assert.equal(rpgNombreTributs(d), 1);
-    assert.equal(rpgTributsDepuis(d)[0].montant, 3);
-    if (d.moba) {
-      assert.deepEqual(d.moba.lanes.filter(l => l.id !== 'left').map(l => ({ ...l.hp })), autresVoies);
-      assert.ok(rpgMobaPlacementCoherent(d));
-    }
-  });
-}
 
 for (const mode of ['classique', 'pvp', 'moba']) test(`${mode} : une frappe sur créature n’accorde aucun Tribut et Infiltration empêche sa riposte`, () => {
   const d = partie(mode), e = poser(d, mode, 'joueur', ID);

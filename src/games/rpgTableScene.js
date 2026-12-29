@@ -23,6 +23,26 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { particleAt, particleLayout, tableSceneBudget, tableSceneTheme } from './rpgTableSceneThemes.js';
+import { RPG_DECORS_ANIMES } from './rpgDecorsAnimes.js';
+import { installerAbysseVivant } from './rpgAbysseVivant.js';
+import { installerPlaineVivante } from './rpgPlaineVivante.js';
+import { installerAstrolabeVivant } from './rpgAstrolabeVivant.js';
+import { installerAuroreVivante } from './rpgAuroreVivante.js';
+import { installerVerreVivant } from './rpgVerreVivant.js';
+import { installerSoukVivant } from './rpgSoukVivant.js';
+import { installerCourVivante } from './rpgCourVivante.js';
+import { installerSablierVivant } from './rpgSablierVivant.js';
+import { installerVillageVivant } from './rpgVillageVivant.js';
+import { installerErgVivant } from './rpgErgVivant.js';
+import { installerGouraraVivant } from './rpgGouraraVivant.js';
+import { installerFosseVivante } from './rpgFosseVivante.js';
+import { installerCimetiereVivant } from './rpgCimetiereVivant.js';
+import { installerFleauVivant } from './rpgFleauVivant.js';
+import { installerCorbeauxVivants } from './rpgCorbeauxVivants.js';
+import { installerLiceVivante } from './rpgLiceVivante.js';
+import { installerCosmosVivant } from './rpgCosmosVivant.js';
+import { installerMerPeinte } from './rpgMerPeinte.js';
+import { porterCreatures } from './rpgCreaturesNavire.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
 const CAMERA_Z = 10;
@@ -65,6 +85,7 @@ const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
 const TIPAZA_PAVING_COLUMNS = 20;
 const TIPAZA_PAVING_ROWS = 16;
 const TIPAZA_PAVING_SUBDIVISIONS = 8;
+const TIPAZA_OCEAN_SEGMENTS = 96;
 
 function pavingHash(x, y) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -101,7 +122,7 @@ export function buildTipazaPavingGeometry(width, height) {
       // Le champ de jeu reste compact, avec des épaules arrondies.
       // Les marges dégagent davantage la mer et les ruines périphériques.
       const cornerT = smoothstep(0.02, 0.22, verticalInset);
-      const horizontalInset = 0.20 - cornerT * 0.08;
+      const horizontalInset = 0.30 - cornerT * 0.20;
       if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
@@ -110,8 +131,8 @@ export function buildTipazaPavingGeometry(width, height) {
       const tileHeight = (height / rows) * heightScale - gapY;
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
-      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
-      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 2, 2, 1);
+      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.006;
+      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, TIPAZA_PAVING_SUBDIVISIONS, TIPAZA_PAVING_SUBDIVISIONS, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
       const uv = geometry.attributes.uv;
@@ -147,44 +168,54 @@ export function buildTipazaPavingGeometry(width, height) {
  * de la peinture, qui amplifiait ses plis et sa ligne de raccord au centre.
  */
 function createTipazaPavingBumpTexture() {
-  const size = 512;
+  const size = 768;
   const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = (x + 0.5) / size;
-      const v = (y + 0.5) / size;
-      const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
-      const stagger = row % 2 ? 0.5 : 0;
-      const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
-      const tileY = v * TIPAZA_PAVING_ROWS;
-      const cellX = Math.floor(tileX);
-      const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
-      const localX = tileX - cellX;
-      const localY = tileY - cellY;
-      const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
-      const joint = 1 - smoothstep(0.018, 0.07, jointDistance);
-      const stoneTone = (pavingHash(cellX, cellY) - 0.5) * 26;
-      const grain = Math.sin(x * 0.19 + y * 0.11) * 3.5 + Math.cos(y * 0.23 - x * 0.07) * 2.5;
-      const tone = Math.max(24, Math.min(228, Math.round(154 + stoneTone + grain - joint * 112)));
-      const offset = (y * size + x) * 4;
-      data[offset] = tone;
-      data[offset + 1] = tone;
-      data[offset + 2] = tone;
-      data[offset + 3] = 255;
-    }
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 19.19) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = (x + 0.5) / size, v = (y + 0.5) / size;
+    const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+    const stagger = row % 2 ? 0.5 : 0;
+    const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
+    const tileY = v * TIPAZA_PAVING_ROWS;
+    const cellX = Math.floor(tileX), cellY = Math.floor(tileY);
+    const localX = tileX - cellX, localY = tileY - cellY;
+    const edge = Math.min(localX, 1 - localX, localY, 1 - localY);
+    const joint = 1 - smoothstep(0.014, 0.075, edge);
+    const broad = noise(u, v, 22);
+    const mid = noise(u + broad * 0.013, v - broad * 0.009, 94);
+    const fine = noise(u, v, 310);
+    const pores = hash(x, y);
+    const vein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 173 + Math.sin(v * 49) * 2.2)) * 13), 8);
+    const pits = pores > 0.986 ? -22 : 0;
+    const stone = 145 + (pavingHash(cellX + 7, cellY + 19) - 0.5) * 22
+      + (broad - 0.5) * 28 + (mid - 0.5) * 30 + (fine - 0.5) * 18
+      + vein * 12 + pits - joint * 105;
+    const tone = Math.max(12, Math.min(245, Math.round(stone)));
+    const i = (y * size + x) * 4;
+    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
+  texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
 }
 
-/**
- * Relief du village viking : la peinture reste visible, mais sa bordure devient
- * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
- */
 /**
  * Socle périphérique du plateau. L'arête supérieure suit le rebord relevé,
  * puis descend en pierre avec un léger chanfrein.
@@ -357,16 +388,22 @@ export function buildTipazaEdgeMasonry(width, height) {
 function buildTipazaOceanMask() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
-  // La fenêtre transparente suit l'empreinte complète du pavage de Tipaza.
-  // La mer reste sur les marges extérieures et ne recouvre plus les rangées
-  // de dalles du haut et du bas. Le dégradé conserve une transition douce.
-  const innerX = 0.82;
-  const innerY = 0.92;
+  // Le rivage traverse les dalles avec une ligne de côte irrégulière.
+  // Plusieurs ondes de bruit à grande échelle créent des avancées et des
+  // retraits naturels. La transition douce laisse voir les pierres sous l'eau.
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const nx = Math.abs((x + 0.5) / size * 2 - 1);
-    const ny = Math.abs((y + 0.5) / size * 2 - 1);
-    const edge = Math.max(nx / innerX, ny / innerY);
-    const alpha = smoothstep(1, 1.075, edge);
+    const u = (x + 0.5) / size;
+    const v = (y + 0.5) / size;
+    const nx = (u - 0.5) / 0.50;
+    const ny = (v - 0.5) / 0.30;
+    const angle = Math.atan2(ny, nx);
+    const radius = Math.hypot(nx, ny);
+    const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
+      + Math.sin(angle * 6.2 - 1.4) * 0.062
+      + Math.sin(u * 17 + v * 11) * 0.035
+      + Math.cos(u * 9 - v * 19) * 0.028
+      + Math.sin(u * 31 + v * 27) * 0.012;
+    const alpha = smoothstep(0.86, 1.045, radius + coastNoise);
     const offset = (y * size + x) * 4;
     data[offset] = 255;
     data[offset + 1] = Math.round(alpha * 255);
@@ -400,22 +437,27 @@ export function buildTipazaSeabedTexture(size = 256) {
 }
 export function buildTipazaSeabed(width, height) {
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5);
-  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, roughness: 0.98, metalness: 0, depthWrite: true, side: THREE.DoubleSide });
+  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, opacity: 0.28, roughness: 0.98, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
-  seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
+  seabed.position.set(0, 0, 0.072); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
-function buildTipazaOceanNormalTexture(size = 256) {
+function buildTipazaOceanNormalTexture(size = 512) {
   const data = new Uint8Array(size * size * 4);
-  const waveHeight = (u, v) => (
-    Math.sin(u * Math.PI * 2 * 2.4 + Math.sin(v * Math.PI * 2 * 1.3) * 0.7) * 0.48
-    + Math.sin(v * Math.PI * 2 * 3.7 - u * Math.PI * 2 * 1.6) * 0.31
-    + Math.sin((u + v * 0.72) * Math.PI * 2 * 8.5) * 0.13
-    + Math.sin((u * 1.8 - v) * Math.PI * 2 * 15) * 0.045
-  );
+  const waveHeight = (u, v) => {
+    // Houle longue, rides croisées, puis micro-ondulations déformées.
+    const warpX = Math.sin(v * Math.PI * 2 * 2.1 + Math.sin(u * 9.2) * 0.8) * 0.018;
+    const warpY = Math.cos(u * Math.PI * 2 * 1.7 + Math.sin(v * 7.4) * 0.7) * 0.016;
+    const a = u + warpX, b = v + warpY;
+    return Math.sin(a * 2 * Math.PI * 2.1 + b * 2 * Math.PI * 0.55) * 0.42
+      + Math.sin(b * 2 * Math.PI * 3.2 - a * 2 * Math.PI * 1.25) * 0.29
+      + Math.sin((a * 0.8 + b) * 2 * Math.PI * 7.5) * 0.16
+      + Math.sin((a * 1.7 - b * 1.2) * 2 * Math.PI * 15) * 0.085
+      + Math.sin((a * 2.7 + b * 2.1) * 2 * Math.PI * 29) * 0.035;
+  };
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size, step = 1 / size;
-    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 8;
-    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 8;
+    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 11;
+    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 11;
     const nx = -dx, ny = -dy, nz = 1;
     const length = Math.hypot(nx, ny, nz) || 1;
     const offset = (y * size + x) * 4;
@@ -433,37 +475,85 @@ function buildTipazaOceanNormalTexture(size = 256) {
   return texture;
 }
 
+function buildTipazaOceanColorTexture(size = 768) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size;
+    const warp = noise(u, v, 7) - 0.5;
+    const broad = noise(u + warp * 0.04, v - warp * 0.03, 9);
+    const middle = noise(u + warp * 0.012, v, 37);
+    const fine = noise(u, v, 121);
+    const grain = hash(x, y);
+    // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
+    const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
+    const caustic = Math.pow(Math.max(0, causticField - 0.74), 2.8) * 3.2;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.965), 6) * 38;
+    const depth = Math.max(0, 0.52 - broad) * 29;
+    const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
+    const light = caustic + glint;
+    const i = (y * size + x) * 4;
+    data[i] = Math.round(THREE.MathUtils.clamp(13 + colorVariation * 0.48 + light * 0.72 - depth * 0.18, 0, 255));
+    data[i + 1] = Math.round(THREE.MathUtils.clamp(76 + colorVariation + light * 0.92 - depth * 0.45, 0, 255));
+    data[i + 2] = Math.round(THREE.MathUtils.clamp(91 + colorVariation * 1.12 + light - depth, 0, 255));
+    data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 export function buildTipazaOcean(width, height, environment = null) {
-  // La zone transparente protège désormais presque tout le champ de dalles.
-  // La mer ne recouvre que les marges latérales et les deux extrémités.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
+  // Le rivage organique avance sur les dalles périphériques. La transparence
+  // progressive laisse lire les pierres sous la pellicule turquoise.
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, TIPAZA_OCEAN_SEGMENTS, TIPAZA_OCEAN_SEGMENTS);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#4bafc1',
+    color: '#ffffff',
+    map: buildTipazaOceanColorTexture(),
     roughness: 0.055,
-    metalness: 0.045,
+    metalness: 0.025,
     envMap: environment,
-    envMapIntensity: 2.8,
-    clearcoat: 1,
-    clearcoatRoughness: 0.012,
+    envMapIntensity: 3.2,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.12,
     specularIntensity: 1,
-    specularColor: '#eaffff',
+    specularColor: '#9bdde3',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.78, 0.66),
+    normalScale: new THREE.Vector2(0.52, 0.46),
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.56,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
-    emissive: '#063d54',
-    emissiveIntensity: 0.008,
+    emissive: '#032b3b',
+    emissiveIntensity: 0.012,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  // La surface reste plane. Les petites vagues viennent de la normale animée,
-  // ce qui évite le trait parasite au bord inférieur du plateau.
-  ocean.position.set(0, 0, 0.155);
+  // Le maillage dense reçoit une vraie déformation verticale. Les vagues
+  // créent des crêtes et des creux qui accrochent la lumière au-dessus des dalles.
+  ocean.position.set(0, 0, 0.16);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
+  ocean.userData.waveAmplitude = Math.min(width, height) * 0.0042;
+  ocean.userData.waveWidth = width;
+  ocean.userData.waveHeight = height;
   ocean.receiveShadow = true;
   ocean.renderOrder = 1;
   return ocean;
@@ -473,10 +563,32 @@ function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
-    normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
+    normalMap.offset.set((time * 0.0038) % 1, (time * 0.0026) % 1);
+    // La texture de couleur reste fixe pour éviter l'effet de motif qui défile.
   }
-  // Les reflets spéculaires respirent doucement avec la lumière du soleil.
-  ocean.material.envMapIntensity = 2.55 + Math.sin(time * 0.19) * 0.42;
+  const positions = ocean.geometry.attributes.position;
+  const base = ocean.userData.basePositions;
+  const amplitude = ocean.userData.waveAmplitude || 0.018;
+  const halfWidth = Math.max(0.001, (ocean.userData.waveWidth || 1) * 0.72);
+  const halfHeight = Math.max(0.001, (ocean.userData.waveHeight || 1) * 0.72);
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = base[i * 3];
+    const y = base[i * 3 + 1];
+    // Long, crossing swells replace the short repeated ripples that looked
+    // like a moving grid over the stone tiles.
+    const swellOne = Math.sin(x * 0.72 + y * 0.19 + time * 0.52);
+    const swellTwo = Math.sin(y * 0.86 - x * 0.27 - time * 0.39 + 1.4);
+    const swellThree = Math.sin((x - y * 0.48) * 1.18 + time * 0.31 + 2.1);
+    const distance = Math.hypot(x / halfWidth, y / halfHeight);
+    const edgeStrength = THREE.MathUtils.smoothstep(distance, 0.24, 0.92);
+    const calmWaterDamping = 0.28 + edgeStrength * 0.72;
+    const displacement = (swellOne * 0.52 + swellTwo * 0.31 + swellThree * 0.17)
+      * amplitude * calmWaterDamping;
+    positions.setZ(i, base[i * 3 + 2] + displacement);
+  }
+  positions.needsUpdate = true;
+  ocean.geometry.computeVertexNormals();
+  if (ocean.material.envMap) ocean.material.envMapIntensity = 3.2;
 }
 
 export function buildTableBaseGeometry(width, height) {
@@ -508,30 +620,53 @@ export function buildTableBaseGeometry(width, height) {
   geometry.computeBoundingSphere();
   return geometry;
 }
-export function buildVikingTerrainGeometry(width, height, heightMap = null) {
-  const segmentsX = 220, segmentsY = 150;
+
+/**
+ * Relief modelé d'un plateau à partir de sa carte de hauteurs (niveaux de gris,
+ * même cadrage que la peinture). `bas`/`haut` sont les hauteurs extrêmes en
+ * fraction de la largeur de l'image : le relief suit donc le cadrage « cover ».
+ * Avec `cameraZ` (caméra fixe à la verticale), chaque sommet est ramené vers
+ * l'axe de la caméra de sorte que sa projection tombe exactement sur le pixel
+ * peint : la peinture reste calée sur le fond CSS et sur les calques animés,
+ * et le relief ne se lit que par la lumière et les ombres.
+ */
+export function buildModeledTerrainGeometry(width, height, heightMap, cover, { bas = 0, haut = 0 } = {}, cameraZ = 0) {
+  const segmentsX = 240, segmentsY = 160;
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
   const positions = geometry.attributes.position;
+  const imageWidth = width / (cover?.repeatX || 1);
   const sample = (u, v) => {
-    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.52;
-    const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
-    const y = Math.min(heightMap.height - 1, Math.max(0, Math.round((1 - v) * (heightMap.height - 1))));
-    return heightMap.data[(y * heightMap.width + x) * 4] / 255;
+    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0;
+    const fx = Math.min(1, Math.max(0, u)) * (heightMap.width - 1);
+    const fy = (1 - Math.min(1, Math.max(0, v))) * (heightMap.height - 1);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const x1 = Math.min(heightMap.width - 1, x0 + 1), y1 = Math.min(heightMap.height - 1, y0 + 1);
+    const tx = fx - x0, ty = fy - y0;
+    const at = (x, y) => heightMap.data[(y * heightMap.width + x) * 4] / 255;
+    return (at(x0, y0) * (1 - tx) + at(x1, y0) * tx) * (1 - ty) + (at(x0, y1) * (1 - tx) + at(x1, y1) * tx) * ty;
   };
   for (let i = 0; i < positions.count; i += 1) {
     const x = positions.getX(i), y = positions.getY(i);
-    const u = x / width + 0.5, v = y / height + 0.5;
-    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
-    const border = smoothstep(0.43, 0.66, edge);
-    const tone = sample(u, v);
-    const broad = Math.sin(u * 17 + Math.cos(v * 11) * 1.8) * Math.cos(v * 15 - u * 8);
-    const ridge = Math.max(0, 1 - Math.abs(broad));
-    const heightValue = border * (0.035 + Math.max(0, tone - 0.43) * 0.72 + Math.max(0, ridge - 0.56) * 0.32);
-    positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
+    const u = (cover?.offsetX ?? 0) + (x / width + 0.5) * (cover?.repeatX ?? 1);
+    const v = (cover?.offsetY ?? 0) + (y / height + 0.5) * (cover?.repeatY ?? 1);
+    const level = bas + sample(u, v) * (haut - bas);
+    const z = rimHeight(x, y, width, height) + level * imageWidth;
+    const parallax = cameraZ > 0 ? (cameraZ - z) / cameraZ : 1;
+    positions.setXYZ(i, x * parallax, y * parallax, z);
   }
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+/** Les pixels d'une carte de hauteurs chargée (canal rouge lu). */
+function readHeightMap(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth || image.width;
+  canvas.height = image.naturalHeight || image.height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0);
+  return { data: context.getImageData(0, 0, canvas.width, canvas.height).data, width: canvas.width, height: canvas.height };
 }
 
 /**
@@ -782,7 +917,7 @@ function preparePaintings(image, budget, maxTextureSize) {
     data[i + 3] = 255;
   }
   context.putImageData(pixels, 0, 0);
-  return { paint, relief, reliefPixels: { data, width: relief.width, height: relief.height }, aspect: width / height };
+  return { paint, relief, aspect: width / height };
 }
 
 /**
@@ -863,25 +998,35 @@ function disposeAbyssFormations(group) {
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
  * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS. Les Abysses ne chargent aucune peinture dans leur scène 3D.
  */
-export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
+export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl = null, coarse = false, allegement = 0, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
-  const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
-  const hasVikingTerrain = plateauId === 'village-viking';
-  const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
+  // Plateau modelé : une carte de hauteurs donne au plan son vrai volume.
+  const hasModeledTerrain = Boolean(theme.terrainModele && terrainUrl);
+  // Rien ne bouge (caméra fixe, ni poussière, ni voile, ni lampe vacillante) :
+  // une seule image suffit, sans boucle d'animation qui chaufferait l'appareil.
+  const stillScene = Boolean(theme.cameraFixe) && !theme.particles && !theme.overlay && !theme.sunOrbit
+    && theme.lights.every((lamp) => !lamp.flicker && !lamp.pulse && !lamp.orbit);
+  let modeledHeightMap = null;
+  // Ancien terrain généré des Abysses : il cachait la peinture, le relief modelé le remplace.
+  const hasTerrainRelief = plateauId === 'abysses-phosphorescentes' && !hasModeledTerrain;
+  // Le village profite du profil graphique renforcé : textures 4K et ombres fines sur PC.
+  const profilUltra = plateauId === 'village-viking';
+  // Ancien pavage 3D de Tipaza : il ne sert plus dès que le plateau a son relief modelé.
+  const hasTipazaPaving = plateauId === 'ruines-de-tipaza' && !hasModeledTerrain;
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
-  let slowSum = 0, slowFrames = 0;
+  let slowSum = 0, slowFrames = 0, lastShadow = -Infinity;
   let layout = [];
   let size = { width: 1, height: 1, aspect: 1 };
   const cleanups = [];
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
   const lights = [];
-  let key, ambient;
+  let key, ambient, vivant = null, creatures = null, largeurPeinture = 0;
 
   const stop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; previousTime = 0; };
   const dispose = () => {
@@ -893,12 +1038,14 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       part?.geometry.dispose();
       part?.material.dispose();
     }
+    vivant?.dispose();
+    creatures?.reposer();
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
-    for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
+    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
       const alreadyLost = renderer.getContext().isContextLost();
@@ -944,6 +1091,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
   const placeCamera = (t) => {
     const position = tableCameraPosition(t, calm);
+    // Plateau à caméra fixe : aucune respiration, la peinture reste immobile.
+    if (theme.cameraFixe) Object.assign(position, tableCameraPosition(0, true));
     camera.position.set(position.x, position.y + (theme.cameraTilt ?? 0), position.z);
     camera.lookAt(0, 0, 0);
   };
@@ -969,7 +1118,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       const phase = index * 1.7;
       const orbitX = spec.orbit ? Math.cos(t * spec.orbitHz * Math.PI * 2 + phase) * spec.orbit : 0;
       const orbitY = spec.orbit ? Math.sin(t * spec.orbitHz * Math.PI * 2 + phase) * spec.orbit : 0;
-      lamp.position.set((spec.x + orbitX) * (width / 2), (spec.y + orbitY) * (height / 2), spec.z);
+      // Flamme : le foyer lumineux tremble autour de la braise, sans période
+      // perceptible, et fait danser les ombres du relief alentour.
+      const jitterX = spec.jitter ? (Math.sin(t * 5.3 + phase) * 0.6 + Math.sin(t * 8.7 + phase * 2.3) * 0.4) * spec.jitter : 0;
+      const jitterY = spec.jitter ? (Math.sin(t * 6.1 + phase * 1.4) * 0.6 + Math.sin(t * 11.3 + phase * 0.7) * 0.4) * spec.jitter : 0;
+      lamp.position.set((spec.x + orbitX + jitterX) * (width / 2), (spec.y + orbitY + jitterY) * (height / 2), spec.z);
       // Bougie : somme de sinus incommensurables (jamais deux fois le même éclat).
       const flicker = spec.flicker ? (Math.sin(t * 9.1 + phase) * 0.5 + Math.sin(t * 15.7 + phase * 2) * 0.3 + Math.sin(t * 3.3 + phase * 3) * 0.2) * spec.flicker : 0;
       const pulse = spec.pulse ? Math.sin(t * spec.pulseHz * Math.PI * 2 + phase) * spec.pulse : 0;
@@ -997,6 +1150,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (disposed || failed || !renderer) return false;
     try {
       animate(elapsed);
+      vivant?.animer(elapsed, creatures?.animer(elapsed, largeurPeinture, size, calm));
+      const { shadowEvery } = budget();
+      renderer.shadowMap.autoUpdate = !shadowEvery;
+      if (shadowEvery && Math.abs(elapsed - lastShadow) >= shadowEvery) { renderer.shadowMap.needsUpdate = true; lastShadow = elapsed; }
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
@@ -1006,7 +1163,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
   };
 
-  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, ultra: hasVikingTerrain });
+  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, allegement, ultra: profilUltra });
 
   const buildParticles = () => {
     if (particles) { scene.remove(particles); particles.geometry.dispose(); particles.material.dispose(); particles = null; }
@@ -1035,10 +1192,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     camera.aspect = size.aspect;
     camera.updateProjectionMatrix();
 
-    const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
+    // Caméra fixe : pas de marge de respiration, la peinture 3D se cale pile
+    // sur le fond CSS et sur les calques animés qui le recouvrent.
+    const height = visibleHeight() * (theme.cameraFixe ? 1 : OVERSCAN), width = height * size.aspect;
+    const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
+    vivant?.mesurer?.(width / cover.repeatX, width);
+    largeurPeinture = size.width / cover.repeatX;
     table.geometry.dispose();
-    table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
-      : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
+    table.geometry = hasModeledTerrain
+      ? buildModeledTerrainGeometry(width, height, modeledHeightMap, cover, theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
+      : hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
         : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
           : buildTableGeometry(width, height);
     if (tableBase) {
@@ -1064,9 +1227,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       abyssFormations = createAbyssFormations(width, height);
       scene.add(abyssFormations);
     }
-    const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasTipazaPaving || hasModeledTerrain);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -1089,6 +1251,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     buildParticles();
     syncObjects();
+    lastShadow = -Infinity;
     render();
   };
 
@@ -1103,13 +1266,12 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       lastPaint = timestamp;
       elapsed += delta;
       if (!render()) return;
-      // Machine à la peine (< 18 images/s en moyenne) : on allège, puis on abandonne.
+      // Machine à la peine (< 18 images/s en moyenne) : on allège, sans jamais retirer le relief.
       if (slowFrames >= 90) {
         const average = slowSum / slowFrames;
         slowSum = 0; slowFrames = 0;
-        if (average > 1000 / 18) {
+        if (degraded < 2 && average > Math.max(1000 / 18, interval * 1.6)) {
           degraded += 1;
-          if (degraded > 2) { unavailable(); return; }
           resize();
         }
       }
@@ -1118,11 +1280,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   };
   const resume = () => {
     stop();
-    canvas.dataset.motion = calm ? 'still' : paused ? 'paused' : 'animated';
+    canvas.dataset.motion = calm || stillScene ? 'still' : paused ? 'paused' : 'animated';
     if (disposed || failed || !renderer || document.hidden) return;
-    if (calm) elapsed = 3;
+    if (calm || stillScene) elapsed = 3;
     render();
-    if (!disposed && !failed && !calm && !paused) raf = window.requestAnimationFrame(tick);
+    if (!disposed && !failed && !calm && !stillScene && !paused) raf = window.requestAnimationFrame(tick);
   };
   const listen = (target, name, handler, options) => {
     target.addEventListener(name, handler, options);
@@ -1132,7 +1294,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   try {
     renderer = new THREE.WebGLRenderer({
       canvas, alpha: false, antialias: !coarse,
-      powerPreference: hasVikingTerrain ? 'high-performance' : 'low-power',
+      powerPreference: profilUltra ? 'high-performance' : 'low-power',
       precision: 'highp', stencil: false, depth: true,
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1140,7 +1302,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving) {
+    if (hasModeledTerrain || theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasTipazaPaving) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
@@ -1205,7 +1367,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving;
+      table.castShadow = hasTerrainRelief || hasTipazaPaving || hasModeledTerrain;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
@@ -1227,24 +1389,51 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       imageAspect = 1.5;
       finishTable();
     } else {
-      loadImage(imageUrl).then((image) => {
+      Promise.all([loadImage(imageUrl), hasModeledTerrain ? loadImage(terrainUrl) : null]).then(([image, terrainImage]) => {
         if (disposed || failed) return;
+        if (terrainImage) modeledHeightMap = readHeightMap(terrainImage);
         const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
         imageAspect = paintings.aspect;
-        terrainHeightMap = paintings.reliefPixels;
-        const anisotropy = Math.min(hasVikingTerrain ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
+        const anisotropy = Math.min(profilUltra ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.045 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
         });
+        const { mers, navire, abysse, astrolabe, aurore, verre, souk, cour, sablier, village, erg, gourara, fosse, cimetiere, fleau, corbeaux, lice, plaine, cosmos } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        if (mers) vivant = installerMerPeinte(tableMaterial, mers, navire);
+        else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
+        else if (astrolabe) vivant = installerAstrolabeVivant(tableMaterial, astrolabe);
+        else if (aurore) vivant = installerAuroreVivante(tableMaterial, aurore);
+        else if (verre) vivant = installerVerreVivant(tableMaterial, verre);
+        else if (souk) vivant = installerSoukVivant(tableMaterial, souk);
+        else if (cour) vivant = installerCourVivante(tableMaterial, cour);
+        else if (sablier) vivant = installerSablierVivant(tableMaterial, sablier);
+        else if (village) vivant = installerVillageVivant(tableMaterial, village);
+        else if (erg) vivant = installerErgVivant(tableMaterial, erg);
+        else if (gourara) vivant = installerGouraraVivant(tableMaterial, gourara);
+        else if (fosse) vivant = installerFosseVivante(tableMaterial, fosse);
+        else if (cimetiere) vivant = installerCimetiereVivant(tableMaterial, cimetiere);
+        else if (fleau) vivant = installerFleauVivant(tableMaterial, fleau);
+        else if (corbeaux) vivant = installerCorbeauxVivants(tableMaterial, corbeaux);
+        else if (lice) vivant = installerLiceVivante(tableMaterial, lice);
+        else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
+        else if (cosmos && terrainImage) vivant = installerCosmosVivant(tableMaterial, cosmos, terrainImage);
+        if (navire) creatures = porterCreatures(host);
         finishTable();
       }).catch(unavailable);
     }
     return {
       dispose,
+      /** Mode fluide : palier d'allègement (0 à 3), appliqué sans recharger la scène. */
+      setAllegement(value) {
+        if (allegement === value || disposed || failed) return;
+        allegement = value;
+        slowSum = 0; slowFrames = 0; degraded = 0;
+        resize();
+      },
       /** Suspend la boucle (glisser de carte, vol de carte) sans libérer le contexte. */
       setPaused(value) {
         if (paused === Boolean(value) || disposed || failed) return;

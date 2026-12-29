@@ -16,7 +16,7 @@ async function cliquer(assert, element, hint) {
 }
 
 async function ouvrirConquete(assert, container) {
-  await cliquer(assert, container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'accès à Conquête depuis Jouer');
+  await cliquer(assert, container.querySelector('.rpg-accueil .rpg-menu-button--conquete'), 'accès à Conquête depuis Jouer');
   assert.ok(container.querySelector('.rpg-atlas'), 'la carte de Conquête est montée');
   assert.ok(container.querySelector('[data-conquete-chronique]'), 'la chronique est intégrée à cet écran');
   assert.equal(container.querySelector('.rpg-narrative'), null, 'aucun lecteur autonome de l’ancienne campagne n’est ouvert');
@@ -61,8 +61,8 @@ export async function checkRpgStoryNarrative(assert) {
     const lecteur = document.body.querySelector('[data-conquete-lecture]');
     assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
       'la scène disponible s’ouvre en plein écran');
-    assert.ok(lecteur?.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
-      'l’ouverture est illustrée par la première peinture narrative');
+    assert.ok(lecteur?.querySelector('.rpg-visuel__paysage')?.getAttribute('src')?.includes('cards/landscape/'),
+      'la scène montre l’illustration 16:9 de sa créature');
     await terminerEcriture(assert, lecteur);
     await cliquer(assert, lecteur?.querySelector('[data-conquete-sauvegarder]'), 'validation de la lecture');
 

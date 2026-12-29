@@ -10,8 +10,7 @@ const lire = (fichier) => readFileSync(new URL(fichier, import.meta.url), 'utf8'
 
 test('Conquête : la carte est responsive, tactile et indépendante du moteur de combat', () => {
   const css = lire('../src/games/rpg-conquete-carte.css');
-  assert.match(css, /\.rpg-atlas-fiche\s*\{[^}]*position: absolute/);
-  assert.match(css, /\.rpg-atlas-fiche\s*\{[^}]*transform: translateX\(calc\(-50%/);
+  assert.match(css, /\.rpg-atlas__monde\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--atlas-fiche\)/);
   assert.match(css, /touch-action: none/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /\.rpg-atlas__viewport:focus-visible/);
@@ -88,7 +87,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
     const tourAffichee = (container) => container
       .querySelector('.rpg-atlas-fiche__jouer')?.getAttribute('data-tour') ?? null;
     const allerConquete = (container) => cliquer(
-      boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'),
+      boutonTexte(container, '.rpg-accueil .rpg-menu-button--conquete', 'Conquête'),
       'carte Conquête',
     );
     const monterSession = async (container) => {
@@ -119,10 +118,10 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
       await cliquer(container.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS.at(-1).id}"]`));
       assert.equal(tourAffichee(container), RPG_STORY_TOURS.at(-1).id);
       assert.equal(container.querySelector('.rpg-atlas-fiche__jouer').disabled, true);
-      assert.ok(container.querySelector('.rpg-atlas-fiche__verrou'));
+      assert.ok(container.querySelector('.rpg-atlas-fiche [data-objet-requis]'));
       assert.equal(JSON.stringify(window.localStorage), sauvegardeAvant, 'consulter un lieu ne modifie aucune sauvegarde');
       await cliquer(container.querySelector('[aria-label="Zoomer la carte"]'));
-      assert.match(container.querySelector('.rpg-atlas__zoom output').textContent, /120/);
+      assert.ok(container.querySelector('[aria-label="Voir toute la carte"]'), 'le zoom propose le retour au monde entier');
       await cliquer(container.querySelector('[aria-label="Afficher la liste des tours"]'));
       assert.equal(container.querySelector('.rpg-atlas__viewport').hidden, false, 'la liste flotte au-dessus du terrain plein écran');
       assert.equal(container.querySelectorAll('.rpg-atlas__liste button').length, RPG_STORY_TOURS.length);

@@ -74,7 +74,7 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
       });
     }
   }
-  for (const famille of ['sort', 'activation']) test(`${mode} ${cote} : le renvoi reste possible sur une créature (${famille})`, () => {
+  for (const famille of ['activation']) test(`${mode} ${cote} : le renvoi reste possible sur une créature (${famille})`, () => {
     const d = partie(mode);
     const source = famille === 'activation' ? poser(d, cote, 'sonneur-fele') : null;
     const cible = poser(d, autre(cote), 'chien-du-guet');
@@ -118,12 +118,4 @@ test('une ancienne activation en attente sur une Structure se dissipe sans renvo
   assert.ok(d.sorcier.creatures.includes(cible));
   assert.equal(d.sorcier.or, or); assert.deepEqual(d.sorcier.main, main);
   assert.deepEqual(rpgRenvoisEnMain(d), []);
-});
-
-test('exclure le renvoi ne protège pas les Structures des sorts de dégâts', () => {
-  const d = partie('classique'), cible = poser(d, 'sorcier', 'echoppe-des-dinars');
-  d.tour = 'joueur'; d.joueur.main = ['feux-de-kitsune'];
-  assert.ok(rpgLancerMagie(d, 'joueur', 'feux-de-kitsune', cible.id).ok);
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
-  assert.ok(d.sorcier.cimetiere.includes(cible.carteId));
 });

@@ -32,7 +32,7 @@ console.log('1. La route passe par l’écran d’entrée');
 const routeur = lire('src/main.jsx');
 assert.match(
   routeur,
-  /<Route path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,140}?><RpgEntryChoice variantesPlateaux \/><\/Suspense><\/GameLoadBoundary><\/SessionSablier><\/RpgConnexionRequise>\} \/>/,
+  /<Route path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise invite><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,140}?><RpgEntryChoice variantesPlateaux \/><\/Suspense><\/GameLoadBoundary><\/SessionSablier><\/RpgConnexionRequise>\} \/>/,
   'la route du Sablier ne monte plus RpgEntryChoice sous GameLoadBoundary',
 );
 assert.match(routeur, /const RpgEntryChoice = lazy\(\(\) => import\('\.\/games\/RpgEntryChoice'\)\);/,

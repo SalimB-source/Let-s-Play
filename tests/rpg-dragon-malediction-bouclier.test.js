@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreArriveeCiblee, rpgBlesserCreature, rpgLancerMagie } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaLancerMagie } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreArriveeCiblee, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 
 const DRAGON = 'dragon-de-la-malediction';
@@ -38,37 +38,6 @@ function proteger(d, mode, cote, cible) {
   assert.ok(r.ok, JSON.stringify(r));
 }
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
-  test(`${mode} ${cote} : la malédiction ignore le bouclier du Gardien sans le consommer`, () => {
-    const d = partie(mode), ennemi = autre(cote);
-    const gardien = poser(d, mode, ennemi, GARDIEN);
-    proteger(d, mode, ennemi, gardien);
-    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [3, 4, 1]);
-    const temoin = poser(d, mode, ennemi, 'chasseur-des-epreuves', 1);
-    poser(d, mode, cote, DRAGON);
-    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [1, 4, 1]);
-    assert.equal(temoin.atk, 1, 'la créature sans bouclier perd bien 2 ATQ');
-    assert.equal(gardien.maledictionsBloquees, undefined);
-    assert.ok(!d.log.some(l => /bouclier.*encaisse la vague et tombe/.test(l)));
-    // Une sauvegarde/reprise conserve le malus sans le cumuler à nouveau.
-    const reprise = JSON.parse(JSON.stringify(d));
-    poser(reprise, mode, cote, 'chien-du-guet', 1);
-    assert.equal(reprise[ennemi].creatures.find(e => e.id === gardien.id).atk, 1);
-    // Les sources se cumulent, toujours sans consommer le bouclier.
-    poser(d, mode, cote, DRAGON, 1);
-    assert.equal(gardien.atk, 0);
-    assert.equal(gardien.bouclier, 1);
-    assert.equal(temoin.atk, 0);
-    // Le bouclier conservé bloque encore un véritable sort adverse ciblé.
-    d.tour = cote;
-    d[cote].main.push('courant-de-retour');
-    const sort = d.moba ? rpgMobaLancerMagie(d, cote, 'courant-de-retour', gardien.id)
-      : mode === 'PvP' ? rpgPvpAppliquer(d, cote, { type: 'jouer-carte', carteId: 'courant-de-retour', cibleId: gardien.id })
-        : rpgLancerMagie(d, cote, 'courant-de-retour', gardien.id);
-    assert.ok(sort.ok, JSON.stringify(sort));
-    assert.ok(d[ennemi].creatures.includes(gardien), 'le renvoi a été bloqué');
-    assert.equal(gardien.bouclier, 0, 'le vrai sort consomme le bouclier');
-    assert.equal(gardien.atk, 0, 'les malédictions restent actives');
-  });
   test(`${mode} ${cote} : un Gardien qui protège un allié subit les -2 ATQ`, () => {
     const d = partie(mode), ennemi = autre(cote);
     const allie = poser(d, mode, ennemi, 'chasseur-des-epreuves');

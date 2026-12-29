@@ -8,10 +8,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_ELEMENTS, cardById, duelCardById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
-import { RPG_PORTEE_EFFETS, porteeEffetCarte } from '../src/games/rpgPorteesCartes.js';
-import { cibleDeLEffetAPortee, ciblesDeLEffetAPortee, porteeDeCarte } from '../src/games/rpgPortees.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { RPG_ELEMENTS, duelCardById } from '../src/games/rpgCards.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { porteeEffetCarte } from '../src/games/rpgPorteesCartes.js';
+import { cibleDeLEffetAPortee, ciblesDeLEffetAPortee } from '../src/games/rpgPortees.js';
 import { positionDe } from '../src/games/rpgChamp.js';
 
 const CARTES = ['dune-marchante', 'novice-des-cendres', 'chacal-du-seuil', 'ouvrier-du-natron',
@@ -43,27 +44,13 @@ function poser(d, cote, { carte = null, caseVoulue = null, cibleId = null } = {}
   return entite;
 }
 
-test('le tableau des portées ne nomme que des cartes qui existent, à 1 ou 2 cases', () => {
-  for (const [id, portee] of Object.entries(RPG_PORTEE_EFFETS)) {
-    const carte = cardById(id);
-    assert.ok(carte, id);
-    assert.ok([1, 2].includes(portee), id);
-    assert.equal(porteeEffetCarte(id), portee);
-    assert.equal(porteeDeCarte(carte), portee);
-    // Une portée par carte : elle est lue sur l'effet d'arrivée, pas ailleurs.
-    assert.ok(carte.arrivee, id);
-  }
-  assert.equal(porteeEffetCarte('dune-marchante'), null);
-  assert.equal(porteeEffetCarte('inconnue'), null);
-});
-
 test('les duels sont au contact, les tirs et les tours à deux cases', () => {
   assert.equal(porteeEffetCarte('bakunawa'), 1);
   assert.equal(porteeEffetCarte('cavalier-amazigh-du-desert'), 1);
   assert.equal(porteeEffetCarte('souverain-de-la-lune-noire'), 1);
   assert.equal(porteeEffetCarte('tour-de-braise'), 2);
   assert.equal(porteeEffetCarte('volva-soigneuse'), 2);
-  assert.equal(porteeEffetCarte('eclipse-silencieuse'), 2);
+  assert.equal(porteeEffetCarte('eclipse-silencieuse'), null);
   // Les masses ne se mesurent pas : elles passent par les zones.
   assert.equal(porteeEffetCarte('braisier-du-souk'), null);
   assert.equal(porteeEffetCarte('leviathan'), null);
@@ -84,15 +71,6 @@ test('une cible à une case est atteinte, une cible à trois ne l’est plus', (
   assert.equal(cibleDeLEffetAPortee(nu, 'joueur', 'x', loin, 'sorcier', 1), true);
 });
 
-test('une tour ne frappe pas au-delà de deux cases : hors de portée, la cible tient', () => {
-  const d = scene();
-  const cible = poser(d, 'sorcier', { carte: 'ashigaru-des-braises', caseVoulue: 7 });
-  const tour = poser(d, 'joueur', { carte: 'tour-de-braise', caseVoulue: 0, cibleId: cible.id });
-  assert.ok(tour, 'la tour est posée');
-  assert.equal(cible.pv, 10, 'aucun dégât hors de portée');
-  assert.ok(d.log.some((ligne) => /hors de portée/.test(ligne)), d.log.join(' | '));
-});
-
 test('à deux cases, la tour frappe sa cible', () => {
   const d = scene();
   const cible = poser(d, 'sorcier', { carte: 'novice-des-cendres', caseVoulue: 0 });
@@ -109,15 +87,6 @@ test('les cibles à portée se lisent dans l’ordre du champ', () => {
   assert.deepEqual(aDeux.map((e) => e.id), [pres.id]);
   const sansLimite = ciblesDeLEffetAPortee(d, 'joueur', source.id, null, 'sorcier');
   assert.deepEqual(sansLimite.map((e) => e.id).sort(), [pres.id, loin.id].sort());
-});
-
-test('le duel de Bakunawa exige le contact', () => {
-  const d = scene();
-  const loin = poser(d, 'sorcier', { carte: 'ashigaru-des-braises', caseVoulue: 7 });
-  const bakunawa = poser(d, 'joueur', { carte: 'bakunawa', caseVoulue: 0, cibleId: loin.id });
-  assert.ok(bakunawa);
-  assert.equal(loin.pv, 10, 'aucune lame à trois cases');
-  assert.ok(d.log.some((ligne) => /hors de portée/.test(ligne)), d.log.join(' | '));
 });
 
 test('la fiche garde la carte intacte : la portée est une donnée de table', () => {

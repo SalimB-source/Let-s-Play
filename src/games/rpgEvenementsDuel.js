@@ -44,7 +44,7 @@
  */
 
 import { cardById, cardColors } from './rpgCards.js';
-import { crediterCredits, creditsDeVictoire, reclamerButinTour } from './rpgCredits.js';
+import { crediterCredits, creditsDeVictoire, encaisserEtageSemaine, reclamerButinTour } from './rpgCredits.js';
 import { cachetDeLaSemaineDisponible, cachetDisponible, progresserQuete, quetesAReclamer } from './rpgQuetes.js';
 import { XP, gagnerXp } from './rpgProfil.js';
 
@@ -174,7 +174,7 @@ export function statsDeLEvenement(evenement) {
   if (normalise.mode === 'histoire' || normalise.mode === 'tours') {
     return normalise.premiere ? { duelsGagnes: 1, etagesPremiers: 1 } : { duelsGagnes: 1, etagesRejoues: 1 };
   }
-  return normalise.mode === 'libre' ? { duelsGagnes: 1 } : null;
+  return normalise.mode === 'libre' || normalise.mode === 'semaine' ? { duelsGagnes: 1 } : null;
 }
 
 /**
@@ -220,6 +220,14 @@ export function appliquerEvenementDuel({ bourse = null, quetes = null, profil = 
       butin = reclamation.gain;
     }
   }
+  // La Tour de la semaine se paie d'un bloc : le portefeuille dit lui-même si
+  // c'est la première victoire de la semaine sur cet étage, et verse le butin.
+  const semaine = normalise.type === 'duel-gagne' && normalise.mode === 'semaine'
+    ? encaisserEtageSemaine(bourse, normalise.etageId) : null;
+  if (semaine?.ok) {
+    encaisse = semaine;
+    butin = semaine.butin;
+  }
   const quetesMaj = progresserQuete(quetes, normalise);
 
   // L'XP du geste, plus celui de la tour **seulement si** le butin a été versé :
@@ -227,7 +235,10 @@ export function appliquerEvenementDuel({ bourse = null, quetes = null, profil = 
   // rejouée ne remonte ni le solde ni la barre.
   let xp = xpDeLEvenement(normalise);
   let stats = statsDeLEvenement(normalise);
-  if (butin) {
+  if (semaine?.ok) {
+    // Ni étage ni tour de Conquête : les compteurs du profil n'en savent rien.
+    xp = xpDeVictoire({ mode: 'tours', premiere: semaine.premiere }) + (butin ? XP.tourTerminee : 0);
+  } else if (butin) {
     xp += XP.tourTerminee;
     // Le compteur suit le butin : une tour **payée** est une tour terminée, et
     // une tour déjà payée ne remonte pas plus la carte de profil que le solde.
@@ -242,6 +253,7 @@ export function appliquerEvenementDuel({ bourse = null, quetes = null, profil = 
     profil: profilMaj,
     gain: encaisse.gain,
     butin,
+    premiere: semaine ? semaine.premiere : normalise.premiere === true,
     xp: palier ? palier.xpGagne : 0,
     niveaux: palier ? palier.niveauxGagnes : 0,
     evenement: normalise,

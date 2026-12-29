@@ -4,7 +4,7 @@
    La souris et le mulligan conservent leur disposition actuelle. */
 @media (hover: none), (pointer: coarse) {
   .rpg-battle--touch, .moba {
-    --rpg-main-largeur: clamp(72px, min(23vw, 24dvh), 108px);
+    --rpg-main-largeur: clamp(72px, min(20vw, 20dvh), 92px);
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
@@ -13,6 +13,9 @@
   .rpg-battle--touch .card-table > .rpg-hand-dock,
   .moba .moba__hand {
     overflow: visible;
+    /* La carte jouée vole en position fixe depuis la main : un dock « contain »
+       deviendrait son repère et la ferait partir sous l'écran. */
+    contain: none;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table .rpg-hand-dock .rpg-hand,
   .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) {
@@ -64,8 +67,10 @@
     min-height: 0;
     pointer-events: auto;
   }
-  /* Ne jamais réintégrer le clone de vol dans la rangée de la main. */
-  .rpg-battle--touch .rpg-hand-dock .rpg-hand > .rpg-hand__card.rpg-card-flight {
+  /* Ne jamais réintégrer le clone de vol dans la rangée de la main : la scène
+     figure dans le sélecteur, sinon la rangée ci-dessus le garde en `relative`
+     et il se pose à côté de sa case. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand > .rpg-hand__card.rpg-card-flight {
     position: fixed;
     flex: none;
     margin: 0;
@@ -77,5 +82,5 @@
   .moba .moba__hand .moba__hand-item:has(.is-selected) { z-index: 8; translate: 0 -18px; }
 }
 @media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
-  .rpg-battle--touch, .moba { --rpg-main-largeur: clamp(64px, min(14vw, 23dvh), 96px); }
+  .rpg-battle--touch, .moba { --rpg-main-largeur: clamp(56px, min(12vw, 19dvh), 80px); }
 }

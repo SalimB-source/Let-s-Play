@@ -83,7 +83,7 @@ const pad = (value) => String(value).padStart(2, '0');
 // verrouillé, et les lecteurs vidéo de la page mis en pause à l'ouverture
 // (règle « une seule vidéo à la fois »). S'y ajoutent la navigation au clavier
 // (flèches, Début / Fin) et le balayage au doigt sur téléphone.
-export default function ArticleGallery({ label, meta, kind = 'captures', layout, items = [], credit, creditSources = [] }) {
+export default function ArticleGallery({ label, meta, kind = 'captures', layout, items = [], credit, creditSources = [], renderInline }) {
   // Libellés d'interface (en-tête, visionneuse, commandes) traduits : les
   // légendes et crédits, eux, sont des DONNÉES éditoriales et restent tels quels.
   const { t: ui } = useLanguage();
@@ -158,49 +158,46 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
   const layoutClass = layout === 'portrait' ? ' article-gallery-portrait'
     : layout === 'columns' ? ' article-gallery-columns' : '';
 
-  return (
-    <figure className={`article-gallery${layoutClass}`}>
-      <div className="section-label">
-        <span><b>{headingWord}</b> / {label}</span>
-        {meta ? <span>{meta}</span> : null}
-      </div>
-      <div className="article-gallery-grid">
-        {items.map((item, i) => (
-          <figure className="article-gallery-item" key={i}>
-            <button
-              type="button"
-              className="article-gallery-open"
-              onClick={openAt(i)}
-              aria-haspopup="dialog"
-              aria-label={fill(text('zoom', 'Agrandir le visuel {n} sur {total} : {alt}'), { n: i + 1, total, alt: item.alt })}
-            >
-              <GalleryImage item={item} alt={item.alt} loading="lazy" decoding="async" />
-              <span className="article-gallery-zoom" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" width="15" height="15">
-                  <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4 21 21M10.5 7.8v5.4M7.8 10.5h5.4" />
-                </svg>
-              </span>
-            </button>
-            {item.caption ? <figcaption>{item.caption}</figcaption> : null}
-          </figure>
-        ))}
-      </div>
-      {credit || officialCreditSources.length ? (
-        <figcaption className="article-gallery-credit">
-          {credit}
-          {officialCreditSources.length ? (
-            <span className="article-gallery-sources">
-              {' '}{text('creditSources', 'Sources des visuels :')} {officialCreditSources.map((source, index) => (
-                <React.Fragment key={source.href}>
-                  {index ? ', ' : ''}<a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>
-                </React.Fragment>
-              ))}.
-            </span>
-          ) : null}
-        </figcaption>
-      ) : null}
+  const picture = (i) => {
+    const item = items[i];
+    if (!item) return null;
+    return (
+      <figure className="article-gallery-item" key={i}>
+        <button
+          type="button"
+          className="article-gallery-open"
+          onClick={openAt(i)}
+          aria-haspopup="dialog"
+          aria-label={fill(text('zoom', 'Agrandir le visuel {n} sur {total} : {alt}'), { n: i + 1, total, alt: item.alt })}
+        >
+          <GalleryImage item={item} alt={item.alt} loading="lazy" decoding="async" />
+          <span className="article-gallery-zoom" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" width="15" height="15">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4 21 21M10.5 7.8v5.4M7.8 10.5h5.4" />
+            </svg>
+          </span>
+        </button>
+        {item.caption ? <figcaption>{item.caption}</figcaption> : null}
+      </figure>
+    );
+  };
 
-      {isOpen && typeof document !== 'undefined' && createPortal(
+  const creditLine = credit || officialCreditSources.length ? (
+    <figcaption className="article-gallery-credit">
+      {credit}
+      {officialCreditSources.length ? (
+        <span className="article-gallery-sources">
+          {' '}{text('creditSources', 'Sources des visuels :')} {officialCreditSources.map((source, index) => (
+            <React.Fragment key={source.href}>
+              {index ? ', ' : ''}<a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>
+            </React.Fragment>
+          ))}.
+        </span>
+      ) : null}
+    </figcaption>
+  ) : null;
+
+  const viewer = isOpen && typeof document !== 'undefined' && createPortal(
         <div
           className="article-lightbox"
           role="dialog"
@@ -240,7 +237,30 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
           </div>
         </div>,
         document.body,
-      )}
+      );
+
+  // Les reviews placent chaque image au fil de la lecture, sans créer trois
+  // visionneuses indépendantes : les flèches et le compteur couvrent toujours
+  // l'ensemble des visuels et le focus revient au bouton qui a ouvert l'image.
+  if (renderInline) {
+    const inlineItem = (i) => (
+      <figure className="article-gallery article-gallery-inline" key={i}>
+        <div className="article-gallery-grid">{picture(i)}</div>
+        {i === 0 ? creditLine : null}
+      </figure>
+    );
+    return <>{renderInline(inlineItem, total)}{viewer}</>;
+  }
+
+  return (
+    <figure className={`article-gallery${layoutClass}`}>
+      <div className="section-label">
+        <span><b>{headingWord}</b> / {label}</span>
+        {meta ? <span>{meta}</span> : null}
+      </div>
+      <div className="article-gallery-grid">{items.map((_, i) => picture(i))}</div>
+      {creditLine}
+      {viewer}
     </figure>
   );
 }

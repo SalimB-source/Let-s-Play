@@ -36,7 +36,6 @@ import { composerDeck } from '../src/games/rpgDeckComposer.js';
 import { comparerCartesParPuissance, puissanceCarte, rangRarete } from '../src/games/rpgCardPower.js';
 import { RPG_STORY_DECKS as DECKS_HISTOIRE_JOUES } from '../src/games/rpgStoryTours.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
-import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 
 // Les recettes restent un moteur testable, mais ne sont plus les listes
 // préconstruites jouées. Vérifier leurs invariants sur leurs propres sorties,
@@ -60,19 +59,6 @@ const RPG_STORY_DECKS = {
 const RECETTES = { ...RPG_RECETTES_DECKS, ...RPG_RECETTES_HISTOIRE };
 
 const carteParId = new Map(RPG_DUEL_CARDS.map((carte) => [carte.id, carte]));
-
-/** Les couleurs admises dans une liste : celles du vivier (`identite`), plus
- *  celles des cartes posées d'office par la **signature** — Le Brûlot, seule
- *  flamme (Braise) des Lettres de Marque, entre par elle et non par le
- *  remplissage. Ces exceptions restent bornées aux cartes de la signature. */
-function couleursAdmises(recette) {
-  const admises = new Set(recette.identite);
-  for (const entree of recette.signature) {
-    const id = Array.isArray(entree) ? entree[0] : entree;
-    for (const couleur of cardColors(id)) admises.add(couleur);
-  }
-  return admises;
-}
 
 /** Les cartes d'une liste, au nombre d'exemplaires près : `Map(id → n)`. */
 function compter(liste) {
@@ -101,10 +87,10 @@ test('les decks joués et les recettes anciennes restent distincts', () => {
 
 // ── 1. Les recettes historiques restent composables ────────────────────────
 
-test('chaque recette somme 30 cartes sans terrain et désigne un quota cohérent', () => {
+test('chaque recette somme 20 cartes sans terrain et désigne un quota cohérent', () => {
   for (const [deckId, recette] of Object.entries(RECETTES)) {
     const terrains = recette.terrains.reduce((somme, [, nombre]) => somme + nombre, 0);
-    assert.equal(terrains + recette.creatures + recette.magies + (recette.armes ?? 0), 30,
+    assert.equal(terrains + recette.creatures + recette.magies + (recette.armes ?? 0), 20,
       `${deckId} : créatures + magies + armes doivent faire 30`);
     assert.equal(terrains, 0, `${deckId} : aucun terrain`);
     assert.ok(recette.identite.length >= 1, `${deckId} : une identité chromatique`);
@@ -225,27 +211,6 @@ test('les meilleures cartes sont prises à leur maximum légal', () => {
 
 // ── 3. Les invariants du jeu ────────────────────────────────────────────────
 
-test('les boîtiers du catalogue restent valides, illustrés et fidèles à leur couleur', () => {
-  for (const deck of RPG_DECKS_ARCHETYPES) {
-    const validation = rpgValiderDeck(deck.cardIds);
-    assert.equal(validation.ok, true, `${deck.name} : ${validation.raison}`);
-    assert.equal(deck.cardIds.length, 30);
-    const recette = RPG_RECETTES_DECKS[deck.id];
-    assert.equal(validation.terrains, recette.terrains.reduce((somme, [, n]) => somme + n, 0),
-      `${deck.name} : les terrains de la recette`);
-    const admises = couleursAdmises(recette);
-    for (const id of new Set(deck.cardIds)) {
-      const carte = cardById(id);
-      const couleurs = cardColors(carte);
-      assert.ok(couleurs.every((couleur) => admises.has(couleur)),
-        `${deck.name} : ${id} sort de l’identité ${recette.identite.join(' + ')}`);
-      assert.equal(cardColors(carte).length > 0, true, `${deck.name} : ${id} a une couleur`);
-    }
-    assert.ok(deck.cardIds.some((id) => (cardById(id).art ?? id) === deck.boxArt),
-      `${deck.name} : le boîtier montre une carte du deck`);
-  }
-});
-
 test('chaque deck de départ mélange les quatre raretés et respecte son plafond de mythiques', () => {
   for (const deck of RPG_DECKS_ARCHETYPES) {
     const recette = RPG_RECETTES_DECKS[deck.id];
@@ -278,43 +243,6 @@ test('chaque deck de départ mélange les quatre raretés et respecte son plafon
       && cardColors(candidate).every((couleur) => recette.identite.includes(couleur)))) {
       if (mythiquesDuDeck.has(carte.id)) continue;
       assert.equal(comptes.has(carte.id), false, `${deck.name} : ${carte.id} reste hors du deck de départ`);
-    }
-  }
-});
-
-test('les cartes rares et mythiques qui restent hors des starters sont réservées au Souk', () => {
-  for (const carte of RPG_DUEL_CARDS.filter((candidate) => ['rare', 'mythique'].includes(candidate.rarity))) {
-    assert.equal(COLLECTION_DEPART.includes(carte.id), false, `${carte.id} n’est pas dans la dotation gratuite`);
-    assert.ok(carteReveleePar(carte.id), `${carte.id} est révélée puis ouvrable dans un booster`);
-  }
-});
-
-test('les paquets de la campagne tiennent les plafonds de la rampe', () => {
-  for (const [deckId, recette] of Object.entries(RPG_RECETTES_HISTOIRE)) {
-    const liste = RPG_STORY_DECKS[deckId];
-    const validation = rpgValiderDeck(liste);
-    assert.equal(validation.ok, true, `${deckId} : ${validation.raison}`);
-    const comptes = compter(liste);
-    const parSeau = { creature: [], magie: [], arme: [] };
-    for (const id of comptes.keys()) {
-      const carte = carteParId.get(id);
-      if (carte.kind === 'terrain') continue;
-      parSeau[carte.kind === 'magie' ? 'magie' : carte.kind === 'arme' ? 'arme' : 'creature'].push(carte);
-    }
-    for (const [seau, cartes] of Object.entries(parSeau)) {
-      const mythiques = cartes.filter((carte) => carte.rarity === 'mythique').length;
-      const rares = cartes.filter((carte) => carte.rarity === 'rare').length;
-      assert.ok(mythiques <= (recette.mythiquesMax ?? Infinity),
-        `${deckId} : ${mythiques} mythiques (${seau}) pour un plafond de ${recette.mythiquesMax}`);
-      assert.ok(rares <= (recette.raresMax ?? Infinity),
-        `${deckId} : ${rares} rares (${seau}) pour un plafond de ${recette.raresMax}`);
-    }
-    // L'identité chromatique de la recette, la signature mise à part.
-    const admises = couleursAdmises(recette);
-    for (const id of new Set(liste)) {
-      const couleurs = cardColors(cardById(id));
-      assert.ok(couleurs.every((couleur) => admises.has(couleur)),
-        `${deckId} : ${id} sort de l’identité de sa recette`);
     }
   }
 });

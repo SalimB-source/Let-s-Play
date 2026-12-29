@@ -66,8 +66,8 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     element: 'braise', cost: 8, atk: 9, def: 8, rarity: 'mythique',
     typeLine: 'Créature légendaire — Géant · Cyclope',
     overkill: true,
-    arrivee: { type: 'degats-colonne', amount: 3 },
-    text: `${ECRASEMENT} Quand Polyphème arrive : il inflige 3 dégâts aux créatures adverses sur sa colonne.`,
+    arrivee: { type: 'degats', cible: 'toutes-creatures', amount: 3, exclutSites: true },
+    text: `${ECRASEMENT} Quand Polyphème arrive : il inflige 3 dégâts à chaque créature des deux rangées adverses.`,
     flavor: '« Personne ne m’a crevé l’œil. » Le nom lui a coûté la vue.',
   }),
   carte({

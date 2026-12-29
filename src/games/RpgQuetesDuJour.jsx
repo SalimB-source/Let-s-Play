@@ -53,7 +53,7 @@ function LigneQuete({ id, etatQuetes, onReclamer, onRemplacer, peutRemplacer, on
   const palierLibelle = PALIERS[quete.palier] ?? quete.palier;
   const reclamer = () => {
     const gagne = onReclamer?.(id);
-    onPlaySfx?.(gagne ? 'bell' : 'erreur');
+    onPlaySfx?.(gagne ? 'select' : 'erreur');
   };
   // On ne propose le changement que sur une quête encore en cours : ni sur un
   // coffre déjà ouvert (la récompense est payée), ni sur un coffre prêt (on ne
@@ -108,6 +108,7 @@ function LigneQuete({ id, etatQuetes, onReclamer, onRemplacer, peutRemplacer, on
           etat={reclamee ? 'ouvert' : terminee ? 'pret' : 'encours'}
           montant={quete.recompense}
           gain="droite"
+          progres={pourcent}
           onClick={terminee && !reclamee ? reclamer : null}
           title={
             reclamee
@@ -131,7 +132,7 @@ function LigneQuete({ id, etatQuetes, onReclamer, onRemplacer, peutRemplacer, on
         {reclamee ? (
           <p className="rpg-quests-jour__pris" data-jouer-pris>Coffre ouvert</p>
         ) : terminee ? (
-          <p className="rpg-quests-jour__ouvre">Ouvrez le coffre&nbsp;!</p>
+          <button type="button" className="rpg-quests-jour__ouvre" onClick={reclamer} aria-label={`Ouvrir le coffre de « ${quete.titre} »`}>Ouvrir&nbsp;!</button>
         ) : (
           <span className="rpg-quests-jour__encore sr-only" data-jouer-reste={reste}>
             {reste === 1 ? 'Encore 1.' : `Encore ${reste}.`}
@@ -205,7 +206,7 @@ export default function RpgQuetesDuJour({
             />
             <button type="button" className="rpg-quests-jour__jalon-bouton"
               disabled={!cachetPret} data-jouer-cachet-reclamer={cachetPret ? true : undefined}
-              onClick={() => { const gagne = onReclamerCachet?.(); onPlaySfx?.(gagne ? 'victoire' : 'erreur'); }}>
+              onClick={() => { const gagne = onReclamerCachet?.(); onPlaySfx?.(gagne ? 'select' : 'erreur'); }}>
               Cycle · {cachetPris ? 'encaissé' : cachetPret ? 'Réclamer' : `${prises}/${liste.length}`} · +{GAINS.cachetDuCycle} <RpgCreditIcon />
             </button>
             {bonusPaquets && <small className="rpg-quests-jour__bonus">+ 1 booster offert</small>}
@@ -232,7 +233,7 @@ export default function RpgQuetesDuJour({
 
             <button type="button" className="rpg-quests-jour__jalon-bouton"
               disabled={!semainePrete} data-jouer-semaine-reclamer={semainePrete ? true : undefined}
-              onClick={() => { const gagne = onReclamerSemaine?.(); onPlaySfx?.(gagne ? 'victoire' : 'erreur'); }}>
+              onClick={() => { const gagne = onReclamerSemaine?.(); onPlaySfx?.(gagne ? 'select' : 'erreur'); }}>
               Semaine · {semainePrise ? 'encaissée' : semainePrete ? 'Réclamer' : `${joursRestants} j`} · +{GAINS.cachetDeLaSemaine} <RpgCreditIcon />
             </button>
             {bonusPaquets && <small className="rpg-quests-jour__bonus">+ 2 boosters offerts</small>}

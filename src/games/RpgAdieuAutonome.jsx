@@ -9,7 +9,7 @@ const PARTICULES = [[12, 34, -24, 75], [30, 55, -12, 65], [48, 25, -4, 80], [65,
 // Repli du plateau Conquête autonome, lorsque le rendu partagé n'est pas fourni.
 export function RpgAdieuAutonome({ effet, onTermine, effetNefaste = null }) {
   const carte = cardById(effet.cardId);
-  return <span className="rpg-adieu-autonome" aria-hidden="true"
+  return <span className={`rpg-adieu-autonome${effet.mortElement ? ' is-mort-elementaire' : ''}`} aria-hidden="true"
     onAnimationEnd={(event) => { if (event.target === event.currentTarget && !event.pseudoElement) onTermine?.(effet.effectId); }}>
     <img src={cardArt(effet.cardId)} alt="" />
     <RpgEffetNefaste token={effetNefaste} />

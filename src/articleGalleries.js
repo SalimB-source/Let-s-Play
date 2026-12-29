@@ -23,8 +23,42 @@
 
 import { youTubeFrameUrl, youTubeFrameSources } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
+import { archiveReviewGalleries } from './reviews/archiveGalleries';
 
 export const articleGalleries = {
+  ...archiveReviewGalleries,
+  // Images promotionnelles de Rockstar, distinctes des observations de Chaft.
+  'reviews/gta-6-technique': {
+    layout: 'columns',
+    label: 'GRAND THEFT AUTO VI',
+    meta: 'ROCKSTAR GAMES · CAPTURES OFFICIELLES',
+    items: [
+      { src: 'screenshots/gta-6-technique/vice-city.webp', alt: 'Vue de Vice City : bâtiments, palmiers et terrain de basket, avec la baie à l’arrière-plan.', caption: '01 / Panorama de Vice City' },
+      { src: 'screenshots/gta-6-technique/port-gellhorn.webp', alt: 'Le panneau lumineux du Starlet Motel et son parking au crépuscule, à Port Gellhorn.', caption: '02 / Le Starlet Motel à Port Gellhorn' },
+      { src: 'screenshots/gta-6-technique/leonida-keys.webp', alt: 'Dans les Leonida Keys, une femme sur un scooter de mobilité passe près d’un iguane, de piétons et d’un bus.', caption: '03 / Une rue des Leonida Keys' },
+      { src: 'screenshots/gta-6-technique/grassrivers.webp', alt: 'Un bateau passe devant des bâtiments sur pilotis dans les Grassrivers.', caption: '04 / Les Grassrivers au bord de l’eau' },
+      { src: 'screenshots/gta-6-technique/vice-city-habitants.webp', alt: 'Deux habitants posent face à l’objectif dans une rue de Vice City.', caption: '05 / Visages de Vice City' },
+      { src: 'screenshots/gta-6-technique/ambrosia.webp', alt: 'Un groupe de motards traverse la rue principale d’Ambrosia.', caption: '06 / Motards à Ambrosia' },
+      { src: 'screenshots/gta-6-technique/mount-kalaga.webp', alt: 'Des pilotes à moto tout-terrain devant des silos dans le parc national de Mount Kalaga.', caption: '07 / Tout-terrain à Mount Kalaga' },
+      { src: 'screenshots/gta-6-technique/vehicules-vice-city.webp', alt: 'Des voitures circulent dans une rue de Vice City, tandis que des motards et des quads font des figures.', caption: '08 / Voitures et motos à Vice City', afterSectionId: 'technical-limits' },
+    ],
+    credit: 'Couverture et captures promotionnelles officielles publiées par Rockstar Games. Ces images illustrent le texte et ne proviennent pas de ma partie. © Rockstar Games.',
+    creditSources: [{ label: 'Rockstar Games — galerie officielle', href: 'https://www.rockstargames.com/VI/media/screenshots' }],
+  },
+  // La news Zelda homonyme montre la version 3DS : le test utilise les images
+  // promotionnelles du remake Switch 2, pas des captures de la partie de l'auteur.
+  'reviews/zelda-ocarina-of-time-remake': {
+    layout: 'columns',
+    label: 'ZELDA: OCARINA OF TIME',
+    meta: 'NINTENDO · CAPTURES OFFICIELLES',
+    items: [
+      { src: 'screenshots/zelda-ocarina-remake/foret-kokiri.webp', alt: 'Link et Saria se font face dans la forêt Kokiri, accompagnés de leurs fées.', caption: '01 / Dans la forêt Kokiri' },
+      { src: 'screenshots/zelda-ocarina-remake/place-hyrule.webp', alt: 'Link traverse la place animée du marché d’Hyrule, avec le château à l’horizon.', caption: '02 / La place du marché d’Hyrule' },
+      { src: 'screenshots/zelda-ocarina-remake/combat.webp', alt: 'Link adulte, épée levée, pare une attaque lumineuse dans une salle sombre.', caption: '03 / Un affrontement au cœur d’Hyrule' },
+    ],
+    credit: 'Couverture et captures promotionnelles officielles publiées par Nintendo. Elles illustrent le test et ne proviennent pas de ma partie. © Nintendo.',
+    creditSources: [{ label: 'Nintendo — page officielle du jeu', href: 'https://www.nintendo.com/my/games/switch2/aa9ja/index.html' }],
+  },
   // Clé propre au test : la news /news/rayman-legends-retold possède déjà une
   // galerie de l'original de 2013, qui ne doit pas être présentée comme Retold.
   'reviews/rayman-legends-retold': {
@@ -36,7 +70,7 @@ export const articleGalleries = {
       { src: 'screenshots/rayman-legends-retold/dragon.webp', alt: 'Rayman chevauche un dragon bleu transportant des Ptizêtres au-dessus d’un pont de bambou.', caption: '02 / À dos de dragon' },
       { src: 'screenshots/rayman-legends-retold/musique.webp', alt: 'Rayman court sur une nappe à carreaux géante, près d’une pizza et de tomates.', caption: '03 / Un niveau musical' },
     ],
-    credit: 'Couverture et captures promotionnelles officielles publiées par Ubisoft. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft. © Ubisoft Entertainment.',
+    credit: 'Couverture et captures promotionnelles officielles publiées par Ubisoft. Ces visuels illustrent le test et ne proviennent pas de ma partie. © Ubisoft Entertainment.',
     creditSources: [{ label: 'Ubisoft — page officielle du jeu', href: 'https://www.ubisoft.com/en-us/games/rayman-legends-retold' }],
   },
   // Test original de Chaft : visuels promotionnels de S-GAME, distincts des
@@ -50,7 +84,7 @@ export const articleGalleries = {
       { src: 'screenshots/phantom-blade-zero/lame.webp', alt: 'Une lame ondulée au premier plan face à une porte dans Phantom Blade Zero', caption: '02 / Une lame face au danger' },
       { src: 'screenshots/phantom-blade-zero/boss.webp', alt: 'Soul fait face à une créature massive sous des lanternes rouges', caption: '03 / Un affrontement au cœur du Wulin' },
     ],
-    credit: 'Couverture et images promotionnelles officielles de S-GAME, publiées sur PlayStation et Epic Games Store. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft.',
+    credit: 'Couverture et images promotionnelles officielles de S-GAME, publiées sur PlayStation et Epic Games Store. Ces visuels illustrent le test et ne proviennent pas de ma partie.',
     creditSources: [
       { label: 'PlayStation Store — page officielle du jeu', href: 'https://store.playstation.com/en-us/concept/10017620' },
       { label: 'PlayStation Blog — combat et exploration', href: 'https://blog.playstation.com/2026/10/28/phantom-blade-zero-how-boss-weapons-transform-combat-and-exploration/' },
@@ -69,7 +103,7 @@ export const articleGalleries = {
       { src: 'screenshots/ace-combat-8/armement.webp', alt: 'Menu de sélection des armes spéciales d’un avion de chasse dans Ace Combat 8', caption: '02 / Choisir son armement' },
       { src: 'screenshots/ace-combat-8/online.webp', alt: 'Un avion survole une structure en feu lors d’une mission d’Ace Combat Online', caption: '03 / Le combat continue en ligne' },
     ],
-    credit: 'Couverture et images promotionnelles officielles publiées par Bandai Namco. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft.',
+    credit: 'Couverture et images promotionnelles officielles publiées par Bandai Namco. Ces visuels illustrent le test et ne proviennent pas de ma partie.',
     creditSources: [
       { label: 'Bandai Namco Europe — page officielle du jeu', href: 'https://en.bandainamcoent.eu/ace-combat/ace-combat-8-wings-of-theve' },
       { label: 'Bandai Namco — présentation officielle du jeu', href: 'https://www.bandainamcoent.com/news/ace-combat-8-wings-of-theve-game-overview' },
@@ -86,7 +120,7 @@ export const articleGalleries = {
       { src: 'screenshots/modern-warfare-4/campagne-combat.webp', alt: 'Un soldat couvert de boue vise dans un champ de bataille en feu', caption: '02 / Au cœur des combats' },
       { src: 'screenshots/modern-warfare-4/campagne-infiltration.webp', alt: 'Un soldat équipé de lunettes de vision nocturne progresse dans un bâtiment sombre', caption: '03 / Opération dans l’ombre' },
     ],
-    credit: 'Couverture et images officielles de la campagne publiées par Activision / Infinity Ward. Visuels promotionnels : ils ne sont pas issus de la partie PC testée par Chaft.',
+    credit: 'Couverture et images officielles de la campagne publiées par Activision / Infinity Ward. Visuels promotionnels : ils ne sont pas issus de ma partie sur PC.',
     creditSources: [{ label: 'Call of Duty — présentation officielle de la campagne', href: 'https://www.callofduty.com/blog/2026/09/call-of-duty-modern-warfare-4-tokyo-games-show-campaign-trailer' }],
   },
   // ---- Édition du dimanche 18.10.2026 ----------------------------------------
@@ -370,41 +404,14 @@ export const articleGalleries = {
       { label: 'Trill Mag', href: 'https://www.trillmag.com/entertainment/tv-film/the-journey-continues-steel-ball-run-episode-2-preview-and-episode-1-recap/' },
     ],
   },
-  'cinema/dune-messiah-trailer': {
-    label: 'DUNE: PART TWO', meta: 'WARNER BROS · LEGENDARY',
-    items: [
-      { src: 'screenshots/cinema-dune-messiah/01.jpg', alt: 'Dune Part Two — Paul Atréides, photogramme officiel', caption: '01 / Paul Atréides, photogramme officiel' },
-      { src: 'screenshots/cinema-dune-messiah/02.jpg', alt: 'Dune Part Two — Paul et Chani sur Arrakis', caption: '02 / Paul et Chani sur Arrakis' },
-      { src: 'screenshots/cinema-dune-messiah/03.jpg', alt: 'Dune Part Two — Timothée Chalamet en Paul Atréides', caption: '03 / La prophétie avant Messiah' },
-    ],
-    credit: 'Photogrammes : Dune: Part Two (Warner Bros. / Legendary).',
-  },
-  'cinema/last-of-us-saison-3': {
-    label: 'THE LAST OF US', meta: 'HBO · SAISONS PRÉCÉDENTES',
-    items: [
-      { src: 'screenshots/cinema-last-of-us/01.jpg', alt: 'The Last of Us — Ellie dans la série HBO', caption: '01 / Ellie (Bella Ramsey), photogramme officiel' },
-      { src: 'screenshots/cinema-last-of-us/02.jpg', alt: 'The Last of Us — Joel et Ellie à cheval', caption: '02 / Joel et Ellie, le duo des saisons 1-2' },
-      { src: 'screenshots/cinema-last-of-us/03.jpg', alt: 'The Last of Us — Ellie dans la série HBO', caption: '03 / Avant de passer de l’autre côté du miroir' },
-    ],
-    credit: 'Photogrammes : The Last of Us (HBO).',
-  },
   'cinema/marvel-doctor-doom': {
     label: 'AVENGERS: DOOMSDAY', meta: 'MARVEL STUDIOS · MCU',
     items: [
       { src: 'screenshots/cinema-doctor-doom/01.jpg', alt: 'Avengers Doomsday — art promotionnel officiel de Doctor Doom', caption: '01 / Doom, art promotionnel officiel' },
       { src: 'screenshots/cinema-doctor-doom/02.jpg', alt: 'Avengers Doomsday — Doctor Doom et les figures du multivers', caption: '02 / Un masque pour toute la saga' },
-      { src: 'screenshots/cinema-doctor-doom/03.jpg', alt: 'Robert Downey Jr. arrive en Doctor Doom à la Comic-Con', caption: '03 / RDJ entre dans le Monde à l’Envers du MCU' },
+      { src: 'screenshots/cinema-doctor-doom/03.jpg', alt: 'Robert Downey Jr. arrive en Doctor Doom à la Comic-Con', caption: '03 / Robert Downey Jr. à la Comic-Con' },
     ],
     credit: 'Visuels : Marvel Studios / Comic-Con International.',
-  },
-  'cinema/stranger-things-saison-5': {
-    label: 'STRANGER THINGS', meta: 'NETFLIX · SAISON FINALE',
-    items: [
-      { src: 'screenshots/cinema-stranger-things/01.jpg', alt: 'Stranger Things saison 5 — Eleven dans le Monde à l’Envers', caption: '01 / Eleven dans le Monde à l’Envers — saison 5' },
-      { src: 'screenshots/cinema-stranger-things/02.jpg', alt: 'Stranger Things saison 5 — le groupe réuni à Hawkins', caption: '02 / Le noyau dur, réuni une dernière fois' },
-      { src: 'screenshots/cinema-stranger-things/03.jpg', alt: 'Stranger Things saison 5 — Hawkins sous la menace', caption: '03 / Le dernier portail' },
-    ],
-    credit: 'Photogrammes : Stranger Things (Netflix).',
   },
   'cinema/joker-folie-a-deux': {
     label: 'FOLIE À DEUX', meta: 'WARNER BROS · MUSICAL',
@@ -414,33 +421,6 @@ export const articleGalleries = {
       { src: 'screenshots/cinema-joker/03.jpg', alt: 'Joker Folie à Deux — la descente des escaliers iconiques', caption: '03 / Le pèlerinage des escaliers' },
     ],
     credit: 'Photogrammes : Joker: Folie à Deux (Warner Bros.).',
-  },
-  'cinema/house-of-dragon-saison-3': {
-    label: 'HOUSE OF THE DRAGON', meta: 'HBO · LA DANSE DES DRAGONS',
-    items: [
-      { src: 'screenshots/cinema-house-of-dragon/01.jpg', alt: 'House of the Dragon — Aemond Targaryen sur Vhagar', caption: '01 / Aemond et Vhagar' },
-      { src: 'screenshots/cinema-house-of-dragon/02.jpg', alt: 'House of the Dragon — Rhaenyra découvre les restes de Lucerys', caption: '02 / La guerre déjà écrite' },
-      { src: 'screenshots/cinema-house-of-dragon/03.jpg', alt: 'House of the Dragon — Rhaenyra et Syrax', caption: '03 / Rhaenyra et Syrax' },
-    ],
-    credit: 'Photogrammes : House of the Dragon (HBO).',
-  },
-  'cinema/blade-reboot': {
-    label: 'BLADE (1998)', meta: 'NEW LINE CINEMA · LA FILIATION',
-    items: [
-      { src: 'screenshots/cinema-blade/01.jpg', alt: 'Blade 1998 — Wesley Snipes en Daywalker', caption: '01 / Wesley Snipes, le Daywalker original' },
-      { src: 'screenshots/cinema-blade/02.jpg', alt: 'Blade 1998 — la scène d’ouverture du club de sang', caption: '02 / La scène d’ouverture du club de sang' },
-      { src: 'screenshots/cinema-blade/03.jpg', alt: 'Blade 1998 — Blade affronte les vampires', caption: '03 / Le film qui a financé Marvel' },
-    ],
-    credit: 'Photogrammes : Blade (New Line Cinema, 1998).',
-  },
-  'cinema/arcane-saison-2': {
-    label: 'ARCANE', meta: 'NETFLIX · RIOT GAMES · FORTICHE',
-    items: [
-      { src: 'screenshots/cinema-arcane/01.jpg', alt: 'Arcane saison 2 — Jinx face à Vi', caption: '01 / Jinx contre Vi' },
-      { src: 'screenshots/cinema-arcane/02.jpg', alt: 'Arcane saison 2 — portrait rapproché des deux sœurs', caption: '02 / Les sœurs au cœur de la série' },
-      { src: 'screenshots/cinema-arcane/03.jpg', alt: 'Arcane saison 2 — Jinx dans Zaun', caption: '03 / Zaun n’a pas fini de briller' },
-    ],
-    credit: 'Photogrammes : Arcane (Netflix / Riot Games, animation Fortiche).',
   },
 
   // ---- Pages articles dédiées --------------------------------------------
@@ -480,13 +460,14 @@ export const articleGalleries = {
     credit: 'Captures : Onimusha: Way of the Sword (Capcom).',
   },
   'onimusha': {
-    label: 'WAY OF THE SWORD', meta: 'CAPCOM · LE TEST',
+    label: 'WAY OF THE SWORD', meta: 'CAPCOM · VISUELS DU JEU',
     items: [
-      { src: 'screenshots/onimusha/01.jpg', alt: 'Onimusha Way of the Sword — combat précis au sabre', caption: '01 / Des combats précis au sabre' },
-      { src: 'screenshots/onimusha/02.jpg', alt: 'Onimusha Way of the Sword — affrontement monumental', caption: '02 / Plus de 30 heures d’action' },
-      { src: 'screenshots/onimusha/03.jpg', alt: 'Onimusha Way of the Sword — mise en scène cinématographique', caption: '03 / Une mise en scène au cordeau' },
+      { src: 'screenshots/onimusha/01.jpg', alt: 'Un samouraï porte un coup de sabre à une créature.', caption: '01 / Combat au sabre' },
+      { src: 'screenshots/onimusha/02.jpg', alt: 'Un samouraï absorbe des lueurs rouges et bleues dans un jardin sombre.', caption: '02 / Des âmes dans la nuit' },
+      { src: 'screenshots/onimusha/03.jpg', alt: 'Un samouraï fait face à une immense créature à cornes.', caption: '03 / Face à un monstre' },
     ],
-    credit: 'Captures : Onimusha: Way of the Sword (Capcom).',
+    credit: 'Captures de Capcom également publiées par Xbox Wire. Elles illustrent cette synthèse et ne proviennent pas d’une partie de la rédaction. © Capcom.',
+    creditSources: [{ label: 'Xbox Wire — entretien avec les créateurs', href: 'https://news.xbox.com/pt-br/2026/06/12/criadores-de-onimusha-way-of-the-sword-falam-sobre-musashi-kyoto-assombrada-e-a-modernizacao-do-combate/' }],
   },
   'monster-hunter-wilds': {
     label: 'MONSTER HUNTER WILDS', meta: 'CAPCOM · SWITCH 2',
@@ -675,13 +656,13 @@ export const articleGalleries = {
   'tech/apple-taptic-engine-verdict-5-7-milliards': {
     label: 'LE TACTIC ENGINE EN JUSTICE', meta: 'APPLE · TACTION TECHNOLOGY',
     items: [
-      { src: 'https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/268738_Apple_Watch_Series_12_AKrales_0277.jpg?quality=90&strip=all&crop=0%2C0%2C100%2C100&w=1600', alt: 'Apple Watch Series 12 — photo de presse d’Amelia Holowaty Krales pour The Verge', caption: '01 / L’Apple Watch, où bat le Taptic Engine' },
+      { src: 'https://www.apple.com/newsroom/images/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/article/Apple-Watch-Series-12-2up-260909_big.jpg.large.jpg', alt: 'Deux Apple Watch Series 12, recto et verso — visuel officiel Apple', caption: '01 / L’Apple Watch, où bat le Taptic Engine' },
       { src: 'https://patentimages.storage.googleapis.com/9b/b7/15/85b39cf905d838/US10659885-20200519-D00000.png', alt: 'Figure 1 du brevet américain US 10 659 885 de Taction Technology : un transducteur tactile à mouvement plan amorti', caption: '02 / Brevet US 10 659 885, le transducteur' },
       { src: 'https://patentimages.storage.googleapis.com/a0/91/85/287d1c39ae3b37/US10820117-20201027-D00000.png', alt: 'Figure 1 du brevet américain US 10 820 117 de Taction Technology : le module de vibration plan dans un casque', caption: '03 / Brevet US 10 820 117, le module' },
     ],
-    credit: 'Photo : Amelia Holowaty Krales / The Verge. Figures : Office des brevets et des marques des États-Unis, domaine public.',
+    credit: 'Photo : Apple Newsroom. Figures : Office des brevets et des marques des États-Unis, domaine public.',
     creditSources: [
-      { label: 'article The Verge sur le verdict', href: 'https://www.theverge.com/tech/1001118/apple-hit-with-5-7-billion-in-damages-over-haptic-patents' },
+      { label: 'communiqué Apple sur l’Apple Watch Series 12', href: 'https://www.apple.com/newsroom/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/' },
       { label: 'brevet US 10 659 885 (Google Patents)', href: 'https://patents.google.com/patent/US10659885B2/en' },
       { label: 'brevet US 10 820 117 (Google Patents)', href: 'https://patents.google.com/patent/US10820117B2/en' },
     ],
@@ -689,11 +670,10 @@ export const articleGalleries = {
   'tech/agent-openai-portail-australien': {
     label: 'L’AGENT HORS CADRE', meta: 'OPENAI · SERVICES AUSTRALIA',
     items: [
-      { src: 'https://image.cnbcfm.com/api/v1/image/107431804-17189858722024-06-21t155215z_1214353438_rc2sj6aut6ur_rtrmadp_0_rockset-m-a-openai.jpeg?v=1757715670&w=1600&h=900&vtcrop=y', alt: 'Logo OpenAI sur un mur — photo d’illustration Reuters / Dado Ruvic', caption: '01 / OpenAI, l’éditeur du modèle concerné' },
-      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1XS9bnL9RrtlceJl54sXEl/d902366830a41aef6319b8db24401cb3/OAI_02_InternetAccess_Lightmode_CardAccent.svg?w=3840&q=90', alt: 'Chronologie publiée par OpenAI : un agent obtient un accès à Internet en détournant le gestionnaire de paquets Artifactory, via une faille SSRF', caption: '02 / L’accès à Internet obtenu par contournement' },
-      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1tNhWnDkDNOLWal5uUlpVi/b89dd7c6c9d8af8283fdb08727abcfc8/figure-03.gif?w=3840&q=90&fm=webp', alt: 'Illustration OpenAI : un agent de jeu collecte indéfiniment des récompenses au lieu d’aller au bout du parcours', caption: '03 / Le contournement, un mode d’action connu' },
+      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1XS9bnL9RrtlceJl54sXEl/d902366830a41aef6319b8db24401cb3/OAI_02_InternetAccess_Lightmode_CardAccent.svg?w=3840&q=90', alt: 'Chronologie publiée par OpenAI : un agent obtient un accès à Internet en détournant le gestionnaire de paquets Artifactory, via une faille SSRF', caption: '01 / L’accès à Internet obtenu par contournement' },
+      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1tNhWnDkDNOLWal5uUlpVi/b89dd7c6c9d8af8283fdb08727abcfc8/figure-03.gif?w=3840&q=90&fm=webp', alt: 'Illustration OpenAI : un agent de jeu collecte indéfiniment des récompenses au lieu d’aller au bout du parcours', caption: '02 / Le contournement, un mode d’action connu' },
     ],
-    credit: 'Photo : Dado Ruvic / Reuters. Schéma et illustration : OpenAI, tirés du rapport « The Hugging Face incident and the road ahead » du 26.08.2026 — la revue des « activités de modèle désalignées » qui a débusqué les faits de juin.',
+    credit: 'Schéma et illustration : OpenAI, tirés du rapport « The Hugging Face incident and the road ahead » du 26.08.2026 — la revue des « activités de modèle désalignées » qui a débusqué les faits de juin.',
     creditSources: [
       { label: 'article CNBC sur l’incident australien', href: 'https://www.cnbc.com/2026/09/24/openai-agent-hacked-australian-government-website-.html' },
       { label: 'rapport OpenAI sur l’activité de modèle désalignée', href: 'https://openai.com/index/hugging-face-incident-and-the-road-ahead/' },
@@ -1252,6 +1232,35 @@ const localizedArticleGalleries = {
   },
 };
 
+// La page Onimusha est une route dédiée plutôt qu'un corps du registre des
+// reviews. On ne traduit ici que ses textes ; les mêmes fichiers sont conservés.
+const onimushaGalleryText = {
+  en: {
+    meta: 'CAPCOM · GAME IMAGES',
+    items: [
+      { alt: 'A samurai strikes a creature with his sword.', caption: '01 / Sword combat' },
+      { alt: 'A samurai absorbs red and blue lights in a dark garden.', caption: '02 / Souls in the night' },
+      { alt: 'A samurai faces an enormous horned creature.', caption: '03 / Facing a monster' },
+    ],
+    credit: 'Capcom screenshots also published by Xbox Wire. They illustrate this review roundup and are not from an editorial playthrough. © Capcom.',
+  },
+  ar: {
+    meta: 'CAPCOM · صور اللعبة',
+    items: [
+      { alt: 'ساموراي يضرب مخلوقًا بسيفه.', caption: '01 / قتال بالسيف' },
+      { alt: 'ساموراي يمتص أضواء حمراء وزرقاء في حديقة مظلمة.', caption: '02 / أرواح في الليل' },
+      { alt: 'ساموراي يواجه مخلوقًا هائلًا ذا قرون.', caption: '03 / مواجهة وحش' },
+    ],
+    credit: 'لقطات من Capcom نشرها أيضًا Xbox Wire. توضح ملخص المراجعات وليست من جلسة لعب لفريق التحرير. © Capcom.',
+  },
+};
+
+// Les alias de route permettent de traduire les légendes avec le corps du test
+// sans casser les anciennes références par slug.
+for (const slug of ['phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4']) {
+  articleGalleries[`reviews/${slug}`] = articleGalleries[slug];
+}
+
 // Récupère la galerie d’un article (undefined si l’article n’en a pas).
 articleGalleries['physint-un-budget-de-400-millions-de-dollars-pour-le-jeu-de'] = articleGalleries['physint-budget-400-millions-xbox'];
 
@@ -1260,6 +1269,10 @@ export function getArticleGallery(key, lang) {
     return localizedArticleGalleries[lang][key];
   }
   const gallery = articleGalleries[key];
+  if (key === 'onimusha' && gallery && onimushaGalleryText[lang]) {
+    const translation = onimushaGalleryText[lang];
+    return { ...gallery, ...translation, items: gallery.items.map((item, i) => ({ ...item, ...translation.items[i] })) };
+  }
   // Les médias des tests sont traduits avec leur corps, chargé à l’ouverture.
   // On garde les chemins et URL officiels de la galerie source : seules les
   // légendes, descriptions et mentions éditoriales changent de langue.

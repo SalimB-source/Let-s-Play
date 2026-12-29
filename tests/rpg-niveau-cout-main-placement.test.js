@@ -9,7 +9,7 @@ import { RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
 
 const feuille = nom => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
 
-test('niveau ancré au coût : main, niveau courant, absence sur les cartes ordinaires', async () => {
+test('niveau ancré au coût dès le niveau 2, absence au niveau 1 et sur les cartes ordinaires', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { ManaCost } = await vite.ssrLoadModule('/src/games/RpgOr.jsx');
@@ -20,11 +20,13 @@ test('niveau ancré au coût : main, niveau courant, absence sur les cartes ordi
         const avant = JSON.stringify(carte);
         const html = renderToStaticMarkup(React.createElement(ManaCost, { carte, compact, entite: niveau ? { niveauEvolution: niveau } : null }));
         const dom = new JSDOM(html);
-        const badge = dom.window.document.querySelector('.rpg-mana-cost > .rpg-card__niveau-evolution');
-        assert.equal(badge.textContent, `Niv. ${niveau ?? 1}`);
-        assert.equal(Number(badge.parentElement.querySelector('b').textContent), carte.cost + (niveau ?? 1) - 1);
-        assert.match(badge.parentElement.getAttribute('aria-label'), new RegExp(`niveau ${niveau ?? 1} sur ${carte.evolution.niveaux.length}`));
-        assert.equal(dom.window.document.querySelectorAll('.rpg-card__niveau-evolution').length, 1);
+        const cout = dom.window.document.querySelector('.rpg-mana-cost');
+        // Le niveau 1 ne s'écrit pas sur la carte ; il reste dans le libellé lu à voix haute.
+        const badges = [...dom.window.document.querySelectorAll('.rpg-card__niveau-evolution')];
+        assert.deepEqual(badges.map(b => b.textContent), niveau > 1 ? [`Niv. ${niveau}`] : []);
+        assert.ok(badges.every(b => b.parentElement === cout));
+        assert.equal(Number(cout.querySelector('b').textContent), carte.cost + (niveau ?? 1) - 1);
+        assert.match(cout.getAttribute('aria-label'), new RegExp(`niveau ${niveau ?? 1} sur ${carte.evolution.niveaux.length}`));
         assert.equal(JSON.stringify(carte), avant, 'aucune mutation de la fiche');
         dom.window.close();
       }
@@ -54,7 +56,7 @@ test('vraies faces Duel/Conquête et aperçus : un seul niveau sous le coût, ja
         const dom = new JSDOM(renderToStaticMarkup(React.createElement(Composant, props)));
         const doc = dom.window.document;
         const texteSeul = Composant === HoverCardPreview && !props.variante && !props.faceSeulement;
-        assert.equal(doc.querySelectorAll('.rpg-card__niveau-evolution').length, texteSeul ? 0 : 1);
+        assert.equal(doc.querySelectorAll('.rpg-card__niveau-evolution').length, texteSeul || niveau === 1 ? 0 : 1);
         const badge = doc.querySelector('.rpg-mana-cost > .rpg-card__niveau-evolution');
         if (badge) {
           assert.equal(badge.textContent, `Niv. ${niveau}`);

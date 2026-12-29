@@ -50,6 +50,7 @@ const COPY = {
     spotlightEmptyTags: 'TON GROUPE PEUT ÊTRE ICI',
     groupsCount: 'groupes ouverts',
     discussionCount: 'messages dans le groupe',
+    connecting: 'Connexion à la communauté…',
     localMode: 'Mode aperçu : tes groupes et commentaires sont enregistrés sur cet appareil.',
     localFallback: 'Le serveur communautaire est indisponible. Ta publication est conservée sur cet appareil.',
     sharedMode: 'Espace communautaire connecté',
@@ -120,10 +121,10 @@ const COPY = {
     footerHint: 'Une communauté se construit à plusieurs.',
     groupDeleted: 'Groupe supprimé.',
     commentDeleted: 'Commentaire supprimé.',
-    deleteGroupConfirm: 'Êtes-vous sûr de vouloir supprimer ce groupe ? Cette action est irréversible.',
+    deleteGroupConfirm: 'Veux-tu vraiment supprimer ce groupe ? Cette action est irréversible.',
     deleteGroupAria: 'Supprimer le groupe',
     deleteGroupTitle: 'Supprimer le groupe',
-    deleteCommentConfirm: 'Êtes-vous sûr de vouloir supprimer ce commentaire ? Cette action est irréversible.',
+    deleteCommentConfirm: 'Veux-tu vraiment supprimer ce commentaire ? Cette action est irréversible.',
     moderateCommentAria: 'Modérer le commentaire',
     moderateCommentTitle: 'Supprimer le commentaire',
   },
@@ -131,6 +132,7 @@ const COPY = {
     section: 'COMMUNITY / DISCUSSION GROUPS', online: 'ONE HUB, A THOUSAND WAYS TO PLAY', titleA: 'GAMES ARE BETTER', titleB: 'TOGETHER.',
     intro: 'Find players who share your obsessions, start a debate or create your own group. Every great run begins with a conversation.',
     create: 'Create a group', discover: 'Explore groups', spotlight: 'FEATURED GROUP', spotlightCode: 'LATEST OPEN GROUP', spotlightEmptyCode: 'GROUP 001 / TO CREATE', spotlightEmptyKicker: 'THE FIRST GROUP', spotlightEmptyTitle: 'OPEN', spotlightEmptyAccent: 'THE CONVERSATION.', spotlightEmptyNote: 'No open group yet. Start the first topic and invite the community.', spotlightEmptyTags: 'YOUR GROUP COULD BE HERE', groupsCount: 'open groups', discussionCount: 'messages in this group',
+    connecting: 'Connecting to the community…',
     localMode: 'Preview mode: your groups and comments are saved on this device.', localFallback: 'The community server is unavailable. Your post is saved on this device.', sharedMode: 'Community space connected', syncError: 'Sync is unavailable right now. Please try again in a moment.',
     groupsKicker: 'FIND YOUR PEOPLE', groupsTitleA: 'CONVERSATIONS', groupsTitleB: 'START HERE.', groupsText: 'Pick a theme or create your own.', createShort: 'New group', searchLabel: 'Search groups', searchPlaceholder: 'A game, a genre, a feeling…', all: 'All groups', listHeading: 'OPEN GROUPS', author: 'Created by', open: 'OPEN', emptyGroups: 'No groups found. Try another filter or start your own.', selectedGroup: 'DISCUSSION GROUP', noGroupKicker: 'NO OPEN GROUP', noGroupTitle: 'THE CONVERSATION', noGroupAccent: 'STARTS HERE.', noGroupText: 'Create the first group, pick its theme and start the conversation — anyone can join.', messages: 'MESSAGES', memberLabel: 'Open community', commentsTitle: 'The conversation', commentsIntro: 'Share a tip, a question or a victory — just mark your spoilers.', emptyComments: 'The discussion starts here. Post the first topic!', localTag: 'ON THIS DEVICE', refresh: 'Refresh discussion', commentPlaceholder: 'Write your message…', commentLabel: 'Your comment', commentHint: 'Be kind, respect other players and mark spoilers.', send: 'Post', sending: 'Posting…', signInTitle: 'Join the conversation', signInText: 'Sign in to post a message or create a group shared with the community.', signIn: 'Sign in', character: 'characters',
     groupModalKicker: 'NEW PLAY SPACE', groupModalTitle: 'Create your group.', groupModalText: 'A good group starts with a clear topic and a welcoming community.', nameLabel: 'Group name', namePlaceholder: 'e.g. Open-world explorers', descriptionLabel: 'Description', descriptionPlaceholder: 'What do you talk about here? Give other players a reason to join.', categoryLabel: 'Theme', tagsLabel: 'Games or keywords', tagsPlaceholder: 'Elden Ring, co-op, indie…', tagsHint: 'Separate keywords with commas (up to 4).', createSubmit: 'Create group', creating: 'Creating…', cancel: 'Cancel', close: 'Close', nameError: 'Name must be between 3 and 56 characters.', descriptionError: 'Description must contain at least 12 characters.', duplicateError: 'A group with that name already exists.', commentError: 'Your comment must contain between 1 and 1,000 characters.', commentBlocked: 'Your comment contains a word that is not allowed on Let’s Play. Rephrase it and try again.', rateLimitError: 'Slow down! Wait a moment before posting again.', authError: 'Your session expired. Sign in to post.', actionError: 'Could not post right now. Please try again.', groupError: 'Could not create this group right now. Please try again.',
@@ -140,6 +142,7 @@ const COPY = {
     section: 'المجتمع / مجموعات النقاش', online: 'مساحة واحدة، وطرق لا حصر لها للعب', titleA: 'اللعب أجمل', titleB: 'معاً.',
     intro: 'اعثر على لاعبين يشاركونك شغفك، ابدأ نقاشاً أو أنشئ مجموعتك الخاصة. كل جولة رائعة تبدأ بحوار.',
     create: 'أنشئ مجموعة', discover: 'استكشف المجموعات', spotlight: 'المجموعة المميزة', spotlightCode: 'آخر مجموعة مفتوحة', spotlightEmptyCode: 'المجموعة 001 / للإنشاء', spotlightEmptyKicker: 'المجموعة الأولى', spotlightEmptyTitle: 'دورك لتفتح', spotlightEmptyAccent: 'النقاش.', spotlightEmptyNote: 'لا توجد مجموعة مفتوحة بعد. ابدأ الموضوع الأول وادعُ المجتمع.', spotlightEmptyTags: 'مجموعتك قد تكون هنا', groupsCount: 'مجموعات مفتوحة', discussionCount: 'رسائل في المجموعة',
+    connecting: 'جارٍ الاتصال بالمجتمع…',
     localMode: 'وضع المعاينة: تُحفظ مجموعاتك وتعليقاتك على هذا الجهاز.', localFallback: 'خادم المجتمع غير متاح. حُفظت مشاركتك على هذا الجهاز.', sharedMode: 'المجتمع متصل', syncError: 'المزامنة غير متاحة الآن. حاول مجدداً بعد قليل.',
     groupsKicker: 'اعثر على مجموعتك', groupsTitleA: 'النقاشات', groupsTitleB: 'تبدأ هنا.', groupsText: 'اختر موضوعاً أو أنشئ مجموعتك.', createShort: 'مجموعة جديدة', searchLabel: 'ابحث عن مجموعة', searchPlaceholder: 'لعبة أو نوع أو فكرة…', all: 'كل المجموعات', listHeading: 'مجموعات مفتوحة', author: 'أنشأها', open: 'مفتوحة', emptyGroups: 'لم نعثر على مجموعات. جرّب مرشحاً آخر أو أنشئ مجموعتك.', selectedGroup: 'مجموعة نقاش', noGroupKicker: 'لا توجد مجموعة مفتوحة', noGroupTitle: 'النقاش', noGroupAccent: 'يبدأ هنا.', noGroupText: 'أنشئ المجموعة الأولى، اختر موضوعها وابدأ الحديث — يمكن للجميع الانضمام.', messages: 'رسائل', memberLabel: 'مجتمع مفتوح', commentsTitle: 'المحادثة', commentsIntro: 'شارك نصيحة أو سؤالاً أو انتصاراً — ولا تنسَ الإشارة إلى الحرق.', emptyComments: 'يبدأ النقاش هنا. اطرح أول موضوع!', localTag: 'على هذا الجهاز', refresh: 'حدّث النقاش', commentPlaceholder: 'اكتب رسالتك…', commentLabel: 'تعليقك', commentHint: 'كن لطيفاً واحترم اللاعبين وأشر إلى الحرق.', send: 'انشر', sending: 'جارٍ النشر…', signInTitle: 'انضم إلى النقاش', signInText: 'سجّل الدخول لنشر رسالة أو إنشاء مجموعة مشتركة مع المجتمع.', signIn: 'تسجيل الدخول', character: 'حرفاً',
     groupModalKicker: 'مساحة لعب جديدة', groupModalTitle: 'أنشئ مجموعتك.', groupModalText: 'تبدأ المجموعة الجيدة بموضوع واضح ومجتمع مرحّب.', nameLabel: 'اسم المجموعة', namePlaceholder: 'مثال: مستكشفو العوالم المفتوحة', descriptionLabel: 'الوصف', descriptionPlaceholder: 'ما موضوع النقاش؟ شجّع اللاعبين على الانضمام.', categoryLabel: 'الموضوع', tagsLabel: 'ألعاب أو كلمات مفتاحية', tagsPlaceholder: 'Elden Ring، تعاوني، مستقل…', tagsHint: 'افصل الكلمات بفواصل (4 كحد أقصى).', createSubmit: 'أنشئ المجموعة', creating: 'جارٍ الإنشاء…', cancel: 'إلغاء', close: 'إغلاق', nameError: 'يجب أن يتراوح الاسم بين 3 و56 حرفاً.', descriptionError: 'يجب ألا يقل الوصف عن 12 حرفاً.', duplicateError: 'توجد مجموعة بهذا الاسم بالفعل.', commentError: 'يجب أن يتراوح التعليق بين حرف واحد و1000 حرف.', commentBlocked: 'يحتوي تعليقك على كلمة غير مسموح بها في Let’s Play. أعد صياغته ثم حاول مجددًا.', rateLimitError: 'تمهّل قليلاً قبل النشر مجدداً.', authError: 'انتهت جلستك. سجّل الدخول للنشر.', actionError: 'تعذّر النشر الآن. حاول مجدداً.', groupError: 'تعذّر إنشاء المجموعة الآن. حاول مجدداً.',
@@ -652,7 +655,9 @@ export default function CommunityPage() {
     setActionError('');
   };
 
-  const statusLabel = connection === 'shared' && !isDemo && !String(selectedGroupId).startsWith('local-') ? copy.sharedMode : copy.localMode;
+  // Pendant l'interrogation du serveur : ni « mode aperçu », ni faux zéro.
+  const connecting = connection === 'loading';
+  const statusLabel = connecting ? copy.connecting : connection === 'shared' && !isDemo && !String(selectedGroupId).startsWith('local-') ? copy.sharedMode : copy.localMode;
   // Carte « groupe à la une » du hero : elle reprend le dernier groupe ouvert
   // (la liste est triée du plus récent au plus ancien) et invite à créer le
   // premier quand il n'y en a aucun.
@@ -689,9 +694,11 @@ export default function CommunityPage() {
               <div className="community-hero-footline">
                 <span className={`community-status-dot ${connection === 'shared' ? 'is-connected' : ''}`} />
                 <span>{statusLabel}</span>
-                <span className="community-footline-divider" />
-                <strong>{groups.length.toString().padStart(2, '0')}</strong>
-                <span>{copy.groupsCount}</span>
+                {!connecting && <>
+                  <span className="community-footline-divider" />
+                  <strong>{groups.length.toString().padStart(2, '0')}</strong>
+                  <span>{copy.groupsCount}</span>
+                </>}
               </div>
             </div>
 
@@ -772,7 +779,7 @@ export default function CommunityPage() {
             <div className="community-directory-head">
               <div>
                 <span className="community-panel-kicker">{copy.listHeading}</span>
-                <strong>{groups.length.toString().padStart(2, '0')} <small>{copy.groupsCount}</small></strong>
+                <strong>{connecting ? '…' : groups.length.toString().padStart(2, '0')} <small>{copy.groupsCount}</small></strong>
               </div>
               <span className="community-directory-signal" aria-hidden="true"><i /><i /><i /><i /></span>
             </div>

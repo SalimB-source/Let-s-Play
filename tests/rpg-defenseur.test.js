@@ -202,7 +202,7 @@ test('le Gardien viking du fjord protège ses alliés et soutient la Compagnie v
   const eirik = rpgJouerCreature(d, 'sorcier', 'eirik-du-premier-serment').entite;
   const gardien = rpgJouerCreature(d, 'sorcier', id).entite;
   assert.equal(gardien.defenseur, true);
-  assert.deepEqual([eirik.atk, eirik.def], [2, 2]);
+  assert.deepEqual([eirik.atk, eirik.def], [3, 3]);
   assert.equal(gardien.atk, 2);
   rpgBlesserCreature(d, 'sorcier', gardien.id, 1);
   assert.equal(gardien.atk, 3, 'Furie 1 augmente son attaque lorsqu’il est blessé');

@@ -72,6 +72,16 @@ import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
 // Éditions du 13, 14 et 15 décembre 2026 : leurs clés portent les pastilles des
 // cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261228, dailyNewsListing as dailyNewsListing20261228 } from '../src/news/daily/2026-12-28.js';
+import { dailyStories as dailyStories20261227, dailyNewsListing as dailyNewsListing20261227 } from '../src/news/daily/2026-12-27.js';
+import { dailyStories as dailyStories20261226, dailyNewsListing as dailyNewsListing20261226 } from '../src/news/daily/2026-12-26.js';
+import { dailyStories as dailyStories20261225, dailyNewsListing as dailyNewsListing20261225 } from '../src/news/daily/2026-12-25.js';
+import { dailyStories as dailyStories20261224, dailyNewsListing as dailyNewsListing20261224 } from '../src/news/daily/2026-12-24.js';
+import { dailyStories as esportsStories20261224, dailyNewsListing as esportsListing20261224 } from '../src/news/esports/2026-12-24-rattrapage.js';
+import { dailyStories as dailyStories20261223, dailyNewsListing as dailyNewsListing20261223 } from '../src/news/daily/2026-12-23.js';
+import { dailyStories as dailyStories20261222, dailyNewsListing as dailyNewsListing20261222 } from '../src/news/daily/2026-12-22.js';
+import { dailyStories as dailyStories20261221, dailyNewsListing as dailyNewsListing20261221 } from '../src/news/daily/2026-12-21.js';
+import { dailyStories as dailyStories20261220, dailyNewsListing as dailyNewsListing20261220 } from '../src/news/daily/2026-12-20.js';
 import { dailyStories as dailyStories20261217, dailyNewsListing as dailyNewsListing20261217 } from '../src/news/daily/2026-12-17.js';
 import { dailyStories as dailyStories20261216, dailyNewsListing as dailyNewsListing20261216 } from '../src/news/daily/2026-12-16.js';
 import { dailyStories as dailyStories20261215, dailyNewsListing as dailyNewsListing20261215 } from '../src/news/daily/2026-12-15.js';
@@ -295,6 +305,21 @@ const OFFICIAL_CHANNELS = new Set([
   'KOEI TECMO AMERICA',
   'Meta Newsroom',
   'Paramount Pictures',
+  // Chaînes vérifiées sur YouTube (oEmbed) le 21.12.2026 pour l'édition du
+  // 21 décembre 2026, toutes contrôlées sur titre exact et auteur :
+  // - « Wuthering Waves » (@WutheringWaves) pour l'animé « Beneath Promeus's
+  //   Embrace » (cChHhTZMWlI, 18.11.2026) et le « Version 4.0 Preview Special
+  //   Broadcast » (Kb8wSnPD7FE, 11.12.2026) — Kuro Games publie lui-même ces
+  //   deux vidéos ; les reprises d'IGN et de GameTrailers, qui annoncent
+  //   « Official » dans leur titre, restent écartées ;
+  // - « Redbeet Interactive » (@RedbeetInteractive) pour la bande-annonce de
+  //   The Deep (v_J1i9PC65k, 18.12.2026). « Netflix » était déjà admise.
+  'Wuthering Waves',
+  'Redbeet Interactive',
+  // 22.12.2026 : chaîne officielle Xbox (épisode de l'Official Xbox Podcast lié
+  // par Xbox Wire) et chaîne officielle ONE PIECE de Toei Animation (teaser de
+  // God Valley intégré au site officiel du film et à la page de Toei).
+  'XBOX', 'ONE PIECE公式YouTubeチャンネル',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
@@ -353,6 +378,16 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
+  ...Object.keys(dailyStories20261228),
+  ...Object.keys(dailyStories20261227),
+  ...Object.keys(dailyStories20261226),
+  ...Object.keys(dailyStories20261225),
+  ...Object.keys(dailyStories20261224),
+  ...Object.keys(esportsStories20261224),
+  ...Object.keys(dailyStories20261223),
+  ...Object.keys(dailyStories20261222),
+  ...Object.keys(dailyStories20261221),
+  ...Object.keys(dailyStories20261220),
   ...Object.keys(dailyStories20261217),
   ...Object.keys(dailyStories20261216),
   ...Object.keys(dailyStories20261205), ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
@@ -363,6 +398,16 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214), ...Object.keys(dailyStories20261215),
 ];
 const allDailyListings = [
+  ...dailyNewsListing20261228,
+  ...dailyNewsListing20261227,
+  ...dailyNewsListing20261226,
+  ...dailyNewsListing20261225,
+  ...dailyNewsListing20261224,
+  ...esportsListing20261224,
+  ...dailyNewsListing20261223,
+  ...dailyNewsListing20261222,
+  ...dailyNewsListing20261221,
+  ...dailyNewsListing20261220,
   ...dailyNewsListing20261217,
   ...dailyNewsListing20261216,
   ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
@@ -409,11 +454,11 @@ for (const route of hubRoutes) {
   console.log(`  ${flag ? 'ok  ' : '—   '} ${route}${flag ? ` → ▶ ${flag}` : ' → aucune vidéo officielle'}`);
 }
 check('la pastille reprend la nature de la première vidéo', trailerFlagLabel('/news/cinema/werwulf-trailer-eggers'), 'BANDE-ANNONCE');
-check('… un teaser quand c’est un teaser', trailerFlagLabel('/news/cinema/house-of-dragon-saison-3'), 'TEASER');
-check('… rien quand aucune vidéo officielle n’existe', trailerFlagLabel('/news/cinema/blade-reboot'), null);
+check('… un teaser quand c’est un teaser', trailerFlagLabel('/news/cinema/one-piece-film-god-valley-6-aout-2027'), 'TEASER');
+check('… rien quand aucune vidéo officielle n’existe', trailerFlagLabel('/news/cinema/ray-gunn-netflix-disponible-18-decembre'), null);
 check('… rien pour une route inconnue', trailerFlagLabel('/news/inconnu'), null);
 check('… rien sans route', trailerFlagLabel(null), null);
-check('une clé d’article est acceptée telle quelle', trailerFlagLabel('cinema/arcane-saison-2'), 'BANDE-ANNONCE');
+check('une clé d’article est acceptée telle quelle', trailerFlagLabel('cinema/joker-folie-a-deux'), 'BANDE-ANNONCE');
 
 /* ------------------------------------------------ 3. Rendu réel (SSR) */
 
@@ -444,16 +489,17 @@ for (const key of rendered) {
   const page = renderArticle(key);
   const videos = entry.items || [];
 
-  check(`${key} : un bloc bande-annonce est rendu`, page.rendered, true);
-
   if (!videos.length) {
+    // Sans vidéo officielle, l'article n'affiche aucun bloc vidéo ni mention
+    // d'absence (choix éditorial du 24.12.2026).
+    check(`${key} : aucun bloc vidéo sans vidéo`, page.rendered, false);
     check(`${key} : aucun lecteur intégré`, page.players.length, 0);
     check(`${key} : aucune miniature demandée`, page.thumbs.length, 0);
-    check(`${key} : l’en-tête n’annonce pas une bande-annonce`, /BANDE-ANNONCE|TEASER|EXTRAIT/.test(page.heading || ''), false);
-    check(`${key} : l’en-tête dit l’absence de vidéo`, (page.heading || '').includes('PAS DE VIDÉO'), true);
-    check(`${key} : la mention d’absence est affichée telle quelle`, page.pendingText, entry.pending);
+    check(`${key} : aucune mention d’absence affichée`, page.pending, false);
     continue;
   }
+
+  check(`${key} : un bloc bande-annonce est rendu`, page.rendered, true);
 
   const first = videos[0];
   check(`${key} : un seul lecteur à la fois`, page.players.length + page.mediaPlayers.length, 1);
@@ -515,7 +561,7 @@ for (const card of hub) {
 }
 check('pastille d’un teaser au masculin', trailerBadgeLabel('teaser'), 'TEASER OFFICIEL');
 check('pastille d’une bande-annonce au féminin', trailerBadgeLabel('trailer'), 'BANDE-ANNONCE OFFICIELLE');
-check('annonce d’un teaser au masculin', trailerFlagTitle('/news/cinema/house-of-dragon-saison-3'), 'Teaser officiel intégré à l’article');
+check('annonce d’un teaser au masculin', trailerFlagTitle('/news/cinema/one-piece-film-god-valley-6-aout-2027'), 'Teaser officiel intégré à l’article');
 check('chaque carte avec vidéo porte sa pastille', hub.filter((card) => card.flag).length, hub.filter((card) => trailerFlagLabel(card.to)).length);
 check('aucune pastille inventée', hub.filter((card) => card.flag && !trailerFlagLabel(card.to)).length, 0);
 

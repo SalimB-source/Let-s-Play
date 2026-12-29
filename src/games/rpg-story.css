@@ -216,233 +216,27 @@
 }
 
 /* La page d'une tour : la liste des étages, centrée et bornée pour se lire. */
-.rpg-story__detail {
-  /* Laisser le bouton de retour entier, même si scrollTop arrondit le
-     décalage fractionnaire de la campagne qui précède les tours. */
-  scroll-margin-top: 8px;
-  display: grid;
-  gap: 14px;
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-}
-
-.rpg-story__back {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgba(229, 191, 105, .35);
-  background: rgba(10, 10, 18, .55);
-  color: var(--yellow);
-  border-radius: 10px;
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.rpg-story__back:hover,
-.rpg-story__back:focus-visible { border-color: rgba(229, 191, 105, .7); color: #ffdf9b; outline: none; }
-
-.rpg-story-tour {
-  border: 1px solid rgba(229, 191, 105, .22);
-  border-radius: 14px;
-  background: rgba(10, 10, 18, .78);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.rpg-story-tour__header {
-  border-bottom: 1px solid rgba(229, 191, 105, .16);
-  background: rgba(10, 10, 18, .4);
-}
 
 /* La même maquette dans la page d'étages, dans un cadre plus généreux.
    La caméra s'ajuste au format, sans couper le sommet ou le socle. */
-.rpg-story-tour__banner {
-  height: clamp(240px, 34vw, 340px);
-  border-bottom: 1px solid rgba(229, 191, 105, .16);
-}
-
-.rpg-story-tour__heading {
-  padding: 14px 16px 12px;
-  background: linear-gradient(120deg, rgba(92, 59, 28, .32), rgba(10, 10, 18, .2));
-}
-
-.rpg-story-tour__header h3 {
-  margin: 2px 0 6px;
-  font-family: var(--font-gaming);
-  font-size: 18px;
-  color: var(--yellow);
-}
-
-.rpg-story-tour__header p { margin: 0; font-size: 13px; color: var(--muted); }
-
-.rpg-story-tour__progress {
-  margin: 10px 16px 0;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(229, 191, 105, .16);
-  overflow: hidden;
-}
-
-.rpg-story-tour__progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #b9863c, var(--yellow));
-}
 
 /* Le bandeau des gains de la tour : le total en poche / à gagner, et le butin
    du sommet avec son état — promis, dû (la tour est complète, il tombera à la
    prochaine victoire) ou encaissé. */
-.rpg-story-tour__gains {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin: 10px 16px 0;
-  border: 1px solid rgba(229, 191, 105, .22);
-  border-radius: 10px;
-  background: rgba(92, 59, 28, .16);
-  padding: 9px 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.rpg-story-tour__gains-total { display: inline-flex; align-items: center; gap: 6px; }
-.rpg-story-tour__gains-total b { color: var(--yellow); }
-
-.rpg-story-tour__gains-butin { min-width: 0; }
 /* La version courte de la phrase du butin n'existe que sur le paysage tactile. */
-.rpg-story-tour__gains-note-courte { display: none; }
-.rpg-story-tour__gains-butin b { color: #e8d3aa; font-weight: 700; }
-.rpg-story-tour__gains-butin.is-due b { color: var(--yellow); }
-.rpg-story-tour__gains-butin.is-gagne b { color: #9fd07a; }
-
-.rpg-story-tour__floors {
-  list-style: none;
-  margin: 0;
-  padding: 10px;
-  display: grid;
-  gap: 8px;
-}
-
-.rpg-story-floor {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  /* Le nom et le badge partagent la première ligne ; la description occupe toute
-     la largeur de la carte juste dessous, pour se lire en entier ; le gain de
-     l'étage ferme la carte, aligné sous le nom. */
-  grid-template-areas: "step name badge" "step note note" "step pacte pacte" ". gain gain";
-  align-items: center;
-  column-gap: 10px;
-  row-gap: 3px;
-  text-align: left;
-  border: 1px solid rgba(229, 191, 105, .16);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .03);
-  color: inherit;
-  padding: 10px 12px;
-  cursor: pointer;
-  font: inherit;
-}
-
-.rpg-story-floor:hover:not(:disabled),
-.rpg-story-floor:focus-visible:not(:disabled) {
-  border-color: rgba(229, 191, 105, .55);
-  background: rgba(92, 59, 28, .28);
-  outline: none;
-}
 
 /* Étage verrouillé : estompé par la couleur, jamais par `opacity`. À 55 %, le
    texte tombait à ~2,7:1 de contraste — illisible pour qui veut savoir ce qui
    l'attend plus haut. Ici la description reste à plus de 4,5:1. */
-.rpg-story-floor:disabled {
-  cursor: not-allowed;
-  border-color: rgba(229, 191, 105, .1);
-  background: rgba(255, 255, 255, .015);
-}
-.rpg-story-floor:disabled .rpg-story-floor__copy strong { color: rgba(244, 234, 213, .72); }
-.rpg-story-floor:disabled .rpg-story-floor__copy small { color: rgba(214, 220, 255, .62); }
-.rpg-story-floor:disabled .rpg-story-floor__step { color: rgba(255, 214, 25, .6); border-color: rgba(229, 191, 105, .22); }
-.rpg-story-floor:disabled .rpg-story-floor__badge { color: rgba(214, 220, 255, .62); border-color: rgba(229, 191, 105, .16); }
-
-.rpg-story-floor__step {
-  grid-area: step;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-content: center;
-  border-radius: 50%;
-  border: 1px solid rgba(229, 191, 105, .35);
-  font-family: var(--font-gaming);
-  color: var(--yellow);
-}
-
-.rpg-story-floor.is-cleared .rpg-story-floor__step {
-  background: rgba(122, 168, 92, .28);
-  border-color: rgba(122, 168, 92, .7);
-}
-
-.rpg-story-floor.is-next .rpg-story-floor__step {
-  background: rgba(229, 191, 105, .22);
-  box-shadow: 0 0 12px rgba(229, 191, 105, .35);
-}
 
 /* Le conteneur s'efface : son nom et sa description se placent directement sur
    la grille de l'étage. */
-.rpg-story-floor__step svg { width: 62%; height: 62%; display: block; }
-
-.rpg-story-floor__copy { display: contents; }
-
-.rpg-story-floor__copy strong { grid-area: name; min-width: 0; font-size: 14px; }
 
 /* La description se lit en entier : elle passe à la ligne au lieu d'être
    coupée par une ellipse (on n'en voyait guère plus du quart). */
-.rpg-story-floor__copy small:not(.rpg-story-floor__pacte) {
-  grid-area: note;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.rpg-story-floor__badge {
-  grid-area: badge;
-  font-size: 11px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border: 1px solid rgba(229, 191, 105, .25);
-  border-radius: 999px;
-  padding: 3px 8px;
-  white-space: nowrap;
-}
-
-.rpg-story-floor.is-cleared .rpg-story-floor__badge { color: #9fd07a; border-color: rgba(122, 168, 92, .5); }
-.rpg-story-floor.is-next .rpg-story-floor__badge { color: var(--yellow); border-color: rgba(229, 191, 105, .6); }
 
 /* Ce que l'étage paie : le premier déblayage, ou le rejeu une fois déblayé.
    La ligne tient sous la description, la pièce ◈ devant le montant. */
-.rpg-story-floor__gain {
-  grid-area: gain;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 3px;
-  font-size: 11.5px;
-  letter-spacing: .02em;
-  color: rgba(232, 211, 170, .88);
-}
-
-.rpg-story-floor.is-cleared .rpg-story-floor__gain { color: #9fd07a; }
-.rpg-story-floor.is-next .rpg-story-floor__gain { color: var(--yellow); }
-.rpg-story-floor:disabled .rpg-story-floor__gain { color: rgba(214, 220, 255, .62); }
 
 /* Bandeau du duel en cours (étage affiché dans la nav de la table).
    Encre dorée littérale : il se pose sur le voile sombre de la barre (ou sur la
@@ -1521,12 +1315,6 @@
 
 /* Le pacte d'un étage — PV, mana, main et bouclier de départ. Il se lit comme
    une clause du contrat, sous la description de l'étage. */
-.rpg-story-floor__pacte {
-  grid-area: pacte;
-  color: #d9a6ff;
-  font-size: 11.5px;
-  letter-spacing: .02em;
-}
 
 /* Repères de progression et prochain défi : toujours lisibles au clavier et au doigt. */
 .rpg-conquete-bilan { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 15px; margin: 14px 0; border: 1px solid rgba(229,191,105,.28); border-radius: 10px; background: rgba(12,14,24,.78); color: #e9dfce; font-size: 12px; }
@@ -1534,7 +1322,7 @@
 .rpg-conquete-bilan small { flex-basis: 100%; color: #c0b6a5; }
 .rpg-conquete-reprise { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0 0 14px; padding: 12px 15px; border: 1px solid #cfa85e; border-radius: 10px; background: linear-gradient(115deg,#342619,#171721); color: #ffe5a7; text-align: left; cursor: pointer; }
 .rpg-conquete-reprise > span:first-child { display: grid; gap: 3px; }
-.rpg-conquete-reprise small, .rpg-tour-prochain__eyebrow { color: #e3bf76; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.rpg-conquete-reprise small { color: #e3bf76; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
 .rpg-conquete-reprise:hover, .rpg-conquete-reprise:focus-visible { border-color: #ffe5a7; box-shadow: 0 0 18px #e0a73e44; }
 .rpg-conquete-filtres { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
 .rpg-conquete-filtres button { min-height: 40px; padding: 7px 13px; border: 1px solid #72634b; border-radius: 999px; background: #191820; color: #f1e4cb; cursor: pointer; }
@@ -1626,11 +1414,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-conquete-carrousel .rpg-story-tower { transition: none; }
 }
-.rpg-tour-prochain { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 15px; margin: 14px 0; border: 1px solid #cda861; border-radius: 10px; background: linear-gradient(120deg,rgba(85,58,25,.65),rgba(18,20,31,.95)); }
-.rpg-tour-prochain > div { display: grid; gap: 4px; color: #e7dbc4; font-size: 12px; }
-.rpg-tour-prochain strong { color: #fff2d3; font-size: 16px; }
-.rpg-story-floor.is-next { border-color: rgba(238,198,117,.75); box-shadow: inset 3px 0 #edc16b, 0 0 18px rgba(194,140,54,.12); }
-@media (max-width: 600px), (hover:none) and (pointer:coarse) and (max-device-width:600px) { .rpg-conquete-reprise { align-items: flex-start; flex-direction: column; } .rpg-tour-prochain .rpg-narrative-button { width: 100%; } }
+@media (max-width: 600px), (hover:none) and (pointer:coarse) and (max-device-width:600px) { .rpg-conquete-reprise { align-items: flex-start; flex-direction: column; } }
 
 /* ══════════════════════════════════════════════════════════════════════════
    CONQUÊTE SUR MOBILE — LA CARTE DE TOUR TIENT SUR UN SEUL ÉCRAN
@@ -1866,134 +1650,35 @@
     box-sizing: border-box;
     display: flex;
   }
-  .rpg-mode-menu--tours .rpg-story__detail {
-    position: relative;
-    max-width: none;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
   /* Le retour passe en surimpression dans le coin libre de l'en-tête : sa
      rangée coûtait 26 px, et sur la tour à sept étages ces 26 px sont la
      différence entre tout voir et devoir glisser. */
-  .rpg-mode-menu--tours .rpg-story__back {
-    position: absolute;
-    top: 3px;
-    right: 8px;
-    z-index: 4;
-    min-height: 20px;
-    padding: 2px 8px;
-    font-size: 10px;
-    background: rgba(10, 10, 18, .92);
-  }
-  .rpg-mode-menu--tours .rpg-story-tour {
-    flex: 1 1 auto;
-    min-height: 0;
-    gap: 3px;
-    padding-bottom: 4px;
-  }
 
   /* L'en-tête se couche : vignette à gauche, titres à droite. */
-  .rpg-mode-menu--tours .rpg-story-tour__header {
-    flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    align-items: center;
-    gap: 9px;
-  }
-  .rpg-mode-menu--tours .rpg-story-tour__banner { height: 48px; border-bottom: none; }
   /* Aucune pastille sur une vignette de 76 px : « VUE 3D » n'a rien à dire
      ici, et « TOUR DÉTRUITE » s'y repliait sur deux lignes en débordant. La
      ruine se voit sur la maquette, et la galerie la nomme en toutes lettres. */
-  .rpg-mode-menu--tours .rpg-story-tour__banner .rpg-story-stage__badge { display: none; }
-  .rpg-mode-menu--tours .rpg-story-tour__heading { padding: 3px 92px 3px 0; min-width: 0; }
-  .rpg-mode-menu--tours .rpg-story-tour__heading .rpg-mode-menu__eyebrow { font-size: 10px; }
-  .rpg-mode-menu--tours .rpg-story-tour__header h3 { font-size: 14px; margin: 1px 0 2px; }
   /* Le résumé de la tour se lit sur sa carte, dans la galerie : ici la place
      est pour les étages, qu'on est venu choisir. */
-  .rpg-mode-menu--tours .rpg-story-tour__header p { display: none; }
-  .rpg-mode-menu--tours .rpg-story-tour__progress { flex: 0 0 auto; margin: 0 8px; height: 3px; }
 
   /* Le butin de la tour tient sur une ligne ; le détail du versement se lit
      dans la carte d'étage, il n'a pas besoin d'être répété ici. */
-  .rpg-mode-menu--tours .rpg-story-tour__gains {
-    flex: 0 0 auto;
-    margin: 0 8px;
-    padding: 0 2px;
-    gap: 0 10px;
-    font-size: 10px;
-    line-height: 1.15;
-  }
-  .rpg-mode-menu--tours .rpg-story-tour__gains-butin { font-size: 10px; }
-  .rpg-mode-menu--tours .rpg-story-tour__gains-note { display: none; }
-  .rpg-mode-menu--tours .rpg-story-tour__gains-note-courte { display: inline; }
 
   /* Le prochain défi est déjà la carte `is-next`, qui se tape directement. */
-  .rpg-mode-menu--tours .rpg-tour-prochain { display: none; }
 
   /* Les étages : toute la largeur, et la hauteur qui reste. */
-  .rpg-mode-menu--tours .rpg-story-tour__floors {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 0 6px;
-    /* Filet de sécurité : les tours à sept étages peuvent encore déborder de
-       quelques pixels. C'est alors la LISTE qui glisse, jamais la page. */
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
   /* `flex-shrink: 0` : une carte ne descend jamais sous la hauteur de son
      texte. Elles grandissent pour remplir l'écran quand la tour est courte,
      et c'est la liste qui glisse de quelques pixels quand elle est haute. */
-  .rpg-mode-menu--tours .rpg-story-tour__floors > li { display: flex; flex: 1 0 auto; }
-  .rpg-mode-menu--tours .rpg-story-floor {
-    width: 100%;
-    /* Le nom, le badge et le gain tiennent sur la première ligne ; la note
-       prend TOUTE la largeur dessous, sinon elle se repliait sur deux lignes
-       dans une colonne étroite et rognait la carte de 6 px. Le pacte a sa
-       propre ligne : avec `display: contents` il portait la même `grid-area`
-       que la note et se superposait à elle. */
-    grid-template-columns: 20px minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "step name badge gain"
-      "step note note note"
-      "step pacte pacte pacte";
-    align-items: center;
-    column-gap: 8px;
-    row-gap: 0;
-    padding: 1px 8px;
-  }
-  .rpg-mode-menu--tours .rpg-story-floor__step { width: 18px; height: 18px; font-size: 10px; }
-  .rpg-mode-menu--tours .rpg-story-floor__step svg { width: 62%; height: 62%; display: block; }
-
-.rpg-story-floor__copy { display: contents; }
-  .rpg-mode-menu--tours .rpg-story-floor__copy strong { grid-area: name; font-size: 11.5px; line-height: 1.2; }
-  .rpg-mode-menu--tours .rpg-story-floor__copy small { grid-area: note; font-size: 10px; line-height: 1.2; }
-  .rpg-mode-menu--tours .rpg-story-floor__pacte { grid-area: pacte; font-size: 10px; line-height: 1.2; }
   /* La pastille épouse son texte : la colonne de droite est calée sur le gain,
      bien plus long, et « VERROUILLÉ » s'y étirait sur 280 px. */
-  .rpg-mode-menu--tours .rpg-story-floor__badge { font-size: 10px; padding: 1px 5px; white-space: nowrap; justify-self: end; }
   /* Le pied de page (« LE SABLIER · STRATÉGIE… ») ne dit rien qu'on n'ait déjà
      lu : ses 50 px vont aux étages. */
   .rpg-mode-menu--tours .rpg-mode-menu__footer { display: none; }
-  .rpg-mode-menu--tours .rpg-story-floor__gain { margin-top: 0; font-size: 10px; justify-content: flex-end; white-space: nowrap; }
 }
 
 /* Très petit paysage (≤ 380 px de haut) : la vignette rétrécit encore pour
    laisser aux étages de quoi respirer. */
-@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 380px) {
-  .rpg-mode-menu--tours .rpg-story-tour__header { grid-template-columns: 62px minmax(0, 1fr); gap: 7px; }
-  .rpg-mode-menu--tours .rpg-story-tour__banner { height: 44px; }
-  .rpg-mode-menu--tours .rpg-story-tour__header h3 { font-size: 12.5px; }
-  .rpg-mode-menu--tours .rpg-story-tour__header p { font-size: 10px; }
-  .rpg-mode-menu--tours .rpg-story-floor__copy strong { font-size: 11px; }
-  .rpg-mode-menu--tours .rpg-story-floor__copy small { font-size: 10px; }
-}
 
 /* ── Conquête sur PC : la tour et sa description sans défiler ──────────────
    La maquette portait un `aspect-ratio: 4/3` figé : à 660 px de large elle
@@ -2078,71 +1763,13 @@
     display: flex;
     padding-bottom: 14px;
   }
-  .rpg-mode-menu--tours .rpg-story__detail {
-    max-width: none;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .rpg-mode-menu--tours .rpg-story__back { flex: 0 0 auto; align-self: flex-start; }
-  .rpg-mode-menu--tours .rpg-story-tour {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto auto;
-    grid-template-areas:
-      "entete   etages"
-      "progres  etages"
-      "gains    etages"
-      "prochain etages";
-    column-gap: 18px;
-    align-content: start;
-  }
   /* L'en-tête absorbe la hauteur libre : c'est la maquette qui grandit, pas
      le texte, et la colonne de gauche finit au même niveau que les étages. */
-  .rpg-mode-menu--tours .rpg-story-tour__header {
-    grid-area: entete;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .rpg-mode-menu--tours .rpg-story-tour__banner { flex: 1 1 auto; height: auto; min-height: 150px; }
-  .rpg-mode-menu--tours .rpg-story-tour__heading { flex: 0 0 auto; }
-  .rpg-mode-menu--tours .rpg-story-tour__progress { grid-area: progres; }
-  .rpg-mode-menu--tours .rpg-story-tour__gains { grid-area: gains; }
-  .rpg-mode-menu--tours .rpg-tour-prochain { grid-area: prochain; margin-bottom: 0; }
-  .rpg-mode-menu--tours .rpg-story-tour__floors {
-    grid-area: etages;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 12px 12px 12px 0;
-  }
   /* Les étages se partagent la colonne ; `flex-shrink: 0` pour qu'aucun ne
      descende sous la hauteur de son texte. */
-  .rpg-mode-menu--tours .rpg-story-tour__floors > li { display: flex; flex: 1 0 auto; }
   /* Deux lignes au lieu de trois : le gain rejoint le badge sur la ligne du
      nom, et la note garde toute la largeur. À trois lignes la tour à sept
      étages demandait 169 px de plus que la colonne à 1280×800. */
-  .rpg-mode-menu--tours .rpg-story-floor {
-    width: 100%;
-    grid-template-columns: 30px minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "step name badge gain"
-      "step note note note"
-      "step pacte pacte pacte";
-    row-gap: 2px;
-    padding: 8px 12px;
-  }
-  .rpg-mode-menu--tours .rpg-story-floor__step { width: 28px; height: 28px; }
-  .rpg-mode-menu--tours .rpg-story-floor__gain { margin-top: 0; justify-content: flex-end; }
-  .rpg-mode-menu--tours .rpg-story-floor__badge { justify-self: end; }
 }
 
 /* Sur téléphone, garder la présentation PC (tour au-dessus du descriptif)
@@ -2156,24 +1783,4 @@
   .rpg-mode-menu--conquete-galerie .rpg-conquete-carrousel .rpg-story-tower__body { height: auto; }
   .rpg-mode-menu--conquete-galerie .rpg-conquete-carrousel__fleche { width: 44px; height: 44px; }
   .rpg-mode-menu--conquete-galerie .rpg-conquete-bilan small { display: inline; }
-}
-@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-  .rpg-mode-menu--tours .rpg-story-tour {
-    display: grid;
-    grid-template-columns: minmax(180px, 35%) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas: 'entete etages' 'progres etages' 'gains etages' 'prochain etages';
-    align-content: start; gap: 6px 12px; overflow-y: auto;
-  }
-  .rpg-mode-menu--tours .rpg-story-tour__header { grid-area: entete; display: flex; flex-direction: column; align-items: stretch; }
-  .rpg-mode-menu--tours .rpg-story-tour__banner { height: 100px; }
-  .rpg-mode-menu--tours .rpg-story-tour__heading { padding: 5px 8px; }
-  .rpg-mode-menu--tours .rpg-story-tour__header p { display: block; }
-  .rpg-mode-menu--tours .rpg-story-tour__progress { grid-area: progres; }
-  .rpg-mode-menu--tours .rpg-story-tour__gains { grid-area: gains; }
-  .rpg-mode-menu--tours .rpg-tour-prochain { grid-area: prochain; display: block; }
-  .rpg-mode-menu--tours .rpg-story-tour__floors { grid-area: etages; }
-  .rpg-mode-menu--tours .rpg-story__back { position: static; min-height: 36px; align-self: flex-start; }
-  .rpg-mode-menu--tours .rpg-story-tour__floors > li { flex: 0 0 auto; }
-  .rpg-mode-menu--tours .rpg-story-floor { min-height: 44px; box-sizing: border-box; }
 }

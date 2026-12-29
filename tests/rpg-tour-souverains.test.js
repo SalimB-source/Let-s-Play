@@ -23,8 +23,8 @@ test('six souverains distincts suivent la Tour Oubliée, tous avec l’IA termin
   for (const etage of tour.etages) {
     assert.equal(etage.ia.niveau, 'oubliee');
     assert.equal(etage.atouts.pv, 20);
-    assert.equal(etage.atouts.bouclier, 10);
-    assert.ok(etage.atouts.main >= 2);
+    assert.equal(etage.atouts.bouclier, undefined);
+    assert.equal(etage.atouts.main, undefined);
     assert.ok(cardById(etage.avatar));
   }
 });
@@ -41,7 +41,7 @@ test('chaque liste est légale, jouable et plus chargée que le renfort maximal 
     for (const carteId of new Set(ids)) assert.ok(ids.filter(c => c === carteId).length <= cardCopyLimit(cardById(carteId)), carteId);
     assert.equal(ids.filter(c => carteEstArme(cardById(c))).length, 2, id);
     assert.equal(new Set(ids.filter(c => carteEstArme(cardById(c)))).size, 2, id);
-    assert.equal(ids.filter(c => cardById(c).structure).length, 2, id);
+    assert.equal(ids.filter(c => cardById(c).structure).length, 0, `${id} garde les Structures hors des 20 cartes`);
     assert.ok(ids.filter(c => ['creature', 'hero'].includes(cardById(c).kind) && cardById(c).cost <= 3).length >= 5, id);
     assert.ok(score(ids) > score(renforcerDeckHistoire(theme.id, 99)), id);
   }
@@ -70,18 +70,21 @@ test('les primes déclarées sont lues par le système existant', () => {
 });
 
 
-test('les six étages imposent la galaxie sans sélection de plateau dans le profil', () => {
+test('les Souverains imposent la galaxie, et la Cour du Fléau au troisième étage, sans sélection dans le profil', () => {
   for (const etage of tour.etages) {
+    const attendu = etage.id === 'souverains-3' ? 'cour-du-fleau' : 'galaxie-des-heures';
     const terrain = plateauDeDeck(etage.deck);
     assert.equal(terrain.motif, 'deck', etage.id);
-    assert.equal(terrain.plateau.id, 'galaxie-des-heures', etage.id);
+    assert.equal(terrain.plateau.id, attendu, etage.id);
     for (const plateauChoisi of [null, 'table-des-heures', 'cour-de-l-empereur', 'galaxie-des-heures']) {
       const resolution = resoudrePlateauxDuDuel({
         deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
         plateauChoisi, variantesFantaisistes: true, rng: () => .9,
       });
       // En Conquête, le lancement pose le terrain adverse sur les deux camps.
-      assert.equal(resolution.adversaire.plateau.id, 'galaxie-des-heures', `${etage.id}/${plateauChoisi}`);
+      // La galaxie choisie au profil est panoramique : elle couvre aussi l'adversaire.
+      const pose = plateauChoisi === 'galaxie-des-heures' ? plateauChoisi : attendu;
+      assert.equal(resolution.adversaire.plateau.id, pose, `${etage.id}/${plateauChoisi}`);
       assert.equal(resolution.adversaire.variante, false);
     }
   }

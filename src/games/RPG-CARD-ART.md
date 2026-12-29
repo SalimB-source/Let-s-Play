@@ -2109,7 +2109,7 @@ distinctes ; nouvelles faces en 768 × 960, cache
 Progression 1/2 → 2/3 → 3/4 au début des tours du contrôleur, jusqu'au niveau 3.
 Rapidité est conservée à tous les niveaux. Le Sondeur n'est disponible qu'au
 niveau 3 : il inflige 3 dégâts à une créature adverse ciblée et l'étourdit ;
-après utilisation, il se recharge pendant deux tours de son camp. Salem n'a
+après utilisation, il se recharge pendant trois tours de son camp. Salem n'a
 pas Attaque ciblée. Aucune invocation de chiens : cet effet reste propre à
 Tarek.
 
@@ -2118,13 +2118,13 @@ Tarek.
 L'identité de collection `mousse-des-galiotes` et l'illustration historique
 restent au niveau 1 (1/2). Au début des tours de son contrôleur, il devient
 **Matelot des galiotes** au niveau 2 (2/3), puis **Capitaine des galiotes**
-au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or aux N1/N2, puis se recharge pendant deux tours de
+au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or aux N1/N2, puis se recharge pendant trois tours de
 son camp après utilisation. Au N3, elle est remplacée par **Entaille
 spatio-temporelle**, dont la charge est indépendante de Solde : choisir une
 case vide légale de son camp, s'y téléporter puis infliger son ATQ actuelle à
 la première créature, Structure ou Site légendaire adverse dans la colonne,
 sans riposte de combat (Contre-attaque conserve ses règles). Sans cible,
-téléportation seule. L'effet se recharge pendant deux tours de son camp après
+téléportation seule. L'effet se recharge pendant trois tours de son camp après
 utilisation ; le changement de capacité au N3 démarre une charge distincte.
 Une première présence protégée ou infiltrée ne permet pas de frapper derrière.
 Le Site peut être blessé avant son éveil, sans activer ses effets ; ses
@@ -2240,3 +2240,16 @@ Chevalier-chien à son arrivée ou par son effet activé.
 ### Vieille tortue des salines
 
 `vieille-tortue-des-salines.jpg` montre une vieille tortue humanoïde, chevalier calme et vigilant, devant un ancien passage des salines. Son carapace ivoire est incrustée de sel et de cristaux bleu pâle ; elle porte un bouclier rond et une hache, tandis que les montagnes de sel et la lumière de fin de journée cadrent sa silhouette. Plein art vertical optimisé en JPEG 768 × 960 ; révision de cache `vieille-tortue-sagesse-sel-v1`. La Cuirasse de sel reste une carte d’équipement distincte et n’est pas attachée automatiquement.
+
+## Professeure du Temps — illustration dédiée
+
+`public/cards/professeure-du-temps.jpg` représente une professeure de magie
+aux lunettes noires et aux cheveux grisonnants, en robe sombre doublée de
+prune, avec baguette, grimoire et sablier dans une salle de cours gothique.
+Illustration générée à partir de la photographie de référence fournie par
+l’utilisateur ; il s’agit d’une recréation, pas de l’ancienne image retrouvée.
+La photo de référence n’est pas ajoutée au dépôt.
+
+Le JPEG est livré en 768 × 960, sans cadre ni texte. La révision
+`professeure-sorciere-v1` dans `rpgCardArt.js` renouvelle le cache sur toutes
+les surfaces de jeu. Aucun effet, coût ou statistique de la carte n’est modifié.

@@ -65,11 +65,11 @@ test('les variantes panoramiques dédiées sont de vrais JPEG paysage et sont ch
   }
 });
 
-test('chargement : chaque illustration est présentée au format paysage 16:9', () => {
+test('chargement : chaque illustration couvre tout l’écran derrière le texte', () => {
   const css = readFileSync(new URL('../src/games/rpg-chargement-etage.css', import.meta.url), 'utf8');
   assert.match(css,
-    /\.rpg-chargement-etage__illustration\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9;/,
-    'le cadre de l’illustration conserve un format paysage sur tous les écrans');
+    /\.rpg-chargement-etage__illustration\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%;/,
+    'le fond illustré couvre toute la surface du chargement');
   assert.match(css,
     /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 24%;/,
     'les portraits encore en repli restent cadrés en attendant leur variante dédiée');

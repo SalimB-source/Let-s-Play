@@ -7,7 +7,7 @@ des cartes séparées : aucun équipement ni bonus d’équipement gratuit à la
 | Créature | Élément | Or | ATQ/DEF | Capacités |
 |---|---|---:|---|---|
 | Orc des cendres | Braise | 4 | 3/5 | Défenseur, Contre-attaque |
-| Chacal de la garde d’Amayas | Sable | 3 | 3/2 | Infiltration, Bouclier |
+| Chacal de la garde d’Amayas | Sable | 3 | 2/1 | Infiltration, Bouclier |
 | Minotaure du tonnerre | Braise | 5 | 5/4 | Overkill |
 | Gardien du croissant givré | Neige | 5 | 3/5 | Attaque ciblée, Clairvoyance |
 | Loup briseur de banquise | Neige | 4 | 3/3 | Rapidité |

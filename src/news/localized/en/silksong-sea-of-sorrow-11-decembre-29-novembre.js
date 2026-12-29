@@ -10,7 +10,7 @@ const fields = {
   "p2": "The post describes the voyage: players will travel above and beneath Pharloom’s forgotten ocean, across islands, through forts and into deep caverns below the waves. The studio calls it packed with wild characters, adventure and bosses, plus new music from Christopher Larkin.",
   "quote": "In Sea of Sorrow, players will voyage above and beneath Pharloom’s forgotten ocean, across islands, through forts and into deep caverns beneath the waves.",
   "quoteBy": "TEAM CHERRY, OFFICIAL POST OF 27 NOVEMBER 2026",
-  "h2b": "TWO WEEKS, AS FOR THE GAME",
+  "h2b": "THREE GAMES UNDER THE TEAM CHERRY LABEL",
   "p3": "Cherry Time doubled as a label announcement: three games made by friends of the studio — Blokkan: Secret of the Walking City, Radio Rain and The Botanist and the Translator — will release under the Team Cherry Presents brand, with Huy Le, the team’s fourth member, as technical director. No date was given for those three titles.",
   "p4": "One thing remains unknown: what Sea of Sorrow actually contains. The post publishes no list of areas, no tool sheet, no boss roster, and points to the launch trailer. The details circulating since 27 November come from press rehashes and player guesswork: we do not present them as confirmations. Will you play on 11 December, or wait for the first impressions?",
   "take": "KEY TAKEAWAY",

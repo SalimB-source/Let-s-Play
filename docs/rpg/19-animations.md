@@ -167,7 +167,7 @@ que des cartes (Vipère de verre) et « encre » une couleur typographique.
 | **Ténèbres — la balance des Heures** · `rpg-balance-tenebres` ✅ | Au centre de la table, un fléau s'incline du côté qui perd des PV, deux hiéroglyphes s'allument et cinq grains d'or filent de la coupelle basse vers la haute. Branchée sur un journal de transferts hors état : Tribut au contact comme sorts « pesée ». | 1 100 ms · CSS | **P0** · M |
 | **Ténèbres — le nom s'efface** · `rpg-nom-efface` (à faire) | *Nom effacé* (`defausse-adverse`) est un sort Ténèbres, pas une « Encre » : une coulure sombre raye le nom de la carte défaussée avant qu'elle rejoigne le cimetière. Geste à réserver à cette carte, à câbler sur la fenêtre de défausse. | 900 ms · SVG masque + CSS | P1 · M |
 | **Magie Rapide / Sorcellerie** · `rpg-famille-geste` | Deux gestes distincts, pas deux couleurs : la Magie Rapide **part** (trait latéral, 180 ms) ; la Sorcellerie **se prépare** (cercle qui se trace, 450 ms). `SortSigil` donne le signe, il manque le mouvement. | 180 / 450 ms · CSS | P1 · M |
-| **Contresort** · `rpg-contresort-rebond` ✅ | Le sort adverse heurte la réponse, se replie sur lui-même et repart. La bordure dorée continue de l'identifier ; le rebond (520 ms, transform/opacité) le rend **mémorable**, sans toucher à l'arrivée des sorts normaux (§5 septies). | 520 ms · CSS | P1 · M |
+| **Contresort** · `rpg-contresort-rebond` (retiré en décembre 2026) | Le sort adverse heurte la réponse, se replie sur lui-même et repart. La bordure dorée continue de l'identifier ; le rebond (520 ms, transform/opacité) le rend **mémorable**, sans toucher à l'arrivée des sorts normaux (§5 septies). | 520 ms · CSS | P1 · M |
 | **Écho** · `rpg-sort-echo-vague` | La seconde vague d'un sort à écho (Nuage de cendres) repart de la première, comme une marée qui revient, avec sa propre couleur. | 400 ms · CSS | P1 · S |
 | **Critique** · `rpg-crit-temps` | Un critique ne secoue pas plus fort : il **ralentit** 120 ms, la carte visée marque une tache d'encre, le chiffre éclate en deux puis se recompose. Le rare se joue au tempo, pas au volume. | 420 ms · WAAPI | **P0** · S |
 
@@ -555,7 +555,12 @@ Décisions prises en codant, à garder pour la suite :
 
 ---
 
-## 5 septies. Livré — le rebond du contresort (octobre 2026)
+## 5 septies. Retiré — le rebond du contresort (octobre à décembre 2026)
+
+> Retiré en décembre 2026 avec la fiche centrale du sort joué : une carte jouée
+> ne s'affiche plus en grand, elle vole vers la case exacte où elle se pose
+> (`rpgPoseVisee.js`, `rpg-pose-visee.css`, `npm run check:rpg-pose-visee`). La
+> description ci-dessous est conservée pour mémoire.
 
 Le contresort n'existait que par sa bordure dorée : on lisait la réponse, pas
 le choc. La fiche centrale du sort joué (`rpg-spell-played`) porte déjà sa

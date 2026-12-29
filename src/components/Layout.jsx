@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
@@ -6,10 +6,13 @@ import { getListingTranslation, searchTextFor } from '../news/localized/index.js
 import ThemeToggle, { PalmIcon } from './ThemeToggle';
 import { useTheme } from '../theme/ThemeContext';
 import LanguageSwitcher from './LanguageSwitcher';
+import SocialLinks from './SocialLinks';
 import { useAuth } from '../auth/AuthContext';
 import { estRouteConnexionSablier } from '../games/rpgConnexionRoute';
 import { PAGE_JEUX_ACTIVEE } from '../featureFlags';
-import SEO from './SEO';
+// Titres et descriptions de toutes les pages : hors du premier chargement, car
+// le HTML servi porte déjà les bonnes balises (scripts/prerender-seo.mjs).
+const SEO = lazy(() => import('./SEO'));
 // L'index de recherche (actus, tests, dossiers, sorties, quizz) pèse à lui
 // seul plus lourd que la barre : il n'est chargé qu'au premier geste de
 // recherche — focus du champ, ouverture de la palette (⌘K, « / »), page
@@ -26,6 +29,7 @@ import { isPhoneLayout } from '../lib/phoneLayout';
 import { isQuizFinished } from '../quizzes/quizProgress';
 import { useQuizProgress } from '../quizzes/useQuizProgress';
 import ArticleReadingTools from './ArticleReadingTools';
+import { LEGAL_CONTACT, legalLinksFor } from '../legal/legalLinks';
 import NeonBackdrop from './NeonBackdrop';
 import { AlbumPlaylistProvider } from './HomeAlbumPlaylist';
 import { socialText } from '../social/socialCopy';
@@ -41,6 +45,7 @@ export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, lang, dir, pending } = useLanguage();
+  const legal = legalLinksFor(lang);
   const { user, isDemo, signOut } = useAuth();
   const routeSablier = estRouteConnexionSablier(location.pathname);
   const { summary } = useAchievements();
@@ -454,7 +459,7 @@ export default function Layout({ children }) {
   if (isDesktopApp || routeSablier) {
     return (
       <>
-        <SEO />
+        <Suspense fallback={null}><SEO /></Suspense>
         <main>{children}</main>
       </>
     );
@@ -470,7 +475,7 @@ export default function Layout({ children }) {
 
   return (
     <AlbumPlaylistProvider>
-      <SEO />
+      <Suspense fallback={null}><SEO /></Suspense>
       <ArticleReadingTools />
       {/* Quelques rappels néon sur le fond — décoratifs, derrière le contenu */}
       <NeonBackdrop />
@@ -912,6 +917,7 @@ export default function Layout({ children }) {
           <img className="brand-logo" src={logoSrc} alt="Let’s Play" width="1248" height="905" decoding="async" />
         </Link>
         <p>{t.footer.tagline}</p>
+        <SocialLinks className="footer-socials" />
         <div className="footer-links">
           <Link to="/">{t.nav.home}</Link>
           <Link to="/news">{t.nav.news}</Link>
@@ -920,8 +926,9 @@ export default function Layout({ children }) {
           <Link to="/communaute">{t.nav.community || 'Communauté'}</Link>
           <Link to="/quizz">{t.nav.quiz}</Link>
           {PAGE_JEUX_ACTIVEE && <Link to="/jeu">{t.nav.games || t.nav.videoGames || t.nav.game}</Link>}
-          <a href="https://www.instagram.com/letsplay.officiel/" target="_blank" rel="noreferrer">Instagram</a>
-          <a href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">YouTube</a>
+          <Link to="/mentions-legales">{legal.notice.link}</Link>
+          <Link to="/confidentialite">{legal.privacy.link}</Link>
+          <a href={`mailto:${LEGAL_CONTACT}`}>{legal.contact}</a>
           <span>{t.footer.copyright}</span>
         </div>
       </footer>

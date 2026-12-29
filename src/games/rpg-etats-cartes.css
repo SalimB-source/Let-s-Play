@@ -1,57 +1,24 @@
-/* Seule l'illustration des créatures souffrant du mal d'invocation est
-   grisée. Les icônes, valeurs, cadres et effets gardent leurs couleurs ; aucun
+/* Une créature indisponible reste en couleurs, assombrie : son signe dit
+   pourquoi (sablier à l'arrivée et après une action, écu en
+   défense). Le gris est gardé pour l'étourdissement et les cartes tombées.
+   Seule l'illustration des créatures souffrant du mal d'invocation est
+   assombrie. Les icônes, valeurs, cadres et effets gardent leurs couleurs ; aucun
    clic n'est supprimé (une créature malade peut bloquer).
 
    ── La créature qui a déjà attaqué ────────────────────────────────────────
-   L'engagement (`is-attacked`) grise la carte **entière** au repos : elle a
+   L'engagement (`is-attacked`) assombrit la carte **entière** au repos : elle a
    consommé son tour, elle ne peut plus frapper, ni bloquer, ni avancer, ni être
    sacrifiée avant le prochain tour de son camp. Le survol révèle brièvement
    l'illustration en couleurs pour l'identifier, sans modifier cet état de jeu.
 
    Aucun clic n'est retiré pour autant : une créature engagée reste une cible
    de sort et d'Attaque ciblée. Le cyan du ciblage et le rouge de la cible
-   continuent de parler par leurs contours et leurs halos ; les règles d'action
+   continuent de parler par leurs contours et leurs halos (voir la fin de cette
+   feuille) ; les règles d'action
    restent inchangées même lorsque le survol révèle les couleurs. */
 .rpg-card.is-summoning-sick > .rpg-card__img,
 .moba__slot.has-creature.is-summoning-sick:not(.rpg-card) > img {
-  filter: grayscale(1) brightness(.78);
-}
-
-.rpg-card__zzz {
-  position: absolute;
-  top: 8%;
-  right: 10%;
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 1px;
-  pointer-events: none;
-  z-index: 6;
-  font-weight: 900;
-  font-style: italic;
-  color: #e2e8f0;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 8px rgba(148, 163, 184, .6);
-}
-
-.rpg-card__zzz span {
-  display: inline-block;
-  font-size: clamp(10px, 1.1vw, 15px);
-  line-height: 1;
-  animation: rpgZzzFloat 2.2s ease-in-out infinite;
-}
-
-.rpg-card__zzz span:nth-child(2) { font-size: clamp(12px, 1.3vw, 18px); animation-delay: .28s; }
-.rpg-card__zzz span:nth-child(3) { font-size: clamp(14px, 1.5vw, 21px); animation-delay: .56s; }
-.rpg-card__zzz span:nth-child(4) { font-size: clamp(16px, 1.7vw, 24px); animation-delay: .84s; }
-
-@keyframes rpgZzzFloat {
-  0%, 100% {
-    opacity: .25;
-    transform: translate(0, 2px) scale(.88);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(3px, -7px) scale(1.06);
-  }
+  filter: brightness(.8) saturate(.9);
 }
 
 /* Les terrains engagés gardent leur traitement existant. */
@@ -60,10 +27,10 @@
 
 .rpg-card.is-attacked:not(.is-down),
 .rpg-card.is-action-effectuee:not(.is-down) {
-  filter: grayscale(1) brightness(.72);
+  filter: brightness(.72) saturate(.85);
 }
-/* Le gris signale l'engagement au repos ; le focus clavier et le pointeur
-   précis révèlent les couleurs sans changer les capacités de la créature. */
+/* L'ombre signale l'engagement au repos ; le focus clavier et le pointeur
+   précis rendent tout l'éclat sans changer les capacités de la créature. */
 .rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):focus-visible {
   filter: none;
 }
@@ -71,4 +38,22 @@
   .rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):hover {
     filter: none;
   }
+}
+/* Cible légale déjà engagée : un filtre sur la carte entière éteindrait aussi
+   le contour et le halo cyan. Seule l'illustration reste sombre, la mise en
+   évidence garde sa couleur. */
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down),
+.moba .moba__real-slot .moba__slot:is(.is-attacked, .is-action-effectuee).is-ciblable,
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: none;
+}
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:not(.is-down, :hover, :focus-visible) > .rpg-card__img,
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot:is(.is-attacked, .is-action-effectuee):not(:hover, :focus-visible) > img {
+  filter: brightness(.78) saturate(.9);
+}
+.moba .moba__plain-slot[data-rpg-guide-cible="true"] .moba__slot {
+  border-color: #72e6d0;
+  outline: 2px solid #72e6d0;
+  outline-offset: 2px;
+  box-shadow: 0 0 20px rgba(91, 240, 218, .72);
 }

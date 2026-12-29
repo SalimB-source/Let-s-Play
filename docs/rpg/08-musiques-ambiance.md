@@ -127,17 +127,22 @@ Quelques tables, pour mémoire :
 
 | Table | Piste |
 |---|---|
+| Erg du Sahara | `public/audio/clash-of-sands.mp3` |
+| Caravane de Gourara, Place du Souk | `public/audio/sands-of-fate.mp3` |
+| Désert de verre | `public/audio/arabian-travel.mp3` |
 | Nécropole des dalles | `public/Egypt.mp3` |
 | Palais du Pharaon | `public/Egypt.mp3` (même Égypte, la salle du trône des Juges) |
 | Cercle des corbeaux | `public/raspberrymusic - A Vikings.mp3` |
 | Village Viking, Îles Célestes | `Viking Howl.mp3`, `Viking Howl (Take 2).mp3`, `audio/full-track.mp3` (tirage au lancement du duel) |
 | Cour de l'Empereur | `audio/WayOfTheBushidoWithGeishaVocals.mp3`, `CherryBlossomStrings(Extended).mp3` |
+| Plaines de Yōtei | `audio/blades-of-destiny.mp3` |
 | Cimetière des noms effacés / Fosse de l'Oubliée | `Le Sceau de Sang (Instrumental).mp3` et sa variante |
-| Abysses phosphorescentes | `audio/deep-sea-underwater-ambience.mp3` |
+| Galaxie des Heures | `audio/celestial-horizon.mp3` |
+| Abysses phosphorescentes | `audio/coral-sanctuary.mp3` |
 | Sablier renversé | `Desert Solitude with Percussion.mp3` — le thème principal, pour la dernière table du jeu |
 
 Les plateaux d'une même famille partagent parfois un fichier (la route
-caravanière, le Souk et le Désert de verre jouent `arabian-travel.mp3`) : le
+caravanière et le Souk jouent `sands-of-fate.mp3`) : le
 lecteur de conquête ne redémarre alors pas la piste au passage d'un terrain à
 l'autre. `tests/rpg-plateaux.test.js` vérifie que **chaque** table du jeu a son
 morceau et que le fichier est livré.

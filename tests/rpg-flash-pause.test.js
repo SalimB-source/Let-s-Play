@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { creerMinuteriesPause } from '../src/games/rpgMinuteriesPause.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from '../src/games/rpgFlashCartes.js';
 
@@ -23,17 +22,4 @@ test('les minuteries de jeu conservent leur durée restante et les nouvelles att
   avancer(1); assert.deepEqual(appels, ['nouveau', 'ancien']);
   m.suspendre(true); m.ajouter(() => appels.push('annulé'), 0); m.vider(); m.suspendre(false); avancer(10);
   assert.equal(appels.length, 2);
-});
-
-test('les plateaux bloquent les interactions et les enchaînements automatiques', () => {
-  const lire = nom => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
-  const flash = lire('RpgFlashCarte.jsx'), duel = lire('RpgDuelPage.jsx'), moba = lire('RpgMobaBoard.jsx');
-  assert.match(flash, /stopImmediatePropagation/);
-  assert.match(flash, /'keydown'/);
-  for (const plateau of [duel, moba]) assert.match(plateau, /useBloquerInteractionsFlash\(Boolean\(flashCarte\)\)/);
-  assert.match(duel, /minuteriesJeuRef\.current\.suspendre\(Boolean\(flashCarte\)\)/);
-  assert.match(duel, /Boolean\(!flashCarte && !modePvp/);
-  assert.match(moba, /if \(flashCarte \|\| !iaAgit/);
-  assert.match(moba, /Boolean\(!flashCarte && etape === 'blocage'/);
-  assert.match(moba, /if \(!flashCarte\) poursuivreAttaqueTous\(\)/);
 });

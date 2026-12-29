@@ -1,4 +1,5 @@
 import { cardArt, cardArtEntite } from './rpgCardArt.js';
+import { rpgCarteEvolution } from './rpgEvolution.js';
 
 /** Illustration de l'étape ou de la forme figée dans le signal, même après
  * le retrait de la source du plateau. Les anciens signaux gardent l'art de base. */
@@ -19,4 +20,12 @@ export function visuelFlashCarte(carte, evenement) {
     titre,
     description: `, ${restants} heure${restants > 1 ? 's' : ''} restante${restants > 1 ? 's' : ''}`,
   };
+}
+
+/** La fiche à imprimer sur la carte agrandie : le niveau et les statistiques
+ * figés au déclenchement. Une arme et les anciens signaux gardent les leurs. */
+export function carteFlash(carte, evenement) {
+  const fiche = carte.evolution && evenement.niveauEvolution != null
+    ? rpgCarteEvolution(carte, { niveauEvolution: evenement.niveauEvolution }) : carte;
+  return { ...fiche, atk: evenement.atk ?? fiche.atk, def: evenement.pv ?? fiche.def };
 }

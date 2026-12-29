@@ -18,11 +18,13 @@ test('les deux marques suivent les états React et la carte reste cliquable', as
     const render = async (entite) => act(async () => root.render(React.createElement('button', { onClick: () => clics++ }, React.createElement(Afflictions, { entite }))));
     await render({ poison: { toursRestants: 2 }, brulure: true });
     assert.deepEqual([...document.querySelectorAll('[data-affliction]')].map(e => e.dataset.affliction), ['poison', 'brulure']);
+    assert.equal(document.querySelectorAll('.rpg-fiole-poison').length, 1, 'la fiole signale la créature empoisonnée');
     assert.ok([...document.querySelectorAll('[data-affliction]')].every(e => e.getAttribute('aria-hidden') === 'true'));
     await act(async () => document.querySelector('button').click());
     assert.equal(clics, 1);
     await render({ poison: null, brulure: true });
     assert.equal(document.querySelector('[data-affliction="poison"]'), null);
+    assert.equal(document.querySelector('.rpg-fiole-poison'), null, 'la fiole part avec le poison');
     assert.ok(document.querySelector('[data-affliction="brulure"]'));
     await render({ poison: null, brulure: false });
     assert.equal(document.querySelectorAll('[data-affliction]').length, 0);

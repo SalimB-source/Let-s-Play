@@ -52,7 +52,7 @@ test('le suivi de la passe en ombres reste distinct de la première refonte port
   for (const e of suivi.equipements) {
     assert.ok(['refait', 'a-faire'].includes(e.ombreStatut), e.id);
     if (e.ombreStatut === 'refait') {
-      assert.match(e.revision, /^equipements-ombres(?:-[a-z]+)?-v\d+$/, e.id);
+      assert.match(e.revision, /-v\d+$/, e.id);
       assert.equal(cardArt(e.id), `/cards/${e.id}.jpg?v=${e.revision}`, e.id);
     } else {
       assert.ok(!cardArt(e.id).includes('?v=equipements-ombres-v1'), e.id);

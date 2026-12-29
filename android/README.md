@@ -60,6 +60,12 @@ et sa progression locale.
   arrivent plusieurs secondes après le clic « Répondre » — avec le réglage par
   défaut de la WebView, la lecture était refusée et l'écran restait noir
   pendant que le son passait (corrigé en 1.0.2).
+- **Fichiers du jeu** : à l'ouverture du Sablier, l'app télécharge ses images et
+  ses sons (~310 Mo) et les garde sur le téléphone, d'une mise en ligne à
+  l'autre ; seuls les fichiers modifiés sont repris. Départ automatique en Wi-Fi,
+  accord du joueur sinon (`ACCESS_NETWORK_STATE` sert à faire la différence ;
+  une APK plus ancienne demande toujours). Pause et suppression : Paramètres du
+  jeu. Code : `src/updates/assets-jeu.js`, `src/sw.js`.
 - **Orientation** : le manifeste n'est **pas** épinglé, et l'activité suit le
   téléphone (comme le site) : `configChanges` couvre `orientation|screenSize`,
   donc une rotation ne recharge pas la page — la partie en cours survit.
@@ -130,19 +136,29 @@ gradle -p android assembleRelease
 
 ## Signature
 
-La clé de release est un PKCS12 committé dans `android/keystore/`
-(`letsplay-release.p12`, alias `letsplay`, mot de passe dans
-`keystore/signing.properties`). **Conserver une copie de ces fichiers hors du
-repo** : sans cette clé, impossible de publier une mise à jour installable par
-dessus l'existante.
+Les clés ne sont **jamais** dans ce dépôt, qui est public. Elles vivent dans deux
+secrets GitHub (`Settings → Secrets and variables → Actions`) :
 
-⚠️ Le dépôt étant public, toute personne lisant le repo peut récupérer la clé.
-Pour une distribution directe le risque est faible (un attaquant ne peut pas
-pousser de mise à jour sur les téléphones), mais la bonne pratique reste de
-basculer sur des secrets GitHub : `Settings → Secrets and variables → Actions`,
-créer `ANDROID_KEYSTORE_B64` (keystore encodé en base64) et
-`ANDROID_KEYSTORE_PASSWORD` — le workflow et `app/build.gradle` les prennent
-automatiquement en compte, et on peut alors supprimer `android/keystore/`.
+- `ANDROID_KEYSTORE_B64` : le magasin PKCS12 encodé en base64 ;
+- `ANDROID_KEYSTORE_PASSWORD` : son mot de passe.
+
+Sans eux, le workflow « APK Android » s'arrête avant de compiler ; la dernière APK
+publiée reste en ligne. **Garder une copie du magasin et du mot de passe hors de
+GitHub** : sans eux, plus aucune mise à jour ne s'installe par-dessus l'existante.
+
+### Pourquoi deux clés
+
+Jusqu'au 27 décembre 2026, la clé `letsplay` et son mot de passe étaient publiés
+ici. Les retirer ne suffit pas : ils restent dans l'historique git. Une seconde
+clé, `letsplay-2026`, la remplace par une rotation (APK Signature Scheme v3) :
+
+| Téléphone | Clé acceptée | Effet |
+| --- | --- | --- |
+| Android 9 et plus | `letsplay-2026`, une fois la mise à jour installée | l'ancienne clé ne permet plus de mettre à jour l'application |
+| Android 6 à 8 | `letsplay` | la rotation n'existe pas sur ces versions : le risque demeure |
+
+Le magasin doit garder **les deux** clés : l'ancienne sert encore à prouver la
+lignée et à signer pour Android 6 à 8.
 
 Pour le Play Store un jour : générer un `.aab` (`bundleRelease`), la clé
 ci-dessus sert de clé d'upload.

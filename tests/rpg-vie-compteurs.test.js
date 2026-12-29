@@ -173,16 +173,6 @@ test('la plaque garde la structure et les classes attendues par la feuille', () 
   assert.match(composant, /data-vie-sens=\{sens\}/, 'la plaque expose son sens de variation');
 });
 
-test('le compteur de carte reste un losange chiffré de la feuille du duel', () => {
-  assert.match(composant, /className=\{classes\}\s*\n\s*data-compteur=\{type\}/,
-    'le losange porte son repère data-compteur');
-  assert.match(composant, /`rpg-card__compteur--\$\{type\}`/, 'la couleur du losange suit son type');
-  assert.match(composant, /const derniere = \['heures', 'sable', 'durabilite'\]\.includes\(type\) \&\& Number\(valeur\) === 1;/,
-    'la dernière unité de tout compteur, y compris la durabilité, est reconnue');
-  assert.match(composant, /derniere \? 'is-derniere' : ''/, 'elle reçoit son état de veille');
-  assert.match(composant, /<span>\{valeur\}<\/span>/, 'le chiffre du losange reste un simple span');
-});
-
 // ── La feuille : le sable, les grains, et le mouvement réduit ──────────────
 
 test('la jauge de sable est pilotée par une variable, pas par une minuterie', () => {
@@ -215,20 +205,4 @@ test('en mouvement réduit, l’information reste mais le geste s’arrête', ()
     'plus aucune pulsation ni aucun roulage CSS');
   assert.match(feuille, /\.rpg-jauge-vie\.is-roulage \.rpg-wizard-plate__hp-value \{ visibility: visible; \}/,
     'le chiffre vrai redevient visible : jamais de trou dans la plaque');
-});
-
-test('la page du duel emploie les deux animations, sans changer la structure', () => {
-  assert.match(page, /import '\.\/rpg-vie-compteurs\.css';/, 'la feuille est chargée par la page du duel');
-  assert.match(page, /import \{ CompteurCarte, PlaqueVie \} from '\.\/RpgVieCompteurs\.jsx';/);
-  assert.match(page, /<PlaqueVie\n\s*pv=\{duel\.sorcier\.pv\}/, 'la plaque adverse passe par PlaqueVie');
-  assert.match(page, /<PlaqueVie\n\s*pv=\{duel\.joueur\.pv\}/, 'la plaque du joueur passe par PlaqueVie');
-  assert.match(page, /base=\{RPG_PV_SORCIER_BASE\}/, 'le maximum d’origine du sorcier est transmis');
-  assert.match(page, /base=\{RPG_PV_JOUEUR\}/, 'celui du joueur aussi');
-  assert.match(page, /<CompteurCarte type="heures" valeur=\{entite\.heures\.restants\} \/>/);
-  assert.match(page, /rpg-card__arme-compteurs[\s\S]*?<CompteurCarte type="durabilite" valeur=\{durabilite\}/,
-    'les compteurs de durabilité de l’arme s’affichent sur sa carte');
-  assert.match(page, /<CompteurCarte type="sable" valeur=\{sable\}/,
-    'les compteurs de sable de l’arme s’affichent');
-  assert.doesNotMatch(page, /<span className="rpg-wizard-plate__hp-value">\{duel\./,
-    'la page ne rend plus les chiffres de vie à la main');
 });

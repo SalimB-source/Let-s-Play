@@ -1,0 +1,11 @@
+/* La créature d'un étage : 16:9 plein écran, sauf sur un téléphone debout. */
+.rpg-visuel, .rpg-visuel img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rpg-visuel { overflow: hidden; }
+.rpg-visuel__paysage { object-fit: cover; object-position: center 30%; }
+.rpg-visuel .rpg-visuel__decor, .rpg-visuel .rpg-visuel__figure, .rpg-visuel .rpg-visuel__carte { display: none; }
+@media (max-width: 899px) and (orientation: portrait) {
+  .rpg-visuel .rpg-visuel__paysage { display: none; }
+  .rpg-visuel .rpg-visuel__decor { display: block; object-fit: cover; filter: brightness(.6); }
+  .rpg-visuel .rpg-visuel__figure { display: block; inset: auto 0 110px; height: 72%; object-fit: contain; object-position: bottom; mask-image: linear-gradient(#000 82%, transparent); -webkit-mask-image: linear-gradient(#000 82%, transparent); }
+  .rpg-visuel .rpg-visuel__carte { display: block; height: 78%; object-fit: cover; mask-image: linear-gradient(#000 78%, transparent); -webkit-mask-image: linear-gradient(#000 78%, transparent); }
+}

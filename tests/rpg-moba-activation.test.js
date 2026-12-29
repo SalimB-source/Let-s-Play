@@ -6,6 +6,10 @@ import { mobaInfliger, mobaRetirer } from '../src/games/rpgMoba.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaLancerMagie, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chercheuse-des-armes-ensevelies', 'scribe-des-feuillets', 'porteuse-de-cruches', 'dune-marchante', 'scalde-des-runes', 'bakunawa');
 
 function partie() {
   const deck = Array(30).fill('chien-du-guet');
@@ -100,19 +104,20 @@ test('pioche et défausse activées : la main garde son choix obligatoire', () =
   const avant = d.joueur.deck.length;
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), [{ cibleId: null }]);
   assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(d.joueur.deck.length, avant - 2); assert.equal(d.joueur.main.length, 2);
+  assert.equal(d.joueur.deck.length, avant - 2); assert.equal(d.joueur.main.length, 2, 'Bakunawa pioche sans Lien');
   assert.equal(d.defausseEnAttente?.cote, 'joueur'); assert.equal(d.defausseEnAttente?.restant, 1);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('le Guetteur du beffroi ne propose plus de pioche activée', () => {
+test('le Guetteur du beffroi pioche une seule carte', () => {
   const d = partie(); d.joueur.or = 10;
   const source = poser(d, 'joueur', 'guetteur-du-beffroi', 'left');
-  d.tour = 'joueur';
-  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []);
-  const avant = JSON.stringify(d);
-  assert.equal(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok, false);
-  assert.equal(JSON.stringify(d), avant);
+  d.tour = 'joueur'; d.joueur.main = [];
+  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), [{ cibleId: null }]);
+  const avant = d.joueur.deck.length;
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
+  assert.equal(d.joueur.deck.length, avant - 1); assert.equal(d.joueur.main.length, 1);
+  assert.equal(source.activationRechargeToursRestants, 3);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
@@ -149,15 +154,17 @@ test('Dune se sacrifie et blesse les adversaires de toutes les voies', () => {
 });
 
 
-test('Braisier : activation dans sa voie et dégâts à la voie adverse', () => {
+test('Braisier : toute la rangée adverse, et dégâts à la voie de la source', () => {
   const d = partie(); const source = poser(d, 'joueur', 'braisier-du-souk', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left'); cible.pv = 8; cible.pvMax = 8; cible.def = 8;
   const loin = poser(d, 'sorcier', 'chien-du-guet', 'right');
   d.tour = 'joueur'; d.sorcier.main = [];
+  const droite = d.moba.lanes.find(v => v.id === 'right').hp.sorcier;
   const hp = d.moba.lanes.find(v => v.id === 'left').hp.sorcier;
-  const [avant, horsVoie] = [cible.pv, loin.pv];
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(cible.pv, avant - 1); assert.equal(loin.pv, horsVoie);
+  const [avant, autreVoie] = [cible.pv, loin.pv];
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null, zone: { forme: 'rangee-moba', camp: 'sorcier' } }).ok);
+  assert.equal(cible.pv, avant - 1); assert.equal(loin.pv, autreVoie - 1);
+  assert.equal(d.moba.lanes.find(v => v.id === 'right').hp.sorcier, droite);
   assert.equal(d.moba.lanes.find(v => v.id === 'left').hp.sorcier, hp - 1);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
@@ -228,7 +235,7 @@ for (const [jet, gele] of [[.159, true], [.16, false]]) test(`Archère Conquête
   const d = partie(); const a = poser(d, 'joueur', 'archere-viking-du-givre', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
   d.tour = 'joueur'; d.sorcier.main = []; a.ready = true; cible.pv = 8; cible.pvMax = 8; cible.def = 8;
-  const jets = [.9, jet]; rpgReglerHasard(d, () => jets.shift() ?? .9);
+  const jets = [jet]; rpgReglerHasard(d, () => jets.shift() ?? .9);
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, cible.id).ok);
   assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, 'joueur').ok);
   assert.equal(cible.gelToursRestants > 0, gele);

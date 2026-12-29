@@ -87,7 +87,7 @@ test('Fiche du catalogue mobile : coût, couleur et ATQ/DEF discrets sans modifi
 
 test('Fiche mobile : carte et description légèrement réduites, sans toucher aux autres aperçus', () => {
   assert.match(corpsDe('\\s*\\.rpg-card-peek--catalogue \\.rpg-hover-card-preview__empile'),
-    /width:\s*min\(100%, 288px, 50dvh\)/,
+    /width:\s*min\(100%, 288px, 42dvh\)/,
     'la carte portrait est plus petite mais garde son ratio');
   const debut = battleCss.indexOf('/* La fiche ouverte garde ses textes');
   const fin = battleCss.indexOf('/* Sur la fiche mobile, les repères', debut);

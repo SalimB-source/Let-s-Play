@@ -7,6 +7,10 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaAc
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { projectilesCombat } from '../src/games/rpgProjectilesCombat.js';
 import { rpgMobaProjectiles } from '../src/games/rpgMobaCinematiques.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre', 'drakkar-a-tete-de-dragon');
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 const effets = (d, variante) => (d.combatAnimations ?? []).filter(a => a.type === 'projectile-combat' && a.variante === variante);
 function partie(moba = false) {

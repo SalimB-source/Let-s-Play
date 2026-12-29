@@ -34,6 +34,9 @@ import {
   rpgActiverEffetReponse,
   rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
+  rpgAmeliorerStructure,
+  rpgAmeliorerEtal,
+  rpgRenouvelerEtal,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
   rpgDefausserCarte,
@@ -101,6 +104,9 @@ export const RPG_PVP_INTENTIONS = [
   'activer-reponse',
   'defendre',
   'envoyer-cimetiere',
+  'renouveler-etal',
+  'ameliorer-etal',
+  'ameliorer-structure',
   'resoudre-destruction',
   'resoudre-site',
   'resoudre-boualem',
@@ -226,7 +232,8 @@ export function rpgPvpPeutAgir(duel, cote, intention = null) {
   }
   if (intention?.type === 'conceder') return { ok: true, raison: null };
   if (!RPG_PVP_INTENTIONS.includes(intention?.type)) return { ok: false, raison: 'intention-inconnue' };
-  // Avant les deux mulligans, seule la main de départ s'échange : aucune carte
+  // Sans étal (Conquête à trois voies) ou dans un duel ouvert avant lui :
+  // avant les deux mulligans, seule la main de départ s'échange : aucune carte
   // ne se joue, et les deux camps peuvent échanger **dans n'importe quel
   // ordre** — exiger l'ordre du tour obligerait l'invité à attendre que l'hôte
   // ait cliqué, alors qu'aucun des deux ne « joue » encore.
@@ -280,7 +287,7 @@ function cacherCamp(camp) {
  * `joueur` : sa main descend en bas, son adversaire monte. Le protocole ne
  * transmet jamais autre chose que `vue === rpgPvpVue(etat, siege)`.
  */
-function retournerPartie(vue) {
+export function retournerPartie(vue) {
   const remplace = (cote) => (cote === 'joueur' ? 'sorcier' : cote === 'sorcier' ? 'joueur' : cote);
   [vue.joueur, vue.sorcier] = [vue.sorcier, vue.joueur];
   vue.tour = remplace(vue.tour);
@@ -510,7 +517,7 @@ function executerIntention(duel, cote, intention) {
       if (!carte) return { ok: false, raison: 'carte-inconnue' };
       const source = carte.ascension ? (duel[cote].reserveAscension ?? []) : duel[cote].main;
       if (!source.includes(intention.carteId)) return { ok: false, raison: carte.ascension ? 'pas-en-reserve' : 'pas-en-main' };
-      // Pendant le blocage, seules les magies rapides sont jouables.
+      // Pendant le blocage, seuls les sorts de réponse sont jouables.
       if (duel.phase === 'blocage' && !(carte.kind === 'magie' && (carte.instant || carte.vitesse === 'rapide'))) {
         return { ok: false, raison: 'phase-blocage' };
       }
@@ -528,6 +535,8 @@ function executerIntention(duel, cote, intention) {
           // (libre, dans le champ) — une case occupée refuse l'intention.
           emplacement: Number.isInteger(intention.emplacement) ? intention.emplacement : null,
           remplacerSiteId: intention.remplacerSiteId ?? null,
+          // La rangée visée par l'arrivée, dans les sièges de l'arbitre.
+          zone: intention.zone ?? null,
         });
         if (res?.ok && !duel.arriveeEnAttente) nettoyerCombatDeclareSiVide(duel);
         return res;
@@ -578,6 +587,12 @@ function executerIntention(duel, cote, intention) {
       return rpgResoudreDestructionCiblee(duel, cote, intention.cibleId ?? null);
     case 'resoudre-boualem':
       return rpgResoudreContresortBoualem(duel, cote, intention.cibleId ?? null);
+    case 'renouveler-etal':
+      return rpgRenouvelerEtal(duel, cote);
+    case 'ameliorer-etal':
+      return rpgAmeliorerEtal(duel, cote);
+    case 'ameliorer-structure':
+      return rpgAmeliorerStructure(duel, cote);
     case 'preparer-defausse-fin-tour': {
       const restant = rpgPreparerDefausseFinDeTour(duel, cote);
       if (!restant) return { ok: false, raison: 'aucun-exces' };

@@ -28,8 +28,10 @@ import {
   effetsDetailles,
   effetsEpuisesPourEntite,
   effetsFurieInactifs,
+  estEffetPonctuel,
   pastillesPourCarte,
   iconePourLigne,
+  definitionCourtePastille,
 } from './effetIcons.js';
 import { pierreEffet, plaqueEffet, plaqueNue, PLAQUE_COTE, ELEMENT_TEINTES } from './effetPlaques.js';
 import { tailleBadgesMoba } from './rpgMobaBadgeFit.js';
@@ -382,6 +384,32 @@ export function PastillesCarte({
   );
 }
 
+/** « À distance » s'imprime parmi les mots-clés sans être un effet : elle n'a de
+ * pastille que là où l'on explique les mots écrits sur la carte. */
+export const PASTILLE_DISTANCE = Object.freeze({
+  cle: 'distance', icone: 'i-coup-rapide', label: 'À distance', valeur: null,
+  description: 'Se place à l’arrière et attaque de loin. Peut viser une créature avec Envol. Seul un Défenseur peut la protéger.',
+});
+
+/** Les mots-clés d'une carte agrandie, chacun dans son encadré avec ce qu'il
+ * veut dire : rien à survoler ni à toucher pour lire une définition. */
+export function DefinitionsMotsCles({ pastilles, effetsEpuises = [], effetsInactifs = [] }) {
+  if (!pastilles.length) return null;
+  return (
+    <dl className="rpg-mots-cles__liste" aria-label="Mots-clés">
+      {pastilles.map((pastille) => {
+        const etat = effetsEpuises.includes(pastille.cle) ? 'épuisé' : effetsInactifs.includes(pastille.cle) ? 'inactif' : null;
+        return (
+          <div key={pastille.cle} className={`rpg-mots-cles__encadre${etat ? ' is-eteint' : ''}`} data-mot-cle={pastille.cle}>
+            <dt><IconePastille pastille={pastille.cle === 'distance' ? { ...pastille, cle: 'coupRapide' } : pastille} size={22} /><LibellePastille pastille={pastille} />{etat && <small> — {etat}</small>}</dt>
+            <dd>{definitionCourtePastille(pastille)}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 /** La carte dont la parade est le bouclier de lumière (la Dame aux ailes d'or). */
 function estBouclierDeLumiere(carte) {
   return (carte?.effet?.type ?? carte?.arrivee?.type) === 'bouclier-lumiere';
@@ -398,7 +426,10 @@ function estBouclierDeLumiere(carte) {
 
 export function IconesCarte({ carte, entite = null, className = '', effetsEpuises = null, effetsInactifs = null, effetsActives = null }) {
   carte = rpgCarteEvolution(carte, entite);
-  const pastilles = pastillesPourCarte(carte);
+  // La pierre Défenseur suit l'état en jeu, comme la silhouette de la carte.
+  const pastilles = pastillesPourCarte(carte)
+    .filter((pastille) => !estEffetPonctuel(pastille.cle))
+    .filter((pastille) => pastille.cle !== 'defenseur' || !entite || estDefenseur(entite));
   const ajouter = (cle, label, valeur = null, details = {}) => {
     if (!cle || pastilles.some((pastille) => pastille.cle === cle)) return;
     pastilles.push({ cle, icone: EFFET_ICONE[cle] ?? 'i-degats', label, valeur, ...details });
@@ -410,7 +441,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (entite.coupRapide && !carte?.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
     if (entite.coupCritique && !carte?.coupCritique) ajouter('coupCritique', 'Coup critique');
     if (estDefenseur(entite)) ajouter('defenseur', 'Défenseur');
-    if (entite.defensePreparee) ajouter('blocage', 'Blocage');
+    if (entite.defensePreparee) ajouter('blocage', 'Défense');
     if (entite.overkill) ajouter('overkill', 'Overkill');
     if (entite.fauchage) ajouter('fauchage', 'Fauchage');
     if (rpgPossedeEffetEsquive(entite, carte)) ajouter('esquive', 'Esquive', null);
@@ -450,6 +481,12 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (!colonne || !className.includes('rpg-card-icones--colonne')) return undefined;
     // Le mulligan MOBA pose ses badges à côté de la face, dans son wrapper.
     const cadre = colonne.closest('.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .rpg-hover-card-preview__face, .rpg-card-catalogue__art, .rpg-atelier__carte-art, .moba__mulligan-item');
+    // Sur un écu, les pierres s'arrêtent au-dessus des chiffres ; au-delà de
+    // trois, elles passent sur deux colonnes plutôt que de les recouvrir.
+    const face = [...(colonne.parentElement?.children ?? [])].find((enfant) => enfant.classList.contains('rpg-face-moderne'));
+    const ecu = face?.dataset.forme === 'ecu';
+    const double = ecu && nombreBadges > 3;
+    colonne.classList.toggle('is-ecu-double', double);
     if (!cadre) return undefined;
     const carteMoba = colonne.closest('.moba__real-slot .rpg-card');
     const nettoyer = () => {
@@ -460,8 +497,9 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     };
     const recalculer = () => {
       nettoyer();
+      const hauteurLibre = cadre.clientHeight - (ecu ? cadre.clientWidth * .47 : 0);
       // Le MOBA compact garde sa grille à deux colonnes quand elle est utile.
-      if (carteMoba && nombreBadges > 3 && window.matchMedia?.('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) {
+      if (carteMoba && !ecu && nombreBadges > 3 && window.matchMedia?.('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) {
         const taille = tailleBadgesMoba(colonne, carteMoba);
         // Si un repère occupe presque toute la face, le calcul commun peut
         // remonter la colonne au lieu de la laisser déborder sous le cadre.
@@ -486,15 +524,19 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
         bordures: cadre.offsetWidth - cadre.clientWidth,
         paysage: cadre.matches('.rpg-card[data-largeur-cases]'),
       });
+      const tailleSouhaitee = double ? Math.min(badges[0].offsetHeight, cadre.clientWidth * .18) : badges[0].offsetHeight;
       const ajustement = ajustementIconesCarte({
         largeur: largeurReference,
-        hauteur: cadre.clientHeight,
+        hauteur: hauteurLibre,
         haut: colonne.offsetTop,
-        taille: badges[0].offsetHeight,
-        nombre: badges.length,
+        taille: tailleSouhaitee,
+        nombre: double ? Math.ceil(badges.length / 2) : badges.length,
         espace: parseFloat(window.getComputedStyle(colonne).rowGap) || 0,
       });
-      if (!ajustement) return;
+      if (!ajustement) {
+        if (double) colonne.style.setProperty('--rpg-plaque-taille', `${tailleSouhaitee}px`);
+        return;
+      }
       colonne.style.setProperty('--rpg-plaque-taille', `${ajustement.taille}px`);
       colonne.style.top = `${ajustement.haut}px`;
       colonne.style.gap = `${ajustement.espace}px`;
@@ -504,7 +546,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     observer?.observe(cadre);
     window.addEventListener('resize', recalculer);
     return () => { observer?.disconnect(); window.removeEventListener('resize', recalculer); nettoyer(); };
-  }, [nombreBadges, className, entite?.id]);
+  }, [nombreBadges, className, entite?.id, estDefenseur(entite ?? carte)]);
   const texteBadge = (pastille) => (
     `${pastilleTexte(pastille)}${epuises.has(pastille.cle)
       ? (pastille.cle === 'tenacite' ? ' (déjà utilisée)' : ' (tombé)')

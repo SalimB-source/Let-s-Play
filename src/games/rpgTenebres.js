@@ -98,7 +98,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'scribe-des-feuillets', distance: true,
-    activation: { nom: 'Comptes du scribe', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe des feuillets',
     cost: 2,
     atk: 2,
@@ -117,13 +116,13 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 2,
     def: 2,
     rarity: 'inhabituelle',
-    arrivee: { type: 'transfert', amount: 1 },
     typeLine: 'Créature — Humain · Prêtre',
-    text: 'À distance — Sa sentence porte sans contact. Quand Prêtre de la bouche arrive : le sorcier adverse perd 1 PV et vous en gagnez 1.',
+    text: 'À distance — Sa sentence porte sans contact.',
     flavor: 'L’ouverture de la bouche rend la parole ; ici, elle rend autre chose.',
   }),
   carte({
     id: 'ureus-du-seuil', distance: true,
+    activation: { nom: 'Venin du seuil', cible: 'aucune', effet: { type: 'poison', cible: 'creatures-adverses', degats: 1, tours: 2, porteeGlobale: true } },
     name: 'Uræus du seuil',
     cost: 3,
     atk: 2,
@@ -136,7 +135,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'momie-de-lin',
-    activation: { nom: 'Étreinte de lin', cible: 'aucune', effet: { type: 'etourdissement', cible: 'creatures-adverses', zoneAttaqueSource: true, porteeMelee: true, exclutSites: true } },
     name: 'Momie de lin',
     cost: 3,
     atk: 2,
@@ -157,24 +155,22 @@ export const RPG_TENEBRES_CREATURES = [
     def: 2,
     rarity: 'inhabituelle',
     envol: true,
-    arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
     activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation : gagnez une pièce d’or. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Activation : gagnez une pièce d’or.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
     id: 'celle-qui-pese',
-    // Effet activé : Le Poids se recharge pendant deux tours après utilisation.
+    // Effet activé : Le Poids se recharge pendant trois tours après utilisation.
     activation: { nom: 'Le Poids', cible: 'aucune', effet: { type: 'transfert', amount: 1 } },
     name: 'Celle qui pèse',
     cost: 4,
     atk: 3,
     def: 3,
     rarity: 'rare',
-    arrivee: { type: 'defausse-adverse' },
     typeLine: 'Créature légendaire — Celle qui pèse',
-    text: 'Quand Celle qui pèse arrive : l’adversaire défausse une carte.',
+    text: '',
     flavor: 'Elle ne juge pas. Elle pèse.',
   }),
   carte({
@@ -184,9 +180,8 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 4,
     def: 4,
     rarity: 'mythique',
-    arrivee: { type: 'exil', cible: 'creature' },
     typeLine: 'Créature légendaire — Bête du seuil',
-    text: 'Quand La Dévoreuse arrive : retirez de la partie une créature adverse ciblée.',
+    text: '',
     flavor: 'Elle ne tue pas : elle avale, et la balance ne retrouve plus le cœur.',
   }),
   carte({
@@ -207,10 +202,9 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'porteur-de-la-plume', name: 'Porteur de la plume',
     cost: 1, atk: 1, def: 2, rarity: 'commune',
-    destruction: { type: 'soin', amount: 1 },
     arrivee: { type: 'choix-zone', zone: 'deck', destination: 'cimetiere', couts: [2, 3] },
     typeLine: 'Créature — Humain · Serviteur',
-    text: 'À son arrivée : choisissez une créature de coût imprimé 2 ou 3 dans votre deck et mettez-la dans votre cimetière. Quand le Porteur de la plume meurt, vous gagnez 1 PV.',
+    text: 'À son arrivée : choisissez une créature de coût imprimé 2 ou 3 dans votre deck et mettez-la dans votre cimetière.',
     flavor: 'Il tient la plume droite jusqu’au dernier souffle.',
   }),
   carte({
@@ -223,7 +217,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'veuve-des-urnes', name: 'Veuve des urnes',
-    activation: { nom: 'Obole des urnes', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     tribut: 1,
     arrivee: { type: 'payer-vie-pioche', amount: 2, pioche: 1 },
@@ -242,12 +235,11 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'lecteur-du-dernier-nom', distance: true, name: 'Lecteur du dernier nom',
-    // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis deux tours de recharge.
+    // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis trois tours de recharge.
     activation: { nom: 'Nom effacé', cible: 'aucune', sortAssocie: 'nom-efface', effet: { type: 'defausse-adverse' } },
     cost: 5, atk: 3, def: 4, rarity: 'rare',
-    arrivee: { type: 'pioche-defausse', pioche: 2, defausse: 1 },
     typeLine: 'Créature — Humain · Scribe',
-    text: 'Quand le Lecteur du dernier nom arrive : piochez deux cartes, puis défaussez-en une.',
+    text: '—',
     flavor: 'Il ne lit qu’une fois chaque nom, mais l’écrit pour l’éternité.',
   }),
   carte({
@@ -256,27 +248,27 @@ export const RPG_TENEBRES_CREATURES = [
     cost: 4, atk: 2, def: 3, rarity: 'rare',
     arrivee: { type: 'silence' },
     typeLine: 'Créature — Humaine · Professeure',
-    text: 'Quand la Professeure du Temps arrive : réduisez au Silence une créature adverse ciblée jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des sorts et effets sont neutralisés ; son équipement reste actif.',
+    text: 'Quand la Professeure du Temps arrive : réduisez au Silence une créature adverse ciblée jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des effets sont neutralisés ; son équipement reste actif.',
     flavor: 'Un doigt levé suffit. Les aiguilles s’arrêtent, même dans les mains qui croyaient les tenir.',
   }),
   // ── Les grandes figures d’Égypte : nommées par leur attribut, jamais « dieux » ──
   carte({
     id: 'passeur-au-masque-de-chacal',
-    activation: { nom: 'La Grande Pesée', cible: 'aucune', sortAssocie: 'la-grande-pesee', prixPv: 1, effet: { type: 'transfert', amount: 3, pioche: 2 } },
+    activation: { nom: 'Le Passage du seuil', cible: 'aucune', prixPv: 0, effet: { type: 'reanimation' } },
     name: 'Le Passeur au masque de chacal',
     element: 'tenebres',
     cost: 6,
     atk: 5,
     def: 5,
     rarity: 'mythique',
-    arrivee: { type: 'reanimation' },
     malediction: { atk: 1, def: 0 },
     typeLine: 'Créature légendaire — Passeur du seuil',
-    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu. À son arrivée : choisissez une créature de votre cimetière et invoquez-la spécialement.',
+    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu.',
     flavor: 'Il connaît le poids de chaque cœur avant même que l’aiguille ne bouge.',
   }),
   carte({
     id: 'maitre-des-hieroglyphes', distance: true,
+    activation: { nom: 'Registre des revenants', cible: 'aucune', effet: { type: 'reanimation', coutMax: 2, mortesCeTour: true, toutes: true, automatique: true } },
     name: 'Le Maître des hiéroglyphes',
     element: 'tenebres',
     cost: 5,
@@ -284,9 +276,8 @@ export const RPG_TENEBRES_CREATURES = [
     def: 5,
     rarity: 'mythique',
     envol: true,
-    arrivee: { type: 'pioche', amount: 2 },
     typeLine: 'Créature légendaire — Greffier à tête d’ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Quand Le Maître des hiéroglyphes arrive : piochez deux cartes.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol.',
     flavor: 'Son calame note le verdict sans trembler, et le fleuve lui-même attend qu’il ait fini la ligne.',
   }),
   carte({
@@ -325,7 +316,6 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'dame-aux-ailes-d-or', distance: true,
     name: 'La Dame aux ailes d’or',
-    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie-ou-sorcier', effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie', ouSorcier: true } },
     element: 'sable',
     cost: 5,
     atk: 3,
@@ -333,9 +323,8 @@ export const RPG_TENEBRES_CREATURES = [
     rarity: 'mythique',
     volDeVie: true,
     arrivee: { type: 'bouclier-lumiere' },
-    destruction: { type: 'soin', amount: 5 },
     typeLine: 'Créature légendaire — Souveraine ailée',
-    text: 'Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts. Quand elle meurt, vous gagnez 5 PV.',
+    text: 'Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts.',
     flavor: 'Ses deux ailes refermées sur le trône suffisent à retenir le souffle qui s’en va.',
   }),
   carte({
@@ -409,7 +398,7 @@ export const RPG_TENEBRES_MAGIES = [
     rarity: 'commune',
     instant: true,
     prixPv: 2,
-    typeLine: 'Magie Rapide — Ténèbres',
+    typeLine: 'Sort — Ténèbres',
     effet: { type: 'pioche', amount: 1 },
     cibles: ['soi'],
     text: 'Payez 2 PV : piochez une carte.',
@@ -447,18 +436,10 @@ export const RPG_TENEBRES_MAGIES = [
 
     rarity: 'commune',
     instant: true,
-    typeLine: 'Magie Rapide — Ténèbres',
+    typeLine: 'Sort — Ténèbres',
     effet: { type: 'transfert', amount: 2 },
     cibles: ['sorcier'],
-    // Le Lien de la Barbe Noire : le sort reste exactement le même (2 PV
-    // transférés), et le poids s'abat EN PLUS sur une créature adverse
-    // ciblée, qui perd -2/-2. `lien.cible` dit au jeu qu'il faut la désigner.
-    lien: {
-      ancre: 'la-barbe-noire',
-      cible: 'creature',
-      debuff: { atk: -2, def: -2 },
-    },
-    text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2. Avec La Barbe Noire, la malédiction, en jeu : -2/-2 à une créature adverse ciblée, en plus.',
+    text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2.',
     flavor: 'Deux grains tombent de chaque côté ; la table ne bouge pas.',
   }),
   carte({
@@ -470,10 +451,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Livre des morts · Ténèbres',
     effet: { type: 'defaussePaquet', amount: 3 },
     cibles: ['sorcier'],
-    // Le Lien du Greffier : la plume n'efface pas trois lignes, elle en
-    // efface quatre. Le greffier tient le registre, l'adversaire le subit.
-    lien: { ancre: 'maitre-des-hieroglyphes', effet: { amount: 4 } },
-    text: 'Les 3 cartes du dessus du paquet adverse partent au cimetière. Avec Le Maître des hiéroglyphes en jeu : 4 cartes au lieu de 3.',
+    text: 'Les 3 cartes du dessus du paquet adverse partent au cimetière.',
     flavor: 'Sur trente feuillets, trois partent d’un seul souffle.',
   }),
   carte({
@@ -486,10 +464,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Pesée · Ténèbres',
     effet: { type: 'transfert', amount: 3, pioche: 2 },
     cibles: ['sorcier'],
-    // Le Lien de la Dévoreuse : la pesée mord un cran plus loin — 4 au lieu
-    // de 3. La pioche, elle, ne bouge pas : c'est le plateau, pas la gueule.
-    lien: { ancre: 'la-devoreuse', effet: { amount: 4 } },
-    text: 'Payez 1 PV : le sorcier adverse perd 3 PV, vous en gagnez 3, puis piochez deux cartes. Avec La Dévoreuse en jeu : 4 PV au lieu de 3.',
+    text: 'Payez 1 PV : le sorcier adverse perd 3 PV, vous en gagnez 3, puis piochez deux cartes.',
     flavor: 'Le cœur est pesé, le nom est lu, la page est tournée.',
   }),
 ];

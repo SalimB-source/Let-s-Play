@@ -21,9 +21,9 @@ function plateau(cote) {
           data-ligne="${l}" data-creature-slot="${ligne(l)}" data-creature-slot-col="1"
           style="--case-col:1"></span>`).join('');
   return `
-      <div class="card-row card-row--${cote}" data-lignes="true" data-front-tient="true">
+      <div class="card-row card-row--${cote}" data-lignes="true">
         <div class="rpg-creature-slots rpg-creature-slots--${cote === 'equipe' ? 'joueur' : 'ennemi'}"
-          data-lignes="true" data-front-tient="true">${cases}</div>${cartes}
+          data-lignes="true">${cases}</div>${cartes}
       </div>`;
 }
 
@@ -153,6 +153,6 @@ test('un espace commun sépare les deux lignes sans décaler les cases des carte
     assert.equal(dom.window.getComputedStyle(row).getPropertyValue('--rpg-lignes-gap').trim(), 'clamp(16px,2vh,24px)');
   }
   const portrait = readFileSync(new URL('../src/games/rpg-portrait.css', import.meta.url), 'utf8');
-  assert.match(portrait, /--rpg-lignes-gap:\s*8px/);
+  assert.match(portrait, /--rpg-lignes-gap:\s*15px/);
   assert.match(portrait, /\.rpg-creature-slots\s*\{[^}]*row-gap:\s*var\(--rpg-lignes-gap\)/);
 });

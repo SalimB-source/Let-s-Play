@@ -21,7 +21,7 @@
  */
 
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { RpgBadgeActivation } from './RpgCadreCarte.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import './rpg-coffret-bienvenue.css';
 import { cardArt } from './rpgCardArt.js';
 import { ElementEmblem } from './rpgEmblemes.jsx';
@@ -133,6 +133,7 @@ function CarteDuCoffret({ ligne, rang, total, reduit }) {
   return (
     <article
       className={`rpg-coffret__carte rpg-coffret__carte--${rarete.key}${reduit ? ' is-reduit' : ''}`}
+      data-card-id={carte.id}
       data-rpg-coffret-carte={carte.id}
       data-rpg-coffret-rarete={rarete.key}
       style={{
@@ -148,7 +149,7 @@ function CarteDuCoffret({ ligne, rang, total, reduit }) {
         <div className="rpg-coffret__carte-corps">
           <div className="rpg-coffret__carte-face">
             <div className="rpg-coffret__carte-art">
-              <IllustrationCarte carte={carte} /><RpgBadgeActivation carte={carte} />
+              <IllustrationCarte carte={carte} /><RpgFaceCarte carte={carte} haute />
             </div>
             <div className="rpg-coffret__carte-texte">
               <p className="rpg-coffret__carte-nom">{carte.name}</p>

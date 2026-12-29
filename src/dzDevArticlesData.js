@@ -11,7 +11,7 @@
  * Play…) — aucune citation inventée.
  */
 
-export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'last-lion', 'xerise', 'dztfix', 'rewindscape', 'micro-club'];
+export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'last-lion', 'xerise', 'dztfix', 'rewindscape', 'micro-club', 'anis-laraba'];
 
 export const DZ_DEV_ARTICLE_META = {
   hicosoft: { num: '01', label: 'HicoSoft Studio', path: '/dz-dev/hicosoft' },
@@ -21,6 +21,7 @@ export const DZ_DEV_ARTICLE_META = {
   dztfix: { num: '05', label: 'Dztfix Studio', path: '/dz-dev/dztfix' },
   rewindscape: { num: '06', label: 'RewindScape', path: '/dz-dev/rewindscape' },
   'micro-club': { num: '07', label: 'Micro Club / AGC', path: '/dz-dev/micro-club' },
+  'anis-laraba': { num: '08', label: 'Anis Laraba', path: '/dz-dev/anis-laraba' },
 };
 
 /** Portrait qui suit celui donné dans l’ordre de lecture, ou null. */
@@ -365,6 +366,57 @@ export const DZ_DEV_ARTICLES = {
         ],
         links: [
           { href: 'https://gamesindustryafrica.com/2022/01/31/state-of-the-industry-algeria/', label: 'State of the Industry — Algeria (Games Industry Africa)' },
+        ],
+      },
+    ],
+  },
+  'anis-laraba': {
+    // Portrait établi à partir de la présentation transmise par le développeur
+    // et de sa vidéo de préversion ; rien d’autre n’est avancé.
+    eyebrow: 'DÉVELOPPEUR ALGÉRIEN · JEU EN DÉVELOPPEMENT',
+    titleA: 'ANIS',
+    titleB: 'LARABA.',
+    dek: 'Avec Chroniques d’Algérie, un nom encore provisoire, Anis Laraba prépare un jeu d’aventure et d’exploration à travers l’histoire du pays, des premiers outils de pierre à la Libération.',
+    facts: [
+      { label: 'Développeur', value: 'Anis Laraba' },
+      { label: 'Projet', value: 'Chroniques d’Algérie (nom provisoire)' },
+      { label: 'Genre', value: 'Aventure · Exploration' },
+      { label: 'Moteur', value: 'Unreal Engine 5' },
+      { label: 'Langues', value: 'Français · Anglais · Arabe · Amazigh' },
+      { label: 'État', value: 'En développement' },
+    ],
+    video: {
+      id: '_SRLUh24MTg',
+      caption: 'Préversion de Chroniques d’Algérie (nom provisoire) · vidéo d’Anis Laraba, images d’un jeu en développement',
+    },
+    lead: 'Vingt chapitres pour traverser l’histoire de l’Algérie : c’est le pari d’Anis Laraba. Dans Chroniques d’Algérie, une voyageuse rallume des mémoires que l’oubli efface, d’Aïn Boucherit et ses premiers outils de pierre jusqu’à la Libération. Le jeu est en cours de développement, et son titre peut encore changer.',
+    sections: [
+      {
+        kicker: 'LE JEU',
+        titleA: 'RALLUMER',
+        titleB: 'LES MÉMOIRES.',
+        paragraphs: [
+          'On y explore des lieux reconstitués, comme le Tassili, Tipaza, Timgad ou Alger. On escalade, on enquête et on affronte les ombres de l’oubli.',
+          'La préversion montre une aventure à la troisième personne. L’héroïne descend une rue pavée bordée de maisons aux toits de tuiles, croise des silhouettes bleutées et traverse un théâtre à la romaine. À l’écran, des objectifs guident la marche et un carnet s’enrichit de nouvelles fiches au fil des découvertes.',
+        ],
+        links: [{ href: 'https://www.youtube.com/watch?v=_SRLUh24MTg', label: 'Voir la préversion sur YouTube' }],
+      },
+      {
+        panel: true,
+        kicker: 'L’HISTOIRE',
+        titleA: 'PROUVÉ',
+        titleB: 'OU SUPPOSÉ.',
+        paragraphs: [
+          'Les décors s’appuient sur les fouilles et les textes anciens. Le jeu distingue toujours ce qui est prouvé de ce qui est supposé : le joueur sait quand il regarde un fait établi et quand il regarde une hypothèse.',
+          'Dans la vidéo, un « éclat de mémoire » évoque ainsi Juba, ses écrits en grec et Pline l’Ancien, qui le cite.',
+        ],
+      },
+      {
+        kicker: 'LA SUITE',
+        titleA: 'QUATRE',
+        titleB: 'LANGUES.',
+        paragraphs: [
+          'Développé avec Unreal Engine 5, le jeu existe en français, en anglais, en arabe et en amazigh. Aucune date de sortie ni aucune plateforme n’est annoncée pour l’instant.',
         ],
       },
     ],

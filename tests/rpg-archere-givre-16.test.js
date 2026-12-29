@@ -29,14 +29,16 @@ function poser(d, side, carte, slot) {
 function scene(moba, side) {
   const d = partie(moba, side), adv = autre(side);
   const source = poser(d, side, ARCHERE, moba ? 0 : 4);
-  const cibles = [0, 1, 2, 3].map(i => poser(d, adv, 'chien-du-guet', i));
+  // Trois au front ; en Duel, la quatrième tient l'autre rangée et doit être épargnée.
+  const cibles = [0, 1, 2].map(i => poser(d, adv, 'chien-du-guet', i));
+  cibles.push(moba ? poser(d, adv, 'chien-du-guet', 3) : poser(d, adv, 'guetteur-corbeau', 4));
   for (const cible of cibles) Object.assign(cible, { pv: 8, pvMax: 8, def: 8, esquive: 0 });
   d.tour = side; d.joueur.main = []; d.sorcier.main = [];
   return { d, source, cibles, adv };
 }
 function salve(mode, d, side, source) {
-  const zone = mode === 'Conquête' ? rpgMobaChoixActivation(d, side, source.id).find(c => c.zone?.colonne === 0).zone
-    : { forme: 'rangee3', camp: autre(side), ligne: 'front', colonne: 0 };
+  const zone = mode === 'Conquête' ? rpgMobaChoixActivation(d, side, source.id)[0].zone
+    : { forme: 'rangee', camp: autre(side), ligne: 'front' };
   const res = mode === 'Conquête' ? rpgMobaActiverCapacite(d, side, source.id, { cibleId: null, zone })
     : mode === 'PvP' ? rpgPvpAppliquer(d, side, { type: 'activer', capacite: true, entiteId: source.id, zone })
       : rpgActiverCapacite(d, side, source.id, null, { zone });
@@ -72,13 +74,15 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) for 
   });
 }
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
-  for (const [jet, gele] of [[.159, true], [.16, false]]) test(`${mode} ${side} : Salve, seuil ${jet}, uniquement les trois cases choisies`, () => {
+  for (const [jet, gele] of [[.159, true], [.16, false]]) test(`${mode} ${side} : Salve, seuil ${jet}, uniquement la rangée choisie`, () => {
     const { d, source, cibles } = scene(mode === 'Conquête', side);
     rpgReglerHasard(d, () => jet);
     salve(mode, d, side, source);
+    // Conquête n'a qu'une rangée par camp : les quatre cibles y sont.
+    const touchee = i => i < 3 || mode === 'Conquête';
     cibles.forEach((cible, i) => {
-      assert.equal(cible.pv, i < 3 ? 7 : 8);
-      assert.equal(cible.gelToursRestants > 0, i < 3 && gele);
+      assert.equal(cible.pv, touchee(i) ? 7 : 8);
+      assert.equal(cible.gelToursRestants > 0, touchee(i) && gele);
     });
     assert.equal(source.gelToursRestants > 0, false);
   });
@@ -94,8 +98,8 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
       return index === 1 ? .16 : .159;
     });
     salve(mode, d, side, source);
-    assert.equal(tires.size, 3);
-    assert.deepEqual(cibles.map(c => c.gelToursRestants > 0), [true, false, true, false]);
+    assert.equal(tires.size, mode === 'Conquête' ? 4 : 3);
+    assert.deepEqual(cibles.map(c => c.gelToursRestants > 0), [true, false, true, mode === 'Conquête']);
   });
 }
 
@@ -104,6 +108,6 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   cibles[1].protectionSortsContre = ['neige'];
   rpgReglerHasard(d, () => .159);
   salve(mode, d, side, source);
-  assert.deepEqual(cibles.map(c => c.pv), [7, 8, 7, 8]);
-  assert.deepEqual(cibles.map(c => c.gelToursRestants > 0), [true, false, true, false]);
+  assert.deepEqual(cibles.map(c => c.pv), [7, 8, 7, mode === 'Conquête' ? 7 : 8]);
+  assert.deepEqual(cibles.map(c => c.gelToursRestants > 0), [true, false, true, mode === 'Conquête']);
 });

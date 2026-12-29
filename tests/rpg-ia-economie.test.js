@@ -82,7 +82,8 @@ for (const niveau of ['recit', 'normale', 'veilleur', 'sablier', 'oubliee']) {
     d.sorcier.main = ['ashigaru-des-braises', 'atelier-des-deniers-ardents'];
     assert.equal(choisir(d, 'duel', 'sorcier', niveau)?.carteId, 'atelier-des-deniers-ardents');
     d.sorcier.or = 8;
-    d.sorcier.main = ['atelier-des-deniers-ardents', 'orochi', ...Array(8).fill('ashigaru-des-braises')];
+    // Une structure d'un autre élément : l'Atelier renforcerait les petits corps Braise.
+    d.sorcier.main = ['comptoir-des-marees', 'orochi', ...Array(8).fill('ashigaru-des-braises')];
     assert.equal(choisir(d, 'duel', 'sorcier', niveau)?.carteId, 'orochi');
   });
 }

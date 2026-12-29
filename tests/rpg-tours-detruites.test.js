@@ -55,9 +55,8 @@ test('la scène montée ne crée plus de ruine ni de fumée et la page conserve 
   const preview = lire('../src/games/RpgStoryTowerPreview.jsx');
   assert.doesNotMatch(preview, /\bdetruite,|detruite =|is-detruite|TOUR DÉTRUITE/);
   const page = lire('../src/games/RpgDuelPage.jsx');
-  assert.match(page, /const termineeLibre = tourEstTerminee\(tourLibre\.id, progressionHistoire\)/);
-  assert.match(page, /<RpgStoryTowerPreview tour=\{tourLibre\} className="rpg-story-tour__banner" detail \/>/);
-  assert.match(page, /termineeLibre && <section className="rpg-tour-terminee" aria-label="Tour conquise"/);
+  assert.match(page, /<RpgTourEtages/);
+  assert.doesNotMatch(lire('../src/games/RpgTourEtages.jsx'), /ruine|detruite/);
   const css = lire('../src/games/rpg-story.css');
   assert.doesNotMatch(css, /is-detruite|badge--ruine|rpg-story-braise/);
   assert.match(css, /\.rpg-story-stage\.is-ready \.rpg-story-stage__canvas \{ opacity: 1; \}/);

@@ -2,7 +2,7 @@
  * Sur le plateau, la classe applique la silhouette du bouclier à la peinture
  * sans rogner les indicateurs. Les règles de jeu restent dans rpgDefenseur.js. */
 
-import { estDefenseur } from './rpgDefenseur.js';
+import { defenseurPerdu, estDefenseur } from './rpgDefenseur.js';
 
 /** La classe posée sur les faces des créatures Défenseur. */
 export const CLASSE_BOUCLIER = 'rpg-carte-bouclier';
@@ -23,7 +23,7 @@ export function estCreatureBouclier(carte, entite = null) {
   // L'entité couvre le Défenseur reçu en cours de partie ; la carte couvre le
   // mot-clé imprimé, y compris sur les faces qui n'ont pas d'entité (main,
   // catalogue, aperçu, mulligan).
-  return Boolean(estDefenseur(entite) || estDefenseur(carte));
+  return estDefenseur(entite) || (!defenseurPerdu(entite) && estDefenseur(carte));
 }
 
 /** La classe à ajouter à une face, ou une chaîne vide. */

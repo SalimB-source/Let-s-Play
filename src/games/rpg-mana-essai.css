@@ -1072,9 +1072,7 @@
    ligne à l'autre.
 
    Deux hauteurs de carte doivent tenir là où une seule tenait : les cartes
-   du champ passent à ~70 % de leur largeur d'origine, et la rangée du fond
-   porte un voile doré tant que le front tient (`data-front-tient`). Front
-   tombé, le voile s'éteint et le fond redevient une cible ordinaire.
+   du champ passent à ~70 % de leur largeur d'origine.
    ══════════════════════════════════════════════════════════════════════════ */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] {
   /* Deux rangées dans la bande d'une seule : ~70 % de la largeur d'une carte
@@ -1293,8 +1291,9 @@
   outline: none;
 }
 /* La zone posée : bleu plein, relief franc, et un halo qui la détache de la
-   rangée. Le camp que la zone ne couvre pas garde ses ancres sourdes. */
-.rpg-creature-slot--zone-sort.is-dans-zone-sort {
+   rangée. Le camp que la zone ne couvre pas garde ses ancres sourdes. Le
+   sélecteur l'emporte sur l'habillage des cases vides, propre à chaque écran. */
+.rpg-battle[class][data-scene] .card-table[class] .rpg-creature-slot.rpg-creature-slot--zone-sort.is-dans-zone-sort {
   border-style: solid;
   border-color: rgba(150, 210, 255, .95);
   background:
@@ -1312,7 +1311,7 @@
 .rpg-creature-slot--zone-sort.is-occupied {
   background: linear-gradient(160deg, rgba(126, 196, 255, .16), rgba(8, 18, 34, .30) 62%);
 }
-.rpg-creature-slot--zone-sort.is-occupied.is-dans-zone-sort {
+.rpg-battle[class][data-scene] .card-table[class] .rpg-creature-slot.rpg-creature-slot--zone-sort.is-occupied.is-dans-zone-sort {
   background: linear-gradient(160deg, rgba(96, 176, 255, .30), rgba(18, 48, 96, .40) 70%);
 }
 .rpg-creature-slot--zone-sort.is-dans-zone-sort .rpg-creature-slot__numero {
@@ -1390,12 +1389,6 @@
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-prison[data-largeur-cases] > .rpg-card {
   width: 100%;
   height: 100%;
-  aspect-ratio: auto;
-}
-/* L’équipement reste proportionné au porteur, quelle que soit l’empreinte. */
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-prison[data-largeur-cases] > .rpg-card__arme-derriere {
-  width: 92%;
-  height: 92%;
   aspect-ratio: auto;
 }
 

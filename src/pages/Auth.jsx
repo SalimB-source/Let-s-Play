@@ -19,6 +19,8 @@ import {
 } from '../lib/gameLibrary';
 import ConsoleLogo from '../components/ConsoleLogo';
 import TopGamePill from '../components/TopGamePill';
+import { legalFor } from '../legal/legalContent';
+import '../legal/legal.css';
 import SignupProtection from '../components/SignupProtection';
 import { GoogleLogo } from '../components/SocialLogos';
 import {
@@ -305,7 +307,7 @@ const copy = {
     diagMissing: 'Configuration manquante :',
     diagHelp: 'Variables lues à la compilation : Vercel → Settings → Environment Variables, GitHub Pages → Settings → Secrets and variables → Actions → Variables (les deux noms ci-dessus), ou un fichier .env.local copié depuis .env.example. Redéployez après les avoir ajoutées.',
     demoOptionTitle: 'ACCÈS DÉMO / APERÇU',
-    demoOptionText: 'Envie de voir à quoi ressemble le profil connecté ? Testez instantanément en un clic.',
+    demoOptionText: 'Envie de voir à quoi ressemble le profil connecté ? Teste instantanément en un clic.',
     demoBtnVortex: 'EXPLORER LE COMPTE DÉMO (VORTEX_DZ · PRO)',
     demoBtnPixel: 'EXPLORER LE COMPTE CRÉATRICE (PIXEL_QUEEN)',
     quickDemoLabel: 'APERÇU IMMÉDIAT',
@@ -314,7 +316,7 @@ const copy = {
     profileEyebrow: 'PROFIL JOUEUR CONNECTÉ',
     profileTitle: 'HUB & TABLEAU DE BORD JOUEUR',
     demoModeTag: 'MODE DÉMO ACTIF',
-    demoBannerDesc: 'Vous explorez une session joueur connectée simulée. Vous pouvez prévisualiser les statistiques, les badges et les favoris, et changer de profil démo.',
+    demoBannerDesc: 'Tu explores une session joueur connectée simulée. Tu peux prévisualiser les statistiques, les badges et les favoris, et changer de profil démo.',
     switchDemoProfile: 'Changer de profil',
     onlineStatus: 'EN LIGNE',
     verifiedPlayer: 'JOUEUR VÉRIFIÉ',
@@ -615,6 +617,7 @@ export default function Auth({ initialMode = '' }) {
     signOut,
   } = useAuth();
   const { lang } = useLanguage();
+  const legal = legalFor(lang);
   const [profileVerified, setProfileVerified] = useState(false);
   useEffect(() => {
     if (!user?.id || isDemo || !supabase) {
@@ -1572,6 +1575,9 @@ export default function Auth({ initialMode = '' }) {
             {mode === 'signup' ? t.signUp : mode === 'signin' ? t.signIn : mode === 'forgot' ? t.sendReset : t.updatePassword}
             {!busy && <span>↗</span>}
           </button>
+          {mode === 'signup' && (
+            <p className="auth-legal">{legal.signup} <Link to="/confidentialite">{legal.signupLink}</Link>.</p>
+          )}
         </form>
 
         {mode === 'signin' && (

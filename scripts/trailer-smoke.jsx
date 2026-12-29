@@ -108,7 +108,7 @@ export function renderAlbumTrailer(lang) {
 }
 
 export function renderArticle(key) {
-  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
+  const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : key.startsWith('esports/') ? 'esports/' : '';
   const slug = key.slice(prefix.length);
   const blizzard = ['starcraft-fps', 'diablo-v', 'diablo-switch-2', 'diablo-netflix'].includes(key);
   const html = render(
@@ -125,7 +125,7 @@ export function renderArticle(key) {
     key,
     // L'article affiche-t-il un bloc bande-annonce (vidéo ou mention) ?
     rendered: Boolean(found),
-    pending: Boolean(/article-trailer--pending/.test(block)),
+    pending: /article-trailer--pending|article-trailer-pending/.test(html),
     heading: textOf(block, 'section-label'),
     players: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'src')),
     titles: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'title')),

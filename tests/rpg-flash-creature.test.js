@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgActiverEffetReponse, rpgResoudreEffetCreatureEnAttente, rpgActionsEtat, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { rpgActiverCapacite, rpgActiverEffetReponse, rpgResoudreEffetCreatureEnAttente, rpgActionsEtat } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreatureEnScene as rpgJouerCreature, rpgMobaJouerCreatureEnScene as rpgMobaJouerCreature } from './helpers/rpg-scene.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre', 'scalde-des-runes');
 
 function partie(mode, cote = 'joueur') {
   const deck = Array(30).fill('chien-du-guet');
@@ -74,25 +80,6 @@ test('un effet annoncé puis contré affiche les deux créatures, sans répétit
   assert.equal(flashs(d).at(-1).entiteId, vipere.id);
   assert.equal(rpgResoudreEffetCreatureEnAttente(d, 'joueur').ok, false);
   assert.equal(flashs(d).length, 3);
-});
-
-test('un effet réponse contre une carte affiche la créature qui répond', () => {
-  const d = partie('classique', 'sorcier');
-  const e = { id: 'garde', carteId: 'garde-du-voile', name: 'Garde', pv: 10, pvMax: 10, ready: true, malInvocation: false };
-  d.joueur.creatures.push(e); d.sorcier.main = ['chien-du-guet'];
-  d.annonce = { cote: 'sorcier', carteId: 'chien-du-guet', cibleId: null }; d.fenetreReponse = true;
-  assert.ok(rpgActiverEffetReponse(d, 'joueur', e.id).ok);
-  assert.deepEqual(flashs(d).map(e => [e.type, e.carteId]), [['reponse', 'garde-du-voile']]);
-});
-
-test('retour du cimetière : le déclenchement d’arrivée est montré une seule fois', () => {
-  for (const mode of ['classique', 'moba']) {
-    const d = partie(mode);
-    d.joueur.cimetiere = ['scalde-des-runes'];
-    poser(d, 'joueur', 'passeur-au-masque-de-chacal');
-    if (d.renfortChoixEnAttente || d.mobaRechercheEnAttente) assert.ok(rpgResoudreRenfortChoisi(d, 'joueur', 0).ok);
-    assert.equal(flashs(d).filter(e => e.carteId === 'scalde-des-runes' && e.type === 'arrivee').length, 1);
-  }
 });
 
 test('Conquête : effet réponse et effet de mort sont émis par le moteur commun', () => {

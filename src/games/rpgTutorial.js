@@ -2,7 +2,8 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 /**
  * Les tutoriels du Sablier.
  *
- * Cinq leçons scénarisées enseignent les fondations, l'Eau, les Ténèbres,
+ * Une leçon enseigne l'économie du duel (étal, or et Structure). Cinq leçons
+ * scénarisées enseignent les fondations, l'Eau, les Ténèbres,
  * les Samouraïs et les Vikings. Une sixième enseigne l'Embuscade avec le deck
  * bicolore des Vampires. Les mains et les scènes pédagogiques peuvent prêter
  * ponctuellement une carte hors du paquet sans modifier le préconstruit.
@@ -27,7 +28,9 @@ import { RPG_DECKS_ARCHETYPES, cardById } from './rpgCards.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { rpgJouerCreature, rpgResoudreArriveeCiblee } from './rpgDuel.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART } from './rpgManaEssai.js';
+import { RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
 import { campPoseDe } from './rpgChamp.js';
+import { RPG_STRUCTURE_NIVEAU_MAX, RPG_STRUCTURE_PRIX, rpgOrParTour } from './rpgStructuresNiveaux.js';
 
 // Les leçons prêtent leur paquet : ce sont les **archétypes** du jeu, pas
 // l'étagère du joueur (vide depuis les coffrets de bienvenue).
@@ -39,6 +42,10 @@ const PAQUET_EMBUSCADE = RPG_DECKS_THEMATIQUES.find((deck) => deck.id === 'vampi
 
 /** La première leçon garde les alias historiques du tutoriel débutant. */
 const FONDATIONS = 'fondations-du-sablier';
+
+const CIBLE_STRUCTURE = '.rpg-sites-lateraux--joueur [data-site-slot="structure"]';
+/** « 1, 2, 3, 5 puis 8 » : le texte suit les prix du moteur. */
+const PRIX_NIVEAUX = Object.values(RPG_STRUCTURE_PRIX).join(', ').replace(/, (\d+)$/, ' puis $1');
 
 /** Conserve les cartes scénarisées et complète la main avec le paquet réel,
  * sans prendre les pioches réservées aux étapes de la leçon. */
@@ -239,7 +246,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-card-peek .rpg-hover-card-preview__pastilles',
         eyebrow: 'ÉTAPE 8 · MOTS-CLÉS',
         title: 'Les mots-clés expliqués',
-        text: 'Les pastilles détaillent les mots-clés de la carte. « Défenseur » oblige l’adversaire à viser cette créature d’abord s’il veut attaquer vos créatures.',
+        text: 'Les pastilles détaillent les mots-clés de la carte. « Défenseur » oblige l’adversaire à attaquer cette créature avant vos autres créatures et votre sorcier.',
         nextLabel: 'Lire le texte d’effet',
         side: 'right',
       },
@@ -298,7 +305,7 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'sable',
     reward: 120,
     tagline: 'Le tour complet, de l’invocation à l’attaque, sans oublier la défense ni les armes.',
-    description: 'Les bases : main de départ, invocation avec de l’or, sacrifices, pioche, attaque, défense et équipements.',
+    description: 'Les bases : étal de cartes, invocation avec de l’or, attaque, défense et équipements.',
     opponentDeckId: 'veilleurs-du-desert',
     opponentName: 'Sorcier d’entraînement',
     openingHand: ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres'],
@@ -314,16 +321,16 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'LE DUEL · OBJECTIF',
         title: 'Bienvenue dans le Sablier',
         text: 'Faites tomber les points de vie du sorcier à zéro avant qu’il ne vide les vôtres. Cette leçon suit un vrai tour, pas à pas, puis vous montre comment défendre. Prenez le temps : l’adversaire d’entraînement est patient.',
-        nextLabel: 'Découvrir ma main',
+        nextLabel: 'Découvrir mon étal',
         side: 'bottom',
       },
       {
         id: 'main',
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
-        eyebrow: 'ÉTAPE 1 · VOTRE MAIN',
-        title: 'Vos cartes, vos options',
-        text: 'Votre main de départ contient trois cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé de chaque carte se paie en pièces d’or. Vous gagnez 2 pièces au début de chacun de vos tours, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. La main ne peut pas dépasser six cartes à la fin de votre tour.',
+        eyebrow: 'ÉTAPE 1 · VOTRE ÉTAL',
+        title: 'Votre étal de cartes',
+        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Vous recevez de l’or au début de chaque tour et conservez les pièces qui restent. Une carte achetée laisse sa place vide.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },
@@ -333,7 +340,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Invoquer autant que le champ le permet',
-        text: 'Vous pouvez invoquer plusieurs créatures par tour en payant leur coût en or, tant que vous avez de la place. Sacrifier volontairement une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 2 pièces ; tuer une créature adverse ne rapporte pas d’or.',
+        text: 'Vous pouvez invoquer plusieurs créatures par tour en payant leur coût en or, tant que vous avez de la place. Sacrifier ses créatures ou tuer celles de l’adversaire ne rapporte pas d’or.',
         nextLabel: 'Jouer une créature',
         side: 'top',
       },
@@ -354,7 +361,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'RÈGLE · ARRIVÉE EN JEU',
         title: 'Le tour de l’arrivée',
-        text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée ; son effet activé attend le prochain tour de son camp. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
+        text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre attend son prochain tour. Seule une créature avec Rapidité peut attaquer ou utiliser son effet activé dès son arrivée. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
         nextLabel: 'Voir le champ',
         side: 'top',
       },
@@ -364,7 +371,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-creature-slots--joueur',
         eyebrow: 'RÈGLE · LE CHAMP',
         title: 'Mêlée et distance',
-        text: 'Les créatures de mêlée se regroupent sur la ligne de front et les créatures À distance sur la ligne arrière. Chaque groupe reste centré : quand une créature arrive, les cartes déjà posées se décalent pour lui faire de la place. Une mêlée frappe la rangée qui lui fait face dans sa colonne et les deux diagonales ; une créature À distance garde la colonne stricte. Les créatures se placent automatiquement : cliquez ou glissez la carte sur le champ.',
+        text: 'Les créatures de mêlée se regroupent sur la ligne de front et les créatures À distance sur la ligne arrière. Chaque groupe reste centré : quand une créature arrive, les cartes déjà posées se décalent pour lui faire de la place. Une créature peut attaquer n’importe quelle créature adverse ou le sorcier, tant qu’aucun Défenseur ne l’en empêche. Les créatures se placent automatiquement : cliquez ou glissez la carte sur le champ.',
         nextLabel: 'Passer la main',
         side: 'top',
       },
@@ -374,7 +381,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'ÉTAPE 4 · FIN DU TOUR',
         title: 'Passez la main',
-        text: 'Touchez « Fin du tour ». Le sorcier joue ensuite : dans cet entraînement, il n’a rien de jouable et laisse passer son tour pour vous laisser observer. À la fin de votre tour, les cartes au-delà de six en main sont défaussées.',
+        text: 'Touchez « Fin du tour ». Le sorcier joue ensuite : dans cet entraînement, il n’a rien de jouable et laisse passer son tour pour vous laisser observer. Les cartes invendues restent dans votre étal ; au-delà de six, elles sont défaussées.',
         on: 'fin-de-tour',
         side: 'top',
       },
@@ -393,8 +400,8 @@ export const RPG_TUTORIELS = Object.freeze([
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
-        title: 'La pioche de début de tour',
-        text: 'Au début de chaque tour, vous piochez une carte — ici, les Sandales de Tislit — et vos créatures se dégagent.',
+        title: 'L’étal ne se remplit pas seul',
+        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, vous pouvez renouveler l’étal et améliorer votre Structure pour gagner plus d’or : la leçon suivante, « Le shop et la Structure », vous l’apprend.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },
@@ -417,7 +424,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'ÉTAPE 6 · COMBAT',
         title: 'Choisir une cible',
-        text: 'Vous avez choisi Tislit, puis le Chien de sable dans sa colonne. Une créature À distance tire en colonne ; une mêlée peut aussi toucher les deux diagonales de la rangée qui lui fait face. L’Attaque ciblée, elle, peut viser n’importe quelle créature adverse du plateau. Un Défenseur accessible impose sa priorité. Le défenseur ne choisit pas de bloqueur.',
+        text: 'Vous avez choisi Tislit, puis le Chien de sable. Une créature peut attaquer n’importe quelle créature adverse ou le sorcier. Si l’adversaire a un Défenseur, il faut l’attaquer en premier. Le défenseur ne choisit pas de bloqueur.',
         nextLabel: 'Voir les dégâts',
         side: 'top',
       },
@@ -427,7 +434,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'RÈGLE · POINTS DE VIE',
         title: 'Une attaque sans bloqueur',
-        text: 'Sans bloqueur, les dégâts tombent sur la cible : le Chien de sable perd son unique point de vie et quitte le champ. Un tir ne reçoit pas de coup en retour d’une créature de mêlée. Si le chemin est libre et la portée suffisante, une créature peut frapper directement le sorcier, sauf Défenseur prioritaire — le premier camp à zéro perd le duel.',
+        text: 'Sans bloqueur, les dégâts tombent sur la cible : le Chien de sable perd son unique point de vie et quitte le champ. Un tir ne reçoit pas de coup en retour d’une créature de mêlée. Une créature peut aussi frapper directement le sorcier, sauf si un Défenseur le protège : le premier camp à zéro perd le duel.',
         nextLabel: 'Équiper une arme',
         side: 'bottom',
       },
@@ -484,7 +491,7 @@ export const RPG_TUTORIELS = Object.freeze([
         prepare: { stageOpponent: ['chien-de-sable'], colonneDe: 'chien-du-guet' },
         eyebrow: 'PHASE DE BLOCAGE',
         title: 'Le sorcier attaque',
-        text: 'Un Chien de sable 1/1 attaque votre Chien du guet. Le défenseur peut répondre avec une Magie Rapide avant la résolution.',
+        text: 'Un Chien de sable 1/1 attaque votre Chien du guet. Le défenseur peut répondre avec la capacité d’une créature qui le permet, avant la résolution.',
         side: 'bottom',
       },
       {
@@ -503,7 +510,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--ennemi .rpg-card[data-card-id="chien-de-sable"]',
         eyebrow: 'ÉTAPE 11 · ASSIGNATION',
         title: 'Une attaque annoncée',
-        text: 'Le Chien de sable attaque votre Chien du guet. Vous pouvez jouer une Magie Rapide légale avant la résolution ; cette leçon vous montre l’échange sans réponse.',
+        text: 'Le Chien de sable attaque votre Chien du guet. Certaines créatures ont une capacité de réponse à utiliser avant la résolution ; cette leçon vous montre l’échange sans réponse.',
         nextLabel: 'Résoudre l’attaque',
         side: 'bottom',
       },
@@ -523,7 +530,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="chien-du-guet"]',
         eyebrow: 'RÈGLE · ATTAQUE INDIVIDUELLE',
         title: 'Choisir sa cible',
-        text: 'Une créature attaque une fois par tour. Une mêlée frappe la rangée qui lui fait face : sa colonne et les deux diagonales. Une attaque À distance reste en colonne stricte et dépend de sa portée. Si une créature est à portée du sorcier adverse et que le chemin est libre, elle peut le frapper directement, sauf Défenseur prioritaire. Un Défenseur accessible attire les attaques ; Infiltration ignore cette priorité. L’Attaque ciblée peut viser une créature adverse partout sur le plateau, sans limite de colonne ni de distance.',
+        text: 'Une créature attaque une fois par tour. Elle vise une créature adverse ou directement le sorcier. Seul un Défenseur protège son camp : il faut l’attaquer en premier. Infiltration ignore les Défenseurs. Envol passe au-dessus pour attaquer le sorcier ou une créature À distance, sauf si un Défenseur a aussi Envol.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -533,7 +540,186 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-field"]',
         eyebrow: 'BASES ACQUISES',
         title: 'À vous de jouer',
-        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, pioche de début de tour, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, étal, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        nextLabel: 'Terminer le tutoriel',
+        side: 'top',
+      },
+    ],
+  },
+  {
+    id: 'shop-et-structure',
+    name: 'Le shop et la Structure',
+    eyebrow: 'LES BASES · OR',
+    level: 'Débutant',
+    duration: '≈ 4 min',
+    icon: '◉',
+    deckId: 'veilleurs-du-desert',
+    deckName: 'Éclaireurs des pistes',
+    element: 'sable',
+    reward: 120,
+    tagline: 'Acheter, renouveler ou investir : bien dépenser son or à chaque tour.',
+    description: 'Le cœur du jeu : achetez vos cartes à l’étal, renouvelez-le et améliorez votre Structure pour gagner plus d’or.',
+    opponentDeckId: 'veilleurs-du-desert',
+    opponentName: 'Sorcier d’entraînement',
+    // La seule leçon jouée avec la vraie économie : 1 or fixe, Structure et
+    // renouvellement. Les prix sont exacts au tour près (1 puis 2 or).
+    economie: true,
+    structureId: 'echoppe-des-dinars',
+    openingHand: ['tislit-des-aures', 'chien-du-guet', 'gardienne-des-portes-de-sable'],
+    // Quatrième carte de l'étal, trop chère pour la leçon.
+    playerDraws: ['vieille-tortue-des-salines'],
+    opponentHand: ['gardienne-des-portes-de-sable'],
+    opponentDraws: [],
+    opponentDeckFill: 'gardienne-des-portes-de-sable',
+    steps: [
+      {
+        id: 'bienvenue',
+        kind: 'info',
+        target: '.rpg-gold-counter[data-or-cote="joueur"]',
+        eyebrow: 'VOTRE OR · OBJECTIF',
+        title: 'Une pièce d’or par tour',
+        text: 'Vous recevez 1 or au début de chaque tour et gardez ce que vous ne dépensez pas. Cet or sert à deux choses : acheter des cartes dans votre shop, ou améliorer votre Structure pour en gagner davantage.',
+        nextLabel: 'Voir le shop',
+        side: 'top',
+      },
+      {
+        id: 'shop',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'ÉTAPE 1 · LE SHOP',
+        title: 'L’étal, votre shop',
+        text: 'Ces quatre cartes viennent de votre deck, et vous seul les voyez. Leur prix est affiché dessous. Acheter une carte, c’est la payer et la jouer aussitôt. Celles qui sont trop chères pour votre or sont grisées.',
+        nextLabel: 'Voir la Structure',
+        side: 'top',
+      },
+      {
+        id: 'structure',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉTAPE 2 · LA STRUCTURE',
+        title: 'Votre source d’or',
+        text: 'Chaque deck commence avec sa Structure en jeu. Rien ne peut l’attaquer, la cibler ni la détruire. Au NIV.1, elle est grisée : elle n’ajoute rien à votre pièce de chaque tour tant que vous ne l’améliorez pas.',
+        nextLabel: 'L’améliorer',
+        side: 'top',
+      },
+      {
+        id: 'ameliorer',
+        kind: 'action',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉTAPE 3 · INVESTIR',
+        title: 'Passez au NIV.2',
+        text: 'Touchez votre Structure, puis « NIV.2 ». Vous dépensez votre seule pièce, mais vous gagnerez 1 or de plus à chacun de vos prochains tours.',
+        on: 'structure-amelioree',
+        side: 'top',
+      },
+      {
+        id: 'niveaux',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'RÈGLE · LES NIVEAUX',
+        title: 'Six niveaux, de plus en plus chers',
+        text: `Les niveaux 2 à ${RPG_STRUCTURE_NIVEAU_MAX} coûtent ${PRIX_NIVEAUX} or. Chacun rapporte plus d’or par tour, jusqu’à ${rpgOrParTour(RPG_STRUCTURE_NIVEAU_MAX)} au NIV.${RPG_STRUCTURE_NIVEAU_MAX}. Vous pouvez améliorer votre Structure une fois par tour.`,
+        nextLabel: 'Finir le tour',
+        side: 'top',
+      },
+      {
+        id: 'fin-tour',
+        kind: 'action',
+        target: '[data-tutorial-target="end-turn"]',
+        eyebrow: 'ÉTAPE 4 · FIN DU TOUR',
+        title: 'Passez la main',
+        text: 'Vous n’avez plus d’or. Touchez « Fin du tour » : votre Structure vous paiera au prochain.',
+        on: 'fin-de-tour',
+        side: 'top',
+      },
+      {
+        id: 'tour-adverse',
+        kind: 'waiting',
+        target: '[data-tutorial-target="enemy-field"]',
+        waitFor: 'tour-joueur',
+        eyebrow: 'LE TOUR DU SORCIER',
+        title: 'Le sorcier passe',
+        text: 'L’adversaire d’entraînement laisse passer son tour.',
+        side: 'bottom',
+      },
+      {
+        id: 'revenu',
+        kind: 'info',
+        target: '.rpg-gold-counter[data-or-cote="joueur"]',
+        eyebrow: 'RÈGLE · REVENU',
+        title: 'Deux pièces au lieu d’une',
+        text: 'Vous avez reçu votre pièce habituelle, plus celle de votre Structure de NIV.2. Il en sera ainsi à chaque tour.',
+        nextLabel: 'Acheter une carte',
+        side: 'top',
+      },
+      {
+        id: 'acheter',
+        kind: 'action',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'ÉTAPE 5 · ACHETER',
+        title: 'Achetez Tislit',
+        text: 'Tislit coûte 1 or. Touchez-la : elle est payée et rejoint aussitôt le champ. Vous pouvez acheter autant de cartes que votre or et la place le permettent.',
+        on: 'creature-jouee',
+        cardId: 'tislit-des-aures',
+        side: 'top',
+      },
+      {
+        id: 'place-vide',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'RÈGLE · PLACE VIDE',
+        title: 'Le shop ne se remplit pas seul',
+        text: 'Une carte achetée laisse sa place vide, et aucune carte n’arrive au début du tour. Les cartes que vous n’achetez pas restent en vente. Pour en voir d’autres, il faut renouveler l’étal.',
+        nextLabel: 'Renouveler l’étal',
+        side: 'top',
+      },
+      {
+        id: 'renouveler',
+        kind: 'action',
+        target: '.rpg-etal__renouveler',
+        eyebrow: 'ÉTAPE 6 · RENOUVELER',
+        title: 'Changez les cartes en vente',
+        text: 'Il vous reste 1 or, juste le prix d’un renouvellement. Touchez « Renouveler » : toutes les cartes de l’étal seront remplacées.',
+        on: 'etal-renouvele',
+        side: 'top',
+      },
+      {
+        id: 'etal-neuf',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'RÈGLE · RENOUVELLEMENT',
+        title: 'De nouveau quatre cartes',
+        text: 'L’étal est plein, et les anciennes cartes sont reparties sous votre deck : vous ne pouvez pas en garder. Renouveler coûte toujours 1 or et n’est possible qu’une fois par tour. Achetez donc d’abord ce qui vous intéresse.',
+        nextLabel: 'Voir des cartes plus fortes',
+        side: 'top',
+      },
+      {
+        id: 'ameliorer-etal',
+        kind: 'info',
+        target: '.rpg-etal__ameliorer',
+        eyebrow: 'RÈGLE · AMÉLIORER LE SHOP',
+        title: 'Des cartes plus chères',
+        text: `Votre étal propose d’abord des cartes de coût 1 à ${RPG_ETAL_NIVEAUX[0].coutMax}. « Améliorer » coûte ${RPG_ETAL_PRIX_AMELIORATION} or et change aussitôt les cartes en vente, jusqu’au coût ${RPG_ETAL_NIVEAUX[1].coutMax}. Une seconde amélioration l’ouvre jusqu’au coût ${RPG_ETAL_NIVEAUX[2].coutMax}. À chaque fois, les cartes les plus chères sont favorisées.`,
+        nextLabel: 'Acheter ou investir ?',
+        side: 'top',
+      },
+      {
+        id: 'dilemme',
+        kind: 'info',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'CONSEIL · BIEN DÉPENSER',
+        title: 'Acheter ou investir ?',
+        text: `Une Structure améliorée tôt rapporte plus longtemps, mais cet or ne défend pas votre champ. Si l’adversaire vous menace, achetez des créatures. Si vous êtes à l’abri, épargnez pour le NIV.3, qui coûte ${RPG_STRUCTURE_PRIX[3]} or.`,
+        nextLabel: 'Voir le bilan',
+        side: 'top',
+      },
+      {
+        id: 'termine',
+        kind: 'complete',
+        target: CIBLE_STRUCTURE,
+        eyebrow: 'ÉCONOMIE MAÎTRISÉE',
+        title: 'À vous de faire fortune',
+        text: 'Vous savez acheter, renouveler et investir. Vous pouvez choisir votre Structure dans l’éditeur de deck : les cinq rapportent autant d’or.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -550,16 +736,16 @@ export const RPG_TUTORIELS = Object.freeze([
     deckName: 'Gardiennes des citernes',
     element: 'eau',
     reward: 150,
-    tagline: 'Soins, capacités de créatures et sorcelleries : apprendre le tempo de l’Eau.',
-    description: 'Le deck bleu de contrôle : soignez avec une arrivée, activez une capacité de créature, puis renvoyez une menace et stabilisez vos points de vie avec des sorcelleries.',
+    tagline: 'Arrivées, soins et renvoi en main : apprendre les capacités de l’Eau.',
+    description: 'Le deck bleu de contrôle : soignez à l’arrivée, puis utilisez les capacités du Scalde, du Sorcier du ressac noir et du Veilleur des citernes.',
     opponentDeckId: 'maree-des-abysses',
     opponentName: 'Sorcière des abysses',
-    openingHand: ['porteuse-de-cruches', 'courant-de-retour', 'eau-de-la-source'],
+    openingHand: ['porteuse-de-cruches'],
     playerStartingPv: 20,
-    stagedPlayer: [{ cardId: 'scalde-des-runes', ready: true }],
-    opponentHand: ['le-routier'],
+    stagedPlayer: [{ cardId: 'sorcier-du-ressac-noir', ready: true }, { cardId: 'scalde-des-runes', ready: true }, { cardId: 'veilleur-des-citernes', ready: true }],
+    opponentHand: ['pilote-de-la-carreira'],
     opponentDraws: [],
-    opponentDeckFill: 'le-routier',
+    opponentDeckFill: 'pilote-de-la-carreira',
     stagedOpponent: [{ cardId: 'vipere-de-verre', ready: false }],
     steps: [
       {
@@ -568,7 +754,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'MARÉE DES ABYSSES · OBJECTIF',
         title: 'Prendre le temps de répondre',
-        text: 'Vous commencez cette scène à 20 PV pour voir les soins à l’œuvre. L’Eau gagne du tempo : cette leçon vous fait jouer une créature, activer une capacité, puis lancer deux sorcelleries pour reprendre le contrôle.',
+        text: 'Vous commencez à 20 PV. Jouez une créature pour son arrivée, puis activez les capacités des créatures déjà présentes pour soigner et renvoyer une menace.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -576,9 +762,9 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'main',
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
-        eyebrow: 'ÉTAPE 1 · CRÉATURE, CAPACITÉ, SORCELLERIES',
+        eyebrow: 'ÉTAPE 1 · ARRIVÉES ET CAPACITÉS',
         title: 'Reconnaître les outils de l’Eau',
-        text: 'La Porteuse de cruches est une créature qui soigne à l’arrivée. Le Scalde des runes déjà sur votre terrain porte une capacité activable. Courant de retour et Eau de la source sont des sorcelleries : elles se jouent pendant votre tour, quand la pile est vide.',
+        text: 'La Porteuse soigne à l’arrivée. Le Scalde, le Sorcier du ressac noir et le Veilleur déjà présents portent des capacités : Festin des vaillants, Marée de retour et Eau de la source. Aucun sort séparé n’est nécessaire.',
         nextLabel: 'Jouer la créature',
         side: 'top',
       },
@@ -609,7 +795,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="scalde-des-runes"]',
         eyebrow: 'ÉTAPE 3 · CAPACITÉ',
         title: 'Activez le Festin des vaillants',
-        text: 'Sur le Scalde déjà en jeu, choisissez « Activer Festin des vaillants » : vos créatures et vous récupérez 2 PV. Le Scalde ne pourra plus attaquer ce tour ; son effet se recharge pendant deux tours de votre camp.',
+        text: 'Sur le Scalde déjà en jeu, choisissez « Activer Festin des vaillants » : vos créatures et vous récupérez 2 PV. Le Scalde ne pourra plus attaquer ce tour ; son effet se recharge pendant trois tours de votre camp.',
         on: 'capacite-activee',
         cardId: 'scalde-des-runes',
         side: 'top',
@@ -620,61 +806,46 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-health"]',
         eyebrow: 'RÈGLE · CAPACITÉ DE CRÉATURE',
         title: 'Le temps de la capacité',
-        text: 'Une capacité activée s’utilise pendant votre tour, au lieu d’attaquer. Le Scalde reste en jeu ; son Festin est indisponible jusqu’au début de votre deuxième prochain tour, puis il est prêt à nouveau.',
-        nextLabel: 'Voir les sorcelleries',
+        text: 'Une capacité activée s’utilise pendant votre tour, au lieu d’attaquer. Le Scalde reste en jeu ; son Festin est indisponible jusqu’au début de votre troisième prochain tour, puis il est prêt à nouveau.',
+        nextLabel: 'Voir la Marée de retour',
         side: 'top',
       },
       {
         id: 'tempo',
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
-        eyebrow: 'RÈGLE · SORCELLERIE',
+        eyebrow: 'RÈGLE · CAPACITÉ ACTIVÉE',
         title: 'Jouer au bon moment',
-        text: 'Une sorcellerie se joue pendant votre tour principal, quand aucune réponse n’est attendue. L’Eau s’en sert pour soigner, piocher ou renvoyer une menace au bon moment.',
-        nextLabel: 'Jouer une sorcellerie',
+        text: 'Une capacité s’active pendant votre tour principal, après le tour d’arrivée de sa porteuse, ou dès son arrivée avec Rapidité. Elle remplace son attaque et se recharge pendant trois tours de votre camp.',
+        nextLabel: 'Activer la Marée de retour',
         side: 'top',
       },
       {
-        id: 'courant-choix',
-        kind: 'action',
-        target: '.rpg-hand__card[data-card-id="courant-de-retour"]',
-        eyebrow: 'ÉTAPE 4 · SORCELLERIE',
-        title: 'Préparez le Courant de retour',
-        text: 'Le Courant de retour est une sorcellerie : jouez-la pendant votre tour. Elle renvoie une créature adverse dans la main de son propriétaire, puis vous fait piocher une carte. Touchez la carte.',
-        on: 'magie-choisie',
-        cardId: 'courant-de-retour',
-        side: 'top',
-      },
-      {
-        id: 'courant-cible',
-        kind: 'action',
-        target: '.card-row--ennemi .rpg-card[data-card-id="vipere-de-verre"]',
-        eyebrow: 'ÉTAPE 5 · CIBLE',
-        title: 'Renvoyez la Vipère de verre',
-        text: 'Touchez la Vipère de verre encadrée : elle retourne dans la main de son propriétaire. Une créature renvoyée perd ses blessures, ses bonus et ses liens : il faudra la rejouer depuis le début.',
-        on: 'magie-lancee',
-        cardId: 'courant-de-retour',
-        side: 'bottom',
+        id: 'courant-cible', kind: 'action',
+        target: '.card-row--equipe .rpg-card[data-card-id="sorcier-du-ressac-noir"]',
+        eyebrow: 'ÉTAPE 4 · CAPACITÉ CIBLÉE', title: 'Renvoyez la Vipère de verre',
+        text: 'Activez Marée de retour sur le Sorcier du ressac noir, puis touchez la Vipère adverse. Elle retourne en main ; son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
+        on: 'capacite-activee', cardId: 'sorcier-du-ressac-noir', side: 'top',
       },
       {
         id: 'courant-info',
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
-        eyebrow: 'RÈGLE · SORCELLERIE',
+        eyebrow: 'RÈGLE · CAPACITÉ ACTIVÉE',
         title: 'Le tempo plutôt que la destruction',
-        text: 'Le Courant de retour est allé au cimetière après sa résolution et vous avez pioché une carte. Une sorcellerie se joue pendant votre tour principal, quand la pile est vide. L’Eau gagne souvent en renvoyant une menace plutôt qu’en la détruisant.',
+        text: 'La Vipère est retournée en main : l’adversaire devra repayer son coût pour la reposer. Le Sorcier reste en jeu ; sa capacité entre en recharge.',
         nextLabel: 'Lancer un soin',
         side: 'top',
       },
       {
         id: 'soin-direct',
         kind: 'action',
-        target: '.rpg-hand__card[data-card-id="eau-de-la-source"]',
+        target: '.card-row--equipe .rpg-card[data-card-id="veilleur-des-citernes"]',
         eyebrow: 'ÉTAPE 6 · SOIN',
         title: 'Buvez l’Eau de la source',
-        text: 'Eau de la source est une sorcellerie de soin : elle vous rend 4 points de vie. Touchez la carte pour la lancer.',
-        on: 'magie-lancee',
-        cardId: 'eau-de-la-source',
+        text: 'Sur le Veilleur des citernes déjà présent, activez Eau de la source : vous récupérez 4 PV, ou 6 avec la Source de Bimini en jeu.',
+        on: 'capacite-activee',
+        cardId: 'veilleur-des-citernes',
         side: 'top',
       },
       {
@@ -683,7 +854,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-health"]',
         eyebrow: 'RÈGLE · STABILISER',
         title: 'Reprendre l’avantage',
-        text: 'Vos points de vie remontent. Le contrôle de l’Eau combine petits soins, capacités activables et sorcelleries pour tenir plus longtemps que l’adversaire.',
+        text: 'Vos points de vie remontent. Les arrivées et les capacités permettent de tenir plus longtemps que l’adversaire, sans carte de sort.',
         nextLabel: 'Terminer la leçon',
         side: 'top',
       },
@@ -693,7 +864,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-field"]',
         eyebrow: 'MARÉE MAÎTRISÉE',
         title: 'Le tempo de l’Eau',
-        text: 'Vous savez déclencher un effet d’arrivée, activer une capacité de créature et lancer des sorcelleries pour soigner ou renvoyer une menace. Les prochaines leçons explorent les effets de mort et les synergies de tribu.',
+        text: 'Vous savez distinguer une arrivée d’une capacité activée, soigner et renvoyer une menace. Les prochaines leçons explorent les effets de mort et les synergies de tribu.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -714,9 +885,9 @@ export const RPG_TUTORIELS = Object.freeze([
     description: 'Le deck Ténèbres paie avec la vie et récolte celle de l’adversaire : le Chacal frappe avec Tribut, l’Offrande de lin a un Prix en PV, et le Scarabée du natron laisse un serviteur en mourant. Une leçon sur les effets qui se déclenchent.',
     opponentDeckId: 'serment-du-soleil-rouge',
     opponentName: 'Sorcier du Soleil rouge',
-    openingHand: ['chacal-du-seuil', 'pretre-de-la-bouche', 'offrande-de-lin'],
+    openingHand: ['chacal-du-seuil', 'pretre-de-la-bouche'],
     playerDraws: ['scarabee-du-natron'],
-    opponentHand: ['feux-de-kitsune', 'feux-de-kitsune', 'feux-de-kitsune'],
+    opponentHand: ['djinn-de-la-fleche-ardente'],
     opponentDraws: [],
     opponentDeckFill: 'ashigaru-des-braises',
     steps: [
@@ -726,7 +897,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'LA BALANCE DES HEURES · OBJECTIF',
         title: 'Le poids d’une vie',
-        text: 'Les Ténèbres ne se contentent pas de blesser : elles échangent. Cette leçon montre le Tribut, le Prix payé en points de vie, les effets d’arrivée et ceux qui se déclenchent quand une créature meurt. Les invocations normales ne sont plus limitées par tour.',
+        text: 'Les Ténèbres ne se contentent pas de blesser : elles échangent. Cette leçon montre le Tribut, le Prix payé en points de vie, les capacités activées et les effets qui se déclenchent quand une créature meurt. Les invocations normales ne sont plus limitées par tour.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -736,7 +907,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · TROIS MÉCANIQUES',
         title: 'Lire les Ténèbres',
-        text: 'Le Chacal du seuil a Tribut 1 : quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. S’il le touche, le sorcier perd ensuite 1 PV et vous en gagnez 1. Le Prêtre de la bouche vole 1 PV à son arrivée. L’Offrande de lin porte un Prix : 1 PV à payer en plus de son coût en or. Trois façons de faire parler la balance.',
+        text: 'Le Chacal du seuil a Tribut 1 : quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. S’il le touche, le sorcier perd ensuite 1 PV et vous en gagnez 1. Le Prêtre de la bouche porte l’Offrande de lin, une capacité activée qui a un Prix : 1 PV à payer. Deux façons de faire parler la balance.',
         nextLabel: 'Jouer le Chacal',
         side: 'top',
       },
@@ -784,7 +955,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-pretre', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -799,7 +970,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="pretre-de-la-bouche"]',
         eyebrow: 'ÉTAPE 5 · EFFET D’ARRIVÉE',
         title: 'Le Prêtre de la bouche',
-        text: 'Touchez le Prêtre de la bouche. Son effet ne demande aucune cible : à son arrivée, le sorcier perd 1 PV et vous en gagnez 1. C’est un transfert, pas des dégâts : votre total peut de nouveau dépasser 25.',
+        text: 'Touchez le Prêtre de la bouche. Il se bat À distance et porte une capacité activée, l’Offrande de lin : elle servira à votre prochain tour.',
         on: 'creature-jouee',
         cardId: 'pretre-de-la-bouche',
         side: 'top',
@@ -808,21 +979,32 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'arrivee',
         kind: 'info',
         target: '[data-tutorial-target="player-health"]',
-        eyebrow: 'RÈGLE · ARRIVÉE IMMÉDIATE',
-        title: 'Un effet qui se déclenche en entrant',
-        text: 'L’effet d’arrivée du Prêtre s’est résolu dès sa pose, avant même que vous puissiez jouer autre chose. Si la créature est renvoyée en main puis reposée, c’est une nouvelle entrée : son effet se déclenche à nouveau.',
+        eyebrow: 'RÈGLE · EFFET DES CRÉATURES',
+        title: 'Un seul effet par créature',
+        text: 'Une créature porte au plus un effet : à son arrivée, activé, en réponse ou à sa mort. Celui du Prêtre est activé : rien ne se passe à sa pose, c’est vous qui choisirez le moment.',
         nextLabel: 'Payer le Prix',
         side: 'top',
       },
       {
+        id: 'attente-activation-pretre', kind: 'action', target: '[data-tutorial-target="end-turn"]',
+        eyebrow: 'RÈGLE · NOUVELLE PRÉSENCE', title: 'Laissez le Prêtre se préparer',
+        text: 'Une créature doit attendre le début de son prochain tour pour activer sa capacité. Terminez ce tour ; l’adversaire d’entraînement passera.',
+        on: 'fin-de-tour', side: 'top',
+      },
+      {
+        id: 'retour-activation-pretre', kind: 'waiting', target: '[data-tutorial-target="enemy-field"]',
+        waitFor: 'tour-joueur', skipOpponentTurn: true,
+        eyebrow: 'LE TOUR ADVERSE', title: 'Le sorcier passe', text: 'Le Prêtre pourra maintenant activer son Offrande.', side: 'bottom',
+      },
+      {
         id: 'prix',
         kind: 'action',
-        target: '.rpg-hand__card[data-card-id="offrande-de-lin"]',
+        target: '.card-row--equipe .rpg-card[data-card-id="pretre-de-la-bouche"]',
         eyebrow: 'ÉTAPE 6 · LE PRIX',
         title: 'Payez le Prix de l’Offrande',
-        text: 'Touchez l’Offrande de lin. Son coût imprimé est de 2 pièces d’or, mais sa ligne de Prix demande aussi 1 PV. Le prix s’ajoute au coût normal : on paie l’or et la vie. Un Prix se paie même si le sort est contré.',
-        on: 'magie-lancee',
-        cardId: 'offrande-de-lin',
+        text: 'Activez l’Offrande de lin du Prêtre : payez 1 PV pour donner +1/+0 et Tribut 1 à vos créatures jusqu’à la fin du tour. Aucun or supplémentaire n’est demandé. Le PV est payé même si l’effet est contré.',
+        on: 'capacite-activee',
+        cardId: 'pretre-de-la-bouche',
         side: 'top',
       },
       {
@@ -831,14 +1013,14 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-health"]',
         eyebrow: 'RÈGLE · PRIX EN PV',
         title: 'La vie est une ressource',
-        text: 'L’Offrande de lin vous a coûté 2 or et 1 PV. En échange, vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour ; le Tribut ajoute encore +1/+0 à leurs frappes directes contre le sorcier. Le Prix n’est pas un dégât : il se paie au lancement, avant l’effet. Les Ténèbres transforment ainsi la vie en pression.',
+        text: 'L’Offrande de lin vous a coûté 1 PV, sans or supplémentaire. En échange, vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour ; le Tribut ajoute encore +1/+0 à leurs frappes directes contre le sorcier. Le Prix n’est pas un dégât : il se paie à l’activation, avant l’effet. Les Ténèbres transforment ainsi la vie en pression.',
         nextLabel: 'Jouer le Scarabée',
         side: 'top',
       },
       {
         id: 'fin-tour-momie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -874,18 +1056,18 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'ÉTAPE 8 · PASSER LA MAIN',
         title: 'Laissez le sorcier frapper',
-        text: 'Terminez le tour. Le sorcier prépare des Feux de kitsune, qui infligent 4 dégâts à une créature. Vous allez le laisser passer pour voir mourir le Scarabée.',
+        text: 'Terminez le tour. Le sorcier prépare un Djinn de la flèche ardente : il arrive directement en jeu et inflige 3 dégâts à une créature. Vous allez voir mourir le Scarabée.',
         on: 'fin-de-tour',
         side: 'top',
       },
       {
         id: 'annonce-tenebres',
-        kind: 'action',
-        target: '[data-tutorial-target="spell-announcement"]',
-        scriptedAnnonce: { cardId: 'feux-de-kitsune', cible: 'creature-joueur', cibleCarteId: 'scarabee-du-natron' },
-        eyebrow: 'LE SORCIER ANNONCE',
-        title: 'Un sort vise le Scarabée',
-        text: 'Les Feux de kitsune sont annoncés sur le Scarabée du natron : ses 4 dégâts dépassent les 2 PV du Scarabée. Touchez « Laisser passer » : le Scarabée est détruit et son effet de mort s’ouvre immédiatement.',
+        kind: 'waiting',
+        target: '[data-tutorial-target="enemy-field"]',
+        scriptedAnnonce: { cardId: 'djinn-de-la-fleche-ardente', cible: 'creature-joueur', cibleCarteId: 'scarabee-du-natron' },
+        eyebrow: 'LE TOUR ADVERSE',
+        title: 'Une arrivée vise le Scarabée',
+        text: 'Le Djinn de la flèche ardente arrive et inflige 3 dégâts au Scarabée du natron, qui n’a que 2 PV : le Scarabée est détruit et son effet de mort s’ouvre immédiatement.',
         on: 'annonce-passee',
         side: 'left',
       },
@@ -895,7 +1077,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-creature-slots--joueur',
         eyebrow: 'RÈGLE · CE QUI RESTE',
         title: 'Un Shabti pour un Scarabée',
-        text: 'Le Scarabée est mort, mais un Shabti 1/1 occupe maintenant son côté du champ. Les effets de mort peuvent donc renverser un échange : une créature détruite n’est pas toujours une perte sèche. Le deck Ténèbres construit toute sa pression sur ces derniers souffles.',
+        text: 'Le Djinn est arrivé et ses 3 dégâts ont tué le Scarabée, mais un Shabti 1/1 occupe maintenant son côté du champ. Les effets de mort peuvent donc renverser un échange : une créature détruite n’est pas toujours une perte sèche. Le deck Ténèbres construit toute sa pression sur ces derniers souffles.',
         nextLabel: 'Terminer la leçon',
         side: 'top',
       },
@@ -928,7 +1110,7 @@ export const RPG_TUTORIELS = Object.freeze([
     opponentName: 'Sorcier des djinns',
     openingHand: ['ashigaru-des-braises', 'samourai-du-torii', 'daimyo-du-soleil-rouge'],
     playerDraws: ['ronin-du-soleil-rouge'],
-    opponentHand: ['feux-de-kitsune', 'veille-des-braises'],
+    opponentHand: ['oni-de-la-fournaise', 'veilleuse-des-cendres'],
     opponentDraws: [],
     opponentDeckFill: 'kagutsuchi-flamme-originelle',
     steps: [
@@ -966,7 +1148,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-torii', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -999,7 +1181,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-daimyo', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -1046,7 +1228,7 @@ export const RPG_TUTORIELS = Object.freeze([
         waitFor: 'tour-joueur',
         eyebrow: 'LE TOUR DU SORCIER',
         title: 'Le calme avant la charge',
-        text: 'Le sorcier n’a rien à jouer : il passe. Vous piochez une carte et vos créatures se dégagent ensemble.',
+        text: 'Le sorcier n’a rien à jouer : il passe. Vous recevez votre or et vos créatures se dégagent ensemble.',
         side: 'bottom',
       },
       {
@@ -1106,7 +1288,7 @@ export const RPG_TUTORIELS = Object.freeze([
     description: 'Le deck Neige apprend la patience du Nord : le Guerrier au bouclier rond protège et renforce les alliés adjacents, la Valkyrie au corbeau appelle un Viking du deck à son arrivée, et la Furie du Berserk transforme une blessure en contre-attaque.',
     opponentDeckId: 'serment-des-neuf-hivers',
     opponentName: 'Sorcier du fjord',
-    openingHand: ['guerrier-au-bouclier-rond', 'valkyrie-au-corbeau', 'mur-de-boucliers'],
+    openingHand: ['guerrier-au-bouclier-rond', 'valkyrie-au-corbeau', 'drakkar-a-tete-de-dragon'],
     opponentHand: ['maitre-du-marteau'],
     opponentDraws: [],
     opponentDeckFill: 'maitre-du-marteau',
@@ -1162,7 +1344,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'fin-tour-valkyrie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
-        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -1220,7 +1402,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="berserk-des-trois-hivers"]',
         eyebrow: 'ÉTAPE 5 · LE BERSERK',
         title: 'Le Berserk est visé',
-        text: 'Le sorcier choisit le Berserk comme cible. Les deux créatures échangeront leurs dégâts ; une réponse rapide peut être jouée avant la résolution.',
+        text: 'Le sorcier choisit le Berserk comme cible. Les deux créatures échangeront leurs dégâts ; une réponse peut être jouée avant la résolution.',
         nextLabel: 'Voir l’attaquant',
         side: 'top',
       },
@@ -1285,9 +1467,9 @@ export const RPG_TUTORIELS = Object.freeze([
     opponentName: 'Garde des dunes',
     openingHand: ['danseuse-des-ombres-de-dune', 'porte-etendard-de-leclipse', 'eclipse-silencieuse'],
     playerDraws: ['archonte-du-sablier-noir'],
-    opponentHand: ['rapport-du-greffier'],
+    opponentHand: ['guetteur-du-beffroi'],
     opponentDraws: [],
-    opponentDeckFill: 'rapport-du-greffier',
+    opponentDeckFill: 'guetteur-du-beffroi',
     stagedOpponent: [{ cardId: 'chien-du-guet' }],
     // Deux alliés sont déjà en jeu pour montrer le bonus d'arrivée.
     stagedPlayer: [{ cardId: 'garde-du-voile' }, { cardId: 'garde-du-voile' }],
@@ -1324,8 +1506,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'reponses', kind: 'info', target: '[data-tutorial-target="hand"]',
-        eyebrow: 'RÈGLE · RÉPONSE', title: 'Les Magies Rapides',
-        text: 'Contrairement à une créature jouée normalement, une Magie Rapide peut être jouée pendant une fenêtre de réponse.',
+        eyebrow: 'RÈGLE · RÉPONSE', title: 'Les créatures qui répondent',
+        text: 'Certaines créatures déjà en jeu, comme le Kraken, ont une capacité de réponse : elle s’utilise pendant le tour adverse, quand une fenêtre de réponse s’ouvre.',
         nextLabel: 'Terminer la leçon', side: 'top',
       },
       {
@@ -1394,7 +1576,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   const tutoriel = typeof tutorielOuId === 'string' ? tutorielParId(tutorielOuId) : (tutorielOuId ?? RPG_TUTORIELS[0]);
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
-  const leconOuverture = tutoriel.id === FONDATIONS || tutoriel.id === 'anatomie-des-cartes';
+  const leconOuverture = tutoriel.id === FONDATIONS || tutoriel.id === 'anatomie-des-cartes' || tutoriel.economie;
   if (!leconOuverture) {
     duel.premierTour = false;
     // Les leçons avancées commencent au milieu d'une partie déjà en cours.
@@ -1406,17 +1588,23 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   duel.numeroTour = toursInitiaux[tutoriel.id] ?? 1;
   if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
-  preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
+  const tailleMain = etalActif(duel) ? RPG_ETAL_TAILLE : RPG_MANA_ESSAI_MAIN_DEPART;
+  // L'étal ne reçoit rien en cours de leçon : les cartes prévues pour plus tard
+  // y sont dès le départ, tant qu'il reste de la place.
+  const mainOuverture = etalActif(duel)
+    ? [...(tutoriel.openingHand ?? []), ...(tutoriel.playerDraws ?? [])].slice(0, tailleMain) : tutoriel.openingHand ?? [];
+  preparerMain(duel.joueur, mainOuverture, {
+    taille: tailleMain,
     reserve: tutoriel.playerDraws ?? [], complement: paquetDeLaLecon(tutoriel),
   });
-  if (tutoriel.playerDraws?.length) preparerPioches(duel.joueur, tutoriel.playerDraws);
+  if (!etalActif(duel) && tutoriel.playerDraws?.length) preparerPioches(duel.joueur, tutoriel.playerDraws);
 
   preparerMain(duel.sorcier, tutoriel.opponentHand ?? [], { taille: 0 });
   // Compléter la main adverse à cinq avec des cartes inoffensives : les
   // annonces scénarisées restent en place, sans surprise pendant la leçon.
   if (tutoriel.opponentDeckFill) {
     duel.sorcier.deck = Array(RPG_DECK_TAILLE).fill(tutoriel.opponentDeckFill);
-    while (duel.sorcier.main.length < RPG_MANA_ESSAI_MAIN_DEPART) {
+    while (duel.sorcier.main.length < tailleMain) {
       duel.sorcier.main.push(duel.sorcier.deck.pop());
     }
   }
@@ -1426,14 +1614,11 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   duel.mainDepart = { joueur: duel.joueur.main.length, sorcier: duel.sorcier.main.length };
   duel.mulliganFait = { joueur: true, sorcier: true };
 
-  for (const scene of tutoriel.stagedOpponent ?? []) {
-    const entite = poserCreatureSurChamp(duel, 'sorcier', scene.cardId, { ready: Boolean(scene.ready) });
-    // Certaines leçons préparent un état explicitement, sans changer la carte.
+  for (const cote of ['sorcier', 'joueur']) for (const scene of (cote === 'joueur' ? tutoriel.stagedPlayer : tutoriel.stagedOpponent) ?? []) {
+    const entite = poserCreatureSurChamp(duel, cote, scene.cardId, { ready: Boolean(scene.ready) });
     if (entite && scene.bouclier) entite.bouclier = scene.bouclier;
   }
-  for (const scene of tutoriel.stagedPlayer ?? []) {
-    poserCreatureSurChamp(duel, 'joueur', scene.cardId, { ready: Boolean(scene.ready) });
-  }
+  if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
   return duel;
 }

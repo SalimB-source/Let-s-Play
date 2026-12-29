@@ -790,7 +790,7 @@
   position: relative;
   border-radius: 10px;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   background: #0b0d18;
   box-shadow:
     0 0 0 1px var(--bord-carte),

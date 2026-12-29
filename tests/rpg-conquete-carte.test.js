@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { RPG_CONQUETE_TOURS, RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { resumeConquete } from '../src/games/rpgConqueteAccueil.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
+import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, prerequisToursCarte, etatLieuConquete, zoomCarteBorne, cheminCarte, vueEnsembleCarte, largeurTourCarte, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR } from '../src/games/rpgConqueteCarte.js';
 
 test('atlas : chaque tour sauvegardée possède un lieu distinct sur le fond de carte', () => {
   assert.deepEqual(Object.keys(RPG_CONQUETE_LIEUX).sort(), RPG_STORY_TOURS.map(t => t.id).sort());
@@ -31,17 +31,28 @@ test('atlas : états et prochaine ascension suivent la progression réelle sans 
   assert.equal(prochaineTourCarte([]), null);
 });
 
-test('atlas : les chemins suivent aussi les prérequis explicites des tours de fin', () => {
-  const tours = resumeConquete({ etagesVaincus: [] }, {}).tours;
-  assert.equal(prerequisTourCarte(tours, tours[0].tour.id), null);
-  for (let i = 1; i < tours.length; i++) {
-    const prerequis = prerequisTourCarte(tours, tours[i].tour.id);
-    assert.equal(prerequis.id, tours[i].tour.deblocage?.tour ?? tours[i - 1].tour.id);
-    const chemin = cheminCarte(RPG_CONQUETE_LIEUX[prerequis.id], RPG_CONQUETE_LIEUX[tours[i].tour.id]);
-    assert.match(chemin, /^M [\d.]+ [\d.]+ C /);
-    assert.doesNotMatch(chemin, /NaN|undefined/);
-  }
+test('l’expédition suit son prérequis explicite sans changer les chemins par objets de Bab El', () => {
+  const tours = resumeConquete({ etagesVaincus: [] }, {}, RPG_CONQUETE_TOURS).tours;
+  assert.equal(prerequisTourCarte(tours, 'tour-de-la-sylve')?.id, 'tour-des-souverains');
+  assert.equal(prerequisTourCarte(tours, 'tour-des-predateurs')?.id, 'tour-de-la-sylve');
+  assert.equal(prerequisTourCarte(tours, 'tour-des-colosses')?.id, 'tour-des-predateurs');
   assert.equal(prerequisTourCarte(tours, 'tour-absente'), null);
+});
+
+test('atlas : un chemin par objet demandé, carrefours compris', () => {
+  const tours = resumeConquete({ etagesVaincus: [] }, {}).tours;
+  assert.deepEqual(prerequisToursCarte(tours, tours[0].tour.id), []);
+  for (const { tour, requis } of tours.slice(1)) {
+    const prerequis = prerequisToursCarte(tours, tour.id);
+    assert.ok(prerequis.length > 0);
+    assert.deepEqual(prerequis.map((entree) => entree.tour.id), requis.map((objet) => objet.tourId));
+    for (const entree of prerequis) {
+      const chemin = cheminCarte(RPG_CONQUETE_LIEUX[entree.tour.id], RPG_CONQUETE_LIEUX[tour.id]);
+      assert.match(chemin, /^M [\d.]+ [\d.]+ C /);
+      assert.doesNotMatch(chemin, /NaN|undefined/);
+    }
+  }
+  assert.deepEqual(prerequisToursCarte(tours, 'tour-absente'), []);
 });
 
 test('atlas : zoom borné à la vue d’ensemble et à la limite haute, même après pincements répétés', () => {
@@ -50,6 +61,17 @@ test('atlas : zoom borné à la vue d’ensemble et à la limite haute, même ap
     assert.equal(zoomCarteBorne(NaN, minimum), minimum);
     assert.equal(zoomCarteBorne(100, minimum), RPG_CARTE_ZOOM_MAX);
     assert.equal(zoomCarteBorne(1.5, minimum), 1.5);
+  }
+});
+
+test('atlas : la vue d’ensemble montre les douze tours, du téléphone au grand écran', () => {
+  for (const [largeur, hauteur] of [[1080, 810], [1540, 1080], [608, 390], [431, 375], [390, 312], [3000, 2160]]) {
+    const vue = vueEnsembleCarte(largeur, hauteur), tour = largeurTourCarte(vue.zoom);
+    for (const [id, lieu] of Object.entries(RPG_CONQUETE_LIEUX)) {
+      const x = (lieu.x * RPG_CARTE_LARGEUR / 100 - vue.x) * vue.zoom + largeur / 2;
+      const y = (lieu.y * RPG_CARTE_HAUTEUR / 100 - vue.y) * vue.zoom + hauteur / 2;
+      assert.ok(x - tour / 2 >= 0 && x + tour / 2 <= largeur && y - tour * 1.06 >= 0 && y + tour * .15 <= hauteur, `${largeur}×${hauteur} : ${id} visible en entier`);
+    }
   }
 });
 
@@ -101,6 +123,10 @@ test('atlas : une tour conquise garde sa maquette intacte sur la carte et dans l
 
 test('atlas : la tour du Souk reste posée dans l’enceinte du marché peint', () => {
   const souk = RPG_CONQUETE_LIEUX['tour-du-souk'];
+  // Enceinte du marché, relevée sur la peinture elle-même (en % de l'image).
+  const x = (souk.x * RPG_CARTE_LARGEUR / 100 - RPG_CARTE_PEINTURE.x) / RPG_CARTE_PEINTURE.largeur * 100;
+  const y = (souk.y * RPG_CARTE_HAUTEUR / 100 - RPG_CARTE_PEINTURE.y) / RPG_CARTE_PEINTURE.hauteur * 100;
+  assert.ok(x > 19 && x < 40 && y > 59 && y < 79, `souk à ${x} ; ${y}`);
   assert.equal(souk.type, 'souk');
   // La peinture n'occupe qu'une zone du canevas élargi : comparer au repère
   // peint (36 %, 71 %) sans confondre ses coordonnées et celles du canevas.

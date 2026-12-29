@@ -27,6 +27,7 @@ import { RARETES_A_LETAL, cardById, cardCopyLimit, cardRarityInfo } from './rpgC
 import { rayonParId } from './rpgBoosters.js';
 import { lireExemplaire, normaliserCollection } from './rpgCollection.js';
 import { etageHistoireParId, tourHistoireParId } from './rpgStoryTours.js';
+import { etageSemaineParId, gainsEtageSemaine, normaliserEtagesSemaine } from './rpgTourSemaine.js';
 import { ecrireProgression, lireProgression, stockageProgression } from '../lib/progressionScope.js';
 
 /**
@@ -89,7 +90,7 @@ export const GAINS = Object.freeze({
  *  `exemplaires` compte les copies achetées à l'unité à l'étal du Souk — voir
  *  `normaliserExemplaires`. */
 export function portefeuilleVide() {
-  return { version: 1, lancementReclame: false, credits: 0, cartes: [], ouvertures: 0, pitie: 0, journal: [], tutoriels: [], toursPayees: [], exemplaires: {}, etal: etalVide(), illustrations: illustrationsVides(), majLe: null };
+  return { version: 1, lancementReclame: false, credits: 0, cartes: [], ouvertures: 0, pitie: 0, journal: [], tutoriels: [], toursPayees: [], etagesSemaine: [], exemplaires: {}, etal: etalVide(), illustrations: illustrationsVides(), majLe: null };
 }
 
 /** Entier positif ou nul, quelle que soit l'entrée (chaîne, `NaN`, négatif). */
@@ -438,6 +439,7 @@ export function normaliserPortefeuille(value) {
     journal: normaliserJournal(brut.journal),
     tutoriels: normaliserTutoriels(brut.tutoriels),
     toursPayees: normaliserToursPayees(brut.toursPayees),
+    etagesSemaine: normaliserEtagesSemaine(brut.etagesSemaine),
     exemplaires: normaliserExemplaires(brut.exemplaires, normaliserCollection(brut.cartes)),
     etal: normaliserEtal(brut.etal),
     illustrations: normaliserIllustrations(brut.illustrations),
@@ -635,6 +637,29 @@ export function reclamerButinTour(portefeuille, tourId, montant = null) {
 }
 
 /**
+ * Encaisse une victoire dans la Tour de la semaine. La première de la semaine
+ * sur cet étage paie, et le sommet verse le butin avec elle ; ensuite, l'étage
+ * vaut un rejeu. La victoire et son paiement s'écrivent ensemble dans
+ * `etagesSemaine`. Rend `{ ok, portefeuille, gain, butin, premiere }`.
+ */
+export function encaisserEtageSemaine(portefeuille, etageId) {
+  const base = normaliserPortefeuille(portefeuille);
+  if (!etageSemaineParId(etageId)) return { ok: false, portefeuille: base, gain: 0, butin: 0, premiere: false };
+  const premiere = !base.etagesSemaine.includes(etageId);
+  const { etage, butin } = premiere ? gainsEtageSemaine(etageId) : { etage: GAINS.etageRejoue, butin: 0 };
+  const paiement = crediterCredits(base, etage + butin);
+  return {
+    ok: true,
+    gain: paiement.gain,
+    butin,
+    premiere,
+    portefeuille: premiere
+      ? { ...paiement.portefeuille, etagesSemaine: normaliserEtagesSemaine([...base.etagesSemaine, etageId]) }
+      : paiement.portefeuille,
+  };
+}
+
+/**
  * L'affiche des gains d'une tour — ce que le menu des Tours promet et ce que
  * le joueur a déjà en poche. Chaque étage porte son barème (le premier
  * déblayage paie, le rejeu paie moins), le sommet porte le butin, et les
@@ -755,6 +780,7 @@ export function fusionnerPortefeuilles(local, distant) {
     journal: normaliserJournal([...ici.journal, ...la.journal]),
     tutoriels: normaliserTutoriels([...ici.tutoriels, ...la.tutoriels]),
     toursPayees: normaliserToursPayees([...ici.toursPayees, ...la.toursPayees]),
+    etagesSemaine: normaliserEtagesSemaine([...ici.etagesSemaine, ...la.etagesSemaine]),
     // Le stock d'exemplaires se fusionne sur les cartes déjà réunies : un
     // appareil en retard ne peut pas faire redescendre une carte de 2 à 1.
     exemplaires: fusionnerExemplaires(ici.exemplaires, la.exemplaires, cartes),

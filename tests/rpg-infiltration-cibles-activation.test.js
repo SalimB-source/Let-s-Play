@@ -4,6 +4,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgCiblesActivati
 import { rpgConsommerInfiltration } from '../src/games/rpgInfiltration.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('dame-aux-ailes-d-or');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, cote) {
@@ -104,7 +108,7 @@ for (const mode of ['classique', 'moba']) test(`${mode} : une activation de zone
   const t = partie(mode, 'joueur'), source = t.poser('joueur', 'braisier-du-souk');
   const cible = t.poser('sorcier', 'traqueur-des-dunes-muettes');
   const pv = cible.pv;
-  const r = mode === 'moba' ? rpgMobaActiverCapacite(t.d, 'joueur', source.id, { cibleId: null })
+  const r = mode === 'moba' ? rpgMobaActiverCapacite(t.d, 'joueur', source.id, { cibleId: null, zone: { forme: 'rangee-moba', camp: 'sorcier' } })
     : rpgActiverCapacite(t.d, 'joueur', source.id, null);
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(cible.pv, pv - 1, 'la zone ne désigne pas la créature cachée');

@@ -26,9 +26,9 @@ export function useRetoursTenacite(duel, session) {
       for (const cle of disparus) delete suivants[cle];
       return suivants;
     });
-    if (rpgAnimationsReduites()) return;
+    const reduit = rpgAnimationsReduites();
     const retours = nouveauxRetoursTenacite(duel, ancien.instantane, instantane).map((evenement) => [
-      `${evenement.cote}:${evenement.entiteId}`, { token: ++sequence.current },
+      `${evenement.cote}:${evenement.entiteId}`, { token: ++sequence.current, reduit },
     ]);
     if (!retours.length) return;
     setEffets((courants) => ({ ...courants, ...Object.fromEntries(retours) }));
@@ -45,9 +45,10 @@ export function useRetoursTenacite(duel, session) {
   return effets;
 }
 
-/** Fissures qui se recousent et poussières ascendantes, sans surface de clic. */
+/** Fissures qui se recousent et poussières ascendantes, sans surface de clic.
+ * En mouvement réduit, seul le mot « TÉNACITÉ » signale le retour. */
 export function RpgRetourTenacite({ effet }) {
-  if (!effet) return null;
+  if (!effet || effet.reduit) return null;
   return <span key={effet.token} className="rpg-retour-tenacite" data-retour-tenacite="" aria-hidden="true">
     <i className="rpg-retour-tenacite__fil rpg-retour-tenacite__fil--gauche" />
     <i className="rpg-retour-tenacite__fil rpg-retour-tenacite__fil--droite" />

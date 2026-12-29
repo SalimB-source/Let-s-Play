@@ -37,7 +37,7 @@ const RACCOURCIS = [
   [/Envol\s*[-—:]\s*Ne peut être bloqué[e]? que par une créature avec Envol\.?/gu, 'Envol.'],
   [/Tenacité\s*[-—:]\s*Une fois par partie, quand (?:il|elle) meurt \(sauf exilé(?: ou sacrifié)?\), (?:il|elle) revient en jeu au début de votre prochain tour avec 1 point de défense\.?/gu, 'Tenacité : revient une fois.'],
   [/Overkill\s*[-—:]\s*Quand (?:il|elle) attaque et qu[’']on (?:le|la) bloque, l[’']excédent de sa force au-delà des bloqueurs perce jusqu[’']au sorcier adverse\.?/gu, 'Overkill : perce les bloqueurs.'],
-  [/Protection contre les sorts\s*[-—:]\s*Aucun sort \(Magie Rapide ou Sorcellerie\) ne peut (?:le|la) cibler ni (?:le|la) blesser\.?/gu, 'Immunisé contre les sorts.'],
+  [/Protection contre les sorts\s*[-—:]\s*Aucun sort(?: \([^)]*\))? ne peut (?:le|la) cibler ni (?:le|la) blesser\.?/gu, 'Immunisé contre les sorts.'],
   [/Mur\s*[-—:]\s*Cette créature ne peut pas attaquer et ne peut pas être équipée\.?/gu, 'Mur : ne peut pas attaquer.'],
   [/Doit bloquer\s*[-—:]\s*Cette créature doit bloquer une créature attaquante adverse chaque tour si possible\.?/gu, 'Doit bloquer.'],
   [/Priorité d[’']attaque rapide\s*[-—:]\s*Les créatures adverses avec Attaque rapide doivent attaquer cette tour en priorité si elles peuvent\.?/gu, 'Attire les attaques rapides.'],
@@ -120,7 +120,7 @@ export function texteApercuSansDoublons(lecture, carte = null) {
     // Le Contresort décrit déjà l'annulation : ne laisser que les types de
     // cartes qu'il peut contrer et, le cas échéant, la pioche supplémentaire.
     if (pastilles.some((pastille) => pastille.cle === 'contresort' && pastille.description)) {
-      const contre = phrase.match(/^Magie Rapide — Contre(?:z)? (.+?)(?:, puis (piochez .+))?\.$/iu);
+      const contre = phrase.match(/^Contre(?:z)? (.+?)(?:, puis (piochez .+))?\.$/iu);
       if (contre) return `Cible : ${contre[1]}.${contre[2] ? ` Puis ${contre[2]}.` : ''}`;
     }
     if (pastilles.some((pastille) => pastille.cle === 'debuff' && pastille.description)) {

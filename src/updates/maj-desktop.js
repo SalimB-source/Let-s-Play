@@ -58,6 +58,25 @@ export function normaliserEtatMaj(brut) {
 }
 
 /**
+ * Une phrase pour le joueur à partir de l'erreur brute de la coque. Celle-ci
+ * contient en-têtes HTTP et pile d'appels ; elle reste dans la console de la
+ * coque, jamais à l'écran.
+ */
+export function messageErreurMaj(brut) {
+  const erreur = String(brut || '');
+  if (/indisponible dans cette installation/i.test(erreur)) {
+    return 'Cette installation ne peut pas se mettre à jour seule. Téléchargez la dernière version depuis le site.';
+  }
+  if (/\b404\b|cannot find channel/i.test(erreur)) {
+    return 'La nouvelle version n’est pas encore disponible. Réessayez dans quelques minutes.';
+  }
+  if (/net::ERR_|ENOTFOUND|EAI_AGAIN|ECONN|ETIMEDOUT|ENETUNREACH/i.test(erreur)) {
+    return 'Connexion impossible. Vérifiez votre connexion Internet et réessayez.';
+  }
+  return 'La mise à jour n’a pas abouti. Réessayez dans quelques minutes.';
+}
+
+/**
  * Crée le store de mise à jour. `pont` est le pont `window.letsPlayDesktop.maj`
  * (injectable pour les tests). Sans pont, le store est inerte : `disponible`
  * vaut false et aucun ordre n'est envoyé.

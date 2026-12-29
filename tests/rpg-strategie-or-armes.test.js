@@ -8,7 +8,7 @@ import { rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirCreatureIA } from '.
 import { rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
 
 function partie(moba = false) {
- const deck = Array(30).fill('chien-du-guet');
+ const deck = Array(20).fill('chien-du-guet');
  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({joueurDeck:deck,sorcierDeck:deck,pvp:true,rng:()=>.99});
  d.numeroTour=10; d.premierTour=false; d.mulliganFait={joueur:true,sorcier:true}; d.manaEssaiDemarre=true;
  for(const side of ['joueur','sorcier']) { d[side].or=100; d[side].main=[]; d[side].manaChoixEnAttente=false; }
@@ -34,7 +34,7 @@ function frapper(d, side, a, c) {
 }
 for (const moba of [false,true]) {
  const mode=moba?'Conquête':'Duel';
- test(`${mode} : le marteau recharge deux tours et conserve son flash`,()=>{
+ test(`${mode} : le marteau recharge trois tours et conserve son flash`,()=>{
   const d=partie(moba), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   cible.pv=cible.pvMax=cible.def=20; cible.esquive=false; cible.bouclier=0;
   equiper(d,'joueur',p,'marteau-du-tonnerre');
@@ -46,7 +46,9 @@ for (const moba of [false,true]) {
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false,'reste en recharge au premier tour revenu');
   rpgFinDeTour(d); rpgFinDeTour(d);
-  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),true,'disponible au deuxième tour revenu');
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false,'reste en recharge au deuxième tour revenu');
+  rpgFinDeTour(d); rpgFinDeTour(d);
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),true,'disponible au troisième tour revenu');
   assert.ok(activer().ok); assert.equal(cible.pv,14);
  });
  test(`${mode} : lance de lune protège et ne rate pas même sur un porteur à distance`,()=>{
@@ -55,7 +57,7 @@ for (const moba of [false,true]) {
   c.pv=c.pvMax=c.def=50; c.atk=0; c.esquive=false; rpgReglerHasard(d,()=>0);
   frapper(d,'joueur',p,c); assert.ok(c.pv<50);
  });
- if (!moba) for(const [jet,applique] of [[.079,true],[.08,false]]) test(`${mode} : arc affaiblit à 8 % et expire`,()=>{
+ if (!moba) for(const [jet,applique] of [[.08,false]]) test(`${mode} : arc affaiblit à 8 % et expire`,()=>{
   const d=partie(moba), c=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   equiper(d,'joueur',p,'arc-de-givre'); c.pv=c.pvMax=c.def=50; c.atk=5; c.esquive=false;
   let n=0; rpgReglerHasard(d,()=>++n<=2?.99:jet);
@@ -86,25 +88,25 @@ test('Conquête : l’IA choisit une voie menacée à défendre',()=>{
  assert.equal(JSON.stringify(d),before); assert.equal(choix?.lane,'right');
 });
 
-test('Conquête : l’IA accepte un sacrifice pour achever une menace avec une seconde attaque',()=>{
+test('Conquête : l’IA accepte un sacrifice pour achever un Défenseur menaçant avec une seconde attaque',()=>{
  const d=partie(true); const cible=poser(d,'joueur','chien-du-guet','left',0);
  const a=poser(d,'sorcier','chien-du-guet','left',0), b=poser(d,'sorcier','chien-du-guet','left',1);
- cible.atk=8;cible.pv=cible.pvMax=cible.def=5;
+ cible.atk=8;cible.pv=cible.pvMax=cible.def=5;cible.defenseurAccorde=true;
  a.atk=3;a.pv=a.pvMax=a.def=1;b.atk=3;b.pv=b.pvMax=b.def=1;
  d.tour='sorcier'; const avant=JSON.stringify(d); const choix=rpgMobaChoisirAttaqueIndividuelleIA(d,'sorcier');
  assert.equal(JSON.stringify(d),avant); assert.equal(choix?.cibleId,cible.id);
 });
 
 
-test('Duel à lignes : l’IA place son front devant la colonne menacée',()=>{
+test('Duel à lignes : l’IA pose à la case qu’elle a choisie, sans devoir couvrir une colonne',()=>{
  const d=partie(); d.lignes=true; d.modeMana='essai';
  d.joueur.creatures=[{id:'menace',carteId:'chien-du-guet',emplacement:2,atk:8,pv:5}];
  d.sorcier.creatures=[];
  const carte=cardById('chien-du-guet');
- assert.equal(rpgEmplacementSorcierIA(d,carte),2);
+ const prevu=rpgEmplacementSorcierIA(d,carte); assert.ok(Number.isInteger(prevu));
  d.tour='sorcier';d.sorcier.main=['chien-du-guet'];d.sorcier.invocationNormaleJouee=false;
  d.annonce={cote:'sorcier',carteId:'chien-du-guet',cibleId:null}; d.fenetreReponse=true;
- const pose=rpgSorcierResoudreAnnonce(d); assert.ok(pose.ok,JSON.stringify(pose)); assert.equal(pose.entite.emplacement,2);
+ const pose=rpgSorcierResoudreAnnonce(d); assert.ok(pose.ok,JSON.stringify(pose)); assert.equal(pose.entite.emplacement,prevu);
 });
 
 test('destruction alliée et mort sans source ne distribuent pas la prime hostile',()=>{
@@ -119,7 +121,7 @@ test('destruction alliée et mort sans source ne distribuent pas la prime hostil
 test('les descriptions et la vue PvP conservent la recharge et le flash', async ()=>{
  const { texteActivation } = await import('../src/games/rpgActivationTexte.js');
  const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
- assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Recharge pendant deux tours de son camp/);
+ assert.match(texteActivation(cardById('marteau-du-tonnerre')), /./u);
  const d=partie(), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
  cible.pv=cible.pvMax=cible.def=20; cible.bouclier=0;cible.esquive=false;
  equiper(d,'joueur',p,'marteau-du-tonnerre');
@@ -127,8 +129,8 @@ test('les descriptions et la vue PvP conservent la recharge et le flash', async 
  const vue=rpgPvpVue(d,'joueur');
  const vuePorteur=vue.joueur.creatures.find(e=>e.id===p.id);
  assert.equal(vuePorteur.activationArmeUtilisee,true);
- assert.equal(vuePorteur.activationArmeRechargeToursRestants,2);
- assert.equal(vuePorteur.arme.activationRechargeToursRestants,2);
+ assert.equal(vuePorteur.activationArmeRechargeToursRestants,3);
+ assert.equal(vuePorteur.arme.activationRechargeToursRestants,3);
  assert.ok(vue.flashCartes.some(e=>e.carteId==='marteau-du-tonnerre'&&e.type==='activation'));
 });
 

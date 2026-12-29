@@ -60,8 +60,7 @@ test('toutes les cartes qui portent Coup critique lancent le dé à 8 %', () => 
   assert.match(textes, /Coup critique — 8 %/u);
   assert.match(textes, /contre une créature déjà blessée, il est garanti/u,
     'les fiches imprimées annoncent la garantie');
-  // Le raté à distance reste indépendant du critique.
-  assert.match(textes, /8 % de chances de rater/u);
+  assert.doesNotMatch(textes, /chances de rater/u, 'seule l’Esquive fait rater une attaque');
 });
 
 test('la description de la plaquette annonce 8 % et la garantie', () => {
@@ -131,7 +130,7 @@ test('la garantie ne vise jamais le sorcier : une attaque directe garde son dé'
 test('l’Esquive passe à 8 % et s’ajoute entre deux sources', () => {
   const duel = duelVide(() => 0.079);
   const cible = { id: 'esquiveuse', carteId: 'onna-musha-des-cendres', name: 'Onna-musha',
-    atk: 3, def: 3, pv: 3, pvMax: 3, ready: true, esquive: true, esquiveChance: RPG_ESQUIVE_CHANCE };
+    atk: 3, def: 3, pv: 3, pvMax: 3, ready: true, esquive: true, esquiveChance: RPG_ESQUIVE_CHANCE, esquiveSansBase: true };
   duel.joueur.creatures.push(cible);
   rpgActionsEtat(duel);
   const esquive = rpgBlesserCreature(duel, 'joueur', cible.id, 1, 'braise', null, 'capacite');

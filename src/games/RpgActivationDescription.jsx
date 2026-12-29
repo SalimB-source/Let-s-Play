@@ -2,12 +2,12 @@ import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { useId, useState } from 'react';
 import { carteEstArme } from './rpgCards.js';
 import { texteActivation, texteActivationCourte } from './rpgActivationTexte.js';
-import { rpgActivationRechargeRestante, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
+import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import './rpg-activation-description.css';
 
-export const EXPLICATION_RECHARGE_ACTIVATION = 'Après utilisation, l’effet se recharge pendant deux tours de son camp et redevient disponible au début du deuxième prochain tour de son contrôleur.';
+export const EXPLICATION_RECHARGE_ACTIVATION = 'Après utilisation, l’effet se recharge pendant trois tours de son camp et redevient disponible au début du troisième prochain tour de son contrôleur.';
 
 export const EXPLICATION_EFFET_REPONSE = 'Répondez directement à une annonce adverse admissible, sans préparation, même après avoir attaqué ou dès l’arrivée en jeu. Une créature étourdie ne peut pas contrer.';
 
@@ -28,12 +28,12 @@ export function RpgActivationDescription({ carte, entite, rechargeToursRestants,
   const regleReponse = carte.activation.reponseAttaque ? EXPLICATION_REPONSE_ATTAQUE : EXPLICATION_EFFET_REPONSE;
   const restantsCalcul = rpgActivationRechargeRestante(entite);
   const restants = Number.isFinite(rechargeToursRestants)
-    ? Math.max(0, Math.min(2, Math.trunc(rechargeToursRestants)))
-    : restantsCalcul || (epuisee ? 2 : 0);
+    ? Math.max(0, Math.min(RPG_ACTIVATION_RECHARGE_TOURS, Math.trunc(rechargeToursRestants)))
+    : restantsCalcul || (epuisee ? RPG_ACTIVATION_RECHARGE_TOURS : 0);
   const enRecharge = restants > 0 || epuisee;
-  const toursRestantsRecharge = restants || (enRecharge ? 2 : 0);
+  const toursRestantsRecharge = restants || (enRecharge ? RPG_ACTIVATION_RECHARGE_TOURS : 0);
   const texteRecharge = rpgTexteRechargeActivation(toursRestantsRecharge);
-  const texteSansRecharge = texte?.replace(/\s+Recharge pendant deux tours de son camp(?:, indépendamment de Solde)?\./giu, '');
+  const texteSansRecharge = texte?.replace(/\s+Recharge pendant trois tours de son camp(?:, indépendamment de Solde)?\./giu, '');
   const explication = [compact && texteSansRecharge, EXPLICATION_RECHARGE_ACTIVATION, reponse && regleReponse].filter(Boolean).join(' ');
   const labelAide = compact ? `Détails de ${carte.activation.nom ?? 'l’effet activé'}` : 'Comment fonctionne l’effet-réponse ?';
   return (

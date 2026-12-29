@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mobaNouveau } from '../src/games/rpgMoba.js';
 import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale, rpgMobaExcedentOverkill } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgLancerMagie, rpgNouveauDuel } from '../src/games/rpgDuel.js';
-import { rpgMobaJouerCreature, rpgMobaNouveauDuel, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaPeutEmbuscade, rpgMobaLancerMagie, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaPeutEmbuscade, rpgMobaLancerMagie, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const entite = (id, lane, attrs = {}) => ({ id, carteId: 'ashigaru-des-braises', mobaLane: lane, atk: 3, def: 2, pv: 2, pvMax: 2, ...attrs });
 function position(attackerAttrs = {}, targets = []) {
@@ -14,16 +15,16 @@ const choix = (d) => rpgMobaCiblesIndividuelles(d, 'joueur', 'a');
 
 test('attaque normale : toute voie, sans Infiltration ni cible volante pour un attaquant terrestre', () => {
   const d = position({}, [entite('sol', 'left'), entite('vol', 'left', { envol: true }), entite('furtif', 'left', { infiltration: true }), entite('ailleurs', 'right')]);
-  assert.deepEqual(choix(d), { cibles: ['sol', 'ailleurs'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol', 'ailleurs'], directe: true });
   d.sorcier.creatures.shift();
   assert.deepEqual(choix(d), { cibles: ['ailleurs'], directe: true });
 });
 
-test('Envol adverse bloque la frappe directe même face à un attaquant volant', () => {
+test('Envol adverse sans Défenseur ne bloque pas la frappe directe', () => {
   const d = position({ envol: true }, [entite('sol', 'left'), entite('vol-infiltre', 'left', { envol: true, infiltration: true })]);
-  assert.deepEqual(choix(d), { cibles: ['sol'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol'], directe: true });
   d.sorcier.creatures.push(entite('vol', 'left', { envol: true }));
-  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: true });
 });
 
 test('Attaque ciblée : tout Défenseur force la priorité, quelle que soit sa voie', () => {
@@ -115,12 +116,6 @@ test('Traqueur conserve son effet d’arrivée en invocation normale', () => {
   assert.ok(rpgMobaResoudreArrivee(d, 'sorcier', victime.id).ok);
 });
 
-test('le sort Embuscade reste utilisable en classique', () => {
-  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
-  d.joueur.main = ['embuscade']; d.joueur.or = 20;
-  assert.ok(rpgLancerMagie(d, 'joueur', 'embuscade').ok);
-});
-
 for (const side of ['joueur', 'sorcier']) {
   for (const voie of ['left', 'center', 'right']) {
     test(`${side} : Défenseur sur une autre voie attire toute attaque depuis ${voie}`, () => {
@@ -145,23 +140,23 @@ for (const side of ['joueur', 'sorcier']) {
   }
 }
 
-test('Infiltration contourne les priorités MOBA mais pas la voie directe occupée', () => {
+test('Infiltration contourne les Défenseurs en Conquête, vers les créatures et la voie', () => {
   const d = position({ infiltration: true }, [entite('sol', 'left'), entite('vol', 'left', { envol: true })]);
-  assert.deepEqual(choix(d), { cibles: ['sol'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol'], directe: true });
   d.joueur.creatures[0].envol = true;
-  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: false }, 'Infiltration reste efficace contre un volant');
+  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: true }, 'Infiltration reste efficace contre un volant');
   d.sorcier.creatures[0].defenseur = true;
-  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: true });
   d.sorcier.creatures[0].defenseur = false; d.sorcier.creatures[1].provocation = true;
-  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['sol', 'vol'], directe: true });
 });
 
 
 test('Infiltration avec Attaque ciblée ignore les Défenseurs, sans limite de voie', () => {
   const d = position({ infiltration: true }, [entite('garde', 'left', { defenseur: true }), entite('sol', 'left'), entite('vol', 'left', { envol: true }), entite('cache', 'left', { infiltration: true }), entite('loin', 'right'), entite('site', 'left', { carteId: 'source-de-bimini' })]);
-  assert.deepEqual(choix(d), { cibles: ['garde', 'sol', 'cache', 'loin'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['garde', 'sol', 'cache', 'loin'], directe: true });
   d.joueur.creatures[0].coupRapide = true;
-  assert.deepEqual(choix(d), { cibles: ['garde', 'sol', 'vol', 'cache', 'loin'], directe: false });
+  assert.deepEqual(choix(d), { cibles: ['garde', 'sol', 'vol', 'cache', 'loin'], directe: true });
   d.joueur.creatures[0].infiltration = false;
   assert.deepEqual(choix(d), { cibles: ['garde'], directe: false });
 });

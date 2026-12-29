@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel, rpgPeutAttaquer, rpgPeutPreparerContre, rpgPreparerContre, rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgActiverCapacite, rpgEnvoyerCreatureCimetiere, rpgOuvrirFinDeTour, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('ombre-des-hauts-fonds', 'dune-marchante', 'drakkar-a-tete-de-dragon');
 
 function partie() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
@@ -20,13 +24,16 @@ for (const etat of [{}, { attaquee: true, ready: false }, { malInvocation: true 
   test(`contre direct sans préparation : ${JSON.stringify(etat)}`, () => {
     const d = partie(), e = placer(d, 'ombre-des-hauts-fonds');
     Object.assign(e, etat);
-    d.tour = 'sorcier'; d.sorcier.main = ['silence-decume'];
-    d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
+    d.tour = 'sorcier';
+    const source = placer(d, 'vampire-des-braises', 'sorcier');
+    const annonce = { cote: 'sorcier', carteId: source.carteId, entiteId: source.id, type: 'activation' };
+    d.effetCreatureEnAttente = { ...annonce }; d.fenetreReponse = true;
     assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(x => x.id), [e.id]);
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
-    assert.ok(d.sorcier.cimetiere.includes('silence-decume'));
+    assert.ok(d.sorcier.creatures.includes(source), 'la source reste en jeu');
+    assert.equal(d.effetCreatureEnAttente, null);
     assert.equal(e.activationUtiliseeMatch, true);
-    d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
+    d.effetCreatureEnAttente = { ...annonce }; d.fenetreReponse = true;
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, 'en recharge après utilisation');
   });
 }
@@ -74,15 +81,13 @@ test('une arrivée adverse annoncée est annulée sans contrecarrer la créature
   assert.equal(Boolean(d.renfortChoixEnAttente), false);
 });
 
-test('envoi volontaire : défenseur engagé, mort et adversaire protégés', () => {
+test('envoi volontaire : refusé pour ses créatures comme pour celles de l’adversaire', () => {
   const d = partie(), e = placer(d, 'drakkar-a-tete-de-dragon');
   e.attaquee = true; d.joueur.deck = ['chien-du-guet'];
   const adverse = placer(d, 'garde-du-voile', 'sorcier');
   assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', adverse.id).ok, false);
-  assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', e.id).ok, true);
-  assert.equal(d.joueur.creatures.includes(e), false);
-  assert.ok(d.joueur.cimetiere.includes(e.carteId));
-  assert.ok(d.joueur.main.includes('chien-du-guet'), 'effet de mort déclenché');
+  assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', e.id).ok, false);
+  assert.equal(d.joueur.creatures.includes(e), true);
 });
 
 test('l’IA ne réserve plus ses contreurs avant de passer son tour', () => {
@@ -98,5 +103,5 @@ test('les intentions PvP sont validées côté arbitre', () => {
   const d = partie(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
   const e = placer(d, 'garde-du-voile');
   assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'preparer-contre', entiteId: e.id }).ok, false);
-  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'envoyer-cimetiere', entiteId: e.id }).ok, true);
+  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'envoyer-cimetiere', entiteId: e.id }).ok, false);
 });

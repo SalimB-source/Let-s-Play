@@ -4418,6 +4418,9 @@ ligne du compte avec un `updated_at` récent.
 
 ## Quizz gaming, cinéma & pop culture et quizz du jour
 
+> **Quizz en direct** (`/quizz/direct`) : rooms de 1 à 20 joueurs, vote du thème,
+> podium. Règles, architecture et ajout de questions : `docs/quizz-en-direct.md`.
+
 Nouvelle section éditoriale : `/quizz` (grille + quizz du jour) et
 `/quizz/:slug` (partie, corrections, commentaires), alias anglais `/quiz` et
 `/quizzes`. Le rendu se replie sur `fr` tant qu'une traduction `en`/`ar` manque,
@@ -5918,12 +5921,13 @@ main du sorcier — étaient dessinées **en CSS** : un dégradé rouge-noir, un
 trame diagonale, et un losange `◈` posé en `::after` au milieu de chaque carte
 de la main adverse. Correct, mais générique : rien n'y disait Bab El.
 
-Elles portent désormais un **vrai dos gravé** (`public/dos-de-carte.jpg`) : la
-rune du Sablier — deux traits croisés en X qui descendent se refermer en
-losange, comme un sablier étiré — tracée à l'or sur l'oxblood de la table, dans
-un double filet doré à pointes de diamant. Le motif est dessiné pour tenir à
-**43 × 58 pixels**, la taille réelle d'une carte de la pile : un seul symbole
-centré, très contrasté, aucun détail fin.
+Elles portent désormais un **vrai dos gravé** (`public/dos-de-carte.jpg`) : le
+sablier du jeu dans un médaillon d'or, sur une laque grenat cernée d'un cadre
+doré, assorti au Coffret du Souk. L'image est rendue sous Blender par
+`tools/coffret/rendre-dos-de-carte.py`, au format exact d'une carte pour que le
+cadre ne soit jamais rogné. Le médaillon reste lisible à **43 × 58 pixels**, la
+taille réelle d'une carte de la pile. Duel, MOBA, profil et ouverture des
+boosters montrent le même dos.
 
 **Le chemin passe par une variable CSS.** Le site vit sous `/Let-s-Play/` hors
 Vercel, et une feuille de style ne sait pas calculer `BASE_URL`. La racine du
@@ -6316,139 +6320,22 @@ doit se nettoyer d'elle-même.
 C'est ce pilote qui a trouvé le contresort injouable : la graine 4 tournait en
 rond à taper *Silence d'écume* sans jamais pouvoir finir son tour.
 
-## Le Sablier : le mulligan de la main de départ
+## Le Sablier : l'étal remplace le mulligan
 
-Le duel s'ouvrait sur une main déjà jouable : cinq cartes tombaient dans la
-main, la barre du bas annonçait le plateau, et le premier tour commençait — avec
-ou sans terrain. Or une main sans source de mana n'est pas une main : c'est un
-tour perdu, deux si le paquet est avare. Le joueur découvre désormais sa
-**main de départ en entier**, et il choisit ce qu'il en garde.
+Le duel n'a plus de mulligan : le premier tour s'ouvre aussitôt sur l'étal
+(`src/games/rpgEtal.js`), en solo, en Conquête et en ligne.
 
-### La règle
+- **Trois niveaux de coûts.** L'étal propose d'abord des cartes de coût 1 à 3.
+  « Améliorer » coûte 2 or : au prochain renouvellement, les coûts vont de 1 à 5
+  (4 et 5 favorisés), puis de 1 à 10 après une seconde amélioration (6 et plus
+  favorisés). Les cartes déjà en vente ne changent pas.
+- **Jamais d'étal vide.** Quand le paquet n'a plus de carte assez bon marché,
+  l'étal propose la moins chère de celles qui restent.
+- **L'IA** améliore avec l'or que ses achats lui laissent, jamais au point de
+  retarder le boss d'une tour (`rpgAmeliorerEtalIA`).
 
-- **Un volet, avant le premier tour.** `rpgNouveauDuel()` distribue les cinq
-  cartes comme avant, mais la table est rendue `inert` : rien ne se pose, rien
-  ne s'engage, « Fin du tour » est désactivé. Le halo doré de la main
-  s'éteint — une carte allumée mais injouable enferme le joueur.
-- **Des cartes 4:5, nues.** Chaque carte de la main de départ est la **face
-  4:5** du jeu : l'illustration plein cadre, ses repères aux places du jeu —
-  **la couleur en haut à gauche, le coût juste dessous**, et dans le bas
-  **les plaques d'attaque et de défense du jeu** : l'épée sur fond d'or **contre
-  le bord gauche**, le bouclier sur fond d'acier **contre le bord droit**, icône
-  et chiffre côte à côte, **composées plus grandes qu'en main comme sur la
-  table**. Une créature n'écrit rien d'autre — sa face n'annonce pas ce qu'elle
-  est ; un **terrain** ou un **sort** porte en plus **sa ligne de type, centrée
-  au-dessus des plaques**. **Rien d'autre n'est imprimé dessus** — ni nom, ni
-  effet, ni drapeau : la carte est son image, et c'est le liseré doré qui dit ce
-  qu'on met de côté.
-- **Tout le texte passe par l'aperçu rapide.** Survoler une carte ouvre son
-  aperçu complet (nom, type, coût, effets, statistiques) ; le volet le pose
-  **au-dessus de lui** (`z-index: 1200`, sous l'aperçu au doigt de 1250), et
-  c'est le seul aperçu vivant tant que la main est ouverte. Au doigt, où le
-  survol n'existe pas, l'**appui long d'une seconde** — le geste du jeu, armé
-  par la table — fait le même travail : la capacité de survol est **constatée**
-  (`(hover: hover)`), jamais supposée.
-- **Les cinq cartes, d'un seul coup.** La main se lit en entier : cinq cartes
-  dans **une seule rangée**, jamais coupée par une barre de défilement. La
-  taille d'une carte se mesure dans le volet, pas dans la fenêtre : la largeur
-  d'une face vaut les 4/5 de la hauteur utile (ce que la carte garde autour
-  d'elle est réservé), ou le cinquième de la largeur utile (cinq colonnes,
-  quatre gouttières) si celle-ci est plus contraignante — plus large sur un
-  moniteur, plus serrée sur un téléphone en paysage, mais toujours entièrement
-  visible.
-- **Toucher une carte la met de côté.** Un second toucher la reprend ; le
-  compteur sous le volet dit « 2 cartes à changer » et le bouton principal
-  nomme le geste (« Changer 2 cartes », « Garder cette main » quand rien n'est
-  choisi).
-- **L'échange ne coûte rien.** Les cartes choisies repartent dans le paquet,
-  **le paquet est rebattu**, et le camp pioche autant de cartes qu'il en a
-  écartées : la main reste à cinq. Écarter une carte pour en revoir une autre
-  au hasard était une punition ; ici c'est un choix.
-- **Un seul droit, des deux côtés.** Le sorcier profite du même échange, avec
-  sa propre lecture : une main sans terrain part au tapis, une main qui a de
-  quoi payer et de quoi jouer se garde, un paquet sans une seule source ne
-  tente personne, et le niveau **Récit** ne renvoie jamais rien.
-- **On relit ce qui entre.** Après un échange, le volet reste ouvert sur la
-  main neuve, signale les cartes qui viennent d'entrer et résume le tour des
-  deux camps ; « Commencer le duel » rend la table. Sans échange, le volet se
-  referme d'un seul geste et le message d'ouverture garde la parole.
-
-### Où vit le code
-
-- `src/games/rpgDuel.js` — `rpgPeutMulligan(duel, cote)` et
-  `rpgMulligan(duel, cote, index, rng)`. Le droit est consigné sur le duel
-  (`mulliganFait`, `mainDepart`) : l'échange n'est légal que tant que la table
-  est vide, qu'aucune carte n'est encore jouée et que la main est **exactement**
-  la main de départ. Un échange refusé ne touche ni main, ni paquet, ni journal
-  ; « je garde » ne bat même pas le paquet.
-- `src/games/rpgAI.js` — `choisirMulliganIA(duel, cote)` : la lecture de la
-  main par le sorcier, sur les mêmes critères de couleur et de coût que le
-  reste du cerveau.
-- `src/games/RpgDuelPage.jsx` — l'état `mulligan` (`choix` puis `resultat`),
-  les composants `VoletMulligan` et `CarteMulligan` (l'aperçu rapide y est
-  rendu, `variante="mulligan"`), la capacité `viewport.survol`
-  (`(hover: hover)`) qui décide entre survol et appui long, et le verrou
-  `mulliganOuvert` consulté par `peutJouerCarte`, `poserTerrain`, `engager` et
-  `finDuTour` — une seule règle, la même que celle du halo doré.
-- `src/games/rpg-battle.css` — `.rpg-mulligan` (volet posé sur la table, sous
-  l'écran de rotation et l'aperçu au doigt), sa **scène mesurée** par requêtes
-  de conteneur (`.rpg-mulligan__stage` : une hauteur tenue par le volet, sur
-  laquelle les cinq colonnes se règlent, `cqw`/`cqh` en paysage), la **carte 4:5**
-  (`.rpg-mulligan__card`, conteneur de taille en largeur : la couleur en haut à
-  gauche, le coût juste dessous, et la pile `.rpg-mulligan__bas` en bas — le
-  type centré pour les terrains et les sorts, puis les plaques
-  `.rpg-card__stat--atk` / `.rpg-card__pt` du jeu, reprises telles quelles,
-  simplement composées en `cqw` plus grand et posées chacune sur son bord
-  (`justify-content: space-between`)), la réservation
-  `--rpg-mulligan-text` de ce que la carte garde autour d'elle, et
-  `.rpg-hover-card-preview--mulligan` qui pose l'aperçu au-dessus du volet ;
-  `src/games/rpg-mobile.css` neutralise le survol au doigt sans toucher au
-  liseré doré d'une carte mise de côté et, **en portrait tactile**, remplace la
-  rangée par **deux lignes de trois puis deux cartes centrées** : trois colonnes
-  et deux gouttières en largeur, deux faces 4:5 et une gouttière en hauteur,
-  plafonnées à 180 px — sur 390 × 844, une face passe de 54 × 68 px à environ
-  103 × 129 px, sans défilement (détail dans `docs/rpg/mobile-layout.md`).
-
-### Vérifications
-
-```bash
-npm run check:rpg           # moteur et IA : 9 tests du mulligan
-npm run check:rpg-mulligan  # le volet monté dans jsdom, geste complet
-npm run check:rpg-ui        # inclut le mulligan et les duels au pilote automatique
-```
-
-`tests/rpg-duel.test.js` vérifie les règles dans le moteur : les cartes
-désignées partent et sont remplacées en nombre, la main et le paquet ensemble
-ne perdent ni ne créent rien, un seul échange par camp, les indices d'une main
-de cinq exemplaires identiques sont respectés un par un, les valeurs vides ou
-hors main sont ignorées, et le volet se ferme dès qu'une carte est posée ou
-qu'un tour a été joué.
-
-`scripts/rpg-mulligan-check.mjs` joue le geste dans la vraie page : le volet
-s'ouvre sur les cinq cartes de la main, dans le même ordre qu'en main — chacune
-avec sa **face 4:5**, son illustration, ses repères (coût, badge, **plaques
-d'attaque et de défense du jeu, icônes dessinées et valeurs**) et **pas un mot
-d'interface dessus** ; le survol ouvre l'**aperçu rapide** de la
-carte (nom, type, effets), qui quitte la carte quand la souris la quitte ; la
-table est `inert`, aucune carte n'est jouable et aucun terrain ne se pose ; le
-toucher marque, démarque, annule ; la validation échange, montre la nouvelle
-main avec ses cartes signalées, et rend la table sur « Commencer le duel » ;
-une partie neuve rouvre le droit. Il tient aussi la feuille : une seule rangée,
-jamais de défilement, la face 4:5 plafonnée par la hauteur utile **et** par la
-largeur du volet, et aucun bloc de texte sur la carte.
-
-`scripts/rpg-mobile-layout-check.mjs` mesure la main de départ au navigateur, à
-trois tailles (téléphone en paysage, tablette, moniteur) : les cinq cartes sont
-dans le cadre, entières, touchables, chacune garde le **4:5** du jeu (au pixel
-près), **couleur en haut à gauche, coût en haut à droite, plaques d'attaque et de
-défense pour les créatures** — l'attaque contre le bord gauche, la défense contre
-le droit, et toutes deux **qui grandissent avec la carte** (≥ 18 px de haut sur
-téléphone en paysage, ≥ 30 px sur moniteur) — **la ligne de type centrée pour un
-terrain ou un sort**, rien d'autre d'écrit, et la rangée ne défile jamais. Il survole ensuite
-une carte dans un contexte de bureau : l'aperçu rapide s'ouvre, décrit la carte
-survolée, et se pose au-dessus du volet (`z-index: 1200`). Les duels au
-pilote automatique de `scripts/rpg-ghost-check.mjs` valident le mulligan à
-chaque graine, grand écran et doigt confondus.
+`rpgMulligan` et `CarteMulligan` ne servent plus qu'au plateau à trois voies,
+qui n'a pas d'étal.
 
 ## Le Sablier : La Dernière Liste — premier épisode illustré
 
@@ -9963,4 +9850,16 @@ aussi avec une créature en cale et disparaît quand l'équipement est retiré.
 ```bash
 node --test tests/rpg-vignette-arme.test.js tests/rpg-arme-derriere-ui.test.js tests/rpg-card-stacks.test.js tests/rpg-vie-compteurs.test.js
 npm run build
+```
+
+## Le Sablier : les cartes adverses arrivent sans demande
+
+Quand le sorcier joue une créature, une arme ou un Site, le jeu ne s'arrête plus
+sur « Répondre » ou « Laisser passer » : la carte entre directement, en duel
+comme en Conquête. Un contre déjà posé (Garde du voile, Drake des marées,
+Kraken) se déclenche seul. Seuls les effets de créature gardent leur demande,
+quand le joueur a de quoi y répondre.
+
+```bash
+npm run check:rpg-creature-sans-demande
 ```

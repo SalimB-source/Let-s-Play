@@ -32,9 +32,7 @@ try {
     await entree.first().waitFor({ state: 'attached' });
     assert.equal(await entree.first().evaluate(el => getComputedStyle(el).display === 'none'), reduit);
     await page.evaluate(() => window.conquerir('right'));
-    const fait = page.locator('.rpg-temps-forts__fait.is-conquete');
-    await fait.waitFor({ state: 'attached' });
-    assert.match(await fait.innerText(), /Voie droite conquise par vous/);
+    assert.equal(await page.locator('.rpg-temps-forts').count(), 0, 'aucune annonce en bas à gauche');
     const infos = await page.evaluate(() => {
       const parent = document.querySelector('.moba');
       const element = document.createElement('span'); element.className = 'rpg-entree-legendaire'; parent.append(element);
@@ -63,8 +61,6 @@ try {
     await page.getByRole('button', { name: 'Deck', exact: true }).click();
     await page.locator('.rpg-deck-choice__button').first().click();
     await page.locator('.rpg-deck-detail__play').click();
-    await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-    await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
     await page.evaluate(async () => {
       const engine = await import('/src/games/rpgDuel.js');
       const duel = window.__duelScene;

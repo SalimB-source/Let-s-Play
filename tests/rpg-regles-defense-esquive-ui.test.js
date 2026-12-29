@@ -27,6 +27,8 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     let d;
     const initialiser = () => (d = local.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 }));
     const sons = [];
+    // Se défendre à nouveau, comme à un tour suivant.
+    const redefendre = (entite) => { entite.defensePreparee = false; return moteur.rpgDefendre(d, 'joueur', entite.id).ok; };
     const props = { initialiser, onQuitter() {}, rendu: RPG_RENDU_MOBA, sonActif: false, onPlaySfx: nom => sons.push(nom) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement(Board, props)));
@@ -40,7 +42,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelector('[data-effet="blocage"]'), null);
     await click(carte());
-    assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /16 %.*\+2 DEF/);
+    assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /\+0\/\+2 jusqu’à la fin du tour adverse/);
     await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(pose.entite.defensePreparee, true);
     assert.ok(carte().classList.contains('is-attacked'), 'la défense grise immédiatement la carte');
@@ -49,21 +51,20 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelectorAll('[data-effet="blocage"]').length, 1);
     assert.equal(JSON.parse(carte().dataset.apercuEntite).defensePreparee, true);
-    assert.equal(carte().querySelector('.is-defense-active'), null, 'préparer ne déclenche pas Blocage');
     moteur.rpgReglerHasard(d, () => 0);
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
-    await render();
     assert.equal(sons.filter(nom => nom === 'block_impact').length, 1);
     const premier = carte().querySelector('[data-effet="blocage"].is-defense-active');
     assert.ok(premier); assert.ok(carte().querySelector('.rpg-card__pt.is-blocage-actif'));
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
+    assert.equal(redefendre(pose.entite), true);
     await render();
     assert.ok(carte().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.equal(sons.filter(nom => nom === 'block_impact').length, 2);
-    assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'un second déclenchement redémarre le clignotement');
+    assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'une nouvelle défense redémarre le clignotement');
+    pose.entite.esquiveChanceSite = 1;
     assert.equal(moteur.rpgBlesserCreature(d, 'joueur', pose.entite.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
+    pose.entite.esquiveChanceSite = 0; pose.entite.esquiveChance = 0;
     await render();
-    assert.equal(carte().querySelector('[data-effet="esquive"]'), null, 'l’esquive innée ne crée pas d’icône');
+    assert.equal(carte().querySelector('[data-effet="esquive"]'), null, 'sans source d’Esquive, pas d’icône');
     const doc = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById(pose.entite.carteId), entite: pose.entite })));
     assert.ok(doc.window.document.querySelector('[data-pastille="blocage"]'));
     doc.window.close();
@@ -102,8 +103,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.ok(esquiveCarte().querySelector('[data-effet="esquive"]') !== premierEsquive);
     const sonsAvantReduit = sons.filter(nom => nom === 'block_impact').length;
     dom.window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-    pose.entite.defensePreparee = true;
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
+    assert.equal(redefendre(pose.entite), true);
     await render();
     assert.equal(sons.filter(nom => nom === 'block_impact').length, sonsAvantReduit + 1, 'le son reste actif avec les animations réduites');
     dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
@@ -113,7 +113,6 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.ok(simpleSlot().querySelector('[data-effet="esquive"].is-defense-active'));
     poseEsquive.entite.malInvocation = false;
     assert.ok(moteur.rpgDefendre(d, 'joueur', poseEsquive.entite.id).ok);
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
     await render();
     assert.ok(simpleSlot().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.ok(simpleSlot().querySelector('.moba__stat-defense.is-blocage-actif'));
@@ -121,12 +120,12 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false);
     assert.equal(Boolean(simpleSlot().querySelector('.is-blocage-actif')), false);
     dom.window.localStorage.setItem('letsplay_sablier_anim_reduite_v1', 'on');
-    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
+    assert.equal(redefendre(poseEsquive.entite), true);
     await render();
     assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false, 'mouvement réduit : pas de clignotement');
     dom.window.localStorage.removeItem('letsplay_sablier_anim_reduite_v1');
     props.rendu = RPG_RENDU_MOBA; await render();
-    // La statistique innée ne crée pas d'icône, mais une source imprimée ou
+    // Sans source, pas d'Esquive ni d'icône ; une source imprimée ou
     // un équipement doit la faire apparaître sur la table et dans l'aperçu.
     const { actualiserStatsApercu } = await vite.ssrLoadModule('/src/games/rpgApercuStatistiques.js');
     const duel = moteur.rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, rng: () => .99 });
@@ -147,20 +146,22 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
       assert.equal(Boolean(preview.window.document.querySelector('[data-pastille="esquive"]')), attendu);
       table.window.close(); preview.window.close();
     };
-    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, false);
-    assert.equal(moteur.rpgChanceEsquive(imprime), .16); verifier(imprime, true);
+    assert.equal(moteur.rpgChanceEsquive(simple), 0); verifier(simple, false);
+    assert.equal(moteur.rpgChanceEsquive(imprime), .08); verifier(imprime, true);
     // Ancienne sauvegarde : pas de confusion entre le drapeau et l'effet.
-    verifier({ ...simple, esquive: false, esquiveChance: 0, esquiveBaseIncluse: undefined }, false);
-    verifier({ ...imprime, esquiveChance: .08, esquiveBaseIncluse: undefined }, true);
+    verifier({ ...simple, esquive: true, esquiveChance: .08, esquiveSansBase: undefined }, false);
+    // L'aura d'une Structure de Sable affiche aussi l'Esquive.
+    verifier({ ...simple, esquive: true, esquiveChanceSite: .08, esquiveChance: .08 }, true);
+    verifier({ ...imprime, esquiveChance: .16, esquiveSansBase: undefined }, true);
     duel.joueur.main.push('cuirasse-de-sel');
     assert.ok(moteur.rpgJouerArme(duel, 'joueur', 'cuirasse-de-sel', simple.id).ok);
-    assert.equal(moteur.rpgChanceEsquive(simple), .16); verifier(simple, true, [cardById('cuirasse-de-sel')]);
+    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, true, [cardById('cuirasse-de-sel')]);
     const visuel = { id: simple.id, carteId: simple.carteId };
     verifier(actualiserStatsApercu(visuel, duel), true);
     duel.joueur.main.push('javelot-du-beffroi');
     const remplacement = moteur.rpgJouerArme(duel, 'joueur', 'javelot-du-beffroi', simple.id);
     assert.ok(remplacement.ok, JSON.stringify(remplacement));
-    assert.equal(moteur.rpgChanceEsquive(simple), .08); verifier(simple, false);
+    assert.equal(moteur.rpgChanceEsquive(simple), 0); verifier(simple, false);
     verifier(actualiserStatsApercu(visuel, duel), false, [cardById('cuirasse-de-sel')]);
   } finally {
     if (root) await act(async () => root.unmount());

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, cardColors, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgResoudreArriveeCiblee } from '../src/games/rpgDuel.js';
-import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgNouveauDuel, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 const id = 'souverain-de-la-lune-noire';
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.5 });
@@ -21,16 +21,6 @@ test('Le héros 5/5 coûte 6 et possède Envol et Vol de vie, sans Embuscade', (
   assert.equal(c.rarity, 'mythique');
   assert.ok(!c.reactionTourAdverse && c.envol && c.volDeVie);
 });
-test('Le duel d’arrivée est simultané : les 5 dégâts soignent même si le héros meurt', () => {
-  const d = duel(); const cible = poser(d, 'sorcier', 'dune-marchante'); cible.atk = 7;
-  d.joueur.pv = 5;
-  const res = jouerSouverain(d, null, { cibleDifferee: true });
-  assert.ok(res.ok && res.arriveeEnAttente);
-  assert.ok(rpgResoudreArriveeCiblee(d, 'joueur', cible.id).ok);
-  assert.equal(d.joueur.pv, 8);
-  assert.ok(!d.joueur.creatures.some(e => e.carteId === id));
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
-});
 test('Vol de vie pendant une attaque au sorcier, y compris les dégâts au-delà de 25 PV', () => {
   const d = duel(); const heros = jouerSouverain(d).entite;
   heros.ready = true; d.joueur.pv = 24;
@@ -43,19 +33,4 @@ test('Vol de vie en bloquant un attaquant', () => {
   d.joueur.pv = 10;
   assert.ok(rpgLancerAttaque(d, 'sorcier', [attaquant.id], { [attaquant.id]: [heros.id] }).ok);
   assert.equal(d.joueur.pv, 13);
-});
-test('Le Souverain ne peut plus être joué pendant le tour adverse en PvP', () => {
-  const d = duel(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true }; d.tour = 'sorcier';
-  const cible = poser(d, 'sorcier', 'dune-marchante'); cible.ready = true;
-  d.joueur.main.push(id);
-  assert.ok(rpgPvpAppliquer(d, 'sorcier', { type: 'attaquer', declarer: true, attaquants: [cible.id] }).ok);
-  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'jouer-carte', carteId: id, cibleDifferee: true }).ok, false);
-  assert.ok(d.joueur.main.includes(id));
-});
-test('Le bouclier coloré ne bloque pas le combat d’arrivée ni le Vol de vie', () => {
-  const d = duel(); const cible = poser(d, 'sorcier', 'dune-marchante');
-  cible.protection = { contre: ['sable'], toursRestants: 2 }; d.joueur.pv = 10;
-  assert.equal(jouerSouverain(d, cible.id).ok, true);
-  assert.equal(d.joueur.pv, 13);
-  assert.ok(!d.joueur.main.includes(id));
 });

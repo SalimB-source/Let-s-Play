@@ -15,11 +15,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { isEsportsRoute } from '../src/news/esports.js';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-17.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-16.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-28.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-27.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -51,7 +52,7 @@ const youtubeThumbHost = new URL(youTubeThumbUrl('abc123defgh')).hostname;
 // Clé d'un univers : les actus cinéma et tech sont préfixées, le gaming ne l'est
 // pas. Les hubs et la une de l'accueil se servent par préfixe, pas par position —
 // chaque édition compte deux actus gaming.
-const universeOf = (key) => (key.startsWith('cinema/') ? 'cinema' : key.startsWith('tech/') ? 'tech' : 'gaming');
+const universeOf = (key) => (key.startsWith('cinema/') ? 'cinema' : key.startsWith('tech/') ? 'tech' : key.startsWith('esports/') ? 'esports' : 'gaming');
 const keyOf = (universe) => keys.find((key) => universeOf(key) === universe);
 // Pastille de vidéo : « BANDE-ANNONCE »/« TEASER » quand l'article a une vidéo
 // officielle, pas de pastille quand il n'en a pas (l'article le dit alors dans
@@ -367,9 +368,10 @@ for (const [key, story] of Object.entries(dailyStories)) {
   assert.equal(doc.querySelector('.article-cover img').getAttribute('src'), imageUrl(story.thumbnail));
   const entry = getArticleTrailerEntry(key);
   if (entry.pending) {
-    // Une actu sans vidéo officielle doit le dire dans le corps de l'article.
-    assert.equal(doc.querySelectorAll('.article-trailer iframe').length, 0, `${key} : aucun lecteur sans vidéo`);
-    assert.equal(doc.querySelector('.article-trailer-pending').textContent.includes(entry.pending), true, `${key} : mention d’absence`);
+    // Une actu sans vidéo officielle n'affiche aucun bloc vidéo ni mention
+    // d'absence (choix éditorial du 24.12.2026).
+    assert.equal(doc.querySelectorAll('.article-trailer').length, 0, `${key} : aucun bloc vidéo sans vidéo`);
+    assert.equal(doc.querySelector('.article-trailer-pending'), null, `${key} : aucune mention d’absence affichée`);
   } else {
     const first = entry.items[0];
     const players = doc.querySelectorAll('.article-trailer iframe');
@@ -399,6 +401,20 @@ for (const category of currentEditionListing.some((item) => item.to.startsWith('
   assert.ok(featured.querySelector('.news-kicker').textContent.includes(currentEditionDate));
   assertTrailerFlag(featured, story.to);
   assert.ok(doc.querySelector('.section-label').textContent.includes(currentEditionDate));
+}
+// Le hub esports (créé le 24.12.2026) existe, porte la date de l'édition
+// actuelle et ne liste que des actus esport : la finale du PGC 2026 y figure.
+{
+  const doc = pages.get('/news/esports');
+  assert.ok(doc, 'hub esports rendu');
+  assert.ok(doc.querySelector('.section-label').textContent.includes(currentEditionDate));
+  const links = [...doc.querySelectorAll('a[href^="/news/"]')].map((a) => a.getAttribute('href'))
+    .filter((href) => href !== '/news' && href !== '/news/esports');
+  assert.ok(links.includes('/news/pgc-2026-finale-istanbul-13-decembre'), 'hub esports : finale du PGC 2026');
+  for (const href of links) assert.ok(isEsportsRoute(href), `hub esports : ${href} est une actu esport`);
+  const esportsStory = currentEditionListing.find((item) => item.to.startsWith('/news/esports/'));
+  if (esportsStory) assert.equal(doc.querySelector('.news-featured-story .daily-news-copy').getAttribute('href'), esportsStory.to);
+  assert.ok(pages.get('/news').querySelector('a[href="/news/esports"]'), 'hub /news : carte esports');
 }
 for (const { stories, date, isoDate, seo } of [
   ...[archive20261110, archive20261111, archive20261112, archive20261113, archive20261114, archive20261115].map(edition => ({ stories: edition.dailyStories, date: edition.editionDate, isoDate: edition.editionIsoDate, seo: edition.dailySeoEntries })),
@@ -457,7 +473,7 @@ for (const key of keys.filter((candidate) => universeOf(candidate) === 'gaming')
 // La sélection gaming du 29 est accessible dans le hub, l'accueil et l'archive.
 const newKeys = Object.keys(gamingStories20261029);
 assert.equal(newKeys.length, 4);
-const currentGamingStory = Object.entries(currentEditionStories).find(([key]) => !key.startsWith('cinema/') && !key.startsWith('tech/'));
+const currentGamingStory = Object.entries(currentEditionStories).find(([key]) => !key.startsWith('cinema/') && !key.startsWith('tech/') && !key.startsWith('esports/'));
 assert.ok(currentGamingStory, 'une actu gaming figure dans l’édition actuelle');
 assert.equal(gamingHub.querySelector('.news-featured-story .daily-news-copy').getAttribute('href'), `/news/${currentGamingStory[0]}`);
 for (const [key, story] of Object.entries(gamingStories20261029)) {
@@ -545,12 +561,12 @@ assert.equal(legendsChoices[0].getAttribute('aria-pressed'), 'false');
 assert.ok(document.querySelector('.article-trailer-note').textContent.includes('version japonaise'));
 await act(async () => legendsRoot.unmount());
 
-// Le sélecteur d'une actu sans vidéo officielle affiche la mention d'absence.
+// Une actu sans vidéo officielle ne rend rien, pas même la mention d'absence.
 const anthropic = getArticleTrailerEntry('tech/anthropic-claude-faux-indice-philadelphie');
 const anthropicRoot = createRoot(document.querySelector('#video'));
 await act(async () => anthropicRoot.render(withLang(anthropic)));
 assert.equal(document.querySelectorAll('iframe').length, 0);
-assert.ok(document.querySelector('.article-trailer-pending').textContent.includes('Aucune vidéo officielle'));
+assert.equal(document.querySelector('.article-trailer'), null);
 await act(async () => anthropicRoot.unmount());
 
 console.log(`Édition du ${currentEditionDate} et archives quotidiennes : OK — articles, hubs, accueil, sitemap, archives, recherche, SEO et lecteurs.`);

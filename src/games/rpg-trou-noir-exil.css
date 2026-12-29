@@ -1,0 +1,13 @@
+/* Exil : le trou noir est peint dans une toile centrée sur la carte, plus
+   large qu'elle pour laisser voir le disque de matière. */
+.rpg-trou-noir {
+  position: absolute;
+  z-index: 56;
+  transform: rotate(var(--rpg-fx-rotation, 0rad));
+  pointer-events: none;
+}
+.rpg-trou-noir__toile { position: absolute; top: 50%; left: 50%; max-width: none; translate: -50% -50%; }
+.rpg-trou-noir__marque { position: absolute; inset: 0; animation: rpg-trou-noir-marque calc(500ms * var(--rpg-anim-scale, 1)) ease-in both; }
+@keyframes rpg-trou-noir-marque { to { opacity: 0; scale: .3; } }
+.is-reduced .rpg-trou-noir { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-trou-noir { display: none; } }

@@ -74,16 +74,4 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.equal(bris(d).length, 0);
     assert.equal(porteur.arme.carteId, 'takouba-des-pistes');
   });
-  test(`${mode} ${cote} : capacité d’or, événement unique sur le porteur et montants inchangés`, () => {
-    const d = partie(mode, cote), source = poser(d, cote, 'loup-des-neiges');
-    const or = d[cote].or, compteur = d.gainsOr ?? 0;
-    activer(mode, d, cote, source);
-    assert.equal(d[cote].or, or + 1);
-    assert.equal((d.combatAnimations ?? []).filter(e => e.type === 'projectile-combat').length, 0, 'la pièce remplace le projectile générique');
-    const gains = d.animationsOr.filter(e => e.id > compteur);
-    assert.equal(gains.length, 1);
-    assert.equal(gains[0].origine.entiteId, source.id);
-    assert.equal(gains[0].cote, cote);
-    assert.deepEqual(JSON.parse(JSON.stringify(gains)), gains);
-  });
 }

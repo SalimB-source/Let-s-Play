@@ -47,22 +47,23 @@ montée.
 ### Le plateau de la tour — Le Sablier renversé
 
 Contrairement aux autres tours, qui reçoivent chacune sur **un** terrain
-attitré (`village-viking` pour le Fjord, `cercle-des-corbeaux` pour le
+attitré (`village-viking` pour le Fjord, sauf la
+Valkyrie sur `champ-de-bataille-viking`, `cercle-des-corbeaux` pour le
 Corbeau…), la tour terminale n'empruntait jusqu'ici les terrains de ses
 identités : Erg pour la Dame aux ailes d'or, Cour de l'Empereur pour
 Kagutsuchi, etc. Elle a désormais **son propre plateau**, et ses sept étages
 s'y battent tous :
 
-- **Le Sablier renversé** (`sablier-renverse`, `public/plateau-sablier-renverse.jpg`,
-  4K 3:2) — l'intérieur du grand sablier retourné, vu de dessus à 90° : le
-  dallage circulaire d'albâtre et de sable poli, **nu au centre** pour y poser
-  les cartes, bordé d'un anneau de laiton lisse où sont sertis des cabochons de
-  verre coloré (crème, ambre, rouge, turquoise, glace, violet), et d'arcs
-  d'orrery de laiton ouverts vers les bords ; sur les dalles, les éclats de
-  verre et le sable d'or du sablier renversé ;
-- trois sables — safran, braise, nuit — **remontent** du sol vers la taille de
-  l'heure, en spirales près des bords : le sablier est retourné, et les trois
-  couleurs du gardien du sommet traversent tous les étages ;
+- **Le Sablier renversé** (`sablier-renverse`, `public/plateau-sablier-renverse-4k-v3.jpg`,
+  4K 3:2) — l'intérieur du grand sablier retourné, vu de dessus à 90° : un
+  dallage d'ardoise fendue, **nu au centre** pour y poser les cartes, avec un
+  sablier de laiton gravé dans une bague à six cabochons (crème, ambre, rouge,
+  turquoise, glace, violet) ; sur les côtés, engrenages, colonnes brisées,
+  éclats de verre et lampes à huile ;
+- deux rivières de sable d'or **remontent** leur lit le long des bords : le
+  sablier est retourné. Le relief vient de `plateau-sablier-renverse-relief.png`
+  et l'animation (sable, engrenages, emblème, gemmes, lampes) de
+  `src/games/rpgSablierVivant.js` ;
 - même traitement que les autres terrains : couleur de repli dans
   `rpg-battle.css`, décor 3D (`rpgTableSceneThemes.js`), vignette de la carte
   de profil (`public/profil/plateaux/sablier-renverse.webp`), et aucune
@@ -80,8 +81,8 @@ elle joue dans leur paquet. Le Sablier, au sommet, n'a pas de visage
 > **Mise à jour.** Les paquets d'étage sont désormais retaillés dans les
 > **listes thématiques communes** (`rpgDecksThematiques.js`) : le joueur peut
 > aligner les mêmes trente cartes. La difficulté de la tour ne vient donc plus
-> du paquet mais de la **pression des Tours** (dossier 33) : +12 à +20 PV,
-> une à deux cartes de plus en main, un bouclier de 4 à 7, et le niveau Sablier
+> du paquet mais de la **pression des Tours** (dossier 33) : +12 à +20 PV
+> et le niveau Sablier
 > sur les sept paliers. Les recettes ci-dessous restent l'archive du premier
 > équilibrage.
 
@@ -179,7 +180,7 @@ pas fermé.
 - `src/games/rpgAI.js` — le niveau `sablier`.
 - `src/games/rpgPlateaux.js` — le plateau de la tour (`sablier-renverse`),
   terrain attitré de ses sept étages.
-- `public/plateau-sablier-renverse.jpg` — la peinture 4K du plateau (et sa
+- `public/plateau-sablier-renverse-4k-v3.jpg` — la peinture 4K du plateau (et sa
   vignette `public/profil/plateaux/sablier-renverse.webp`).
 - `src/games/rpgTableSceneThemes.js` — l'éclairage 3D de la chambre de verre.
 - `src/games/rpgStoryTowerModels.js` — la maquette 3D (et le grand mât qui

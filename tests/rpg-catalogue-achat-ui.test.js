@@ -66,9 +66,12 @@ test('catalogue : achat, stock et persistance, solde insuffisant et double clic'
     await click(host.querySelector(`[data-catalogue-open="${id}"]`));
     const faceCatalogue = visuel.querySelector('.rpg-hover-card-preview__face');
     const facePreview = host.querySelector('.rpg-card-peek .rpg-hover-card-preview__face');
-    const sansChargement = (html) => html.replace(/ loading="lazy"/g, '');
-    assert.equal(sansChargement(faceCatalogue.outerHTML), sansChargement(facePreview.outerHTML),
-      'même face dans la grille et dans la preview, y compris pour une carte manquante');
+    // La grille et l’aperçu sont en 3:4 ; seul le cadre chromé d’une mythique peut différer.
+    for (const face of [faceCatalogue, facePreview]) assert.ok(face.querySelector('.rpg-face-moderne[data-format="haut"]'), 'la carte écrite est en 3:4');
+    const sansFormat = (html) => html.replace(/ loading="lazy"/g, '')
+      .replace(/url\(&quot;data:image\/svg\+xml.*?&quot;\)/g, 'url(cadre)');
+    assert.equal(sansFormat(faceCatalogue.outerHTML), sansFormat(facePreview.outerHTML),
+      'même contenu dans la grille et dans la preview, y compris pour une carte manquante');
     const bouton = host.querySelector(`[data-catalogue-acheter="${id}"]`);
     assert.ok(bouton && !bouton.disabled);
     await act(async () => { bouton.click(); bouton.click(); });

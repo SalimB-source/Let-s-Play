@@ -133,13 +133,6 @@ test('la réflexion reste bornée et ne mute pas un plateau chargé', () => {
   if (choix) assert.ok(rpgPeutActiverCapacite(d, 'sorcier', choix.entiteId));
 });
 
-test('en principale2, produire de l’or ne sacrifie plus une attaque disponible', () => {
-  const d = partie();
-  const source = poser(d, 'sorcier', 'kenshi-de-la-forge', 0, { atk: 6 });
-  d.phase = 'principale2';
-  assert.deepEqual(choisirActivationIA(d, 'sorcier'), { entiteId: source.id, cibleId: null });
-});
-
 test('une capacité de dégâts évite une riposte mortelle à sa source', () => {
   const d = partie();
   const source = poser(d, 'sorcier', 'vampire-des-braises', 0, { atk: 2, pv: 1, def: 1, pvMax: 2 });

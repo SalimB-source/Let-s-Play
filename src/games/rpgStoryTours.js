@@ -14,7 +14,7 @@
  * de noyau ; `rpgStoryDeckRenforts.js` remplace progressivement leurs cartes
  * de soutien par des menaces, des retraits et des figures plus puissantes.
  * Les préconstruits du joueur restent inchangés. La puissance de chaque étage
- * conserve aussi son pacte (PV, main, bouclier) et son plancher d'IA via
+ * conserve aussi son pacte (PV, main) et son plancher d'IA via
  * `rpgDifficulteTours.js` ; ces avantages ne sont pas augmentés par la refonte.
  *
  * La galerie et la page de chaque tour montrent sa **maquette 3D**
@@ -26,6 +26,7 @@
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { niveauRenfortEtage, renforcerDeckHistoire } from './rpgStoryDeckRenforts.js';
 import { appliquerPressionTours } from './rpgDifficulteTours.js';
+import { ajouterBossTours } from './rpgBossTours.js';
 import { RPG_TOUR_OUBLIEE } from './rpgTourOubliee.js';
 import { RPG_TOUR_SOUVERAINS, RPG_SOUVERAINS_DECKS, RPG_SOUVERAINS_THEMES } from './rpgTourSouverains.js';
 import { RPG_TOUR_SAUVAGE_DECKS, RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
@@ -512,7 +513,7 @@ const TOURS_SANS_PRESSION = [
         avatar: 'maitre-des-corbeaux',
         puissance: 7,
         ia: { niveau: 'sablier', style: 'equilibre' },
-        note: '**boss** : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
+        note: 'Boss : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
       },
     ],
   },
@@ -608,8 +609,8 @@ const TOURS_SANS_PRESSION = [
   RPG_TOUR_SOUVERAINS,
 ];
 
-/** Les douze tours historiques de l’Atlas de Bab El, dans leur ordre canonique. */
-export const RPG_STORY_TOURS = Object.freeze(appliquerPressionTours(TOURS_SANS_PRESSION));
+/** Les douze tours historiques de Bab El, avec les boss finaux de main. */
+export const RPG_STORY_TOURS = Object.freeze(ajouterBossTours(appliquerPressionTours(TOURS_SANS_PRESSION)));
 
 /** La Conquête complète : Bab El, puis l’expédition côtière vers l’intérieur. */
 export const RPG_CONQUETE_TOURS = Object.freeze([
@@ -663,8 +664,7 @@ export function etagePrecedent(etageId) {
   return courant.tour.etages[courant.index - 1] ?? null;
 }
 
-/** La tour précédente dans l’ordre de la Conquête, ou null pour la première.
- *  C’est elle qui ouvre la tour courante : l’ascension est séquentielle. */
+/** La tour précédente dans l’ordre de la Conquête, ou null pour la première. */
 export function tourPrecedente(tourId) {
   const index = RPG_CONQUETE_TOURS.findIndex((tour) => tour.id === tourId);
   if (index <= 0) return null;

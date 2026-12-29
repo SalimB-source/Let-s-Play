@@ -27,6 +27,9 @@ test('annonce et clic droit : le flou suit la fiche, sans flouter son contenu', 
     const click = async el => { assert.ok(el); await act(async () => el.click()); };
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, statut: 'en_cours' } })));
     let table = document.querySelector('.card-table');
+    assert.equal(table.hasAttribute('data-apercu-carte'), false, 'une carte annoncée ne s’ouvre pas en grand');
+    assert.equal(table.querySelector('.rpg-annonce-sort'), null);
+    await click(table.querySelector('.rpg-annonce-sort__compact-preview'));
     assert.equal(table.dataset.apercuCarte, 'annonce');
     assert.ok(table.querySelector('.rpg-annonce-sort .rpg-hover-card-preview--annonce'));
     assert.ok(table.querySelector('.rpg-annonce-sort__respond'));
@@ -88,4 +91,11 @@ test('les flous ciblent le fond ou la surface, pas la fiche et les commandes', (
   assert.match(battle, /\.card-table\[data-apercu-carte\][^{]*\.rpg-plateau-moitie[^{]*\{[^}]*filter:\s*blur/s);
   assert.match(battle, /\.rpg-card-peek\s*\{[^}]*-webkit-backdrop-filter:\s*blur\(5px\);[^}]*backdrop-filter:\s*blur\(5px\)/s);
   assert.match(moba, /\.moba__surface\[data-apercu-carte\]\s*\{\s*filter:\s*blur\(5px\)/);
+});
+
+test('derrière un aperçu, l’étal se floute d’un bloc : ni bouton ni carte ne reste net à côté des autres', () => {
+  const etal = readFileSync(new URL('../src/games/rpg-etal.css', import.meta.url), 'utf8');
+  const meuble = '.card-table[data-apercu-carte] > :is(.rpg-etal, .rpg-etal-adverse):not(:has(.rpg-card-flight))';
+  assert.ok(etal.includes(`${meuble} { filter: blur(var(--rpg-plateau-flou, 3px)); }`));
+  assert.ok(etal.includes(`${meuble} :is([data-card-id]:not([data-apercu-source]), .rpg-hidden-hand__card) { filter: none; }`));
 });

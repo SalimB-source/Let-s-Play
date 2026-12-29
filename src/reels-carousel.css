@@ -67,12 +67,12 @@
   background:rgba(255,255,255,.02);
 }
 .reel-slide-index{
-  font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;
+  font:500 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;
   color:var(--cyan);
 }
 .reel-slide-open{
   display:inline-flex;align-items:center;gap:6px;
-  font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;
   color:var(--muted);text-decoration:none;
   transition:color .2s;
 }
@@ -103,13 +103,13 @@
 }
 .reel-overlay strong{
   display:block;
-  font:600 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;
+  font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;
   color:var(--cyan);margin-bottom:12px;
 }
 .reel-overlay span{display:block;font-size:13px;line-height:1.5;color:var(--dim)}
 .reel-overlay em{
   display:inline-block;margin-top:16px;font-style:normal;
-  font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--yellow);
 }
 .reel-overlay.is-loading{animation:reelPulse 1.6s ease-in-out infinite}
@@ -129,7 +129,7 @@
   .reel-window{gap:12px}
   .reel-slide{flex-basis:min(92vw,340px)}
   .reel-slide-head{padding:12px 13px}
-  .reel-slide-index,.reel-slide-open{font-size:9px;letter-spacing:.1em}
+  .reel-slide-index,.reel-slide-open{font-size:12px;letter-spacing:.1em}
   .reel-embed{min-height:380px}.reel-embed iframe{min-height:380px}
 }
 

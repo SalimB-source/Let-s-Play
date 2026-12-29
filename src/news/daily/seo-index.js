@@ -1257,7 +1257,7 @@ export const dailySeoEntries = {
     "section": "Actualités tech"
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
-    "title": "PUBG PGC SEIZE ÉQUIPES, UN TITRE — Let’s Play",
+    "title": "PUBG PGC LE TITRE MONDIAL — Let’s Play",
     "description": "La finale du PUBG Global Championship se joue ce 13 décembre à Istanbul : seize équipes, cinq matchs, et 500 000 dollars pour le champion. Dernier jour du tournoi, dernier titre mondial de l’année.",
     "image": "https://i.ytimg.com/vi/cIMFXMK4NLk/maxresdefault.jpg",
     "type": "article",
@@ -1379,7 +1379,7 @@ export const dailySeoEntries = {
   "/news/haul-yeah-sortie-16-decembre": {
     "title": "HAUL YEAH! LE CAMION PREND LA ROUTE — Let’s Play",
     "description": "Le jeu de livraison Haul Yeah! sort ce 16 décembre sur PC et PlayStation 5, avec une version Xbox Series également datée aujourd’hui. Son principe : charger un camion, arrimer le bazar et tenter de livrer sans tout renverser.",
-    "image": "https://i.ytimg.com/vi/OED7YBF5Qa4/maxresdefault.jpg",
+    "image": "https://i.ytimg.com/vi/OED7YBF5Qa4/sddefault.jpg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités gaming"
@@ -1438,6 +1438,302 @@ export const dailySeoEntries = {
     "image": "https://about.fb.com/wp-content/uploads/2026/12/Muse_Image2_Social-Share-1.png?fit=1920%2C1080",
     "type": "article",
     "published": "2026-12-17",
+    "section": "Actualités tech"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "XBOX NEUF JEUX À VENIR. — Let’s Play",
+    "description": "Xbox Wire publie le 18 décembre son calendrier du 21 au 25 : neuf jeux indépendants, de Cast n Chill à Warhounds, sans sortie le jour de Noël.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/nwox-hero-5064344ecc5c31f99441-1600x900.jpg",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités gaming"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "GAME PASS SIX DLC BETHESDA. — Let’s Play",
+    "description": "Six extensions Bethesda rejoignent Game Pass depuis le 17 décembre : Starfield, DOOM Eternal, Wolfenstein II, Prey, The Evil Within et RAGE, selon la formule.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2024/08/Starfield-Shattered-Space-Hero-9e0b7ed5175e67a52190.jpg",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "RAY GUNN NOIR ANIMÉ. — Let’s Play",
+    "description": "Ray Gunn, le film d’animation de Brad Bird, est disponible sur Netflix depuis le 18 décembre. Sam Rockwell et Scarlett Johansson prêtent leurs voix dans ce noir de science-fiction.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQUd8ZbkyBESdzr7EpWBQZBfhBcBU6gHqHEivybGa1yuz6EbmrkZCw63G6acBpmDbuMdsHTqi3K_J4Wf8Yy_opXb5KNzbAlDgIwq3MmGK_KQ3k4hbAXD3mxJzbm-X5z_89oP4poOy3dqYV8eKtwXXA8XS9BM.jpg?r=a93",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5 30 MILLIARDS EN LOCAL. — Let’s Play",
+    "description": "Meta publie le 18 décembre Muse Glimmer 1.5, un modèle ouvert de 30 milliards de paramètres qui tourne sur un seul GPU grand public, avec un million de tokens de contexte.",
+    "image": "https://research.meta.ai/articles/muse-glimmer-1-5/hero/blog-header-light-v2.webp?dpl=dpl_6kwtBjXNd4y8r1kryGYAhyLvJwuA",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités tech"
+  },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING WAVES 4.0 LE 22 DÉC. — Let’s Play",
+    "description": "Kuro Games publie la version 4.0 « Homebound, Into Twilight, Scars and All » le 22 décembre : nouvelle région de Sierra Buffalo, deux résonateurs, Strider Mechsuit gratuit et première « Chapter of the Year ».",
+    "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1797177600000/cua91v3573k50wut7o-1797249521383.jpg",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités gaming"
+  },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT THE DEEP EN 2027. — Let’s Play",
+    "description": "Redbeet Interactive annonce The Deep, la première extension de Raft, pour le début de 2027 : une cloche de plongée pour explorer des ruines englouties, des énigmes et de nouveaux biomes sous-marins.",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET NETFLIX LE 21. — Let’s Play",
+    "description": "Untold: One Giant Upset, le nouveau documentaire sportif de Netflix, revient sur la victoire des New York Giants contre les New England Patriots invaincus lors du Super Bowl XLII. Il est disponible depuis le 21 décembre.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQZ68Jckkb_9FdJVAE_CArxISEf9qXGn-WnmPdxDD4WG9EC7HcH4-Sd-xMOVScBk7jK7CjGw-y4FuVsXZdBGTPV35bD-wqkAleD8Q7OAXhY9npuOPV72RCJaSUkwSwMuKK8sNOEH5LFjnH1lJtq_uYaGT9Go.jpg?r=a2a",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC IA : RECHERCHE BLOQUÉE. — Let’s Play",
+    "description": "Anthropic annonce qu’à partir du prochain Opus, Claude refusera les demandes portant sur le pré-entraînement des grands modèles, et ralentit depuis Fable 5.2 ses progrès dans la recherche en IA.",
+    "image": "https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités tech"
+  },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA LE FILM SE DÉVOILE. — Let’s Play",
+    "description": "Nintendo dévoile le premier trailer de The Legend of Zelda, le film en prises de vues réelles réalisé par Wes Ball, lors d’un Nintendo Direct dédié diffusé le 22 décembre. Sortie mondiale en salles le 30 avril 2027.",
+    "image": "https://i.ytimg.com/vi/nij2SeF120M/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités cinéma"
+  },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2 LES MODS SUR PS5. — Let’s Play",
+    "description": "GSC Game World ouvre les mods officiels de S.T.A.L.K.E.R. 2: Heart of Chornobyl sur PS5 avec la mise à jour 2.1.5 : un navigateur intégré au menu, 20 Go réservés aux mods et des trophées désactivés pendant leur usage.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités gaming"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX SA CONSOLE EN 2026. — Let’s Play",
+    "description": "Dans un épisode de l’Official Xbox Podcast publié le 21 décembre, l’équipe Xbox Experiences revient sur les nouveautés de l’interface console en 2026 : groupes sur l’accueil, animations de démarrage, Gamertags plus longs et succès Mythiques.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Wire_EP292-5629a96b0958cfd06e0e.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE GOD VALLEY LE 6 AOÛT. — Let’s Play",
+    "description": "Toei annonce la sortie japonaise de One Piece Film God Valley le vendredi 6 août 2027 et dévoile un premier teaser et une affiche, révélés lors de la Jump Festa 2027 à Makuhari Messe.",
+    "image": "https://www.toei.co.jp/entertainment/news/detail/__icsFiles/afieldfile/2026/12/21/noren_OP_godvalley_noren_1.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11 LE BRAILLE EN DIRECT. — Let’s Play",
+    "description": "Microsoft publie la dernière build Insider de l’année pour Windows 11 : les sous-titres en direct passent sur les plages braille, le Bluetooth LE Audio garde la stéréo avec le micro et la recherche calcule directement.",
+    "image": "https://winblogs.thesourcemediaassets.com/sites/44/2026/12/12b-windowssearch.png",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités tech"
+  },
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL LE DLC EN MARS. — Let’s Play",
+    "description": "Capcom détaille Echoes of Spencer, le DLC scénarisé de Resident Evil Requiem, et ouvre les précommandes : il sort le 19 mars 2027, en même temps qu’une Anniversary Edition pour les 30 ans de la série.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/fd718e7091015c057881ec46f667e4a5716a9f5d.jpg",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités gaming"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR TAGAH EN LICE. — Let’s Play",
+    "description": "Le patch 5.0 d’Avatar Legends: The Fighting Game ajoute Tagah sur PS5. Le combattant est gratuit jusqu’au 27 décembre, puis passe à 6,99 dollars ; une arène et deux packs de skins arrivent aussi.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/d1cc5da3fe793d81eb2d406ed87e2dee7a7ff8de-scaled.jpg",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS UN RECORD HISTORIQUE. — Let’s Play",
+    "description": "Selon Disney, Avengers: Doomsday signe le plus gros premier week-end de l’histoire aux États-Unis, avec 365 millions de dollars, et le deuxième démarrage mondial de tous les temps, avec 977,2 millions.",
+    "image": "https://thewaltdisneycompany.com/app/uploads/2026/12/Screenshot-2026-12-20-at-10.32.39%E2%80%AFAM.png",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1 LA SCIENCE REPREND. — Let’s Play",
+    "description": "Muette depuis le 14 novembre, la sonde Voyager 1 renvoie de nouveau des données scientifiques vers la Terre, annonce la NASA. Les premières sont arrivées le 19 décembre, à plus d’un jour-lumière.",
+    "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/voyager/images/1_Voyager_artist_concept.jpg?w=1024&h=576&fit=clip",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités tech"
+  },
+  "/news/platinumgames-project-gg-en-pause-23-decembre": {
+    "title": "PROJECT G.G. MIS EN PAUSE. — Let’s Play",
+    "description": "PlatinumGames confirme sur son blog officiel que le développement de Project G.G. est en pause. Le studio de Bayonetta dit avoir donné la priorité à un autre grand projet et revoir sa façon de créer ses jeux.",
+    "image": "https://www.platinumgames.com/official-blog/wp-content/uploads/sites/2/2026/12/DSC7484_s.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités gaming"
+  },
+  "/news/nintendo-switch-2-demos-gratuites-fetes-2026": {
+    "title": "SWITCH 2 LES DÉMOS DES FÊTES. — Let’s Play",
+    "description": "Nintendo rassemble les démos et jeux gratuits de l’eShop sur Switch 2 et Switch : Donkey Kong Bananza, Resident Evil Requiem, Monster Hunter Wilds ou Fortnite peuvent s’essayer sans rien payer pendant les fêtes.",
+    "image": "https://www.nintendo.com/eu/media/images/news_12/2026/december_59/try_for_free_2026/16x9_Other_TryForFree2026_UK_en_image1280w.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/avengers-doomsday-un-milliard-six-jours": {
+    "title": "AVENGERS UN MILLIARD EN 6 JOURS. — Let’s Play",
+    "description": "Selon Disney, Avengers: Doomsday a dépassé le milliard de dollars au box-office mondial en six jours seulement. C’est le sixième film de 2026 à franchir ce cap et le 40e milliardaire issu des studios du groupe.",
+    "image": "https://thewaltdisneycompany.com/app/uploads/2026/12/XEC1440_comp_WTA_v0650.1048-scaled.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/spacex-starship-flight-16-recuperation-complete": {
+    "title": "STARSHIP TOUT EST RÉCUPÉRÉ. — Let’s Play",
+    "description": "Pour son 16e vol, Starship a été rattrapé en entier : le booster Super Heavy V3 puis le vaisseau sont revenus dans les bras de la tour de Starbase. SpaceX parle du premier lanceur orbital récupéré dans sa totalité.",
+    "image": "https://content.spacex.com/cms-assets/assets/Flight_16_Website_Desktop_2_f2ce835ffe.jpg",
+    "type": "article",
+    "published": "2026-12-24",
+    "section": "Actualités tech"
+  },
+  "/news/nintendo-pux-filiale-1er-avril-2027": {
+    "title": "NINTENDO S’OFFRE PUX. — Let’s Play",
+    "description": "Nintendo va porter sa participation dans PUX de 49,22 % à 70 % et en faire une filiale consolidée le 1er avril 2027. Ce spécialiste japonais de la reconnaissance d’image développe et teste déjà des systèmes et des logiciels liés aux jeux de Nintendo.",
+    "image": "https://www.nintendo.co.jp/img/og_nintendo.png",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/honor-of-kings-kic-2026-jakarta-26-decembre": {
+    "title": "HONOR OF KINGS LE KIC À JAKARTA. — Let’s Play",
+    "description": "Le championnat international d’Honor of Kings, le KIC 2026, s’ouvre le 26 décembre à Jakarta : seize équipes de six régions s’y disputent un million de dollars, jusqu’à une grande finale prévue le 10 janvier 2027.",
+    "image": "https://www.honorofkings.com/esports/ossweb-img/share_v2.jpg",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/werwulf-robert-eggers-sortie-25-decembre": {
+    "title": "WERWULF EGGERS EN SALLES. — Let’s Play",
+    "description": "Le nouveau film d’horreur de Robert Eggers, Werwulf, sort en exclusivité dans les salles américaines ce 25 décembre. Focus Features réunit Aaron Taylor-Johnson, Willem Dafoe et Lily-Rose Depp, avec des séances en 35 mm dans six villes.",
+    "image": "https://cdn2.nbcuni.com/NBCUniversal/2026-11/imgi_32_werwulf_4marquee_image_0.png?VersionId=m9DD35t16x2INkOfIuhFITf2STbOqHnc",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/iss-sortie-spatiale-reveillon-pompe-24-decembre": {
+    "title": "ISS SORTIE DE RÉVEILLON. — Let’s Play",
+    "description": "Le 24 décembre, deux astronautes sont sortis de la Station spatiale internationale pour remplacer une pompe de refroidissement en panne. Le travail n’a pas pu être terminé : une pièce bloquée oblige la NASA à prévoir une nouvelle sortie dès le 27 décembre.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/blog-menon-useva-102-122426.jpg",
+    "type": "article",
+    "published": "2026-12-25",
+    "section": "Actualités tech"
+  },
+  "/news/starward-collaboration-nanoha-exceeds-24-decembre": {
+    "title": "STARWARD INVITE NANOHA. — Let’s Play",
+    "description": "Le jeu de combat 3D Starward lance le 24 décembre une collaboration avec Magical Girl Lyrical Nanoha Exceeds. Quatre combattantes rejoignent sa saison 17, dont Nanoha Takamachi, que l’événement permet d’obtenir gratuitement.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/01-1eae16c729cf0616364a.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/iesf-wec26-indonesie-trois-titres-20-decembre": {
+    "title": "WEC26 L’INDONÉSIE EN OR. — Let’s Play",
+    "description": "L’Indonésie, pays hôte, a remporté trois des sept titres du World Esports Championship 2026 de l’IESF, achevé le 20 décembre à Banten : Dota 2, Mobile Legends: Bang Bang et sa version féminine.",
+    "image": "https://wec.iesf.org/wec-hero/og-wec-2026-v3c94941b.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/the-trust-idris-elba-netflix-26-decembre": {
+    "title": "THE TRUST ELBA ET LE ROI. — Let’s Play",
+    "description": "Le documentaire The Trust arrive sur Netflix ce 26 décembre. Idris Elba y retrouve le roi Charles III pour marquer les 50 ans de The King’s Trust, l’association fondée par le souverain en 1976, qui avait aidé l’acteur à lancer sa carrière.",
+    "image": "https://dnm.nflximg.net/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABaM418MMr4oa8sgIN0j7mPJgulx_xplJPVkBOvC7R6vYzohF92SyqBbwyNZEUZ6Aj2jsVjYDANH3WQA4409EHeSdXDWnmpbElFOw.jpg?r=8a0",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/artemis-iii-sls-pas-de-tir-39b-23-decembre": {
+    "title": "ARTEMIS III CAP SUR LE PAS DE TIR. — Let’s Play",
+    "description": "La NASA prépare le transfert de la fusée SLS d’Artemis III vers le pas de tir 39B du centre Kennedy. Les essais d’ingénierie de l’étage central et des propulseurs sont terminés, et un test de remplissage des réservoirs suivra sur place.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/ksc-20261223-ph-csh01-0014.jpg",
+    "type": "article",
+    "published": "2026-12-26",
+    "section": "Actualités tech"
+  },
+  "/news/xbox-creations-joueurs-impossibles-22-decembre": {
+    "title": "XBOX FÊTE SES JOUEURS. — Let’s Play",
+    "description": "Xbox Wire consacre un dossier aux créations les plus folles de ses joueurs : un ordinateur qui fait tourner Minecraft dans Minecraft, une tour géante dans Forza Horizon 5 ou un accélérateur de particules dans World of Warcraft.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/06/CustomSeas_UnBranded_S20_KeyArt_1080-d888660df6a9cdc6b594.jpg",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/starseries-21-chine-1-5-million-23-decembre": {
+    "title": "STARSERIES 21 CAP SUR LA CHINE. — Let’s Play",
+    "description": "StarLadder a dévoilé le 23 décembre le format de la StarSeries Season 21 de Counter-Strike 2 : huit équipes se disputeront 1,5 million de dollars en LAN en Chine, du 21 au 24 octobre 2027.",
+    "image": "https://s.starladder.com/uploads/news/article/picture/6633/thumb_medium_10da8310576091045c5f0795bdc4291e.png",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/mission-cross-2-netflix-25-decembre": {
+    "title": "MISSION: CROSS 2 LE RETOUR. — Let’s Play",
+    "description": "Mission: Cross 2 est disponible sur Netflix depuis le 25 décembre. Hwang Jung-min et Yum Jung-ah reprennent leur duo d’agents mariés, cette fois face à un réseau qui s’attaque aux trésors culturels de la Corée.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQW44aMRvVDWfGLA6vQWXnlFfyacd0kfFRhSBIf7H1OHOm4vg3ssIHNn0zZGarZYlgBf39BsECvi2P2ZeId3t0X308IdnY2lmkrXZnk3_WMvk72U9OwP_JyBtJHn4Dwt4hPONgOdgvJTQ3mnWSep31VHCiIs.jpg?r=0c9",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/curiosity-record-mission-mars-23-decembre": {
+    "title": "CURIOSITY BAT LE RECORD. — Let’s Play",
+    "description": "Le rover Curiosity de la NASA est devenu le 23 décembre la plus longue mission jamais menée à la surface de Mars : 5 112 jours martiens, un de plus qu’Opportunity. Il fête l’exploit avec un nouvel autoportrait.",
+    "image": "https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg",
+    "type": "article",
+    "published": "2026-12-27",
+    "section": "Actualités tech"
+  },
+  "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
+    "title": "NINTENDO TODAY! VERSION 5.0. — Let’s Play",
+    "description": "Nintendo a mis à jour le 24 décembre son application Nintendo Today! : la version 5.0 range désormais ses contenus en cinq catégories, dont des séries et des collections que chacun peut suivre selon ses goûts.",
+    "image": "https://assets.nintendo.com/image/upload/q_auto/f_auto/c_fill,w_813/dpr_2.0/ncom/en_US/articles/2026/nintendo-today-app-update-brings-new-ways-to-categorize-and-follow-your-interests/Nintnedo-Today-V5",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/roblox-rivals-esports-nations-cup-2027": {
+    "title": "RIVALS REJOINT L’ENC 2027. — Let’s Play",
+    "description": "L’Esports Foundation s’associe à Roblox pour ajouter RIVALS à l’Esports Nations Cup 2027 : 32 joueurs, chacun sous les couleurs de son pays, se disputeront 250 000 dollars le 7 novembre 2027 à Riyad.",
+    "image": "https://d30fi9kdqxg7ko.cloudfront.net/roblox_editorial_thumbnail_1cdb34d4bb.png",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/bridgerton-saison-5-13-mai-2027": {
+    "title": "BRIDGERTON 5 LE 13 MAI 2027. — Let’s Play",
+    "description": "Netflix a fixé le 25 décembre la date de la saison 5 de Bridgerton : les huit épisodes arriveront ensemble le 13 mai 2027. Francesca, jouée par Hannah Dodd, et Michaela, incarnée par Masali Baduza, en sont les héroïnes.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQWdB6SzngGaYN_S8DoTczhCyGpgNcwQmV64VGK2VBkS2z9ohGDPxfrdgsBqTrsU_MfRSVXA9IcorhBUDcTgTiIAg8TOpDP47AG1hMs0CbIHb6aGMPYaNaw1RrQuEW-fxYfo5GOL4NS-2NsEVRGo11vLfEsU.jpg?r=2ad",
+    "type": "article",
+    "published": "2026-12-28",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/samsung-first-look-2027-ces-4-janvier": {
+    "title": "SAMSUNG TEASE SES TV 2027. — Let’s Play",
+    "description": "Samsung a publié le 21 décembre le teaser de The First Look 2027, la conférence qu’il tiendra le 4 janvier à Las Vegas avant le CES : le groupe y présentera sa nouvelle gamme de téléviseurs, sur le thème « The Next Era of TV Begins ».",
+    "image": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/12/18164923/Samsung-TVs-and-Displays-CES-2027-The-First-Look-2027_main1.jpg",
+    "type": "article",
+    "published": "2026-12-28",
     "section": "Actualités tech"
   }
 };

@@ -2,8 +2,8 @@
 // Aucune heure n'est connue : à date égale, on garde l'ordre du registre puis
 // l'ordre éditorial du listing, au lieu d'inventer un ordre chronologique.
 const EDITION_NAME = /^(\d{4}-\d{2}-\d{2})(?:-[a-z-]+)?$/;
-const ARTICLE_KEY = /^(?:(?:cinema|tech)\/)?[^/?#\s]+$/;
-const RESERVED_KEYS = new Set(['articles', 'gaming', 'cinema', 'tech', '.', '..']);
+const ARTICLE_KEY = /^(?:(?:cinema|tech|esports)\/)?[^/?#\s]+$/;
+const RESERVED_KEYS = new Set(['articles', 'gaming', 'cinema', 'tech', 'esports', '.', '..']);
 
 function validIsoDate(value) {
   const time = Date.parse(`${value}T00:00:00Z`);

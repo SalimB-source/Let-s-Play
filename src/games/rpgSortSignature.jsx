@@ -1,5 +1,5 @@
 /**
- * La signature visuelle des deux familles de sorts — Magie Rapide et
+ * La signature visuelle des deux familles de sorts — Sort de réponse et
  * Sorcellerie — telle que la déclinent la main du duel, les aperçus, le
  * mulligan, le catalogue et l'atelier.
  *
@@ -8,7 +8,7 @@
  * famille, et au doigt les faces de jeu perdent même ce cadre. Ces trois
  * composants posent le canal qui manquait, en trois pièces :
  *
- * - `SortSigil` — le dessin de la famille : l'éclair de la Magie Rapide (ça
+ * - `SortSigil` — le dessin de la famille : l'éclair du sort de réponse (ça
  *   part en réponse, sans attendre), l'étincelle de la Sorcellerie (le sort
  *   qu'on prépare à son tour). Dessiné en SVG, il ne dépend d'aucune police.
  * - `SortSocle` — le bandeau du bas d'une grande face : la même voûte pour les

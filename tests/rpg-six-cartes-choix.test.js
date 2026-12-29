@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { pastillesPourCarte } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgBlesserCreature, rpgLancerMagie, rpgDefausserCarte, rpgReglerHasard, rpgFinDeTour, arriveeConsulteDeck } from '../src/games/rpgDuel.js';
-import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgBlesserCreature, rpgReglerHasard, arriveeConsulteDeck } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaCandidatsRecherche, rpgMobaPlacementCoherent, rpgMobaLancerMagie, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
-import { mobaVoie } from '../src/games/rpgMoba.js';
+import { rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaCandidatsRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirRechercheIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgNouveauDuelAvance as rpgNouveauDuel, rpgMobaNouveauDuelAvance as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('guetteuse-des-marees', 'susanoo', 'momie-de-lin', 'ibis-des-comptes', 'porteur-de-la-plume', 'dune-marchante');
 
 function partie(moba = false, side = 'joueur', pvp = true) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), modeMana: 'essai', pvp, rng: () => .5 });
@@ -74,22 +76,6 @@ test('le Porteur conserve son soin de mort, et son arrivée consulte le deck', (
   assert.ok(arriveeConsulteDeck(cardById('porteur-de-la-plume')));
   rpgBlesserCreature(d, 'joueur', e.id, 99); assert.equal(d.joueur.pv, 11);
 });
-test('les fiches conservent leurs capacités et affichent les nouveautés', () => {
-  const sus = cardById('susanoo'), cav = cardById('cavalier-des-deux-sabres'), ibis = cardById('ibis-des-comptes'), momie = cardById('momie-de-lin');
-  assert.ok(sus.esquive && sus.arrivee.type === 'exil' && sus.honneur);
-  assert.ok(cav.rapidite && !cav.overkill && cav.honneur); assert.deepEqual(cav.coupCritique, { chance: .25, fois: 2 });
-  assert.ok(ibis.envol && ibis.arrivee.type === 'pioche-defausse'); assert.equal(ibis.tribut, 1);
-  assert.ok(momie.defenseur && momie.destruction.type === 'jetons'); assert.deepEqual(momie.blocage, { chance: .25, def: 2 });
-  for (const [carte, cle] of [[sus, 'esquive'], [cav, 'coupCritique'], [ibis, 'tribut'], [momie, 'blocage'], [momie, 'defenseur']]) assert.ok(pastillesPourCarte(carte).some(p => p.cle === cle), `${carte.id}: ${cle}`);
-});
-test('la Momie gagne +2 DEF en étant ciblée et conserve son Shabti', () => {
-  const d = partie(false, 'sorcier'); const momie = poser(d, 'sorcier', 'momie-de-lin');
-  d.tour = 'joueur'; const attaquant = poser(d, 'joueur', 'chien-du-guet'); attaquant.ready = true; attaquant.malInvocation = false;
-  rpgReglerHasard(d, () => 0); assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', attaquant.id, momie.id).ok);
-  assert.equal(momie.pv, 6); assert.ok(rpgResoudreAttaqueIndividuelleClassique(d, 'joueur').ok); rpgFinDeTour(d);
-  assert.equal(momie.pvMax, 4); rpgBlesserCreature(d, 'sorcier', momie.id, 99);
-  assert.ok(d.sorcier.creatures.some(e => e.carteId === 'shabti'));
-});
 test('IA : choisit sans consommer le hasard réel en duel et MOBA', () => {
   const d = partie(false, 'sorcier', false); d.sorcier.deck = ['chien-du-guet', 'ureus-du-seuil']; poser(d, 'sorcier', 'porteur-de-la-plume');
   assert.ok(!d.renfortChoixEnAttente); assert.equal(d.sorcier.cimetiere.length, 1);
@@ -98,73 +84,4 @@ test('IA : choisit sans consommer le hasard réel en duel et MOBA', () => {
   const avant = JSON.stringify(m), choix = rpgMobaChoisirRechercheIA(m, 'sorcier');
   assert.ok(rpgMobaCandidatsRecherche(m, 'sorcier').includes(choix)); assert.equal(jets, 0); assert.equal(JSON.stringify(m), avant);
   assert.ok(rpgMobaResoudreRecherche(m, 'sorcier', choix).ok);
-});
-
-
-function poserCher(d, side, id) {
-  const offrande = poser(d, side, 'chien-du-guet');
-  d[side].invocationNormaleJouee = false;
-  if (d.moba) d.moba.creaturesJouees[side] = false;
-  d[side].main.push(id);
-  const r = d.moba ? rpgMobaJouerCreature(d, side, id, 'left', 0, { sacrificeIds: [offrande.id] })
-    : rpgJouerCreature(d, side, id, null, { sacrificeId: offrande.id });
-  assert.ok(r.ok, JSON.stringify(r)); return r.entite;
-}
-for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
-  const mode = `${moba ? 'MOBA' : 'duel'}, ${side}`;
-  const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
-  test(`Cavalier : critique direct à 25 %, sans Overkill imprimé (${mode})`, () => {
-    const d = partie(moba, side), cav = poserCher(d, side, 'cavalier-des-deux-sabres');
-    assert.equal(cav.overkill, false); assert.equal(cav.rapidite, true); assert.deepEqual(cav.coupCritique, { chance: .25, fois: 2 });
-    cav.ready = true; cav.malInvocation = false; rpgReglerHasard(d, () => .1);
-    const vie = moba ? mobaVoie(d.moba, 'left').hp[enemy] : d[enemy].pv;
-    const a = moba ? rpgMobaDeclarerAttaqueIndividuelle(d, side, cav.id, null, 'left') : rpgDeclarerAttaqueIndividuelleClassique(d, side, cav.id, null);
-    assert.ok(a.ok, JSON.stringify(a));
-    const r = moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : rpgResoudreAttaqueIndividuelleClassique(d, side);
-    assert.ok(r.ok, JSON.stringify(r)); assert.ok(r.resume.critiques.some(c => c.entiteId === cav.id && c.fois === 2));
-    assert.equal(moba ? mobaVoie(d.moba, 'left').hp[enemy] : d[enemy].pv, vie - cav.atk * 2);
-  });
-  test(`Susanoo : son Esquive évite une attaque, exil toujours imprimé (${mode})`, () => {
-    const d = partie(moba, enemy), sus = poserCher(d, enemy, 'susanoo');
-    assert.ok(sus.esquive); assert.equal(sus.esquiveChance, .25);
-    d.tour = side; const attaquant = poser(d, side, 'chien-du-guet'); attaquant.ready = true; attaquant.malInvocation = false;
-    rpgReglerHasard(d, () => .1); const pv = sus.pv;
-    const a = moba ? rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, sus.id, 'left') : rpgDeclarerAttaqueIndividuelleClassique(d, side, attaquant.id, sus.id);
-    assert.ok(a.ok, JSON.stringify(a));
-    const r = moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : rpgResoudreAttaqueIndividuelleClassique(d, side);
-    assert.ok(r.ok, JSON.stringify(r)); assert.equal(sus.pv, pv);
-  });
-  test(`Ibis : pioche-défausse puis Tribut 1 sur attaque directe (${mode})`, () => {
-    const d = partie(moba, side); d[side].deck = ['chien-du-guet'];
-    const ibis = poser(d, side, 'ibis-des-comptes');
-    assert.equal(ibis.tribut, 1); assert.equal(ibis.envol, true);
-    if (d.defausseEnAttente) assert.ok(rpgDefausserCarte(d, side, 0).ok);
-    ibis.ready = true; ibis.malInvocation = false; d[side].pv = 10;
-    if (moba) mobaVoie(d.moba, 'left').hp[side] = 10;
-    const vie = moba ? mobaVoie(d.moba, 'left').hp[enemy] : d[enemy].pv;
-    const a = moba ? rpgMobaDeclarerAttaqueIndividuelle(d, side, ibis.id, null, 'left') : rpgDeclarerAttaqueIndividuelleClassique(d, side, ibis.id, null);
-    assert.ok(a.ok, JSON.stringify(a));
-    const r = moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : rpgResoudreAttaqueIndividuelleClassique(d, side);
-    assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(moba ? mobaVoie(d.moba, 'left').hp[enemy] : d[enemy].pv, vie - ibis.atk - 1);
-    assert.equal(moba ? mobaVoie(d.moba, 'left').hp[side] : d[side].pv, 11);
-  });
-}
-
-for (const moba of [false, true]) test(`Porteur réanimé : sa recherche s’ouvre après le choix de réanimation (${moba ? 'MOBA' : 'duel'})`, () => {
-  const d = partie(moba); d.joueur.cimetiere = ['porteur-de-la-plume']; d.joueur.deck = ['ureus-du-seuil']; d.joueur.main = ['reanimation'];
-  const r = moba ? rpgMobaLancerMagie(d, 'joueur', 'reanimation', null, 'left', null, { emplacementReanimation: 0 })
-    : rpgLancerMagie(d, 'joueur', 'reanimation');
-  assert.ok(r.ok, JSON.stringify(r));
-  assert.ok(choisir(d, 'joueur', 'porteur-de-la-plume').ok);
-  assert.ok(d.joueur.creatures.some(c => c.carteId === 'porteur-de-la-plume'));
-  assert.equal((d.mobaRechercheEnAttente ?? d.renfortChoixEnAttente)?.sourceCarteId, 'porteur-de-la-plume');
-  assert.ok(choisir(d, 'joueur', 'ureus-du-seuil').ok);
-  assert.ok(d.joueur.cimetiere.includes('ureus-du-seuil'));
-});
-test('un effet externe peut toujours donner Overkill au Cavalier', () => {
-  const d = partie(), cav = poserCher(d, 'joueur', 'cavalier-des-deux-sabres');
-  assert.equal(cav.overkill, false); d.joueur.main = ['mur-de-boucliers'];
-  assert.ok(rpgLancerMagie(d, 'joueur', 'mur-de-boucliers').ok); assert.equal(cav.overkill, true);
-  rpgFinDeTour(d); assert.equal(cav.overkill, false); assert.deepEqual(cav.coupCritique, { chance: .25, fois: 2 });
 });

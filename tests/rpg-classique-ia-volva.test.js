@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
-import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(contexte, carteForte = 'ashigaru-des-braises') {
   const deck = Array(30).fill('ashigaru-des-braises');
@@ -33,7 +34,7 @@ function partie(contexte, carteForte = 'ashigaru-des-braises') {
   return { duel, faible, forte };
 }
 
-for (const contexte of ['aucune', 'menace', 'gelee', 'interdite']) {
+for (const contexte of ['aucune', 'gelee', 'interdite']) {
   test(`classique : la Völva annonce un soin selon le contexte (${contexte})`, () => {
     const { duel, faible, forte } = partie(contexte);
     let jets = 0; rpgReglerHasard(duel, () => { jets++; return .5; });
@@ -51,75 +52,6 @@ for (const contexte of ['aucune', 'menace', 'gelee', 'interdite']) {
   });
 }
 
-test('classique : la Völva reste jouable seule sur une table vide', () => {
-  const deck = Array(30).fill('ashigaru-des-braises');
-  const duel = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgFinDeTour(duel); duel.sorcier.main = ['volva-soigneuse'];
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.carteId, 'volva-soigneuse');
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.ok(duel.sorcier.creatures.some(e => e.carteId === 'volva-soigneuse'));
-});
-
-test('classique : consolider la Völva plutôt que la Gardienne malgré la perte de Furie', () => {
-  const { duel, faible, forte } = partie('aucune', 'volva-soigneuse');
-  assert.deepEqual([faible.atk, faible.pv, faible.pvMax], [1, 1, 4]);
-  assert.deepEqual([forte.atk, forte.pv, forte.pvMax, forte.furieBonusAtk], [4, 2, 3, 2]);
-  assert.ok(forte.ready && !forte.attaquee && faible.ready && !faible.attaquee);
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.cibleId, forte.id);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.equal(faible.pv, 1);
-  assert.equal(forte.pv, 3);
-  assert.equal(forte.atk, 2);
-  assert.equal(forte.furieBonusAtk, 0);
-});
-
-test('classique : une menace létale peut rendre le soin de la Gardienne prioritaire', () => {
-  const { duel, faible, forte } = partie('menace', 'volva-soigneuse');
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.cibleId, faible.id);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.equal(faible.pv, 4);
-  assert.equal(forte.pv, 2);
-  assert.equal(forte.furieBonusAtk, 2);
-});
-
-test('classique : la protection contre les sorts de neige ne bloque pas le soin de la Völva', () => {
-  const { duel, faible, forte } = partie('menace');
-  faible.protection = { contre: 'neige', toursRestants: 2 };
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.cibleId, faible.id);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.equal(faible.pv, 4);
-  assert.equal(forte.pv, 4);
-});
-
-test('classique : un Site ne fait pas obstacle à une Völva qui se vise', () => {
-  const deck = Array(30).fill('ashigaru-des-braises');
-  const duel = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgFinDeTour(duel);
-  duel.sorcier.main = ['source-de-bimini'];
-  const site = rpgJouerCreature(duel, 'sorcier', 'source-de-bimini').entite;
-  assert.ok(site);
-  rpgFinDeTour(duel); rpgFinDeTour(duel);
-  duel.sorcier.main = ['volva-soigneuse'];
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.carteId, 'volva-soigneuse');
-  assert.equal(annonce.cibleId, null);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.ok(duel.sorcier.creatures.some(e => e.carteId === 'volva-soigneuse'));
-});
-
-test('classique : une armure détruite ne peut pas être restaurée par le soin', () => {
-  const { duel, faible, forte } = partie('aucune');
-  forte.armuresMagiques = [{ max: 2, restant: 0 }];
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.cibleId, faible.id);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.equal(faible.pv, 4); assert.equal(forte.pv, 4);
-});
-
 test('classique : une menace sans Envol ne peut pas atteindre une cible volante', () => {
   const { duel, faible, forte } = partie('menace');
   faible.envol = true;
@@ -127,13 +59,4 @@ test('classique : une menace sans Envol ne peut pas atteindre une cible volante'
   assert.equal(annonce?.cibleId, forte.id);
   assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
   assert.equal(faible.pv, 1); assert.equal(forte.pv, 6);
-});
-
-test('classique : une créature incapable d’attaquer immédiatement perd de sa priorité offensive', () => {
-  const { duel, faible, forte } = partie('aucune');
-  forte.ready = false;
-  const annonce = rpgSorcierAnnonceSuivante(duel, () => .5);
-  assert.equal(annonce?.cibleId, faible.id);
-  assert.ok(rpgSorcierResoudreAnnonce(duel).ok);
-  assert.equal(faible.pv, 4); assert.equal(forte.pv, 4);
 });

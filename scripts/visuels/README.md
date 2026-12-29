@@ -4,6 +4,96 @@ Les sources et exports Instagram conservés sont regroupés dans
 `assets/social/instagram/`. Les rendus quotidiens restent dans `visuels/social/`
 (ignoré par Git). Voir le [guide de rangement](../../assets/README.md).
 
+## Édition du 22.12.2026 — quatre actus
+
+Scripts datés de la journée : `make_social_3_actus_1222.py` et
+`make_social_actu_slides_1222.py`, plus `make_bands_1222.py` qui dessine les
+quatre bandeaux sans texte des fonds sociaux (1600 × 900) :
+
+- `band-1222-stalker` — ciel d'Émission, treillis du radar, herbes de la Zone ;
+- `band-1222-xbox` — tuiles d'accueil, halo vert, badges en orbite ;
+- `band-1222-onepiece` — ciel bleu, nuages, île lointaine, voile rouge ;
+- `band-1222-windows` — vitres bleues, points braille, ondes sonores.
+
+Les visuels officiels (PlayStation Blog, Xbox Wire, Toei, blog Windows Insider)
+ne sont pas téléchargeables depuis l'atelier : les bandeaux sont des
+illustrations éditoriales originales, sans titre incrusté.
+
+Le récapitulatif produit `2026-12-22-quatre-actus-{fr,en,ar}.png` — S.T.A.L.K.E.R. 2
+mods PS5 · Xbox bilan 2026 · One Piece Film God Valley · Windows 11 build 28120.
+
+Les slides — `2026-12-22-slide-1-gaming`, `-2-gaming2`, `-3-cinema`,
+`-4-tech` — reprennent les faits de `src/news/daily/2026-12-22.js` et de ses
+traductions.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_bands_1222.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1222.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1222.py
+```
+
+## Édition du 21.12.2026 — quatre actus
+
+Scripts datés de la journée : `make_social_3_actus_1221.py` et
+`make_social_actu_slides_1221.py`, plus `make_bands_1221.py` qui dessine les
+quatre bandeaux sans texte des fonds sociaux (1600 × 900) :
+
+- `band-1221-wuthering` — crête de Buffalo, dunes de Sierra, météores violets ;
+- `band-1221-raft` — cloche de plongée, rayons sous-marins, colonnes englouties ;
+- `band-1221-untold` — gradins, pelouse, projecteurs d'un Super Bowl XLII ;
+- `band-1221-anthropic` — courbe de graphe verrouillée, jetons de données.
+
+Aucun visuel d'éditeur n'est utilisable pour ces quatre sujets (version 4.0 de
+Wuthering Waves, extension The Deep, documentaire Untold: One Giant Upset,
+blocage pré-entraînement d'Anthropic) : les bandeaux sont des illustrations
+éditoriales originales, sans titre incrusté — le texte vient du script social.
+
+Le récapitulatif produit `2026-12-21-quatre-actus-{fr,en,ar}.png` — Wuthering
+Waves 4.0 · Raft The Deep · Untold: One Giant Upset · Anthropic pré-entraînement.
+Quatre blocs de 176 px, écart de 8 px, comme le 20.12.
+
+Les slides — `2026-12-21-slide-1-gaming`, `-2-gaming2`, `-3-cinema`,
+`-4-tech` — reprennent les faits de `src/news/daily/2026-12-21.js` et de ses
+traductions. En arabe, les énumérations restent en `A · B · C`.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_bands_1221.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1221.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1221.py
+```
+
+## Édition du 20.12.2026 — quatre actus
+
+Scripts datés de la journée : `make_social_3_actus_1220.py` et
+`make_social_actu_slides_1220.py`, plus `make_bands_1220.py` qui dessine les
+quatre bandeaux sans texte des fonds sociaux (1600 × 900) :
+
+- `band-1220-xbox` — calendrier de tuiles, anneau vert, lignes de grille ;
+- `band-1220-gamepass` — coche dans un cercle, tuiles de DLC ;
+- `band-1220-raygunn` — ville Art déco, projecteur, silhouette de détective ;
+- `band-1220-muse` — réseau de nœuds, grille, halos violet et vert.
+
+Aucun visuel d'éditeur n'est utilisable pour ces quatre sujets (calendrier
+Xbox Wire, DLC Bethesda, Ray Gunn, Muse Glimmer 1.5) : les bandeaux sont des
+illustrations éditoriales originales, sans titre incrusté — le texte vient du
+script social, comme pour les éditions du 12 et 13.12.
+
+Le récapitulatif produit `2026-12-20-quatre-actus-{fr,en,ar}.png` — Xbox
+sorties du 21 au 25 · Game Pass six DLC Bethesda · Ray Gunn · Muse Glimmer
+1.5. Quatre blocs de 176 px, écart de 8 px (le gabarit à cinq blocs du 1213
+passait à 134 px).
+
+Les slides — `2026-12-20-slide-1-gaming`, `-2-gaming2`, `-3-cinema`,
+`-4-tech` — reprennent les faits de `src/news/daily/2026-12-20.js` et de ses
+traductions. En arabe, les énumérations restent en `A · B · C` (jamais de
+« و » collé à un nom latin).
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_bands_1220.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1220.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1220.py
+```
+
 ## Récapitulatif social — les trois actus du 27.11.2026 (FR / EN / AR)
 
 `make_social_3_actus.py` produit **trois images 1080 × 1350 (4:5)** des trois

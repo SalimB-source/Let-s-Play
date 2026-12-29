@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { JSDOM } from 'jsdom';
 
-test('l’aperçu du Guetteur décrit la récompense d’Heures sans afficher Rapport du greffier', async () => {
+test('l’aperçu du Guetteur décrit une pioche unique sans marqueurs d’Heures', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -13,8 +13,8 @@ test('l’aperçu du Guetteur décrit la récompense d’Heures sans afficher Ra
     const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById('guetteur-du-beffroi'), variante: 'catalogue' })));
     try {
       const texte = dom.window.document.body.textContent + [...dom.window.document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' ');
-      assert.match(texte, /1 pièce d’or et piochez une carte/);
-      assert.doesNotMatch(texte, /Rapport du greffier|effet activé/i);
+      assert.match(texte, /[Pp]iochez une carte/);
+      assert.doesNotMatch(texte, /compteurs|Heures|pièce d’or|deux cartes/i);
     } finally { dom.window.close(); }
   } finally { await vite.close(); }
 });

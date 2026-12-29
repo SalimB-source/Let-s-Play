@@ -81,9 +81,9 @@ export const PLAQUE_FAMILLES = Object.freeze({
  */
 const CLES_PAR_FAMILLE = Object.freeze({
   assaut: Object.freeze([
-    'degats', 'debuff', 'coupCritique', 'coupRapide', 'traque', 'traquePirates', 'overkill',
+    'degats', 'debuff', 'coupCritique', 'coupRapide', 'traque', 'traquePirates', 'overkill', 'fauchage',
     'furie', 'honneur', 'abordage', 'prise', 'destruction-cible', 'destruction-totale',
-    'destruction-navire', 'destruction-arme',
+    'destruction-navire', 'destruction-arme', 'destruction-site-legendaire',
   ]),
   garde: Object.freeze([
     'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'bouclier-lumiere',
@@ -99,7 +99,7 @@ const CLES_PAR_FAMILLE = Object.freeze({
     'manaEngagement', 'soin', 'soin-creatures', 'recyclage', 'heures', 'jetons', 'lien',
   ]),
   tempo: Object.freeze([
-    'rapidite', 'envol', 'esquive', 'contreAttaque', 'reactionTourAdverse', 'retour-main',
+    'rapidite', 'envol', 'esquive', 'clairvoyance', 'contreAttaque', 'reactionTourAdverse', 'retour-main',
     'retour-apres-tours',
   ]),
 });
@@ -155,6 +155,7 @@ const FAMILLE_PAR_SYMBOLE = Object.freeze({
   'i-lien': 'flux',
   'i-rapidite': 'tempo',
   'i-envol': 'tempo',
+  'i-clairvoyance': 'tempo',
   'i-esquive': 'tempo',
   'i-contre-attaque': 'tempo',
   'i-invocation-speciale': 'tempo',

@@ -136,9 +136,9 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
 
         // ── Une partie lancée depuis la carte « Conquête » : le bouton de
         // reprise vit sur le menu tant qu'elle n'est pas finie.
-        await cliquer(boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'), 'carte Conquête');
-        await cliquer(container.querySelector(`.rpg-story-tower[data-tour="${premiereTour.id}"]`), 'la première tour');
-        await cliquer(container.querySelector(`.rpg-story-floor[data-etage="${premierEtage.id}"]`), 'le premier étage');
+        await cliquer(boutonTexte(container, '.rpg-accueil .rpg-menu-button--conquete', 'Conquête'), 'carte Conquête');
+        await cliquer(container.querySelector(`.rpg-atlas-fiche__jouer[data-tour="${premiereTour.id}"]`), 'la première tour');
+        await cliquer(container.querySelector(`.rpg-etage[data-etage="${premierEtage.id}"]`), 'le premier étage');
         await passerMulligan(container, cliquer);
 
         // Le menu de la table s'ouvre par le bouton hamburger de la barre.
@@ -196,8 +196,8 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
           'le menu ne réserve plus la place du bouton flottant');
 
         // ── Une nouvelle partie depuis l'étagère repropose la reprise.
-        await cliquer(container.querySelector(`.rpg-story-tower[data-tour="${premiereTour.id}"]`), 'la première tour');
-        await cliquer(container.querySelector(`.rpg-story-floor[data-etage="${premierEtage.id}"]`), 'le premier étage');
+        await cliquer(container.querySelector(`.rpg-atlas-fiche__jouer[data-tour="${premiereTour.id}"]`), 'la première tour');
+        await cliquer(container.querySelector(`.rpg-etage[data-etage="${premierEtage.id}"]`), 'le premier étage');
         await passerMulligan(container, cliquer);
         await act(async () => { await wait(60); });
         const burger2 = await attendre(
@@ -236,7 +236,7 @@ test('un duel classique démarre depuis le menu et reste accessible après un re
   try {
     const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { RPG_PROFIL_STORAGE_KEY, xpTotalDuNiveau } = await vite.ssrLoadModule('/src/games/rpgProfil.js');
-    const { installerDeckMaisonDeTest, lancerDuelDepuisMenu, passerMulligan } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
+    const { installerDeckMaisonDeTest, lancerDuelDepuisMenu } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
     const { convertirDeckSansTerrain } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const deck = convertirDeckSansTerrain(['trait-de-braise']);
     window.localStorage.clear();
@@ -250,14 +250,28 @@ test('un duel classique démarre depuis le menu et reste accessible après un re
     const lancer = await lancerDuelDepuisMenu(container, cliquer);
     assert.ok(lancer, 'le deck permet de lancer le duel');
     assert.ok(container.querySelector('[data-scene="duel"]'), 'la table classique est affichée');
-    assert.ok(container.querySelector('.rpg-mulligan__valider'), 'la main de départ est proposée');
-    await passerMulligan(container, cliquer);
+    assert.equal(container.querySelector('.rpg-mulligan'), null, 'pas de mulligan : la table est ouverte');
+    assert.ok(container.querySelector('.rpg-etal__ameliorer'), 'l’étal propose son amélioration');
     await cliquer(container.querySelector('.rpg-duel-nav__burger'));
     const menu = [...container.querySelectorAll('.rpg-duel-nav__menu button')].find((b) => b.textContent.includes('Menu'));
     await cliquer(menu);
     assert.ok(container.querySelector('[data-scene="menu"]'));
     await cliquer(container.querySelector('.rpg-menu-button--resume'));
     assert.ok(container.querySelector('[data-scene="duel"]'), 'le duel reprend sans plantage');
+
+    // La page se ferme en plein duel, puis se rouvre : le duel est toujours là.
+    const { RPG_DUEL_SAUVE_STORAGE_KEY } = await vite.ssrLoadModule('/src/games/rpgDuelSauve.js');
+    await act(async () => { await wait(600); });
+    const main = () => [...container.querySelectorAll('.rpg-hand__card')].map((carte) => carte.dataset.cardId);
+    const mainAvant = main();
+    await act(async () => root.unmount());
+    assert.ok(window.localStorage.getItem(RPG_DUEL_SAUVE_STORAGE_KEY), 'le duel est gardé sur l’appareil');
+    root = createRoot(container);
+    await act(async () => root.render(React.createElement(Page, { joueurDeck: deck, rng: () => .9 })));
+    assert.ok(container.querySelector('[data-scene="menu"]'), 'la page rouverte montre l’accueil');
+    await cliquer(container.querySelector('[data-accueil-reprendre], .rpg-menu-button--resume'));
+    assert.ok(container.querySelector('[data-scene="duel"]'), 'Reprendre ramène sur la table');
+    assert.deepEqual(main(), mainAvant, 'avec les mêmes cartes');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

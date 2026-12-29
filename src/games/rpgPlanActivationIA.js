@@ -137,7 +137,7 @@ export function planifierActivationIA(duel, cote, candidats, profil) {
           cibleSecondaireId: coup.cibleSecondaireId ?? null, armeCarteId: coup.armeCarteId ?? null,
         });
         if (!res.ok || !exploitable(base, probe)) return undefined;
-        // Les capacités partagent une recharge de deux tours du contrôleur.
+        // Les capacités partagent une recharge de trois tours du contrôleur.
         // La réserve reste une préférence stratégique légère, pas une règle
         // de fréquence propre à la carte.
         const reserve = .35;

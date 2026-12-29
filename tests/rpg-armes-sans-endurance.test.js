@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { RPG_ARME_CARDS } from '../src/games/rpgCards.js';
 import { RPG_TOUR_OUBLIEE_ARMES } from '../src/games/rpgTourOubliee.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgAttaquerCreature, rpgAttaquerSorcier, rpgEnvoyerCreatureCimetiere, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgAttaquerCreature, rpgAttaquerSorcier, rpgSacrifierCreature, rpgActiverCapacite } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 
@@ -62,7 +62,8 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : remplac
   const r = rpgActiverCapacite(d, 'sorcier', source.id, e.id);
   assert.ok(r.ok, JSON.stringify(r)); assert.equal(e.arme, null); assert.ok(d.joueur.cimetiere.includes('grappin-d-abordage'));
   equiper(d, 'joueur', e, 'sandales-de-tislit');
-  assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', e.id).ok); assert.equal(d.joueur.cimetiere.filter(id => id === 'sandales-de-tislit').length, 2);
+  d.modeMana = 'essai';
+  assert.ok(rpgSacrifierCreature(d, 'joueur', e.id).ok); assert.equal(d.joueur.cimetiere.filter(id => id === 'sandales-de-tislit').length, 2);
 });
 
 test('Duel : attaque de groupe, échange direct et frappe du sorcier gardent l’arme', () => {

@@ -90,7 +90,7 @@ export const callsCopy = {
     camOff: 'Réactiver la caméra',
     flipCamera: 'Changer de caméra',
     hangUp: 'Raccrocher',
-    localYou: 'Vous',
+    localYou: 'Toi',
     endDeclined: 'Appel refusé',
     endBusy: 'Occupé',
     endNoAnswer: 'Sans réponse',

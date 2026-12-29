@@ -36,6 +36,38 @@ conditions de déblocage de référence vivent dans
 `src/games/rpgStoryTours.js`. L’ascension reste séquentielle, avec le verrou
 spécifique de la Tour Oubliée après le Sablier renversé.
 
+### Le boss du dernier étage
+
+Le dernier étage de chaque tour a son boss : une carte de coût 8, 5 à 7
+d’attaque et 10 à 15 de défense, jouée par la seule IA. Les douze cartes vivent dans
+`src/games/rpgBossTours.js` ; `ajouterBossTours` pose leur identifiant (`boss`)
+sur l’étage. Elles sont absentes de `RPG_DUEL_CARDS` : ni Souk, ni collection,
+ni deck de joueur, ni PvP.
+
+- Le boss attend dans `duel.sorcier.reserveBoss`, hors du paquet et de l’étal.
+  La table le montre, face visible, à la dernière place de l’étal adverse, avec
+  l’or du gardien sur 8.
+- Le boss occupe une des quatre places de l’étal : le gardien a donc trois cartes
+  en vente tant qu’il attend, quatre ensuite. Aucun gardien n’a plus de cartes que
+  le joueur.
+- Le gardien paie son boss avec son propre or, gagné selon les règles du joueur
+  (`src/games/rpgBossIA.js`). Il joue ses cartes et améliore sa Structure, puis son
+  étal à son tour 4 : le boss n’est jouable qu’avec un étal amélioré une fois.
+- Boss débloqué et Structure au niveau 3 (ou à son 9ᵉ tour), il met de côté deux cinquièmes
+  de son revenu à chaque tour (`epargneBoss`) et joue avec le reste. Son or reste
+  visible, et il peut l’entamer si l’attaque adverse le tuerait en deux tours.
+- À 8 or, le boss passe avant tout autre achat. Si sa ligne est
+  pleine, le gardien sacrifie sa créature la plus faible.
+- Tout boss est Défenseur : il n’attaque ni le joueur ni ses créatures. Sa menace
+  vient d’un effet activé, rechargé en trois tours. Il pèse sur la partie sans
+  raser la table : une créature éliminée, 2 dégâts au plus à toutes les créatures
+  adverses, des renforts ou un transfert de PV.
+- Son arrivée pèse tout de suite : 2 dégâts ou le gel sur les deux rangées, la
+  destruction des petites créatures, des PV, ou une escorte de deux jetons posés à
+  côté de lui. Cinq boss (Sphinx, Amiral, Shogun, Pharaon, Babel) ont une aura qui
+  renforce leurs créatures adjacentes, donc cette escorte.
+- Un boss contré revient dans sa réserve : le gardien peut le repayer.
+
 ### Un duel neuf à chaque étage
 
 Chaque lancement appelle `nouvellePartie({ etageId })`, qui construit une
@@ -71,13 +103,39 @@ partageant les alertes et l’aide. Le texte complet est défini dans
   combats au-delà des conditions de tour déjà en place.
 
 `RpgConqueteRecit.jsx` reste intégré à l’écran `tours`. Chaque scène s’ouvre
-dans un lecteur plein écran : il montre le portrait du personnage associé à
-l’étage lorsqu’il existe, sinon l’image de la tour. Le texte s’affiche lettre
-par lettre, ou peut être révélé immédiatement. L’animation respecte la
+dans un lecteur plein écran : il montre la créature qui parle, et le gardien de
+la scène tant que personne d’autre qu’un héros ou l’Atlas n’a pris la parole. Le
+texte se pose en bas, une réplique à la fois, sans cadre opaque. « Suite », un
+clic sur l’image, `Entrée`, `Espace` ou la flèche droite finissent la réplique,
+puis passent à la suivante. « Passer » mène à la question de la scène, ou à sa
+dernière réplique. `RpgVisuelGardien.jsx`, partagé avec les
+dialogues d’avant duel, montre l’illustration 16:9 de la créature
+(`cards/landscape/`) sur PC et téléphone couché, et sa figure ou sa carte sur un
+téléphone debout. L’animation respecte la
 préférence de mouvement réduit et ne retarde pas la sauvegarde. `Échap` ou le
 bouton de fermeture ramènent à la Conquête. Les anciennes destinations
 `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin
 qu’un ancien lien ouvre la Conquête.
+
+### Les enquêtes des tours
+
+`src/games/rpgEnquetesTextes.js` donne à chacune des douze tours une énigme
+suivie d'étage en étage ; `src/games/rpgEnqueteTours.js` la lit. Une tour
+absente du registre garderait ses deux scènes habituelles.
+
+- **Avant le duel**, le gardien parle une fois (`RpgDialogueGardien.jsx`), avec
+  un bouton « Passer ». Le dernier gardien annonce le boss de la tour.
+- **Après la victoire**, il donne un indice sur l'écran de fin. La fiche des
+  étages et la chronique rassemblent les indices.
+- **Au sommet**, le joueur fait un choix définitif. Il ajoute une réplique à
+  des scènes suivantes et une phrase à l'épilogue final. La Tour des Souverains
+  n'a pas de choix propre : sa dernière scène pose celui de toute la Conquête.
+- **Les gardiens sans figure détourée** (Corbeau, Sablier renversé, Oubliée,
+  Souverains) montrent leur carte, déclarée par `peinture`, sur un téléphone
+  debout.
+
+`recitConquete` garde `choixTours` et `gardiensVus`. Une sauvegarde sans ces
+champs reste valide. Rien ici ne change un duel, un gain ou un verrou.
 
 ## Sauvegardes et migration sans perte
 
@@ -108,6 +166,7 @@ ils ne sont pas importés par le parcours Conquête.
 | `src/games/RpgDuelPage.jsx` | Entrée Conquête, écran des tours, lancement d’un duel neuf et fin d’étage |
 | `src/games/RpgConqueteCarte.jsx` | Carte interactive et ouverture des tours |
 | `src/games/rpgConqueteRecit.js` | Scènes, disponibilité, normalisation et choix de fin |
+| `src/games/rpgEnqueteTours.js` | Énigmes, répliques des gardiens, indices, choix et échos |
 | `src/games/RpgConqueteRecit.jsx` | Histoire/journal intégré à la Conquête |
 | `src/games/rpgStory.js` | Progression, sauvegardes v3 et compatibilité v2/v1 |
 | `src/games/useRpgStory.js` | Mutations locales et synchronisation distante |

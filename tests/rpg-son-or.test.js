@@ -19,10 +19,10 @@ test('revenus et sacrifices jouent une fois, les mises à mort restent silencieu
   const rendre = (duel, actif = true, session = 'pvp:session') => act(async () => root.render(React.createElement(Essai, { duel, actif, session })));
   try {
     const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true });
-    d.joueur.or=20; d.joueur.main=['chien-du-guet'];
+    d.joueur.or=20; d.joueur.main=['forge-des-rois-cendres'];
     await rendre(d); assert.deepEqual(sons, [['piece_or', 0]]);
-    const c = rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite; assert.ok(c);
-    c.malInvocation = false;
+    d.numeroTour = 10;
+    const c = rpgJouerCreature(d, 'joueur', 'forge-des-rois-cendres').entite; assert.ok(c);
     assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', c.id).ok);
     await rendre(d); assert.equal(sons.length, 2, 'tintement du sacrifice');
     d.tour = 'sorcier'; d.sorcier.or = 20; d.sorcier.main = ['chien-du-guet'];

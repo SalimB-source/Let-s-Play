@@ -17,36 +17,7 @@
 .rpg-decor-anime--neige { color: var(--decor-couleur, #e2f4ff); }
 .rpg-decor-anime--flammes .rpg-decor-foyer,
 .rpg-decor-foyer { color: #ffad54; }
-.rpg-decor-anime--sables-magiques { color: #e0a5f2; }
 .rpg-decor-anime--caustiques { color: #a6fff3; }
-.rpg-decor-anime--aurore { color: #80efce; }
-.rpg-decor-anime--cristal { color: #affff1; }
-
-/* Tipaza : une lumière rasante parcourt les dalles en 100 secondes.
-   Les ombres suivent en sens inverse, comme celles des colonnes autour de l'arène. */
-.rpg-decor-anime--soleil::before,
-.rpg-decor-anime--soleil::after {
-  content: "";
-  position: absolute;
-  inset: -38%;
-  z-index: 1;
-  pointer-events: none;
-}
-.rpg-decor-anime--soleil::before {
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(255, 235, 174, .02) 0 23%, transparent 66%),
-    conic-gradient(from 0deg at 50% 50%, transparent 0deg 18deg, rgba(255, 220, 145, .13) 48deg, rgba(255, 240, 198, .2) 68deg, transparent 104deg 360deg);
-  mix-blend-mode: screen;
-  animation: rpg-tipaza-soleil 100s linear infinite;
-}
-.rpg-decor-anime--soleil::after {
-  background:
-    conic-gradient(from 0deg at 50% 50%, transparent 0deg 34deg, rgba(55, 39, 25, .13) 48deg, rgba(55, 39, 25, .2) 66deg, transparent 90deg 184deg, rgba(55, 39, 25, .1) 202deg, transparent 230deg 360deg);
-  mix-blend-mode: multiply;
-  animation: rpg-tipaza-ombres 100s linear infinite;
-}
-@keyframes rpg-tipaza-soleil { to { transform: rotate(360deg); } }
-@keyframes rpg-tipaza-ombres { to { transform: rotate(-360deg); } }
 
 .rpg-decor-halo {
   animation: rpg-decor-lueur calc(2.7s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
@@ -67,38 +38,155 @@
 }
 .rpg-decor-anime--neige .rpg-decor-grain { animation-name: rpg-decor-neige; }
 .rpg-decor-anime--caustiques .rpg-decor-grain { fill: none; stroke: currentColor; stroke-width: 1.3; animation-name: rpg-decor-bulles; }
-.rpg-decor-anime--cristal .rpg-decor-grain { animation-name: rpg-decor-scintille; }
-.rpg-decor-souffle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-dasharray: 8 92;
-  animation: rpg-decor-souffle calc(8s * var(--rpg-anim-scale, 1)) linear infinite;
-  animation-delay: var(--decor-delai, 0s);
-}
 .rpg-decor-brume {
   opacity: .25;
   animation: rpg-decor-brume calc(15s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
   animation-delay: var(--decor-delai, 0s);
 }
-.rpg-decor-reflet {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 14;
-  opacity: .12;
-  animation: rpg-decor-reflet calc(12s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
-  animation-delay: var(--decor-delai, 0s);
-}
-.rpg-decor-anime--aurore .rpg-decor-reflet { stroke-width: 45; opacity: .16; }
 @keyframes rpg-decor-feu { from { transform: scale(.8, .85) skewX(-7deg); opacity: .65; } to { transform: scale(1.1, 1.2) skewX(6deg); opacity: .95; } }
 @keyframes rpg-decor-lueur { from { opacity: .35; transform: scale(.9); } to { opacity: .8; transform: scale(1.12); } }
 @keyframes rpg-decor-poussiere { 0% { opacity: 0; transform: translate(-25px, 5px); } 30%, 65% { opacity: .5; } 100% { opacity: 0; transform: translate(40px, -15px); } }
 @keyframes rpg-decor-neige { 0% { opacity: 0; transform: translate(-12px, -35px); } 20%, 75% { opacity: .7; } 100% { opacity: 0; transform: translate(18px, 50px); } }
 @keyframes rpg-decor-bulles { 0% { opacity: 0; transform: translate(0, 30px); } 25%, 70% { opacity: .45; } 100% { opacity: 0; transform: translate(10px, -55px); } }
-@keyframes rpg-decor-scintille { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: .8; transform: scale(1.1); } }
-@keyframes rpg-decor-souffle { 0% { stroke-dashoffset: 100; opacity: 0; } 35%, 65% { opacity: .25; } 100% { stroke-dashoffset: -100; opacity: 0; } }
 @keyframes rpg-decor-brume { from { transform: translate(-20px, 10px) scale(.9); opacity: .18; } to { transform: translate(25px, -15px) scale(1.15); opacity: .4; } }
-@keyframes rpg-decor-reflet { from { transform: translate(-20px, -12px) scaleX(.75); opacity: .06; } to { transform: translate(25px, 12px) scaleX(1.1); opacity: .19; } }
 /* Le fond statique reste visible ; aucun flash ni mouvement imposé. */
 .rpg-battle.is-reduced .rpg-decor-anime { display: none; }
 @media (prefers-reduced-motion: reduce) { .rpg-decor-anime { display: none; } }
+
+/* Palais du Pharaon : reflets et courants animés dans les quatre bassins.
+   Les formes d'eau restent confinées aux silhouettes latérales du décor. */
+.rpg-decor-anime--flammes .rpg-decor-eau { opacity: 1; }
+.rpg-decor-eau__reflet,
+.rpg-decor-eau__courant {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.rpg-decor-eau__reflet {
+  stroke: rgba(190, 239, 239, .8);
+  stroke-width: 4;
+  stroke-dasharray: 20 34 8 42;
+  opacity: .52;
+  animation: rpg-pharaon-reflets 7s linear infinite;
+}
+.rpg-decor-eau__courant {
+  stroke: rgba(77, 174, 198, .8);
+  stroke-width: 9;
+  stroke-dasharray: 2 22 34 18;
+  opacity: .42;
+  animation: rpg-pharaon-courant 11s linear infinite;
+}
+.rpg-decor-eau__rides {
+  fill: none;
+  stroke: rgba(207, 247, 242, .72);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 14 4 20;
+  animation: rpg-pharaon-rides 5s ease-in-out infinite alternate;
+}
+@keyframes rpg-pharaon-reflets { to { stroke-dashoffset: -208; } }
+@keyframes rpg-pharaon-courant { to { stroke-dashoffset: 304; } }
+@keyframes rpg-pharaon-rides {
+  from { opacity: .2; transform: translateX(-3px) scaleY(.94); }
+  to { opacity: .78; transform: translateX(4px) scaleY(1.06); }
+}
+
+/* Le Palais : l’eau et le feu de la peinture sont les seules zones déformées.
+   Le masque extérieur est fixe ; la lumière des braseros, elle, vit en 3D. */
+.rpg-palais-peint__eau { opacity: .82; }
+.rpg-palais-peint__feu {
+  opacity: .9;
+  /* Un éclat irrégulier, d'une autre durée que la turbulence : pas de boucle
+     visible. Pas de propriété CSS `filter` ici, elle écraserait le filtre SVG. */
+  animation: rpg-palais-feu-eclat 2.3s linear infinite;
+}
+[data-palais-animation="feu"]:nth-of-type(odd) .rpg-palais-peint__feu { animation-duration: 2.9s; animation-delay: -1.1s; }
+@keyframes rpg-palais-feu-eclat {
+  0% { opacity: .82; } 11% { opacity: 1; } 19% { opacity: .76; } 33% { opacity: .95; }
+  41% { opacity: .86; } 56% { opacity: 1; } 63% { opacity: .74; } 78% { opacity: .93; } 89% { opacity: .8; } 100% { opacity: .82; }
+}
+
+/* Plateaux peints bordés par la mer : feux, éclats d'or et ombre mobile. */
+.rpg-peint-lueur {
+  mix-blend-mode: screen;
+  animation: rpg-peint-lueur calc(var(--decor-duree, 3.4s) * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: var(--decor-delai, 0s);
+}
+.rpg-peint-eclat {
+  fill: #fff3c4;
+  opacity: 0;
+  animation: rpg-peint-eclat calc(var(--decor-duree, 7s) * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: var(--decor-delai, 0s);
+}
+.rpg-peint-ombre { animation: rpg-peint-ombre calc(26s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate; }
+@keyframes rpg-peint-lueur { 0%, 100% { opacity: .5; } 18% { opacity: .78; } 31% { opacity: .58; } 52% { opacity: .9; } 67% { opacity: .62; } 84% { opacity: .8; } }
+@keyframes rpg-peint-eclat { 0%, 80%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 90% { opacity: .95; transform: scale(1) rotate(35deg); } }
+@keyframes rpg-peint-ombre { from { transform: translate(-30px, -190px) rotate(-3deg); } to { transform: translate(30px, 210px) rotate(3deg); } }
+
+/* Dès que la scène 3D est prête, c'est elle qui fait couler la mer : le filtre
+   SVG, trop lourd pour un téléphone, ne reste que comme repli sans WebGL. */
+.rpg-table-3d--joueur.is-ready ~ .rpg-decor-anime--joueur [data-peint-animation="mer"],
+.rpg-table-3d--adverse.is-ready ~ .rpg-decor-anime--adverse [data-peint-animation="mer"],
+.rpg-table-3d--entier.is-ready ~ .rpg-decor-anime--entier [data-peint-animation="mer"] { display: none; }
+/* Le navire bouge dans la scène 3D : elle dessine aussi le halo de ses fanaux. */
+.rpg-table-3d--joueur.is-ready ~ .rpg-decor-anime--navire.rpg-decor-anime--joueur [data-peint-animation="feu"],
+.rpg-table-3d--adverse.is-ready ~ .rpg-decor-anime--navire.rpg-decor-anime--adverse [data-peint-animation="feu"],
+.rpg-table-3d--entier.is-ready ~ .rpg-decor-anime--navire.rpg-decor-anime--entier [data-peint-animation="feu"] { display: none; }
+
+/* Plaines de Yōtei : feuilles emportées et traits de vent, sous les cartes. */
+.rpg-plaine-feuille {
+  opacity: 0;
+  animation: rpg-plaine-vol calc(var(--decor-duree, 12s) * var(--rpg-anim-scale, 1)) linear infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+.rpg-plaine-feuille__limbe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rpg-plaine-tourne calc(var(--decor-duree, 2s) * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
+}
+.rpg-plaine-souffle {
+  fill: none;
+  stroke: #fff4d6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 26 174;
+  opacity: 0;
+  animation: rpg-plaine-souffle calc(10.2s * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+@keyframes rpg-plaine-vol {
+  0% { opacity: 0; transform: translate(-40px, 60px); }
+  6% { opacity: .92; }
+  25% { transform: translate(270px, -14px); }
+  45% { transform: translate(560px, 20px); }
+  70% { transform: translate(860px, -78px); }
+  94% { opacity: .92; }
+  100% { opacity: 0; transform: translate(1240px, -120px); }
+}
+@keyframes rpg-plaine-tourne { from { transform: rotate(-70deg) scale(1, .95); } to { transform: rotate(150deg) scale(.45, 1); } }
+@keyframes rpg-plaine-souffle {
+  0% { stroke-dashoffset: 26; opacity: 0; }
+  10% { opacity: .42; }
+  34% { opacity: .42; }
+  46%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+/* Galaxie des Heures : une étoile filante toutes les cinq secondes environ. */
+.rpg-cosmos-filante {
+  opacity: 0;
+  animation: rpg-cosmos-filante calc(16s * var(--rpg-anim-scale, 1)) linear infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+@keyframes rpg-cosmos-filante {
+  0% { opacity: 0; transform: translateX(0) scaleX(.2); }
+  1.5% { opacity: .85; }
+  4% { opacity: .7; transform: translateX(150px) scaleX(1); }
+  6.5%, 100% { opacity: 0; transform: translateX(270px) scaleX(.5); }
+}
+
+/* La Table des Heures : les flammes sont peintes, seul le halo s'ajoute. */
+[data-decor-anime="table-des-heures"] .rpg-decor-flamme { display: none; }
+
+/* Figé le temps d'un effet de zone (`useDecorFige`). */
+[data-fige] * { animation-play-state: paused !important; }

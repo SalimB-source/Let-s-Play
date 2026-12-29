@@ -19,9 +19,9 @@ const GAMES = [
 const HEAD = {
   fr: {
     eyebrow: 'LET’S PLAY · JEU EN LIGNE',
-    h2a: 'JOUEZ EN LIGNE',
+    h2a: 'JOUE EN LIGNE',
     h2b: 'AU SABLIER.',
-    intro: 'Le RPG tactique de cartes de Let’s Play se lance directement dans votre navigateur — aucune application à télécharger.',
+    intro: 'Le RPG tactique de cartes de Let’s Play se lance directement dans ton navigateur — aucune application à télécharger.',
     play: 'JOUER EN LIGNE',
     playLabel: 'Jouer en ligne à',
     accountNote: 'Une connexion à un compte Let’s Play est nécessaire pour commencer.',

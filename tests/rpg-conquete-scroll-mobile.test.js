@@ -12,7 +12,7 @@ const globalCss = ['styles.css', 'typography.css', 'theme.css'].map(file =>
 const css = globalCss + '\n' + [...source.matchAll(/import '\.\/(.*\.css)'/g)].map(([, file]) =>
   readFileSync(new URL(`../src/games/${file}`, import.meta.url), 'utf8')).join('\n');
 
-test('Conquête : un glissement tactile fait défiler la galerie et les étages, jusqu’en bas', async () => {
+test('Conquête : un glissement tactile fait défiler la galerie et la chronique, jusqu’en bas', async () => {
   const browser = await puppeteer.launch({
     executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(),
     args: chromium.args, headless: true,
@@ -31,9 +31,7 @@ test('Conquête : un glissement tactile fait défiler la galerie et les étages,
                 <div class="rpg-conquete-reprise" style="min-height:450px">Continuer</div>
                 <ol class="rpg-conquete-navigation__liste">${Array.from({ length: 11 }, (_, i) => `<li><button>Tour ${i + 1}</button></li>`).join('')}</ol>
               </div><div class="rpg-conquete-explorer__apercu" style="min-height:600px">Aperçu</div></div></div>`
-          : `<div class="rpg-story__detail"><button class="rpg-story__back">Retour aux tours</button>
-              <div class="rpg-story-tour"><header class="rpg-story-tour__header">Tour</header>
-              <div class="rpg-story-tour__floors">${Array.from({ length: 10 }, (_, i) => `<button class="rpg-story-floor">Étage ${i + 1}</button>`).join('')}</div></div></div>`;
+          : `<section class="rpg-conquete-chronique">${Array.from({ length: 10 }, (_, i) => `<p style="min-height:90px">Scène ${i + 1}</p>`).join('')}</section>`;
         await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1">
           <style>${css}</style><body class="game-immersive-lock">
           <div class="rpg-battle is-immersive rpg-battle--touch"><section class="rpg-interface--modern rpg-mode-menu rpg-mode-menu--${mode}">

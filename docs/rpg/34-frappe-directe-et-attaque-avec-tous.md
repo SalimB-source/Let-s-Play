@@ -1,5 +1,9 @@
 # 34 — Frappe directe, Envol et « Attaquer avec tous »
 
+> **Règle actuelle :** voir [« Qui peut attaquer quoi »](03-combat.md#qui-peut-attaquer-quoi).
+> Seuls les Défenseurs protègent une créature ou le sorcier ; les passages
+> ci-dessous sur les colonnes, les écrans et la frappe directe sont historiques.
+
 ## La règle
 
 Une créature qui **n'a plus aucune cible atteignable** n'a qu'une action légale :

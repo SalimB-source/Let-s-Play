@@ -189,7 +189,6 @@ assert.match(blocReduit, /@keyframes rpg-fondu-reduit\s*\{\s*from \{ opacity: 0;
 assert.match(blocReduit, /\.rpg-battle\.is-reduced \.rpg-overlay--win,[\s\S]*?animation-duration: 120ms;[\s\S]*?animation-delay: 0ms;/,
   'les panneaux de fin s’ouvrent sur un fondu de 120 ms sans délai');
 for (const selecteur of [
-  '.rpg-battle.is-reduced .rpg-spell-played--contre',
   '.rpg-battle.is-reduced .rpg-btn--endturn.is-tour-neuf .rpg-btn--endturn__label',
   '.rpg-battle.is-reduced .rpg-flux-track.is-maree .rpg-flux-track__slot.is-lit',
   '.rpg-battle.is-reduced .rpg-tempete-sable,',

@@ -63,6 +63,9 @@ html body :is(h3, [role='heading']) {
   font-weight: 700 !important;
 }
 
+/* Code de room, décompte et rangs du quizz en direct (src/quizzes/live). */
+html body .ql-num { font-family: var(--font-gaming) !important; font-weight: 800 !important; }
+
 html body :is(h1, h2, h3, [role='heading']) * {
   font-weight: inherit !important;
 }
@@ -288,4 +291,21 @@ html body .city-rush-page :is(.vcr-menu-car-live, .vcr-menu-car-class) {
 html body .city-rush-page .vcr-key-chip kbd {
   font-family: var(--google-sans) !important;
   font-weight: 700 !important;
+}
+
+/* Les cartes du Sablier portent leur propre écriture (rpg-carte-moderne.css) :
+   Cinzel pour le nom, le coût et les chiffres, Alegreya Sans pour le texte.
+   Leur corps est calculé pour ces deux polices, plus étroites que Google Sans. */
+html body :has(> .rpg-face-moderne) :is(.rpg-face-moderne__nom, .rpg-mana-cost--or, .rpg-mana-cost--or > :not(.rpg-card__niveau-evolution), .rpg-stat-value, .rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat),
+html body .rpg-card--site :is(.rpg-mana-cost--or, .rpg-mana-cost--or > :not(.rpg-card__niveau-evolution)) {
+  font-family: 'Cinzel Sablier', Georgia, serif !important;
+  font-weight: 800 !important;
+}
+html body .rpg-face-moderne :is(.rpg-face-moderne__texte, .rpg-face-moderne__texte span) {
+  font-family: 'Alegreya Sablier', var(--google-sans) !important;
+  font-weight: 500 !important;
+}
+html body .rpg-face-moderne :is(.rpg-face-moderne__texte b, .rpg-face-moderne__type) {
+  font-family: 'Alegreya Sablier', var(--google-sans) !important;
+  font-weight: 800 !important;
 }

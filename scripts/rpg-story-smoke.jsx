@@ -38,7 +38,7 @@ export async function checkRpgStory(assert) {
     return JSON.parse(brut);
   };
   const ouvrirConquete = async (indice = 'carte Conquête') => {
-    await cliquer(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), indice);
+    await cliquer(container.querySelector('.rpg-accueil .rpg-menu-button--conquete'), indice);
     assert.ok(container.querySelector('.rpg-story[aria-label="Conquête — Les routes de Veyra"]'),
       'l’écran actif est la Conquête');
   };
@@ -86,8 +86,8 @@ export async function checkRpgStory(assert) {
   const lecteur = document.body.querySelector('[data-conquete-lecture]');
   assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
     'le fragment d’entrée de la première tour s’ouvre en plein écran');
-  assert.ok(lecteur?.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
-    'le lecteur montre la première illustration narrative en haute résolution');
+  assert.ok(lecteur?.querySelector('.rpg-visuel__paysage')?.getAttribute('src')?.includes('cards/landscape/'),
+    'la scène montre l’illustration 16:9 de sa créature');
   await cliquer(lecteur?.querySelector('[data-conquete-passer-ecriture]'), 'affichage complet du texte');
   await cliquer(lecteur?.querySelector('[data-conquete-sauvegarder]'), 'enregistrement de lecture');
   const apresLecture = progressionSauvee();
@@ -109,18 +109,19 @@ export async function checkRpgStory(assert) {
   await cliquer(fiche.querySelector('.rpg-atlas-fiche__jouer'), 'entrée dans la Tour des Listes');
   assert.ok(container.querySelector('.rpg-story__detail'), 'le détail d’étage actuel remplace la carte');
   assert.ok(container.querySelector('.rpg-story__back'), 'le détail permet de retourner à l’Atlas');
-  assert.equal(container.querySelectorAll('.rpg-story-floor').length, RPG_STORY_TOURS[0].etages.length,
+  assert.equal(container.querySelectorAll('.rpg-etage').length, RPG_STORY_TOURS[0].etages.length,
     'le détail présente les cinq étages de la première tour');
-  const etage = id => container.querySelector(`.rpg-story-floor[data-etage="${id}"]`);
-  assert.ok(etage('listes-1') && !etage('listes-1').disabled, 'le premier étage est jouable');
-  assert.equal(container.querySelectorAll('.rpg-story-floor:disabled').length, 4,
+  const etage = id => container.querySelector(`.rpg-etage[data-etage="${id}"]`);
+  assert.ok(etage('listes-1') && etage('listes-1').classList.contains('is-next'), 'le premier étage est jouable');
+  assert.equal(container.querySelectorAll('.rpg-etage.is-locked').length, 4,
     'les étages suivants restent verrouillés avant la victoire');
-  assert.equal(container.querySelector('.rpg-tour-prochain')?.dataset.prochainEtage, 'listes-1',
+  assert.equal(container.querySelector('.rpg-etage-fiche')?.dataset.etageFiche, 'listes-1',
     'le détail met le prochain défi en évidence');
 
   // Chaque étage est lancé depuis le détail et prépare un duel dédié à son
   // identifiant, avec le deck et le sorcier prévus pour cet étage.
   await cliquer(etage('listes-1'), 'lancement de listes-1');
+  await cliquer(document.body.querySelector('[data-dialogue-gardien="listes-1"] [data-gardien-passer]'), 'fin du dialogue du gardien');
   const preparation = container.querySelector('.rpg-chargement-etage');
   assert.equal(preparation?.dataset.chargementEtage, 'listes-1',
     'la préparation annonce le duel neuf de l’étage choisi');
@@ -168,11 +169,11 @@ export async function checkRpgStory(assert) {
   assert.match(fiche.querySelector('.rpg-atlas-fiche__jouer')?.textContent ?? '', /Reprendre l’ascension/,
     'la fiche annonce la reprise d’une tour déjà commencée');
   await cliquer(fiche.querySelector('.rpg-atlas-fiche__jouer'), 'reprise de la Tour des Listes');
-  assert.equal(container.querySelector('.rpg-story-tour__heading')?.textContent.includes('3 / 5 ÉTAGES DÉBLAYÉS'), true,
+  assert.equal(container.querySelector('.rpg-tour-etages__titre')?.textContent.includes('3 / 5 étages déblayés'), true,
     'le détail restitue le compteur de trois étages');
-  assert.ok(etage('listes-4') && !etage('listes-4').disabled,
+  assert.ok(etage('listes-4') && etage('listes-4').classList.contains('is-next'),
     'l’étage suivant est jouable après relecture de la sauvegarde');
-  assert.ok(etage('listes-5')?.disabled, 'les étages non atteints restent verrouillés après remontage');
+  assert.ok(etage('listes-5')?.classList.contains('is-locked'), 'les étages non atteints restent verrouillés après remontage');
 
   await act(async () => { root.unmount(); });
 }

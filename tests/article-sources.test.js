@@ -41,8 +41,8 @@ test('mixed legacy attribution text never leaks into official source footer', ()
 });
 
 test('article and gallery rendering apply the policy to old and future data', () => {
-  const page = fs.readFileSync('src/pages/CurrentNews.jsx', 'utf8');
-  assert.ok(page.includes('articleFooterSource(baseStory)'));
+  const page = fs.readFileSync('src/components/ArticleView.jsx', 'utf8');
+  assert.ok(fs.readFileSync('src/pages/CurrentNews.jsx', 'utf8').includes('articleFooterSource(story)'));
   assert.ok(page.includes('href={footerSource.href}'));
   assert.ok(!page.includes('{story.source}'));
   assert.ok(!page.includes('{story.sourceDetail}'));

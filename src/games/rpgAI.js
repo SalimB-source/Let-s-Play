@@ -1,8 +1,8 @@
 import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { planifierActivationIA } from './rpgPlanActivationIA.js';
+import { planifierVictoireCarteIA } from './rpgPlanVictoireIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
-import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
@@ -10,11 +10,13 @@ import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
+import { estBossTour } from './rpgBossTours.js';
+import { bossDebloque, depensePermiseAvantBoss, prendPlaceDuBoss } from './rpgBossIA.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
-import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
-import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
+import { casesLibresPour, ligneDePose, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
+import { choixAttaque, defenseurPerdu, estDefenseur } from './rpgDefenseur.js';
 import { plafondSoinCreature, defenseSansArmure, defenseMaxSansArmure, armureRestante } from './rpgArmure.js';
 /**
  * Le cerveau du sorcier — décisions tactiques de l’IA du duel.
@@ -60,8 +62,8 @@ import {
   terrainManaColors,
 } from './rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { champMax } from './rpgLignes.js';
-import { zoneFormeCarte } from './rpgZoneCartes.js';
+import { champMax, nombreCorps } from './rpgLignes.js';
+import { campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, zonesPossibles } from './rpgZones.js';
 import { candidatsRenfortChoisi, planRenfortAscension, renfortDejaJoue } from './rpgRenforts.js';
 import { armesPortees } from './rpgCardStacks.js';
@@ -283,7 +285,7 @@ export function valeurEntite(entite) {
   // n'est pas encore allumée garde ce potentiel.
   else if (carte.furieGains?.envol) valeur += 0.9;
   if (entite?.coupRapide) valeur += 2;
-  if (estDefenseur(entite) || estDefenseur(carte)) valeur += 0.8;
+  if (estDefenseur(entite) || (!defenseurPerdu(entite) && estDefenseur(carte))) valeur += 0.8;
   if (entite?.nePeutPasAttaquer || carte.nePeutPasAttaquer) {
     valeur -= 0.5 * Math.max(0, Number(entite?.atk) || 0);
   }
@@ -337,10 +339,10 @@ function excesOverkill(attaquant, bloqueur) {
  *  pleine valeur fait garder au camp des Djinns qui s'éteignent sans avoir
  *  frappé. Deux réserves : une Tenacité disponible le ramène au tour suivant,
  *  et l'équipement qu'il porte se perd avec lui. */
-function perteAttaquant(entite, facteur = 1) {
+function perteAttaquant(entite) {
   const ephemereSansCout = Boolean(entite?.detruireFinDuTour) && !entite.tenaciteDisponible
     && !entite.arme && !entite.armes?.length;
-  return ephemereSansCout ? 0 : valeurEntite(entite) * facteur;
+  return ephemereSansCout ? 0 : valeurEntite(entite);
 }
 
 /** Dégâts « préalables » d’un déclencheur de combat — nuls sans déclencheur
@@ -544,9 +546,9 @@ export function choisirCibleAutoIA(duel, cote, carte, options = {}) {
     const adverse = duel[autre(cote)].creatures.filter(legale)
       .map((entite) => ({ entite, score: menace(entite) + valeurEntite(entite) * 0.2 }))
       .sort((a, b) => b.score - a.score)[0]?.entite.id ?? null;
-    return adverse
-      ?? duel[cote].creatures.filter(legale)
-        .sort((a, b) => valeurEntite(a) - valeurEntite(b))[0]?.id ?? null;
+    if (adverse || carte.arrivee.adversaireSeulement) return adverse;
+    return duel[cote].creatures.filter(legale)
+      .sort((a, b) => valeurEntite(a) - valeurEntite(b))[0]?.id ?? null;
   }
   if (carte?.arrivee?.type === 'destruction-navire') {
     // Le Kraken ne peut couler qu'un navire adverse : le plus menaçant
@@ -828,7 +830,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
   const candidats = attaquants.map((attaquant) => ({
     attaquant,
     cibles: duel.moba
-      ? ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant, duel[autre(cote)].creatures, { duel, cote: autre(cote) })
+      ? choixAttaque(attaquant, ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible))).cibles
       : rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
         .map(id => duel[autre(cote)].creatures.find(cible => cible.id === id)).filter(Boolean),
   }));
@@ -837,10 +839,9 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
   let meilleurScore = -Infinity;
 
   const chanceDeTouche = (attaquant, cible) => {
-    const arme = armeById(attaquant.arme?.carteId);
-    const immanquable = Boolean(arme?.coupRapideImmanquable);
-    const touche = immanquable ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
-    return touche * (1 - moteur.rpgChanceEsquive(cible));
+    // Seule l'Esquive fait rater une attaque ; une arme imparable l'ignore.
+    if (armeById(attaquant.arme?.carteId)?.immanquable) return 1;
+    return 1 - moteur.rpgChanceEsquive(cible);
   };
 
   const evaluerAttribution = () => {
@@ -1281,19 +1282,16 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       const attaquant = ensemble.find((entite) => entite.id === id);
       const cible = duel[adv].creatures.find((entite) => entite.id === cibleId);
       if (!attaquant || !cible) continue;
-      const chanceTouche = armeById(attaquant.arme?.carteId)?.coupRapideImmanquable
-        ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
       const degats = moteur.rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk);
       if (meurtSousCouleurs(cible, degats, couleursEntite(attaquant), 'attaque')) {
-        leurPerte += valeurEntite(cible) * chanceTouche;
+        leurPerte += valeurEntite(cible);
       } else {
-        leurPerte += menace(cible) * 0.3 * chanceTouche;
+        leurPerte += menace(cible) * 0.3;
       }
-      // La riposte touche l'attaquant même si la proie meurt ou esquive, mais
-      // seulement si la frappe ciblée ne rate pas avant d'atteindre la cible.
+      // La riposte touche l'attaquant même si la proie meurt ou esquive.
       if (cible.contreAttaque && !(attaquant.bouclier > 0)
           && meurtSousCouleurs(attaquant, cible.atk, couleursEntite(cible), 'capacite')) {
-        notrePerte += perteAttaquant(attaquant, chanceTouche);
+        notrePerte += perteAttaquant(attaquant);
       }
     }
     return {
@@ -1440,7 +1438,7 @@ function entiteDeSecours(carte, duel = null) {
     pv: (carte.def ?? 0) + resonanceDefense,
     pvMax: (carte.def ?? 0) + resonanceDefense,
     bouclier: 0,
-    esquive: carte.kind !== 'site' || Boolean(carte.esquive),
+    esquive: Boolean(carte.esquive),
     contreAttaque: Boolean(carte.contreAttaque),
     protection: null,
   };
@@ -1696,19 +1694,19 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     if (carte.renfortUneFois && renfortDejaJoue(camp, carte.id)) return null;
     if (effet.type === 'renfort-choisi') {
       const candidats = candidatsRenfortChoisi(camp, effet);
-      if (!candidats.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && camp.creatures.length >= 5)) return null;
+      if (!candidats.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && nombreCorps(duel, camp) >= 5)) return null;
       const score = Math.max(...candidats.map(c => valeurEntite(entiteDeSecours(duelCardById(c.id), duel)))) - cout * .2;
       return { score: Math.max(0, score), cibleId: null };
     }
     if (effet.type === 'renfort-ascension') {
       const plan = planRenfortAscension(camp, effet);
-      if (!plan.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && camp.creatures.length >= 5)) return null;
+      if (!plan.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && nombreCorps(duel, camp) >= 5)) return null;
       const score = plan.reduce((s, choix) => s + valeurEntite(entiteDeSecours(duelCardById(choix.id), duel)), 0) - cout * 0.2;
       return { score: Math.max(0, score), cibleId: null };
     }
     if (effet.type === 'reanimation') {
       const choix = candidatsRenfortChoisi(camp, { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension });
-      if (!choix.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && camp.creatures.length >= 5)) return null;
+      if (!choix.length || (duel.modeMana === RPG_MODE_MANA_ESSAI && nombreCorps(duel, camp) >= 5)) return null;
       const valeur = Math.max(...choix.map(c => valeurEntite(entiteDeSecours(duelCardById(c.id), duel))));
       const score = 1.5 + valeur - cout * 0.2;
       return { score: Math.max(0, score), cibleId: null };
@@ -1716,7 +1714,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     if (effet.type === 'combat' && effet.sourceCible === 'creature-amie') {
       // Le Défi du Jarl : un duel à deux cibles. Sans champion, rien à jouer ;
       // le combat ne vaut que s'il tue leur menace sans y laisser la nôtre.
-      if (!camp.creatures.length) return { score: 0, cibleId: null };
+      if (!nombreCorps(duel, camp)) return { score: 0, cibleId: null };
       const meilleure = meilleuresOptionsOffensives(duel, cote, carte, {
         montant: null, sourceType: 'capacite', portee: 'combat', profil, rng,
       });
@@ -1757,7 +1755,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       // Une parade épargne sa porteuse (et tombe).
       const adversaires = duel[adv].creatures
         .filter((entite) => !paradeContreSort(entite, carte));
-      if (!duel[adv].creatures.length) return { score: 0, cibleId: null };
+      if (!nombreCorps(duel, duel[adv])) return { score: 0, cibleId: null };
       const retraitAtk = Math.abs(Number(effet.atk) || 0);
       const retraitDef = Math.abs(Number(effet.def) || 0);
       // Le débuff ne tue jamais (plancher 1/1) : toute Contre-attaque touchée
@@ -1881,7 +1879,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       .filter((entite) => (entite.atk ?? 0) > 0 && moteur.rpgPeutAttaquer(entite))
       .reduce((somme, entite) => somme + (entite.atk ?? 0), 0);
     const pvDefense = Math.max(0, camp.pv ?? 0) + (camp.bouclier ?? 0);
-    if (menaceAdverse >= pvDefense * 0.6 || camp.creatures.length >= 4) score *= 0.5;
+    if (menaceAdverse >= pvDefense * 0.6 || nombreCorps(duel, camp) >= 4) score *= 0.5;
     return { score: score + rpgBonusSourceOrIA(duel, cote, carte), cibleId: null };
   }
 
@@ -2108,18 +2106,18 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       // cible légale, donc la créature entre simplement sans frapper — la
       // carte se joue quand même, la protection adverse ne la bloque pas.
     }
-    if (arrivee.type === 'buff') score += camp.creatures.length * 1.5;
+    if (arrivee.type === 'buff') score += nombreCorps(duel, camp) * 1.5;
     if (arrivee.type === 'infiltration') {
       // +X/+0 à tout le camp, et le droit de frapper sans être bloqué ce tour :
       // d'autant plus fort que le camp est peuplé.
-      score += camp.creatures.length * 1.5 + 2;
+      score += nombreCorps(duel, camp) * 1.5 + 2;
     }
     if (arrivee.type === 'jetons') {
       // Chaque créature-jeton est un corps de plus sur la table, pour l'attaque
       // suivante comme pour le blocage ; ses chiffres et mots-clés comptent.
       const modele = cardById(arrivee.jeton);
       const nombre = arrivee.remplirChamp
-        ? Math.max(0, champMax(duel) - camp.creatures.length)
+        ? Math.max(0, champMax(duel) - nombreCorps(duel, camp))
         : Math.max(0, Math.floor(Number(arrivee.nombre) || 1));
       const valeur = modele
         ? Math.max(0, Number(modele.atk) || 0) * 1.3 + Math.max(0, Number(modele.def) || 0)
@@ -2188,8 +2186,8 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
   // Le Tribut (set Ténèbres) : un contact qui vaut des PV à chaque frappe.
   if (carte.tribut) score += carte.tribut * 0.9;
   if (carte.destruction) score += 1;
-  if (carte.poison) score += duel[adv].creatures.length ? 1 : 0.3;
-  if (carte.honneur) score += carte.honneur * (duel[adv].creatures.length ? 0.8 : 0.3);
+  if (carte.poison) score += nombreCorps(duel, duel[adv]) ? 1 : 0.3;
+  if (carte.honneur) score += carte.honneur * (nombreCorps(duel, duel[adv]) ? 0.8 : 0.3);
   if (carte.combat) score += 2;
   // L'Abordage (set Lettres de Marque) : la prize à l'arrivée — une créature
   // adverse de coût ≤ seuil quitte la table sans mourir. Le moteur choisit
@@ -2232,7 +2230,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     .filter((entite) => (entite.atk ?? 0) > 0 && moteur.rpgPeutAttaquer(entite))
     .reduce((somme, entite) => somme + (entite.atk ?? 0), 0);
   const pvDefense = Math.max(0, camp.pv ?? 0) + (camp.bouclier ?? 0);
-  if (menaceAdverse >= pvDefense * 0.6 || duel[adv].creatures.length >= 4) {
+  if (menaceAdverse >= pvDefense * 0.6 || nombreCorps(duel, duel[adv]) >= 4) {
     score += 1.5;
     if (estDefenseur(carte) || (carte.def ?? 0) >= 3) score += 1.5;
     if (carte.distance || carte.coupRapide) score += 0.5; // un tireur soutient le front
@@ -2371,15 +2369,15 @@ function choisirRetoursAuDeckIAInterne(duel, cote, carte) {
  * laisse le choix habituel : on ne prédit ni les pioches ni les réponses. */
 function djinnSansEffetCeTour(duel, cote, carte) {
   const camp = duel[cote];
-  const allie = camp.creatures[0];
+  const allie = camp.creatures.find((e) => !e.site);
   // Avec d'autres alliés ou ennemis, une autre attaque pourrait débloquer ou
   // modifier celle du Djinn : ce plan n'est pas exploré ici.
   // Ces deux créatures n'ont ni effet d'attaque ni effet de mort alliée.
-  const allieSimpleSousVoile = duel.brouillardCombat && camp.creatures.length === 1
+  const allieSimpleSousVoile = duel.brouillardCombat && nombreCorps(duel, camp) === 1
     && ['gardienne-des-portes-de-sable', 'ashigaru-des-braises'].includes(allie.carteId)
-    && !allie.arme && !allie.armes?.length && duel[autre(cote)].creatures.length === 0;
+    && !allie.arme && !allie.armes?.length && nombreCorps(duel, duel[autre(cote)]) === 0;
   if (duel.moba || duel.tour !== cote || duel.phase !== 'principale'
-    || (camp.creatures.length && !allieSimpleSousVoile)
+    || (nombreCorps(duel, camp) && !allieSimpleSousVoile)
     || !carte.furtif || !carte.ephemere || carte.arrivee || carte.destruction
     || carte.honneur || carte.tenacite || carte.mortAlliee || retoursAuDeckInvocation(carte, duel, cote)
     // Une magie, une arme ou une invocation spéciale pourrait changer le plan.
@@ -2429,7 +2427,7 @@ function djinnSansEffetCeTour(duel, cote, carte) {
           && JSON.stringify(posee[autre(cote)]) === JSON.stringify(probe[autre(cote)])
           && JSON.stringify(vueDuel(posee)) === JSON.stringify(vueDuel(probe));
       });
-      if (!attaquesSansEffet || !camp.creatures.length) return attaquesSansEffet;
+      if (!attaquesSansEffet || !nombreCorps(duel, camp)) return attaquesSansEffet;
 
       // Une alliée peut réagir à la mort de l'éphémère, même s'il ne frappe
       // pas. Comparer les deux fins de tour avec le moteur, sans réponses ni
@@ -2476,12 +2474,12 @@ function djinnSansEffetCeTour(duel, cote, carte) {
  * deux poses sans aléa ni choix en attente. */
 function etincellePrepareSacrifice(duel, cote, carte, exclus) {
   const camp = duel[cote];
-  const allie = camp.creatures[0];
+  const allie = camp.creatures.find((e) => !e.site);
   const suiteId = camp.main.find((id) => id !== carte.id);
   if (duel.moba || duel.tour !== cote || duel.phase !== 'principale2'
     || carte.id !== 'djinn-de-la-premiere-etincelle' || camp.main.length !== 2
     || !['orochi', 'fleau-de-la-lune-noire'].includes(suiteId) || exclus.has(suiteId)
-    || camp.creatures.length !== 1
+    || nombreCorps(duel, camp) !== 1
     // Ces trois créatures n'ont pas d'effet déclenché par leur destruction.
     || !['ashigaru-des-braises', 'novice-des-cendres', 'messagere-des-cendres'].includes(allie.carteId)
     || allie.arme || allie.armes?.length
@@ -2528,7 +2526,7 @@ function candidatsCartesIA(duel, cote, options = {}) {
   const exclus = options.exclus ?? new Set();
   const candidats = [];
   const ciblesCondamnees = options.seulementInstants ? ciblesCondamneesAuCombat(duel, cote, options.combat) : null;
-  for (const carteId of [...camp.main, ...(camp.reserveAscension ?? [])]) {
+  for (const carteId of [...camp.main, ...(camp.reserveAscension ?? []), ...(camp.reserveBoss ?? [])]) {
     if (sortTransfere(carteId) || equipementRetire(carteId)) continue;
     const carte = duelCardById(carteId) ?? magieById(carteId) ?? armeById(carteId);
     if (!carte || carte.kind === 'terrain' || terrainById(carteId)) continue;
@@ -2541,17 +2539,23 @@ function candidatsCartesIA(duel, cote, options = {}) {
       && !carte.arrivee && !carte.destruction && retoursAuDeckInvocation(carte, duel, cote) === 0
       && !camp.creatures.some((e) => duelCardById(e.carteId)?.mortAlliee)
       && !etincellePrepareSacrifice(duel, cote, carte, exclus)) continue;
-    // Hors de son tour (blocage, fin de tour) : seules les magies rapides, et
+    // Hors de son tour (blocage, fin de tour) : seuls les sorts de réponse, et
     // jamais un contre — il n'y a rien à contrer.
     if (options.seulementInstants && (!carte.instant || carte.effet?.type === 'contresort')) continue;
     if (!moteur.rpgPeutPayer(camp, carte) || !invocationPossible(duel, cote, carte)) continue;
+    // Le boss passe avant tout : dès qu'il est payable et débloqué, il est le seul choix.
+    if (estBossTour(carte)) {
+      if (options.seulementInstants || !bossDebloque(duel, cote)) continue;
+      return [{ carteId, emplacement: rpgChoisirPlacementIA(duel, cote, carte, { sansIds: [], cibleId: null }), cibleId: null, cibleAllieeId: null, score: 1000 }];
+    }
+    if (!depensePermiseAvantBoss(duel, cote, Number(carte.cost) || 0) || prendPlaceDuBoss(duel, cote, carte)) continue;
     if (duelCardById(carteId)) {
       // Le prix vient de la main : le plateau ne se vide plus, sauf pour les
       // matériaux d'une Ascension.
       const materiaux = carte.ascension ? sacrificesInvocation(carte) : 0;
       const retours = retoursAuDeckInvocation(carte, duel, cote);
       const maxChamp = duel.modeMana === RPG_MODE_MANA_ESSAI ? 5 : 6;
-      if ((camp.creatures.length - materiaux) >= maxChamp) continue;
+      if ((nombreCorps(duel, camp) - materiaux) >= maxChamp) continue;
       if (!retours && !materiaux) {
         const memeLigne = camp.creatures.filter((e) => Boolean(e.distance) === Boolean(carte.distance)).length;
         if (memeLigne >= 3) continue;
@@ -2684,7 +2688,7 @@ export function evaluerPositionIA(duel, cote) {
 export function choisirSourceContreIA(duel, cote = 'sorcier') {
   const cout = (entite) => {
     const effet = duelCardById(entite.carteId)?.activation?.effet;
-    const souplesse = { creature: 0, sort: 1, 'effet-creature': 1, 'sort-ou-activation': 3, carte: 4 }[effet?.cible] ?? 0;
+    const souplesse = { creature: 0, sort: 1, activation: 1, 'effet-creature': 1, 'sort-ou-activation': 3, carte: 4 }[effet?.cible] ?? 0;
     return souplesse * 3 + (entite.infiltration ? 2 : 0)
       + (moteur.rpgPeutAttaquer(entite) ? Math.max(0, entite.atk) * 0.25 : 0);
   };
@@ -2708,7 +2712,7 @@ function evaluerApresReponseIA(duel, cote) {
   return evaluerPositionIA(vue, cote);
 }
 
-/** Choisir entre passer, une réponse de plateau et une magie rapide APRÈS
+/** Choisir entre passer, une réponse de plateau et un sort de réponse APRÈS
  * leur effet sur l'attaque annoncée. Évite les interceptions suicidaires,
  * les tirs absorbés et les sorts qui ne sauvent personne.
  * undefined = mode non pris en charge ; null = conserver ses ressources.
@@ -2878,9 +2882,13 @@ function choisirCarteIAInterne(duel, cote, options) {
   if (profil.tauxErreur > 0 && candidats.length > 1 && rng() < profil.tauxErreur) {
     return candidats[Math.floor(rng() * candidats.length)];
   }
+  if (!options.seulementInstants) {
+    const victoire = planifierVictoireCarteIA(duel, cote, candidats, profil);
+    if (victoire !== undefined) return victoire;
+  }
   const djinnGagnant = options.seulementInstants ? null : djinnGagnantImmediat(duel, cote, candidats);
   if (djinnGagnant) return djinnGagnant;
-  // Une magie rapide se choisit en réponse immédiate : pas de planification de
+  // Un sort de réponse se choisit en réponse immédiate : pas de planification de
   // phase principale, le joueur attend déjà la réponse du sorcier.
   if (!profil.profondeur || options.seulementInstants) return candidats[0];
   const plan = rechercherMeilleureSuite(duel, cote, profil, profil.profondeur, rng);
@@ -2925,8 +2933,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const allies = duel[cote].creatures;
   const alliesSoignables = allies.filter((allie) => !allie.brulure
-    && (!effet.exclutSites || cardById(allie.carteId)?.kind !== 'site')
-    && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(allie) === 'front'));
+    && (!effet.exclutSites || cardById(allie.carteId)?.kind !== 'site'));
   switch (effet.type) {
     case 'etourdissement':
       return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
@@ -2948,6 +2955,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'renfort-choisi':
       return (duel.modeMana !== RPG_MODE_MANA_ESSAI || allies.length < champMax(duel))
         && candidatsRenfortChoisi(duel[cote], effet).length > 0;
+    case 'poison':
+      return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && !(e.poison?.toursRestants > 0) && !moteur.rpgEstProtegee(e, cardColors(duelCardById(entite.carteId))));
     case 'reanimation':
       return candidatsRenfortChoisi(duel[cote], { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension }).length > 0;
     case 'pioche':
@@ -2960,7 +2969,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         > allies.reduce((total, allie) => total + valeurEntite(allie), 0);
     case 'souffle-drain':
     case 'transfert':
-      return duel[adv].pv <= montant || duel[cote].pv < duel[adv].pv;
+      // Un boss n'attaque jamais : il n'a rien de mieux à faire de son tour.
+      return estBossTour(entite.carteId) || duel[adv].pv <= montant || duel[cote].pv < duel[adv].pv;
     case 'soin':
       return duel[cote].pvMax - duel[cote].pv >= montant;
     case 'soin-tout':
@@ -2990,7 +3000,6 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         const camps = effet.inclutAllies ? [cote, adv] : [adv];
         return camps.some((camp) => duel[camp].creatures.some((cible) => Number(cible.pv) > 0
           && (!effet.exclutSites || cardById(cible.carteId)?.kind !== 'site')
-          && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(cible) === 'front')
           && !moteur.rpgEstProtegee(cible, couleurs)
           && !moteur.rpgEstProtegeeDesSorts(cible, couleurs, 'effet-creature')
           && !cible.bouclier && !cible.bouclierLumiere
@@ -3000,10 +3009,6 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         && !cardById(cible.carteId)?.structure
         && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
         && cible.pv <= montant && !cible.bouclier && !cible.bouclierLumiere
-        && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
-      if (effet.colonneSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
-        && rpgDansColonneSource(duel, entite, cote, cible, adv)
-        && !cible.bouclier && !cible.bouclierLumiere
         && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
       if (effet.soinAllies) return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && (Number(e.pv) || 0) > 0)
         || allies.some(e => cardById(e.carteId)?.kind !== 'site' && !e.brulure && pvManquants(e) > 0);
@@ -3105,28 +3110,35 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
     }
     if (activation.cible === 'aucune') {
       const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
-      if (forme && ['degats', 'retour-main', 'destruction-coutmax'].includes(effet.type)) {
+      if (forme && ['degats', 'retour-main', 'destruction-coutmax', 'soin-creatures'].includes(effet.type)) {
+        const soin = effet.type === 'soin-creatures';
+        const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
         let meilleur = null; let scoreMax = Math.max(0, Number(activation.prixPv) || 0) * 0.75;
-        for (const zone of zonesPossibles(forme, cote)) {
+        for (const zone of zonesPossibles(forme, cote, forme === 'rangee' ? campDeZoneImpose(effet, cote) : null)) {
           let score = Math.max(0, Number(effet.etSorcier) || 0);
           for (const camp of [cote, adv]) {
-            if (camp === cote && effet.cible !== 'toutes-autres' && !effet.inclutAllies) continue;
+            if (camp === cote && !soin && effet.cible !== 'toutes-autres' && !effet.inclutAllies) continue;
             for (const [index, cible] of duel[camp].creatures.entries()) {
               if (!entiteDansZone(zone, camp, cible, index) || cardById(cible.carteId)?.kind === 'site'
                 || moteur.rpgEstProtegee(cible, activation.couleur ?? carte.element)
                 || (effet.exclutSoi && cible.id === entite.id)
                 || (effet.exclutType && cardHasPrintedType(cible.carteId, effet.exclutType))) continue;
               let valeur;
-              if (effet.type === 'degats') {
+              if (soin) {
+                valeur = cible.brulure ? 0 : Math.min(montant, pvManquants(cible));
+              } else if (effet.type === 'degats') {
+                // Un bouclier avale la vague : rien à gagner sur cette cible.
+                if (camp === adv && (cible.bouclier || cible.bouclierLumiere)) continue;
                 const impact = Math.min(montant, Math.max(0, Number(cible.pv) || 0));
-                valeur = impact + (cible.pv <= montant ? valeurEntite(cible) : 0);
+                valeur = impact + (cible.pv <= montant ? valeurEntite(cible)
+                  : chanceEtourdissement * valeurEntite(cible));
               } else if (effet.type === 'retour-main') {
                 valeur = valeurEntite(cible) * 0.6;
               } else {
                 valeur = moteur.rpgCoutEntite(cible) <= effet.coutMax ? valeurEntite(cible)
                   : (effet.gel && !cible.gelToursRestants ? valeurEntite(cible) * 0.35 : 0);
               }
-              score += camp === adv ? valeur : -valeur;
+              score += camp === adv || soin ? valeur : -valeur;
             }
           }
           if (score > scoreMax) { scoreMax = score; meilleur = zone; }

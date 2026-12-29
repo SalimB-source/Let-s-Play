@@ -100,7 +100,7 @@ for (const [width, height] of FORMATS) {
     // neutralisé pour tester). `addStyleTag` survit aux re-rendus de React,
     // contrairement à un `display: none` posé à la main sur le nœud.
     await page.addStyleTag({ content: 'nav[aria-label="Navigation principale"]{display:none !important}' });
-    await page.locator('[data-accueil-jouer="conquete"], .rpg-mode-menu__hero-actions .rpg-menu-button--conquete').first().click();
+    await page.locator('[data-accueil-jouer="conquete"], .rpg-accueil .rpg-menu-button--conquete').first().click();
     await page.locator('.rpg-conquete-carrousel .rpg-story-tower').waitFor();
 
     const points = page.locator('.rpg-conquete-carrousel__points button');

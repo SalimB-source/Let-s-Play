@@ -22,7 +22,7 @@ function positionVisuelle(duel, cote, entite) {
   return { x: index, y: (entite.campPose ?? cote) === 'joueur' ? 2 : 0 };
 }
 
-/** Liens visuels permanents, sans modifier les règles ni le duel. Les moteurs
+/** Défenseurs prioritaires annoncés sur chaque créature, sans modifier les règles ni le duel. Les moteurs
  * restent la source de vérité pour les Défenseurs réellement prioritaires :
  * portée, Infiltration, protection, Envol et voies conquises comprises. */
 export function attractionsDefenseur(duel) {
@@ -34,7 +34,7 @@ export function attractionsDefenseur(duel) {
     if (!ennemis.some(estDefenseur)) continue;
     for (const entite of duel[cote].creatures) {
       const carte = duelCardById(entite?.carteId);
-      // Le lien indique la priorité réelle pour chaque type d'attaque,
+      // L'annonce indique la priorité réelle pour chaque type d'attaque,
       // y compris les tirs, sans changer les règles du moteur.
       if (!entite || entite.infiltration || !carte || carte.kind === 'site') continue;
       const prioritaires = duel.moba

@@ -1,8 +1,18 @@
 name: Daily article translations
 on:
   pull_request:
+    paths:
+      - 'src/news/**'
+      - 'tests/article-translations.test.js'
+      - 'tests/dossier-translations.test.js'
+      - 'tests/fixtures/legacy-untranslated-daily.json'
   push:
     branches: [main]
+    paths:
+      - 'src/news/**'
+      - 'tests/article-translations.test.js'
+      - 'tests/dossier-translations.test.js'
+      - 'tests/fixtures/legacy-untranslated-daily.json'
 jobs:
   coverage:
     runs-on: ubuntu-latest

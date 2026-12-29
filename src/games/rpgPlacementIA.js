@@ -5,7 +5,7 @@ import { rpgCasesPose } from './rpgRecul.js';
 import { cibleEffetCreatureAccessible } from './rpgCiblageActivation.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { estEtourdie } from './rpgEtourdissement.js';
-import { estDefenseur } from './rpgDefenseur.js';
+import { cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { valeurEntite } from './rpgAI.js';
 import * as moteur from './rpgDuel.js';
 
@@ -39,7 +39,7 @@ export function rpgChoisirPlacementIA(duel, cote, carte, { sansIds = [], cibleId
       score += emplacement >= 4 ? 1 : 0;
     } else if (!duel.brouillardCombat) {
       const attaque = rpgCiblesIndividuellesClassique(essai, cote, id);
-      if (!estDefenseur(source) && source.atk > 0) {
+      if (cibleAttaquePermiseDefenseur(source) && source.atk > 0) {
         if (attaque.directe) score += 1 + source.atk * .25;
         const proies = vue[adv].creatures.filter(e => attaque.cibles.includes(e.id));
         score += Math.max(0, ...proies.map(e => Math.min(source.atk, e.pv) * .2
@@ -47,7 +47,7 @@ export function rpgChoisirPlacementIA(duel, cote, carte, { sansIds = [], cibleId
       }
       let danger = 0;
       for (const ennemi of vue[adv].creatures) {
-        if (ennemi.pv <= 0 || ennemi.atk <= 0 || estDefenseur(ennemi) || estEtourdie(ennemi) || ennemi.gelToursRestants > 0) continue;
+        if (ennemi.pv <= 0 || ennemi.atk <= 0 || !cibleAttaquePermiseDefenseur(ennemi) || estEtourdie(ennemi) || ennemi.gelToursRestants > 0) continue;
         const avant = ciblesAvant.get(ennemi.id);
         const apres = rpgCiblesIndividuellesClassique(essai, adv, ennemi.id);
         const urgence = ennemi.atk >= duel[cote].pv + (duel[cote].bouclier ?? 0) ? 2 : 1;

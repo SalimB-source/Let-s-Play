@@ -139,6 +139,12 @@ test('accueil mobile : les quêtes deviennent des coffres, et seul un coffre pr�
   }
 });
 
+/** Fait éclater le coffre d'un coup et attend son gain. */
+const casser = async (ceremonie) => {
+  await act(async () => { ceremonie.querySelector('[data-coffre-passer]').click(); });
+  await act(async () => { await wait(1100); });
+};
+
 test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses crédits', async () => {
   const dom = installerDom();
   // `LetsPlayAndroid` est le drapeau natif : il force la coque tactile sans
@@ -170,13 +176,10 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
 
     try {
       assert.equal(container.querySelector('.rpg-accueil-mobile'), null);
-      assert.ok(container.querySelector('.rpg-mode-menu__play'), 'la vitrine du bureau est présente');
-      const contenuAccueil = container.querySelector('.rpg-mode-menu__play');
-      assert.ok(contenuAccueil.firstElementChild.classList.contains('rpg-dashboard-intro'), 'la présentation du profil ouvre l’accueil');
-      assert.ok(contenuAccueil.children[1].classList.contains('rpg-mode-menu__modes-col'), 'les modes suivent la présentation');
-      assert.ok(contenuAccueil.children[2].classList.contains('rpg-mode-menu__hero'), 'le diaporama suit les modes dans l’ordre de lecture');
-      assert.equal(container.querySelectorAll('.rpg-mode-menu__hero-actions > .rpg-mode-carte').length, 2,
-        'les seules portes de l’accueil sont le PvP et la Conquête');
+      const accueil = container.querySelector('.rpg-accueil');
+      assert.ok(accueil, 'le même accueil qu’au bureau est présent');
+      assert.equal(accueil.dataset.accueilEtage, 'listes-1', 'un nouveau joueur affronte le premier étage');
+      assert.ok(accueil.querySelector('[data-accueil-combattre="listes-1"]'), 'le combat se lance d’un tap');
       assert.equal(container.querySelectorAll('.rpg-quests-jour__bonus').length, 2, 'les boosters des jalons sont annoncés');
       assert.equal(container.querySelectorAll('.rpg-quests-jour [data-coffre-dore]').length, 3, 'seules les trois quêtes utilisent des coffres');
 
@@ -190,6 +193,7 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
       const ceremonie = container.querySelector('[data-coffre-ouverture]');
       assert.ok(ceremonie, 'la cérémonie du coffre s’affiche');
       assert.equal(ceremonie.dataset.coffreOuverture, 'bronze');
+      await casser(ceremonie);
       assert.equal(ceremonie.querySelector('[data-coffre-gain]').dataset.coffreGain, '60');
       const apres = JSON.parse(window.localStorage.getItem(RPG_BOURSE_STORAGE_KEY) ?? '{}').credits ?? 0;
       // La quête verse ses 60 ◈ dès le tap. Elle verse aussi de l'XP : si ce
@@ -315,6 +319,7 @@ test('accueil PC au doigt : les coffres cycle et semaine gardent leurs boosters'
       let ceremonie = container.querySelector('[data-coffre-ouverture]');
       assert.equal(ceremonie?.dataset.coffreOuverture, 'royal');
       assert.equal(ceremonie.dataset.coffreOuverturePaquets, '1');
+      await casser(ceremonie);
       await act(async () => { ceremonie.querySelector('[data-coffre-suite]').click(); });
       assert.ok(container.querySelector('[data-souk-ceremonie]'), 'les cartes du cycle sont à retourner');
       await act(async () => { container.querySelector('[data-souk-ceremonie-passer]')?.click(); });
@@ -325,6 +330,7 @@ test('accueil PC au doigt : les coffres cycle et semaine gardent leurs boosters'
       ceremonie = container.querySelector('[data-coffre-ouverture]');
       assert.equal(ceremonie?.dataset.coffreOuverture, 'legende');
       assert.equal(ceremonie.dataset.coffreOuverturePaquets, '2');
+      await casser(ceremonie);
     } finally { await act(async () => root.unmount()); container.remove(); }
   } finally { await vite.close(); dom.window.close(); }
 });

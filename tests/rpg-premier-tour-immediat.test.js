@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgPeutActiverCapacite, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgPeutActiverCapacite, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function poser(d, cote, id) {
   d[cote].main.push(id);
@@ -41,6 +42,7 @@ test('Conquête interdit aussi les attaques sans Rapidité au second tour', asyn
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
+  d.joueur.or = 2; d.sorcier.or = 2;
   d.joueur.main = ['messagere-des-cendres'];
   for (const color of Object.keys(d.joueur.mana)) d.joueur.mana[color] = 20;
   const a = rpgMobaJouerCreature(d, 'joueur', 'messagere-des-cendres', 'left', 0);

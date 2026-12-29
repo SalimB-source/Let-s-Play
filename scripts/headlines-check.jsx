@@ -29,6 +29,7 @@ import MonsterHunterWilds from '../src/pages/MonsterHunterWilds';
 import BlizzardNews from '../src/pages/BlizzardNews';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import CurrentNews from '../src/pages/CurrentNews';
 import Reviews from '../src/pages/Reviews';
 import TestArticle from '../src/pages/TestArticle';
@@ -69,6 +70,7 @@ export const ROUTES = [
   ['/news/cinema', CinemaNews],
   // Hub tech : dernière zone du hub Actus, même gabarit de cartes que le cinéma.
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ['/calendrier', Calendar],
   ['/news/physint', Physint],
   ['/news/metroid-ravenous', MetroidRavenous],
@@ -100,9 +102,8 @@ export const ROUTES = [
     'box-office-us-endgame-encore-26-millions', 'the-last-of-us-saison-3-john-goodman-laura-bailey',
     'godzilla-minus-zero-premiere-nyff', 'box-office-us-endgame-resident-evil',
     'werwulf-trailer-eggers', 'fred-astaire-biopic-tom-holland',
-    'jojo-steel-ball-run-episode-2', 'dune-messiah-trailer', 'last-of-us-saison-3',
-    'marvel-doctor-doom', 'stranger-things-saison-5', 'joker-folie-a-deux',
-    'house-of-dragon-saison-3', 'blade-reboot', 'arcane-saison-2',
+    'jojo-steel-ball-run-episode-2',
+    'marvel-doctor-doom', 'joker-folie-a-deux',
     'the-batman-part-ii-tournage-suspendu',
     'spider-man-4-destin-daniel-cretton',
   ].map((slug) => [`/news/cinema/${slug}`, CurrentNews, '/news/cinema/:slug', { slug: `cinema/${slug}` }]),
@@ -120,7 +121,7 @@ export const ROUTES = [
     ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
   ].map((key) => [
     `/news/${key}`, CurrentNews,
-    key.startsWith('cinema/') ? '/news/cinema/:slug' : key.startsWith('tech/') ? '/news/tech/:slug' : '/news/:slug',
+    key.startsWith('cinema/') ? '/news/cinema/:slug' : key.startsWith('tech/') ? '/news/tech/:slug' : key.startsWith('esports/') ? '/news/esports/:slug' : '/news/:slug',
     { slug: key },
   ]),
   ['/reviews', Reviews],

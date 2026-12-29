@@ -12,7 +12,7 @@ import { cardById } from '../src/games/rpgCards.js';
 const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
 const entite = (extra = {}) => ({ id: 'c1', carteId: 'chien-du-guet', name: 'Chien du guet', atk: 2, def: 2, pv: 2, pvMax: 2, ready: true, ...extra });
 
-test('les armes sont des cartes distinctes derrière le porteur, dans les deux camps et modes', async () => {
+test('chaque arme a son médaillon sur le porteur et son propre bouton, dans les deux camps et modes', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
   try {
     const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -21,13 +21,15 @@ test('les armes sont des cartes distinctes derrière le porteur, dans les deux c
     for (const cote of ['joueur', 'ennemi']) for (const moba of [null, { className: 'moba__slot', disabled: true }]) {
       const doc = rendre(entite({ arme: { carteId: 'jitte-d-amayas', durabilite: 2, compteurs: 3 }, heures: { restants: 2 } }), cote, moba);
       const pile = doc.querySelector('.rpg-card-avec-arme');
-      const arme = pile.querySelector('button.rpg-card__arme-derriere');
+      const arme = pile.querySelector('button.rpg-card__arme-bouton');
       const creature = pile.querySelector('button.rpg-card');
       assert.equal(pile.dataset.ligne, 'fond');
       assert.equal(pile.style.getPropertyValue('--case-col'), '2');
       assert.equal(arme.dataset.cardId, 'jitte-d-amayas');
       assert.equal(arme.dataset.armeEquipee, 'jitte-d-amayas');
-      assert.match(arme.querySelector('img').getAttribute('src'), /jitte-d-amayas/);
+      const medaillon = creature.querySelector(':scope > .rpg-card__arme-medaillon');
+      assert.match(medaillon.querySelector('img').getAttribute('src'), /jitte-d-amayas/);
+      assert.equal(medaillon.getAttribute('aria-hidden'), 'true', 'le bouton nomme déjà l’arme');
       assert.match(arme.getAttribute('aria-label'), /3 compteurs de sable/);
       assert.doesNotMatch(arme.getAttribute('aria-label'), /durabilité/);
       assert.equal(arme.querySelector('[data-compteur="durabilite"]'), null);
@@ -36,20 +38,20 @@ test('les armes sont des cartes distinctes derrière le porteur, dans les deux c
       assert.ok(arme.compareDocumentPosition(creature) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
       assert.equal(creature.contains(arme), false, 'aucun bouton imbriqué');
       assert.equal(creature.querySelector('.rpg-card__compteurs-creature [data-compteur="heures"]').textContent, '2');
-      assert.equal(cibleApercuClicDroit(arme.querySelector('img')).carteId, 'jitte-d-amayas');
+      assert.equal(cibleApercuClicDroit(arme).carteId, 'jitte-d-amayas');
       assert.equal(cibleApercuClicDroit(arme).arme, true);
       assert.equal(cibleApercuClicDroit(creature.querySelector('.rpg-card__img')).carteId, 'chien-du-guet');
     }
     const multi = rendre(entite({ arme: { carteId: 'armure-de-cendres', durabilite: 1 }, armes: ['sabre-maudit'], durabilitesArmes: [2] }));
-    const armes = [...multi.querySelectorAll('.rpg-card__arme-derriere')];
+    const armes = [...multi.querySelectorAll('.rpg-card__arme-bouton')];
     assert.deepEqual(armes.map((a) => a.dataset.cardId), ['armure-de-cendres', 'sabre-maudit']);
     assert.ok(armes.every(a => !a.querySelector('[data-compteur="durabilite"]')));
     assert.equal(armes[1].style.getPropertyValue('--rpg-arme-index'), '1');
     assert.equal(cibleApercuClicDroit(armes[1]).carteId, 'sabre-maudit');
     const cale = rendre(entite({ arme: { carteId: 'armure-de-cendres', durabilite: 1 }, enCale: { name: 'Prisonnière', carteId: 'chien-du-guet' } }));
     assert.ok(cale.querySelector('.rpg-card__prisonniere'));
-    assert.ok(cale.querySelector('.rpg-card__arme-derriere'));
-    assert.equal(rendre(entite({ arme: { carteId: 'inconnue' } })).querySelector('.rpg-card__arme-derriere'), null);
+    assert.ok(cale.querySelector('.rpg-card__arme-bouton'));
+    assert.equal(rendre(entite({ arme: { carteId: 'inconnue' } })).querySelector('.rpg-card__arme-bouton'), null);
   } finally { await vite.close(); }
 });
 
@@ -68,7 +70,7 @@ test('le clic et le clavier consultent l’arme sans cliquer la créature', asyn
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(TableCard, { entite: entite({ arme: { carteId: 'armure-de-cendres' }, armes: ['sabre-maudit'] }),
       onClick: () => { clics += 1; }, onInspectWeapon: (arme) => { ouvert = arme.id; } })));
-    const armes = document.querySelectorAll('.rpg-card__arme-derriere');
+    const armes = document.querySelectorAll('.rpg-card__arme-bouton');
     await act(async () => armes[1].click());
     assert.equal(ouvert, 'sabre-maudit');
     assert.equal(clics, 0);
@@ -100,10 +102,14 @@ test('l’aperçu conserve la liste des armes sans replacer l’icône sur la cr
   } finally { await vite.close(); }
 });
 
-test('la carte d’arme dépasse et reste derrière la face', () => {
-  assert.match(css, /\.rpg-card__arme-derriere\s*\{[^}]*position:\s*absolute;[^}]*z-index:\s*calc\(9 - var\(--rpg-arme-index, 0\)\);[^}]*top:\s*calc\(-1 \* max\(12%, 10px\)/s);
-  assert.match(css, /\.rpg-card__arme-derriere\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5;[^}]*transform:\s*rotate\(-5deg\)/s);
+test('le médaillon et son bouton occupent le même coin de la carte, au-dessus d’elle', () => {
+  const regles = (selecteur) => css.match(new RegExp(`(?:^|\\n)${selecteur.replace(/[.()]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+  const place = regles(':is(.rpg-card__arme-medaillon, .rpg-card__arme-bouton)');
+  assert.match(place, /top:\s*calc\(-4% \+ var\(--rpg-arme-index, 0\) \* 25%\)/);
+  assert.match(place, /right:\s*-5%/);
+  assert.match(regles('.rpg-card__arme-medaillon'), /pointer-events:\s*none/);
+  assert.match(regles('.rpg-card__arme-bouton'), /z-index:\s*calc\(12 - var\(--rpg-arme-index, 0\)\)/);
   assert.match(css, /\.rpg-card-avec-arme > \.rpg-card\s*\{[^}]*z-index:\s*10/s);
-  assert.match(css, /\.rpg-card__arme-derriere:focus-visible/);
+  assert.match(css, /\.rpg-card__arme-bouton:focus-visible/);
   assert.doesNotMatch(css, /\.rpg-card__arme-vignette\s*\{/);
 });

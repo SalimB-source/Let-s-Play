@@ -61,7 +61,7 @@ test('carte : retour de victoire, animation unique, chemin, nettoyage et aucune 
   assert.equal(effet.dataset.deblocageTour, 'tour-du-souk');
   assert.ok(document.querySelector('.rpg-atlas__chemins .is-deblocage'));
   assert.equal(document.querySelectorAll('.rpg-atlas-deblocage__demi').length, 2, 'le cadenas se sépare en deux');
-  assert.ok(document.querySelector('.rpg-atlas__viewport').scrollTop > 200, 'la carte cadre la tour débloquée');
+  assert.equal(document.querySelector('.rpg-atlas__terrain').dataset.vueEnsemble, 'oui', 'le trajet entier reste visible pendant le déblocage');
   assert.match(document.querySelector('[role="status"]').textContent, /TOUR DÉBLOQUÉE/);
   assert.equal(timers.size, 1);
   await render(structuredClone(apres));

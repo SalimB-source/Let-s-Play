@@ -2,6 +2,11 @@ import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 /** Les signatures ciblées finissent avant ce nettoyage, vitesse de jeu incluse. */
 export const DUREE_PROJECTILES_COMBAT = 3400;
 
+/** Un trait de feu (Harakiri, capacité de Braise) s'éteint en 1,2 s : le
+ * retirer aussitôt libère ses calques et rend la main au décor animé. */
+export const DUREE_TRAIT_FEU = 1250;
+export const estTraitFeu = (tir) => (tir.effetVisuel ?? tir.variante) === 'feu';
+
 /** Une Salve descend du ciel vers chaque case, quel que soit le camp.
  * Les autres projectiles gardent leur trajectoire depuis le lanceur. */
 export function trajectoireProjectile(variante, source, cible, facteur = 1) {
@@ -19,7 +24,7 @@ export function projectilesCombat(animations, instantane, positionsSources = [])
       : instantane.find((e) => e.entityId === a.source?.entiteId)
         ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
     const cible = a.cible?.type === 'sorcier'
-      ? instantane.avatarRects?.[a.cible.cote]
+      ? instantane.vieRects?.[a.cible.cote] ?? instantane.avatarRects?.[a.cible.cote]
       : instantane.find((e) => e.entityId === a.cible?.entiteId)
         ?? positionsSources.find((e) => e.entityId === a.cible?.entiteId);
     if (!source || !cible) return [];

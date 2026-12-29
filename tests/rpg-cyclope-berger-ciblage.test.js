@@ -90,6 +90,6 @@ test('Polyphème le Cyclope coûte huit pièces sans changer ses statistiques', 
   assert.deepEqual([c.cost, c.atk, c.def], [8, 9, 8]);
 });
 
-test('la colonne du Dragon précise explicitement que sa source est épargnée', () => {
-  assert.match(texteActivation(cardById('dragon-du-brasier')), /3 dégâts.*colonne.*sauf elle-même/);
+test('la rangée du Dragon précise explicitement que sa source est épargnée', () => {
+  assert.match(texteActivation(cardById('dragon-du-brasier')), /3 dégâts.*rangée au choix.*sauf elle-même/);
 });

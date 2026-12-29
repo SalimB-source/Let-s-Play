@@ -1,0 +1,14 @@
+.rpg-tonnerre {
+  position: absolute;
+  z-index: 58;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* L'horloge du dessin : même durée que DUREE_TONNERRE. */
+  animation: rpg-tonnerre-horloge 1.3s linear both;
+}
+.moba .rpg-tonnerre { animation-duration: calc(1.3s * var(--rpg-anim-scale, 1)); }
+@keyframes rpg-tonnerre-horloge { from { opacity: 1; } to { opacity: .999; } }
+@media (prefers-reduced-motion: reduce) { .rpg-tonnerre { display: none; } }
+.rpg-battle.is-reduced .rpg-tonnerre { display: none; }

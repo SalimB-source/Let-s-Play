@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, magieById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgActiverCapacite, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
+import { rpgActiverCapacite, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const cartes = [
   ['volva-soigneuse', 'arrivee', 'soin-creatures', 'eau-de-la-source'],
-  ['valkyrie-des-glaces', 'arrivee', 'degats', null],
   ['traqueur-des-nuits-sans-lune', 'arrivee', 'renvoi-ou-destruction', 'ressac-de-la-lune-noire'],
   ['veilleuse-de-la-lune-givree', 'arrivee', 'gel', 'brume-du-fjord'],
   ['gardienne-des-derniers-noms', 'destruction', 'renfort-ascension', 'retour-des-ensevelis'],
@@ -35,13 +35,6 @@ test('le Scribe conserve sa défausse à sa mort', () => {
   assert.ok(rpgBlesserCreature(d, 'joueur', 'scribe', 10).ok);
   assert.equal(d.sorcier.deck.length, 1);
   assert.equal(d.sorcier.cimetiere.length, 1);
-});
-
-test('Déflection indépendante garde sa pioche et son Lien', () => {
-  const magie = magieById('maree-contraire');
-  assert.ok(magie);
-  assert.ok(magie.lien);
-  assert.equal(magie.effet.pioche, 1);
 });
 
 test('Jörmungandr contre en PvP sans piocher', () => {

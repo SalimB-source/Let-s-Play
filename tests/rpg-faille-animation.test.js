@@ -50,6 +50,21 @@ test('Faille et slash : rendu partagé, case vide après décès, non-répétiti
    await act(async () => { await new Promise(resolve => setTimeout(resolve, DUREE_FAILLE_SPATIALE + 40)); });
    assert.equal(document.querySelector('[data-faille-spatiale]'), null);
   }
+  // Table classique sans cases dessinées : le X trouve la carte, même morte.
+  duel.moba = null;
+  surface.innerHTML = '<div data-entity-id="proie"><div class="rpg-card"></div></div><div data-entity-id="auteur"><div class="rpg-card"></div></div>';
+  [...surface.querySelectorAll('.rpg-card')].forEach((el, i) => { el.getBoundingClientRect = () => ({ left: 100 + i * 200, top: 40, width: 100, height: 140 }); });
+  await render();
+  surface.querySelector('[data-entity-id="proie"]').remove();
+  duel.combatAnimations.push({ id: ++duel.combatAnimationSeq, type: 'slash-creature', cote: 'sorcier', emplacement: 1, entiteId: 'proie', sourceId: 'auteur', critique: true });
+  await render();
+  const croix = document.querySelectorAll('[data-critique-x]');
+  assert.equal(croix.length, 1);
+  assert.equal(croix[0].style.left, '150px', 'sur la victime, pas sur l’auteur');
+  assert.equal(croix[0].querySelectorAll('.rpg-critique-x__entaille').length, 2);
+  assert.equal(document.querySelector('[data-slash-creature]'), null, 'le X remplace le slash simple');
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, DUREE_FAILLE_SPATIALE + 40)); });
+  assert.equal(document.querySelector('[data-critique-x]'), null);
   const slash = new JSDOM(renderToStaticMarkup(React.createElement(SlashCreature, { position: { x: 40, y: 50, width: 100, height: 140 } })));
   assert.equal(slash.window.document.querySelector('.rpg-slash-creature__lame').getAttribute('d'), 'M112 7 8 153');
   slash.window.close();

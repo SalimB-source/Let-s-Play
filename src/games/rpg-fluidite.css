@@ -1,0 +1,19 @@
+/* Mode fluide (`rpgFluidite.js`) : seul le décor s'allège, jamais les cartes
+   ni les signaux utiles (vie basse, cibles, actions possibles). */
+[data-rpg-fluide] .rpg-ambiance i:nth-child(even),
+[data-rpg-fluide] .rpg-plumes-vikings__plume:nth-child(even),
+[data-rpg-fluide] .rpg-braises-vikings__etincelle:nth-child(even) { display: none; }
+
+:is([data-rpg-fluide="2"], [data-rpg-fluide="3"]) :is(.rpg-decor-anime, .rpg-riviere-nil),
+[data-rpg-fluide="3"] :is(.rpg-ambiance, .rpg-plumes-vikings, .rpg-braises-vikings) { display: none; }
+
+.rpg-duel-nav__fluidite { display: grid; gap: 6px; }
+.rpg-duel-nav__fluidite small { color: rgba(242, 226, 194, .8); font-size: 11px; }
+/* Le menu du duel sur téléphone est étroit : les trois choix y tiennent sans l'élargir. */
+.rpg-duel-nav__fluidite { min-width: 0; }
+.rpg-duel-nav__fluidite .rpg-settings__segment { gap: 2px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rpg-duel-nav__fluidite .rpg-settings__segment-btn { min-width: 0; padding: 9px 2px; font-size: 11px; letter-spacing: 0; }
+/* Sans cela, le volet des paramètres déborde de 17 px du menu et ses bords sont coupés. */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) and (max-device-width: 600px) {
+  .rpg-duel-nav .rpg-duel-nav__settings { box-sizing: border-box; min-width: 0; max-width: 100%; }
+}

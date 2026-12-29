@@ -369,6 +369,16 @@ SQL Editor) garantit la RLS **et** le `grant` du rôle `authenticated` sur
 synchronisation du Souk et du menu (`synchronise` / `attente` / `horsligne`)
 dit ce que le jeu a réussi à faire.
 
+## Fichiers du jeu gardés sur le PC
+
+En mode en ligne, le Sablier télécharge seul ses images et ses sons (~310 Mo) à
+l'ouverture et les garde dans le profil de l'application. Ils survivent aux mises
+en ligne : `jeu-assets.json`, écrit au build (`scripts/lib/jeu-assets.mjs`),
+donne l'empreinte de chaque fichier et seuls ceux qui ont changé sont repris.
+Pause et suppression : Paramètres du jeu. Code : `src/updates/assets-jeu.js` et
+`src/sw.js`. Le code du jeu, lui, vient toujours du site : pour jouer sans
+Internet, il faut le pack ci-dessous.
+
 ## Pack hors ligne (option)
 
 L'installeur publié ne contient pas le jeu. Qui veut jouer sans Internet
@@ -403,7 +413,7 @@ workflow à la main en cochant `pack_hors_ligne`. Il est alors publié sous un n
    `vice-city`, sélectionnée par `LETSPLAY_JEU`) : version dérivée, **coque
    seule**, `electron-builder`, artefacts de run, puis — sur `main` seulement —
    GitHub Release sur le tag du jeu (`desktop` ou `desktop-vice-city`, lien de
-   téléchargement permanent, remplacé à chaque build). Chaque Release contient
+   téléchargement permanent, mis à jour à chaque build). Chaque Release contient
    son `latest.yml` et ses `.blockmap`, donc son propre flux de mise à jour ;
 3. `pack-hors-ligne` (windows-latest, **sur demande**) : construit le site
    élagué et le publie en `.zip` sur la même Release.
@@ -436,8 +446,11 @@ garde la priorité. Le clone de l'étape `installeur` est complet
 (`fetch-depth: 0`), sans quoi le compte des commits vaudrait 1.
 
 Coût : ~10 min de runner Windows et ~215 Mo par build publié. La Release du tag
-`desktop` est supprimée puis recréée à chaque fois, donc le stockage ne
-s'accumule pas — seul le téléchargement est renouvelé.
+`desktop` n'est **jamais supprimée** : `scripts/desktop-release.mjs` envoie les
+nouveaux fichiers à côté des anciens, puis les met en place par renommage,
+`latest.yml` en dernier. La mise à jour des joueurs ne tombe donc pas sur une
+404 pendant l'envoi, et le pack hors ligne reste en place. Seules les trois
+dernières versions sont gardées, le stockage ne s'accumule pas.
 
 L'update automatique concerne l'installateur Windows NSIS ; le portable se met à
 jour par remplacement manuel (et par la bascule « jouer en version en ligne »

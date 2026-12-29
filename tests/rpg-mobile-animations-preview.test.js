@@ -7,8 +7,8 @@ const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.ur
 
 test('sur mobile les présentations automatiques ne couvrent pas le plateau', () => {
   assert.match(css, /\.rpg-battle--touch \.rpg-auto-preview\s*\{\s*display:\s*none;/);
-  assert.match(css, /\.rpg-battle--touch \.rpg-spell-played-stack\s*\{[^}]*width:\s*1px;[^}]*height:\s*1px;[^}]*clip-path:\s*inset\(50%\)/s);
-  assert.match(page, /role="status"\s+aria-label=\{contre/);
+  assert.doesNotMatch(css + page, /rpg-spell-played-stack/, 'plus de fiche pour un sort joué');
+  assert.match(page, /className="sr-only" role="status" aria-live="polite">\{libelleAnnonce\}/);
   assert.match(page, /\{apercuAnnonceOuvert && \(/, 'la fenêtre de réponse reste disponible');
   assert.match(page, /\{apercuAppui && <ApercuCarteAppuiLong/, 'l’aperçu volontaire reste disponible');
 });

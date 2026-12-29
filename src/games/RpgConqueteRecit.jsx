@@ -10,8 +10,13 @@ import {
   sceneConqueteParId,
 } from './rpgConqueteRecit.js';
 import { cardArt } from './rpgCardArt.js';
+import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import { MS_PAR_CARACTERE, mouvementReduit } from './rpgStoryLecture.js';
 import { RPG_CONQUETE_TOURS } from './rpgStoryTours.js';
+import { echosDeScene, enqueteDeTour, epilogueAvecChoix, optionDuChoixTour, tourAttendChoix } from './rpgEnqueteTours.js';
+import { objetDeTour, objetsRequis } from './rpgObjetsTours.js';
+import RpgEnigmeTour from './RpgEnigmeTour.jsx';
+import RpgVisuelGardien from './RpgVisuelGardien.jsx';
 import './rpg-conquete-recit.css';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
@@ -58,15 +63,18 @@ function tourParId(id) {
   return RPG_CONQUETE_TOURS.find((tour) => tour.id === id) ?? null;
 }
 
-function conditionDuProchainFragment(scene) {
+function conditionDuProchainFragment(scene, etagesVaincus = []) {
   if (!scene) return 'L’histoire est terminée.';
   const tour = tourParId(scene.tourId);
   if (!tour) return 'La prochaine scène apparaîtra dans la Conquête.';
   if (scene.moment === 'sommet') return `Terminez tous les combats de ${tour.nom} pour lire cette scène.`;
+  const manquants = objetsRequis(tour.id, etagesVaincus).filter((objet) => !objet.gagne);
+  if (manquants.length) {
+    return `Pour entrer dans ${tour.nom}, il vous manque : ${manquants.map((objet) => objet.nom).join(' et ')}.`;
+  }
   const index = RPG_CONQUETE_TOURS.findIndex((entree) => entree.id === tour.id);
-  const prerequise = tour.deblocage?.tour
-    ? tourParId(tour.deblocage.tour)
-    : RPG_CONQUETE_TOURS[index - 1];
+  const prerequiseId = tour.deblocage?.tour ?? objetDeTour(tour.id)?.requiert?.[0] ?? RPG_CONQUETE_TOURS[index - 1]?.id;
+  const prerequise = prerequiseId ? tourParId(prerequiseId) : null;
   return prerequise
     ? `Terminez ${prerequise.nom} pour débloquer ${tour.nom}.`
     : `La première scène de ${tour.nom} est prête.`;
@@ -87,15 +95,48 @@ function visuelDeScene(scene) {
   };
 }
 
-function texteDeScene(scene) {
-  return [
-    scene.narration,
-    ...scene.dialogues.map((ligne) => `${ligne.interlocuteur.toLocaleUpperCase('fr-FR')}\n${ligne.texte}`),
-  ].join('\n\n');
+function sceneDuSommet(tourId) {
+  return RPG_CONQUETE_RECIT_SCENES.find((scene) => scene.tourId === tourId && scene.moment === 'sommet');
+}
+
+// « L’Oublié » et « L’OUBLIÉ », « Daimyō » et « Daimyo » : la même créature.
+const cleNom = (nom) => nom.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const GARDIENS = RPG_CONQUETE_TOURS.flatMap((tour) => tour.etages.map((etage) => ({ tour, etage })));
+const GARDIENS_PAR_NOM = new Map(GARDIENS.map((gardien) => [cleNom(gardien.etage.nom), gardien]));
+
+/** La créature à montrer à chaque étape : celle qui parle. Le gardien de la
+ * scène ouvre le récit ; quand le héros ou l’Atlas parle, l’image reste. */
+function gardiensDesEtapes(scene, etapes) {
+  let courant = GARDIENS.find(({ etage }) => etage.id === scene.etageId);
+  return etapes.map(({ interlocuteur }) => {
+    courant = (interlocuteur && GARDIENS_PAR_NOM.get(cleNom(interlocuteur))) || courant;
+    return courant;
+  });
+}
+
+/** Des sous-titres, pas un pavé : une ou deux phrases à la fois. */
+function decouper(texte) {
+  // Chaque paragraphe garde ses propres passages : une tour, un souvenir.
+  return texte.split('\n\n').flatMap((paragraphe) => (paragraphe.match(/[^.!?…]+[.!?…]+(?:\s»)?/g) ?? [paragraphe]).reduce((groupes, phrase) => {
+    const dernier = groupes.at(-1);
+    if (dernier && dernier.length + phrase.length <= 120) groupes[groupes.length - 1] = `${dernier} ${phrase.trim()}`;
+    else groupes.push(phrase.trim());
+    return groupes;
+  }, [])).map((passage) => ({ texte: passage }));
+}
+
+function repliquesDeScene(scene, choixTours) {
+  const echos = echosDeScene(scene.id, choixTours);
+  // Au dénouement, les témoins parlent avant le dernier mot de l'Atlas.
+  return [...decouper(scene.narration), ...(scene.choixFinal ? [...echos, ...scene.dialogues] : [...scene.dialogues, ...echos])];
 }
 
 function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
-  const [visibles, setVisibles] = useState(0);
+  const [frappe, setFrappe] = useState({ cle: null, nombre: 0 });
+  // Une nouvelle réplique part de zéro dès son premier rendu : sans la clé,
+  // la longueur de la précédente la montrerait entière un instant.
+  const visibles = frappe.cle === cleLecture ? Math.min(frappe.nombre, texte.length) : 0;
+  const setVisibles = (nombre) => setFrappe({ cle: cleLecture, nombre });
   const minuteurRef = useRef(null);
   const onPlaySfxRef = useRef(onPlaySfx);
   onPlaySfxRef.current = onPlaySfx;
@@ -148,68 +189,67 @@ function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
   };
 }
 
-function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, onLire, onChoisirFin, onPlaySfx }) {
+function LecteurFragmentConquete({ scene, dejaLue, fin, choix, choixTours, onFermer, onLire, onChoisirFin, onPlaySfx }) {
   const titreRef = useRef(null);
-  const cleLectureRef = useRef(scene.id);
+  const [rang, setRang] = useState(0);
   const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
   const visuel = visuelDeScene(scene);
-  const texte = texteDeScene(scene);
-  const lecture = useMachineAEcrire(texte, scene.id, true, onPlaySfx);
-  const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
-  const illustrations = visuel.illustrations;
-  const nombreIllustrations = illustrations?.length ?? 0;
-  const indexIllustration = nombreIllustrations
-    ? Math.min(nombreIllustrations - 1, Math.floor((caracteresVisibles / Math.max(texte.length, 1)) * nombreIllustrations))
-    : 0;
-  const couchesImages = (illustrations?.length ? illustrations : [null]).map((illustration, index) => {
-    const cleImage = `${scene.id}-${index}`;
-    const mode = modesImagesEnErreur[cleImage] ?? (illustration ? 'illustration' : 'visuel');
-    return {
-      cle: cleImage,
-      index,
-      active: index === indexIllustration,
-      mode,
-      src: mode === 'illustration' ? illustration.desktop : mode === 'miniature' ? visuel.miniature : visuel.src,
-      mobileSrc: mode === 'illustration' ? illustration.mobile : null,
-      type: mode === 'illustration' ? 'scene' : mode === 'miniature' ? 'tour' : visuel.type,
-    };
-  });
-  const texteEpilogue = fin?.epilogue ?? '';
-  const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine, onPlaySfx);
-  const texteEnCours = !lecture.termine;
-  const epilogueEnCours = Boolean(fin) && lecture.termine && !epilogue.termine;
-  const percent = total ? ((index + 1) / total) * 100 : 0;
-
+  // Les répliques sont figées à l'ouverture : un choix fait ici ne les change pas.
+  const [repliques] = useState(() => repliquesDeScene(scene, choixTours));
+  const texteFin = fin ? (scene.choixFinal ? epilogueAvecChoix(fin.epilogue, choixTours) : fin.epilogue) : '';
+  const etapes = [...repliques, ...(fin ? decouper(texteFin).map((etape) => ({ ...etape, epilogue: true })) : [])];
+  const questionPosee = Boolean(choix) && !fin && !(scene.choixFinal && dejaLue);
+  // La question prend la suite de la dernière réplique ; y répondre ouvre l'épilogue à la même place.
+  const surQuestion = questionPosee && rang >= etapes.length;
+  const etape = etapes[Math.min(rang, etapes.length - 1)];
+  const lecture = useMachineAEcrire(etape.texte, `${scene.id}-${rang}-${fin?.id ?? ''}`, !surQuestion, onPlaySfx);
+  const auBout = !questionPosee && rang >= etapes.length - 1;
+  const finie = auBout && lecture.termine;
+  const gardiens = gardiensDesEtapes(scene, etapes);
+  const gardienVisible = gardiens[Math.min(rang, etapes.length - 1)];
+  // La progression des sous-titres fait respirer les deux illustrations du
+  // fragment, sans mélanger leurs URL mobile et desktop.
+  const texteScene = repliques.reduce((somme, entree) => somme + entree.texte.length, 0);
+  const avantReplique = repliques.slice(0, Math.min(rang, repliques.length))
+    .reduce((somme, entree) => somme + entree.texte.length, 0);
+  const dansReplique = etape?.epilogue ? texteScene : lecture.visibles;
+  const imageCourante = visuel.illustrations?.length
+    ? Math.min(visuel.illustrations.length - 1,
+      Math.floor(((avantReplique + dansReplique) / Math.max(texteScene, 1)) * visuel.illustrations.length))
+    : -1;
+  // L'image de la réplique suivante se charge d'avance, sous l'image courante.
+  const gardiensMontes = [...new Set(gardiens.slice(0, rang + 2))];
+  // La commande pressée disparaît avec la question ou sa réponse : le focus revient au titre.
   useEffect(() => {
     titreRef.current?.focus?.({ preventScroll: true });
-  }, [scene.id]);
-  useEffect(() => {
-    cleLectureRef.current = scene.id;
-  }, [scene.id]);
-  useEffect(() => {
-    if (!illustrations?.length || typeof window === 'undefined' || typeof window.Image !== 'function') return undefined;
-    const largeurMobile = Boolean(window.matchMedia?.('(max-width: 899px)')?.matches);
-    const imagesPrechargees = illustrations.map((illustration) => {
-      const image = new window.Image();
-      image.decoding = 'async';
-      image.src = largeurMobile ? illustration.mobile : illustration.desktop;
-      return image;
-    });
-    return () => imagesPrechargees.forEach((image) => {
-      image.onload = null;
-      image.onerror = null;
-    });
-  }, [scene.id, illustrations]);
-
-  const passerEcriture = () => {
-    if (texteEnCours) lecture.toutAfficher();
-    else if (epilogueEnCours) epilogue.toutAfficher();
+  }, [scene.id, surQuestion, fin?.id]);
+  const avancer = () => {
+    if (surQuestion) return;
+    if (!lecture.termine) lecture.toutAfficher();
+    else if (!auBout) setRang(rang + 1);
   };
+  /** Droit à la question, ou à la dernière réplique affichée en entier. */
+  const passer = () => {
+    if (questionPosee) setRang(etapes.length);
+    else if (auBout) lecture.toutAfficher();
+    else { setRang(etapes.length - 1); setToutAfficher(true); }
+  };
+  const [toutAfficher, setToutAfficher] = useState(false);
+  useEffect(() => {
+    if (!toutAfficher) return;
+    lecture.toutAfficher();
+    setToutAfficher(false);
+  }, [toutAfficher]);
 
   const gererClavier = (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       onFermer();
+      return;
+    }
+    if (['Enter', ' ', 'ArrowRight'].includes(event.key) && event.target.tagName !== 'BUTTON') {
+      event.preventDefault();
+      avancer();
       return;
     }
     if (event.key !== 'Tab') return;
@@ -232,134 +272,94 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       role="dialog"
       aria-modal="true"
       aria-labelledby={`rpg-conquete-lecture-titre-${scene.id}`}
-      aria-describedby={`rpg-conquete-lecture-texte-description-${scene.id}`}
       data-conquete-lecture
       data-fragment={scene.id}
       onKeyDown={gererClavier}
+      onClick={(event) => { if (!event.target.closest('button')) avancer(); }}
     >
-      {couchesImages.map((image) => (
-        <picture key={image.cle}>
-          {image.mobileSrc && <source media="(max-width: 899px)" srcSet={image.mobileSrc} data-conquete-mobile-source />}
-          <img
-            data-conquete-image-layer
-            data-conquete-image-layer-index={image.index + 1}
-            data-conquete-illustration={image.active ? '' : undefined}
-            data-illustration-index={image.active ? image.index + 1 : undefined}
-            data-illustration-count={image.active ? couchesImages.length : undefined}
-            data-conquete-desktop-src={image.mode === 'illustration' ? image.src : undefined}
-            data-conquete-mobile-src={image.mobileSrc ?? undefined}
-            className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${image.type}${image.active ? ' rpg-conquete-lecture__image--active' : ''}`}
-            src={image.src}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="async"
-            onError={() => {
-              if (image.mode === 'illustration' || image.mode === 'visuel') {
-                setModesImagesEnErreur((modes) => ({
+      {gardiensMontes.map((gardien) => (
+        <div key={gardien.etage.id} data-conquete-image-layer={gardien.etage.id}
+          className={`rpg-conquete-lecture__image${gardien === gardienVisible ? ' rpg-conquete-lecture__image--active' : ''}`}>
+          <RpgVisuelGardien tour={gardien.tour} etage={gardien.etage} />
+          {visuel.illustrations?.map((illustration, index) => {
+            const cleImage = `${scene.id}-${index}`;
+            const mode = modesImagesEnErreur[cleImage] ?? 'illustration';
+            const image = {
+              index,
+              mobileSrc: mode === 'illustration' ? illustration.mobile : null,
+              src: mode === 'illustration' ? illustration.desktop : mode === 'visuel' ? visuel.src : visuel.miniature,
+            };
+            return <picture key={cleImage}>
+              {image.mobileSrc && <source media="(max-width: 899px) and (orientation: portrait)" srcSet={image.mobileSrc} data-conquete-mobile-source />}
+              <img
+                className={`rpg-conquete-lecture__illustration${index === imageCourante ? ' rpg-conquete-lecture__illustration--active' : ''}`}
+                data-conquete-image-layer-index={index + 1}
+                data-conquete-illustration={index === imageCourante ? '' : undefined}
+                data-illustration-index={index === imageCourante ? index + 1 : undefined}
+                data-illustration-count={index === imageCourante ? visuel.illustrations.length : undefined}
+                data-conquete-desktop-src={mode === 'illustration' ? image.src : undefined}
+                data-conquete-mobile-src={image.mobileSrc ?? undefined}
+                src={image.src} alt="" aria-hidden="true" loading="eager" decoding="async" draggable="false"
+                onError={() => setModesImagesEnErreur((modes) => ({
                   ...modes,
-                  [image.cle]: image.mode === 'illustration' ? 'visuel' : 'miniature',
-                }));
-              }
-            }}
-          />
-        </picture>
+                  [cleImage]: mode === 'illustration' ? 'visuel' : 'miniature',
+                }))}
+              />
+            </picture>;
+          })}
+        </div>
       ))}
-      <span className="rpg-conquete-lecture__progression" style={{ '--lecture-avancee': `${percent}%` }} aria-hidden="true" />
+      <header className="rpg-conquete-lecture__entete">
+        <div>
+          <h1 id={`rpg-conquete-lecture-titre-${scene.id}`} ref={titreRef} tabIndex={-1}>{scene.titre}</h1>
+          <span>{scene.lieu}</span>
+        </div>
+        <button type="button" className="rpg-conquete-lecture__fermer" onClick={onFermer}
+          aria-label="Fermer l’histoire et revenir à la Conquête">×</button>
+      </header>
 
-      <div className="rpg-conquete-lecture__cadre">
-        <header className="rpg-conquete-lecture__entete">
-          <div className="rpg-conquete-lecture__marque">
-            <span>HISTOIRE DE CONQUÊTE</span>
-            <strong>{RPG_CONQUETE_RECIT_MONDE}</strong>
-          </div>
-          <div className="rpg-conquete-lecture__compteur" role="progressbar" aria-label="Progression de l’histoire"
-            aria-valuemin={0} aria-valuemax={total} aria-valuenow={index + 1}>
-            <strong>{String(index + 1).padStart(2, '0')}<span> / {String(total).padStart(2, '0')}</span></strong>
-            <i><b style={{ width: `${percent}%` }} /></i>
-          </div>
-          <button type="button" className="rpg-conquete-lecture__fermer" onClick={onFermer}
-            aria-label="Fermer l’histoire et revenir à la Conquête">×</button>
-        </header>
-
-        <main className="rpg-conquete-lecture__contenu">
-          <article className="rpg-conquete-lecture__panneau" data-typewriter={lecture.termine ? 'termine' : 'en-cours'}>
-            <div className="rpg-conquete-lecture__surtitre">
-              <span>TOUR {String(scene.chapitre).padStart(2, '0')} · {scene.moment === 'sommet' ? 'LE SOMMET' : 'DÉBUT'}</span>
-              <span>{scene.lieu}</span>
+      <div className="rpg-conquete-lecture__bande">
+        {surQuestion ? (
+          <section className="rpg-conquete-lecture__choix" role="group" aria-label={choix.question}>
+            <p className="rpg-conquete-lecture__question">{choix.question}</p>
+            <div>
+              {choix.options.map((option) => (
+                <button type="button" key={option.id} onClick={() => onChoisirFin(scene.id, option.id)}>
+                  <strong>{option.titre}</strong><span>{option.consequence}</span>
+                </button>
+              ))}
             </div>
-            <h1 id={`rpg-conquete-lecture-titre-${scene.id}`} ref={titreRef} tabIndex={-1}>{scene.titre}</h1>
-            <div className="rpg-conquete-lecture__texte"
-              data-conquete-texte data-caracteres-visibles={lecture.visibles} data-caracteres-total={texte.length} aria-hidden="true">
-              {texte.slice(0, lecture.visibles)}
-              {!lecture.termine && <span className="rpg-conquete-lecture__curseur" aria-hidden="true">▍</span>}
-            </div>
-            <p id={`rpg-conquete-lecture-texte-description-${scene.id}`} className="rpg-conquete-lecture__sr-only">{texte}</p>
-
-            {scene.choixFinal && lecture.termine && !dejaLue && !fin && (
-              <section className="rpg-conquete-lecture__choix" role="group" aria-label={scene.choixFinal.question}>
-                <h2>{scene.choixFinal.question}</h2>
-                <div>
-                  {scene.choixFinal.options.map((option) => (
-                    <button type="button" key={option.id} onClick={() => onChoisirFin(scene.id, option.id)}>
-                      <strong>{option.titre}</strong><span>{option.consequence}</span>
-                    </button>
-                  ))}
-                </div>
-                <small>Ce choix change seulement la fin. Il ne change ni les combats ni les récompenses.</small>
-              </section>
-            )}
-
-            {fin && lecture.termine && (
-              <section className="rpg-conquete-lecture__epilogue" data-fin-conquete={fin.id}>
-                <span>ÉPILOGUE · {fin.titre.toUpperCase()}</span>
-                <p data-conquete-epilogue data-caracteres-visibles={epilogue.visibles} data-caracteres-total={texteEpilogue.length} aria-hidden="true">
-                  {texteEpilogue.slice(0, epilogue.visibles)}
-                  {!epilogue.termine && <span className="rpg-conquete-lecture__curseur" aria-hidden="true">▍</span>}
-                </p>
-                <p className="rpg-conquete-lecture__sr-only">{texteEpilogue}</p>
-              </section>
-            )}
-          </article>
-        </main>
-
-        <footer className="rpg-conquete-lecture__pied">
-          <p>{texteEnCours ? 'Le texte s’affiche progressivement.' : epilogueEnCours ? 'Votre choix est enregistré.' : 'Lire l’histoire ne change pas les combats ni votre progression.'}</p>
-          <div className="rpg-conquete-lecture__actions">
-            {(texteEnCours || epilogueEnCours) && (
-              <button type="button" className="rpg-conquete-lecture__secondaire" data-conquete-passer-ecriture onClick={passerEcriture}>
-                {texteEnCours ? 'Afficher le texte complet' : 'Afficher l’épilogue complet'}
-              </button>
-            )}
-            {lecture.termine && !scene.choixFinal && !dejaLue && (
-              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder
-                onClick={() => { onLire(scene.id); onFermer(); }}>
-                Marquer comme lu <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && !scene.choixFinal && dejaLue && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Retourner à la Conquête <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && scene.choixFinal && dejaLue && fin && epilogue.termine && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Terminer l’histoire <span aria-hidden="true">→</span>
-              </button>
-            )}
-            {lecture.termine && scene.choixFinal && dejaLue && !fin && (
-              <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Retourner à la Conquête <span aria-hidden="true">→</span>
-              </button>
-            )}
+            <small>Ce choix est définitif.</small>
+          </section>
+        ) : (
+          <div key={rang} className="rpg-conquete-lecture__replique" data-fin-conquete={etape.epilogue ? fin.id : undefined}>
+            {etape.interlocuteur && <strong>{etape.interlocuteur}</strong>}
+            {/* Le texte à venir garde sa place : les lignes ne sautent pas pendant l'écriture. */}
+            <p data-conquete-texte data-caracteres-visibles={lecture.visibles} data-caracteres-total={etape.texte.length} aria-hidden="true">
+              {etape.texte.slice(0, lecture.visibles)}<span>{etape.texte.slice(lecture.visibles)}</span>
+            </p>
           </div>
-        </footer>
+        )}
+        <p className="rpg-conquete-lecture__sr-only" aria-live="polite">
+          {surQuestion ? '' : `${etape.interlocuteur ? `${etape.interlocuteur} : ` : ''}${etape.texte}`}
+        </p>
+        {!surQuestion && (
+          <footer className="rpg-conquete-lecture__actions">
+            {!finie && <button type="button" className="rpg-conquete-lecture__secondaire" data-conquete-passer-ecriture onClick={passer}>Passer</button>}
+            {finie ? (
+              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder={dejaLue ? undefined : ''}
+                onClick={() => { if (!dejaLue) onLire(scene.id); onFermer(); }}>Continuer</button>
+            ) : (
+              <button type="button" className="rpg-conquete-lecture__principal" data-conquete-suite onClick={avancer}>Suite</button>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   );
 }
 
-export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onLireScene, onPlaySfx = null, sauvegardeOk = true }) {
+export default function RpgConqueteRecit({ progression, tourOuverteId = null, choixDemande = 0, chroniqueMasquee = false, onFermerChronique = null, onLireScene, onChoisirTour = null, onPlaySfx = null, sauvegardeOk = true }) {
   const [ouverteId, setOuverteId] = useState(null);
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
@@ -381,9 +381,18 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
   const sceneOuverte = sceneConqueteParId(ouverteId);
   const sceneDejaLue = Boolean(sceneOuverte && scenesVues.has(sceneOuverte.id));
   const finChoisie = recit.choixFin;
-  const fin = sceneOuverte?.choixFinal?.options.find((option) => option.id === finChoisie) ?? null;
-  const visuelProchain = sceneDisponible ? visuelDeScene(sceneDisponible) : null;
-  const indexSceneOuverte = sceneOuverte ? RPG_CONQUETE_RECIT_SCENES.findIndex((scene) => scene.id === sceneOuverte.id) : -1;
+  const choixTours = recit.choixTours ?? {};
+  // Le sommet d'une tour à énigme pose sa propre question ; le dénouement garde la sienne.
+  const enqueteOuverte = sceneOuverte?.moment === 'sommet' ? enqueteDeTour(sceneOuverte.tourId) : null;
+  const choix = sceneOuverte?.choixFinal ?? enqueteOuverte?.choix ?? null;
+  const fin = sceneOuverte?.choixFinal?.options.find((option) => option.id === finChoisie)
+    ?? (enqueteOuverte ? optionDuChoixTour(sceneOuverte.tourId, choixTours[sceneOuverte.tourId]) : null);
+  const choisir = (sceneId, optionId) => {
+    if (sceneOuverte?.choixFinal) lire(sceneId, optionId);
+    else onChoisirTour?.(sceneOuverte.tourId, optionId);
+  };
+  const ouvrirChoixTour = (tourId, commande) => ouvrirScene(sceneDuSommet(tourId).id, commande);
+  const gardienProchain = sceneDisponible ? gardiensDesEtapes(sceneDisponible, [{}])[0] : null;
 
   useLayoutEffect(() => {
     const etaitOuverte = Boolean(ouvertePrecedenteRef.current);
@@ -419,19 +428,40 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
     }
     if (tourAutoOuverteRef.current === tourOuverteId) return;
     tourAutoOuverteRef.current = tourOuverteId;
-    if (sceneDisponible?.tourId !== tourOuverteId) return;
+    const sommet = sceneDuSommet(tourOuverteId);
+    const choixEnAttente = tourAttendChoix(tourOuverteId, progression) && !scenesVues.has(sommet.id);
+    const aJouer = prochaineSceneConquete(progression, tourOuverteId) ?? (choixEnAttente ? sommet : null);
+    if (!aJouer) return;
     const retour = chroniqueRef.current?.parentElement?.querySelector('.rpg-story__detail .rpg-story__back')
       ?? document.activeElement;
     focusRetourRef.current = retour;
-    setOuverteId(sceneDisponible.id);
+    setOuverteId(aJouer.id);
   }, [sceneDisponible, tourOuverteId]);
+
+  // La fiche d'un étage peut demander directement le choix de sa tour.
+  useEffect(() => {
+    if (choixDemande && tourOuverteId) ouvrirChoixTour(tourOuverteId);
+  }, [choixDemande]);
+
+  // Ouverte par-dessus les étages d'une tour, la chronique prend le focus et
+  // le rend à sa commande en se refermant.
+  const enFenetre = Boolean(onFermerChronique) && !chroniqueMasquee;
+  useEffect(() => {
+    if (!enFenetre) return undefined;
+    const commande = document.activeElement;
+    titreChroniqueRef.current?.focus?.();
+    return () => { if (commande?.isConnected) commande.focus?.(); };
+  }, [enFenetre]);
 
   return (
     <>
-      <section ref={chroniqueRef} className="rpg-conquete-chronique" aria-labelledby="rpg-conquete-chronique-titre"
+      <section ref={chroniqueRef} className={`rpg-conquete-chronique${enFenetre ? ' rpg-conquete-chronique--fenetre' : ''}`} aria-labelledby="rpg-conquete-chronique-titre"
         data-conquete-chronique hidden={chroniqueMasquee}
         aria-hidden={ouverteId || chroniqueMasquee ? 'true' : undefined}
-        inert={ouverteId || chroniqueMasquee ? true : undefined}>
+        inert={ouverteId || chroniqueMasquee ? true : undefined}
+        role={enFenetre ? 'dialog' : undefined} aria-modal={enFenetre ? 'true' : undefined}
+        onKeyDown={enFenetre ? (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onFermerChronique(); } } : undefined}>
+        {enFenetre && <button type="button" className="rpg-conquete-chronique__fermer" onClick={onFermerChronique}>← Retour aux étages</button>}
         <header className="rpg-conquete-chronique__entete">
           <div>
             <span className="rpg-conquete-chronique__surtitre">HISTOIRE DE CONQUÊTE · {RPG_CONQUETE_RECIT_MONDE.toUpperCase()}</span>
@@ -447,15 +477,15 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
         </header>
 
         <div className="rpg-conquete-chronique__prochain" data-scene-a-decouvrir={sceneDisponible?.id ?? undefined}>
-          {visuelProchain && <img className={`rpg-conquete-chronique__prochain-image rpg-conquete-chronique__prochain-image--${visuelProchain.type}`}
-            src={visuelProchain.illustrations?.[0] ?? visuelProchain.src} alt="" aria-hidden="true" loading="lazy" />}
+          {gardienProchain && <img className="rpg-conquete-chronique__prochain-image"
+            src={illustrationChargementEtage(gardienProchain.etage)} alt="" aria-hidden="true" loading="lazy" />}
           <div className="rpg-conquete-chronique__prochain-voile" aria-hidden="true" />
           <div className="rpg-conquete-chronique__prochain-contenu">
             <span className="rpg-conquete-chronique__repere">
               {resume.terminee ? 'CHOIX ENREGISTRÉ' : 'SCÈNE SUIVANTE'}
             </span>
             <strong>{resume.terminee ? 'Votre choix a été enregistré.' : sceneSuivante?.titre ?? 'Toutes les routes sont tracées'}</strong>
-            <small>{resume.terminee ? 'La progression et les duels restent rejouables.' : sceneDisponible ? `${sceneDisponible.lieu} · ${conditionDuProchainFragment(sceneDisponible)}` : conditionDuProchainFragment(sceneSuivante)}</small>
+            <small>{resume.terminee ? 'La progression et les duels restent rejouables.' : sceneDisponible ? `${sceneDisponible.lieu} · ${conditionDuProchainFragment(sceneDisponible, progression?.etagesVaincus)}` : conditionDuProchainFragment(sceneSuivante, progression?.etagesVaincus)}</small>
           </div>
           {sceneDisponible && <button type="button" className="rpg-conquete-chronique__bouton"
             onClick={(event) => ouvrirScene(sceneDisponible.id, event.currentTarget)}>
@@ -463,6 +493,8 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
           </button>}
           {!sceneDisponible && !resume.terminee && <span className="rpg-conquete-chronique__verrou" aria-label="Scène verrouillée">◌</span>}
         </div>
+
+        {tourOuverteId && <RpgEnigmeTour tourId={tourOuverteId} progression={progression} detail onChoisir={(event) => ouvrirChoixTour(tourOuverteId, event.currentTarget)} />}
 
         {!sauvegardeOk && <p className="rpg-conquete-chronique__alerte" role="status">
           La sauvegarde locale est indisponible : cette scène restera lisible ici, mais sa lecture ne sera peut-être pas conservée.
@@ -491,13 +523,13 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
         <LecteurFragmentConquete
           key={sceneOuverte.id}
           scene={sceneOuverte}
-          index={Math.max(0, indexSceneOuverte)}
-          total={RPG_CONQUETE_RECIT_SCENES.length}
           dejaLue={sceneDejaLue}
           fin={fin}
+          choix={choix}
+          choixTours={choixTours}
           onFermer={fermerScene}
           onLire={lire}
-          onChoisirFin={lire}
+          onChoisirFin={choisir}
           onPlaySfx={onPlaySfx}
         />,
         hotePortail,

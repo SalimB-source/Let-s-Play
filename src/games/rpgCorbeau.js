@@ -76,7 +76,6 @@ export const RPG_CORBEAU_CREATURES = [
   }),
   carte({
     id: 'valkyrie-des-neuf-nuits',
-    activation: { nom: 'Neige noire', cible: 'aucune', sortAssocie: 'neige-noire', prixPv: 3, couleur: ['neige', 'tenebres'], effet: { type: 'destruction-coutmax', coutMax: 3, cible: 'toutes-creatures', inclutAllies: true, gel: true } },
     name: 'Valkyrie des neuf nuits',
     cost: 5,
     atk: 3,
@@ -84,9 +83,10 @@ export const RPG_CORBEAU_CREATURES = [
     rarity: 'rare',
     envol: true,
     furie: 2,
-    arrivee: { type: 'exil', cible: 'creature', coutMax: 3 },
+    // Tout le camp adverse, sans limite de distance, de colonne ni de voie.
+    arrivee: { type: 'exil', cible: 'creature', coutMax: 3, adversaireSeulement: true, porteeGlobale: true },
     typeLine: 'Créature — Valkyrie viking',
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Furie 2. Quand elle arrive : ses corbeaux emportent une créature de coût 3 ou moins — elle est exilée, retirée de la partie.',
+    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Furie 2. Quand elle arrive : ses corbeaux emportent une créature adverse de coût 3 ou moins, sans limite de distance — elle est exilée, retirée de la partie.',
     flavor: 'Elle ne choisit plus les héros : elle choisit ceux que la balance oublie.',
   }),
 ];
@@ -119,7 +119,6 @@ export const RPG_CORBEAU_MAGIES = [
 export const RPG_CORBEAU_FIGURES = [
   carte({
     id: 'maitre-des-corbeaux',
-    activation: { nom: 'La Dernière Pesée', cible: 'aucune', sortAssocie: 'la-derniere-pesee', effet: { type: 'destruction-totale' } },
     name: 'LE MAÎTRE DES CORBEAUX',
     role: 'Celui qui voit dans la nuit',
     cost: 7,

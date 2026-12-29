@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById } from '../src/games/rpgCards.js';
 import * as e from '../src/games/rpgDuel.js';
 import * as m from '../src/games/rpgMobaLocal.js';
 import { mobaVoie } from '../src/games/rpgMoba.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 
 function partie(mode, cote) {
   const d = (mode === 'conquete' ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: mode === 'pvp', joueurCouleurs: ['eau', 'neige'], sorcierCouleurs: ['eau', 'neige'], rng: () => .99 });
@@ -25,15 +23,6 @@ function poser(d, mode, cote, id, slot = 0) {
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) {
   const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-  test(`${mode} ${cote} : Archère — coût 3 payé puis 1 or gagné, sans gain adverse ni répétition`, () => {
-    const d = partie(mode, cote);
-    const r = poser(d, mode, cote, 'archere-des-remparts-d-ocre');
-    assert.equal(d[cote].or, 48);
-    assert.equal(d[adv].or, 50);
-    assert.equal(e.rpgChanceBlocage(r.entite), 0);
-    e.rpgPeutAttaquer(r.entite); e.rpgPeutAttaquer(r.entite);
-    assert.equal(d[cote].or, 48, 'pas de nouveau gain en consultant la carte');
-  });
   test(`${mode} ${cote} : Archère — il faut disposer des 3 ors avant le gain d’arrivée`, () => {
     const d = partie(mode, cote); d[cote].or = 2; d[cote].main = ['archere-des-remparts-d-ocre'];
     const r = mode === 'conquete' ? m.rpgMobaJouerCreature(d, cote, 'archere-des-remparts-d-ocre', 'left', 0) : mode === 'pvp'
@@ -56,7 +45,6 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
       assert.equal(mobaVoie(d.moba, 'left').hp[adv], 20);
       assert.ok(r.healingEvents.some(evt => evt.side === cote && evt.laneId === 'left' && evt.healing === 2));
     } else assert.equal(d[cote].pv, 18);
-    assert.equal(e.rpgChanceBlocage(r.entite), 0);
   });
   test(`${mode} ${cote} : la Vigie voit les infiltrés et peut attaquer les tireurs`, () => {
     const d = partie(mode, cote);
@@ -68,35 +56,8 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     assert.equal(a.clairvoyance, true);
     assert.equal(Boolean(a.defenseur), false);
     assert.ok(choix().cibles.includes(c.id), 'la mêlée infiltrée est visible grâce à Clairvoyance');
-    assert.equal(choix().directe, false);
+    assert.equal(choix().directe, true);
     c.distance = true;
     assert.ok(choix().cibles.includes(c.id), 'sans Défenseur, la Vigie peut attaquer une créature À distance');
-    assert.equal(e.rpgChanceBlocage(a), 0);
   });
 }
-
-for (const cote of ['joueur', 'sorcier']) test(`Conquête ${cote} : le soin du Harponneur reprend après une réponse et une sérialisation`, () => {
-  const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-  let d = partie('conquete', adv);
-  const contre = poser(d, 'conquete', adv, 'vipere-de-verre').entite;
-  Object.assign(contre, { malInvocation: false, ready: true, tourPose: 0 });
-  assert.ok(e.rpgPreparerContre(d, adv, contre.id).ok);
-  mobaVoie(d.moba, 'left').hp[cote] = 6;
-  poser(d, 'conquete', cote, 'harponneur-des-digues');
-  assert.ok(d.effetCreatureEnAttente);
-  assert.equal(mobaVoie(d.moba, 'left').hp[cote], 6, 'le soin attend le passage');
-  d = JSON.parse(JSON.stringify(d));
-  const r = m.rpgMobaPasserEffetCreature(d, adv);
-  assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(mobaVoie(d.moba, 'left').hp[cote], 8);
-  assert.equal(d[cote].pv, 25);
-  assert.ok(r.healingEvents.some(evt => evt.side === cote && evt.laneId === 'left' && evt.healing === 2));
-  assert.equal(d.effetCreatureEnAttente, null);
-});
-
-test('les aperçus précisent les petits effets et adaptent le soin à la voie', () => {
-  assert.deepEqual(cardById('archere-des-remparts-d-ocre').arrivee, { type: 'gain-or', amount: 1 });
-  assert.equal(cardById('vigie-des-glaces').clairvoyance, true);
-  assert.match(rpgMobaCartePourApercu(cardById('harponneur-des-digues')).text, /votre voie récupère 2 PV/);
-  assert.match(cardById('harponneur-des-digues').text, /vous récupérez 2 PV/);
-});

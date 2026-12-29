@@ -4,11 +4,11 @@ import { cardColors } from './rpgCards.js';
 const AMBIANCES = {
   'table-des-heures': 'braise', 'erg-du-sahara': 'sable', 'caravane-de-gourara': 'sable',
   'place-du-souk': 'sable', 'village-viking': 'neige', 'champ-de-bataille-viking': 'neige',
-  'ruines-de-tipaza': 'eau', 'cour-de-l-empereur': 'petales', 'necropole-des-dalles': 'sable',
+  'ruines-de-tipaza': 'eau', 'cour-de-l-empereur': 'petales', 'plaines-de-yotei': 'sable', 'necropole-des-dalles': 'sable',
   'palais-du-pharaon': 'braise', 'navire-pirate': 'eau', 'cercle-des-corbeaux': 'neige',
   'sablier-renverse': 'sable', 'fosse-de-l-oubliee': 'brume', 'cimetiere-des-noms-effaces': 'brume',
   'cour-du-fleau': 'brume', 'desert-de-verre': 'sable', 'abysses-phosphorescentes': 'eau',
-  'iles-celestes': 'neige', 'trois-voies': 'petales', 'port-des-corsaires': 'eau',
+  'galaxie-des-heures': 'brume', 'iles-celestes': 'neige', 'trois-voies': 'petales', 'port-des-corsaires': 'eau',
   'erg-des-ksour': 'sable', 'lac-gele-viking': 'neige', 'temple-du-nil-egyptien': 'sable',
 };
 

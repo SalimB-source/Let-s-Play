@@ -6,6 +6,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgPeutActiverCapacite, rpgActiverEff
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaPlacementCoherent, rpgMobaLimiteCarte } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('maitre-du-marteau');
 const ID='chien-du-guet';
 function partie(moba=false,side='joueur') {
  const deck=Array(30).fill(ID);

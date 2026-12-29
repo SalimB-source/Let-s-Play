@@ -180,7 +180,7 @@
   gap: 8px;
   max-width: 100%;
   padding: 5px 12px 5px 11px;
-  font: 600 10px var(--mono);
+  font: 600 12px var(--mono);
   letter-spacing: .22em;
   text-transform: uppercase;
   color: #67e8f9;
@@ -494,7 +494,7 @@
   border: 1px solid rgba(255, 214, 25, .5);
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   color: #ffd619;
-  font: 500 11px/1.45 var(--body);
+  font: 500 12px/1.45 var(--body);
   text-align: center;
 }
 
@@ -615,7 +615,7 @@
   background: rgba(4, 5, 14, .78);
   border: 1px solid rgba(34, 211, 238, .35);
   color: #67e8f9;
-  font: 600 9px var(--mono);
+  font: 600 12px var(--mono);
   letter-spacing: .16em;
   text-transform: uppercase;
   clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);

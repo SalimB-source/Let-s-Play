@@ -50,6 +50,8 @@ test('la réponse reprend la case des actions et ajuste la spirale sur ordinateu
 
 test('spirale distincte de la carte, activation explicite et pile repliée', async () => {
   await contexte(async ({ server, root }) => {
+    // Mécaniques vérifiées avec les effets que ces créatures portaient.
+    (await server.ssrLoadModule('/tests/fixtures/effetsRetires.js')).rendreEffetsRetires('vipere-de-verre');
     const { default: Reponses } = await server.ssrLoadModule('/src/games/RpgReponsesSurPlateau.jsx');
     const a = { id: 'a', carteId: 'garde-du-voile', name: 'Garde du voile' };
     const b = { ...a, id: 'b' }; let active = [], ouvert = 0, carte = 0;
@@ -93,7 +95,9 @@ test('PvP : le clic sur la spirale envoie une intention de réponse à l’arbit
     const intentions = [];
     const pvp = { vue: rpgPvpVue(d, 'joueur'), seq: 1, code: 'TEST', onIntention: async (i) => { intentions.push(i); const result = rpgPvpAppliquer(d, 'joueur', i); assert.ok(result.ok, JSON.stringify(result)); return { etat: rpgPvpVue(d, 'joueur'), seq: 2 }; }, onQuitter() {} };
     await act(async () => root.render(React.createElement(Page, { pvp })));
-    assert.ok(document.querySelector('.rpg-annonce-sort'), 'l’annonce s’ouvre même avec un contre préparé');
+    assert.equal(document.querySelector('.rpg-annonce-sort'), null, 'la carte annoncée ne s’ouvre pas en grand');
+    await act(async () => document.querySelector('.rpg-annonce-sort__compact-preview').click());
+    assert.ok(document.querySelector('.rpg-annonce-sort'), 'l’aperçu s’ouvre à la demande, même avec un contre préparé');
     assert.ok([...document.querySelectorAll('.rpg-annonce-sort__respond')].some(b => b.textContent.includes('Contrer avec')));
     assert.ok(document.querySelector('.rpg-annonce-sort__pass'));
     await act(async () => [...document.querySelectorAll('.rpg-annonce-sort__respond')].find(b => b.textContent.includes('Répondre')).click());
@@ -122,10 +126,10 @@ test('Conquête : une réponse légale est activable sur la créature dans les d
       const props = { initialiser: () => {
         duel = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), rng: () => .5 });
         rpgMulligan(duel, 'joueur', []); rpgMulligan(duel, 'sorcier', []); rpgDemarrerManaEssai(duel);
-        duel.numeroTour = 10; // La Vipère doit avoir atteint son tour de disponibilité.
+        duel.numeroTour = 10; // La Sentinelle doit avoir atteint son tour de disponibilité.
         duel.joueur.or = 20;
-        duel.joueur.main = ['vipere-de-verre'];
-        e = rpgMobaJouerCreature(duel, 'joueur', 'vipere-de-verre', 'left', 0).entite;
+        duel.joueur.main = ['sentinelle-du-brasier'];
+        e = rpgMobaJouerCreature(duel, 'joueur', 'sentinelle-du-brasier', 'left', 0).entite;
         assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false;
         duel.premierTour = false; duel.tour = 'sorcier';
         duel.fenetreReponse = true;
@@ -143,7 +147,7 @@ test('Conquête : une réponse légale est activable sur la créature dans les d
   });
 });
 
-test('Conquête : une annonce adverse laisse le plateau disponible et son aperçu reste rouvrable', async () => {
+test('Conquête : le contre en jeu se déclenche seul sur une créature adverse, sans demande', async () => {
   await contexte(async ({ server, root }) => {
     const { default: Board } = await server.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
     const { rpgMobaNouveauDuel, rpgMobaJouerCreature } = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
@@ -159,21 +163,10 @@ test('Conquête : une annonce adverse laisse le plateau disponible et son aperç
     rpgFinDeTour(duel); e.malInvocation = false; e.ready = true; e.attaquee = false;
     duel.sorcier.main = ['chien-du-guet']; duel.joueur.main = ['ecueil'];
     await render();
-    for (let i = 0; i < 12 && !duel.mobaCreatureEnAttente; i++) await act(async () => new Promise(resolve => setTimeout(resolve, 250)));
-    assert.ok(duel.mobaCreatureEnAttente);
-    assert.ok(document.querySelector('.moba__card-announcement'), 'l’annonce s’ouvre avec le contre préparé');
-    assert.ok([...document.querySelectorAll('.moba__card-announcement button')].some(b => b.textContent.includes('Contrer avec')));
-    assert.ok(document.querySelector('.moba__card-announcement .rpg-annonce-sort__pass'));
-    await act(async () => [...document.querySelectorAll('.moba__card-announcement button')].find(b => b.textContent.includes('Répondre')).click());
-    assert.equal(document.querySelector('.moba__card-announcement'), null);
-    assert.ok(document.querySelector(`[data-reponse-entite="${e.id}"]`));
-    const voir = [...document.querySelectorAll('.moba__controls button')].find(b => b.textContent.includes('Voir l’annonce'));
-    assert.ok(voir); await act(async () => voir.click());
-    assert.ok(document.querySelector('.moba__card-announcement'));
-    const repondre = [...document.querySelectorAll('.moba__card-announcement button')].find(b => b.textContent.includes('Répondre'));
-    await act(async () => repondre.click());
-    const icone = document.querySelector(`[data-reponse-entite="${e.id}"]`); assert.ok(icone);
-    await act(async () => icone.click());
+    for (let i = 0; i < 12 && !e.activationUtiliseeMatch; i++) {
+      await act(async () => new Promise(resolve => setTimeout(resolve, 250)));
+      assert.equal(document.querySelector('.moba__card-announcement'), null);
+    }
     assert.equal(duel.mobaCreatureEnAttente, null); assert.equal(e.activationUtiliseeMatch, true);
   });
 });

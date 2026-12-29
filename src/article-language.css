@@ -13,7 +13,7 @@
 .article-lang-icon{flex:none;display:inline-flex;margin-top:2px;color:var(--cyan)}
 .article-lang-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .article-lang-text strong{
-  font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);
+  font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);
 }
 .article-lang-text span{font-size:13.5px;line-height:1.5;color:var(--muted)}
 .article-lang-action{
@@ -21,7 +21,7 @@
   border:1px solid var(--line-strong);border-radius:999px;
   background:transparent;color:var(--muted);
   padding:6px 11px;cursor:pointer;
-  font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;
   transition:border-color .2s,color .2s,background .2s;
 }
 .article-lang-action:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.08)}

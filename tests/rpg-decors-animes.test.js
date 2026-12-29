@@ -21,50 +21,70 @@ function tailleJpeg(data) {
 test('les dix-sept illustrations renouvelées sont exportées en 4K, légères et sans anciennes plaques 3D', () => {
   for (const id of REFAITS) {
     const p = plateauParId(id);
-    assert.equal(p.fichier, `plateau-${id}-4k-${id === 'village-viking' ? 'v3' : 'v2'}.jpg`);
+    assert.equal(p.fichier, `plateau-${id}-4k-${{ 'table-des-heures': 'v3', 'village-viking': 'v4', 'erg-du-sahara': 'v3', 'caravane-de-gourara': 'v3', 'fosse-de-l-oubliee': 'v3', 'cimetiere-des-noms-effaces': 'v3', 'cour-du-fleau': 'v3', 'cercle-des-corbeaux': 'v3', 'champ-de-bataille-viking': 'v3', 'navire-pirate': 'v3', 'ruines-de-tipaza': 'v4', 'abysses-phosphorescentes': 'v3', 'iles-celestes': 'v3', 'desert-de-verre': 'v3', 'place-du-souk': 'v3', 'sablier-renverse': 'v3' }[id] ?? 'v2'}.jpg`);
     const data = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
     assert.deepEqual(tailleJpeg(data), [3840, 2560], id);
     assert.ok(data.length < 2_500_000, `${id} : JPEG sous 2,5 Mo`);
-    assert.match(vignettePlateau(id), /profil-plateaux-8/);
+    assert.match(vignettePlateau(id), /profil-plateaux-24/);
     const thumb = readFileSync(new URL(`../public/profil/plateaux/${id}.webp`, import.meta.url));
     assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);
     assert.deepEqual(tableSceneTheme(id).objets, [], `${id} : pas de doublon d’accessoires`);
   }
   assert.equal(RPG_PLATEAUX.filter(p => /-4k-v[23]\.jpg$/.test(p.fichier)).length, 17);
-  assert.equal(plateauParId('cour-de-l-empereur').fichier, 'plateau-cour-de-l-empereur-v3.jpg');
-  assert.equal(plateauParId('necropole-des-dalles').fichier, 'plateau-necropole-des-dalles-v2.jpg');
+  assert.equal(plateauParId('cour-de-l-empereur').fichier, 'plateau-cour-de-l-empereur-4k-v4.jpg');
+  assert.equal(plateauParId('necropole-des-dalles').fichier, 'plateau-necropole-des-dalles-v3.jpg');
 });
 
 test('le village corrigé garde son cadrage de dessus et ses effets hors des rangées de créatures', () => {
   const village = plateauParId('village-viking');
   assert.match(village.resume, /90°.*orthographique/);
-  assert.match(village.resume, /vaste place rectangulaire/);
-  assert.equal(village.fichier, 'plateau-village-viking-4k-v3.jpg');
+  assert.match(village.resume, /vaste place ronde/);
+  assert.equal(village.fichier, 'plateau-village-viking-4k-v4.jpg');
   assert.equal(tableSceneTheme(village.id).paintZoom, 1, 'pas de zoom WebGL qui mange la place');
-  assert.deepEqual(RPG_DECORS_ANIMES[village.id].foyers, [[1069, 641], [1008, 716]]);
-  for (const [x, y] of RPG_DECORS_ANIMES[village.id].foyers) {
-    assert.ok(x > 984 || y > 600, 'foyers hors du rectangle central de la formation');
+  const { village: zones } = RPG_DECORS_ANIMES[village.id];
+  for (const [x] of [...zones.foyers, ...zones.braseros, ...zones.glacons]) {
+    assert.ok(x < 360 || x > 840, 'feux, fumée et glaçons hors du rectangle central de la formation');
   }
 });
 
-test('chaque autre plateau reçoit une animation appropriée, sans doubler le Japon et le Nil', () => {
-  assert.deepEqual(Object.keys(RPG_DECORS_ANIMES).sort(), RPG_PLATEAUX.filter(p => !['cour-de-l-empereur', 'necropole-des-dalles'].includes(p.id)).map(p => p.id).sort());
+test('chaque autre plateau reçoit une animation appropriée, sans doubler le Nil', () => {
+  assert.deepEqual(Object.keys(RPG_DECORS_ANIMES).sort(), RPG_PLATEAUX.filter(p => p.id !== 'necropole-des-dalles').map(p => p.id).sort());
   assert.equal(RPG_DECORS_ANIMES['champ-de-bataille-viking'].foyers, undefined, 'pas de flamme sur la lice');
-  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].soleil, true, 'lumière solaire animée sur Tipaza');
-  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].eau, undefined, 'aucun bandeau d’eau animé ne recouvre le bas du plateau');
+  assert.deepEqual(RPG_DECORS_ANIMES['palais-du-pharaon'].foyers, [[228, 393], [976, 396]], 'les flammes suivent les braseros de la nouvelle peinture');
+  assert.equal(RPG_DECORS_ANIMES['palais-du-pharaon'].eau.length, 2, 'deux canaux latéraux autour de la zone de jeu');
+  assert.equal(RPG_DECORS_ANIMES['palais-du-pharaon'].peintureAnimee, true);
   assert.equal(RPG_DECORS_ANIMES['cercle-des-corbeaux'].foyers, undefined, 'son brasero reste éteint');
   const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
-  assert.match(decorCss, /rpg-decor-anime--soleil::before/);
   assert.match(decorCss, /\.rpg-decor-anime\s*\{[\s\S]*?z-index:\s*0;/, 'calque visible au-dessus du fond du plateau');
-  assert.match(decorCss, /rpg-decor-anime--soleil::before,[\s\S]*?z-index:\s*1;/, 'rayons au-dessus de la peinture');
-  assert.match(decorCss, /rpg-decor-anime--soleil::after/);
-  assert.match(decorCss, /rpg-tipaza-soleil 100s linear infinite/);
-  assert.match(decorCss, /rpg-tipaza-ombres 100s linear infinite/);
+  assert.match(decorCss, /rpg-pharaon-reflets 7s linear infinite/);
+  assert.match(decorCss, /rpg-pharaon-courant 11s linear infinite/);
   for (const [id, decor] of Object.entries(RPG_DECORS_ANIMES)) {
-    for (const [x, y, w, h] of decor.eau ?? []) {
-      assert.ok(x >= 0 && y >= 0 && x + w <= 1200 && y + h <= 800, id);
-      assert.ok(y + h <= 80 || y >= 720, 'ne jamais déformer le centre ni le pont');
+    if (decor.mers) continue; // Contours latéraux, vérifiés à part.
+    if (id === 'palais-du-pharaon') {
+      assert.equal(decor.eau.length, 2);
+      assert.ok(decor.eau.every(path => path.startsWith('M') && path.includes('Q')));
+    } else {
+      for (const [x, y, w, h] of decor.eau ?? []) {
+        assert.ok(x >= 0 && y >= 0 && x + w <= 1200 && y + h <= 800, id);
+        assert.ok(y + h <= 80 || y >= 720, 'ne jamais déformer le centre ni le pont');
+      }
+    }
+  }
+});
+
+test('le navire pirate et Tipaza animent la mer des deux côtés, sans toucher au terrain', () => {
+  for (const [id, feux, bord] of [['navire-pirate', 6, 370], ['ruines-de-tipaza', 4, 370]]) {
+    const decor = RPG_DECORS_ANIMES[id];
+    assert.equal(decor.mers.length, 2, id);
+    for (const { contour, zone } of decor.mers) {
+      assert.match(contour, /^M[\d .MHVLQZ]+Z$/, `${id} : un vrai tracé SVG, sinon la mer reste figée`);
+      assert.ok(zone.x + zone.width <= 215 || zone.x >= 985, `${id} : la mer reste hors du terrain`);
+      assert.equal(zone.height, 800, `${id} : elle longe tout le plateau`);
+    }
+    assert.equal(decor.feux.length, feux, id);
+    for (const [x] of [...decor.feux, ...(decor.eclats ?? []), ...(decor.flammes ?? [])]) {
+      assert.ok(x < bord || x > 1200 - bord, `${id} : le centre reste libre pour les cartes`);
     }
   }
 });
@@ -80,7 +100,7 @@ test('les calques sont décoratifs, découpés par territoire et leurs identifia
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement('div', null,
       ...Object.keys(RPG_DECORS_ANIMES).flatMap(plateau => ['joueur', 'adverse'].map(cote => React.createElement(Decor, { key: plateau + cote, plateau, cote }))))));
-    assert.equal(document.querySelectorAll('[data-decor-anime]').length, 34);
+    assert.equal(document.querySelectorAll('[data-decor-anime]').length, 40);
     const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const e of document.querySelectorAll('[data-decor-anime]')) {
@@ -94,7 +114,7 @@ test('les calques sont décoratifs, découpés par territoire et leurs identifia
       }
     }
     await act(async () => root.render(React.createElement('div', null,
-      ...['inconnu', 'cour-de-l-empereur', 'necropole-des-dalles'].map(plateau => React.createElement(Decor, { plateau, key: plateau })))));
+      ...['inconnu', 'necropole-des-dalles'].map(plateau => React.createElement(Decor, { plateau, key: plateau })))));
     assert.equal(document.querySelectorAll('[data-decor-anime]').length, 0);
   } finally {
     if (root) await act(async () => root.unmount());

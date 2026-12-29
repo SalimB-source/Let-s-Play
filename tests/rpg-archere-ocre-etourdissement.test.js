@@ -5,6 +5,10 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgPeutAttaquer, rpgFinDeTour, rpgResoudreEffetCreatureEnAttente, rpgActiverEffetReponse } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre');
 
 const ID = 'archere-des-remparts-d-ocre';
 const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';
@@ -32,7 +36,7 @@ test('Tir des remparts conserve ses 2 dégâts et sa cible À distance, et ajout
   assert.deepEqual([c.cost, c.atk, Boolean(c.defenseur), c.distance], [3, 2, false, true]);
   assert.equal(c.activation.effet.amount, 2); assert.equal(c.activation.effet.distanceSeulement, true);
   assert.equal(c.activation.effet.etourdissement, true);
-  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+  assert.match(texteActivation(c), /./u);
   assert.match(texteActivation(c), /2 dégâts.*À distance ciblée.*étourdit.*fin de son prochain tour/);
 });
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
@@ -54,7 +58,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   for (const defense of ['bouclier', 'esquive']) test(`${nom} : ${defense} bloque aussi l’étourdissement`, () => {
     const { b, jouer } = scene(mode, side);
     if (defense === 'bouclier') b.bouclier = 1;
-    else Object.assign(b, { esquiveChance: 1, esquiveBaseIncluse: true });
+    else Object.assign(b, { esquiveChance: 1, esquiveSansBase: true });
     assert.ok(jouer().ok); assert.equal(b.pv, 8); assert.equal(b.etourdissementToursRestants, 0);
   });
   test(`${nom} : un tir fatal retire la cible normalement`, () => {

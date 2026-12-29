@@ -27,8 +27,6 @@ export async function verifierDecksAscensionBrowser(browser, port, dossier) {
         assert.equal(await page.locator('.rpg-deck-detail [data-card-id]').count(), new Set(theme.cardIds).size);
         assert.equal(await page.locator(`.rpg-deck-detail [data-card-id="${ascensionId}"]`).count(), 0, 'Ascension hors du paquet');
         await page.locator('.rpg-deck-detail__play').click();
-        await page.locator('.rpg-mulligan__valider').click();
-        if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
       } else {
         const boite = page.locator('.moba__booster').filter({ hasText: theme.name });
         await boite.click(); assert.equal(await boite.getAttribute('aria-pressed'), 'true');

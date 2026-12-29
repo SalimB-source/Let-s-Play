@@ -9,6 +9,8 @@
  *   boucle synthétisée par tour pour doubler ou remplacer la piste du plateau.
  */
 
+import { gainMusique } from './rpgNiveauxSons.js';
+
 const RPG_PUBLIC_BASE = import.meta.env?.BASE_URL ?? '/';
 const RPG_AUDIO_BASE = `${RPG_PUBLIC_BASE}audio/`;
 
@@ -26,17 +28,19 @@ const RPG_JAPANESE_MUSIC_FILES = Object.freeze([
 ]);
 
 export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
-  // Ambiance spatiale : réemploi de la piste atmosphérique locale, sans téléchargement.
-  'galaxie-des-heures': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
+  // « Celestial Horizon » (DoubleShark), pour les six étages de la Tour des Souverains.
+  'galaxie-des-heures': `${RPG_AUDIO_BASE}celestial-horizon.mp3`,
   'table-des-heures': `${RPG_PUBLIC_BASE}Acoustic Guitar Solo (Cover).mp3`,
-  'erg-du-sahara': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
-  'caravane-de-gourara': `${RPG_AUDIO_BASE}arabian-travel.mp3`,
-  // Le Souk partage la musique des pistes caravanières ; le lecteur de
-  // conquête garde la même piste en passant de l'un à l'autre.
-  'place-du-souk': `${RPG_AUDIO_BASE}arabian-travel.mp3`,
+  // « Clash of Sands » (DoubleShark).
+  'erg-du-sahara': `${RPG_AUDIO_BASE}clash-of-sands.mp3`,
+  // La Caravane et le Souk partagent « Sands of Fate » (DoubleShark) ; le
+  // lecteur de conquête garde la piste en passant de l'une à l'autre.
+  'caravane-de-gourara': `${RPG_AUDIO_BASE}sands-of-fate.mp3`,
+  'place-du-souk': `${RPG_AUDIO_BASE}sands-of-fate.mp3`,
   'ruines-de-tipaza': `${RPG_PUBLIC_BASE}les ruines de tipaza.mp3`,
   'navire-pirate': `${RPG_AUDIO_BASE}stepanbel_pirates_main-01.mp3`,
-  'abysses-phosphorescentes': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
+  // « Coral Sanctuary » (DoubleShark).
+  'abysses-phosphorescentes': `${RPG_AUDIO_BASE}coral-sanctuary.mp3`,
   'desert-de-verre': `${RPG_AUDIO_BASE}arabian-travel.mp3`,
   // Le Village Viking et son double, les Îles Célestes, partagent trois pistes :
   // les deux prises vikings et la piste complète. Le lecteur en choisit une au
@@ -47,6 +51,8 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   'champ-de-bataille-viking': `${RPG_PUBLIC_BASE}Last Valkyrie song.mp3`,
   // La Cour alterne le thème Bushido existant et la nouvelle piste des cerisiers.
   'cour-de-l-empereur': RPG_JAPANESE_MUSIC_FILES,
+  // « Blades of Destiny », la piste des Plaines de Yōtei.
+  'plaines-de-yotei': `${RPG_AUDIO_BASE}blades-of-destiny.mp3`,
   'iles-celestes': RPG_SNOW_MUSIC_FILES,
   // La Nécropole des dalles, plateau égyptien de la Balance des Heures.
   'necropole-des-dalles': `${RPG_PUBLIC_BASE}Egypt.mp3`,
@@ -77,7 +83,6 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
 });
 export const RPG_PLATEAUX_MUSICAUX = Object.freeze(new Set(Object.keys(RPG_PLATEAU_MUSIC_FILES)));
 
-const BASE_PLATEAU_VOLUME = 0.16;
 const RPG_SOUND_STORAGE_KEY = 'letsplay_sablier_sound_v1';
 const RPG_MUSIC_VOLUME_STORAGE_KEY = 'letsplay_sablier_music_volume_v1';
 
@@ -151,7 +156,7 @@ export class RpgMainThemeMusic {
 
   effectiveVolume() {
     if (this.muted || this.volume <= 0) return 0;
-    return Math.max(0, Math.min(1, BASE_PLATEAU_VOLUME * this.volume));
+    return Math.max(0, Math.min(1, gainMusique(this.musicFile) * this.volume));
   }
 
   armGestureUnlock() {
@@ -303,7 +308,7 @@ export class RpgPlateauMusic {
 
   effectiveVolume() {
     if (this.muted || this.volume <= 0) return 0;
-    return Math.max(0, Math.min(1, BASE_PLATEAU_VOLUME * this.volume));
+    return Math.max(0, Math.min(1, gainMusique(this.musicFile) * this.volume));
   }
 
   /**

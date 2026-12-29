@@ -118,27 +118,6 @@
   width: 30px;
   font-size: 18px;
 }
-.rpg-card-guide__cost {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid rgba(255, 244, 215, .75);
-  border-radius: 50%;
-  background: rgba(11, 13, 17, .85);
-  color: #fff4d7;
-  font: 800 12px/1 var(--mono, monospace);
-  box-shadow: 0 2px 9px rgba(0, 0, 0, .45);
-}
-.rpg-card-guide__cost--hybride {
-  background: var(--rpg-hybrid-cost-bg);
-  text-shadow: 0 1px 2px #000, 0 0 3px #000;
-}
 .rpg-card-guide__details { padding: 10px 11px 12px; }
 .rpg-card-guide__element {
   display: block;

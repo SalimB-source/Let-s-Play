@@ -49,7 +49,7 @@ function Demo() {
       </div>
       <div className="commandes">
         <button type="button" onClick={rejouer}>Rejouer l’éclatement</button>
-        <span className="compteur">{NOMBRE_ECLATS} morceaux · ~1,5 s · mouvement réduit respecté</span>
+        <span className="compteur">{NOMBRE_ECLATS} éclats qui brûlent · ~2,2 s · mouvement réduit respecté</span>
       </div>
     </>
   );

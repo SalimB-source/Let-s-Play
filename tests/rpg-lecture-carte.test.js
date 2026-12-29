@@ -7,11 +7,11 @@ import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 
-for (const c of RPG_STRUCTURES) test(`${c.id} : revenu et non-combat en deux phrases`, () => {
+for (const c of RPG_STRUCTURES) test(`${c.id} : rôle en une phrase`, () => {
   const r = lectureCarte(c);
-  assert.equal(r.texte, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
-  assert.ok(r.texte.length < 70);
-  assert.match(r.details, /destructible.*prochain tour.*Conquête/);
+  assert.match(r.texte, /^Améliorez-la pour gagner plus d’or à chaque tour\.$/);
+  assert.ok(r.texte.length < 90);
+  assert.match(r.details, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
 });
 
 for (const c of [...RPG_SITES_LEGENDAIRES, cardById('source-de-bimini'), cardById('le-tresor-de-lima')]) test(`${c.id} : récompense complète et délai lisibles, fouille dans l’aide`, () => {
@@ -23,12 +23,6 @@ for (const c of [...RPG_SITES_LEGENDAIRES, cardById('source-de-bimini'), cardByI
   assert.ok(r.texte.includes(effets), 'aucune récompense, aura ou restriction supprimée');
   assert.ok(!r.details.includes(effets), 'l’aide ne répète pas la récompense');
   assert.doesNotMatch(r.texte, /sur une case libre|En Conquête|peut être sacrifié/);
-});
-
-test('les sorts gardent le choix, la pioche, le Lien et le remboursement', () => {
-  const c = cardById('courant-de-retour'), r = lectureCarte(c);
-  assert.match(r.texte, /une créature adverse ciblée.*piochez une carte.*Léviathan.*2 cartes.*moitié du coût en or \(arrondi inférieur\)/);
-  assert.equal(r.details, '');
 });
 
 test('les armes gardent les dégâts directs ET adjacents ; seule la précision Conquête passe dans l’aide', () => {

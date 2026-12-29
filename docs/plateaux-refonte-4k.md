@@ -8,25 +8,28 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 
 | Plateau | Fichier et animation |
 | --- | --- |
-| Table des Heures | `plateau-table-des-heures-4k-v2.jpg` — flammes et halos aux quatre bougies |
-| Erg du Sahara | `plateau-erg-du-sahara-4k-v2.jpg` — grains et filets de sable |
-| Caravane de Gourara | `plateau-caravane-de-gourara-4k-v2.jpg` — grains et filets de sable |
-| Place du Souk | `plateau-place-du-souk-4k-v2.jpg` — poussière dorée |
-| Village Viking | `plateau-village-viking-4k-v3.jpg` — neige et deux petits braseros |
-| Champ de bataille viking | `plateau-champ-de-bataille-viking-4k-v2.jpg` — neige, plumes et braises existantes, sans flammes |
-| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v3.webp` — dalles romaines, pavage 3D fin et mer en bordure |
-| Palais du Pharaon | `plateau-palais-du-pharaon-4k-v2.jpg` — flammes des deux braseros |
-| Navire Pirate | `plateau-navire-pirate-4k-v2.jpg` — eau en haut et en bas, pont fixe |
-| Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
-| Sablier renversé | `plateau-sablier-renverse-4k-v2.jpg` — sable magique périphérique |
-| Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v2.jpg` — brume violette, centre dallé sans ouverture |
-| Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v2.jpg` — brume périphérique |
-| Cour du Fléau | `plateau-cour-du-fleau-4k-v2.jpg` — brume rouge sombre |
-| Désert de Verre | `plateau-desert-de-verre-4k-v2.jpg` — reflets et scintillements |
-| Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v2.jpg` — caustiques et bulles |
-| Îles Célestes | `plateau-iles-celestes-4k-v2.jpg` — voiles d’aurore aux bords |
+| Table des Heures | `plateau-table-des-heures-4k-v3.jpg` — astrolabe vu de dessus dont les anneaux tournent, relief modelé (`plateau-table-des-heures-relief.png`), bougies vacillantes |
+| Erg du Sahara | `plateau-erg-du-sahara-4k-v3.jpg` — dunes, tentes, palmes, feux et soleil gravé animés |
+| Caravane de Gourara | `plateau-caravane-de-gourara-4k-v3.jpg` — eau des foggaras, aiguille de la boussole, palmes, lanternes et ambres animés |
+| Place du Souk | `plateau-place-du-souk-4k-v3.jpg` — souk de nuit vu de dessus, relief modelé (`plateau-place-du-souk-relief.png`), toiles gonflées par la brise, rigoles d’eau, lanternes, fumée et reflet sur le médaillon |
+| Village Viking | `plateau-village-viking-4k-v4.jpg` — eau du fjord, glaçons, braseros, fumée et drakkar gravé animés |
+| Champ de bataille viking | `plateau-champ-de-bataille-viking-4k-v3.jpg` — herbes, bannières, sceau, Valknut et tambour animés ; plumes et braises existantes, sans flammes |
+| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v4.jpg` — promontoire vu de dessus, mer animée à gauche et à droite, relief modelé (`plateau-ruines-de-tipaza-relief.png`), quatre braseros |
+| Palais du Pharaon | `plateau-palais-du-pharaon-2d-v1.svg` — illustration vectorielle 2D neuve, sphinx peints, centre dégagé |
+| Navire Pirate | `plateau-navire-pirate-4k-v3.jpg` — bateau à la verticale, mer animée à gauche et à droite, relief modelé (`plateau-navire-pirate-relief.png`), six fanaux, éclats d’or et ombre des voiles |
+| Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v3.jpg` — ruisseaux, pierres de lune, plumes, arbres et ombre de corbeau animés, brasero éteint |
+| Sablier renversé | `plateau-sablier-renverse-4k-v3.jpg` — rivières de sable, engrenages, emblème et lampes animés |
+| Fosse de l’Oubliée | `plateau-fosse-de-l-oubliee-4k-v3.jpg` — œil du sceau qui s’entrouvre, chaîne, eau noire, brume, cristaux et bougies animés, centre dallé sans ouverture |
+| Cimetière des noms effacés | `plateau-cimetiere-des-noms-effaces-4k-v3.jpg` — lune gravée, brume des fossés, feux follets, lampes, herbe et cyprès animés |
+| Cour du Fléau | `plateau-cour-du-fleau-4k-v3.jpg` — lave, éclipse, bannières, braises et grenats animés |
+| Désert de Verre | `plateau-desert-de-verre-4k-v3.jpg` — dalle de verre vue de dessus, relief modelé (`plateau-desert-de-verre-relief.png`), coulées de verre en fusion, reflets irisés, cristaux et décharge dans la rose gravée |
+| Abysses Phosphorescentes | `plateau-abysses-phosphorescentes-4k-v3.jpg` — parvis englouti vu de dessus, relief modelé (`plateau-abysses-phosphorescentes-relief.png`), algues, reflets et lueurs animés |
+| Cour de l’Empereur | `plateau-cour-de-l-empereur-4k-v4.jpg` — cour impériale de nuit vue de dessus, relief modelé (`plateau-cour-de-l-empereur-relief.png`), ruisseaux, carpes koï, feuillages, lanternes et lueur sur le chrysanthème |
+| Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur et terrain des trois premiers étages de la Tour du Soleil rouge (le sommet se joue dans la Cour de l’Empereur), relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
+| Galaxie des Heures | `plateau-galaxie-des-heures-4k-v3.jpg` — puits d’étoiles dans un observatoire en ruine, relief modelé (`plateau-galaxie-des-heures-relief.png`), galaxie qui tourne, rayon d’heure, cristaux et étoiles filantes |
+| Îles Célestes | `plateau-iles-celestes-4k-v3.jpg` — lac gelé d’une île flottante vu de dessus, relief modelé (`plateau-iles-celestes-relief.png`), aurore qui ondule sur la glace, nuages, sapins et lanternes animés |
 
-Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-8`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
+Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
 
 ## Village Viking : correction du cadrage
 

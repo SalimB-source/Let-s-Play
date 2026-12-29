@@ -1,5 +1,5 @@
 /** Recharge commune des effets activés et des effets-réponse de créature. */
-export const RPG_ACTIVATION_RECHARGE_TOURS = 2;
+export const RPG_ACTIVATION_RECHARGE_TOURS = 3;
 
 function rechargeRestante(entite, champRecharge, marqueurHistorique) {
   const valeur = entite?.[champRecharge];

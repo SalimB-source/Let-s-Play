@@ -1,0 +1,126 @@
+// Édition du dimanche 27 décembre 2026. Chaque article distingue la date de
+// l'annonce officielle de la date de l'événement : Xbox Wire republie le 22
+// décembre son dossier sur les créations des joueurs, StarLadder détaille le 23
+// décembre la StarSeries Season 21, prévue en octobre 2027 en Chine, Netflix
+// met en ligne Mission: Cross 2 le 25 décembre, et la NASA annonce le 23
+// décembre que Curiosity est devenu la plus longue mission de surface sur Mars.
+export const editionDate = '27.12.2026';
+export const editionIsoDate = '2026-12-27';
+const art = (name) => `news/2026-12-27/${name}.svg`;
+
+export const dailyStories = {
+  'xbox-creations-joueurs-impossibles-22-decembre': {
+    date: editionDate, category: 'GAMING · XBOX', title: 'XBOX',
+    accent: 'FÊTE SES JOUEURS.', cover: 'XBOX · CRÉATIONS DES JOUEURS',
+    dek: 'Xbox Wire consacre un dossier aux créations les plus folles de ses joueurs : un ordinateur qui fait tourner Minecraft dans Minecraft, une tour géante dans Forza Horizon 5 ou un accélérateur de particules dans World of Warcraft.',
+    lead: 'Le dossier « Simple Tools, Impossible Creations » a été publié le 22 décembre sur Xbox Wire, le site officiel de Xbox, sous la signature de son rédacteur en chef, Joe Skrebels. Il reprend un article du magazine imprimé que Xbox a consacré à ses 25 ans, présenté en novembre.',
+    intro: 'Son fil conducteur tient en une idée : avec des outils simples, les joueurs fabriquent des choses que les studios n’avaient pas prévues. Le tour d’horizon passe par Minecraft, Forza Horizon 5, Microsoft Flight Simulator, Halo 2, les jeux de Bethesda, Sea of Thieves, Grounded et World of Warcraft.',
+    h2: 'MINECRAFT DANS MINECRAFT',
+    p1: 'La vitrine du dossier est « Minecraftception », de sammyuri : un ordinateur bâti en redstone, le circuit électrique du jeu, qui fait tourner Minecraft à l’intérieur de Minecraft. Dans Forza Horizon 5, Twisted Knot a construit « The Tower », un parcours vertical suivi d’une version 2.0, partagées par des codes publics.',
+    p2: 'Le dossier rappelle aussi que la création des joueurs a déjà changé des jeux officiels : le mode « Zombies » inventé par la communauté de Halo 2 est devenu le mode Infection de la série. Dans Microsoft Flight Simulator 2024, l’avion de ligne A220 de Synaptic sert d’exemple pour les appareils conçus par des créateurs.',
+    quote: 'Using simple toolsets, our studios have seen things they never would have imagined.', quoteBy: 'XBOX WIRE, « SIMPLE TOOLS, IMPOSSIBLE CREATIONS », 22 DÉCEMBRE 2026',
+    h2b: 'DE SEA OF THIEVES À WORLD OF WARCRAFT',
+    p3: 'Sea of Thieves a ouvert cette année son mode Custom Seas, où TatoTunes a créé une partie de balle aux prisonniers. Dans Grounded, M09264 a monté un « Lemonade Tycoon », et RossoCCX une mine d’acariens dans Grounded 2, encore en accès anticipé via Xbox Game Preview, chacun avec un code de téléchargement.',
+    p4: 'Dans World of Warcraft, IInnsmouth a profité du système de logement pour reproduire le grand collisionneur de hadrons du CERN. Le dossier donne enfin la parole à Daniel T. Lee et Andrew Griffiths, de Bethesda Game Studios, sur les Creations de Starfield, Skyrim et Fallout 4.',
+    take: 'À RETENIR', takeText: 'Le 22 décembre 2026, Xbox Wire republie le dossier de son magazine des 25 ans consacré aux créations des joueurs : Minecraft qui tourne dans Minecraft, « The Tower » dans Forza Horizon 5, le mode Infection né dans Halo 2 et un collisionneur de particules dans World of Warcraft.',
+    sourceName: 'XBOX WIRE', source: 'Source officielle : XBOX WIRE, « Simple Tools, Impossible Creations », dossier de Joe Skrebels publié le 22 décembre 2026, repris du magazine des 25 ans de Xbox ; jeux, créations et créateurs consultés le 27 décembre.',
+    sourceUrl: 'https://news.xbox.com/en-us/2026/12/22/simple-tools-impossible-creations/', sourceDate: '2026-12-22', sourceDetail: 'Lire le dossier de Xbox Wire',
+    image: 'https://xboxwire.thesourcemediaassets.com/sites/2/2026/06/CustomSeas_UnBranded_S20_KeyArt_1080-d888660df6a9cdc6b594.jpg',
+    thumbnail: 'https://xboxwire.thesourcemediaassets.com/sites/2/2026/06/CustomSeas_UnBranded_S20_KeyArt_1080-d888660df6a9cdc6b594.jpg',
+    fallbackImage: art('gaming-xbox-creations'), imageAlt: 'Visuel officiel du mode Custom Seas de Sea of Thieves, en tête du dossier de Xbox Wire sur les créations des joueurs.',
+    imageCredit: 'VISUEL OFFICIEL · XBOX WIRE',
+    credit: 'Visuel repris du dossier officiel de Xbox Wire du 22 décembre 2026.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'XBOX WIRE CRÉATIONS JOUEURS MINECRAFT MINECRAFTCEPTION SAMMYURI REDSTONE FORZA HORIZON 5 THE TOWER HALO 2 INFECTION FLIGHT SIMULATOR SEA OF THIEVES CUSTOM SEAS GROUNDED 2 WORLD OF WARCRAFT BETHESDA CREATIONS 25 ANS 22 DÉCEMBRE 2026',
+  },
+  'esports/starseries-21-chine-1-5-million-23-decembre': {
+    date: editionDate, category: 'ESPORTS · STARLADDER', title: 'STARSERIES 21',
+    accent: 'CAP SUR LA CHINE.', cover: 'STARLADDER · STARSERIES 21',
+    dek: 'StarLadder a dévoilé le 23 décembre le format de la StarSeries Season 21 de Counter-Strike 2 : huit équipes se disputeront 1,5 million de dollars en LAN en Chine, du 21 au 24 octobre 2027.',
+    lead: 'L’organisateur a publié le programme complet de la saison sur son site officiel. Après une StarSeries Season 20 remportée par Team Vitality en septembre 2026, le tournoi revient en octobre 2027, avec une phase finale disputée hors ligne en Chine.',
+    intro: 'Le circuit compte trois étapes : des qualifications ouvertes les 7 et 8 septembre 2027, des qualifications fermées du 14 au 19 septembre, toutes deux en ligne sur serveurs européens, puis l’événement principal du 21 au 24 octobre. StarLadder n’a pas encore annoncé la ville ni la salle.',
+    h2: 'HUIT ÉQUIPES, 1,5 MILLION DE DOLLARS',
+    p1: 'Sept des huit places sont attribuées sur invitation, d’après le classement mondial VRS de Valve arrêté au 2 août 2027. La huitième revient au vainqueur des qualifications fermées, qui réunissent seize équipes : quinze invitées selon le même classement et une issue des qualifications ouvertes, accessibles à tous.',
+    p2: 'La phase finale se joue en double élimination sur quatre jours, avec des matchs au meilleur des trois manches et une grande finale au meilleur des cinq. Les qualifications fermées passent par quatre groupes au format GSL, puis par des play-offs à élimination directe.',
+    quote: 'We’re bringing StarSeries back in October 2027!', quoteBy: 'STARLADDER, ANNONCE OFFICIELLE, 23 DÉCEMBRE 2026',
+    h2b: 'UNE DOTATION PARTAGÉE AVEC LES CLUBS',
+    p3: 'La dotation est répartie à parts égales entre les joueurs et leur club : le vainqueur touche 600 000 dollars, dont 300 000 pour les joueurs, le finaliste 300 000 et le troisième 200 000. Le quatrième reçoit 140 000 dollars, les équipes classées 5e-6e 80 000 chacune et les 7e-8e 50 000.',
+    p4: 'StarLadder annonce déjà la suite : la Season 22 du 16 au 21 mai 2028, puis la Season 23 du 17 au 22 octobre 2028. Le règlement publié précise aussi les remplacements prévus si une équipe invitée se retire ou n’est plus éligible.',
+    take: 'À RETENIR', takeText: 'La StarSeries Season 21 de Counter-Strike 2 se jouera en LAN en Chine du 21 au 24 octobre 2027, avec huit équipes et 1,5 million de dollars partagés entre joueurs et clubs. Sept places sont attribuées via le classement VRS de Valve, la dernière par des qualifications en septembre.',
+    sourceName: 'STARLADDER', source: 'Source officielle : STARLADDER, « StarLadder Announces StarSeries Season 21: Season Overview, Format and Prize Pool », annonce publiée le 23 décembre 2026 ; dates, format, qualifications et dotation consultés le 27 décembre.',
+    sourceUrl: 'https://starladder.com/en/news/starladder-announces-starseries-season-21-season-overview-format-and-prize-pool', sourceDate: '2026-12-23', sourceDetail: 'Lire l’annonce de StarLadder',
+    image: 'https://s.starladder.com/uploads/news/article/picture/6633/thumb_medium_10da8310576091045c5f0795bdc4291e.png',
+    thumbnail: 'https://s.starladder.com/uploads/news/article/picture/6633/thumb_medium_10da8310576091045c5f0795bdc4291e.png',
+    fallbackImage: art('esports-starseries-21'), imageAlt: 'Visuel officiel de la StarSeries Season 21 de Counter-Strike 2, publié par StarLadder.',
+    imageCredit: 'VISUEL OFFICIEL · STARLADDER',
+    credit: 'Visuel repris de l’annonce officielle de StarLadder.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'STARLADDER STARSERIES SEASON 21 COUNTER-STRIKE 2 CS2 CHINE OCTOBRE 2027 1,5 MILLION DE DOLLARS VRS VALVE QUALIFICATIONS LAN DOUBLE ÉLIMINATION SEASON 22 SEASON 23 VITALITY 23 DÉCEMBRE 2026',
+  },
+  'cinema/mission-cross-2-netflix-25-decembre': {
+    date: editionDate, category: 'CINÉMA · NETFLIX', title: 'MISSION: CROSS 2',
+    accent: 'LE RETOUR.', cover: 'MISSION: CROSS 2 · NETFLIX',
+    dek: 'Mission: Cross 2 est disponible sur Netflix depuis le 25 décembre. Hwang Jung-min et Yum Jung-ah reprennent leur duo d’agents mariés, cette fois face à un réseau qui s’attaque aux trésors culturels de la Corée.',
+    lead: 'Netflix a placé le film en tête de sa sélection de la semaine de Noël, publiée le 25 décembre sur Tudum, son site officiel. Cette comédie d’action sud-coréenne prolonge Mission: Cross, sorti sur la plateforme en 2024.',
+    intro: 'Le pitch officiel est simple : quand une organisation inconnue prend pour cible les trésors culturels de la Corée, le couple d’agents reprend du service avec de nouveaux alliés, pour une opération rapide et à haut risque. Netflix classe le film dans la comédie d’action et la chasse au trésor.',
+    h2: 'LE DUO HWANG JUNG-MIN ET YUM JUNG-AH',
+    p1: 'Hwang Jung-min et Yum Jung-ah sont en tête d’affiche, avec Jung Man-sik. La fiche Netflix cite aussi Yoon Kyung-ho, Im Seong-jae, Cha In-pyo, Kim Kuk-hee, Cha Rae-hyung et Lee Ho-cheol. Le film est déconseillé aux moins de 17 ans aux États-Unis (TV-MA).',
+    p2: 'Le premier film, écrit et réalisé par Lee Myung-hoon, durait 1 h 46. Yum Jung-ah y incarnait Kang Mi-seon, une ancienne agente qui reprend les armes aux côtés de son mari. Le second volet garde ce ressort comique et y ajoute une affaire de trafic d’œuvres et de pièces du patrimoine.',
+    quote: 'When an unknown syndicate targets Korea’s cultural treasures…', quoteBy: 'NETFLIX, RÉSUMÉ OFFICIEL DE MISSION: CROSS 2',
+    h2b: 'UNE SEMAINE DE NOËL CHARGÉE',
+    p3: 'Mission: Cross 2 ouvre la semaine de Noël de Netflix, qui enchaîne avec le documentaire The Trust le 26 décembre, la saison 2 de The Åre Murders le 27, le documentaire Dolphins: My Close Encounters le 28, puis la comédie Book Club: The Next Chapter le 30 décembre.',
+    p4: 'Les pages officielles consultées ne donnent pas la durée de ce second volet. Le premier volet, sorti en 2024, reste disponible sur la plateforme pour ceux qui veulent revoir le début de l’histoire avant d’attaquer la suite.',
+    take: 'À RETENIR', takeText: 'Depuis le 25 décembre 2026, Netflix diffuse Mission: Cross 2, suite de la comédie d’action sud-coréenne de 2024. Hwang Jung-min et Yum Jung-ah y reprennent leur couple d’agents face à un réseau qui vise les trésors culturels de la Corée.',
+    sourceName: 'NETFLIX', source: 'Source officielle : NETFLIX, « What to Watch on Netflix: Christmas Week 2026 », Tudum, publié le 25 décembre 2026, et fiche officielle de Mission: Cross 2 sur netflix.com ; date de sortie, résumé et distribution consultés le 27 décembre.',
+    sourceUrl: 'https://www.netflix.com/tudum/articles/what-to-watch-on-netflix-december-25-2026', sourceDate: '2026-12-25', sourceDetail: 'Lire la sélection de Netflix',
+    image: 'https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQW44aMRvVDWfGLA6vQWXnlFfyacd0kfFRhSBIf7H1OHOm4vg3ssIHNn0zZGarZYlgBf39BsECvi2P2ZeId3t0X308IdnY2lmkrXZnk3_WMvk72U9OwP_JyBtJHn4Dwt4hPONgOdgvJTQ3mnWSep31VHCiIs.jpg?r=0c9',
+    thumbnail: 'https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQW44aMRvVDWfGLA6vQWXnlFfyacd0kfFRhSBIf7H1OHOm4vg3ssIHNn0zZGarZYlgBf39BsECvi2P2ZeId3t0X308IdnY2lmkrXZnk3_WMvk72U9OwP_JyBtJHn4Dwt4hPONgOdgvJTQ3mnWSep31VHCiIs.jpg?r=0c9',
+    fallbackImage: art('cinema-mission-cross-2'), imageAlt: 'Photo officielle de Netflix tirée du premier Mission: Cross : Yum Jung-ah, dans le rôle de Kang Mi-seon, pointe une arme dans un couloir.',
+    imageCredit: 'PHOTO OFFICIELLE · NETFLIX',
+    credit: 'Photo du premier film reprise de Tudum, le site officiel de Netflix.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'MISSION: CROSS 2 NETFLIX HWANG JUNG-MIN YUM JUNG-AH JUNG MAN-SIK LEE MYUNG-HOON COMÉDIE D’ACTION CORÉE DU SUD TRÉSORS CULTURELS TUDUM NOËL 25 DÉCEMBRE 2026',
+  },
+  'tech/curiosity-record-mission-mars-23-decembre': {
+    date: editionDate, category: 'TECH · NASA', title: 'CURIOSITY',
+    accent: 'BAT LE RECORD.', cover: 'CURIOSITY · 5 112 SOLS',
+    dek: 'Le rover Curiosity de la NASA est devenu le 23 décembre la plus longue mission jamais menée à la surface de Mars : 5 112 jours martiens, un de plus qu’Opportunity. Il fête l’exploit avec un nouvel autoportrait.',
+    lead: 'La NASA et son Jet Propulsion Laboratory (JPL) ont annoncé le record le 23 décembre. Ce jour-là, le 5 112e sol de la mission, Curiosity est devenu l’engin resté en activité le plus longtemps à la surface d’un autre monde, dépassant les 5 111 sols d’Opportunity.',
+    intro: 'Arrivé en 2012 dans le cratère Gale, le rover a entamé environ deux ans plus tard l’ascension des contreforts du mont Sharp, une montagne qui s’élève à 5 km au-dessus du fond du cratère. Il y étudie les couches de roche qui racontent l’histoire de l’eau sur Mars.',
+    h2: 'UN AUTOPORTRAIT POUR LE RECORD',
+    p1: 'Pour marquer l’événement, Curiosity a assemblé un selfie à partir de 57 images prises le 11 décembre avec la caméra MAHLI, au bout de son bras, complétées par des vues de sa Mastcam le 17 décembre. Il pose dans la zone « Valle Grande », devant la butte « Cordillera ».',
+    p2: 'Le rover a récemment foré un échantillon dans une roche baptisée « Nazca », le 49e forage réussi de la mission, où les scientifiques ont repéré des paillettes de la taille d’un grain de riz. En août 2026, il avait aussi atteint 1 km de dénivelé gagné sur le mont Sharp.',
+    quote: 'It’s a testament to all the people who built and operated Curiosity that it is still collecting valuable science data.', quoteBy: 'JOSEPH CARSTEN, PILOTE DU ROVER AU JPL DE LA NASA, 23 DÉCEMBRE 2026',
+    h2b: 'UNE ANNÉE DE RECORDS SUR MARS',
+    p3: 'Curiosity n’est pas le seul à battre des records : le 11 octobre 2026, Perseverance est devenu le rover ayant parcouru la plus grande distance sur Mars, avec 45,22 km, contre 45,16 km pour Opportunity en une quinzaine d’années. Il étudie aujourd’hui des roches volcaniques dans le cratère Jezero.',
+    p4: 'Curiosity, lui, poursuit sa route vers des yardangs, des falaises sculptées par le vent, que l’équipe espère atteindre d’ici 18 mois. Pour Joseph Carsten, la mission collecte encore de précieuses données scientifiques, plus longtemps que toute autre mission de surface.',
+    take: 'À RETENIR', takeText: 'Le 23 décembre 2026, au 5 112e sol de sa mission, Curiosity devient la plus longue mission de surface sur Mars, un sol de plus qu’Opportunity. Le rover, arrivé en 2012 dans le cratère Gale, célèbre le record avec un autoportrait de 57 images.',
+    sourceName: 'NASA', source: 'Source officielle : NASA, « NASA’s Curiosity Mars Rover Becomes Longest-Operating Surface Mission », publié le 23 décembre 2026, et « NASA’s Mars Rovers Close Out Year of Records, New Science », 8 décembre 2026 ; record, images et calendrier consultés le 27 décembre.',
+    sourceUrl: 'https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/', sourceDate: '2026-12-23', sourceDetail: 'Lire l’annonce de la NASA',
+    image: 'https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg',
+    thumbnail: 'https://www.nasa.gov/wp-content/uploads/2026/12/1-pia26844-curiosity-selfie-.jpg',
+    fallbackImage: art('tech-curiosity-record'), imageAlt: 'Autoportrait officiel du rover Curiosity de la NASA sur un sol martien poussiéreux, pris pour célébrer son record de longévité.',
+    imageCredit: 'PHOTO OFFICIELLE · NASA/JPL-CALTECH/MSSS',
+    credit: 'Photo reprise de l’annonce officielle de la NASA (NASA/JPL-Caltech/MSSS).',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'CURIOSITY NASA JPL MARS RECORD 5112 SOLS OPPORTUNITY CRATÈRE GALE MONT SHARP SELFIE MAHLI MASTCAM NAZCA PERSEVERANCE JEZERO JOSEPH CARSTEN 23 DÉCEMBRE 2026',
+  },
+};
+
+export const dailyNewsListing = Object.entries(dailyStories).map(([key, story]) => ({
+  to: `/news/${key}`, image: story.thumbnail, poster: story.thumbnail,
+  fallbackImage: story.fallbackImage, alt: story.imageAlt,
+  imageCredit: story.imageCredit, badge: story.category,
+  kicker: `${story.date} · ${story.sourceName}`,
+  title: `${story.title} ${story.accent}`, excerpt: story.dek,
+  read: 'LIRE L’ARTICLE', sentiment: story.sentiment, keywords: story.keywords,
+}));
+export const gamingNews = dailyNewsListing.filter((story) =>
+  !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/') && !story.to.startsWith('/news/esports/'));
+export const dailySeoEntries = Object.fromEntries(Object.entries(dailyStories).map(([key, story]) => [
+  `/news/${key}`, {
+    title: `${story.title} ${story.accent} — Let’s Play`, description: story.dek,
+    image: story.thumbnail, type: 'article', published: editionIsoDate,
+    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : key.startsWith('esports/') ? 'Actualités esports' : 'Actualités gaming',
+  },
+]));

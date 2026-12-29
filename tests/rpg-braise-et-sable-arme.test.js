@@ -6,7 +6,7 @@ import {
 } from '../src/games/rpgDuel.js';
 
 const duelVide = () => {
-  const deck = Array(30).fill('chien-du-guet');
+  const deck = Array(20).fill('chien-du-guet');
   const d = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, pvp: true, rng: () => 0.9 });
   d.numeroTour = 8; d.premierTour = false; d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
   for (const side of ['joueur', 'sorcier']) { d[side].or = 50; d[side].main = []; d[side].manaChoixEnAttente = false; }
@@ -37,7 +37,7 @@ test('Braise et sable est une arme à distance du catalogue, pas une magie ni un
   assert.equal(carte.porteeArme, 'distance', 'Braise et sable est une arme à distance');
   assert.match(carte.text, /^Arme \(À distance\)/, 'la fiche annonce la portée à distance');
   assert.deepEqual(carte.bonus, { atk: 1, def: 0 });
-  assert.deepEqual(carte.donne, { coupRapide: true, coupCritique: 0.25 });
+  assert.deepEqual(carte.donne, { coupRapide: true, coupCritique: 0.08 });
   assert.equal(carte.durabilite, undefined);
   assert.doesNotMatch(carte.text, /Endurance|durabilité/i);
 });
@@ -61,12 +61,12 @@ test('une attaque conserve Braise et sable et ses pouvoirs', () => {
   assert.equal((porteur.armes ?? []).length, 0, 'la lame occupe le vrai emplacement d’arme');
   assert.equal(porteur.atk, 3);
   assert.equal(porteur.coupRapide, true);
-  assert.deepEqual(porteur.coupCritique, { chance: 0.25, fois: 2 });
+  assert.deepEqual(porteur.coupCritique, { chance: 0.08, fois: 2 });
   assert.equal(rpgAttaquerSorcier(duel, 'joueur', porteur.id).ok, true);
   assert.equal(porteur.arme.carteId, 'braise-et-sable');
   assert.equal(porteur.atk, 3);
   assert.equal(porteur.coupRapide, true);
-  assert.deepEqual(porteur.coupCritique, { chance: 0.25, fois: 2 });
+  assert.deepEqual(porteur.coupCritique, { chance: 0.08, fois: 2 });
   assert.ok(!duel.joueur.cimetiere.includes('braise-et-sable'));
 });
 

@@ -2,19 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import {
-  RPG_PV_JOUEUR,
-  rpgAttaquerSorcier,
-  rpgBlesserCreature,
-  rpgConsommerSoins,
-  rpgDemarrerManaEssai,
-  rpgJouerCreature,
-  rpgLancerMagie,
-  rpgMulligan,
-  rpgMulliganSorcier,
-  rpgNouveauDuel,
-} from '../src/games/rpgDuel.js';
-import { RPG_MANA_ESSAI_DECKS, RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { RPG_PV_JOUEUR, rpgBlesserCreature, rpgConsommerSoins } from '../src/games/rpgDuel.js';
+import { RPG_MANA_ESSAI_DECKS } from '../src/games/rpgManaEssai.js';
 import {
   RPG_SOIN_ADVERSE_SFX,
   RPG_SOIN_DUREE,
@@ -25,6 +14,8 @@ import {
   sonDuSoin,
 } from '../src/games/rpgSoins.js';
 import { RPG_SFX_NAMES, rpgSfx } from '../src/games/rpgAudio.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
+import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
@@ -46,41 +37,13 @@ const duelClassique = () => rpgNouveauDuel({
 const donner = (duel, cote, carteId) => duel[cote].main.push(carteId);
 const donnerMana = (duel, cote, n) => { duel[cote].mana = Object.fromEntries(RPG_ELEMENTS.map((couleur) => [couleur, n])); };
 
-const rngEssai = () => 0.5;
 const deckTenebres = RPG_MANA_ESSAI_DECKS.find((candidate) => candidate.id === 'essai-mana-tenebres');
-const duelTenebres = () => {
-  const duel = rpgNouveauDuel({
-    joueurDeck: deckTenebres.cardIds,
-    sorcierDeck: deckTenebres.cardIds,
-    joueurCouleurs: ['tenebres'],
-    sorcierCouleurs: ['tenebres'],
-    modeMana: RPG_MODE_MANA_ESSAI,
-    rng: rngEssai,
-  });
-  assert.equal(rpgMulligan(duel, 'joueur', [], rngEssai).ok, true);
-  assert.equal(rpgMulliganSorcier(duel, rngEssai).ok, true);
-  rpgDemarrerManaEssai(duel);
-  duel.joueur.mana.tenebres = 50;
-  duel.joueur.manaMax.tenebres = Math.max(duel.joueur.manaMax.tenebres ?? 0, 50);
-  rpgConsommerSoins(duel);
-  return duel;
-};
 
 test('journal : un duel neuf n’a rien à montrer, et un duel absent non plus', () => {
   const duel = duelClassique();
   assert.deepEqual(rpgConsommerSoins(duel), []);
   assert.deepEqual(rpgConsommerSoins(null), []);
   assert.deepEqual(rpgConsommerSoins(undefined), []);
-});
-
-test('journal : le soin du sorcier adverse est noté de son côté', () => {
-  const duel = duelClassique();
-  duel.tour = 'sorcier';
-  donner(duel, 'sorcier', 'eau-de-la-source');
-  donnerMana(duel, 'sorcier', 3);
-  duel.sorcier.pv = duel.sorcier.pvMax - 6;
-  assert.equal(rpgLancerMagie(duel, 'sorcier', 'eau-de-la-source').ok, true);
-  assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'sorcier', entityId: null, montant: 4 }]);
 });
 
 test('journal : une capacité d’arrivée qui soigne est notée comme une magie', () => {
@@ -111,79 +74,6 @@ quotaLibre(duel, 'joueur');   assert.equal(rpgJouerCreature(duel, 'joueur', 'yam
   assert.equal(chien.pv, chien.pvMax, 'le Chien, intact, n’a rien à regagner');
   assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'joueur', entityId: porteuse.id, montant: 2 }],
     'seule la créature réellement soignée s’illumine');
-});
-
-test('journal : la Valkyrie des glaces inflige 1 dégât à toutes et peut geler (pose différée)', () => {
-  for (const cote of ['joueur', 'sorcier']) {
-    const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-    const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0 });
-    duel.tour = cote;
-    donnerMana(duel, cote, 12);
-    donnerMana(duel, adv, 12);
-    // Une créature adverse à blesser/geler
-    donner(duel, adv, 'chien-du-guet');
-    const chien = rpgJouerCreature(duel, adv, 'chien-du-guet').entite;
-    const pvAvant = chien.pv;
-    donner(duel, cote, 'valkyrie-des-glaces');
-    const pose = rpgJouerCreature(duel, cote, 'valkyrie-des-glaces', null, { cibleDifferee: true });
-    assert.equal(pose.ok, true);
-    assert.equal(pose.arriveeEnAttente, undefined, 'la vague ne désigne rien, elle se résout avec la pose');
-    assert.equal(chien.pv, pvAvant - 1, `${cote} : l’adverse encaisse 1 dégât`);
-    assert.ok(chien.gelToursRestants >= 1, 'avec rng=0 le gel à 15% prend');
-  }
-});
-
-test('journal : Le Poids (transfert) note les PV gagnés par le lanceur', () => {
-  const duel = duelTenebres();
-  duel.joueur.main.push('le-poids');
-  duel.joueur.pv = 20;
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'le-poids').ok, true);
-  assert.equal(duel.joueur.pv, 22);
-  assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'joueur', entityId: null, montant: 2 }]);
-});
-
-test('journal : La Grande Pesée — payer 1 PV puis en regagner 3 reste un soin visible', () => {
-  const duel = duelTenebres();
-  duel.joueur.main.push('la-grande-pesee');
-  duel.joueur.pv = 20;
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'la-grande-pesee').ok, true);
-  assert.equal(duel.joueur.pv, 22, 'le Prix est tombé à 1 PV : le drain de 3 laisse +2 net');
-  assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'joueur', entityId: null, montant: 3 }],
-    'le gain de 3 PV a bien eu lieu : il s’anime et s’entend');
-});
-
-test('journal : le Tribut, porté par une attaque, note le gain de son contrôleur', () => {
-  const duel = duelTenebres();
-  duel.joueur.pv = 18;
-  duel.joueur.creatures.push({
-    id: 'tribut-soin',
-    carteId: 'chacal-du-seuil',
-    name: 'Chacal du seuil',
-    atk: 1,
-    pv: 1,
-    pvMax: 1,
-    tribut: 1,
-    ready: true,
-    attaquee: false,
-    jeton: false,
-    armes: [],
-    emplacement: 0,
-  });
-  assert.equal(rpgAttaquerSorcier(duel, 'joueur', 'tribut-soin').ok, true);
-  assert.equal(duel.joueur.pv, 19);
-  assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'joueur', entityId: null, montant: 1 }]);
-});
-
-test('journal : la Gardienne de la balance soigne en mourant (capacité de destruction)', () => {
-  const duel = duelTenebres();
-  duel.joueur.pv = 20;
-  duel.joueur.main.push('gardienne-de-la-balance');
-  const pose = rpgJouerCreature(duel, 'joueur', 'gardienne-de-la-balance');
-  assert.equal(pose.ok, true, JSON.stringify(pose));
-  rpgConsommerSoins(duel);
-  assert.equal(rpgBlesserCreature(duel, 'joueur', pose.entite.id, 100, 'braise').ok, true);
-  assert.equal(duel.joueur.pv, 23);
-  assert.deepEqual(rpgConsommerSoins(duel), [{ cote: 'joueur', entityId: null, montant: 3 }]);
 });
 
 /* ── La présentation : regrouper, choisir le son, annoncer ─────────────────── */

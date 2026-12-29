@@ -20,14 +20,14 @@ import { useLanguage } from '../i18n/LanguageContext';
  * Une vidéo d'illustration (saison précédente, film précédent) porte un
  * `note` : il est affiché sous le lecteur, pour que le lecteur ne croie pas
  * voir des images de ce qui n'existe pas encore. Un article sans aucune vidéo
- * officielle rend `pending` — l'absence est écrite noir sur blanc.
+ * officielle ne rend rien : la mention `pending` reste interne.
  *
  * @param {object} props
  * @param {string} props.label sujet affiché dans l'en-tête du bloc
  * @param {string} [props.meta] badge à droite de l'en-tête (studio, diffuseur)
  * @param {Array<{id?: string, src?: string, playlistId?: string, kind: string, title: string, channel: string, note?: string}>} [props.items]
  * @param {string} [props.credit] ligne de mention sous le bloc
- * @param {string} [props.pending] texte affiché quand aucune vidéo officielle n'existe
+ * @param {string} [props.pending] note interne d'absence de vidéo, jamais affichée
  */
 export default function ArticleTrailer({ label, meta, items = [], credit, pending }) {
   // Libellés d'interface traduits ; la nature de la vidéo (bande-annonce,
@@ -43,20 +43,10 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
   const videos = items.filter((item) => item && (item.id || item.src));
   const current = videos[Math.min(index, videos.length - 1)] || null;
 
-  if (!current) {
-    if (!pending) return null;
-    return (
-      <figure className="article-trailer article-trailer--pending">
-        {/* Sans vidéo, l'en-tête ne doit pas annoncer une bande-annonce :
-            il dit l'absence, et la phrase du dessous l'explique. */}
-        <div className="section-label">
-          <span><b>{text('noVideo', 'PAS DE VIDÉO')}</b> / {label || text('upcoming', 'À VENIR')}</span>
-          {meta ? <span>{meta}</span> : null}
-        </div>
-        <p className="article-trailer-pending"><span className="live-dot" /> {pending}</p>
-      </figure>
-    );
-  }
+  // Sans vidéo officielle, l'article n'affiche rien : ni bloc vide, ni
+  // mention d'absence (choix éditorial du 24.12.2026). `pending` reste dans
+  // les données pour le suivi interne, il n'est jamais rendu.
+  if (!current) return null;
 
   const kind = kindFor(current.kind);
 

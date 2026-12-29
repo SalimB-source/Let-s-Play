@@ -1,7 +1,7 @@
 import { casesDeZone } from './rpgZones.js';
 import { cardById } from './rpgCards.js';
 
-export const SORT_ZONE_ANIMATION_DUREE = 1100;
+export const SORT_ZONE_ANIMATION_DUREE = 1300;
 
 /** Une vague par portion de zone, cases vides comprises, jamais par victime.
  * Les mesures précèdent les morts et le retournement PvP est déjà appliqué. */

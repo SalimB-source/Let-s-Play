@@ -26,7 +26,7 @@ test('la carte nue conserve ses clics pendant le départ de son arme', async () 
     await render(); assert.equal(document.querySelector('[data-arme-depart]'), null);
     entite.arme = null; await render();
     assert.ok(document.querySelector('button.rpg-card [data-arme-depart="takouba-des-pistes"]'));
-    assert.equal(document.querySelector('.rpg-card__arme-derriere'), null, 'le fantôme ne remplace pas une arme interactive');
+    assert.equal(document.querySelector('.rpg-card__arme-bouton'), null, 'le fantôme ne remplace pas une arme interactive');
     await act(async () => document.querySelector('button.rpg-card').click()); assert.equal(clics, 1);
   } finally {
     if (root) await act(async () => root.unmount());

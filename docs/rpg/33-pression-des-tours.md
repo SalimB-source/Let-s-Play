@@ -30,32 +30,31 @@ désormais en deux leviers, calculés par `pressionEtage(puissance)`.
 
 ### Le pacte
 
-| Puissance | PV de départ | Cartes en plus | Bouclier |
-| --- | --- | --- | --- |
-| 0 | — | — | — |
-| 1 | +2 | — | — |
-| 3 | +6 | — | 2 |
-| 5 | +10 | — | 3 |
-| 7 | +14 | +1 | 4 |
-| 8 | +16 | +1 | 5 |
-| 12 | +20 | +2 | 7 |
-| 14 | +20 | +2 | 8 |
-| 16 | +20 | +2 | 10 |
+| Puissance | PV de départ |
+| --- | --- |
+| 0 | — |
+| 1 | +2 |
+| 3 | +6 |
+| 5 | +10 |
+| 7 | +14 |
+| 8 | +16 |
+| 12 | +20 |
+| 14 | +20 |
+| 16 | +20 |
 
 - **PV** : 2 par point de puissance, plafonnés à `RPG_ATOUTS_MAX.pv` (20).
-- **Cartes en main** : une de plus dès la puissance 7, deux dès la 12 — le
-  gardien ouvre plus large et pose plus vite.
-- **Bouclier** : 0,6 par point de puissance (arrondi), plafonné à 10 : le
-  bouclier du sorcier **absorbe les dégâts avant les PV** (`rpgInfligerSorcier`),
-  il s'ajoute donc à la vie réelle du gardien.
+- **Cartes : aucune de plus.** Tout gardien a quatre cartes dans son étal, comme
+  le joueur (`rpgTailleEtal`).
+- **Bouclier : aucun.** Les gardiens de tour commencent le duel sans bouclier,
+  même si une fiche en déclare un : leurs PV se touchent dès le premier coup.
 - **Mana : aucun.** Les règles du Sablier sont **sans mana** (`rpgPeutPayer` ne
   regarde que le prix en PV). Un atout `mana` reste accepté dans les données —
   les fiches anciennes en portent un — mais il ne change rien au duel, donc la
   pression n'en accorde pas : un pacte affiché doit peser.
 
 Le pacte se **cumule** avec celui qu'un étage déclare (le sommet de la Tour
-Oubliée garde ses 12 PV écrits et reçoit la pression : 20 PV, 2 cartes,
-bouclier 8). Il ne retire jamais un atout : `fusionnerAtouts` prend le maximum,
+Oubliée garde ses 12 PV écrits et reçoit la pression : 20 PV).
+Il n'affaiblit jamais les PV : `fusionnerAtouts` prend le maximum,
 levier par levier.
 
 ### Le cerveau
@@ -78,21 +77,19 @@ garde `oubliee`) : `niveauLePlusFort` ne descend personne.
 - **La Tour des Listes** garde son Initiation au premier palier — c'est l'école
   du jeu — puis passe Gardien, et son sommet Veilleur.
 - **Les six tours du milieu** (Souk, Sables, Abysses, Corsaires, Fjord, Soleil
-  rouge, Nécropole) montent de +4 à +14 PV, gagnent leur bouclier (2 à 4), et
+  rouge, Nécropole) montent de +4 à +14 PV, et
   leurs sommets se jouent au moins contre un Veilleur.
-- **La Tour du Corbeau** finit sur son Maître au niveau Sablier, +14 PV, une
-  carte de plus et 4 de bouclier.
-- **La Tour du Sablier renversé** est la plus dure du jeu : +16 à +20 PV, une
-  à deux cartes de plus, un bouclier de 5 à 8, et le niveau Sablier du premier
-  au dernier palier. Son sommet : **45 PV, 7 cartes en main, bouclier 8**.
+- **La Tour du Corbeau** finit sur son Maître au niveau Sablier, +14 PV.
+- **La Tour du Sablier renversé** est la plus dure du jeu : +16 à +20 PV et le niveau Sablier du premier
+  au dernier palier. Son sommet : **45 PV**.
 - **La Tour Oubliée** ajoute sa pression à ses pactes écrits : son dernier
-  étage arrive à **45 PV, 7 cartes, bouclier 10**, contre le seul niveau
+  étage arrive à **45 PV**, contre le seul niveau
   `oubliee` du jeu.
 
 ## 4. L'affichage : rien de caché
 
 - La fiche d'étage et le panneau « Prochain défi » affichent le pacte en clair
-  (`libellePacte`) : « Pacte : +14 PV · +1 carte · bouclier 4 ».
+  (`libellePacte`) : « Pacte : +14 PV ».
 - La scène d'avant-duel annonce les **PV réels** du gardien
   (`rpgSorcierPv(puissance) + atouts.pv`), plus « 25 PV » quand la table en
   pose 45.
@@ -104,10 +101,36 @@ garde `oubliee`) : `niveauLePlusFort` ne descend personne.
 Tout est dans `rpgDifficulteTours.js` :
 
 - `RPG_PRESSION_RAMPE.pvParPuissance` — la pente des PV (2 aujourd'hui) ;
-- `RPG_PRESSION_RAMPE.mainDes` / `mainForteDes` / `bouclierDes` — les seuils des
-  autres leviers, et `bouclierParPuissance` leur pente ;
 - `RPG_PRESSION_PALIERS_IA` — les planchers d'IA par puissance.
 
 Les bornes (`RPG_PRESSION_CAPS`) doivent rester identiques à `RPG_ATOUTS_MAX`
 (`rpgDuel.js`) : un test le vérifie, sinon la fiche promettrait un pacte que le
 moteur rognerait en silence.
+
+## 6. Mesurer les tours
+
+`npm run mesure:tours` fait jouer l'IA des deux côtés, avec les cinq decks de
+départ (`--tour`, `--parties`, `--joueur`, `--secondes`). Les pourcentages
+comparent les étages entre eux ; ils ne prédisent pas ceux d'un vrai joueur, qui
+élargit sa collection en montant. Avec 60 à 100 duels, l'écart normal atteint une
+dizaine de points.
+
+Mesure du 27 décembre 2026, joueur « Gardien » :
+
+| Sommet | Avant | Sans son boss | Après réglage |
+| --- | --- | --- | --- |
+| Tour des Sables | 17 % | 46 % | 28 % |
+| Tour du Soleil rouge | 8 % | 26 % | 22 % |
+| Tour du Corbeau | 24 % | 52 % | 32 % |
+| Tour des Souverains | 7 % | 28 % | 29 % |
+
+Le mur venait surtout du boss : retirer des renforts, des PV ou un niveau d'IA
+changeait peu le résultat. Quatre boss sont donc adoucis dans `rpgBossTours.js` :
+
+- **Sphinx du Zénith** : aura +0/+1 (au lieu de +1/+1), effet 3 dégâts (5) ;
+- **Shogun de cendre** : aura +1/+0 (+2/+0), effet 4 dégâts (8) ;
+- **Roi des neuf nuits** : transferts de 3 PV (5) ;
+- **Babel** : aura +1/+1 (+2/+2).
+
+Restent à surveiller : `sablier-6` (25 %) est plus dur que le sommet `sablier-7`
+(41 %), et `listes-2` fait tomber un joueur « Initiation » de 100 % à 49 %.

@@ -41,15 +41,6 @@ test('le Maître du marteau garde son tonnerre pour la cible désignée', () => 
   assert.equal(sonArriveeALaDesignation(maitre), sonArriveeElement(maitre));
 });
 
-test('les autres arrivées qui blessent suivent la même règle', () => {
-  for (const id of ['oni-de-la-fournaise', 'lionne-du-midi-ardent']) {
-    const carte = cardById(id);
-    assert.equal(arriveeCiblePortee(carte), 'ennemi', `${id} désigne sa cible`);
-    assert.equal(sonArriveeAuPose(carte, { arriveeEnAttente: true }), null, `${id} : silence à la pose`);
-    assert.equal(sonArriveeALaDesignation(carte), 'flame_gust', `${id} : la flamme au clic`);
-  }
-});
-
 test('une arrivée qui se résout seule garde son son à la pose', () => {
   // Sans attente, le souffle est bien celui de la pose : la règle ne mute pas
   // les arrivées qui n'ont personne à désigner.
@@ -61,14 +52,4 @@ test('une arrivée qui se résout seule garde son son à la pose', () => {
     assert.equal(sonArriveeElement(cardById(id)), null, `${id} n'a pas de souffle`);
     assert.equal(sonArriveeAuPose(cardById(id)), null);
   }
-});
-
-test('la désignation garde ses sons propres : renvoi en main, ou simple clic', () => {
-  // Un renvoi en main d'arrivée garde son froissement de carte.
-  const sonneur = cardById('sonneur-fele');
-  assert.equal(sonneur?.arrivee?.type, 'retour-main');
-  assert.equal(sonArriveeALaDesignation(sonneur), 'creature_return');
-  // Une arrivée sans souffle ni renvoi (le gel de la Tour de neige) reste un
-  // clic de sélection : la table confirme le choix, rien ne brûle.
-  assert.equal(sonArriveeALaDesignation(cardById('tour-de-neige')), 'select');
 });

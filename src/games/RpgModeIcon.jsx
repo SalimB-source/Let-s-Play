@@ -36,15 +36,13 @@ const DESSINS = {
       <path d="m34 20-9 15h7l-2 12 11-17h-7l2-10Z" fill="currentColor" stroke="none" opacity=".9" />
     </>
   ),
-  // La toque et son gland : les leçons guidées.
+  // La toque pleine et son gland : les leçons guidées.
   tutoriel: (
-    <>
-      <path d="M8 27 32 14l24 13-24 13-24-13Z" />
-      <path d="M16 32v10c0 5 7 9 16 9s16-4 16-9V32" />
-      <path d="M56 27v17" />
-      <path d="M53 47h6l-3 5-3-5Z" fill="currentColor" stroke="none" opacity=".85" />
-      <path d="M26 23h12" />
-    </>
+    <g fill="currentColor" stroke="none">
+      <path d="M15 34.5 32 43l17-8.5V45c0 1.3-.7 2.5-1.9 3.200C43 50.7 37.8 52 32 52s-11-1.3-15.1-3.800A3.7 3.7 0 0 1 15 45V34.500Z" opacity=".55" />
+      <path d="M29.9 12.600a4.7 4.7 0 0 1 4.2 0l24.3 12.100a2.6 2.6 0 0 1 0 4.600L34.1 41.400a4.7 4.7 0 0 1-4.2 0L5.6 29.300a2.6 2.6 0 0 1 0-4.600l24.3-12.100Z" />
+      <path d="M53.5 31.500h4V43a4.5 4.5 0 1 1-4 0V31.500Z" />
+    </g>
   ),
   // La tour crénelée et son sablier gravé : la Conquête des Tours de Bab El.
   conquete: (
@@ -67,47 +65,36 @@ const DESSINS = {
       <path d="M26 44h12l-6-7-6 7Z" fill="currentColor" stroke="none" opacity=".22" />
     </>
   ),
-  // L'éventail de trois cartes et son losange : l'onglet Deck.
+  // Trois cartes en éventail, celle du dessus frappée d'un losange : l'onglet Deck.
   deck: (
-    <>
-      <rect x="10" y="15" width="23" height="33" rx="3.5" transform="rotate(-11 21.5 31.5)" />
-      <rect x="31" y="15" width="23" height="33" rx="3.5" transform="rotate(11 42.5 31.5)" />
-      <rect x="19" y="11" width="26" height="38" rx="4" fill="currentColor" fillOpacity=".18" />
-      <rect x="19" y="11" width="26" height="38" rx="4" />
-      <path d="M32 22.5 38 30l-6 7.5-6-7.5 6-7.5Z" fill="currentColor" stroke="none" opacity=".9" />
-    </>
+    <g fill="currentColor" stroke="none">
+      <rect x="9" y="15" width="24" height="35" rx="4.5" transform="rotate(-14 21 32.5)" opacity=".45" />
+      <rect x="31" y="15" width="24" height="35" rx="4.5" transform="rotate(14 43 32.5)" opacity=".45" />
+      <path fillRule="evenodd" d="M23.5 9h17a5 5 0 0 1 5 5v33a5 5 0 0 1-5 5h-17a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5Zm8.5 12-7 9.5 7 9.5 7-9.5-7-9.500Z" />
+    </g>
   ),
-  // Le classeur de quatre planches enluminées : l'onglet Catalogue.
+  // Le grimoire ouvert et son signet : l'onglet Catalogue.
   catalogue: (
-    <>
-      <rect x="11" y="10" width="18" height="20" rx="3.2" fill="currentColor" fillOpacity=".2" />
-      <rect x="11" y="10" width="18" height="20" rx="3.2" />
-      <rect x="35" y="10" width="18" height="20" rx="3.2" />
-      <path d="M39 17h10M39 23h7" />
-      <rect x="11" y="34" width="18" height="20" rx="3.2" />
-      <path d="M15 41h10M15 47h7" />
-      <rect x="35" y="34" width="18" height="20" rx="3.2" fill="currentColor" fillOpacity=".2" />
-      <rect x="35" y="34" width="18" height="20" rx="3.2" />
-    </>
+    <g fill="currentColor" stroke="none">
+      <path d="M30 17.500C24.5 13 17 11.5 9.5 12A3.7 3.7 0 0 0 6 15.700v29.600c0 2 1.6 3.6 3.6 3.7 7.4.2 14.5 1.5 20.4 5V17.500Z" />
+      <path d="M34 17.500C39.5 13 47 11.5 54.5 12a3.7 3.7 0 0 1 3.5 3.700v29.600c0 2-1.6 3.6-3.6 3.7-7.4.2-14.5 1.5-20.4 5V17.500Z" opacity=".55" />
+      <path d="M43 11h8v17.500l-4-3.5-4 3.500V11Z" />
+    </g>
   ),
-  // La roue dentée d'astrolabe : l'onglet Paramètres.
+  // La roue dentée pleine : l'onglet Paramètres.
   parametres: (
-    <>
-      <path d="M28.5 9h7l1.3 5.2a18.2 18.2 0 0 1 4.4 1.8l4.6-2.8 4.9 4.9-2.8 4.6a18.2 18.2 0 0 1 1.8 4.4L55 28.5v7l-5.3 1.4a18.2 18.2 0 0 1-1.8 4.4l2.8 4.6-4.9 4.9-4.6-2.8a18.2 18.2 0 0 1-4.4 1.8L35.5 55h-7l-1.3-5.2a18.2 18.2 0 0 1-4.4-1.8l-4.6 2.8-4.9-4.9 2.8-4.6a18.2 18.2 0 0 1-1.8-4.4L9 35.5v-7l5.3-1.4a18.2 18.2 0 0 1 1.8-4.4l-2.8-4.6 4.9-4.9 4.6 2.8a18.2 18.2 0 0 1 4.4-1.8L28.5 9Z" />
-      <circle cx="32" cy="32" r="9.5" fill="currentColor" fillOpacity=".2" />
-      <circle cx="32" cy="32" r="9.5" />
-      <circle cx="32" cy="32" r="3" fill="currentColor" stroke="none" />
-    </>
+    <g fill="currentColor" stroke="none">
+      <path fillRule="evenodd" d="M27.9 7h8.200l1.5 6.100c1.5.5 3 1.1 4.4 1.900l5.4-3.3 5.9 5.9-3.3 5.400c.8 1.4 1.4 2.9 1.9 4.400l6.1 1.500v8.200l-6.1 1.500c-.5 1.5-1.1 3-1.9 4.400l3.3 5.4-5.9 5.9-5.4-3.300c-1.4.8-2.9 1.4-4.4 1.900L36.1 57h-8.200l-1.5-6.100c-1.5-.5-3-1.1-4.4-1.900l-5.4 3.3-5.9-5.9 3.3-5.400c-.8-1.4-1.4-2.9-1.9-4.400L6 35.100v-8.200l6.1-1.500c.5-1.5 1.1-3 1.9-4.400l-3.3-5.4 5.9-5.9 5.4 3.300c1.4-.8 2.9-1.4 4.4-1.900L27.9 7ZM32 21a11 11 0 1 0 0 22 11 11 0 0 0 0-22Z" />
+      <circle cx="32" cy="32" r="5.5" opacity=".6" />
+    </g>
   ),
-  // L'astre et les chevrons d'ascension : l'onglet dédié à la progression d'XP.
+  // L'étoile au-dessus de deux chevrons : l'onglet dédié à la progression d'XP.
   progression: (
-    <>
-      <path d="M32 8l3.5 7.5L43 19l-7.5 3.5L32 30l-3.5-7.5L21 19l7.5-3.5L32 8Z" fill="currentColor" fillOpacity=".26" />
-      <path d="M32 8l3.5 7.5L43 19l-7.5 3.5L32 30l-3.5-7.5L21 19l7.5-3.5L32 8Z" />
-      <path d="M16 41 32 31l16 10" />
-      <path d="M12 51 32 39l20 12" />
-      <path d="M23 55h18" />
-    </>
+    <g fill="currentColor" stroke="none">
+      <path d="m32 5 4.3 8.9 9.7 1.4-7 6.9 1.7 9.700L32 27.300l-8.7 4.6 1.7-9.7-7-6.9 9.7-1.400L32 5Z" />
+      <path d="M32 33.5 52 44v7.500L32 41 12 51.500V44l20-10.500Z" opacity=".75" />
+      <path d="M32 46.5 47 54.400V61l-15-7.800L17 61v-6.600l15-7.900Z" opacity=".45" />
+    </g>
   ),
 };
 

@@ -23,8 +23,6 @@ try {
   await page.getByRole('button', { name: 'Deck', exact: true }).click();
   await page.locator('.rpg-deck-choice__button').first().click();
   await page.locator('.rpg-deck-detail__play').click();
-  await page.getByRole('button', { name: 'Garder cette main', exact: true }).click();
-  await page.locator('.rpg-mulligan').waitFor({ state: 'detached' });
 
   // Fixture de présentation, pas de modification des règles : sur la vraie
   // table, remplir la barre avec les commandes et attributs de la phase

@@ -296,7 +296,7 @@ test('le deck dicté « viking neige ténèbres » est légal, dans l’identit�
     collection,
     catalogue: CATALOGUE_REEL,
   });
-  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'trente cartes');
+  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'vingt cartes');
   assert.ok(rpgValiderDeck(cardIds).ok, 'le format du duel est tenu');
   const stock = Object.fromEntries(RPG_DUEL_CARDS.map((carte) => [carte.id, 4]));
   const validation = rpgValiderDeckMaison(cardIds, collection, stock);
@@ -311,8 +311,6 @@ test('le deck dicté « viking neige ténèbres » est légal, dans l’identit�
   assert.ok(vikings >= 8, `les Vikings sont bien là (${vikings} copies)`);
   assert.ok(cardIds.some((id) => familleDeCarte(cardById(id)) === 'arme'),
     'des armes complètent le deck, comme demandé');
-  assert.ok(cardIds.some((id) => familleDeCarte(cardById(id)) === 'magie'),
-    'et des sorts aussi');
   assert.ok(embleme && theme.has(embleme), 'un deck dicté porte un emblème de son thème');
 });
 
@@ -326,13 +324,13 @@ test('le deck dicté tient dans la collection de départ, ou reste un brouillon 
     style: intention.style || 'mix',
     intention,
     collection,
-    catalogue: { ...CATALOGUE_REEL, limiteDe: () => 2 },
+    catalogue: { ...CATALOGUE_REEL, limiteDe: cardCopyLimit },
   });
   assert.ok(cardIds.every((id) => collection.includes(id)), 'rien n’est posé hors collection');
   assert.ok(cardIds.every((id) => cardColors(cardById(id))
     .every((couleur) => intention.couleurs.includes(couleur))), 'l’identité est tenue');
   if (cardIds.length === RPG_ASSISTANT_TAILLE) {
-    assert.ok(rpgValiderDeck(cardIds).ok, 'un deck complet est jouable');
+    assert.equal(rpgValiderDeck(cardIds).raison, undefined, 'un deck complet est jouable');
   } else {
     assert.ok(cardIds.length < RPG_ASSISTANT_TAILLE, 'sinon c’est un brouillon, jamais un deck faux');
   }

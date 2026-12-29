@@ -31,16 +31,15 @@ test('revenu : événement exact au coffre du camp qui commence son tour', () =>
 });
 
 test('sacrifice volontaire : événement sur la carte retirée, aucun pour un refus ou un coût', () => {
-  const d = partie(); const c = poser(d, 'joueur');
+  const d = partie(); const c = poser(d, 'joueur'), site = poser(d, 'joueur', 'forge-des-rois-cendres');
   let avant = instantaneGainsOr(d);
   assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', c.id).ok, false);
   assert.deepEqual(nouveauxGainsOr(d, avant), []);
-  c.malInvocation = false;
-  assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', c.id).ok);
+  assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', site.id).ok);
   const [event] = nouveauxGainsOr(d, avant);
-  assert.equal(event.cause, 'sacrifice'); assert.equal(event.montant, 1);
-  assert.equal(event.origine.entiteId, c.id); assert.equal(event.origine.cote, 'joueur');
-  assert.ok(!d.joueur.creatures.includes(c));
+  assert.equal(event.cause, 'sacrifice'); assert.equal(event.montant, 2);
+  assert.equal(event.origine.entiteId, site.id); assert.equal(event.origine.cote, 'joueur');
+  assert.ok(!d.joueur.creatures.includes(site));
   const autre = poser(d, 'joueur'); avant = instantaneGainsOr(d);
   d.modeMana = RPG_MODE_MANA_ESSAI;
   assert.ok(rpgSacrifierCreature(d, 'joueur', autre.id).ok);
@@ -72,8 +71,9 @@ test('échange de combat : aucune pièce pour les morts simultanées', () => {
 test('Conquête : la case d’une victime est conservée avant sa libération', () => {
   for (const sacrifice of [true, false]) {
     const d = partie(true); const cote = sacrifice ? 'joueur' : 'sorcier';
-    d.tour = cote; d[cote].main = ['chien-du-guet'];
-    const res = rpgMobaJouerCreature(d, cote, 'chien-du-guet', 'left', 0);
+    const carte = sacrifice ? 'forge-des-rois-cendres' : 'chien-du-guet';
+    d.tour = cote; d[cote].or = 20; d[cote].main = [carte];
+    const res = rpgMobaJouerCreature(d, cote, carte, 'left', 0);
     assert.ok(res.ok, JSON.stringify(res)); res.entite.malInvocation = false;
     const avant = instantaneGainsOr(d);
     if (sacrifice) assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, res.entite.id).ok);

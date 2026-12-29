@@ -306,7 +306,7 @@ export const RPG_TOUR_OUBLIEE_MAGIES = [
     instant: true,
     cibles: ['creature-amie'],
     effet: { type: 'buff', atk: 1, def: 2, cible: 'creature-amie' },
-    typeLine: 'Magie Rapide — Encre · Ténèbres',
+    typeLine: 'Sort — Encre · Ténèbres',
     text: 'Une créature alliée ciblée gagne +1/+2.',
     flavor: 'Une goutte d’encre, et le nom tient debout une heure de plus.',
   }),
@@ -331,7 +331,7 @@ export const RPG_TOUR_OUBLIEE_MAGIES = [
     instant: true,
     cibles: ['sorcier'],
     effet: { type: 'transfert', amount: 2 },
-    typeLine: 'Magie Rapide — Cour de sang · Ténèbres',
+    typeLine: 'Sort — Cour de sang · Ténèbres',
     text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2.',
     flavor: 'La coupe circule ; personne ne demande ce qu’elle contient.',
   }),
@@ -536,8 +536,7 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
  * - `puissance` suit l'échelle du Sablier renversé (8 → 14) et la dépasse : 16
  *   au sommet. Elle n'influe pas sur les PV — ce sont les `atouts` qui pèsent.
  * - `atouts` est le pacte de l'étage, lu par `rpgNouveauDuel` : PV de départ,
- *   sources de mana offertes, cartes de départ supplémentaires et bouclier
- *   initial. Tout est affiché sur la fiche d'étage — aucune triche cachée.
+ *   et sources de mana offertes. Tout est affiché sur la fiche d'étage — aucune triche cachée.
  * - `recompense` remplace le barème global pour cet étage : la première
  *   victoire contre L'Oublié paie 30 crédits, le rejeu 5.
  */
@@ -548,7 +547,6 @@ export const RPG_TOUR_OUBLIEE = {
   resume: 'La Chambre a effacé cette tour du registre — son nom, ses gardiens, ses cartes. Six étages de morts sans sépulture : la Horde, la Cour de sang, les Cauchemars, puis Celui dont on ne dit plus le nom. Personne ne collectionne ces cartes : elles ne veulent être jouées que contre vous.',
   // La tour ne s'ouvre qu'à qui a renversé le Sablier : ses sept maîtres
   // doivent être vaincus (voir `etageEstDebloque` dans `rpgStory.js`).
-  deblocage: { tour: 'tour-du-sablier-renverse' },
   // Le butin de la tour, versé une seule fois quand les six étages sont conquis.
   butin: 30,
   etages: [
@@ -572,9 +570,9 @@ export const RPG_TOUR_OUBLIEE = {
       avatar: 'dame-aux-crocs-longs',
       puissance: 5,
       ia: { niveau: 'normale', style: 'agressif' },
-      atouts: { main: 1 },
+      atouts: null,
       recompense: { premiere: 14, rejoue: 2 },
-      note: 'Le vol de vie commence à punir chaque échange manqué. Elle arrive avec une carte de plus en main : le premier contact se paie.',
+      note: 'Le vol de vie commence à punir chaque échange manqué.',
     },
     {
       id: 'oubliee-3',
@@ -620,9 +618,9 @@ export const RPG_TOUR_OUBLIEE = {
       avatar: 'l-oublie',
       puissance: 16,
       ia: { niveau: 'oubliee', style: 'controle' },
-      atouts: { pv: 12, mana: 1, main: 1, bouclier: 6 },
+      atouts: { pv: 12, mana: 1 },
       recompense: { premiere: 30, rejoue: 5 },
-      note: '**boss** — quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : **30 crédits**, une seule fois.',
+      note: 'Boss quasi imbattable. 45 PV. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : 30 crédits, une seule fois.',
     },
   ],
 };

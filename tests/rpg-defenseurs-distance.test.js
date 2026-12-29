@@ -106,24 +106,18 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
   });
 }
 
-test('aucun Défenseur ne possède Blocage hors mode défense', () => {
+test('aucun Défenseur ne possède Blocage imprimé', () => {
   const defenseurs = RPG_DUEL_CARDS.filter(c => c.defenseur);
   assert.equal(defenseurs.filter(c => c.blocage).length, 0);
-  for (const c of defenseurs) assert.equal(e.rpgChanceBlocage({ carteId: c.id, defenseur: true }), 0, c.id);
-  assert.equal(e.rpgChanceBlocage({ carteId: 'chien-du-guet' }), 0, 'aucun Blocage inné');
 });
 
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le Tercio ne reçoit Blocage qu’en mode défense`, () => {
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le Tercio qui se défend gagne +0/+2`, () => {
   const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable', 'eau'], sorcierCouleurs: ['sable', 'eau'], rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
   d.joueur.or = 50; d.joueur.manaChoixEnAttente = false; d.joueur.main = ['tercio-de-cuivre'];
   const r = moba ? m.rpgMobaJouerCreature(d, 'joueur', 'tercio-de-cuivre', 'left', 0) : e.rpgJouerCreature(d, 'joueur', 'tercio-de-cuivre');
   assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(e.rpgChanceBlocage(r.entite), 0);
   r.entite.malInvocation = false;
   assert.ok(e.rpgDefendre(d, 'joueur', r.entite.id).ok);
-  assert.equal(e.rpgChanceBlocage(r.entite), .16);
-  e.rpgReglerHasard(d, () => .079);
-  assert.equal(e.rpgDeclencherBlocage(d, 'joueur', r.entite), true);
   assert.equal(r.entite.def, cardById('tercio-de-cuivre').def + 2);
 });

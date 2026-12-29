@@ -1,0 +1,103 @@
+/* ── L'élément d'une carte ───────────────────────────────────────────────────
+   Le même repère partout : plateau, main, aperçu, catalogue, deck, boosters.
+   Une gemme ronde dans le coin haut droit, en face de la pièce d'or du coût et
+   à la même taille : la couleur se lit de loin, l'emblème la confirme de près.
+   Une hybride pose ses deux gemmes côte à côte, dans l'ordre du cadre.
+   Le calque ne reçoit aucun geste : il ne change ni la cible ni le survol. */
+.rpg-card__element {
+  --gemme: 22px;
+  position: absolute;
+  z-index: 8;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  pointer-events: none;
+}
+/* Sur la face « Sablier », les mesures suivent la largeur de la carte, comme
+   la pièce du coût (`rpg-carte-moderne.css`). */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__element {
+  --gemme: max(17px, 20cqw);
+  top: 1cqw;
+  right: 1cqw;
+}
+.rpg-card__element-gemme {
+  --gemme-clair: #f8e69d;
+  --gemme-sombre: #795613;
+  --gemme-filet: #5a3f0c;
+  --gemme-embleme: #fff;
+  --gemme-ombre: #1a0f08;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--gemme);
+  width: var(--gemme);
+  height: var(--gemme);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, var(--gemme-clair), var(--gemme-sombre) 74%);
+  box-shadow:
+    0 0 0 clamp(1px, 1cqw, 3px) #1a0f08,
+    inset 0 0 0 clamp(1px, 1.2cqw, 4px) var(--gemme-filet),
+    inset 0 0 0 clamp(1.5px, 1.9cqw, 6px) rgb(255 255 255 / .28);
+}
+/* La seconde gemme d'une hybride mord sur la première : deux couleurs, un seul
+   repère, et le centre de la carte reste libre pour les compteurs. */
+.rpg-card__element-gemme + .rpg-card__element-gemme { margin-left: calc(var(--gemme) * -.16); }
+.rpg-card__element-gemme > .rpg-emblem {
+  display: block;
+  width: 62%;
+  height: 62%;
+  color: var(--gemme-embleme);
+  fill: currentColor;
+  filter: drop-shadow(0 0 .6px var(--gemme-ombre)) drop-shadow(0 1px 1px var(--gemme-ombre));
+}
+/* Les mêmes pierres que les anciennes pastilles de couleur. Sable et Neige sont
+   claires : leur emblème s'écrit en sombre. */
+.rpg-card__element-gemme--braise { --gemme-clair: #f7a07c; --gemme-sombre: #8e2e1d; --gemme-filet: #5c1a10; }
+.rpg-card__element-gemme--eau { --gemme-clair: #a5dcf5; --gemme-sombre: #285e91; --gemme-filet: #163a5e; }
+.rpg-card__element-gemme--sable { --gemme-clair: #f8e69d; --gemme-sombre: #a97a1e; --gemme-filet: #5a3f0c; --gemme-embleme: #2a1c05; --gemme-ombre: rgb(255 246 214 / .75); }
+.rpg-card__element-gemme--neige { --gemme-clair: #f4fcff; --gemme-sombre: #6aa7cb; --gemme-filet: #2c5f80; --gemme-embleme: #0b2a3d; --gemme-ombre: rgb(240 251 255 / .8); }
+.rpg-card__element-gemme--tenebres { --gemme-clair: #a98bea; --gemme-sombre: #2a184d; --gemme-filet: #170c2e; }
+
+/* Une arme équipée pose son médaillon sur ce coin : la gemme se range à sa gauche. */
+:is(body, #carte-moderne) .rpg-card.has-arme:has(> .rpg-face-moderne) > .rpg-card__element { right: 30cqw; }
+/* Le sceau du Silence occupait le coin : il descend sous la gemme. */
+:is(body, #carte-moderne) .rpg-card:not(.has-arme):has(> .rpg-card__element) > .rpg-affliction--silence > svg { top: calc(max(17px, 20cqw) + 4cqw); }
+/* Un Site ou une Structure posé n'a pas de face à plat. Dans une voie, sa
+   peinture est un carré centré ; dans sa réserve, elle remplit la carte. */
+:is(body, #carte-moderne) :has(> .rpg-site-cube) > .rpg-card__element {
+  --gemme: max(17px, 20cqw);
+  top: calc(50% - 40cqw + 2px);
+  right: 10%;
+}
+:is(body, #carte-moderne) .rpg-sites-lateraux__slot > .rpg-card--site > .rpg-card__element { top: 1cqw; right: 1cqw; }
+/* Même coin dans l'aperçu d'une créature réduite au Silence. */
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-card__element) > .rpg-affliction--silence > svg { top: 24cqw; }
+
+/* Dans l'éventail, la voisine recouvre le bord droit : la gemme se range sous
+   la pièce du coût. */
+:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-card__element {
+  top: calc(max(17px, 20cqw) + 3.5cqw);
+  right: auto;
+  left: 1cqw;
+  flex-direction: column;
+}
+:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img > .rpg-card__element > .rpg-card__element-gemme + .rpg-card__element-gemme { margin: calc(var(--gemme) * -.16) 0 0; }
+/* À l'étal, `--pay-vue` donne la largeur visible : la gemme reprend le coin
+   droit de cette part, avant la voisine. */
+@container style(--pay-vue) {
+  :is(body, #carte-moderne) .rpg-hand > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-card__element {
+    top: 1cqw;
+    left: 0;
+    flex-direction: row;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    width: min(100cqw, var(--pay-vue));
+    padding-right: 1cqw;
+  }
+  :is(body, #carte-moderne) .rpg-hand > .rpg-hand__card--img > .rpg-card__element > .rpg-card__element-gemme + .rpg-card__element-gemme { margin: 0 0 0 calc(var(--gemme) * -.16); }
+}
+/* Sur une très petite vignette, la pièce et deux gemmes tiennent côte à côte. */
+@container (max-width: 50px) {
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__element { --gemme: 12px; }
+}

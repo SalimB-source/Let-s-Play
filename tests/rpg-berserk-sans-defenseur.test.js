@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById } from '../src/games/rpgCards.js';
-import { pastillesPourCarte } from '../src/games/effetIcons.js';
+import { rpgNouveauDuelRiche as rpgNouveauDuel, rpgMobaNouveauDuelRiche as rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 
 const ID = 'berserk-des-trois-hivers';
@@ -21,12 +20,6 @@ function poser(d, side, id, moba, slot = 0) {
   const r = moba ? rpgMobaJouerCreature(d, side, id, 'left', slot) : rpgJouerCreature(d, side, id);
   assert.ok(r.ok, JSON.stringify(r)); return r.entite;
 }
-test('la fiche conserve Furie et Overkill sans afficher Défenseur', () => {
-  const c = cardById(ID);
-  assert.equal(c.defenseur, undefined); assert.equal(c.furie, 2); assert.equal(c.overkill, true);
-  assert.doesNotMatch(c.text, /Défenseur/);
-  assert.deepEqual(pastillesPourCarte(c).map(p => p.cle), ['overkill', 'fauchage', 'furie']);
-});
 for (const moba of [false, true]) test(`${moba ? 'MOBA' : 'duel PvP'} : le Berserk ne contraint plus les attaques, mais peut gagner Défenseur`, () => {
   const d = partie(moba);
   const berserk = poser(d, 'joueur', ID, moba);
@@ -44,13 +37,4 @@ test('les anciennes sauvegardes perdent le Défenseur imprimé, pas celui donné
   assert.equal(estDefenseur(ancien), false);
   assert.equal(estDefenseur({ ...ancien, defenseurAccorde: true }), true);
   assert.equal(estDefenseur({ carteId: 'jarl-au-marteau-de-guerre', defenseur: true }), false);
-});
-test('la Veilleuse des citernes peut accorder Défenseur au Berserk', () => {
-  const d = partie(false);
-  const berserk = poser(d, 'joueur', ID, false);
-  d.joueur.invocationNormaleJouee = false;
-  d.joueur.main = ['veilleuse-des-citernes'];
-  const r = rpgJouerCreature(d, 'joueur', 'veilleuse-des-citernes', berserk.id);
-  assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(berserk.defenseurAccorde, true); assert.equal(estDefenseur(berserk), true);
 });

@@ -15,6 +15,7 @@ import News from '../src/pages/News';
 import Actus from '../src/pages/Actus';
 import CinemaNews from '../src/pages/CinemaNews';
 import TechNews from '../src/pages/TechNews';
+import EsportsNews from '../src/pages/EsportsNews';
 import Calendar from '../src/pages/Calendar';
 import Physint from '../src/pages/Physint';
 import MetroidRavenous from '../src/pages/MetroidRavenous';
@@ -33,6 +34,7 @@ import Games from '../src/pages/Games';
 import CommunityPage from '../src/community/CommunityPage';
 import MirageRushPage from '../src/games/MirageRushPage';
 import ViceCityRushPage from '../src/games/ViceCityRushPage';
+import LiveQuizPage from '../src/quizzes/live/LiveQuizPage';
 import { AuthProvider } from '../src/auth/AuthContext';
 import { translations } from '../src/i18n/translations';
 import { gameTests } from '../src/reviewsData';
@@ -40,11 +42,13 @@ import { gameTests } from '../src/reviewsData';
 export { translations };
 
 export const ROUTES = [
+  ['/quizz/direct', LiveQuizPage],
   ['/', Home],
   ['/actus', Actus],
   ['/news', News],
   ['/news/cinema', CinemaNews],
   ['/news/tech', TechNews],
+  ['/news/esports', EsportsNews],
   ['/calendrier', Calendar],
   ['/news/physint', Physint],
   ['/news/metroid-ravenous', MetroidRavenous],
