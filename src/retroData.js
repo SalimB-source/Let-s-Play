@@ -17,6 +17,15 @@ export const RETRO_ARTICLES = {
     num: '01',
     date: '2026-12-20',
     readTime: { fr: '6 min', en: '6 min', ar: '6 دقائق' },
+    thumb: {
+      src: 'images/retro/zelda64recomp-deck-gyro.jpg',
+      alt: {
+        fr: 'Réglages de manette de Majora’s Mask dans le projet Zelda 64: Recompiled, sur Steam Deck.',
+        en: 'Majora’s Mask controller settings in the Zelda 64: Recompiled project, on Steam Deck.',
+        ar: 'إعدادات وحدة التحكم لـ Majora’s Mask في مشروع Zelda 64: Recompiled على Steam Deck.',
+      },
+      credit: { fr: 'Dépôt officiel Zelda64Recomp (GPL-3.0)', en: 'Official Zelda64Recomp repository (GPL-3.0)', ar: 'المستودع الرسمي لـ Zelda64Recomp (GPL-3.0)' },
+    },
     media: [
       {
         type: 'video',
@@ -180,6 +189,15 @@ export const RETRO_ARTICLES = {
     num: '02',
     date: '2026-12-20',
     readTime: { fr: '7 min', en: '7 min', ar: '7 دقائق' },
+    thumb: {
+      src: 'images/retro/retroarch-store-banner.png',
+      alt: {
+        fr: 'Visuel officiel de RetroArch, avec des captures de jeux sur téléphone et le logo du projet.',
+        en: 'Official RetroArch artwork, with game screenshots on a phone and the project logo.',
+        ar: 'صورة RetroArch الرسمية، تضم لقطات ألعاب على هاتف وشعار المشروع.',
+      },
+      credit: { fr: 'Dépôt officiel RetroArch, fiche Android (GPL-3.0)', en: 'Official RetroArch repository, Android store listing (GPL-3.0)', ar: 'المستودع الرسمي لـ RetroArch، صفحة أندرويد (GPL-3.0)' },
+    },
     media: [],
     sources: [
       { label: 'RetroArch — site officiel', href: 'https://www.retroarch.com/' },
