@@ -132,7 +132,7 @@ import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { isOnlineModeEnabled } from '../lib/onlineMode.js';
 import { armureArme, plafondSoinCreature } from './rpgArmure.js';
 import { actualiserStatsApercu } from './rpgApercuStatistiques.js';
-import { convertirDeckSansTerrain } from './rpgCards.js';
+import { convertirDeckSansTerrain, preparerDeckSorcierSansTerrain } from './rpgCards.js';
 /**
  * Le Sablier — duel de cartes tactique.
  * Les tours gardent leur liberté d'une partie de cartes à collectionner :
@@ -8772,7 +8772,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const cartesDeckJoueur = convertirDeckSansTerrain(deckEssai?.cardIds ?? (modeTutoriel
       ? paquetDeLaLecon(tutoriel) ?? RPG_TUTORIAL_PLAYER_DECK
       : joueurDeck ?? deckJoueurSelectionne?.cardIds ?? RPG_DECKS_ARCHETYPES[0].cardIds));
-    const cartesDeckSorcier = convertirDeckSansTerrain(adversaireEssai?.cardIds ?? (modeTutoriel
+    const cartesDeckSorcier = preparerDeckSorcierSansTerrain(adversaireEssai?.cardIds ?? (modeTutoriel
       ? deckTutorielAdverse?.cardIds ?? RPG_TUTORIAL_OPPONENT_DECK
       : etageCourant ? deckHistoire(etageCourant.deck) : sorcierDeck ?? deckAdverse?.cardIds ?? RPG_DECKS_ARCHETYPES[1].cardIds));
 
