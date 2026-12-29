@@ -1,13 +1,13 @@
 import { gardienDeLEnquete } from './rpgEnqueteTours.js';
-import { illustrationChargementEtage } from './rpgChargementEtage.js';
+import { illustrationEcranChargementEtage } from './rpgChargementEtage.js';
 import { personnageEtage, portraitHistoire, RPG_STORY_DECORS, poseHistoire } from './rpgStoryCast.js';
 import './rpg-visuel-gardien.css';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
-/** La créature d'un étage, plein écran. Les gardiens du Monde sauvage ont
- * maintenant leur peinture canonique ; les autres étages conservent leur
- * enquête, leur décor et leurs replis historiques. */
+/** La créature d'un étage, plein écran. Les fonds de dialogue reprennent la
+ * composition 16:9 du chargement ; sur téléphone debout, les portraits
+ * canoniques et les décors/sprites gardent leur mise en scène habituelle. */
 export default function RpgVisuelGardien({ tour, etage, situation = null }) {
   const gardien = gardienDeLEnquete(etage.id);
   const miniature = tour?.miniature?.startsWith('sablier-conquete/tours/')
@@ -24,7 +24,7 @@ export default function RpgVisuelGardien({ tour, etage, situation = null }) {
     image.src = miniature;
   };
   if (!gardien) {
-    const imagePaysage = portraitSauvage ? illustrationChargementEtage(etage) : miniature;
+    const imagePaysage = portraitSauvage ? illustrationEcranChargementEtage(etage) : miniature;
     const imageCarte = portraitSauvage ?? miniature;
     return (
       <div className="rpg-visuel" data-visuel-etage={etage.id} aria-hidden="true">
@@ -35,7 +35,7 @@ export default function RpgVisuelGardien({ tour, etage, situation = null }) {
   }
   return (
     <div className="rpg-visuel" data-visuel-etage={etage.id} aria-hidden="true">
-      <img className="rpg-visuel__paysage" src={illustrationChargementEtage(etage)} alt="" loading="lazy" draggable="false" onError={remplacer} />
+      <img className="rpg-visuel__paysage" src={illustrationEcranChargementEtage(etage)} alt="" loading="lazy" draggable="false" onError={remplacer} />
       {gardien.personnage ? (
         <>
           <img className="rpg-visuel__decor" src={`${BASE_URL}${RPG_STORY_DECORS[gardien.decor].fichier}`} alt="" loading="lazy" draggable="false" />

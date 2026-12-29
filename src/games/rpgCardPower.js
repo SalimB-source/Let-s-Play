@@ -375,6 +375,7 @@ export function valeurCarte(carte) {
     const croissance = carte.croissanceSurvieCombat;
     valeur += (Number(croissance.atk) || 0) * 0.8 + (Number(croissance.def) || 0) * 0.8;
   }
+  if (carte.natureSauvage) valeur += 1.4;
   if (carte.overkill) valeur += 1.5;
   if (carte.fauchage) valeur += 1.5;
   // Les mots-clés que la Furie prête (le Maître du marteau) ne comptent que

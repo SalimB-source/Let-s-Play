@@ -19,8 +19,10 @@ export const RPG_MONDE_SAUVAGE_SET_IDS = Object.freeze({
 
 const creerFiche = (set, elementDefaut, definition) => {
   const element = definition.element ?? elementDefaut;
+  const dinosaure = /\bDinosaure\b/iu.test(definition.typeLine ?? '');
   return {
     ...definition,
+    ...(dinosaure && definition.poison === undefined ? { poison: { degats: 1, tours: 2 } } : {}),
     kind: definition.kind ?? 'creature',
     element,
     set,
@@ -31,21 +33,17 @@ const nature = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.nature, 'nat
 const predatrice = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.predatory, 'braise', definition);
 const colosse = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.colosses, 'sable', definition);
 
-/**
- * Nature sauvage : chaque combat contre une créature auquel le porteur
- * survit lui laisse une adaptation permanente. Le moteur applique déjà ce +1/+1 après
- * les blessures, sans empêcher une mort ni guérir les blessures antérieures.
- */
+/** Nature sauvage : une créature tuée par le porteur (y compris par son
+ *  poison différé) lui laisse une adaptation permanente de +1/+1. */
 const croissanceSauvage = (definition) => ({
   ...definition,
   natureSauvage: true,
-  croissanceSurvieCombat: { atk: 1, def: 1 },
-  text: [definition.text, 'Nature sauvage — Chaque combat contre une créature auquel elle survit lui donne définitivement +1/+1.']
+  text: [definition.text, 'Nature sauvage — Chaque créature qu’elle tue lui donne définitivement +1/+1.']
     .filter(Boolean).join(' '),
 });
 
 const RPG_NATURE_FICHES = Object.freeze([
-  nature(croissanceSauvage({ id: 'eclaireur-des-racines', name: 'Éclaireur des racines', cost: 1, atk: 1, def: 1, rarity: 'commune', typeLine: 'Créature — Faune · Éclaireur', text: '' })),
+  nature(croissanceSauvage({ id: 'eclaireur-des-racines', name: 'Éclaireur des racines', cost: 1, atk: 1, def: 2, rarity: 'commune', typeLine: 'Créature — Faune · Éclaireur', text: '' })),
   nature({ id: 'faon-des-mousses', name: 'Faon des mousses', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Animal · Cervidé', arrivee: { type: 'soin', amount: 1 }, text: 'Quand le Faon arrive : vous gagnez 1 point de vie.' }),
   nature({ id: 'garde-des-fougeres', name: 'Garde des fougères', cost: 2, atk: 1, def: 3, rarity: 'commune', defenseur: true, contreAttaque: true, typeLine: 'Créature — Elfe · Gardien', text: 'Défenseur. Contre-attaque — Ses épines ripostent aux attaques et aux effets de créature adverses.' }),
   nature({ id: 'herboriste-des-marais', name: 'Herboriste des marais', cost: 2, atk: 1, def: 3, rarity: 'commune', typeLine: 'Créature — Humaine · Herboriste', arrivee: { type: 'debuff', cible: 'creature', atk: -1, def: -1, tours: 1, jusquaFinTourAdverse: true }, text: 'Quand l’Herboriste arrive : son venin affaiblit une créature adverse ciblée de -1/-1 jusqu’à la fin de son prochain tour.' }),
@@ -72,8 +70,8 @@ export const RPG_NATURE_MAGIES = Object.freeze(
 );
 
 const RPG_PREDATEURS_FICHES = Object.freeze([
-  predatrice(croissanceSauvage({ id: 'raptor-des-epines', name: 'Raptor des épines', cost: 1, atk: 1, def: 1, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Raptor', text: 'Rapidité.' })),
-  predatrice(croissanceSauvage({ id: 'troodon-des-fougeres', name: 'Troodon des fougères', element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'commune', typeLine: 'Créature — Dinosaure · Troodon', text: '' })),
+  predatrice(croissanceSauvage({ id: 'raptor-des-epines', name: 'Raptor des épines', cost: 1, atk: 1, def: 2, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Raptor', text: 'Rapidité.' })),
+  predatrice(croissanceSauvage({ id: 'troodon-des-fougeres', name: 'Troodon des fougères', element: 'tenebres', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Troodon', text: '' })),
   predatrice({ id: 'compsognathe-de-la-canopee', name: 'Compsognathe de la canopée', cost: 1, atk: 1, def: 2, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Compsognathe', text: 'Rapidité.' }),
   predatrice({ id: 'dromeosaure-cendreux', name: 'Droméosaure cendreux', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Droméosaure', text: '' }),
   predatrice(croissanceSauvage({ id: 'allosaure-des-racines', name: 'Allosaure des racines', colors: ['braise', 'tenebres'], cost: 3, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Allosaure', text: '' })),

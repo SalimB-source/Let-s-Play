@@ -205,6 +205,7 @@ for (const mode of ['Duel', 'Conquête']) {
     assert.equal(victime.pv, 9);
     assert.deepEqual(victime.poison, {
       degats: 1, toursRestants: 2, sourceCarteId: CHIEN_ZOMBIE, sourceCote: 'joueur',
+      sourceCreatureId: chien.id,
     });
     rpgFinDeTour(d);
     assert.equal(victime.pv, 8, 'première dose au début du tour adverse');
@@ -663,7 +664,9 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.deepEqual(rpgCarteEvolution(cardById(SCARABEE), source).poison, { degats: 1, tours: 2 });
     assert.ok(pastillesPourCarte(rpgCarteEvolution(cardById(SCARABEE), source)).some(p => p.cle === 'poison'));
     assert.equal(cible.pv, 8);
-    assert.deepEqual(cible.poison, { degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: side });
+    assert.deepEqual(cible.poison, {
+      degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: side, sourceCreatureId: source.id,
+    });
     finirTour(d, mode);
     const apres = d[side].creatures.find(e => e.id === source.id);
     assert.equal(apres.atk, 1, 'le bonus d’ATQ expire à la fin du tour');
@@ -703,7 +706,9 @@ test('le Poison gagné par le Scarabée s’applique aussi à ses attaques du m�
   const attaque = rpgAttaquerCreature(d, 'joueur', source.id, cible.id);
   assert.ok(attaque.ok, JSON.stringify(attaque));
   assert.equal(cible.pv, 6, 'la frappe activée (2) puis l’attaque normale (2) ont touché');
-  assert.deepEqual(cible.poison, { degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: 'joueur' });
+  assert.deepEqual(cible.poison, {
+    degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: 'joueur', sourceCreatureId: source.id,
+  });
 });
 
 test('Duel et PvP : l’IA sait choisir la Piqûre du Scarabée et le renfort du Faucon', () => {

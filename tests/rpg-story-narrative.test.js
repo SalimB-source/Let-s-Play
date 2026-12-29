@@ -10,6 +10,20 @@ import { acteCourantRecit, etapesRecitHistoire, recitHistoireVide, resumeActesHi
 import { RPG_STORY_STORAGE_KEY, RPG_STORY_PREVIOUS_STORAGE_KEY, RPG_STORY_LEGACY_STORAGE_KEY, abonnerProgressionHistoire, progressionHistoireVide, normaliserProgressionHistoire, marquerEtageVaincu, marquerSceneConqueteLue, fusionnerProgressionHistoire, chargerProgressionHistoire, sauverProgressionHistoire, reinitialiserProgressionHistoire } from '../src/games/rpgStory.js';
 import { RPG_STORY_TOURS, etageHistoireParId } from '../src/games/rpgStoryTours.js';
 
+function dimensionsJpeg(fichier) {
+  const data = readFileSync(fichier);
+  assert.equal(data.readUInt16BE(0), 0xffd8, `${fichier} est un JPEG`);
+  for (let i = 2; i + 9 < data.length;) {
+    if (data[i] !== 0xff) { i += 1; continue; }
+    const marque = data[i + 1];
+    if (marque >= 0xc0 && marque <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marque)) {
+      return [data.readUInt16BE(i + 7), data.readUInt16BE(i + 5)];
+    }
+    i += 2 + data.readUInt16BE(i + 2);
+  }
+  throw new Error(`${fichier} : dimensions JPEG introuvables`);
+}
+
 function agir(recit, type, extra = {}, victoires = RPG_STORY_CAMPAIGN_FLOORS) {
   return transitionRecitHistoire(recit, { type, curseur: recit.curseur, ...extra }, victoires);
 }
@@ -65,12 +79,19 @@ test('l’épisode relie cinq duels existants à dix scènes, sans modifier leur
   }
 });
 
-test('les personnages ont un portrait unique livré et commun aux scènes et aux duels', () => {
+test('les portraits canoniques restent verticaux et les décors de dialogue sont en 16:9', () => {
+  const portraitsVerifies = new Set();
   for (const personnage of Object.values(RPG_STORY_CAST)) {
     assert.ok(Object.isFrozen(personnage));
     if (!personnage.portrait) continue;
-    assert.ok(existsSync(fileURLToPath(new URL(`../public/${personnage.portrait}`, import.meta.url))), personnage.id);
+    const fichierPortrait = fileURLToPath(new URL(`../public/${personnage.portrait}`, import.meta.url));
+    assert.ok(existsSync(fichierPortrait), personnage.id);
     assert.equal(portraitHistoire(personnage.id, '/Let-s-Play/').split('?')[0], `/Let-s-Play/${personnage.portrait}`);
+    if (!portraitsVerifies.has(fichierPortrait)) {
+      const [largeur, hauteur] = dimensionsJpeg(fichierPortrait);
+      assert.ok(hauteur > largeur, `${personnage.id} : le portrait canonique reste vertical pour ses autres usages`);
+      portraitsVerifies.add(fichierPortrait);
+    }
     if (personnage.carte) {
       assert.ok(cardById(personnage.carte));
       assert.equal(portraitHistoire(personnage.id, '/base/', (id) => `carte:${id}`), `carte:${personnage.carte}`);
@@ -78,7 +99,11 @@ test('les personnages ont un portrait unique livré et commun aux scènes et aux
   }
   for (const [idDecor, decor] of Object.entries(RPG_STORY_DECORS)) {
     assert.match(decor.fichier, /^sablier-story\/(greffe|decor-[a-z]+)\.jpg$/, `${idDecor} : décor immersif à hauteur de regard`);
-    assert.ok(existsSync(fileURLToPath(new URL(`../public/${decor.fichier}`, import.meta.url))), idDecor);
+    const fichierDecor = fileURLToPath(new URL(`../public/${decor.fichier}`, import.meta.url));
+    assert.ok(existsSync(fichierDecor), idDecor);
+    const [largeur, hauteur] = dimensionsJpeg(fichierDecor);
+    assert.ok(Math.abs(largeur / hauteur - 16 / 9) < 0.02,
+      `${idDecor} : le décor plein écran reste une composition 16:9 (${largeur}×${hauteur})`);
   }
   for (const scene of RPG_STORY_ALL_SCENES) {
     assert.ok(RPG_STORY_DECORS[scene.decor], `${scene.id} : décor valide (${scene.decor})`);

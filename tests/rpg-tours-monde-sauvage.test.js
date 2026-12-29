@@ -121,10 +121,10 @@ test('les trois pools Monde sauvage ne contiennent que des créatures IA-only', 
   assert.equal(ids.size, 48);
 });
 
-test('Nature sauvage est un +1/+1 permanent partagé par quatre créatures de chaque faction', () => {
+test('Nature sauvage donne +1/+1 permanent quand sa porteuse tue une créature', () => {
   const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES];
   const repartition = pools.map((pool) => pool
-    .filter((carte) => carte.kind !== 'magie' && carte.croissanceSurvieCombat)
+    .filter((carte) => carte.kind !== 'magie' && carte.natureSauvage)
     .map(({ id }) => id));
   assert.deepEqual(repartition, [
     ['eclaireur-des-racines', 'cueilletteuse-de-lichens', 'sentinelle-du-chene', 'cerf-des-lianes'],
@@ -132,18 +132,41 @@ test('Nature sauvage est un +1/+1 permanent partagé par quatre créatures de ch
     ['jeune-triceratops-des-dunes', 'sauropode-des-fougeres', 'diplodocus-des-fougeres', 'triceratops-du-dernier-rempart'],
   ]);
 
-  for (const carte of RPG_TOUR_SAUVAGE_CREATURES.filter(({ croissanceSurvieCombat }) => croissanceSurvieCombat)) {
+  for (const carte of RPG_TOUR_SAUVAGE_CREATURES.filter(({ natureSauvage }) => natureSauvage)) {
     assert.equal(carte.natureSauvage, true, `${carte.id} porte le mot-clé de son set`);
-    assert.deepEqual(carte.croissanceSurvieCombat, { atk: 1, def: 1 }, carte.id);
-    assert.match(carte.text, /Nature sauvage — Chaque combat contre une créature auquel elle survit/u, carte.id);
+    assert.equal(carte.croissanceSurvieCombat, undefined, `${carte.id} ne grandit plus par simple survie`);
+    assert.match(carte.text, /Nature sauvage — Chaque créature qu’elle tue lui donne définitivement \+1\/\+1/u, carte.id);
     assert.ok(pastillesCarte(carte).includes('href="#i-resonance"'), `${carte.id} reçoit une pastille visuelle`);
     const details = effetsDetailles(carte);
     const pastille = details.pastilles.find(({ cle }) => cle === 'natureSauvage');
     assert.ok(pastille, `${carte.id} expose la définition du mot-clé`);
     assert.match(pastille.description, /\+1\/\+1/u);
     assert.match(definitionPastille(pastille), /\+1 en attaque et \+1 en défense/u);
+    assert.match(definitionPastille(pastille), /poison achève/u, 'le texte de règle couvre le poison fatal');
     assert.doesNotMatch(details.texte, /Nature sauvage/u, `${carte.id} ne répète pas le mot-clé dans le texte courant`);
     assert.ok(pastillesPourCarte(carte).some(({ cle }) => cle === 'natureSauvage'));
+  }
+});
+
+test('les trois porteuses de Nature sauvage à DEF 1 sont renforcées à DEF 2', () => {
+  const fragilesRenforcees = ['eclaireur-des-racines', 'raptor-des-epines', 'troodon-des-fougeres'];
+  assert.deepEqual(RPG_TOUR_SAUVAGE_CREATURES
+    .filter(({ id }) => fragilesRenforcees.includes(id))
+    .map(({ id, atk, def }) => [id, atk, def]), [
+    ['eclaireur-des-racines', 1, 2],
+    ['raptor-des-epines', 1, 2],
+    ['troodon-des-fougeres', 2, 2],
+  ]);
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.filter(({ natureSauvage, def }) => natureSauvage && def === 1).length, 0);
+});
+
+test('les 32 dinosaures du Monde sauvage reçoivent le poison standard par défaut', () => {
+  const dinosaures = RPG_TOUR_SAUVAGE_CREATURES.filter(({ typeLine }) => /\bDinosaure\b/u.test(typeLine ?? ''));
+  assert.equal(dinosaures.length, 32, '16 prédateurs et 16 colosses sont des dinosaures');
+  for (const dinosaure of dinosaures) {
+    assert.deepEqual(dinosaure.poison, { degats: 1, tours: 2 }, `${dinosaure.id} empoisonne ses cibles blessées`);
+    assert.ok(pastillesPourCarte(dinosaure).some(({ cle }) => cle === 'poison'),
+      `${dinosaure.id} affiche aussi la pastille Poison`);
   }
 });
 
@@ -153,7 +176,9 @@ test('les 48 créatures restent dans une même enveloppe de puissance par raret�
       .filter((carte) => carte.rarity === rarete)
       .map(puissanceCarte);
     const ecart = Math.max(...puissances) - Math.min(...puissances);
-    assert.ok(ecart <= 2, `${rarete} : l’écart de puissance reste sous 2 (actuel ${ecart.toFixed(2)})`);
+    // Les communes prédateurs ajoutent maintenant Poison à Rapidité/Nature
+    // sauvage; l’enveloppe reste bornée à 2.5 malgré ces déclencheurs cumulés.
+    assert.ok(ecart <= 2.5, `${rarete} : l’écart de puissance reste sous 2.5 (actuel ${ecart.toFixed(2)})`);
   }
 });
 
@@ -279,7 +304,8 @@ test('le venin, la charge et la vague de racines se résolvent sur le champ', ()
   assert.equal(charge.joueur.creatures.includes(cibleCharge), false, 'la charge abat la cible');
   const cerf = charge.sorcier.creatures.find(({ carteId }) => carteId === 'cerf-des-lianes');
   assert.ok(cerf, 'le Cerf reste en jeu après sa charge');
-  assert.deepEqual([cerf.atk, cerf.pv], [4, 2], 'le Cerf survit au combat et grandit avec Nature sauvage');
+  assert.deepEqual([cerf.atk, cerf.def, cerf.pv, cerf.pvMax], [4, 2, 2, 4],
+    'le Cerf gagne +1/+1 en tuant la cible, puis reste blessé par sa riposte');
 
   const cibleRacines = creatureTest('cible-racines', 2, 3);
   const racines = preparerDuel('druidesse-des-clairieres', [cibleRacines]);

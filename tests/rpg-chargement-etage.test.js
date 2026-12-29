@@ -10,7 +10,7 @@ import { RPG_TOUR_SAUVAGE_TOURS } from '../src/games/rpgToursMondeSauvage.js';
 import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
 import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
-import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage, illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
+import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES, RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage, illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
 
 function dimensionsJpeg(fichier) {
   const data = readFileSync(fichier);
@@ -26,6 +26,19 @@ function dimensionsJpeg(fichier) {
   throw new Error(`${fichier} : dimensions JPEG introuvables`);
 }
 
+function fichierPublicDepuisIllustration(illustration) {
+  const chemin = new URL(illustration, 'https://example.test').pathname;
+  return new URL(`../public${chemin}`, import.meta.url);
+}
+
+function verifierImage16x9(illustration, contexte) {
+  const fichier = fichierPublicDepuisIllustration(illustration);
+  assert.ok(existsSync(fichier), `${contexte} : ${fichier.pathname} est livré`);
+  const [largeur, hauteur] = dimensionsJpeg(fichier);
+  assert.ok(Math.abs(largeur / hauteur - 16 / 9) < 0.02,
+    `${contexte} : l’image livrée fait ${largeur}×${hauteur}, ratio ${largeur / hauteur}`);
+}
+
 test('chargement d’étage : chaque image montre le gardien du palier et les fichiers sont livrés', () => {
   assert.equal(RPG_CHARGEMENT_ETAGE_MS, 3000);
   for (const tour of RPG_STORY_TOURS) for (const etage of tour.etages) {
@@ -36,9 +49,13 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
       : cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
     assert.equal(illustration, sourceAttendue,
       `${etage.id} affiche le panorama dédié ou l’illustration de son adversaire`);
-    assert.equal(illustrationEcranChargementEtage(etage), illustration,
-      `${etage.id} conserve son illustration de chargement historique`);
-    const chemin = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
+    const nomSource = new URL(illustration, 'https://example.test').pathname.split('/').at(-1).replace(/\.jpg$/i, '');
+    const ecranAttendu = RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES.includes(nomSource)
+      ? `/cards/landscape/chargement-16-9/${nomSource}.jpg?v=chargement-16-9-v1`
+      : illustration;
+    assert.equal(illustrationEcranChargementEtage(etage), ecranAttendu,
+      `${etage.id} charge la composition 16:9 uniquement si sa source doit être corrigée`);
+    const chemin = fichierPublicDepuisIllustration(illustration);
     assert.ok(existsSync(chemin), `${etage.id} : ${chemin.pathname} livré`);
     const conseil = conseilChargementEtage(etage.id);
     assert.ok(RPG_CONSEILS_ETAGE.includes(conseil));
@@ -47,7 +64,9 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('les neuf étages sauvages montrent chacun le portrait exact de leur gardien', () => {
+test('les neuf étages sauvages conservent leur portrait et chargent chacun sa composition 16:9', () => {
+  assert.equal(RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES.length, 9,
+    'les neuf paliers sauvages ont une composition dédiée');
   const illustrations = new Set();
   for (const tour of RPG_TOUR_SAUVAGE_TOURS) for (const etage of tour.etages) {
     const personnage = personnageEtage(etage.id);
@@ -56,20 +75,47 @@ test('les neuf étages sauvages montrent chacun le portrait exact de leur gardie
     assert.ok(RPG_STORY_OPPONENT_PORTRAITS[personnage], `${personnage} conserve son portrait canonique`);
     assert.equal(illustrationChargementEtage(etage), portrait,
       `${etage.id} garde le portrait utilisé par les autres vues`);
+    assert.ok(existsSync(fichierPublicDepuisIllustration(portrait)), `${etage.id} conserve le fichier source du portrait`);
 
     const illustration = illustrationEcranChargementEtage(etage);
-    assert.equal(illustration, portrait,
-      `${etage.id} montre son gardien au lieu d’une scène commune à toute la tour`);
+    assert.equal(illustration,
+      `/sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=monde-sauvage-16-9-v2`,
+      `${etage.id} charge sa nouvelle composition panoramique propre`);
+    assert.deepEqual(dimensionsJpeg(fichierPublicDepuisIllustration(illustration)), [1600, 900],
+      `${etage.id} est peint et livré sur une vraie toile 16:9`);
     assert.ok(!illustrations.has(illustration), `${etage.id} a une illustration propre à cet étage`);
     illustrations.add(illustration);
-
-    const cheminPortrait = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
-    assert.ok(existsSync(cheminPortrait), `${etage.id} : portrait livré dans ${cheminPortrait.pathname}`);
   }
-  assert.equal(illustrations.size, 9, 'les neuf étages ont neuf portraits différents');
+  assert.equal(illustrations.size, 9, 'les neuf étages ont neuf compositions différentes');
 });
 
-test('les variantes panoramiques dédiées sont de vrais JPEG paysage et sont chargées par leurs étages', () => {
+test('toutes les images réellement chargées pour les étages narratifs et sauvages sont en 16:9', () => {
+  const tours = [...RPG_STORY_TOURS, ...RPG_TOUR_SAUVAGE_TOURS];
+  for (const tour of tours) for (const etage of tour.etages) {
+    verifierImage16x9(illustrationEcranChargementEtage(etage), `${tour.id}/${etage.id}`);
+  }
+});
+
+test('les panoramas dédiés et les compositions recomposées des étages sont livrés en 16:9', () => {
+  assert.equal(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES.length, 10,
+    'les dix sources panoramiques trop larges ont une composition corrigée');
+  assert.equal(new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES).size,
+    RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES.length,
+    'la liste des compositions panoramiques ne contient aucun doublon');
+  for (const identifiant of RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES) {
+    const etages = RPG_STORY_TOURS.flatMap(tour => tour.etages).filter(etage => {
+      const source = illustrationChargementEtage(etage);
+      return new URL(source, 'https://example.test').pathname.endsWith(`/${identifiant}.jpg`);
+    });
+    assert.ok(etages.length, `${identifiant} est utilisé par au moins un étage narratif`);
+    const illustration = `/cards/landscape/chargement-16-9/${identifiant}.jpg?v=chargement-16-9-v1`;
+    for (const etage of etages) {
+      assert.equal(illustrationEcranChargementEtage(etage), illustration,
+        `${etage.id} charge le dérivé 16:9`);
+      verifierImage16x9(illustration, `${etage.id}/${identifiant}`);
+    }
+  }
+
   assert.equal(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES.length, 33,
     'les 33 illustrations portrait recensées disposent d’une variante panoramique dédiée');
   assert.equal(new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES).size, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES.length,
@@ -98,7 +144,7 @@ test('chargement : chaque illustration couvre tout l’écran derrière le texte
     'le fond illustré couvre toute la surface du chargement');
   assert.match(css,
     /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 24%;/,
-    'les portraits de gardiens sont cadrés sur leur partie haute sans bandes vides');
+    'les images 16:9 restent cadrées en paysage sans bandes vides');
 });
 
 test('chargement : délai exact, rerender sans redémarrage, annulation et démontage sans lancement tardif', async () => {
