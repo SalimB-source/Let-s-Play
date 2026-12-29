@@ -153,9 +153,9 @@ export const pageMeta = {
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
   },
-  '/retro/emulateurs-2026': {
-    title: 'Émulateurs 2026 — Let’s Play',
-    description: 'Quel émulateur choisir par console en 2026, et les réserves légales à garder en tête.',
+  '/retro/ps2-pcsx2-2026': {
+    title: 'PS2 sur PC avec PCSX2 2.8 — Let’s Play',
+    description: 'PCSX2 2.8.0 : installeur repensé, capture intégrée, corrections de rendu et plus de 2 600 jeux listés, d’après le billet officiel du projet.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
   },
