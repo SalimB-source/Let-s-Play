@@ -48,6 +48,11 @@ function RetroIndex() {
             return (
               <li key={slug}>
                 <Link className="dzdev-actor" to={`/retro/${slug}`}>
+                  {article.thumb && (
+                    <span className="dzdev-actor-image">
+                      <img src={`${base}${article.thumb.src}`} alt={article.thumb.alt[key]} loading="lazy" />
+                    </span>
+                  )}
                   <span className="dzdev-actor-top">
                     <b className="dzdev-actor-index">{article.num}</b>
                     <span className="dzdev-actor-type">{copy.category}</span>
