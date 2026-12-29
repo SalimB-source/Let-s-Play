@@ -141,6 +141,30 @@ export const pageMeta = {
     published: '2026-12-04',
     section: 'Dossiers',
   },
+  '/retro': {
+    title: 'Rétro — Jeux, consoles et émulation — Let’s Play',
+    description: 'Articles rétro : la recompilation de Zelda 64, un guide des émulateurs en 2026 et Ocarina of Time sur PC avec les projets communautaires.',
+    image: 'hicosoft-studio-lets-play.jpg',
+    type: 'website',
+  },
+  '/retro/zelda-64-recompiled': {
+    title: 'Zelda 64: Recompiled — Let’s Play',
+    description: 'Une recompilation statique fait tourner Majora’s Mask nativement sur PC, sans émulateur.',
+    image: 'hicosoft-studio-lets-play.jpg',
+    type: 'article',
+  },
+  '/retro/emulateurs-2026': {
+    title: 'Émulateurs 2026 — Let’s Play',
+    description: 'Quel émulateur choisir par console en 2026, et les réserves légales à garder en tête.',
+    image: 'hicosoft-studio-lets-play.jpg',
+    type: 'article',
+  },
+  '/retro/ocarina-reborn-pc': {
+    title: 'Ocarina of Time sur PC : Ocarina Reborn et les recompilations — Let’s Play',
+    description: 'Les projets communautaires qui compilent le remake Switch 2 de Ocarina of Time sur PC, et ce qu’il faut pour jouer.',
+    image: 'hicosoft-studio-lets-play.jpg',
+    type: 'article',
+  },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
     description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Last Lion Studio, Xerise, HicoSoft Studio, Dztfix Studio, RewindScape, Anis Laraba et Micro Club / AGC.',
