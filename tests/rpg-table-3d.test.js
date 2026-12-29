@@ -144,7 +144,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'village-viking', 'erg-du-sahara', 'caravane-de-gourara', 'fosse-de-l-oubliee', 'cimetiere-des-noms-effaces', 'cour-du-fleau', 'cercle-des-corbeaux', 'champ-de-bataille-viking', 'plaines-de-yotei', 'galaxie-des-heures', 'sylve-des-anciens']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -210,6 +210,23 @@ test('le Sablier renversé a son relief modelé et anime sable, engrenages, gemm
   assert.equal(sablier.gemmes.length, 6);
   assert.match(readFileSync(new URL('../src/games/rpgSablierVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
   assert.ok(theme.particles.vy > 0, 'le sable remonte');
+});
+
+test('la Sylve des Anciens garde le cercle peint libre et ses lucioles aux marges', () => {
+  const plateau = plateauParId('sylve-des-anciens');
+  const theme = tableSceneTheme(plateau.id);
+  const decor = RPG_DECORS_ANIMES[plateau.id];
+  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
+  assert.deepEqual(theme.reliefs, [], 'aucun volume ne recouvre la peinture');
+  assert.equal(theme.plaque, null);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(theme.lights.length, 0, 'aucune lumière artificielle dans la clairière');
+  assert.equal(theme.particles.count, 32, 'pollen léger dans le rayon de lumière');
+  assert.equal(decor.type, 'sylve');
+  assert.equal(decor.sylve.lucioles.length, 9);
+  assert.ok(decor.sylve.lucioles.every(([x, y]) => x < 300 || x > 900 || y < 80 || y > 720),
+    'les lucioles restent hors du cercle de pierre jouable');
 });
 
 test('le village viking a son relief modelé et anime eau, glaçons, braseros, fumée et drakkar', () => {

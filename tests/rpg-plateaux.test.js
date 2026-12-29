@@ -23,6 +23,7 @@ import {
 import { RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
 import { RPG_PLATEAU_MUSIC_FILES, RPG_PLATEAUX_MUSICAUX } from '../src/games/rpgPlateauMusic.js';
 import { RPG_STORY_DECKS, RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { RPG_TOUR_SAUVAGE_TOURS } from '../src/games/rpgToursMondeSauvage.js';
 
 
 /** La taille d'un JPEG sans dépendance : le premier marqueur SOFn. */
@@ -60,6 +61,28 @@ test('chaque plateau a un identifiant unique, un nom et un fichier livré', () =
   assert.equal(plateauParId('plateau-inconnu'), null);
   assert.equal(plateauParId(null), null);
   assert.equal(plateauParId(42), null);
+});
+
+test('la Sylve des Anciens fournit le terrain dédié aux neuf étages du Monde sauvage', () => {
+  const sylve = plateauParId('sylve-des-anciens');
+  assert.ok(sylve);
+  assert.equal(sylve.fichier, 'plateau-sylve-des-anciens-4k-v1.jpg');
+  assert.match(sylve.resume, /cercle de dalles.*dégagé pour les cartes/i);
+  assert.deepEqual(tailleJpeg(new URL(`../public/${sylve.fichier}`, import.meta.url)),
+    { width: 3840, height: 2560 });
+  assert.ok(readFileSync(new URL(`../public/${sylve.fichier}`, import.meta.url)).length < 3_000_000,
+    'peinture 4K optimisée');
+  assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(sylve)}`, import.meta.url)),
+    'la clairière est aussi proposée dans le profil');
+
+  const etages = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages: niveaux }) => niveaux);
+  assert.equal(etages.length, 9);
+  for (const { id, deck } of etages) {
+    assert.equal(RPG_PLATEAUX_PAR_DECK[deck], sylve.id, `${id} : mapping de deck`);
+    const terrain = plateauDeDeck(deck);
+    assert.equal(terrain.plateau.id, sylve.id, `${id} : arrive sur le terrain de la Sylve`);
+    assert.equal(terrain.motif, 'deck');
+  }
 });
 
 test('le désert du Sahara est livré comme plateau de plein droit', () => {

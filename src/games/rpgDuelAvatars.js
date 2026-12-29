@@ -1,4 +1,4 @@
-export const AVATAR_DUEL_REVISION = 'visages-1';
+export const AVATAR_DUEL_REVISION = 'visages-2';
 export const AVATAR_DUEL_TAILLE = 384;
 
 /** Visages recadrés depuis les peintures originales (sans détourage).
@@ -13,6 +13,9 @@ export const RPG_AVATARS_DUEL_IDS = Object.freeze([
   'necro-peseuse', 'pecheur', 'puisatier', 'reine-etals', 'salem',
   'samurai-ashigaru', 'samurai-daimyo', 'samurai-kenshi', 'samurai-ronin',
   'scribe', 'sonneur', 'tarek', 'valkyrie-fjord', 'yamina',
+  'sylve-eclaireuse', 'sylve-gardiennes', 'sylve-ancien',
+  'canopee-meute', 'canopee-chasse', 'canopee-tyran',
+  'sous-bois-troupeau', 'sous-bois-rempart', 'sous-bois-roi',
 ]);
 
 export function visageDuelRelative(id) {

@@ -53,6 +53,23 @@
 .rpg-battle.is-reduced .rpg-decor-anime { display: none; }
 @media (prefers-reduced-motion: reduce) { .rpg-decor-anime { display: none; } }
 
+/* Sylve des Anciens : de rares lucioles respirent sur la bordure, jamais sur
+   le cercle de pierre où se posent les cartes. */
+.rpg-sylve-luciole__halo,
+.rpg-sylve-luciole__coeur {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rpg-sylve-luciole calc(4.8s * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+.rpg-sylve-luciole__halo { opacity: .14; }
+.rpg-sylve-luciole__coeur { fill: #f4ffb4; opacity: .35; }
+@keyframes rpg-sylve-luciole {
+  0%, 100% { opacity: .12; transform: scale(.62); }
+  43% { opacity: .82; transform: scale(1.12); }
+  61% { opacity: .58; transform: scale(.92); }
+}
+
 /* Palais du Pharaon : reflets et courants animés dans les quatre bassins.
    Les formes d'eau restent confinées aux silhouettes latérales du décor. */
 .rpg-decor-anime--flammes .rpg-decor-eau { opacity: 1; }

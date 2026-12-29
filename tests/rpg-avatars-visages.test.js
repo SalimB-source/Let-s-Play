@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { RPG_AVATAR_IDS, AVATAR_TAILLE, vignetteAvatarRelative } from '../src/games/rpgAvatars.js';
-import { RPG_STORY_OPPONENT_CAST, personnageHistoire } from '../src/games/rpgStoryCast.js';
+import { RPG_STORY_OPPONENT_CAST, personnageHistoire, portraitHistoireRelative } from '../src/games/rpgStoryCast.js';
 import { avatarDuel, RPG_AVATARS_DUEL_IDS, AVATAR_DUEL_REVISION, AVATAR_DUEL_TAILLE } from '../src/games/rpgDuelAvatars.js';
 
 import { RPG_AVATAR_CADRAGES, recadrageVisage } from '../src/games/rpgAvatarCadrages.js';
@@ -13,14 +13,12 @@ test('les personnages ayant une référence validée et les avatars de profil on
   for (const id of [...RPG_AVATAR_IDS, ...Object.values(RPG_STORY_OPPONENT_CAST).filter((personnage) => RPG_AVATARS_DUEL_IDS.includes(personnage))]) {
     assert.ok(avatarDuel(id, '/Let-s-Play/'), `visage absent : ${id}`);
   }
-  const adversairesSansPortrait = Object.values(RPG_STORY_OPPONENT_CAST)
+  const adversairesSansVisage = Object.values(RPG_STORY_OPPONENT_CAST)
     .filter((personnage) => !RPG_AVATARS_DUEL_IDS.includes(personnage));
-  assert.deepEqual(adversairesSansPortrait.sort(), [
-    'canopee-chasse', 'canopee-meute', 'canopee-tyran',
-    'sous-bois-rempart', 'sous-bois-roi', 'sous-bois-troupeau',
-    'sylve-ancien', 'sylve-eclaireuse', 'sylve-gardiennes',
-  ].sort(), 'les nouveaux adversaires attendent leurs références validées');
-  for (const id of adversairesSansPortrait) assert.equal(avatarDuel(id), null, `${id} ne reçoit pas un visage inventé`);
+  assert.deepEqual(adversairesSansVisage, [], 'les neuf gardiens sauvages ont désormais un avatar dédié');
+  for (const personnage of Object.values(RPG_STORY_OPPONENT_CAST)) {
+    assert.ok(avatarDuel(personnage), `${personnage} : visage dédié pour son duel`);
+  }
   assert.equal(avatarDuel(null), null);
   assert.equal(avatarDuel('absent'), null);
   assert.equal(avatarDuel('../salem'), null);
@@ -60,8 +58,10 @@ test('chaque avatar du plateau charge son carré recadré, jamais une silhouette
     const octets = readFileSync(new URL(`../public/${chemin}`, import.meta.url));
     assert.deepEqual(dimensionsWebp(octets), [AVATAR_DUEL_TAILLE, AVATAR_DUEL_TAILLE], id);
     assert.ok(octets.length < 60 * 1024, `${id} : visage léger`);
-    // La peinture source existe toujours : elle reste utilisée par les cartes et le récit.
-    assert.ok(readFileSync(new URL(`../public/${personnageHistoire(id).portrait}`, import.meta.url)).length > 0);
+    // La peinture canonique existe toujours : elle reste la source du portrait et de l’avatar.
+    const portrait = portraitHistoireRelative(id);
+    assert.ok(portrait, `${id} a une peinture canonique`);
+    assert.ok(readFileSync(new URL(`../public/${portrait}`, import.meta.url)).length > 0);
   }
 });
 

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   RPG_DUEL_CARDS,
   RPG_ELEMENTS,
@@ -13,13 +14,14 @@ import {
   magieById,
   rpgValiderDeck,
 } from '../src/games/rpgCards.js';
+import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, normaliserCollection } from '../src/games/rpgCollection.js';
 import { ajouterExemplaireAuPortefeuille, portefeuilleVide } from '../src/games/rpgCredits.js';
 import { prixCarteCatalogue } from '../src/games/rpgCatalogueAchat.js';
 import { RPG_COULEURS, rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { avatarDuel } from '../src/games/rpgDuelAvatars.js';
-import { personnageEtage, personnageHistoire, portraitHistoire } from '../src/games/rpgStoryCast.js';
+import { personnageEtage, personnageHistoire, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { REPLIQUE_DEFAITE_GENERIQUE, repliqueDefaite } from '../src/games/rpgRepliquesDefaite.js';
 import {
   RPG_COLOSSES_CARTES,
@@ -40,6 +42,34 @@ const compteRareties = (cartes) => Object.fromEntries(
     cartes.filter((carte) => carte.rarity === rarete).length,
   ]),
 );
+
+function dimensionsJpeg(data) {
+  for (let i = 2; i < data.length;) {
+    if (data[i] !== 0xff) { i += 1; continue; }
+    const marqueur = data[i + 1];
+    if ([0xc0, 0xc1, 0xc2, 0xc3].includes(marqueur)) {
+      return { height: data.readUInt16BE(i + 5), width: data.readUInt16BE(i + 7) };
+    }
+    i += 2 + data.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+test('les 48 créatures du Monde sauvage ont leur peinture locale et passent par le résolveur plein art', () => {
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 48);
+  assert.equal(CARD_ART_LARGEUR, 768);
+  assert.equal(CARD_ART_HAUTEUR, 960);
+  for (const carte of RPG_TOUR_SAUVAGE_CREATURES) {
+    const fichier = new URL(`../public/cards/${carte.id}.jpg`, import.meta.url);
+    assert.ok(existsSync(fichier), `${carte.id} : peinture livrée`);
+    const image = readFileSync(fichier);
+    assert.deepEqual(dimensionsJpeg(image), { width: CARD_ART_LARGEUR, height: CARD_ART_HAUTEUR }, carte.id);
+    assert.ok(image.length < 450_000, `${carte.id} : image allégée pour l’affichage en carte`);
+    const url = `/cards/${carte.id}.jpg?v=monde-sauvage-creatures-v1`;
+    assert.equal(cardArt(carte), url, `${carte.id} : URL cache-bustée`);
+    assert.equal(cardArtEntite({ carteId: carte.id }), url, `${carte.id} : même peinture sur l’entité`);
+  }
+});
 
 test('les trois pools Monde sauvage portent bien 20 fiches IA-only et la répartition approuvée', () => {
   const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES];
@@ -141,15 +171,20 @@ test('un deck Monde sauvage peut être chargé comme deck de sorcier IA dans un 
     .every((id) => cardById(id)?.aiOnly === true));
 });
 
-test('les adversaires ont un cast et des répliques, mais attendent leurs références visuelles', () => {
+test('les neuf adversaires ont des portraits, avatars et répliques dédiés sans modifier le cast dialogué', () => {
   const idsAdversaires = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages }) => etages.map(({ id }) => id));
   assert.equal(idsAdversaires.length, 9);
   for (const etageId of idsAdversaires) {
     const personnageId = personnageEtage(etageId);
     assert.ok(personnageId, `${etageId} a une identité narrative`);
-    assert.equal(personnageHistoire(personnageId).portrait, null, `${personnageId} n’invente pas de portrait`);
-    assert.equal(portraitHistoire(personnageId), null);
-    assert.equal(avatarDuel(personnageId), null, `${personnageId} n’invente pas de visage de duel`);
+    assert.equal(personnageHistoire(personnageId).portrait, null,
+      `${personnageId} reste hors des portraits du cast dialogué de Bab El`);
+    const portrait = RPG_STORY_OPPONENT_PORTRAITS[personnageId];
+    assert.ok(portrait, `${personnageId} a sa peinture canonique`);
+    assert.ok(existsSync(new URL(`../public/${portrait}`, import.meta.url)), `${portrait} est livré`);
+    assert.equal(portraitHistoire(personnageId).split('?')[0], `/${portrait}`);
+    assert.match(portraitHistoire(personnageId), /\?v=monde-sauvage-personnages-1$/);
+    assert.match(avatarDuel(personnageId), new RegExp(`sablier-story/visages/${personnageId}\\.webp\\?v=`));
     assert.notEqual(repliqueDefaite(personnageId), REPLIQUE_DEFAITE_GENERIQUE,
       `${personnageId} garde une réplique de défaite liée à son lieu`);
   }

@@ -203,9 +203,11 @@ export function personnageHistoire(id) {
 /** cardArt est le résolveur partagé du duel, avec ses révisions de cache. */
 export function portraitHistoire(id, baseUrl = '/', cardArt = null) {
   const personnage = personnageHistoire(id);
-  if (!personnage.portrait) return null;
+  const portrait = portraitHistoireRelative(id);
+  if (!portrait) return null;
   if (personnage.carte && cardArt) return cardArt(personnage.carte);
-  return `${baseUrl}${personnage.portrait}?v=recit-listes-2`;
+  const revision = personnage.portrait ? 'recit-listes-2' : 'monde-sauvage-personnages-1';
+  return `${baseUrl}${portrait}?v=${revision}`;
 }
 
 /**
@@ -239,6 +241,30 @@ export function situationsPoseHistoire(id) {
 
 export function personnageEtage(etageId) {
   return RPG_STORY_OPPONENT_CAST[etageId] ?? null;
+}
+
+/** Peintures dédiées aux neuf gardiens du Monde sauvage.
+ * Elles restent séparées du cast dialogué de Bab El : les rencontres de
+ * l’expédition ont leurs propres portraits, sans inventer de sprite de scène.
+ */
+export const RPG_STORY_OPPONENT_PORTRAITS = Object.freeze({
+  'sylve-eclaireuse': 'sablier-conquete/personnages/sylve-eclaireuse.jpg',
+  'sylve-gardiennes': 'sablier-conquete/personnages/sylve-gardiennes.jpg',
+  'sylve-ancien': 'cards/ancien-des-frondaisons.jpg',
+  'canopee-meute': 'sablier-conquete/personnages/canopee-meute.jpg',
+  'canopee-chasse': 'sablier-conquete/personnages/canopee-chasse.jpg',
+  'canopee-tyran': 'sablier-conquete/personnages/canopee-tyran.jpg',
+  'sous-bois-troupeau': 'sablier-conquete/personnages/sous-bois-troupeau.jpg',
+  'sous-bois-rempart': 'sablier-conquete/personnages/sous-bois-rempart.jpg',
+  'sous-bois-roi': 'cards/roi-des-colosses-forestiers.jpg',
+});
+
+/** Peinture source, cast dialogué ou gardien de l’expédition. */
+export function portraitHistoireRelative(id) {
+  const personnage = personnageHistoire(id);
+  const portraitAdversaire = typeof id === 'string' && Object.hasOwn(RPG_STORY_OPPONENT_PORTRAITS, id)
+    ? RPG_STORY_OPPONENT_PORTRAITS[id] : null;
+  return personnage.portrait ?? portraitAdversaire ?? null;
 }
 
 export const RPG_STORY_DECORS = Object.freeze({

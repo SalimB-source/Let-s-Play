@@ -88,6 +88,6 @@ try {
     await page.locator('#board').screenshot({ path: `.cache/decors-animes/${width}-village-12-creatures.png` });
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${width}px : 17 décors animés, centre fixe, territoires, clics et mouvement réduit validés.`);
+    console.log(`${width}px : ${Object.keys(RPG_DECORS_ANIMES).length} décors animés, centre fixe, territoires, clics et mouvement réduit validés.`);
   }
 } finally { await browser?.close(); await server.close(); }

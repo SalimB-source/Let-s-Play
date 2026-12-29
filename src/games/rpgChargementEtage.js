@@ -1,5 +1,6 @@
 import { cardArt, cardArtPaysage } from './rpgCardArt.js';
 import { illustrationEtageTour } from './rpgEtageMiniature.js';
+import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from './rpgStoryCast.js';
 
 const ETAGE_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
@@ -58,6 +59,10 @@ export const RPG_CONSEILS_ETAGE = Object.freeze([
  * Les étages sans avatar dédié réutilisent le choix visuel établi pour leur
  * miniature, au lieu d'afficher une image générique de la tour. */
 export function illustrationChargementEtage(etage) {
+  const personnage = personnageEtage(etage?.id);
+  if (personnage && Object.hasOwn(RPG_STORY_OPPONENT_PORTRAITS, personnage)) {
+    return portraitHistoire(personnage, ETAGE_ART_BASE_URL);
+  }
   const adversaireId = illustrationEtageTour(etage);
   if (ETAGES_PANORAMIQUES.has(adversaireId)) {
     return `${ETAGE_ART_BASE_URL}cards/landscape/${adversaireId}.jpg?v=etage-panorama-v1`;

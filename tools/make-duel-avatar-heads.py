@@ -7,7 +7,7 @@ sans montrer le corps. La transparence du stand est conservée, avec un fondu
 au bas pour éviter une découpe droite sur le cou. Exige Pillow avec WebP.
 """
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 STANDS = ROOT / 'public/sablier-story/stands'
@@ -55,8 +55,24 @@ CROPS = {
     'yamina': (.31, .00, .69, .31),
 }
 
+# Les neuf gardiens du Monde sauvage n'ont pas de stand de récit détouré :
+# leurs avatars sont des médaillons circulaires découpés dans leur peinture
+# canonique. (source relative à public/, centre X/Y, côté en fraction de l'image)
+PORTRAITS = {
+    'sylve-eclaireuse': ('sablier-conquete/personnages/sylve-eclaireuse.jpg', .50, .29, .36),
+    'sylve-gardiennes': ('sablier-conquete/personnages/sylve-gardiennes.jpg', .50, .30, .38),
+    'sylve-ancien': ('cards/ancien-des-frondaisons.jpg', .50, .25, .60),
+    'canopee-meute': ('sablier-conquete/personnages/canopee-meute.jpg', .50, .29, .46),
+    'canopee-chasse': ('sablier-conquete/personnages/canopee-chasse.jpg', .50, .28, .34),
+    'canopee-tyran': ('sablier-conquete/personnages/canopee-tyran.jpg', .50, .28, .56),
+    'sous-bois-troupeau': ('sablier-conquete/personnages/sous-bois-troupeau.jpg', .50, .28, .46),
+    'sous-bois-rempart': ('sablier-conquete/personnages/sous-bois-rempart.jpg', .50, .31, .56),
+    'sous-bois-roi': ('cards/roi-des-colosses-forestiers.jpg', .50, .23, .55),
+}
+
 
 def main():
+
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for nom, (left, top, right, bottom) in CROPS.items():
         with Image.open(STANDS / f'stand-{nom}.webp') as source:
@@ -76,7 +92,23 @@ def main():
         image = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
         image.alpha_composite(crop, ((SIZE - crop.width) // 2, (SIZE - crop.height) // 2))
         image.save(OUTPUT / f'avatar-{nom}.webp', 'WEBP', quality=88, method=6)
-    print(f'{len(CROPS)} avatars de duel détourés dans {OUTPUT}')
+
+    for nom, (portrait, cx, cy, fraction) in PORTRAITS.items():
+        with Image.open(ROOT / 'public' / portrait) as source:
+            source = source.convert('RGBA')
+            w, h = source.size
+            cote = max(1, round(min(w, h) * fraction))
+            gauche = max(0, min(w - cote, round(cx * w - cote / 2)))
+            haut = max(0, min(h - cote, round(cy * h - cote / 2)))
+            crop = source.crop((gauche, haut, gauche + cote, haut + cote))
+        crop = crop.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+        # Un médaillon transparent garde le portrait lisible sur la plaque de duel.
+        masque = Image.new('L', (SIZE * 3, SIZE * 3), 0)
+        ImageDraw.Draw(masque).ellipse((2, 2, SIZE * 3 - 3, SIZE * 3 - 3), fill=255)
+        masque = masque.resize((SIZE, SIZE), Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(.35))
+        crop.putalpha(masque)
+        crop.save(OUTPUT / f'avatar-{nom}.webp', 'WEBP', quality=88, method=6)
+    print(f'{len(CROPS) + len(PORTRAITS)} avatars de duel dans {OUTPUT}')
 
 
 if __name__ == '__main__':

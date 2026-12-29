@@ -62,6 +62,14 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
             style={{ '--decor-delai': `${-i * .83}s`, '--decor-duree': `${6 + i % 5}s` }} />
         </g>)}
       </g>}
+      {decor.sylve?.lucioles && <g className="rpg-sylve-lucioles">
+        {decor.sylve.lucioles.map(([x, y, rayon], i) => <g key={i} transform={`translate(${x} ${y})`}>
+          <circle className="rpg-sylve-luciole__halo" r={rayon * 2.4}
+            fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * .61}s` }} />
+          <circle className="rpg-sylve-luciole__coeur" r={Math.max(1, rayon * 0.32)}
+            style={{ '--decor-delai': `${-i * .61}s` }} />
+        </g>)}
+      </g>}
       {decor.type === 'brume' && <g className="rpg-decor-brumes">
         {[[60, 720], [1140, 700], [50, 160], [1150, 200]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
           <ellipse className="rpg-decor-brume" rx="220" ry="85" fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * 3}s` }} />

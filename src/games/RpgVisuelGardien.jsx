@@ -1,34 +1,38 @@
 import { gardienDeLEnquete } from './rpgEnqueteTours.js';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
-import { RPG_STORY_DECORS, poseHistoire } from './rpgStoryCast.js';
+import { personnageEtage, portraitHistoire, RPG_STORY_DECORS, poseHistoire } from './rpgStoryCast.js';
 import './rpg-visuel-gardien.css';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
-/** La créature d'un étage, plein écran. Sur PC et téléphone couché, son
- * illustration 16:9. Sur téléphone debout, sa figure devant le décor de la
- * tour ou, à défaut, sa carte. Les étages de l’expédition, sans portrait ni
- * enquête dédiée, reprennent la couverture de leur tour. */
+/** La créature d'un étage, plein écran. Les gardiens du Monde sauvage ont
+ * maintenant leur peinture canonique ; les autres étages conservent leur
+ * enquête, leur décor et leurs replis historiques. */
 export default function RpgVisuelGardien({ tour, etage, situation = null }) {
   const gardien = gardienDeLEnquete(etage.id);
   const miniature = tour?.miniature?.startsWith('sablier-conquete/tours/')
-    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-tours-1`
+    ? `${BASE_URL}${tour.miniature}?v=monde-sauvage-miniatures-2`
     : `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
-  // Les étages de l’expédition ont des decks et des lieux propres, mais aucun
-  // portrait de personnage approuvé. Ne pas leur inventer une entrée d’enquête.
+  const personnageSauvage = personnageEtage(etage.id);
+  const portraitSauvage = tour?.miniature?.startsWith('sablier-conquete/tours/') && personnageSauvage
+    ? portraitHistoire(personnageSauvage, BASE_URL) : null;
+  // Une image absente revient à la miniature de sa tour, sans changer d'univers.
+  const remplacer = (event) => {
+    const image = event.currentTarget;
+    if (image.dataset.repli) { image.hidden = true; return; }
+    image.dataset.repli = 'oui';
+    image.src = miniature;
+  };
   if (!gardien) {
+    const imagePaysage = portraitSauvage ? illustrationChargementEtage(etage) : miniature;
+    const imageCarte = portraitSauvage ?? miniature;
     return (
       <div className="rpg-visuel" data-visuel-etage={etage.id} aria-hidden="true">
-        <img className="rpg-visuel__paysage" src={miniature} alt="" loading="lazy" draggable="false" />
-        <img className="rpg-visuel__carte" src={miniature} alt="" loading="lazy" draggable="false" />
+        <img className="rpg-visuel__paysage" src={imagePaysage} alt="" loading="lazy" draggable="false" onError={remplacer} />
+        <img className="rpg-visuel__carte" src={imageCarte} alt="" loading="lazy" draggable="false" onError={remplacer} />
       </div>
     );
   }
-  // Une image absente laisse la place à celle de la tour.
-  const remplacer = (event) => {
-    const secours = `${BASE_URL}sablier-tours/${tour.miniature}`;
-    if (event.currentTarget.getAttribute('src') !== secours) event.currentTarget.src = secours;
-  };
   return (
     <div className="rpg-visuel" data-visuel-etage={etage.id} aria-hidden="true">
       <img className="rpg-visuel__paysage" src={illustrationChargementEtage(etage)} alt="" loading="lazy" draggable="false" onError={remplacer} />

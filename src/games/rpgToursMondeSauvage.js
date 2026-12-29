@@ -5,10 +5,10 @@
  * sont connus du moteur mais restent hors de RPG_DUEL_CARDS. Les 9 listes IA
  * ont chacune 20 cartes et utilisent uniquement le pool de leur tour.
  *
- * Les noms, règles et quotas sont la base approuvée par l'utilisateur. Les
- * cartes restent sans illustration de personnage : les miniatures d'étage et
- * les couvertures de tour reprennent les maquettes 3D dédiées, en attendant
- * les références visuelles finales.
+ * Les noms, règles et quotas restent la base approuvée par l'utilisateur.
+ * Les fiches gardent le résolveur plein art par identifiant (sans propriété
+ * `art` ad hoc) ; portraits des gardiens et miniatures de tour sont déclarés
+ * dans leurs registres visuels dédiés.
  */
 
 export const RPG_MONDE_SAUVAGE_SET_IDS = Object.freeze({
@@ -232,7 +232,7 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
   tourSauvage(
     'tour-de-la-sylve',
     'La Sylve des Anciens',
-    'sablier-conquete/tours/tour-de-la-sylve.webp',
+    'sablier-conquete/tours/tour-de-la-sylve-portrait.webp',
     'Première halte après le débarquement : suivez les racines vers les gardiennes de la forêt, puis demandez à l’Ancien de laisser le passage ouvert.',
     'tour-des-souverains',
     [
@@ -244,7 +244,7 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
   tourSauvage(
     'tour-des-predateurs',
     'Les Prédateurs de la Canopée',
-    'sablier-conquete/tours/tour-des-predateurs.webp',
+    'sablier-conquete/tours/tour-des-predateurs-portrait.webp',
     'Au-delà de la Sylve, des traces fraîches traversent les fougères. Repoussez les meutes, suivez la piste rouge et atteignez le territoire du Tyran.',
     'tour-de-la-sylve',
     [
@@ -256,7 +256,7 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
   tourSauvage(
     'tour-des-colosses',
     'Les Colosses du Sous-Bois',
-    'sablier-conquete/tours/tour-des-colosses.webp',
+    'sablier-conquete/tours/tour-des-colosses-portrait.webp',
     'La piste rejoint les eaux intérieures. Les grands troupeaux ne cèdent pas le gué : traversez leur rempart, puis gagnez le cœur du territoire.',
     'tour-des-predateurs',
     [

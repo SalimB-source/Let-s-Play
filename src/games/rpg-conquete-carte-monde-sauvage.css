@@ -2,6 +2,7 @@
    partagent ni canevas, ni marqueurs, ni fond avec l'Atlas de Bab El. */
 .rpg-atlas--monde-sauvage .rpg-atlas__monde { background: #142827; }
 .rpg-atlas--monde-sauvage .rpg-monde-sauvage__viewport { touch-action: none; }
+.rpg-atlas--monde-sauvage.rpg-atlas--plein-ecran .rpg-monde-sauvage__viewport { height: 100%; }
 .rpg-atlas--monde-sauvage .rpg-monde-sauvage__terrain {
   min-width: 0; min-height: 0; margin-inline: auto; background: #172522;
 }
@@ -97,41 +98,6 @@
   display: block; margin-top: 3px; color: #e1d7c3; font: 600 10px/1.2 system-ui; letter-spacing: .02em;
 }
 
-.rpg-atlas--monde-sauvage .rpg-atlas__zoom {
-  position: absolute; z-index: 6; top: max(14px, env(safe-area-inset-top));
-  right: calc(var(--atlas-fiche) + 14px); display: flex; align-items: center; gap: 6px;
-  padding: 5px; border: 1px solid #ddc18b66; border-radius: 12px;
-  background: #0c171be8; color: #f2d9a7; box-shadow: 0 5px 18px #0007;
-}
-.rpg-atlas--monde-sauvage .rpg-atlas__zoom button {
-  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid #ddc18b66; border-radius: 8px; background: #1a2b2d; color: #f2d9a7;
-}
-.rpg-atlas--monde-sauvage .rpg-atlas__zoom button:hover:not(:disabled) { background: #304544; }
-.rpg-atlas--monde-sauvage .rpg-atlas__zoom button:disabled { opacity: .42; cursor: not-allowed; }
-.rpg-atlas--monde-sauvage .rpg-atlas__zoom output {
-  min-width: 48px; color: #f7edda; font: 600 13px/1 system-ui; text-align: center;
-}
-.rpg-atlas--monde-sauvage .rpg-atlas__defilements {
-  position: absolute; z-index: 6; left: max(12px, env(safe-area-inset-left));
-  bottom: max(12px, env(safe-area-inset-bottom)); display: grid;
-  grid-template: 42px 42px / 42px 42px 42px;
-  grid-template-areas: ". haut ." "gauche bas droite"; gap: 4px;
-}
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement {
-  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
-  border: 1px solid #ddc18b77; border-radius: 9px; background: #0c171be8;
-  color: #f2d9a7; box-shadow: 0 4px 14px #0006;
-}
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement:hover { background: #304544; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-haut { grid-area: haut; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-gauche { grid-area: gauche; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-bas { grid-area: bas; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-droite { grid-area: droite; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-haut > svg { rotate: -90deg; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-gauche > svg { rotate: 180deg; }
-.rpg-atlas--monde-sauvage .rpg-atlas__defilement.is-bas > svg { rotate: 90deg; }
-
 .rpg-atlas--monde-sauvage > .rpg-atlas__legende {
   position: absolute; z-index: 6; left: max(12px, env(safe-area-inset-left));
   bottom: max(112px, calc(env(safe-area-inset-bottom) + 100px));
@@ -163,13 +129,10 @@
   .rpg-atlas--monde-sauvage .rpg-atlas-lieu { width: 112px; height: 122px; }
   .rpg-atlas--monde-sauvage .rpg-atlas-monument { width: 88px; height: 100px; }
   .rpg-atlas--monde-sauvage .rpg-atlas-lieu__nom { min-width: 78px; padding: 4px 6px; font-size: 10px; }
-  .rpg-atlas--monde-sauvage .rpg-atlas__zoom { right: calc(var(--atlas-fiche) + 10px); }
 }
 @media (orientation: portrait) {
   .rpg-atlas--monde-sauvage .rpg-monde-sauvage__fiche { border-top: 1px solid color-mix(in srgb, var(--lieu-couleur) 55%, #e1c38a); border-left: 0; }
   .rpg-atlas--monde-sauvage .rpg-atlas__viewport { height: 100%; }
-  .rpg-atlas--monde-sauvage .rpg-atlas__zoom { top: max(68px, calc(env(safe-area-inset-top) + 58px)); right: max(10px, env(safe-area-inset-right)); }
-  .rpg-atlas--monde-sauvage .rpg-atlas__defilements,
   .rpg-atlas--monde-sauvage > .rpg-atlas__legende { display: none; }
 }
 @media (orientation: landscape) and (max-height: 540px) {
