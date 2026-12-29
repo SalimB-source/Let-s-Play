@@ -8,7 +8,7 @@ import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassiqu
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 const EFFETS = new Set(['degats', 'gain-or', 'soin', 'soin-creatures', 'buff', 'buff-allies-tour',
   'debuff', 'bouclier', 'bouclier-tour', 'bouclier-lumiere', 'etourdissement', 'exil',
-  'destruction-cible', 'destruction-arme', 'destruction-site-legendaire', 'teleportation-frappe', 'combat']);
+  'destruction-cible', 'destruction-arme', 'destruction-site-legendaire', 'teleportation-frappe', 'combat', 'poison']);
 
 function enAttente(d) {
   return Boolean(d.annonce || d.arriveeEnAttente || d.effetCreatureEnAttente || d.renfortChoixEnAttente
@@ -139,8 +139,11 @@ export function planifierActivationIA(duel, cote, candidats, profil) {
         if (!res.ok || !exploitable(base, probe)) return undefined;
         // Les capacités partagent une recharge de trois tours du contrôleur.
         // La réserve reste une préférence stratégique légère, pas une règle
-        // de fréquence propre à la carte.
-        const reserve = .35;
+        // de fréquence propre à la carte. Un poison renouvelé apporte souvent
+        // un seul tic marginal : ne pas le neutraliser par la réserve générique.
+        const source = duel[cote].creatures.find((entite) => entite.id === coup.entiteId);
+        const effet = rpgCarteEvolution(cardById(source?.carteId), source)?.activation?.effet;
+        const reserve = effet?.type === 'poison' ? .25 : .35;
         const score = chercher(probe, profondeur, { n: 0 }) - reserve + valeurGainsProchainTour(duel, cote, coup);
         if (score > maximum + .05) { maximum = score; meilleur = coup; }
       }

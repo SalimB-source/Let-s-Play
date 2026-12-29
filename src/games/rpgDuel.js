@@ -6679,7 +6679,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           || rpgEstProtegee(cible, sourceElement) || rpgEstProtegeeDesSorts(cible, sourceElement, sourceType)
           || paradeZoneBloque(duel, cible, sourceType, adv, cote, sourceElement)
           || tenterEsquive(duel, cible, sourceType)) continue;
-        if (inoculerPoison(duel, cible, effet, sourceCarteId, cote)) touchees.push({ camp: adv, entiteId: cible.id });
+        if (inoculerPoison(duel, cible, effet, sourceCarteId, cote,
+          estCapacite(sourceType) && sauf ? sauf : null)) touchees.push({ camp: adv, entiteId: cible.id });
       }
       ripostesDeZone(duel, cote, sauf, sourceType, touchees);
       return;
@@ -7165,6 +7166,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       // Les entités que la vague atteint vraiment (hors parade et protection,
       // esquive comprise) : chacune peut réveiller une Contre-attaque.
       const toucheesParLaVague = [];
+      const candidatesPoison = [];
       for (const { entite: cible, camp: campCible } of cibles) {
         if (duel.moba?.winner) break;
         // La parade anti-sort encaisse toute la vague sur sa porteuse : ni
@@ -7190,9 +7192,12 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           riposteDeContreAttaque(duel, defenseur, sourceRiposteEffet(duel, cote, sourceType, sauf ?? options?.projectileSource?.id));
         }
         // Un effet esquivé est annulé en entier sur cette créature : ni dégât,
-        // ni gel associé. Les autres cibles font leur propre jet — mais
-        // l'Esquive n'éteint pas la Contre-attaque, déjà enregistrée.
-        if (blessure.esquive) continue;
+        // ni gel ni poison associé. Les autres cibles font leur propre jet —
+        // mais l'Esquive n'éteint pas la Contre-attaque, déjà enregistrée.
+        if (blessure.esquive || !(blessure.recus > 0)) continue;
+        if (effet.poison?.degats > 0 && effet.poison?.tours > 0) {
+          candidatesPoison.push({ camp: campCible, entiteId: cible.id });
+        }
         // Le gel (`gel`) accompagne les dégâts — la Poigne de givre, le
         // Verglas. La créature tuée n'a rien à figer ; la survivante ne
         // rejoindra ni l'attaque ni le blocage avant la fin de son prochain tour.
@@ -7218,6 +7223,15 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         }
       }
       if (duel.moba?.winner) return;
+      // Une affliction composée ne se pose qu'après toute la vague de dégâts :
+      // seuls les impacts non esquivés, protégés ou mortels empoisonnent les
+      // créatures encore présentes sur le champ.
+      for (const { camp: campPoison, entiteId } of candidatesPoison) {
+        const survivante = duel[campPoison].creatures.find((entite) => entite.id === entiteId && entite.pv > 0);
+        if (!survivante) continue;
+        inoculerPoison(duel, survivante, effet.poison, sourceCarteId, cote,
+          estCapacite(sourceType) && sauf ? sauf : null);
+      }
       // `etSorcier` : le feu se propage jusqu'au sorcier adverse (le Braisier
       // du souk) — le même effet frappe la table, puis le visage.
       if (effet.etSorcier) {
@@ -7924,16 +7938,17 @@ export function rpgAmeliorerEtal(duel, cote = 'joueur') {
   return { ok: true, niveau: camp.etalNiveau };
 }
 
-/** L'IA améliore son étal avec l'or que ses achats lui laissent : quand son
- * paquet a des cartes à y gagner, qu'elle pourra bientôt les payer et que
- * l'attaque adverse ne la presse pas. */
+/** L'IA peut améliorer son étal avant d'acheter les cartes moins chères : elle
+ * le fait si le paquet offre des coûts supérieurs bientôt payables, sans laisser
+ * une première créature achetable de côté ni sacrifier la défense ou le boss. */
 export function rpgAmeliorerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusAmeliorerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   const camp = duel[cote];
   // Étal vide et paquet trop cher pour le niveau : sans amélioration, plus rien n'arrive.
   if (!camp.main.length && rpgEtalEpuise(camp)) return rpgAmeliorerEtal(duel, cote);
-  const prix = RPG_ETAL_PRIX_AMELIORATION;
   if (!rpgEtalSuivantUtile(camp)) return { ok: false, raison: 'inutile' };
+  if (premiereCreatureAchetableDAbord(duel, cote)) return { ok: false, raison: 'creature' };
+  const prix = RPG_ETAL_PRIX_AMELIORATION;
   // Deux tours de revenu doivent suffire à payer la première carte favorisée.
   if (camp.or - prix + 2 * rpgProchainRevenuOr(duel, cote) < RPG_ETAL_NIVEAUX[rpgNiveauEtal(camp)].favori) return { ok: false, raison: 'economie' };
   if (retardAttaque(duel, cote) > 0) return { ok: false, raison: 'defense' };
@@ -7991,14 +8006,20 @@ function retardAttaque(duel, cote) {
   return force(autre(cote)) - force(cote);
 }
 
-/** Dès le NIV.3, une première créature passe avant l'économie si l'étal en vend
- * une payable. Chaque revenu paie exactement le niveau suivant : sans cette
- * règle, l'IA investirait cinq tours de suite devant un champ vide. */
-function premiereCreatureDAbord(duel, cote) {
-  const camp = duel[cote];
-  return rpgNiveauStructure(camp.structure) >= 3
+/** Une créature payable passe avant les investissements quand le champ est
+ * vide : l'IA ne doit pas financer une boutique en laissant une pose possible
+ * de côté. */
+function premiereCreatureAchetableDAbord(duel, cote) {
+  const camp = duel?.[cote];
+  return Boolean(camp)
     && !camp.creatures.some((e) => e.pv > 0 && !estSite(e))
     && camp.main.some((id) => cardById(id)?.kind === 'creature' && coutOr(cardById(id)) <= (camp.or ?? 0));
+}
+
+/** Dès le NIV.3, la première créature passe aussi avant les niveaux suivants
+ * de la Structure : sans cette règle, l'IA investirait devant un champ vide. */
+function premiereCreatureDAbord(duel, cote) {
+  return rpgNiveauStructure(duel[cote].structure) >= 3 && premiereCreatureAchetableDAbord(duel, cote);
 }
 
 /** L'IA investit avant d'acheter, sauf si l'attaque adverse visible menace de
@@ -14058,11 +14079,22 @@ export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, options = 
 export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   const joue = [];
   rpgSorcierPrepareTerrain(duel);
-  while (rpgPreparerBossIA(duel, 'sorcier').ok);
-  rpgAmeliorerStructureIA(duel, 'sorcier');
+  // Même ordre que le tour animé : d'abord préparer le boss, puis accélérer
+  // l'étal avant la Structure lorsque les achats et la défense le permettent.
+  // Recommencer après chaque pose, car le premier achat peut libérer l'épargne.
+  const preparerInvestissements = () => {
+    let garde = 12;
+    while (garde-- > 0) {
+      if (rpgPreparerBossIA(duel, 'sorcier').ok) continue;
+      if (rpgAmeliorerEtalIA(duel, 'sorcier').ok) continue;
+      if (rpgAmeliorerStructureIA(duel, 'sorcier').ok) continue;
+      break;
+    }
+  };
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
+    preparerInvestissements();
     if (!rpgSorcierAnnonceSuivante(duel, rng)) {
       if (rpgAmeliorerEtalIA(duel, 'sorcier').ok || rpgRenouvelerEtalIA(duel, 'sorcier').ok) continue;
       break;

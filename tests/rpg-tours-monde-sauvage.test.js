@@ -23,11 +23,15 @@ import {
   RPG_COULEURS,
   rpgNouveauDuel,
   rpgJouerCreature,
+  rpgActiverCapacite,
+  rpgCiblesActivationLegales,
+  rpgChampionsActivationLegales,
   rpgSorcierAnnonceSuivante,
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { puissanceCarte } from '../src/games/rpgCardPower.js';
+import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { definitionPastille, effetsDetailles, pastillesCarte, pastillesPourCarte } from '../src/games/effetIcons.js';
 import { deckHistoire } from '../src/games/rpgStoryTours.js';
 import { etageJouableParId } from '../src/games/rpgTourSemaine.js';
@@ -148,16 +152,48 @@ test('Nature sauvage donne +1/+1 permanent quand sa porteuse tue une créature',
   }
 });
 
-test('les trois porteuses de Nature sauvage à DEF 1 sont renforcées à DEF 2', () => {
+test('la DEF des dinosaures augmente sans faire dépasser l’enveloppe commune du Raptor', () => {
   const fragilesRenforcees = ['eclaireur-des-racines', 'raptor-des-epines', 'troodon-des-fougeres'];
   assert.deepEqual(RPG_TOUR_SAUVAGE_CREATURES
     .filter(({ id }) => fragilesRenforcees.includes(id))
     .map(({ id, atk, def }) => [id, atk, def]), [
     ['eclaireur-des-racines', 1, 2],
     ['raptor-des-epines', 1, 2],
-    ['troodon-des-fougeres', 2, 2],
+    ['troodon-des-fougeres', 2, 3],
   ]);
   assert.equal(RPG_TOUR_SAUVAGE_CREATURES.filter(({ natureSauvage, def }) => natureSauvage && def === 1).length, 0);
+  assert.equal(cardById('dilophosaure-noir').defenseur, true);
+  assert.equal(cardById('camptosaure-du-couvert').defenseur, true);
+  assert.equal(cardById('brachiosaure-des-mares').defenseur, true);
+  assert.match(cardById('brachiosaure-des-mares').text, /^Défenseur\./u);
+});
+
+test('les nouvelles capacités des Elfes, du Cerf, de l’Ombre et du Titan sont lisibles', () => {
+  for (const id of ['garde-des-fougeres', 'sentinelle-du-chene']) {
+    const elfe = cardById(id);
+    assert.equal(elfe.activation?.effet?.type, 'gain-or');
+    assert.equal(elfe.activation?.effet?.amount, 1);
+    assert.match(texteActivation(elfe), /Gagnez une pièce d’or/u);
+  }
+
+  const cerf = cardById('cerf-des-lianes');
+  assert.deepEqual(cerf.activation.effet, {
+    type: 'combat', cible: 'creature', adversaireSeulement: true, sourceCible: 'creature-amie',
+  });
+  assert.match(texteActivation(cerf), /Une créature alliée choisie se bat/u);
+
+  const ombre = cardById('ombre-des-marais');
+  assert.deepEqual(ombre.activation.effet, {
+    type: 'poison', cible: 'creatures-adverses', degats: 1, tours: 2, porteeGlobale: true,
+  });
+  assert.match(texteActivation(ombre), /Empoisonne toutes les créatures adverses/u);
+
+  const titan = cardById('titanosaure-de-la-canopee');
+  assert.deepEqual(titan.activation.effet.poison, { degats: 1, tours: 2 });
+  assert.equal(titan.activation.effet.cible, 'toutes-creatures');
+  assert.equal(titan.activation.effet.inclutAllies, true);
+  assert.match(texteActivation(titan), /toutes les créatures des deux camps/u);
+  assert.match(texteActivation(titan), /empoisonne les survivantes/u);
 });
 
 test('les 32 dinosaures du Monde sauvage reçoivent le poison standard par défaut', () => {
@@ -178,7 +214,7 @@ test('les 48 créatures restent dans une même enveloppe de puissance par raret�
     const ecart = Math.max(...puissances) - Math.min(...puissances);
     // Les communes prédateurs ajoutent maintenant Poison à Rapidité/Nature
     // sauvage; l’enveloppe reste bornée à 2.5 malgré ces déclencheurs cumulés.
-    assert.ok(ecart <= 2.5, `${rarete} : l’écart de puissance reste sous 2.5 (actuel ${ecart.toFixed(2)})`);
+    assert.ok(ecart <= 2.5, `${rarete} : l’écart de puissance reste au plafond de 2.5 (actuel ${ecart.toFixed(2)})`);
   }
 });
 
@@ -320,6 +356,80 @@ test('le venin, la charge et la vague de racines se résolvent sur le champ', ()
     'les racines blessent toutes les cibles adverses et éliminent la plus fragile');
 });
 
+test('les activations d’or, de combat, de poison et de zone appliquent leurs effets', () => {
+  const themeJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable');
+  const creerDuel = () => {
+    const duel = rpgNouveauDuel({
+      joueurDeck: themeJoueur.cardIds,
+      sorcierDeck: RPG_TOUR_SAUVAGE_DECKS['sylve-eclaireuse'],
+      sorcierPuissance: 24,
+      sorcierIA: { niveau: 'oubliee', style: 'equilibre' },
+      modeMana: RPG_MODE_MANA_ESSAI,
+      lignes: true,
+      rng: () => 0.5,
+    });
+    Object.assign(duel, { tour: 'sorcier', phase: 'principale', premierTour: false, numeroTour: 10 });
+    Object.assign(duel.sorcier, { or: 20, main: [], invocationNormaleJouee: false, manaChoixEnAttente: false });
+    return duel;
+  };
+  const creerCreature = (id, carteId, atk, def, pv = def, emplacement = 0) => ({
+    id, carteId, name: cardById(carteId).name, atk, def, pv, pvMax: def,
+    emplacement, ready: true, malInvocation: false, tourPose: 0, mobaLane: null,
+  });
+
+  const economie = creerDuel();
+  const garde = creerCreature('garde-test', 'garde-des-fougeres', 1, 3);
+  economie.sorcier.creatures.push(garde);
+  const orAvant = economie.sorcier.or;
+  assert.equal(rpgActiverCapacite(economie, 'sorcier', garde.id, null).ok, true);
+  assert.equal(economie.sorcier.or, orAvant + 1, 'l’activation crédite exactement une pièce');
+
+  const poison = creerDuel();
+  const ombre = creerCreature('ombre-test', 'ombre-des-marais', 4, 5);
+  const victimePoison = creerCreature('victime-poison', 'chien-du-guet', 1, 4);
+  poison.sorcier.creatures.push(ombre);
+  poison.joueur.creatures.push(victimePoison);
+  assert.equal(rpgActiverCapacite(poison, 'sorcier', ombre.id, null).ok, true);
+  assert.deepEqual(victimePoison.poison, {
+    degats: 1, toursRestants: 2, sourceCarteId: ombre.carteId,
+    sourceCote: 'sorcier', sourceCreatureId: ombre.id,
+  }, 'le Poison activé garde la créature qui l’a inoculé');
+
+  const zone = creerDuel();
+  const titan = creerCreature('titan-test', 'titanosaure-de-la-canopee', 7, 9);
+  const allie = creerCreature('allie-test', 'chien-du-guet', 2, 4, 4, 1);
+  const survivante = creerCreature('survivante-test', 'chien-du-guet', 1, 3, 3, 0);
+  const fragile = creerCreature('fragile-test', 'chien-du-guet', 1, 2, 1, 1);
+  const site = creerCreature('site-test', 'forge-des-rois-cendres', 0, 6, 6, 2);
+  zone.sorcier.creatures.push(titan, allie);
+  zone.joueur.creatures.push(survivante, fragile, site);
+  assert.equal(rpgActiverCapacite(zone, 'sorcier', titan.id, null).ok, true);
+  assert.equal(titan.pv, 8, 'la vague atteint aussi le Titan');
+  assert.equal(allie.pv, 3, 'la vague atteint les créatures alliées');
+  assert.equal(survivante.pv, 2, 'la créature adverse survit aux dégâts de zone');
+  assert.equal(zone.joueur.creatures.some(({ id }) => id === fragile.id), false, 'la victime mortelle ne reçoit pas de poison');
+  assert.equal(site.pv, 6, 'les Sites restent hors de la vague');
+  for (const cible of [titan, allie, survivante]) {
+    assert.equal(cible.poison?.degats, 1, `${cible.name} reçoit le Poison après les dégâts`);
+    assert.equal(cible.poison?.toursRestants, 2);
+    assert.equal(cible.poison?.sourceCreatureId, titan.id);
+  }
+
+  const combat = creerDuel();
+  const cerf = creerCreature('cerf-test', 'cerf-des-lianes', 3, 4);
+  const champion = creerCreature('champion-test', 'chien-du-guet', 4, 5);
+  const adversaire = creerCreature('adversaire-test', 'chien-du-guet', 1, 2);
+  combat.sorcier.creatures.push(cerf, champion);
+  combat.joueur.creatures.push(adversaire);
+  assert.deepEqual(rpgCiblesActivationLegales(combat, 'sorcier', cerf.id), [adversaire.id]);
+  assert.ok(rpgChampionsActivationLegales(combat, 'sorcier', cerf.id).includes(champion.id));
+  const resolutionCombat = rpgActiverCapacite(combat, 'sorcier', cerf.id, adversaire.id, { championId: champion.id });
+  assert.equal(resolutionCombat.ok, true, JSON.stringify(resolutionCombat));
+  assert.equal(combat.joueur.creatures.some(({ id }) => id === adversaire.id), false,
+    'le champion choisi combat bien la cible adverse');
+  assert.equal(champion.pv, 4, 'le champion encaisse simultanément les dégâts adverses');
+});
+
 test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en joue une carte', () => {
   const themeJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable');
   const etages = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages: niveaux }) => niveaux);
@@ -331,6 +441,9 @@ test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en j
     const etage = etageJouableParId(source.id)?.etage;
     assert.equal(etage?.id, source.id, `${source.id} est résolu par le parcours de Conquête`);
     assert.equal(etage?.deck, source.deck, `${source.id} garde son deck déclaré`);
+    assert.equal(etage?.ia?.niveau, 'oubliee', `${source.id} utilise le niveau maximal de l’IA`);
+    assert.ok(etage?.puissance >= 24, `${source.id} reste au sommet de la pression de Conquête`);
+    assert.deepEqual(etage?.atouts, { pv: 20 }, `${source.id} commence avec le pacte maximal de PV`);
 
     const deckDeclare = deckHistoire(etage.deck);
     const deckIA = preparerDeckSorcierSansTerrain(deckDeclare);

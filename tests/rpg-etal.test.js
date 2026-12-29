@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgDemarrerManaEssai, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA } from '../src/games/rpgDuel.js';
+import { rpgAmeliorerEtal, rpgAmeliorerEtalIA, rpgDemarrerManaEssai, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA, rpgTourSorcierPreparationIA } from '../src/games/rpgDuel.js';
 import { RPG_ETAL_NIVEAUX, RPG_ETAL_TAILLE, rpgTailleEtal, rpgTirerIndexEtal } from '../src/games/rpgEtal.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
@@ -165,6 +165,11 @@ test('l’interface branche l’étal : prix, envoi en ligne et adversaire', () 
   assert.match(page, /<RpgEtalPrix carte=\{carte\}/);
   assert.match(page, /type: 'renouveler-etal' \}/);
   assert.match(page, /rpgRenouvelerEtalIA\(duel, 'sorcier'\)/);
+  const debutPreparatifs = page.indexOf("// Avant ses achats, le sorcier prépare d'abord son boss");
+  const finPreparatifs = page.indexOf("if (!tutorielActif && rng === Math.random)", debutPreparatifs);
+  const preparatifs = page.slice(debutPreparatifs, finPreparatifs);
+  assert.ok(preparatifs.indexOf('rpgPreparerBossIA') < preparatifs.indexOf('rpgAmeliorerEtalIA'));
+  assert.ok(preparatifs.indexOf('rpgAmeliorerEtalIA') < preparatifs.indexOf('rpgAmeliorerStructureIA'));
   assert.match(page, /const etalAmeliorable = etalVisible && \(!tutorielActif \|\| Boolean\(tutorielCourant\?\.economie\)\);/);
   assert.match(page, /<RpgEtalDecor niveau=\{etalAmeliorable \? rpgNiveauEtal\(duel\.joueur\) : null\} \/>/, 'les lanternes du joueur');
   assert.match(page, /etalNiveau=\{etalAmeliorable \? rpgNiveauEtal\(duel\.sorcier\) : null\}/, 'les lanternes de l’adversaire');
@@ -273,16 +278,64 @@ test('l’IA améliore avec son or libre, et le boss débloqué passe avant l’
   const duel = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE });
   duel.tour = 'sorcier';
   duel.sorcier.or = 5;
+  duel.sorcier.creatures.push({ id: 'sorcier-deja-en-jeu', carteId: 'fennec-des-decombres', atk: 2, pv: 5 });
   assert.equal(rpgAmeliorerEtalIA(duel).ok, true);
   assert.equal(duel.sorcier.or, 3);
   const gardien = partie({ joueurDeck: DECK_VARIE, sorcierDeck: DECK_VARIE, sorcierBoss: 'titan-des-heures', structuresEvolutives: true });
   gardien.tour = 'sorcier';
+  gardien.sorcier.creatures.push({ id: 'gardien-deja-en-jeu', carteId: 'fennec-des-decombres', atk: 2, pv: 5 });
   // Sans étal au niveau maximal, le boss n'est pas jouable : il ne retient pas l'or.
   Object.assign(gardien.sorcier, { or: 5 });
   assert.equal(rpgAmeliorerEtalIA(gardien).ok, true);
   // Une fois débloqué et payable, il passe avant un renouvellement.
   Object.assign(gardien.sorcier, { or: 8, etalNiveau: 3, main: [] });
   assert.equal(rpgRenouvelerEtalIA(gardien).raison, 'boss');
+});
+
+test('l’IA accélère l’étal avant d’acheter une créature chère, mais pose son premier achat avant l’investissement', () => {
+  const duel = partie({ sorcierDeck: ['chevalier-reptile-du-sel'], structuresEvolutives: true });
+  duel.tour = 'sorcier';
+  duel.sorcier.or = 2;
+  duel.sorcier.main = ['fennec-des-decombres'];
+  assert.equal(rpgJouerCreature(duel, 'sorcier', 'fennec-des-decombres').ok, true);
+  Object.assign(duel.sorcier, {
+    or: 6,
+    etalNiveau: 1,
+    main: ['chien-du-guet'],
+    deck: ['chevalier-reptile-du-sel'],
+    structureAmelioree: true,
+  });
+  duel.sorcier.structure.niveauStructure = 6;
+  const jouees = rpgTourSorcierPreparationIA(duel, () => 0.5);
+  assert.equal(duel.sorcier.etalNiveau, 2, 'le niveau 2 est débloqué avant de consommer l’or en achats bon marché');
+  assert.ok(jouees.some((entite) => entite.carteId === 'chevalier-reptile-du-sel'));
+  assert.ok(duel.sorcier.creatures.some((entite) => entite.carteId === 'chevalier-reptile-du-sel'));
+
+  const premier = partie({ sorcierDeck: ['chien-du-guet', 'chevalier-reptile-du-sel'], structuresEvolutives: true });
+  premier.tour = 'sorcier';
+  Object.assign(premier.sorcier, { or: 5, etalNiveau: 1, main: ['chien-du-guet'], deck: ['chevalier-reptile-du-sel'] });
+  premier.sorcier.structure.niveauStructure = 3;
+  const refus = rpgAmeliorerEtalIA(premier);
+  assert.deepEqual(refus, { ok: false, raison: 'creature' });
+  assert.equal(premier.sorcier.or, 5, 'l’amélioration ne prive pas la première créature payable');
+});
+
+test('une avance adverse ou un boss payable retient l’or de l’amélioration du shop', () => {
+  const menace = partie({ sorcierDeck: ['chien-du-guet', 'chevalier-reptile-du-sel'], structuresEvolutives: true });
+  menace.tour = 'sorcier';
+  Object.assign(menace.sorcier, { or: 8, main: ['chien-du-guet'], deck: ['chevalier-reptile-du-sel'] });
+  menace.sorcier.creatures.push({ id: 'sorcier-garde', carteId: 'fennec-des-decombres', atk: 1, pv: 5 });
+  menace.joueur.creatures.push({ id: 'menace-joueur', carteId: 'dragon-du-brasier', atk: 3, pv: 12 });
+  assert.equal(rpgAmeliorerEtalIA(menace).raison, 'defense');
+  assert.equal(menace.sorcier.etalNiveau ?? 1, 1);
+
+  const gardien = partie({ sorcierDeck: DECK_VARIE, sorcierBoss: 'titan-des-heures', structuresEvolutives: true });
+  gardien.tour = 'sorcier';
+  Object.assign(gardien.sorcier, { or: 8, etalNiveau: 2, main: ['chien-du-guet'], deck: ['chevalier-dragon-des-salines'] });
+  gardien.sorcier.creatures.push({ id: 'gardien-garde', carteId: 'fennec-des-decombres', atk: 1, pv: 5 });
+  assert.equal(rpgAmeliorerEtalIA(gardien).raison, 'boss');
+  assert.equal(gardien.sorcier.etalNiveau, 2);
+  assert.equal(gardien.sorcier.or, 8);
 });
 
 test('en ligne, l’amélioration passe par l’arbitre et se lit dans la vue', () => {
@@ -298,7 +351,7 @@ test('à l’étal et en main, l’illustration seule ; la colonne du téléphon
   assert.match(lire('RpgDuelPage.jsx'), /className="rpg-hand__img"[\s\S]{0,500}?<RpgCadreCarte carte=\{carte\} table \/>\s*<RpgBadgeEffetPassif carte=\{carte\} \/>/);
   assert.match(lire('RpgMobaBoard.jsx'), /className="rpg-hand__img"[\s\S]{0,200}?<RpgCadreCarte carte=\{card\} table \/>/);
   // L'aperçu et les cartes des boosters gardent leur texte.
-  assert.match(lire('RpgDuelPage.jsx'), /<RpgCadreCarte carte=\{carte\} entite=\{entite\} afficherActivation=\{false\} chrome=\{!faceSeulement\} \/>/);
+  assert.match(lire('RpgDuelPage.jsx'), /<RpgCadreCarte carte=\{carte\} entite=\{entite\} afficherActivation=\{false\} chrome=\{!faceSeulement\}[^/]*\/>/);
   assert.match(lire('RpgFaceCarte.jsx'), /<RpgCadreCarte carte=\{carte\} afficherActivation=\{false\} complete haute=\{haute\} chrome=\{chrome\} \/>/);
   const css = lire('rpg-etal.css');
   assert.match(css, /--pay-identite: min\(\s*clamp\(136px, 28vw, 300px\),\s*calc\(var\(--pay-rail-gauche\) - var\(--pay-bord\) - 4px\)/);
