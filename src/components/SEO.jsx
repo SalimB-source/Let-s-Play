@@ -159,12 +159,6 @@ export const pageMeta = {
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
   },
-  '/retro/ocarina-reborn-pc': {
-    title: 'Ocarina of Time sur PC : Ocarina Reborn et les recompilations — Let’s Play',
-    description: 'Les projets communautaires qui compilent le remake Switch 2 de Ocarina of Time sur PC, et ce qu’il faut pour jouer.',
-    image: 'hicosoft-studio-lets-play.jpg',
-    type: 'article',
-  },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
     description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Last Lion Studio, Xerise, HicoSoft Studio, Dztfix Studio, RewindScape, Anis Laraba et Micro Club / AGC.',
