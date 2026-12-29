@@ -2,7 +2,10 @@ import React from 'react';
 import '../dz-dev.css';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { youTubeEmbedUrl } from '../lib/videoPlayback';
 import { RETRO_ARTICLES, RETRO_ORDER } from '../retroData';
+
+const base = import.meta.env.BASE_URL;
 
 const LABELS = {
   fr: { eyebrow: 'JEUX · CONSOLES · ÉMULATION', h1A: 'RÉTRO', h1B: 'ARCHIVES.', dek: 'Les jeux anciens, les consoles qui les ont portés et les outils qui les font revivre aujourd’hui : émulateurs, recompilations, préservation.', index: 'ARTICLES', back: '← Retour à Rétro', next: 'Article suivant', sources: 'SOURCES OFFICIELLES', read: 'LIRE L’ARTICLE', sommaire: 'SOMMAIRE', count: 'ARTICLES' },
@@ -86,6 +89,30 @@ function RetroArticle({ slug }) {
           </div>
         </div>
       </header>
+
+      {article.media?.length > 0 && (
+        <div className="wrap">
+          {article.media.map((item) => (
+            <figure key={item.type === 'video' ? item.id : item.src} className={item.type === 'video' ? 'dzdev-article-video' : 'dzdev-article-banner'}>
+              {item.type === 'video' ? (
+                <div className="dzdev-video-frame">
+                  <iframe
+                    src={youTubeEmbedUrl(item.id)}
+                    title={item.caption[key]}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <img src={`${base}${item.src}`} alt={item.alt[key]} loading="lazy" />
+              )}
+              <figcaption>{item.caption[key]} <span className="dzdev-quote-source">{item.credit[key]}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
 
       <article className="dzdev-story wrap">
         <nav className="dzdev-toc" aria-label={L.sommaire}>
