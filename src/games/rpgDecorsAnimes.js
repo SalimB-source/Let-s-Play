@@ -382,4 +382,14 @@ export const RPG_DECORS_ANIMES = {
         [914, 49, 4], [1063, 171, 5], [1112, 471, 4], [1008, 747, 5], [834, 779, 3]],
     },
   },
+  // La piste rouge des Prédateurs : quelques braises courent sous les feuilles,
+  // sans traverser l'arène de terre au centre.
+  'predateurs-de-la-canopee': {
+    type: 'predateurs',
+    couleur: '#e5a566',
+  },
+  // Les rigoles des eaux intérieures : de petites bulles restent aux marges.
+  'colosses-du-sous-bois': {
+    type: 'caustiques',
+  },
 };

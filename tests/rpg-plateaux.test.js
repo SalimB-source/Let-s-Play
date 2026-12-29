@@ -63,26 +63,40 @@ test('chaque plateau a un identifiant unique, un nom et un fichier livré', () =
   assert.equal(plateauParId(42), null);
 });
 
-test('la Sylve des Anciens fournit le terrain dédié aux neuf étages du Monde sauvage', () => {
-  const sylve = plateauParId('sylve-des-anciens');
-  assert.ok(sylve);
-  assert.equal(sylve.fichier, 'plateau-sylve-des-anciens-4k-v1.jpg');
-  assert.match(sylve.resume, /cercle de dalles.*dégagé pour les cartes/i);
-  assert.deepEqual(tailleJpeg(new URL(`../public/${sylve.fichier}`, import.meta.url)),
-    { width: 3840, height: 2560 });
-  assert.ok(readFileSync(new URL(`../public/${sylve.fichier}`, import.meta.url)).length < 3_000_000,
-    'peinture 4K optimisée');
-  assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(sylve)}`, import.meta.url)),
-    'la clairière est aussi proposée dans le profil');
+test('chaque Tour du Monde sauvage partage un plateau dédié à ses trois étages', () => {
+  const associations = [
+    ['tour-de-la-sylve', 'sylve-des-anciens', 'plateau-sylve-des-anciens-4k-v1.jpg'],
+    ['tour-des-predateurs', 'predateurs-de-la-canopee', 'plateau-predateurs-de-la-canopee-4k-v1.jpg'],
+    ['tour-des-colosses', 'colosses-du-sous-bois', 'plateau-colosses-du-sous-bois-4k-v1.jpg'],
+  ];
+  assert.equal(RPG_TOUR_SAUVAGE_TOURS.length, 3);
+  assert.equal(new Set(associations.map(([, plateauId]) => plateauId)).size, 3,
+    'chaque Tour a son propre plateau');
 
-  const etages = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages: niveaux }) => niveaux);
-  assert.equal(etages.length, 9);
-  for (const { id, deck } of etages) {
-    assert.equal(RPG_PLATEAUX_PAR_DECK[deck], sylve.id, `${id} : mapping de deck`);
-    const terrain = plateauDeDeck(deck);
-    assert.equal(terrain.plateau.id, sylve.id, `${id} : arrive sur le terrain de la Sylve`);
-    assert.equal(terrain.motif, 'deck');
+  let nombreEtages = 0;
+  for (const [tourId, plateauId, fichier] of associations) {
+    const tour = RPG_TOUR_SAUVAGE_TOURS.find(({ id }) => id === tourId);
+    const plateau = plateauParId(plateauId);
+    assert.ok(tour, `${tourId} : Tour connue`);
+    assert.ok(plateau, `${plateauId} : plateau catalogué`);
+    assert.equal(plateau.fichier, fichier);
+    assert.deepEqual(tailleJpeg(new URL(`../public/${plateau.fichier}`, import.meta.url)),
+      { width: 3840, height: 2560 }, `${plateauId} : fond 4K au ratio 3:2`);
+    assert.ok(readFileSync(new URL(`../public/${plateau.fichier}`, import.meta.url)).length < 3_000_000,
+      `${plateauId} : peinture 4K optimisée`);
+    assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plateau)}`, import.meta.url)),
+      `${plateauId} : vignette proposée dans le profil`);
+    assert.equal(tour.etages.length, 3, `${tourId} : trois étages`);
+
+    for (const { id, deck } of tour.etages) {
+      nombreEtages += 1;
+      assert.equal(RPG_PLATEAUX_PAR_DECK[deck], plateauId, `${id} : mapping du deck`);
+      const terrain = plateauDeDeck(deck);
+      assert.equal(terrain.plateau.id, plateauId, `${id} : arrive sur le plateau de sa Tour`);
+      assert.equal(terrain.motif, 'deck');
+    }
   }
+  assert.equal(nombreEtages, 9);
 });
 
 test('le désert du Sahara est livré comme plateau de plein droit', () => {
