@@ -106,8 +106,8 @@ export const RETRO_ARTICLES = {
   'ps2-pcsx2-2026': {
     num: '02',
     date: '20.12.2026',
-    // Vignette de carte et image d’article : capture officielle publiée par PCSX2.
-    image: 'https://pcsx2.net/assets/images/FFX-0ca6b59f43f30e674b95a2b7d350d86e.webp',
+    // Vignette de carte et image d’article : photo de la console PlayStation 2 fournie par la rédaction.
+    image: 'images/retro/ps2-console.png',
     video: null,
     sourceUrl: 'https://pcsx2.net/blog/2026/pcsx2-2.8/',
     fr: {
@@ -130,8 +130,8 @@ export const RETRO_ARTICLES = {
       takeText: 'PCSX2 2.8.0 est sortie le 28 août 2026. Le projet indique plus de 2 600 jeux pris en charge sur sa page d’accueil, et ne fournit ni BIOS ni jeux : les fichiers viennent de vos propres supports.',
       source: 'Sources officielles : billet « PCSX2 2.8.0 is now out! » sur pcsx2.net, 28.08.2026, et page d’accueil du projet, consultées le 20.12.2026.',
       sourceDetail: 'Lire le billet officiel',
-      imageAlt: 'Capture de Final Fantasy X dans PCSX2, publiée dans le billet officiel de la version 2.8.0.',
-      imageCredit: 'Capture : billet officiel PCSX2 2.8.0 (pcsx2.net). Final Fantasy X © Square Enix.',
+      imageAlt: 'La console PlayStation 2 et sa manette DualShock 2, de face.',
+      imageCredit: 'Image : photo de la PlayStation 2, fournie par la rédaction. PlayStation 2 © Sony Interactive Entertainment.',
       videoTitle: '',
       credit: 'Les captures appartiennent aux jeux concernés ; elles sont reprises du billet officiel du projet.',
     },
@@ -155,8 +155,8 @@ export const RETRO_ARTICLES = {
       takeText: 'PCSX2 2.8.0 was released on 28 August 2026. The project lists more than 2,600 supported games on its homepage, and provides neither BIOS nor games: the files must come from your own media.',
       source: 'Official sources: “PCSX2 2.8.0 is now out!” post on pcsx2.net, 28.08.2026, and the project homepage, consulted on 20.12.2026.',
       sourceDetail: 'Read the official post',
-      imageAlt: 'Final Fantasy X screenshot in PCSX2, published in the official 2.8.0 post.',
-      imageCredit: 'Screenshot: official PCSX2 2.8.0 post (pcsx2.net). Final Fantasy X © Square Enix.',
+      imageAlt: 'The PlayStation 2 console and its DualShock 2 controller, front view.',
+      imageCredit: 'Image: photo of the PlayStation 2, supplied by the editorial team. PlayStation 2 © Sony Interactive Entertainment.',
       videoTitle: '',
       credit: 'Screenshots belong to the games concerned; they are taken from the project’s official post.',
     },
@@ -180,8 +180,8 @@ export const RETRO_ARTICLES = {
       takeText: 'صدر PCSX2 2.8.0 في 28 أغسطس 2026. ويذكر المشروع أكثر من 2600 لعبة مدعومة في صفحته الرئيسية، ولا يوفّر BIOS ولا ألعاباً: يجب أن تأتي الملفات من وسائطك الخاصة.',
       source: 'المصادر الرسمية: بيان «PCSX2 2.8.0 is now out!» على pcsx2.net، 28.08.2026، والصفحة الرئيسية للمشروع، تمت مراجعتهما في 20.12.2026.',
       sourceDetail: 'اقرأ البيان الرسمي',
-      imageAlt: 'لقطة من Final Fantasy X على PCSX2، منشورة في البيان الرسمي للإصدار 2.8.0.',
-      imageCredit: 'اللقطة: البيان الرسمي لـ PCSX2 2.8.0 (pcsx2.net). Final Fantasy X © Square Enix.',
+      imageAlt: 'جهاز PlayStation 2 مع يد التحكم DualShock 2، من الأمام.',
+      imageCredit: 'الصورة: صورة لجهاز PlayStation 2 قدمتها هيئة التحرير. PlayStation 2 © Sony Interactive Entertainment.',
       videoTitle: '',
       credit: 'اللقطات تعود إلى الألعاب المعنية، وهي مأخوذة من البيان الرسمي للمشروع.',
     },
