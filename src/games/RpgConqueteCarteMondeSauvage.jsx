@@ -322,7 +322,7 @@ export default function RpgConqueteCarteMondeSauvage({
               style={{ left: `${RPG_MONDE_SAUVAGE_DEBARQUEMENT.x}%`, top: `${RPG_MONDE_SAUVAGE_DEBARQUEMENT.y}%` }}>
               <i /><b>01</b><small>DÉBARQUEMENT</small>
             </span>
-            {entrees.map((entree, index) => {
+            {entrees.map((entree) => {
               const repere = RPG_CONQUETE_LIEUX_MONDE_SAUVAGE[entree.tour.id];
               const statut = etatLieuConquete(entree);
               return <button type="button" key={entree.tour.id}
@@ -335,7 +335,9 @@ export default function RpgConqueteCarteMondeSauvage({
                 onClick={() => choisir(entree.tour.id)}>
                 <span className="rpg-atlas-lieu__socle" />
                 <MonumentCarte tourId={entree.tour.id} />
-                <span className="rpg-atlas-lieu__numero" aria-hidden="true">{entree.terminee ? <IconeCarte type="coche" /> : !entree.ouverte ? <IconeCarte type="cadenas" /> : String(index + 2).padStart(2, '0')}</span>
+                {(entree.terminee || !entree.ouverte) && <span className="rpg-atlas-lieu__statut" aria-hidden="true">
+                  <IconeCarte type={entree.terminee ? 'coche' : 'cadenas'} />
+                </span>}
                 <span className="rpg-atlas-lieu__nom">{repere.nom}<small>{entree.resume.vaincus}/{entree.resume.total} <span>étages</span></small></span>
               </button>;
             })}
