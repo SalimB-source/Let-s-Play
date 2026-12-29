@@ -265,6 +265,24 @@ function peutBloquerEntite(entite) {
     && !(entite.empecheBlocageToursRestants > 0);
 }
 
+/** Part de valeur tactique d'un poison selon les PV qu'il peut réellement
+ *  retirer et le danger qu'il achève la cible. */
+function valeurMenacePoison(pv, poison) {
+  const degats = Math.max(0, Number(poison?.degats) || 0);
+  const tours = Math.min(3, Math.max(0, Number(poison?.toursRestants ?? poison?.tours) || 0));
+  const points = Math.max(0, Number(pv) || 0);
+  if (!(degats > 0) || !(tours > 0) || !(points > 0)) return 0;
+  const degatsPotentiels = degats * tours;
+  return Math.min(3, Math.min(degatsPotentiels, points) * 0.35
+    + (degatsPotentiels >= points ? 1.5 : 0));
+}
+
+/** Gain marginal d'un nouvel empoisonnement : renouveler une durée qui touche
+ *  déjà son maximum n'a pas la même valeur qu'ajouter un tick ou une mise à mort. */
+function valeurRenouvellementPoison(entite, poison, pv = entite?.pv) {
+  return Math.max(0, valeurMenacePoison(pv, poison) - valeurMenacePoison(pv, entite?.poison));
+}
+
 /**
  * Valeur tactique d’une créature en jeu : stats, réserves, mots-clés,
  * capacités. Sert à comparer des échanges (« ma 2/2 contre sa 4/4 »).
@@ -316,6 +334,9 @@ export function valeurEntite(entite) {
   if (carte.butin) valeur += 0.8;
   if (carte.poison) valeur += 0.8; // morsure lente, seulement si elle touche une créature
   if (carte.combat) valeur += 2;
+  // Une affliction déjà posée grignote la valeur du corps qui la subit ; les
+  // mises à mort proches comptent davantage que les ticks encore lointains.
+  valeur -= valeurMenacePoison(entite?.pv ?? entite?.def, entite?.poison);
   // L'arme portée : bonus et mot-clé sont déjà dans les chiffres et les champs
   // de l'entité (envol, esquive lus plus haut) ; seul le déclenché s'ajoute.
   if (entite?.arme && armeById(entite.arme.carteId)?.declenche) valeur += 1.5;
@@ -2955,8 +2976,15 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'renfort-choisi':
       return (duel.modeMana !== RPG_MODE_MANA_ESSAI || allies.length < champMax(duel))
         && candidatsRenfortChoisi(duel[cote], effet).length > 0;
-    case 'poison':
-      return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && !(e.poison?.toursRestants > 0) && !moteur.rpgEstProtegee(e, cardColors(duelCardById(entite.carteId))));
+    case 'poison': {
+      const couleurs = cardColors(duelCardById(entite.carteId));
+      const nouveauPoison = { degats: effet.degats, tours: effet.tours };
+      return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && e.pv > 0
+        && !moteur.rpgEstProtegee(e, couleurs)
+        && !moteur.rpgEstProtegeeDesSorts(e, couleurs, 'effet-creature')
+        && !moteur.rpgBouclierEstActif(e)
+        && valeurRenouvellementPoison(e, nouveauPoison) > 0);
+    }
     case 'reanimation':
       return candidatsRenfortChoisi(duel[cote], { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension }).length > 0;
     case 'pioche':
@@ -2998,12 +3026,28 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         const couleurs = cardColors(cardById(entite.carteId));
         const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
         const camps = effet.inclutAllies ? [cote, adv] : [adv];
-        return camps.some((camp) => duel[camp].creatures.some((cible) => Number(cible.pv) > 0
-          && (!effet.exclutSites || cardById(cible.carteId)?.kind !== 'site')
-          && !moteur.rpgEstProtegee(cible, couleurs)
-          && !moteur.rpgEstProtegeeDesSorts(cible, couleurs, 'effet-creature')
-          && !cible.bouclier && !cible.bouclierLumiere
-          && (montant > 0 || chanceEtourdissement > 0)));
+        let score = 0;
+        for (const camp of camps) for (const cible of duel[camp].creatures) {
+          if (!(Number(cible.pv) > 0)
+            || (effet.exclutSites && cardById(cible.carteId)?.kind === 'site')
+            || moteur.rpgEstProtegee(cible, couleurs)
+            || moteur.rpgEstProtegeeDesSorts(cible, couleurs, 'effet-creature')
+            || cible.bouclier || cible.bouclierLumiere
+            || !(montant > 0 || chanceEtourdissement > 0
+              || (Number(effet.poison?.degats) > 0 && Number(effet.poison?.tours) > 0))) continue;
+          const degats = Math.min(montant, Math.max(0, Number(cible.pv) || 0));
+          const tuee = degats > 0 && degats >= cible.pv;
+          let valeur = tuee ? valeurEntite(cible) + degats * 0.35 : degats * 0.35;
+          if (!tuee && degats > 0 && effet.poison?.degats > 0 && effet.poison?.tours > 0) {
+            const pvRestants = Math.max(0, cible.pv - degats);
+            valeur += valeurRenouvellementPoison(cible, effet.poison, pvRestants);
+          }
+          if (effet.etourdissement || chanceEtourdissement > 0) {
+            valeur += (effet.etourdissement ? 1 : chanceEtourdissement) * valeurEntite(cible) * 0.25;
+          }
+          score += camp === adv ? valeur : -valeur;
+        }
+        return score > 0;
       }
       if (effet.zoneAttaqueSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
         && !cardById(cible.carteId)?.structure

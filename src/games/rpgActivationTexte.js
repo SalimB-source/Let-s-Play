@@ -18,6 +18,7 @@ import { zoneFormeCarte } from './rpgZoneCartes.js';
 /** Les portées de zone, dans les mots de la table. */
 const CIBLES_ZONE = Object.freeze({
   'toutes-creatures': 'toutes les créatures',
+  'toutes-creatures-deux-camps': 'toutes les créatures des deux camps',
   'toutes-autres': 'toutes les autres créatures',
   'toutes-alliees': 'vos créatures',
   'creatures-adverses': 'toutes les créatures adverses',
@@ -43,8 +44,9 @@ function signe(valeur) {
 export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   // Une vague de dégâts épargne le camp de sa source, sauf `inclutAllies`.
-  const zone = CIBLES_ZONE[effet.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies
-    ? 'creatures-adverses' : effet.cible];
+  const zone = CIBLES_ZONE[effet.type === 'degats' && effet.cible === 'toutes-creatures'
+    ? (effet.inclutAllies ? 'toutes-creatures-deux-camps' : 'creatures-adverses')
+    : effet.cible];
   switch (effet.type) {
     case 'etourdissement': {
       if (effet.zoneAttaqueSource) return `Étourdit toutes les créatures adverses de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case) jusqu’à la fin de leur prochain tour : elles ne peuvent effectuer aucune action. Ne cible pas.`;
@@ -78,8 +80,15 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       const etourdissementProbable = chanceEtourdissement > 0
         ? `, chacune ayant ${Math.round(chanceEtourdissement * 100)} % de chances d’être étourdie jusqu’à la fin de son prochain tour`
         : '';
+      const poisonDegats = Math.max(0, Number(effet.poison?.degats) || 0);
+      const poisonTours = Math.max(0, Math.floor(Number(effet.poison?.tours ?? effet.poison?.toursRestants) || 0));
+      const poison = poisonDegats > 0 && poisonTours > 0
+        ? `, puis empoisonne les survivantes touchées : elles perdent ${poisonDegats} PV ${poisonTours === 1
+          ? 'au début de leur prochain tour'
+          : `au début de chacun de leurs ${poisonTours} prochains tours`}`
+        : '';
       if (zone) {
-        return `Inflige ${montant} ${degats(montant)} à ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}${etourdissementProbable}.`;
+        return `Inflige ${montant} ${degats(montant)} à ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}${etourdissementProbable}${poison}.`;
       }
       const portee = effet.zoneAttaque
         ? (moba ? ' en face, dans la même colonne physique'
@@ -87,9 +96,9 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
         : effet.porteeMelee
           ? (moba ? ' en face, dans la même colonne physique' : ' dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)')
           : '';
-      if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée${portee}${effet.etourdissement ? ' et l’étourdit jusqu’à la fin de son prochain tour' : ''}.`;
-      if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse ciblée${portee}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni activer de capacité).`;
-      return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée${portee}${gelProbable}${gel}.`;
+      if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée${portee}${effet.etourdissement ? ' et l’étourdit jusqu’à la fin de son prochain tour' : ''}${poison}.`;
+      if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse ciblée${portee}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni activer de capacité)${poison}.`;
+      return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée${portee}${gelProbable}${gel}${poison}.`;
     }
     case 'bouclier-tour':
       return 'La créature alliée ciblée gagne un bouclier jusqu’à la fin du tour.';

@@ -163,6 +163,76 @@ test('l’activation prépare une cible résistante avant le coup d’un allié'
 });
 
 
+test('les nouvelles capacités du Monde sauvage sont évaluées avant le choix de la cible', () => {
+  const creerEntite = (id, carteId, atk, def, pv = def, emplacement = 0) => ({
+    id, carteId, name: id, atk, def, pv, pvMax: def, emplacement,
+    ready: true, malInvocation: false, tourPose: 0,
+  });
+
+  const poison = partie('oubliee');
+  const ombre = creerEntite('ombre-ia', 'ombre-des-marais', 0, 5);
+  poison.sorcier.creatures.push(ombre);
+  poison.joueur.creatures.push(
+    creerEntite('proie-ia-1', 'chien-du-guet', 1, 5, 3, 0),
+    creerEntite('proie-ia-2', 'chien-du-guet', 1, 5, 3, 1),
+  );
+  assert.deepEqual(choisirActivationIA(poison, 'sorcier'), { entiteId: ombre.id, cibleId: null },
+    'l’IA exploite le Poison de zone quand la source ne peut attaquer');
+
+  const renouvellement = partie('oubliee');
+  const ombreRenouvellement = creerEntite('ombre-renouvellement', 'ombre-des-marais', 0, 5);
+  const cibleEmpoisonnee = creerEntite('proie-empoisonnee', 'chien-du-guet', 1, 5, 3);
+  cibleEmpoisonnee.poison = { degats: 1, toursRestants: 1, sourceCarteId: 'ombre-des-marais', sourceCote: 'sorcier' };
+  renouvellement.sorcier.creatures.push(ombreRenouvellement);
+  renouvellement.joueur.creatures.push(cibleEmpoisonnee);
+  const choixRenouvellement = choisirActivationIA(renouvellement, 'sorcier');
+  assert.deepEqual(choixRenouvellement, { entiteId: ombreRenouvellement.id, cibleId: null },
+    'l’IA renouvelle un Poison qui ajoute un tic utile sans rendre la cible directement létale');
+  executer(renouvellement, choixRenouvellement);
+  assert.equal(cibleEmpoisonnee.poison?.toursRestants, 2, 'l’effet réinitialise la durée du Poison déjà présent');
+  assert.equal(cibleEmpoisonnee.poison?.sourceCreatureId, ombreRenouvellement.id,
+    'le renouvellement crédite la créature qui a réappliqué le Poison');
+
+  const poisonDejaPlein = partie('oubliee');
+  const ombreDejaPleine = creerEntite('ombre-deja-pleine', 'ombre-des-marais', 0, 5);
+  const cibleDejaPleine = creerEntite('proie-deja-pleine', 'chien-du-guet', 1, 5, 3);
+  cibleDejaPleine.poison = { degats: 1, toursRestants: 2, sourceCarteId: ombreDejaPleine.carteId, sourceCote: 'sorcier' };
+  poisonDejaPlein.sorcier.creatures.push(ombreDejaPleine);
+  poisonDejaPlein.joueur.creatures.push(cibleDejaPleine);
+  assert.equal(choisirActivationIA(poisonDejaPlein, 'sorcier'), null,
+    'l’IA ne dépense pas sa capacité si le Poison en cours ne serait pas amélioré');
+
+  const vagueUtile = partie('oubliee');
+  const titanUtile = creerEntite('titan-ia-utile', 'titanosaure-de-la-canopee', 0, 9);
+  vagueUtile.sorcier.creatures.push(titanUtile);
+  vagueUtile.joueur.creatures.push(
+    creerEntite('cible-ia-1', 'chien-du-guet', 1, 5, 3, 0),
+    creerEntite('cible-ia-2', 'chien-du-guet', 1, 5, 3, 1),
+  );
+  assert.deepEqual(choisirActivationIA(vagueUtile, 'sorcier'), { entiteId: titanUtile.id, cibleId: null },
+    'l’IA prend la vague quand les dégâts et le Poison rentabilisent le coût');
+
+  const vagueNocive = partie('oubliee');
+  const titanNocif = creerEntite('titan-ia-nocif', 'titanosaure-de-la-canopee', 0, 9);
+  vagueNocive.sorcier.creatures.push(
+    titanNocif,
+    creerEntite('allie-ia', 'chien-du-guet', 1, 5, 5, 1),
+  );
+  vagueNocive.joueur.creatures.push(
+    creerEntite('cible-ia-3', 'chien-du-guet', 1, 5, 5, 0),
+    creerEntite('cible-ia-4', 'chien-du-guet', 1, 5, 5, 1),
+  );
+  assert.equal(choisirActivationIA(vagueNocive, 'sorcier'), null,
+    'l’IA garde la capacité si la vague empoisonne et blesse plus ses alliés');
+
+  const or = partie('oubliee');
+  const garde = creerEntite('garde-ia', 'garde-des-fougeres', 0, 3);
+  or.sorcier.or = 0;
+  or.sorcier.creatures.push(garde);
+  assert.deepEqual(choisirActivationIA(or, 'sorcier'), { entiteId: garde.id, cibleId: null },
+    'l’IA active le gain d’or quand elle n’abandonne aucune attaque');
+});
+
 test('les jetons créés pendant la recherche ne consomment pas les identifiants réels', () => {
   const scenario = reflechir => rpgAvecCompteurEntitesIsole(() => {
     const d = partie();

@@ -14529,10 +14529,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
-    // Avant ses achats, le sorcier peut faire monter sa Structure, ou préparer
-    // l'arrivée de son boss (étal, case libre).
+    // Avant ses achats, le sorcier prépare d'abord son boss, puis accélère
+    // l'étal pour ouvrir les cartes chères, et investit enfin dans sa Structure.
     if (!tutorielActif && !sorcierApresCombatRef.current
-      && (rpgPreparerBossIA(duel, 'sorcier').ok || rpgAmeliorerStructureIA(duel, 'sorcier').ok)) {
+      && (rpgPreparerBossIA(duel, 'sorcier').ok
+        || rpgAmeliorerEtalIA(duel, 'sorcier').ok
+        || rpgAmeliorerStructureIA(duel, 'sorcier').ok)) {
       force();
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
       return;

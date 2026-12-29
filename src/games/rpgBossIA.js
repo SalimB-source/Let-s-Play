@@ -2,9 +2,9 @@
  * Le gardien du dernier étage joue normalement et finit par poser son boss.
  *
  * Il paie son boss avec son propre or, gagné comme celui du joueur : aucune
- * réserve, aucun or offert. Il améliore d'abord sa Structure et joue ses cartes,
- * puis améliore son étal une fois, car le boss n'est jouable qu'avec un étal au
- * niveau 2. Une fois le boss débloqué et sa Structure au niveau 3, il met de côté
+ * réserve, aucun or offert. L'IA développe son étal pour débloquer le boss et
+ * tente d'atteindre le niveau 2 au plus tard à son quatrième tour, si l'or le
+ * permet. Une fois le boss débloqué et sa Structure au niveau 3, elle met de côté
  * une part de son revenu à chaque tour (`camp.epargneBoss`, un simple seuil sur
  * `camp.or`) et dépense le reste. À 8 or, le boss passe avant toute autre dépense. Ce module
  * ne fait que lire le duel.

@@ -40,6 +40,17 @@ export function rangRarete(carte) {
   return RPG_RANGS_RARETE[carte?.rarity] ?? RPG_RANGS_RARETE.commune;
 }
 
+/** Valeur moyenne de l'affliction différée, avec un léger bonus pour une
+ *  portée qui touche tout un camp ou les deux camps. Le plafond évite qu'une
+ *  durée anormalement longue ne domine le calcul de puissance. */
+function valeurPoison(poison = {}, cible = null) {
+  const degats = Math.max(0, Number(poison.degats) || 0);
+  const tours = Math.min(3, Math.max(0, Number(poison.tours ?? poison.toursRestants) || 0));
+  const portee = cible === 'creatures-adverses' ? 1.25
+    : cible === 'toutes-creatures' ? 1.15 : 1;
+  return Math.min(4, degats * tours * 0.55 * portee);
+}
+
 /**
  * La valeur d'un effet, sur la même échelle que les corps : les points de
  * dégâts, de soin, de bouclier ou de pioche, pondérés par ce qu'ils changent
@@ -66,7 +77,8 @@ function valeurEffet(effet = {}) {
       // `etSorcier` : le feu qui déborde de la table jusqu'au visage (le
       // Braisier du souk) se paie au même taux qu'un sort de dégâts direct.
       const exces = effet.etSorcier ? effet.etSorcier * 1.25 : 0;
-      return montant * facteur + echo * 0.9 + gel + etourdissement + exces;
+      const poison = effet.poison ? valeurPoison(effet.poison, effet.cible) : 0;
+      return montant * facteur + echo * 0.9 + gel + etourdissement + exces + poison;
     }
     case 'transfert':
       // Le cœur pesé (set Ténèbres) : N PV quittent l'adversaire pour revenir
@@ -83,6 +95,12 @@ function valeurEffet(effet = {}) {
       return montant * 0.9;
     case 'soin':
       return montant * 0.5;
+    case 'gain-or':
+      // Une pièce accélère un achat sans égaler une pioche ; le bonus de pioche
+      // éventuel reste valorisé séparément.
+      return montant * 0.3 + (Number(effet.pioche) || 0) * 1.5;
+    case 'poison':
+      return valeurPoison(effet, effet.cible);
     case 'soin-creatures':
       return montant * 0.65;
     case 'pioche':
