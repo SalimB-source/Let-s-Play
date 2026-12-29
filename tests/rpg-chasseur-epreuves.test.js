@@ -11,7 +11,7 @@ import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('vipere-de-verre');
 const ID = 'chasseur-des-epreuves';
-function partie(moba = false, side = 'joueur', ennemi = 'chien-du-guet') {
+function partie(moba = false, side = 'joueur', ennemi = 'chien-du-guet', creatureId = ID) {
   const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, mulliganFait: { joueur: true, sorcier: true }, manaEssaiDemarre: true });
   e.rpgReglerHasard(d, () => .99);
@@ -23,7 +23,7 @@ function partie(moba = false, side = 'joueur', ennemi = 'chien-du-guet') {
     Object.assign(r.entite, { ready: true, malInvocation: false, interditePremierTour: false, esquive: false, bouclier: 0 });
     return r.entite;
   }
-  const chasseur = poser(side, ID), cible = poser(adv, ennemi);
+  const chasseur = poser(side, creatureId), cible = poser(adv, ennemi);
   Object.assign(cible, { atk: 1, pv: 20, pvMax: 20, def: 20 });
   d.tour = side; d.phase = 'principale';
   return { d, side, adv, chasseur, cible, moba };
@@ -55,6 +55,14 @@ test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de trois tours
   assert.match(texteActivation(c), /./u);
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
 });
+for (const side of ['joueur', 'sorcier']) {
+  test(`Nature sauvage grandit après un combat survécu (Duel, ${side})`, () => {
+    const p = partie(false, side, 'chien-du-guet', 'eclaireur-des-racines');
+    p.cible.atk = 0;
+    combattre(p);
+    assert.deepEqual([p.chasseur.atk, p.chasseur.def, p.chasseur.pv, p.chasseur.pvMax], [2, 2, 2, 2]);
+  });
+}
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
   const mode = `${moba ? 'Conquête' : 'Duel/PvP'} ${side}`;
   for (const defense of [false, true]) test(`${mode} : survit en ${defense ? 'défense' : 'attaque'} et grandit une seule fois`, () => {

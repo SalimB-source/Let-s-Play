@@ -2,8 +2,8 @@
  * Cartes et decks IA-only de l'extension Monde sauvage.
  *
  * Les trois pools (Sylve Nature, prédateurs Braise/Ténèbres, colosses Sable/Eau)
- * sont connus du moteur mais restent hors de RPG_DUEL_CARDS. Les 9 listes IA
- * ont chacune 20 cartes et utilisent uniquement le pool de leur tour.
+ * contiennent uniquement 16 créatures chacun et restent hors de RPG_DUEL_CARDS.
+ * Les 9 listes IA ont chacune 20 créatures et utilisent le pool de leur tour.
  *
  * Les noms, règles et quotas restent la base approuvée par l'utilisateur.
  * Les fiches gardent le résolveur plein art par identifiant (sans propriété
@@ -31,24 +31,33 @@ const nature = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.nature, 'nat
 const predatrice = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.predatory, 'braise', definition);
 const colosse = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.colosses, 'sable', definition);
 
+/**
+ * Nature sauvage : chaque combat contre une créature auquel le porteur
+ * survit lui laisse une adaptation permanente. Le moteur applique déjà ce +1/+1 après
+ * les blessures, sans empêcher une mort ni guérir les blessures antérieures.
+ */
+const croissanceSauvage = (definition) => ({
+  ...definition,
+  natureSauvage: true,
+  croissanceSurvieCombat: { atk: 1, def: 1 },
+  text: [definition.text, 'Nature sauvage — Chaque combat contre une créature auquel elle survit lui donne définitivement +1/+1.']
+    .filter(Boolean).join(' '),
+});
+
 const RPG_NATURE_FICHES = Object.freeze([
-  nature({ id: 'eclaireur-des-racines', name: 'Éclaireur des racines', cost: 1, atk: 1, def: 2, rarity: 'commune', typeLine: 'Créature — Faune · Éclaireur', text: '' }),
+  nature(croissanceSauvage({ id: 'eclaireur-des-racines', name: 'Éclaireur des racines', cost: 1, atk: 1, def: 1, rarity: 'commune', typeLine: 'Créature — Faune · Éclaireur', text: '' })),
   nature({ id: 'faon-des-mousses', name: 'Faon des mousses', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Animal · Cervidé', arrivee: { type: 'soin', amount: 1 }, text: 'Quand le Faon arrive : vous gagnez 1 point de vie.' }),
   nature({ id: 'garde-des-fougeres', name: 'Garde des fougères', cost: 2, atk: 1, def: 3, rarity: 'commune', defenseur: true, typeLine: 'Créature — Elfe · Gardien', text: 'Défenseur.' }),
   nature({ id: 'herboriste-des-marais', name: 'Herboriste des marais', cost: 2, atk: 1, def: 3, rarity: 'commune', typeLine: 'Créature — Humaine · Herboriste', arrivee: { type: 'soin', amount: 2 }, text: 'Quand l’Herboriste arrive : vous gagnez 2 points de vie.' }),
   nature({ id: 'chouette-de-la-canopee', name: 'Chouette de la canopée', cost: 3, atk: 2, def: 2, rarity: 'commune', envol: true, typeLine: 'Créature — Oiseau · Chouette', text: 'Envol — Ne peut être bloquée que par une créature avec Envol.' }),
   nature({ id: 'lynx-des-ronces', name: 'Lynx des ronces', cost: 3, atk: 3, def: 1, rarity: 'commune', rapidite: true, typeLine: 'Créature — Félin · Lynx', text: 'Rapidité.' }),
-  nature({ id: 'cueilletteuse-de-lichens', name: 'Cueilletteuse de lichens', cost: 3, atk: 2, def: 3, rarity: 'commune', typeLine: 'Créature — Humaine · Cueilleuse', text: '' }),
-  nature({ id: 'semences-du-renouveau', name: 'Semences du renouveau', kind: 'magie', cost: 2, rarity: 'commune', typeLine: 'Sorcellerie — Nature', effet: { type: 'soin', amount: 3 }, text: 'Vous gagnez 3 points de vie.' }),
+  nature(croissanceSauvage({ id: 'cueilletteuse-de-lichens', name: 'Cueilletteuse de lichens', cost: 3, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Humaine · Cueilleuse', text: '' })),
   nature({ id: 'archere-des-cimes', name: 'Archère des cimes', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle', distance: true, typeLine: 'Créature — Elfe · Archer', text: 'À distance.' }),
-  nature({ id: 'sentinelle-du-chene', name: 'Sentinelle du chêne', cost: 4, atk: 2, def: 5, rarity: 'inhabituelle', defenseur: true, typeLine: 'Créature — Elfe · Sentinelle', text: 'Défenseur.' }),
-  nature({ id: 'cerf-des-lianes', name: 'Cerf des lianes', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle', typeLine: 'Créature — Animal · Cervidé', arrivee: { type: 'soin', amount: 2 }, text: 'Quand le Cerf arrive : vous gagnez 2 points de vie.' }),
+  nature(croissanceSauvage({ id: 'sentinelle-du-chene', name: 'Sentinelle du chêne', cost: 4, atk: 2, def: 4, rarity: 'inhabituelle', defenseur: true, typeLine: 'Créature — Elfe · Sentinelle', text: 'Défenseur.' })),
+  nature(croissanceSauvage({ id: 'cerf-des-lianes', name: 'Cerf des lianes', cost: 4, atk: 3, def: 3, rarity: 'inhabituelle', typeLine: 'Créature — Animal · Cervidé', arrivee: { type: 'soin', amount: 2 }, text: 'Quand le Cerf arrive : vous gagnez 2 points de vie.' })),
   nature({ id: 'druidesse-des-clairieres', name: 'Druidesse des clairières', cost: 4, atk: 2, def: 4, rarity: 'inhabituelle', typeLine: 'Créature — Humaine · Druidesse', arrivee: { type: 'soin', amount: 3 }, text: 'Quand la Druidesse arrive : vous gagnez 3 points de vie.' }),
-  nature({ id: 'racines-entravantes', name: 'Racines entravantes', kind: 'magie', cost: 2, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Nature', cibles: ['creature'], effet: { type: 'gel', cible: 'creature' }, text: 'Gelez une créature adverse ciblée : elle ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour.' }),
-  nature({ id: 'floraison-rapide', name: 'Floraison rapide', kind: 'magie', cost: 3, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Nature', effet: { type: 'pioche', amount: 1 }, text: 'Piochez une carte.' }),
   nature({ id: 'veilleur-des-lianes', name: 'Veilleur des lianes', cost: 4, atk: 2, def: 4, rarity: 'rare', typeLine: 'Créature — Esprit végétal · Veilleur', aura: { type: 'buff-autres', atk: 1, def: 0, saufSoi: true, camps: 'camp' }, text: 'Tant que le Veilleur est en jeu, vos autres créatures gagnent +1/+0.' }),
   nature({ id: 'gardienne-des-marais', name: 'Gardienne des marais', cost: 5, atk: 3, def: 5, rarity: 'rare', bouclierInitial: true, typeLine: 'Créature — Elfe · Gardienne', text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.' }),
-  nature({ id: 'chant-des-frondaisons', name: 'Chant des frondaisons', kind: 'magie', cost: 3, rarity: 'rare', typeLine: 'Sorcellerie — Nature', effet: { type: 'soin', amount: 4 }, text: 'Vous gagnez 4 points de vie.' }),
   nature({ id: 'ancien-du-ruisseau', name: 'Ancien du ruisseau', cost: 5, atk: 4, def: 5, rarity: 'rare', typeLine: 'Créature légendaire — Esprit végétal · Ancien', arrivee: { type: 'soin', amount: 4 }, text: 'Quand l’Ancien arrive : vous gagnez 4 points de vie.' }),
   nature({ id: 'ancien-des-frondaisons', name: 'Ancien des frondaisons', cost: 6, atk: 4, def: 6, rarity: 'mythique', typeLine: 'Créature légendaire — Esprit végétal · Ancien', aura: { type: 'buff-autres', atk: 1, def: 1, saufSoi: true, camps: 'camp' }, text: 'Tant que l’Ancien est en jeu, vos autres créatures gagnent +1/+1.' }),
   nature({ id: 'veyra-cle-des-terres', name: 'Veyra, clé des terres', kind: 'hero', cost: 5, atk: 3, def: 5, rarity: 'mythique', typeLine: 'Créature légendaire — Héroïne · Gardienne des routes', arrivee: { type: 'soin', amount: 3 }, text: 'Quand Veyra arrive : vous gagnez 3 points de vie.' }),
@@ -63,24 +72,20 @@ export const RPG_NATURE_MAGIES = Object.freeze(
 );
 
 const RPG_PREDATEURS_FICHES = Object.freeze([
-  predatrice({ id: 'raptor-des-epines', name: 'Raptor des épines', cost: 1, atk: 1, def: 1, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Raptor', text: 'Rapidité.' }),
-  predatrice({ id: 'troodon-des-fougeres', name: 'Troodon des fougères', element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'commune', typeLine: 'Créature — Dinosaure · Troodon', text: '' }),
+  predatrice(croissanceSauvage({ id: 'raptor-des-epines', name: 'Raptor des épines', cost: 1, atk: 1, def: 1, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Raptor', text: 'Rapidité.' })),
+  predatrice(croissanceSauvage({ id: 'troodon-des-fougeres', name: 'Troodon des fougères', element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'commune', typeLine: 'Créature — Dinosaure · Troodon', text: '' })),
   predatrice({ id: 'compsognathe-de-la-canopee', name: 'Compsognathe de la canopée', cost: 1, atk: 1, def: 2, rarity: 'commune', rapidite: true, typeLine: 'Créature — Dinosaure · Compsognathe', text: 'Rapidité.' }),
   predatrice({ id: 'dromeosaure-cendreux', name: 'Droméosaure cendreux', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Droméosaure', text: '' }),
-  predatrice({ id: 'allosaure-des-racines', name: 'Allosaure des racines', colors: ['braise', 'tenebres'], cost: 3, atk: 3, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Allosaure', text: '' }),
+  predatrice(croissanceSauvage({ id: 'allosaure-des-racines', name: 'Allosaure des racines', colors: ['braise', 'tenebres'], cost: 3, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Allosaure', text: '' })),
   predatrice({ id: 'dilophosaure-noir', name: 'Dilophosaure noir', element: 'tenebres', cost: 3, atk: 2, def: 3, rarity: 'commune', typeLine: 'Créature — Dinosaure · Dilophosaure', text: '' }),
   predatrice({ id: 'charognard-des-lianes', name: 'Charognard des lianes', element: 'tenebres', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Charognard', text: '' }),
-  predatrice({ id: 'morsure-fulgurante', name: 'Morsure fulgurante', kind: 'magie', colors: ['braise', 'tenebres'], cost: 2, rarity: 'commune', typeLine: 'Sorcellerie — Braise et Ténèbres', cibles: ['creature'], effet: { type: 'degats', amount: 2, cible: 'creature' }, text: 'Infligez 2 dégâts à une créature ciblée.' }),
   predatrice({ id: 'raptor-a-crete-rouge', name: 'Raptor à crête rouge', cost: 3, atk: 3, def: 2, rarity: 'inhabituelle', rapidite: true, typeLine: 'Créature — Dinosaure · Raptor', text: 'Rapidité.' }),
   predatrice({ id: 'carnotaure-de-la-canopee', name: 'Carnotaure de la canopée', colors: ['braise', 'tenebres'], cost: 4, atk: 4, def: 2, rarity: 'inhabituelle', rapidite: true, typeLine: 'Créature — Dinosaure · Carnotaure', text: 'Rapidité.' }),
   predatrice({ id: 'ceratosaure-au-venin-noir', name: 'Cératosaure au venin noir', element: 'tenebres', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle', typeLine: 'Créature — Dinosaure · Cératosaure', arrivee: { type: 'degats', amount: 1, cible: 'creature' }, text: 'Quand le Cératosaure arrive : il inflige 1 dégât à une créature ciblée.' }),
   predatrice({ id: 'harceleur-des-sous-bois', name: 'Harceleur des sous-bois', element: 'tenebres', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle', distance: true, typeLine: 'Créature — Dinosaure · Harceleur', text: 'À distance.' }),
-  predatrice({ id: 'rugissement-de-la-meute', name: 'Rugissement de la meute', kind: 'magie', colors: ['braise', 'tenebres'], cost: 3, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Braise et Ténèbres', cibles: ['creature'], effet: { type: 'degats', amount: 3, cible: 'creature' }, text: 'Infligez 3 dégâts à une créature ciblée.' }),
-  predatrice({ id: 'piste-rouge', name: 'Piste rouge', kind: 'magie', colors: ['braise', 'tenebres'], cost: 3, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Braise et Ténèbres', effet: { type: 'pioche', amount: 1 }, text: 'Piochez une carte.' }),
-  predatrice({ id: 'carnotaure-des-racines', name: 'Carnotaure des racines', colors: ['braise', 'tenebres'], cost: 5, atk: 4, def: 3, rarity: 'rare', rapidite: true, typeLine: 'Créature — Dinosaure · Carnotaure', text: 'Rapidité.' }),
+  predatrice(croissanceSauvage({ id: 'carnotaure-des-racines', name: 'Carnotaure des racines', colors: ['braise', 'tenebres'], cost: 5, atk: 3, def: 3, rarity: 'rare', rapidite: true, typeLine: 'Créature — Dinosaure · Carnotaure', text: 'Rapidité.' })),
   predatrice({ id: 'ombre-des-marais', name: 'Ombre des marais', element: 'tenebres', cost: 5, atk: 4, def: 4, rarity: 'rare', typeLine: 'Créature — Dinosaure · Chasseur nocturne', arrivee: { type: 'degats', amount: 2, cible: 'creature' }, text: 'Quand l’Ombre arrive : elle inflige 2 dégâts à une créature ciblée.' }),
   predatrice({ id: 'carnivore-des-cendres', name: 'Carnivore des cendres', cost: 5, atk: 5, def: 3, rarity: 'rare', rapidite: true, typeLine: 'Créature — Dinosaure · Carnivore', text: 'Rapidité.' }),
-  predatrice({ id: 'embuscade-sous-la-canopee', name: 'Embuscade sous la canopée', kind: 'magie', colors: ['braise', 'tenebres'], cost: 4, rarity: 'rare', typeLine: 'Sorcellerie — Braise et Ténèbres', cibles: ['creature'], effet: { type: 'gel', cible: 'creature' }, text: 'Gelez une créature adverse ciblée jusqu’à la fin de son prochain tour.' }),
   predatrice({ id: 'tyrannosaure-des-ronces', name: 'Tyrannosaure des ronces', colors: ['braise', 'tenebres'], cost: 7, atk: 6, def: 6, rarity: 'mythique', overkill: true, rapidite: true, typeLine: 'Créature légendaire — Dinosaure · Tyrannosaure', text: 'Rapidité. Overkill — L’excédent de sa force au-delà des bloqueurs perce jusqu’au sorcier adverse.' }),
   predatrice({ id: 'matriarche-des-crocs', name: 'Matriarche des Crocs', element: 'tenebres', cost: 6, atk: 4, def: 6, rarity: 'mythique', typeLine: 'Créature légendaire — Dinosaure · Matriarche', aura: { type: 'buff-autres', atk: 1, def: 0, saufSoi: true, camps: 'camp' }, text: 'Tant que la Matriarche est en jeu, vos autres créatures gagnent +1/+0.' }),
 ]);
@@ -95,23 +100,19 @@ export const RPG_PREDATEURS_CARTES = RPG_PREDATEURS_FICHES;
 
 const RPG_COLOSSES_FICHES = Object.freeze([
   colosse({ id: 'ankylosaure-des-roseaux', name: 'Ankylosaure des roseaux', cost: 2, atk: 1, def: 4, rarity: 'commune', defenseur: true, typeLine: 'Créature — Dinosaure · Ankylosaure', text: 'Défenseur.' }),
-  colosse({ id: 'jeune-triceratops-des-dunes', name: 'Jeune tricératops des dunes', cost: 2, atk: 2, def: 3, rarity: 'commune', typeLine: 'Créature — Dinosaure · Tricératops', text: '' }),
+  colosse(croissanceSauvage({ id: 'jeune-triceratops-des-dunes', name: 'Jeune tricératops des dunes', cost: 2, atk: 2, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Tricératops', text: '' })),
   colosse({ id: 'stegosaure-des-marais', name: 'Stégosaure des marais', element: 'eau', cost: 3, atk: 2, def: 4, rarity: 'commune', defenseur: true, typeLine: 'Créature — Dinosaure · Stégosaure', text: 'Défenseur.' }),
-  colosse({ id: 'sauropode-des-fougeres', name: 'Sauropode des fougères', element: 'eau', cost: 3, atk: 2, def: 4, rarity: 'commune', typeLine: 'Créature — Dinosaure · Sauropode', text: '' }),
+  colosse(croissanceSauvage({ id: 'sauropode-des-fougeres', name: 'Sauropode des fougères', element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'commune', typeLine: 'Créature — Dinosaure · Sauropode', text: '' })),
   colosse({ id: 'pachycephalosaure-des-lianes', name: 'Pachycéphalosaure des lianes', cost: 3, atk: 3, def: 2, rarity: 'commune', typeLine: 'Créature — Dinosaure · Pachycéphalosaure', text: '' }),
   colosse({ id: 'parasaurolophe-des-marais', name: 'Parasaurolophe des marais', element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'commune', typeLine: 'Créature — Dinosaure · Parasaurolophe', arrivee: { type: 'soin', amount: 2 }, text: 'Quand le Parasaurolophe arrive : vous gagnez 2 points de vie.' }),
   colosse({ id: 'camptosaure-du-couvert', name: 'Camptosaure du couvert', colors: ['sable', 'eau'], cost: 2, atk: 1, def: 3, rarity: 'commune', typeLine: 'Créature — Dinosaure · Camptosaure', text: '' }),
-  colosse({ id: 'rempart-de-boue', name: 'Rempart de boue', kind: 'magie', colors: ['sable', 'eau'], cost: 2, rarity: 'commune', typeLine: 'Sorcellerie — Sable et Eau', cibles: ['creature'], effet: { type: 'gel', cible: 'creature' }, text: 'Gelez une créature adverse ciblée jusqu’à la fin de son prochain tour.' }),
   colosse({ id: 'triceratops-du-sous-bois', name: 'Tricératops du sous-bois', cost: 4, atk: 3, def: 5, rarity: 'inhabituelle', defenseur: true, typeLine: 'Créature — Dinosaure · Tricératops', text: 'Défenseur.' }),
   colosse({ id: 'ankylosaure-aux-plaques-d-ambre', name: 'Ankylosaure aux plaques d’ambre', colors: ['sable', 'eau'], cost: 4, atk: 3, def: 5, rarity: 'inhabituelle', bouclierInitial: true, typeLine: 'Créature — Dinosaure · Ankylosaure', text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.' }),
-  colosse({ id: 'diplodocus-des-fougeres', name: 'Diplodocus des fougères', element: 'eau', cost: 5, atk: 4, def: 5, rarity: 'inhabituelle', typeLine: 'Créature — Dinosaure · Diplodocus', text: '' }),
+  colosse(croissanceSauvage({ id: 'diplodocus-des-fougeres', name: 'Diplodocus des fougères', element: 'eau', cost: 5, atk: 4, def: 4, rarity: 'inhabituelle', typeLine: 'Créature — Dinosaure · Diplodocus', text: '' })),
   colosse({ id: 'brachiosaure-des-mares', name: 'Brachiosaure des mares', element: 'eau', cost: 5, atk: 4, def: 6, rarity: 'inhabituelle', typeLine: 'Créature — Dinosaure · Brachiosaure', arrivee: { type: 'soin', amount: 3 }, text: 'Quand le Brachiosaure arrive : vous gagnez 3 points de vie.' }),
-  colosse({ id: 'piste-du-troupeau', name: 'Piste du troupeau', kind: 'magie', colors: ['sable', 'eau'], cost: 3, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Sable et Eau', effet: { type: 'pioche', amount: 1 }, text: 'Piochez une carte.' }),
-  colosse({ id: 'charge-dans-la-vase', name: 'Charge dans la vase', kind: 'magie', colors: ['sable', 'eau'], cost: 3, rarity: 'inhabituelle', typeLine: 'Sorcellerie — Sable et Eau', cibles: ['creature'], effet: { type: 'degats', amount: 2, cible: 'creature' }, text: 'Infligez 2 dégâts à une créature ciblée.' }),
   colosse({ id: 'stegosaure-cuirasse', name: 'Stégosaure cuirassé', cost: 5, atk: 4, def: 6, rarity: 'rare', defenseur: true, bouclierInitial: true, typeLine: 'Créature — Dinosaure · Stégosaure', text: 'Défenseur. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.' }),
   colosse({ id: 'sauropode-des-arbres', name: 'Sauropode des arbres', element: 'eau', cost: 6, atk: 5, def: 7, rarity: 'rare', defenseur: true, typeLine: 'Créature — Dinosaure · Sauropode', text: 'Défenseur.' }),
-  colosse({ id: 'triceratops-du-dernier-rempart', name: 'Tricératops du dernier rempart', colors: ['sable', 'eau'], cost: 5, atk: 4, def: 6, rarity: 'rare', contreAttaque: true, typeLine: 'Créature — Dinosaure · Tricératops', text: 'Contre-attaque — Il riposte aux attaques et aux effets de créature adverses sur leur source.' }),
-  colosse({ id: 'eboulement-de-racines', name: 'Éboulement de racines', kind: 'magie', colors: ['sable', 'eau'], cost: 4, rarity: 'rare', typeLine: 'Sorcellerie — Sable et Eau', cibles: ['creature'], effet: { type: 'degats', amount: 3, cible: 'creature' }, text: 'Infligez 3 dégâts à une créature ciblée.' }),
+  colosse(croissanceSauvage({ id: 'triceratops-du-dernier-rempart', name: 'Tricératops du dernier rempart', colors: ['sable', 'eau'], cost: 5, atk: 4, def: 5, rarity: 'rare', contreAttaque: true, typeLine: 'Créature — Dinosaure · Tricératops', text: 'Contre-attaque — Il riposte aux attaques et aux effets de créature adverses sur leur source.' })),
   colosse({ id: 'titanosaure-de-la-canopee', name: 'Titanosaure de la canopée', colors: ['sable', 'eau'], cost: 8, atk: 7, def: 8, rarity: 'mythique', overkill: true, typeLine: 'Créature légendaire — Dinosaure · Titanosaure', text: 'Overkill — L’excédent de sa force au-delà des bloqueurs perce jusqu’au sorcier adverse.' }),
   colosse({ id: 'roi-des-colosses-forestiers', name: 'Roi des colosses forestiers', colors: ['sable', 'eau'], cost: 7, atk: 5, def: 8, rarity: 'mythique', typeLine: 'Créature légendaire — Dinosaure · Souverain', aura: { type: 'buff-autres', atk: 1, def: 1, saufSoi: true, camps: 'camp' }, text: 'Tant que le Roi est en jeu, vos autres créatures gagnent +1/+1.' }),
 ]);
@@ -140,35 +141,35 @@ export const RPG_TOUR_SAUVAGE_JETONS = Object.freeze([]);
 const doubler = (ids) => ids.flatMap((id) => [id, id]);
 const deck = (ids, mythiques = []) => Object.freeze([...doubler(ids), ...mythiques]);
 
-/** Trois decks IA de 20 cartes par tour. */
+/** Trois decks IA de 20 créatures par tour. */
 export const RPG_TOUR_SAUVAGE_DECKS = Object.freeze({
   'sylve-eclaireuse': deck([
     'eclaireur-des-racines', 'faon-des-mousses', 'garde-des-fougeres',
     'herboriste-des-marais', 'chouette-de-la-canopee', 'lynx-des-ronces',
-    'cueilletteuse-de-lichens', 'semences-du-renouveau', 'archere-des-cimes',
-    'racines-entravantes',
+    'cueilletteuse-de-lichens', 'druidesse-des-clairieres', 'archere-des-cimes',
+    'cerf-des-lianes',
   ]),
   'sylve-gardiennes': deck([
     'faon-des-mousses', 'garde-des-fougeres', 'herboriste-des-marais',
     'sentinelle-du-chene', 'cerf-des-lianes', 'druidesse-des-clairieres',
-    'veilleur-des-lianes', 'gardienne-des-marais', 'chant-des-frondaisons',
-    'floraison-rapide',
+    'veilleur-des-lianes', 'gardienne-des-marais', 'ancien-du-ruisseau',
+    'archere-des-cimes',
   ]),
   'sylve-ancien': deck([
     'garde-des-fougeres', 'herboriste-des-marais', 'archere-des-cimes',
     'sentinelle-du-chene', 'cerf-des-lianes', 'druidesse-des-clairieres',
-    'veilleur-des-lianes', 'gardienne-des-marais', 'chant-des-frondaisons',
+    'veilleur-des-lianes', 'gardienne-des-marais', 'ancien-du-ruisseau',
   ], ['ancien-des-frondaisons', 'veyra-cle-des-terres']),
   'canopee-meute': deck([
     'raptor-des-epines', 'troodon-des-fougeres', 'compsognathe-de-la-canopee',
     'dromeosaure-cendreux', 'allosaure-des-racines', 'dilophosaure-noir',
-    'charognard-des-lianes', 'morsure-fulgurante', 'raptor-a-crete-rouge',
+    'charognard-des-lianes', 'ceratosaure-au-venin-noir', 'raptor-a-crete-rouge',
     'harceleur-des-sous-bois',
   ]),
   'canopee-chasse': deck([
     'troodon-des-fougeres', 'dromeosaure-cendreux', 'allosaure-des-racines',
     'dilophosaure-noir', 'raptor-a-crete-rouge', 'carnotaure-de-la-canopee',
-    'ceratosaure-au-venin-noir', 'rugissement-de-la-meute', 'piste-rouge',
+    'ceratosaure-au-venin-noir', 'harceleur-des-sous-bois', 'carnivore-des-cendres',
     'ombre-des-marais',
   ]),
   'canopee-tyran': deck([
@@ -179,14 +180,14 @@ export const RPG_TOUR_SAUVAGE_DECKS = Object.freeze({
   'sous-bois-troupeau': deck([
     'ankylosaure-des-roseaux', 'jeune-triceratops-des-dunes', 'stegosaure-des-marais',
     'sauropode-des-fougeres', 'pachycephalosaure-des-lianes', 'parasaurolophe-des-marais',
-    'camptosaure-du-couvert', 'rempart-de-boue', 'triceratops-du-sous-bois',
-    'piste-du-troupeau',
+    'camptosaure-du-couvert', 'ankylosaure-aux-plaques-d-ambre', 'triceratops-du-sous-bois',
+    'brachiosaure-des-mares',
   ]),
   'sous-bois-rempart': deck([
     'ankylosaure-des-roseaux', 'stegosaure-des-marais', 'sauropode-des-fougeres',
     'camptosaure-du-couvert', 'triceratops-du-sous-bois', 'ankylosaure-aux-plaques-d-ambre',
-    'diplodocus-des-fougeres', 'brachiosaure-des-mares', 'piste-du-troupeau',
-    'charge-dans-la-vase',
+    'diplodocus-des-fougeres', 'brachiosaure-des-mares', 'pachycephalosaure-des-lianes',
+    'parasaurolophe-des-marais',
   ]),
   'sous-bois-roi': deck([
     'ankylosaure-des-roseaux', 'stegosaure-des-marais', 'sauropode-des-fougeres',
@@ -237,7 +238,7 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
     'tour-des-souverains',
     [
       etageSauvage('sylve-1', 'Éclaireuse de la lisière', 'Vigie du rivage boisé', 'sylve-eclaireuse', 24, 'prudent', 'Des créatures rapides et des soins protègent la première piste entre la côte et les racines.'),
-      etageSauvage('sylve-2', 'Cercle des gardiennes', 'Défenseuses des clairières', 'sylve-gardiennes', 25, 'controle', 'Défenseurs, gel et renforts ferment la voie aux intrus.'),
+      etageSauvage('sylve-2', 'Cercle des gardiennes', 'Défenseuses des clairières', 'sylve-gardiennes', 25, 'controle', 'Défenseurs, soins et renforts ferment la voie aux intrus.'),
       etageSauvage('sylve-3', 'Ancien des frondaisons', 'Gardien de la grande Sylve', 'sylve-ancien', 26, 'equilibre', 'L’Ancien et Veyra réunissent leurs forces au sommet de la canopée.'),
     ],
   ),
@@ -249,7 +250,7 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
     'tour-de-la-sylve',
     [
       etageSauvage('predateurs-1', 'Meute des fougères', 'Chasseurs de la lisière', 'canopee-meute', 27, 'agressif', 'La meute frappe tôt et se regroupe dès qu’une créature rapide ouvre la chasse.'),
-      etageSauvage('predateurs-2', 'Chasseuse des épines', 'Traqueuse de la piste rouge', 'canopee-chasse', 28, 'controle', 'Les retraits ciblés dégagent le chemin pour les carnivores de la canopée.'),
+      etageSauvage('predateurs-2', 'Chasseuse des épines', 'Traqueuse de la piste rouge', 'canopee-chasse', 28, 'controle', 'À distance et Rapidité ouvrent la piste aux carnivores de la canopée.'),
       etageSauvage('predateurs-3', 'Tyran de la canopée', 'Souverain des prédateurs', 'canopee-tyran', 29, 'agressif', 'Le Tyrannosaure des ronces et la Matriarche des Crocs commandent la dernière charge.'),
     ],
   ),

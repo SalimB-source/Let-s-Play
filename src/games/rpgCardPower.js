@@ -369,6 +369,12 @@ export function valeurCarte(carte) {
   // éphémère, son corps ne tient pas la table — escompte d'obsolescence.
   if (carte.furtif) valeur -= 0.8;
   if (carte.furie) valeur += 0.7 + 0.55 * carte.furie;
+  // Croissance permanente, mais conditionnée à la survie d'un combat contre
+  // une créature : un peu moins qu'un +1/+1 déjà acquis à la pose.
+  if (carte.croissanceSurvieCombat) {
+    const croissance = carte.croissanceSurvieCombat;
+    valeur += (Number(croissance.atk) || 0) * 0.8 + (Number(croissance.def) || 0) * 0.8;
+  }
   if (carte.overkill) valeur += 1.5;
   if (carte.fauchage) valeur += 1.5;
   // Les mots-clés que la Furie prête (le Maître du marteau) ne comptent que

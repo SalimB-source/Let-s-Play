@@ -4,6 +4,22 @@ import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from 
 
 const ETAGE_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
+/** Fonds panoramiques 16:9 des trois tours sauvages, partagés par leurs étages.
+ * Ces fichiers sont dédiés au chargement : les portraits de gardiens et les
+ * miniatures des tours restent inchangés dans leurs écrans respectifs.
+ */
+export const RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE = Object.freeze({
+  'sylve-1': 'tour-de-la-sylve-chargement.jpg',
+  'sylve-2': 'tour-de-la-sylve-chargement.jpg',
+  'sylve-3': 'tour-de-la-sylve-chargement.jpg',
+  'predateurs-1': 'tour-des-predateurs-chargement.jpg',
+  'predateurs-2': 'tour-des-predateurs-chargement.jpg',
+  'predateurs-3': 'tour-des-predateurs-chargement.jpg',
+  'colosses-1': 'tour-des-colosses-chargement.jpg',
+  'colosses-2': 'tour-des-colosses-chargement.jpg',
+  'colosses-3': 'tour-des-colosses-chargement.jpg',
+});
+
 /** Variantes réellement panoramiques réservées à l’écran de chargement d’étage.
  * Les portraits de l’atelier de deck et leurs sélections ne sont pas concernés.
  */
@@ -55,9 +71,7 @@ export const RPG_CONSEILS_ETAGE = Object.freeze([
   'Vous pouvez consulter les détails d’une carte pour relire ses capacités avant de prendre votre décision.',
 ]);
 
-/** Peinture du gardien de cet étage, avec un panorama lorsqu'il existe.
- * Les étages sans avatar dédié réutilisent le choix visuel établi pour leur
- * miniature, au lieu d'afficher une image générique de la tour. */
+/** Illustration d'identité du gardien, conservée pour les vues récit et duel. */
 export function illustrationChargementEtage(etage) {
   const personnage = personnageEtage(etage?.id);
   if (personnage && Object.hasOwn(RPG_STORY_OPPONENT_PORTRAITS, personnage)) {
@@ -68,6 +82,17 @@ export function illustrationChargementEtage(etage) {
     return `${ETAGE_ART_BASE_URL}cards/landscape/${adversaireId}.jpg?v=etage-panorama-v1`;
   }
   return cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
+}
+
+/** Image plein écran du dialogue de préparation ; les autres vues conservent
+ * le portrait canonique du gardien via illustrationChargementEtage.
+ */
+export function illustrationEcranChargementEtage(etage) {
+  const panoramaSauvage = RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE[etage?.id];
+  if (panoramaSauvage) {
+    return `${ETAGE_ART_BASE_URL}sablier-conquete/tours/${panoramaSauvage}?v=monde-sauvage-16x9-v1`;
+  }
+  return illustrationChargementEtage(etage);
 }
 
 export function conseilChargementEtage(etageId) {

@@ -111,6 +111,7 @@ export const EFFET_ICONE = {
   prise: 'i-abordage',
   cale: 'i-cargaison',
   furie: 'i-furie',
+  natureSauvage: 'i-resonance',
   esquive: 'i-esquive',
   contreAttaque: 'i-contre-attaque',
   envol: 'i-envol',
@@ -213,7 +214,7 @@ export function effetIcon(cle, { size = 16, classe = '', titre = '' } = {}) {
 export const MOTS_CLES_PASTILLES = [
   'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'fauchage', 'furie', 'esquive',
   'contreAttaque',
-  'tenacite', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
+  'tenacite', 'natureSauvage', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
   'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison',
 ];
 
@@ -272,6 +273,7 @@ export const EFFET_LIBELLES = {
   fauchage: 'Fauchage',
   bouclier: 'Bouclier',
   aura: 'Aura',
+  natureSauvage: 'Nature sauvage',
   banniere: 'Bannière',
   resonance: 'Résonance',
   // Le mot-clé du set Soleil rouge se nomme Harakiri : un mot, pas une
@@ -398,6 +400,7 @@ export function pastillesPourCarte(carte) {
     ajouter('protectionSortsContre', `Protection contre les effets de créature de ${contre}`, null, { contres });
   }
   if (carte.aura) ajouter('aura', 'Aura');
+  if (carte.natureSauvage) ajouter('natureSauvage', EFFET_LIBELLES.natureSauvage);
   if (carte.banniere) ajouter('banniere', 'Bannière');
   // Le Harakiri est un mot-clé, pas une statistique : le chiffre de dégâts
   // reste dans la donnée (le glossaire s'en sert) mais ne s'imprime pas
@@ -534,6 +537,7 @@ export function effetsEpuisesPourEntite(carte, entite) {
 /** Les motifs qui font reconnaître une ligne de règle, dans le texte français. */
 const MOTIFS_LIGNE = [
   ['reactionTourAdverse', /\b(?:embuscade|invocation spéciale)\b/iu],
+  ['natureSauvage', /\bnature sauvage\b/iu],
   ['traque', /\btraque\b/iu],
   ['butin', /\bbutin\b/iu],
   ['poison', /\bpoison\b/iu],
@@ -713,6 +717,7 @@ export const EFFET_DEFINITIONS = {
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
+  natureSauvage: 'Chaque combat contre une créature auquel elle survit lui donne définitivement +1 en attaque et +1 en défense. Sa défense augmente aussi ses PV actuels et maximums de 1.',
   compagnie: (n) => `Tant qu’elle est en jeu, elle gagne +${n ?? 1}/+${n ?? 1} pour chaque AUTRE créature de sa tribu dans son camp. Elle ne se compte pas elle-même, et une créature de la même tribu dans le camp adverse ne compte pas non plus : perdre un frère d’armes fait redescendre le bonus, jamais sous 1 PV.`,
   protection: (couleur) => `Bouclier ${couleur ?? 'de cette couleur'} : bloque le prochain effet adverse d’arrivée, de mort ou activé de cette couleur, puis se brise. Les attaques, les autres capacités et les effets alliés passent.`,
   protectionSorts: 'Les effets d’arrivée, de mort et activés des créatures ne peuvent ni la cibler ni la toucher.',
@@ -773,6 +778,7 @@ const LIBELLES_IMPRIMES = [
   ['contreAttaque', 'Contre-attaque'],
   ['tenacite', 'T[ée]nacité'],
   ['resonance', 'Résonance(?: samouraï|viking| vampire| djinn)?'],
+  ['natureSauvage', 'Nature sauvage'],
   ['compagnie', 'Compagnie(?: viking| samouraï)?'],
   ['honneur', 'Harakiri(?: \\d+)?'],
   ['butin', 'Butin'],
@@ -921,6 +927,7 @@ export function definitionPastille(pastille) {
 // Le sens d'un mot-clé en une ou deux phrases, pour la carte agrandie en partie.
 // Les cas particuliers restent dans la définition complète du catalogue.
 const EFFET_DEFINITIONS_COURTES = {
+  natureSauvage: 'Chaque combat contre une créature auquel elle survit lui donne définitivement +1/+1.',
   clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter.',
   infiltration: 'Ne peut être visée que par Infiltration ou Clairvoyance, et jamais par un effet activé. Sa première attaque ignore les Défenseurs et la riposte, puis elle perd Infiltration.',
   coupCritique: 'Peut multiplier ses dégâts en combat (8 % de chances par source). Toujours réussi contre une créature déjà blessée.',

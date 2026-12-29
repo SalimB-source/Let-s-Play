@@ -11,7 +11,6 @@ import {
   creatureById,
   duelCardById,
   heroById,
-  magieById,
   preparerDeckSorcierSansTerrain,
   rpgValiderDeck,
 } from '../src/games/rpgCards.js';
@@ -27,6 +26,8 @@ import {
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { puissanceCarte } from '../src/games/rpgCardPower.js';
+import { definitionPastille, effetsDetailles, pastillesCarte, pastillesPourCarte } from '../src/games/effetIcons.js';
 import { deckHistoire } from '../src/games/rpgStoryTours.js';
 import { etageJouableParId } from '../src/games/rpgTourSemaine.js';
 import { avatarDuel } from '../src/games/rpgDuelAvatars.js';
@@ -74,26 +75,27 @@ test('les 48 créatures du Monde sauvage ont leur peinture locale et passent par
     const image = readFileSync(fichier);
     assert.deepEqual(dimensionsJpeg(image), { width: CARD_ART_LARGEUR, height: CARD_ART_HAUTEUR }, carte.id);
     assert.ok(image.length < 450_000, `${carte.id} : image allégée pour l’affichage en carte`);
-    const url = `/cards/${carte.id}.jpg?v=monde-sauvage-creatures-v1`;
+    const url = `/cards/${carte.id}.jpg?v=monde-sauvage-creatures-v2`;
     assert.equal(cardArt(carte), url, `${carte.id} : URL cache-bustée`);
     assert.equal(cardArtEntite({ carteId: carte.id }), url, `${carte.id} : même peinture sur l’entité`);
   }
 });
 
-test('les trois pools Monde sauvage portent bien 20 fiches IA-only et la répartition approuvée', () => {
+test('les trois pools Monde sauvage ne contiennent que des créatures IA-only', () => {
   const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES];
   const ids = new Set();
 
-  assert.deepEqual(pools.map((pool) => pool.length), [20, 20, 20]);
-  assert.equal(RPG_TOUR_SAUVAGE_CARTES.length, 60);
+  assert.deepEqual(pools.map((pool) => pool.length), [16, 16, 16]);
+  assert.equal(RPG_TOUR_SAUVAGE_CARTES.length, 48);
   assert.equal(RPG_TOUR_SAUVAGE_JETONS.length, 0);
-  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length + RPG_TOUR_SAUVAGE_MAGIES.length, 60);
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 48);
+  assert.equal(RPG_TOUR_SAUVAGE_MAGIES.length, 0);
 
   for (const [index, pool] of pools.entries()) {
     assert.deepEqual(compteRareties(pool), {
-      commune: 8,
-      inhabituelle: 6,
-      rare: 4,
+      commune: 7,
+      inhabituelle: 4,
+      rare: 3,
       mythique: 2,
     });
 
@@ -108,17 +110,50 @@ test('les trois pools Monde sauvage portent bien 20 fiches IA-only et la répart
       assert.equal(carteJouableSansTerrain(carte), false, `${carte.id} est interdite aux decks joueurs`);
       assert.equal(carte.art, undefined, `${carte.id} n’impose aucun art non choisi`);
 
-      if (carte.kind === 'magie') {
-        assert.equal(magieById(carte.id), carte, `${carte.id} est connue comme magie`);
-      } else {
-        assert.equal(creatureById(carte.id), carte, `${carte.id} est connue comme créature`);
-        assert.equal(duelCardById(carte.id), carte, `${carte.id} est jouable par le lookup duel`);
-        if (carte.kind === 'hero') assert.equal(heroById(carte.id), carte);
-      }
+      assert.ok(['creature', 'hero'].includes(carte.kind), `${carte.id} est une fiche créature, jamais un sort ou un autre type`);
+      assert.equal(creatureById(carte.id), carte, `${carte.id} est connue comme créature`);
+      assert.equal(duelCardById(carte.id), carte, `${carte.id} est jouable par le lookup duel`);
+      if (carte.kind === 'hero') assert.equal(heroById(carte.id), carte);
     }
   }
 
-  assert.equal(ids.size, 60);
+  assert.equal(ids.size, 48);
+});
+
+test('Nature sauvage est un +1/+1 permanent partagé par quatre créatures de chaque faction', () => {
+  const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES];
+  const repartition = pools.map((pool) => pool
+    .filter((carte) => carte.kind !== 'magie' && carte.croissanceSurvieCombat)
+    .map(({ id }) => id));
+  assert.deepEqual(repartition, [
+    ['eclaireur-des-racines', 'cueilletteuse-de-lichens', 'sentinelle-du-chene', 'cerf-des-lianes'],
+    ['raptor-des-epines', 'troodon-des-fougeres', 'allosaure-des-racines', 'carnotaure-des-racines'],
+    ['jeune-triceratops-des-dunes', 'sauropode-des-fougeres', 'diplodocus-des-fougeres', 'triceratops-du-dernier-rempart'],
+  ]);
+
+  for (const carte of RPG_TOUR_SAUVAGE_CREATURES.filter(({ croissanceSurvieCombat }) => croissanceSurvieCombat)) {
+    assert.equal(carte.natureSauvage, true, `${carte.id} porte le mot-clé de son set`);
+    assert.deepEqual(carte.croissanceSurvieCombat, { atk: 1, def: 1 }, carte.id);
+    assert.match(carte.text, /Nature sauvage — Chaque combat contre une créature auquel elle survit/u, carte.id);
+    assert.ok(pastillesCarte(carte).includes('href="#i-resonance"'), `${carte.id} reçoit une pastille visuelle`);
+    const details = effetsDetailles(carte);
+    const pastille = details.pastilles.find(({ cle }) => cle === 'natureSauvage');
+    assert.ok(pastille, `${carte.id} expose la définition du mot-clé`);
+    assert.match(pastille.description, /\+1\/\+1/u);
+    assert.match(definitionPastille(pastille), /\+1 en attaque et \+1 en défense/u);
+    assert.doesNotMatch(details.texte, /Nature sauvage/u, `${carte.id} ne répète pas le mot-clé dans le texte courant`);
+    assert.ok(pastillesPourCarte(carte).some(({ cle }) => cle === 'natureSauvage'));
+  }
+});
+
+test('les 48 créatures restent dans une même enveloppe de puissance par rareté', () => {
+  for (const rarete of ['commune', 'inhabituelle', 'rare', 'mythique']) {
+    const puissances = RPG_TOUR_SAUVAGE_CREATURES
+      .filter((carte) => carte.rarity === rarete)
+      .map(puissanceCarte);
+    const ecart = Math.max(...puissances) - Math.min(...puissances);
+    assert.ok(ecart <= 2, `${rarete} : l’écart de puissance reste sous 2 (actuel ${ecart.toFixed(2)})`);
+  }
 });
 
 test('Nature est connue uniquement pour les fiches IA et ne rejoint pas les couleurs globales', () => {
@@ -147,7 +182,7 @@ test('Nature reste interdite aux decks joueurs et aux identités PvP', () => {
   }), /identité/);
 });
 
-test('les neuf decks d’adversaires font 20 cartes, restent dans leur pool et respectent les quotas', () => {
+test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool et respectent les quotas', () => {
   const setParPrefixe = [
     ['sylve-', RPG_MONDE_SAUVAGE_SET_IDS.nature, RPG_NATURE_CARTES],
     ['canopee-', RPG_MONDE_SAUVAGE_SET_IDS.predatory, RPG_PREDATEURS_CARTES],
@@ -158,7 +193,7 @@ test('les neuf decks d’adversaires font 20 cartes, restent dans leur pool et r
   for (const [deckId, deck] of Object.entries(RPG_TOUR_SAUVAGE_DECKS)) {
     const [, setId, pool] = setParPrefixe.find(([prefixe]) => deckId.startsWith(prefixe)) ?? [];
     assert.ok(setId, `${deckId} est rattaché à un pool connu`);
-    assert.equal(deck.length, 20, `${deckId} contient 20 cartes`);
+    assert.equal(deck.length, 20, `${deckId} contient 20 créatures`);
     assert.equal(rpgValiderDeck(deck).ok, false, `${deckId} n’est pas un deck joueur valide`);
 
     const idsPool = new Set(pool.map(({ id }) => id));
@@ -166,6 +201,7 @@ test('les neuf decks d’adversaires font 20 cartes, restent dans leur pool et r
     const couleurs = new Set();
     for (const id of deck) {
       const carte = cardById(id);
+      assert.ok(['creature', 'hero'].includes(carte.kind), `${deckId} ne contient que des créatures`);
       assert.ok(idsPool.has(id), `${deckId} utilise seulement son set ${setId}`);
       assert.equal(carte.set, setId);
       comptes.set(id, (comptes.get(id) ?? 0) + 1);

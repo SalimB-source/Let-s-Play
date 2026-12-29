@@ -31,6 +31,12 @@ const EXPLICATIONS = {
   overkill: () => 'les dégâts en trop sur une créature touchent aussi le gardien.',
   fauchage: () => 'blesse aussi les créatures voisines de sa cible, pour la moitié des dégâts.',
   poison: () => 'la créature blessée perd 1 PV au début de ses deux prochains tours.',
+  natureSauvage: (_, carte) => {
+    const croissance = carte.croissanceSurvieCombat ?? {};
+    const atk = Number(croissance.atk) || 0;
+    const def = Number(croissance.def) || 0;
+    return `chaque combat contre une créature auquel elle survit lui donne définitivement +${atk}/+${def}.`;
+  },
   malediction: (n) => `toutes les créatures adverses perdent ${n} d’attaque.`,
   bouclier: () => 'bloque le premier effet de créature adverse. Les attaques, elles, passent.',
   coupCritique: () => '8 % de chances de doubler ses dégâts. C’est garanti contre une créature déjà blessée.',
