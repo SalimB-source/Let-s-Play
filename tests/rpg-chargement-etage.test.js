@@ -10,7 +10,7 @@ import { RPG_TOUR_SAUVAGE_TOURS } from '../src/games/rpgToursMondeSauvage.js';
 import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from '../src/games/rpgStoryCast.js';
 import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
 import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
-import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage, illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
+import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage, illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
 
 function dimensionsJpeg(fichier) {
   const data = readFileSync(fichier);
@@ -47,17 +47,8 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('les neuf étages sauvages chargent le panorama 16:9 de leur tour sans remplacer les portraits', () => {
-  const imagesParTour = {
-    'tour-de-la-sylve': 'tour-de-la-sylve-chargement.jpg',
-    'tour-des-predateurs': 'tour-des-predateurs-chargement.jpg',
-    'tour-des-colosses': 'tour-des-colosses-chargement.jpg',
-  };
-  assert.equal(Object.keys(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE).length, 9,
-    'seuls les neuf étages des trois tours sauvages sont redirigés vers les panoramas');
-  assert.equal(new Set(Object.values(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE)).size, 3,
-    'chaque tour utilise sa propre scène de chargement');
-
+test('les neuf étages sauvages montrent chacun le portrait exact de leur gardien', () => {
+  const illustrations = new Set();
   for (const tour of RPG_TOUR_SAUVAGE_TOURS) for (const etage of tour.etages) {
     const personnage = personnageEtage(etage.id);
     assert.ok(personnage, `${etage.id} a un gardien connu`);
@@ -65,24 +56,17 @@ test('les neuf étages sauvages chargent le panorama 16:9 de leur tour sans remp
     assert.ok(RPG_STORY_OPPONENT_PORTRAITS[personnage], `${personnage} conserve son portrait canonique`);
     assert.equal(illustrationChargementEtage(etage), portrait,
       `${etage.id} garde le portrait utilisé par les autres vues`);
-    const cheminPortrait = new URL(`../public${new URL(portrait, 'https://example.test').pathname}`, import.meta.url);
-    assert.ok(existsSync(cheminPortrait), `${etage.id} : portrait conservé dans ${cheminPortrait.pathname}`);
 
-    const fichierPanorama = imagesParTour[tour.id];
-    assert.equal(RPG_ETAGES_ILLUSTRATIONS_MONDE_SAUVAGE[etage.id], fichierPanorama,
-      `${etage.id} pointe vers le panorama de ${tour.id}`);
     const illustration = illustrationEcranChargementEtage(etage);
-    assert.equal(illustration,
-      `/sablier-conquete/tours/${fichierPanorama}?v=monde-sauvage-16x9-v1`);
-    assert.notEqual(new URL(illustration, 'https://example.test').pathname,
-      new URL(portrait, 'https://example.test').pathname,
-      `${etage.id} affiche le nouveau fond panoramique plutôt que le portrait vertical`);
+    assert.equal(illustration, portrait,
+      `${etage.id} montre son gardien au lieu d’une scène commune à toute la tour`);
+    assert.ok(!illustrations.has(illustration), `${etage.id} a une illustration propre à cet étage`);
+    illustrations.add(illustration);
 
-    const cheminPanorama = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
-    assert.ok(existsSync(cheminPanorama), `${etage.id} : panorama livré dans ${cheminPanorama.pathname}`);
-    const [largeur, hauteur] = dimensionsJpeg(cheminPanorama);
-    assert.equal(largeur * 9, hauteur * 16, `${fichierPanorama} est exactement en 16:9`);
+    const cheminPortrait = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
+    assert.ok(existsSync(cheminPortrait), `${etage.id} : portrait livré dans ${cheminPortrait.pathname}`);
   }
+  assert.equal(illustrations.size, 9, 'les neuf étages ont neuf portraits différents');
 });
 
 test('les variantes panoramiques dédiées sont de vrais JPEG paysage et sont chargées par leurs étages', () => {
@@ -114,7 +98,7 @@ test('chargement : chaque illustration couvre tout l’écran derrière le texte
     'le fond illustré couvre toute la surface du chargement');
   assert.match(css,
     /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 24%;/,
-    'les portraits encore en repli restent cadrés en attendant leur variante dédiée');
+    'les portraits de gardiens sont cadrés sur leur partie haute sans bandes vides');
 });
 
 test('chargement : délai exact, rerender sans redémarrage, annulation et démontage sans lancement tardif', async () => {
