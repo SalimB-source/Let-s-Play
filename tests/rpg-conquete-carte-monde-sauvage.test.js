@@ -104,7 +104,18 @@ test('l’interface sépare les deux atlas, expose la porte après les Souverain
       assert.equal(sauvage.querySelectorAll('[data-trajet-vers]').length, 3);
       assert.ok(sauvage.querySelector('[data-trajet-vers="tour-de-la-sylve"]'));
       assert.ok(sauvage.querySelector('.rpg-monde-sauvage__debarquement'));
-      assert.ok(sauvage.querySelector('[data-tour-fiche="tour-de-la-sylve"]'));
+      const fiche = sauvage.querySelector('[data-tour-fiche="tour-de-la-sylve"]');
+      assert.ok(fiche, 'la fiche de la tour sélectionnée est affichée dès l’ouverture');
+      assert.equal(fiche.hasAttribute('hidden'), false);
+      assert.equal(fiche.parentElement.classList.contains('rpg-atlas__monde'), true,
+        'la maquette reste dans la colonne de détail, pas en plein écran dans la peinture');
+      const boutonJouer = fiche.querySelector('[data-tour-jouer="tour-de-la-sylve"]');
+      assert.ok(boutonJouer, 'un bouton explicite permet de lancer la tour');
+      assert.equal(boutonJouer.disabled, false);
+      assert.match(boutonJouer.textContent, /Jouer la tour/);
+      assert.equal(sauvage.querySelectorAll('.rpg-atlas__zoom button').length, 2);
+      assert.equal(sauvage.querySelectorAll('.rpg-atlas__defilement').length, 4);
+      assert.ok(sauvage.querySelector('.rpg-atlas__legende'));
       assert.equal(sauvage.querySelectorAll('canvas').length, 0);
     } finally {
       domBabElVerrouille.window.close();
