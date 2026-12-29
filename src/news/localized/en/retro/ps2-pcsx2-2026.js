@@ -14,13 +14,13 @@ const fields = {
   "p4": "Compatibility figures should be read with care. The project’s homepage lists more than 2,600 supported games and says a significant majority of the PS2 library is considered playable. As with any console emulator, PCSX2 provides neither BIOS nor games: you must use your own files.",
   "take": "KEY TAKEAWAY",
   "takeText": "PCSX2 2.8.0 was released on 28 August 2026. The project lists more than 2,600 supported games on its homepage, and provides neither BIOS nor games: the files must come from your own media.",
-  "imageAlt": "Final Fantasy X screenshot in PCSX2, published in the official 2.8.0 post.",
+  "imageAlt": "The PlayStation 2 console and its DualShock 2 controller, front view.",
   "readTime": "5 MIN READ",
   "category": "EMULATION · PLAYSTATION 2",
   "cover": "PS2 · PCSX2 2.8",
   "source": "Official sources: “PCSX2 2.8.0 is now out!” post on pcsx2.net, 28.08.2026, and the project homepage, consulted on 20.12.2026.",
   "sourceDetail": "Read the official post",
   "credit": "Screenshots belong to the games concerned; they are taken from the project’s official post.",
-  "imageCredit": "Screenshot: official PCSX2 2.8.0 post (pcsx2.net). Final Fantasy X © Square Enix."
+  "imageCredit": "Image: photo of the PlayStation 2, supplied by the editorial team. PlayStation 2 © Sony Interactive Entertainment."
 };
 export default fields;

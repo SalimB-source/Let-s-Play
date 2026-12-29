@@ -5,6 +5,10 @@ import ArticleView from '../components/ArticleView';
 import { useLanguage } from '../i18n/LanguageContext';
 import { RETRO_ARTICLES, RETRO_ORDER } from '../retroData';
 
+const base = import.meta.env.BASE_URL;
+// Image locale (chemin relatif au site) ou distante (https) : seul le premier reçoit le préfixe.
+const imageUrl = (src) => (/^https?:\/\//i.test(src) ? src : `${base}${src}`);
+
 const LABELS = {
   fr: { eyebrow: 'JEUX · CONSOLES · ÉMULATION', h1A: 'RÉTRO', h1B: 'ARCHIVES.', dek: 'Les jeux anciens, les consoles qui les ont portés et les outils qui les font revivre aujourd’hui.', index: 'ARTICLES', read: 'LIRE L’ARTICLE' },
   en: { eyebrow: 'GAMES · CONSOLES · EMULATION', h1A: 'RETRO', h1B: 'ARCHIVES.', dek: 'Classic games, the consoles that carried them and the tools that bring them back today.', index: 'ARTICLES', read: 'READ THE ARTICLE' },
@@ -60,7 +64,7 @@ function RetroIndex() {
                 <Link className="dzdev-actor" to={`/retro/${slug}`}>
                   {article.image && (
                     <span className="dzdev-actor-image">
-                      <img src={article.image} alt={copy.imageAlt} loading="lazy" />
+                      <img src={imageUrl(article.image)} alt={copy.imageAlt} loading="lazy" />
                     </span>
                   )}
                   <span className="dzdev-actor-top">
