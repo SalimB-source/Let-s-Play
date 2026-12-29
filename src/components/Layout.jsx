@@ -429,10 +429,11 @@ export default function Layout({ children }) {
       ],
     },
     { to: '/communaute', label: t.nav.community || 'Communauté', num: '03', desc: 'COMMUNITY / TALK' },
+    { to: '/retro', label: 'Rétro', num: '04', desc: 'GAMES / CONSOLES / ÉMULATION' },
     ...(PAGE_JEUX_ACTIVEE
-      ? [{ to: '/jeu', label: t.nav.games || t.nav.videoGames || t.nav.game, num: '04', desc: 'LE SABLIER / JEU EN LIGNE', aliases: ['/jeux', '/jeux-video', '/lets-play'] }]
+      ? [{ to: '/jeu', label: t.nav.games || t.nav.videoGames || t.nav.game, num: '05', desc: 'LE SABLIER / JEU EN LIGNE', aliases: ['/jeux', '/jeux-video', '/lets-play'] }]
       : []),
-    { to: '/quizz', label: t.nav.quiz, num: '05', desc: 'QUIZZ / SURVIVAL', aliases: ['/quiz', '/quizzes'] },
+    { to: '/quizz', label: t.nav.quiz, num: '06', desc: 'QUIZZ / SURVIVAL', aliases: ['/quiz', '/quizzes'] },
   ];
 
   const profileMeta = user?.user_metadata || {};

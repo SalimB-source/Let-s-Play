@@ -87,6 +87,7 @@ const TestArticle = lazy(() => import('./pages/TestArticle'));
 const Dossiers = lazy(() => import('./pages/Dossiers'));
 const DossierPage = lazy(() => import('./pages/DossierPage'));
 const DzDev = lazy(() => import('./pages/DzDev'));
+const Retro = lazy(() => import('./pages/Retro'));
 const DzDevHicosoft = lazy(() => import('./pages/DzDevHicosoft'));
 const DzDevArticle = lazy(() => import('./pages/DzDevArticle'));
 const Search = lazy(() => import('./pages/Search'));
@@ -382,6 +383,9 @@ function App() {
             <Route path="/quizz/direct/:code" element={<LiveQuizPage />} />
             <Route path="/quizz/:slug" element={<QuizPage />} />
             <Route path="/quiz/:slug" element={<QuizPage />} />
+            {/* Rétro : articles sur les jeux, les consoles et l’émulation. */}
+            <Route path="/retro" element={<Retro />} />
+            <Route path="/retro/:slug" element={<Retro />} />
             {/* Arcade : `/jeu` et ses alias présentent Le Sablier, avec un
                 accès au parcours jouable dans le navigateur. L'activation de
                 la vitrine et de son lien de navigation est pilotée par
