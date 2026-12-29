@@ -107,6 +107,34 @@ test('Poison : une blessure en combat inflige 1 PV aux deux prochains tours de l
   assert.equal(dune.pv, 1, 'pas de troisième dégât');
 });
 
+test('Nature sauvage gagne +1/+1 si le poison de son dinosaure finit par tuer la cible', () => {
+  const d = duel();
+  const cible = poser(d, 'sorcier', 'dune-marchante');
+  const troodon = poser(d, 'joueur', 'troodon-des-fougeres');
+  Object.assign(cible, { atk: 0, def: 4, pv: 4, pvMax: 4 });
+  troodon.ready = true;
+
+  assert.deepEqual(cardById('troodon-des-fougeres').poison, { degats: 1, tours: 2 });
+  assert.equal(rpgLancerAttaque(d, 'joueur', [troodon.id], { [troodon.id]: [cible.id] }).ok, true);
+  assert.deepEqual(cible.poison, {
+    degats: 1, toursRestants: 2, sourceCarteId: 'troodon-des-fougeres',
+    sourceCote: 'joueur', sourceCreatureId: troodon.id,
+  }, 'le Poison conserve l’identité de sa porteuse');
+  assert.equal(cible.pv, 2, 'l’attaque seule ne tue pas la cible');
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 2, 2, 2],
+    'pas de bonus tant que la cible survit');
+
+  rpgFinDeTour(d);
+  assert.equal(cible.pv, 1, 'premier tic : la cible survit encore');
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 2, 2, 2]);
+  rpgFinDeTour(d);
+  assert.equal(cible.pv, 1, 'le poison ne frappe pas au tour du contrôleur de la cible');
+  rpgFinDeTour(d);
+  assert.equal(d.sorcier.creatures.includes(cible), false, 'le second tic achève la victime');
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [3, 3, 3, 3],
+    'Nature sauvage crédite la même créature qui a inoculé le poison');
+});
+
 test('Poison ne cible pas le sorcier et disparaît si la victime quitte la table', () => {
   const d = duel();
   const scorpion = poser(d, 'joueur', 'scorpion-du-seuil');

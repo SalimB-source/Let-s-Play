@@ -717,7 +717,7 @@ export const EFFET_DEFINITIONS = {
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
-  natureSauvage: 'Chaque combat contre une créature auquel elle survit lui donne définitivement +1 en attaque et +1 en défense. Sa défense augmente aussi ses PV actuels et maximums de 1.',
+  natureSauvage: 'Chaque fois qu’elle tue une créature, elle gagne définitivement +1 en attaque et +1 en défense. Le bonus de défense augmente aussi ses PV actuels et maximums de 1. Si son poison achève une créature, elle gagne également ce bonus.',
   compagnie: (n) => `Tant qu’elle est en jeu, elle gagne +${n ?? 1}/+${n ?? 1} pour chaque AUTRE créature de sa tribu dans son camp. Elle ne se compte pas elle-même, et une créature de la même tribu dans le camp adverse ne compte pas non plus : perdre un frère d’armes fait redescendre le bonus, jamais sous 1 PV.`,
   protection: (couleur) => `Bouclier ${couleur ?? 'de cette couleur'} : bloque le prochain effet adverse d’arrivée, de mort ou activé de cette couleur, puis se brise. Les attaques, les autres capacités et les effets alliés passent.`,
   protectionSorts: 'Les effets d’arrivée, de mort et activés des créatures ne peuvent ni la cibler ni la toucher.',
@@ -927,7 +927,7 @@ export function definitionPastille(pastille) {
 // Le sens d'un mot-clé en une ou deux phrases, pour la carte agrandie en partie.
 // Les cas particuliers restent dans la définition complète du catalogue.
 const EFFET_DEFINITIONS_COURTES = {
-  natureSauvage: 'Chaque combat contre une créature auquel elle survit lui donne définitivement +1/+1.',
+  natureSauvage: 'Quand elle tue une créature, elle gagne définitivement +1/+1, même si son poison l’achève.',
   clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter.',
   infiltration: 'Ne peut être visée que par Infiltration ou Clairvoyance, et jamais par un effet activé. Sa première attaque ignore les Défenseurs et la riposte, puis elle perd Infiltration.',
   coupCritique: 'Peut multiplier ses dégâts en combat (8 % de chances par source). Toujours réussi contre une créature déjà blessée.',

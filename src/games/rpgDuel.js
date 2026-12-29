@@ -2018,11 +2018,12 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
       [{ type: 'creature', cote: campFinal, entiteId: cibleFinale.id }]);
     if (!paradeZoneBloque(duel, cibleFinale, 'effet-creature', campFinal, cote, couleur)) {
       const dernierEtat = { ...cibleFinale };
-      const blessure = rpgBlesserCreature(duel, campFinal, cibleFinale.id, montant, couleur, null, 'effet-creature', carte.id, null, cote);
+      const blessure = rpgBlesserCreature(duel, campFinal, cibleFinale.id, montant, couleur, null,
+        'effet-creature', carte.id, entite ? { id: entite.id, cote } : null, cote);
       const poisonAccorde = activation.effet?.bonusAvantCombat?.poison;
       if (blessure.recus > 0 && poisonAccorde) {
         const empoisonnee = duel[campFinal].creatures.find((candidate) => candidate.id === cibleFinale.id);
-        inoculerPoison(duel, empoisonnee, poisonAccorde, carte.id, cote);
+        inoculerPoison(duel, empoisonnee, poisonAccorde, carte.id, cote, entiteId);
       }
       etourdirApresBlessure(duel, campFinal, cibleFinale.id, blessure, activation.effet);
       if (campFinal === autre(cote) && blessure.ok && !blessure.protegee && !blessure.bouclierLumiere && !blessure.degatsPrevenus)
@@ -3089,6 +3090,24 @@ function croissanceApresCombat(duel, combattants) {
     entite.pvMax = (entite.pvMax ?? entite.pv - def) + def;
     duel.log.push(`${entite.name} survit au combat et gagne +${atk}/+${def} de façon permanente.`);
   }
+}
+
+/** Nature sauvage grandit quand sa porteuse détruit une créature. La référence
+ *  de source survit au retrait simultané des victimes, mais une porteuse morte,
+ *  partie ou silencée au moment du déclenchement ne reçoit rien. */
+function croissanceNatureSauvageApresMeurtre(duel, tueur, victime) {
+  if (!victime || estSite(victime)) return false;
+  const cote = tueur?.cote;
+  const id = tueur?.id ?? tueur?.entiteId;
+  if (!['joueur', 'sorcier'].includes(cote) || !id) return false;
+  const porteuse = duel[cote]?.creatures.find((entite) => entite.id === id);
+  if (!porteuse || !(porteuse.pv > 0) || !ficheCapacitesEntite(porteuse)?.natureSauvage) return false;
+  porteuse.atk += 1;
+  porteuse.def += 1;
+  porteuse.pv += 1;
+  porteuse.pvMax = (porteuse.pvMax ?? porteuse.pv - 1) + 1;
+  duel.log.push(`Nature sauvage : ${porteuse.name} tue ${victime.name} et gagne +1/+1 de façon permanente.`);
+  return true;
 }
 
 /** Bonus conditionnel par adversaire, sans modifier les statistiques en jeu. */
@@ -4194,12 +4213,16 @@ function ripostesDeZone(duel, coteLanceur, sauf, sourceType, touchees) {
   }
 }
 
-/** Une piqûre réelle renouvelle le poison sans cumuler ses dégâts. */
-function inoculerPoison(duel, entite, poison, sourceCarteId, sourceCote) {
+/** Une piqûre réelle renouvelle le poison sans cumuler ses dégâts, en
+ *  gardant l’identité de la créature qui l’a inoculé pour les mises à mort. */
+function inoculerPoison(duel, entite, poison, sourceCarteId, sourceCote, sourceCreatureId = null) {
   const tours = Number(poison?.toursRestants ?? poison?.tours) || 0;
   const degats = Number(poison?.degats) || 0;
   if (!entite || !(entite.pv > 0) || !(degats > 0) || !(tours > 0)) return false;
-  entite.poison = { degats, toursRestants: tours, sourceCarteId, sourceCote };
+  entite.poison = {
+    degats, toursRestants: tours, sourceCarteId, sourceCote,
+    ...(sourceCreatureId ? { sourceCreatureId } : {}),
+  };
   duel.log.push(`${entite.name} est empoisonnée pour ${entite.poison.toursRestants} tours.`);
   return true;
 }
@@ -4332,14 +4355,14 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (coup.sourceType === 'attaque' && !estSite(entite)
       && (coup.infiltrationAnnoncee ?? source?.infiltration)
       && ficheCapacitesEntite(source)?.gelEnInfiltration) blessure.gelInfiltration = true;
-    // Poison imprimé sur une créature (Scorpion du seuil) : seule une vraie
-    // blessure d'attaque l'inocule, y compris en bloquant. Une Esquive, un
-    // bouclier ou le Grand Voile ont déjà écarté ce coup avant ce point.
+    // Poison imprimé ou accordé : seule une vraie blessure d'attaque
+    // l'inocule, y compris en bloquant. Une Esquive, un bouclier ou le Grand
+    // Voile ont déjà écarté ce coup avant ce point; la source est conservée.
     const poison = coup.sourceType === 'attaque' ? ficheCapacitesEntite(source)?.poison : null;
     if (poison?.degats > 0 && poison?.tours > 0) {
       blessure.poison = {
         degats: poison.degats, toursRestants: poison.tours,
-        sourceCarteId: source.carteId, sourceCote: coup.sourceCote,
+        sourceCarteId: source.carteId, sourceCote: coup.sourceCote, sourceCreatureId: source.id,
       };
     }
     if (source && !blessure.sources.some((candidate) => candidate.id === source.id)) {
@@ -4377,7 +4400,8 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (entite.pv > 0 && blessure.gelInfiltration) gelerEntite(duel, entite, blessure.sources[0]);
     if (entite.pv > 0 && blessure.poison) {
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
-      inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId, blessure.poison.sourceCote);
+      inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId,
+        blessure.poison.sourceCote, blessure.poison.sourceCreatureId);
     }
     // Les coups ont déjà été cumulés : une créature à 0 PV meurt une seule
     // fois, quels que soient le nombre d'attaquants et de bloqueurs. Tenacité
@@ -4456,6 +4480,15 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       killers: mort.sources ?? [],
     });
     duel.combatFeed = duel.combatFeed.slice(-12);
+  }
+  // Une mise à mort simultanée peut avoir plusieurs sources de dégâts. La
+  // Nature sauvage de chaque porteuse qui a contribué à la mise à mort se
+  // résout après le retrait de toutes les victimes : une source tuée dans le
+  // même échange ne peut donc pas grandir.
+  for (const mort of mortes) {
+    for (const source of mort.sources ?? []) {
+      croissanceNatureSauvageApresMeurtre(duel, source, mort.entite);
+    }
   }
   for (const mort of mortes) {
     if (duel.moba?.winner) break;
@@ -8599,8 +8632,8 @@ export function rpgActionsEtat(duel) {
 }
 
 /** Dégâts sur une créature : à 0 défense, elle meurt (capacité comprise).
- *  `sourceCarteId` ne sert qu'au journal des blessures : la table y reconnaît
- *  le coup qui mérite sa propre cinématique (l'Éclair du marteau). */
+ *  `sourceCarteId` signe les journaux d’impact; `sourceCreature` conserve la
+ *  présence qui peut déclencher une récompense de mise à mort (Nature sauvage). */
 export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement = null, sourceElements = null, sourceType = null, sourceCarteId = null, sourceCreature = null, sourceCote = null, projectileSource = null, options = null) {
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   if (!entite) return { ok: false, raison: 'absente' };
@@ -8670,6 +8703,9 @@ export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement =
     enterrer(duel, cote, entite, elements, null, sourceCreature, sourceCote, failleSite ? 'faille-spatiale' : false,
       sourceType === 'attaque' ? null : { sourceCarteId, elements: { poison: 'poison', brulure: 'braise' }[sourceType] ?? elements });
     mortelle = true;
+    if (sourceId && sourceCamp) {
+      croissanceNatureSauvageApresMeurtre(duel, { cote: sourceCamp, id: sourceId }, entite);
+    }
   } else {
     declencherBonusBlessureReelle(duel, entite, degatsReels);
     appliquerFurie(duel, entite, recus);
@@ -13282,7 +13318,8 @@ function resoudreBrulures(duel, cote) {
 
 /** Le Poison frappe au début des deux prochains tours du propriétaire de la
  *  victime. Il est attaché à l'entité : renvoi, exil et mort l'effacent ; une
- *  nouvelle créature du même nom n'hérite jamais de l'ancienne morsure. */
+ *  nouvelle créature du même nom n'hérite jamais de l'ancienne morsure. La
+ *  source inoculatrice est gardée pour créditer Nature sauvage si le tic tue. */
 function resoudrePoisons(duel, cote) {
   for (const entite of [...duel[cote].creatures]) {
     // A death trigger can win a MOBA match or remove another poisoned entity.
@@ -13296,7 +13333,10 @@ function resoudrePoisons(duel, cote) {
     duel.log.push(`Poison : ${entite.name} perd ${poison.degats} PV.`);
     // Perte différée de PV, pas une nouvelle attaque : ni Esquive ni bouclier
     // ni immunité élémentaire ne l'arrêtent une fois la piqûre reçue.
-    const blessure = rpgBlesserCreature(duel, cote, entite.id, poison.degats, null, null, 'poison', poison.sourceCarteId, null, poison.sourceCote ?? null);
+    const sourceCreature = poison.sourceCreatureId && poison.sourceCote
+      ? { id: poison.sourceCreatureId, cote: poison.sourceCote } : null;
+    const blessure = rpgBlesserCreature(duel, cote, entite.id, poison.degats, null, null, 'poison',
+      poison.sourceCarteId, sourceCreature, poison.sourceCote ?? null);
     if (blessure.recus > 0) journaliserAnimationCombat(duel, {
       type: 'affliction-tic', affliction: 'poison', cote, entiteId: entite.id, montant: blessure.recus,
     });

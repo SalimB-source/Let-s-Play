@@ -56,11 +56,19 @@ test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de trois tours
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
 });
 for (const side of ['joueur', 'sorcier']) {
-  test(`Nature sauvage grandit après un combat survécu (Duel, ${side})`, () => {
+  test(`Nature sauvage ne grandit pas après une survie sans mise à mort (Duel, ${side})`, () => {
     const p = partie(false, side, 'chien-du-guet', 'eclaireur-des-racines');
     p.cible.atk = 0;
     combattre(p);
-    assert.deepEqual([p.chasseur.atk, p.chasseur.def, p.chasseur.pv, p.chasseur.pvMax], [2, 2, 2, 2]);
+    assert.deepEqual([p.chasseur.atk, p.chasseur.def, p.chasseur.pv, p.chasseur.pvMax], [1, 2, 2, 2]);
+  });
+
+  test(`Nature sauvage grandit quand son porteur tue une créature (Duel, ${side})`, () => {
+    const p = partie(false, side, 'chien-du-guet', 'eclaireur-des-racines');
+    Object.assign(p.cible, { atk: 0, def: 1, pv: 1, pvMax: 1 });
+    combattre(p);
+    assert.equal(p.d[p.adv].creatures.includes(p.cible), false, 'la cible est bien tuée par le porteur');
+    assert.deepEqual([p.chasseur.atk, p.chasseur.def, p.chasseur.pv, p.chasseur.pvMax], [2, 3, 3, 3]);
   });
 }
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {

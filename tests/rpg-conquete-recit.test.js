@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
+import { illustrationEcranChargementEtage } from '../src/games/rpgChargementEtage.js';
 import { RPG_CONQUETE_TOURS, RPG_STORY_TOURS, tousLesEtages, tousLesEtagesConquete, tourHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   RPG_CONQUETE_RECIT_FINS,
@@ -225,7 +225,7 @@ test('la fusion distante est monotone pour étages et fragments, sans mélanger 
     'la chronique de Conquête fusionne séparément de l’archive historique');
 });
 
-test('les illustrations historiques restent livrées, et les gardiens gardent leurs paysages de repli', () => {
+test('les dialogues plein écran utilisent les compositions 16:9 et gardent les portraits mobiles', () => {
   const dossierIllustrations = new URL('../public/sablier-conquete/recit/', import.meta.url);
   const dossierIllustrationsMobiles = new URL('../public/sablier-conquete/recit/mobile/', import.meta.url);
   const lecteur = readFileSync(new URL('../src/games/RpgConqueteRecit.jsx', import.meta.url), 'utf8');
@@ -248,7 +248,7 @@ test('les illustrations historiques restent livrées, et les gardiens gardent le
     assert.ok(tousLesEtagesConquete().some(({ etage }) => etage.id === scene.etageId), `${scene.id} a un étage connu`);
   }
   for (const { etage } of tousLesEtages()) {
-    const chemin = illustrationChargementEtage(etage).split('?')[0];
+    const chemin = illustrationEcranChargementEtage(etage).split('?')[0];
     assert.match(chemin, /\/cards\/landscape\//, `${etage.nom} a une illustration panoramique`);
     assert.ok(existsSync(new URL(`../public${chemin}`, import.meta.url)), chemin);
   }
@@ -275,7 +275,12 @@ test('les illustrations historiques restent livrées, et les gardiens gardent le
     'les deux images ont des mouvements de zoom décalés');
   assert.doesNotMatch(lecteur + styles, /rpg-conquete-lecture__panneau/,
     'aucun panneau opaque ne recouvre les personnages');
-  assert.match(visuel, /rpg-visuel__paysage" src=\{illustrationChargementEtage\(etage\)\}/);
+  assert.match(visuel, /rpg-visuel__paysage" src=\{illustrationEcranChargementEtage\(etage\)\}/,
+    'les dialogues plein écran utilisent les mêmes compositions 16:9 que le chargement');
+  assert.match(visuel, /const imagePaysage = portraitSauvage \? illustrationEcranChargementEtage\(etage\) : miniature;/,
+    'les gardiens sans couche de décor utilisent aussi leur composition 16:9');
+  assert.match(visuel, /const imageCarte = portraitSauvage \?\? miniature;/,
+    'le portrait canonique reste réservé à la carte mobile et ses autres usages');
   const [partout, telephoneDebout] = stylesVisuel.split('@media (max-width: 899px) and (orientation: portrait)');
   assert.match(partout, /rpg-visuel__paysage \{ object-fit: cover/);
   assert.match(partout, /rpg-visuel__carte \{ display: none; \}/);

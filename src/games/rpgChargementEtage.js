@@ -4,8 +4,9 @@ import { personnageEtage, portraitHistoire, RPG_STORY_OPPONENT_PORTRAITS } from 
 
 const ETAGE_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
-/** Variantes réellement panoramiques réservées à l’écran de chargement d’étage.
- * Les portraits de l’atelier de deck et leurs sélections ne sont pas concernés.
+/** Sources panoramiques d’identité des étages, utilisées sur les fonds plein écran
+ * du chargement et des dialogues. Les portraits de l’atelier de deck et leurs
+ * sélections ne sont pas concernés.
  */
 export const RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES = Object.freeze([
   'guetteur-du-beffroi',
@@ -44,6 +45,32 @@ export const RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES = Object.freeze([
 ]);
 const ETAGES_PANORAMIQUES = new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES);
 
+/** Panoramas historiques en 2,35:1 recomposés en 16:9 sans couper leur scène. */
+export const RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES = Object.freeze([
+  'tin-hinan-des-pistes',
+  'leviathan',
+  'valkyrie-des-glaces',
+  'pere-des-corbeaux',
+  'daimyo-du-soleil-rouge',
+  'maitre-des-corbeaux',
+  'dame-aux-ailes-d-or',
+  'kagutsuchi-flamme-originelle',
+  'jormungandr',
+  'passeur-au-masque-de-chacal',
+]);
+const ETAGES_PANORAMIQUES_RECOMPOSEES = new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES);
+
+/** Les neuf gardiens sauvages gardent leur portrait vertical sur mobile ;
+ * chargement et dialogues plein écran utilisent une peinture panoramique
+ * originale, recomposée pour chaque étage (révision v2).
+ */
+export const RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES = Object.freeze([
+  'sylve-1', 'sylve-2', 'sylve-3',
+  'predateurs-1', 'predateurs-2', 'predateurs-3',
+  'colosses-1', 'colosses-2', 'colosses-3',
+]);
+const ETAGES_SAUVAGES_PANORAMIQUES = new Set(RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES);
+
 /** Présentation uniquement : le délai ne crée aucun duel et ne donne aucun gain. */
 export const RPG_CHARGEMENT_ETAGE_MS = 3000;
 export const RPG_CONSEILS_ETAGE = Object.freeze([
@@ -68,11 +95,22 @@ export function illustrationChargementEtage(etage) {
   return cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
 }
 
-/** Image plein écran du dialogue de préparation : le gardien de cet étage,
- * jamais une illustration générique partagée par les trois étages de sa tour.
+/** Composition 16:9 plein écran (chargement et dialogue de préparation) :
+ * le gardien de cet étage, jamais une illustration générique partagée par sa tour.
  */
 export function illustrationEcranChargementEtage(etage) {
-  return illustrationChargementEtage(etage);
+  const illustration = illustrationChargementEtage(etage);
+  if (ETAGES_SAUVAGES_PANORAMIQUES.has(etage?.id)) {
+    return `${ETAGE_ART_BASE_URL}sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=monde-sauvage-16-9-v2`;
+  }
+  const fichier = typeof illustration === 'string'
+    ? illustration.split(/[?#]/, 1)[0].split('/').at(-1)
+    : '';
+  const identifiant = fichier.replace(/\.(?:jpe?g|png|webp)$/i, '');
+  if (ETAGES_PANORAMIQUES_RECOMPOSEES.has(identifiant)) {
+    return `${ETAGE_ART_BASE_URL}cards/landscape/chargement-16-9/${identifiant}.jpg?v=chargement-16-9-v1`;
+  }
+  return illustration;
 }
 
 export function conseilChargementEtage(etageId) {

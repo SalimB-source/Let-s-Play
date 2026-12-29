@@ -35,7 +35,7 @@ export function rpgCarteEvolution(carte, entite) {
     'activation', 'arrivee', 'destruction', 'mortAlliee', 'honneur', 'cargaison', 'tenacite',
     'aura', 'compagnie', 'banniere', 'malediction', 'resonance', 'resonanceDefense',
     'resonanceExclutSource', 'resonanceTribu', 'furie', 'furieGains', 'bonusBlessureReelle', 'croissanceTour',
-    'croissanceSurvieCombat', 'effetEvolution', 'bonusContreType', 'bonusContreElement',
+    'croissanceSurvieCombat', 'natureSauvage', 'effetEvolution', 'bonusContreType', 'bonusContreElement',
     'critiqueEnInfiltration', 'gelEnInfiltration', 'gelCombatChance', 'primeChasseur', 'traquePirates',
     'declenchePrise', 'finTour', 'porteurMeurt', 'riposteAttaque', 'reactionAttaque',
     'combat', 'abordage', 'abordageDynamique', 'butin', 'caleComble', 'clairvoyance',

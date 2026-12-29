@@ -14,12 +14,17 @@ test('chargement des étages : fond illustré plein écran et commandes lisibles
           import React from 'react'; import {createRoot} from 'react-dom/client';
           import Chargement from '/src/games/RpgChargementEtage.jsx';
           import {RPG_STORY_TOURS} from '/src/games/rpgStoryTours.js';
+          import {RPG_TOUR_SAUVAGE_TOURS} from '/src/games/rpgToursMondeSauvage.js';
           const root=createRoot(document.getElementById('root'));
-          const tour=RPG_STORY_TOURS[0];
-          window.afficher=()=>root.render(React.createElement(Chargement,{
-            demande:{tour,etage:tour.etages[0],index:0},onPret:()=>{},
-            onAnnuler:()=>root.render(null)
-          })); window.afficher();
+          const tours=[...RPG_STORY_TOURS,...RPG_TOUR_SAUVAGE_TOURS];
+          window.afficher=(etageId='souk-4')=>{
+            const tour=tours.find(t=>t.etages.some(e=>e.id===etageId));
+            const index=tour.etages.findIndex(e=>e.id===etageId);
+            root.render(React.createElement(Chargement,{
+              demande:{tour,etage:tour.etages[index],index},onPret:()=>{},
+              onAnnuler:()=>root.render(null)
+            }));
+          }; window.afficher();
         </script></body></html>`);
         res.setHeader('content-type', 'text/html'); res.end(html);
       } catch (error) { next(error); }
@@ -31,11 +36,18 @@ test('chargement des étages : fond illustré plein écran et commandes lisibles
     browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
     const page = await browser.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    for (const [width, height] of [[390,844], [844,390], [1440,900], [320,568]]) {
+    const vues = [[390,844], [844,390], [1440,900], [320,568]];
+    for (const [index, [width, height]] of vues.entries()) {
+      const etageId = index % 2 ? 'sylve-1' : 'souk-4';
+      const fichierAttendu = index % 2 ? 'sylve-1.jpg' : 'tin-hinan-des-pistes.jpg';
       await page.setViewport({ width, height });
       await page.goto(`http://localhost:${vite.httpServer.address().port}/Let-s-Play/__etage-fullscreen-test__`, { waitUntil: 'networkidle0' });
       await page.waitForSelector('dialog[open]');
-      await page.waitForFunction(() => { const img = document.querySelector('dialog img'); return img?.complete && img.naturalWidth > 0; });
+      if (etageId !== 'souk-4') await page.evaluate(id => window.afficher(id), etageId);
+      await page.waitForFunction(nom => {
+        const img = document.querySelector('dialog img');
+        return img?.complete && img.naturalWidth > 0 && new URL(img.src).pathname.endsWith(nom);
+      }, {}, fichierAttendu);
       const etat = await page.evaluate(() => {
         const dialog = document.querySelector('dialog');
         const rect = el => { const r = el.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
@@ -43,12 +55,16 @@ test('chargement des étages : fond illustré plein écran et commandes lisibles
         const button = dialog.querySelector('button');
         const conseil = dialog.querySelector('.rpg-chargement-etage__conseil');
         return { dialog: rect(dialog), image: rect(image), button: rect(button), conseil: rect(conseil),
+          etage: dialog.dataset.chargementEtage, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           cover: getComputedStyle(image).objectFit,
           overflow: dialog.scrollWidth > dialog.clientWidth || dialog.scrollHeight > dialog.clientHeight,
           buttonVisible: document.elementFromPoint(button.getBoundingClientRect().x + 10, button.getBoundingClientRect().y + 10) === button,
           caption: rect(dialog.querySelector('figcaption')),
         };
       });
+      assert.equal(etat.etage, etageId);
+      assert.equal(etat.naturalWidth, 1600); assert.equal(etat.naturalHeight, 900,
+        `${etageId} livre une image raster réellement au format 16:9`);
       assert.deepEqual(etat.dialog, [0,0,width,height]);
       assert.deepEqual(etat.image, [0,0,width,height], 'l’illustration remplit tout l’écran, sans colonne réservée au texte');
       assert.equal(etat.cover, 'cover'); assert.equal(etat.overflow, false);
