@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
+    "title": "ELDER SCROLLS",
+    "accent": "IN 32 YEARS.",
+    "dek": "On 28 December Xbox Wire published a long feature by Bethesda on the history of The Elder Scrolls: from Arena in 1994 to Skyrim in 2011, the series looks back at the ideas that shaped it, before naming The Elder Scrolls VI: Sentinel.",
+    "imageAlt": "Official Bethesda visual showing a landscape from The Elder Scrolls VI, at the top of the Xbox Wire article.",
+    "category": "GAMING · BETHESDA",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/m8-world-championship-istanbul-2-janvier": {
+    "title": "MLBB M8",
+    "accent": "OPENS IN ISTANBUL.",
+    "dek": "The sixteen teams of the Mobile Legends: Bang Bang M8 World Championship are set: the world championship, with a one-million-dollar prize pool, opens on 2 January 2027 in Istanbul, its first European stop ever, before a final on 23 January.",
+    "imageAlt": "Official Moonton Games image illustrating the announcement of the sixteen teams of the Mobile Legends: Bang Bang M8 World Championship.",
+    "category": "ESPORTS · MLBB",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/ruridragon-anime-kyoto-animation-automne-2027": {
+    "title": "RURIDRAGON",
+    "accent": "IN AUTUMN 2027.",
+    "dek": "The anime adaptation of RuriDragon, Masaoki Shindo’s manga, now has a window: the Kyoto Animation series will air in autumn 2027 on a nationwide Japanese network. Its official website opened on 28 December with a teaser and its staff.",
+    "imageAlt": "Official visual of the RuriDragon anime, adapted from Masaoki Shindo’s manga by Kyoto Animation.",
+    "category": "ANIME · KYOTO ANIMATION",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/nothing-phone-4c-inde-28-decembre": {
+    "title": "PHONE (4C)",
+    "accent": "ARRIVES IN INDIA.",
+    "dek": "On 28 December Nothing launched its Phone (4c) in India, the new entry point to its range: a 6.67-inch 120 Hz LCD screen, a MediaTek Dimensity 6300 chip, a 5,200 mAh battery and Nothing OS 4.1c on Android 16, with four years of security patches.",
+    "imageAlt": "Official visual of the Nothing Phone (4c) in its blue colour.",
+    "category": "TECH · NOTHING",
+    "readTime": "3 MIN READ"
+  },
   "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
     "title": "NINTENDO TODAY!",
     "accent": "UPDATED TO 5.0.",

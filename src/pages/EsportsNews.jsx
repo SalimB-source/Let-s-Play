@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261228, editionDate } from '../news/daily/2026-12-28';
+import { dailyNewsListing as news20261229, editionDate } from '../news/daily/2026-12-29';
+import { dailyNewsListing as news20261228 } from '../news/daily/2026-12-28';
 import { dailyNewsListing as news20261227 } from '../news/daily/2026-12-27';
 import { dailyNewsListing as news20261226 } from '../news/daily/2026-12-26';
 import { dailyNewsListing as news20261225 } from '../news/daily/2026-12-25';
@@ -88,6 +89,7 @@ export default function EsportsNews() {
   // ajoute sa ligne en tête ; seules les actus esport sont gardées.
   // Source brute, en français : traduite plus bas par `useLocalizedListings`.
   const rawArticles = useMemo(() => [
+    ...news20261229,
     ...news20261228,
     ...news20261227,
     ...news20261226,

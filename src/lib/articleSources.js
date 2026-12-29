@@ -176,6 +176,13 @@ const officialDomains = [
   // news.samsung.com héberge la Samsung Global Newsroom. Aucun contenu
   // utilisateur sur l'un ou l'autre.
   'esportsnationscup.com', 'samsung.com',
+  // 29 décembre 2026 : moonton.com est le site de Moonton Games, éditeur de
+  // Mobile Legends: Bang Bang et organisateur des M Series, qui y publie ses
+  // annonces esport ; ruridra-anime.jp est le site officiel de l'anime
+  // RuriDragon et kyotoanimation.co.jp celui du studio Kyoto Animation ;
+  // nothing.tech est le site et la boutique officiels de Nothing. Aucun
+  // contenu utilisateur sur ces sites.
+  'moonton.com', 'ruridra-anime.jp', 'kyotoanimation.co.jp', 'nothing.tech',
 ];
 
 export function officialSourceUrl(value) {

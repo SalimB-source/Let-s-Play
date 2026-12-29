@@ -1735,5 +1735,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-28",
     "section": "Actualités tech"
+  },
+  "/news/elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
+    "title": "ELDER SCROLLS EN 32 ANS. — Let’s Play",
+    "description": "Xbox Wire a publié le 28 décembre un long récit signé Bethesda sur l’histoire de The Elder Scrolls : d’Arena en 1994 à Skyrim en 2011, la série revient sur les idées qui l’ont façonnée, avant de citer The Elder Scrolls VI: Sentinel.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/TES-VI-Hero-Scenic-afa83ba15ef7f4d7e305.jpg",
+    "type": "article",
+    "published": "2026-12-29",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/m8-world-championship-istanbul-2-janvier": {
+    "title": "MLBB M8 S’OUVRE À ISTANBUL. — Let’s Play",
+    "description": "Les seize équipes du M8 World Championship de Mobile Legends: Bang Bang sont connues : le championnat du monde, doté d’un million de dollars, s’ouvre le 2 janvier 2027 à Istanbul, première étape européenne de son histoire, avant une finale le 23 janvier.",
+    "image": "https://en.moonton.com/upload/image/20261221/c12011b81c224850b807d6c33d38abd9.JPEG",
+    "type": "article",
+    "published": "2026-12-29",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/ruridragon-anime-kyoto-animation-automne-2027": {
+    "title": "RURIDRAGON À L’AUTOMNE 2027. — Let’s Play",
+    "description": "L’adaptation animée de RuriDragon, le manga de Masaoki Shindo, a désormais une fenêtre : la série de Kyoto Animation sera diffusée à l’automne 2027 sur un réseau national japonais. Son site officiel a ouvert le 28 décembre avec un teaser et son équipe.",
+    "image": "https://ruridra-anime.jp/wp-content/themes/rranime/assets/images/common/ogp.jpg",
+    "type": "article",
+    "published": "2026-12-29",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/nothing-phone-4c-inde-28-decembre": {
+    "title": "PHONE (4C) ARRIVE EN INDE. — Let’s Play",
+    "description": "Nothing a lancé le 28 décembre en Inde son Phone (4c), nouvelle porte d’entrée de sa gamme : écran LCD de 6,67 pouces à 120 Hz, puce MediaTek Dimensity 6300, batterie de 5 200 mAh et Nothing OS 4.1c sous Android 16, avec quatre ans de correctifs de sécurité.",
+    "image": "https://cdn.shopify.com/s/files/1/0586/3270/0077/files/nothing-phone-4c-blue-thumbnail.webp?v=1797437387",
+    "type": "article",
+    "published": "2026-12-29",
+    "section": "Actualités tech"
   }
 };

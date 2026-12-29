@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
+    "title": "ELDER SCROLLS",
+    "accent": "في 32 عامًا.",
+    "dek": "نشر موقع Xbox Wire في 28 ديسمبر مقالًا مطوّلًا بتوقيع Bethesda عن تاريخ سلسلة The Elder Scrolls: من Arena في 1994 إلى Skyrim في 2011، تستعيد السلسلة الأفكار التي صنعتها، قبل أن تذكر The Elder Scrolls VI: Sentinel.",
+    "imageAlt": "صورة رسمية من Bethesda تُظهر مشهدًا طبيعيًا من The Elder Scrolls VI، في أعلى مقال Xbox Wire.",
+    "category": "ألعاب · BETHESDA",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/m8-world-championship-istanbul-2-janvier": {
+    "title": "MLBB M8",
+    "accent": "تنطلق في إسطنبول.",
+    "dek": "اكتملت قائمة الفرق الستة عشر في بطولة M8 World Championship للعبة Mobile Legends: Bang Bang: تنطلق بطولة العالم، بجوائز قدرها مليون دولار، في 2 يناير 2027 بإسطنبول، في أول محطة أوروبية في تاريخها، على أن يُقام النهائي في 23 يناير.",
+    "imageAlt": "صورة رسمية من Moonton Games ترافق الإعلان عن الفرق الستة عشر في بطولة M8 World Championship للعبة Mobile Legends: Bang Bang.",
+    "category": "رياضات إلكترونية · MLBB",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/ruridragon-anime-kyoto-animation-automne-2027": {
+    "title": "RURIDRAGON",
+    "accent": "في خريف 2027.",
+    "dek": "باتت لاقتباس الأنمي عن مانغا RuriDragon لـMasaoki Shindo نافذة عرض: سيُبث مسلسل Kyoto Animation في خريف 2027 على شبكة يابانية وطنية. وافتُتح موقعه الرسمي في 28 ديسمبر مع إعلان تشويقي وفريق العمل.",
+    "imageAlt": "صورة رسمية لأنمي RuriDragon، المقتبس عن مانغا Masaoki Shindo من إنتاج Kyoto Animation.",
+    "category": "أنمي · KYOTO ANIMATION",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/nothing-phone-4c-inde-28-decembre": {
+    "title": "PHONE (4C)",
+    "accent": "يصل إلى الهند.",
+    "dek": "أطلقت Nothing في 28 ديسمبر هاتفها Phone (4c) في الهند، المدخل الجديد إلى تشكيلتها: شاشة LCD بقياس 6.67 بوصة وتردد 120 هرتز، ومعالج MediaTek Dimensity 6300، وبطارية بسعة 5200 ملي أمبير، وNothing OS 4.1c المبني على Android 16، مع أربع سنوات من التحديثات الأمنية.",
+    "imageAlt": "صورة رسمية لهاتف Nothing Phone (4c) باللون الأزرق.",
+    "category": "تقنية · NOTHING",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/nintendo-today-mise-a-jour-5-0-24-decembre": {
     "title": "NINTENDO TODAY!",
     "accent": "الإصدار 5.0.",

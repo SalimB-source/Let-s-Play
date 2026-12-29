@@ -119,6 +119,31 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 29 décembre 2026 -----------------------------------------
+  // Notes internes (jamais affichées). Xbox Wire, Moonton et la fiche de Nothing
+  // n'intègrent aucune vidéo YouTube identifiable ; le teaser de RuriDragon
+  // (WMi8t4szhok) n'a pas pu être contrôlé (oEmbed refusé) le 29.12.2026 :
+  // aucun identifiant non vérifié n'est intégré.
+  "elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
+    label: "THE ELDER SCROLLS · XBOX WIRE", meta: "BETHESDA · XBOX WIRE",
+    pending: "Note interne : l’article de Xbox Wire n’intègre aucune vidéo YouTube ; aucune vidéo officielle liée à ce récit n’a pu être identifiée pour cette édition.",
+    credit: "Visuel officiel de Bethesda repris de Xbox Wire.",
+  },
+  "esports/m8-world-championship-istanbul-2-janvier": {
+    label: "MLBB · M8 WORLD CHAMPIONSHIP", meta: "MOONTON GAMES · ISTANBUL",
+    pending: "Note interne : les annonces de Moonton du 21 décembre et du 22 octobre n’intègrent aucune vidéo YouTube identifiable ; aucune vidéo officielle n’a pu être contrôlée pour cette édition.",
+    credit: "Image officielle de Moonton Games.",
+  },
+  "cinema/ruridragon-anime-kyoto-animation-automne-2027": {
+    label: "RURIDRAGON · TEASER", meta: "KYOTO ANIMATION · SHUEISHA",
+    pending: "Note interne : le teaser est publié sur YouTube (WMi8t4szhok), mais sa chaîne n’a pas pu être contrôlée (oEmbed refusé) pour cette édition ; aucun identifiant non vérifié n’est intégré.",
+    credit: "Visuel officiel de l’anime. © Masaoki Shindo/Shueisha · Kyoto Animation.",
+  },
+  "tech/nothing-phone-4c-inde-28-decembre": {
+    label: "NOTHING · PHONE (4C)", meta: "NOTHING · INDE",
+    pending: "Note interne : la fiche officielle du Phone (4c) n’intègre aucune vidéo YouTube (vidéo hébergée hors YouTube) ; aucune vidéo de la chaîne officielle de Nothing n’a pu être contrôlée pour cette édition.",
+    credit: "Visuel officiel de Nothing.",
+  },
   // ---- Édition du 28 décembre 2026 -----------------------------------------
   // Notes internes (jamais affichées). Les pages officielles de Nintendo
   // (ygd2eLVMoAo), de l'ENC (EIYvYV0Jl0o) et de Samsung (4LTI-rGQ5cU) intègrent
