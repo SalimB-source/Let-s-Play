@@ -25,6 +25,7 @@
     "check:comment-moderation": "node --test tests/comment-moderation.test.js tests/comment-moderation-db.test.js && node scripts/comment-report-check.mjs",
     "check:messages": "node --test tests/messages-liens.test.js && node scripts/messages-check.mjs",
     "news:translate": "node scripts/translate-articles.mjs",
+    "retro:translations": "node scripts/retro-translations.mjs",
     "check:daily-news": "node scripts/daily-news-check.mjs",
     "check:written-review": "node scripts/written-review-check.mjs",
     "check:reviews-feature": "node scripts/reviews-feature-browser-check.mjs",
