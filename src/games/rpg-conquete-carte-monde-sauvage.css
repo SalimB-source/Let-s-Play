@@ -22,6 +22,12 @@
 .rpg-atlas--monde-sauvage .rpg-atlas-lieu {
   width: 146px; height: 154px; transform: translate(-50%, -72%);
 }
+/* Le bouton et son cercle gardent leur ancrage cartographique. On relève
+   seulement l’illustration, dont le socle est en bas de l’image, pour poser
+   les fondations dans l’ellipse sans déplacer le trajet ni le libellé. */
+.rpg-atlas--monde-sauvage .rpg-atlas-lieu > .rpg-atlas-monument {
+  position: relative; left: 50%; transform: translate(-50%, -33%);
+}
 .rpg-atlas--monde-sauvage .rpg-atlas-lieu__socle {
   bottom: 35px; border-color: #f4e1bd99; background: #17231fc4;
 }
@@ -122,6 +128,7 @@
   .rpg-atlas--monde-sauvage .rpg-atlas__viewport { height: min(clamp(330px, 58svh, 520px), var(--atlas-hauteur-monde, 520px)); }
   .rpg-atlas--monde-sauvage .rpg-atlas-lieu { width: 122px; height: 132px; }
   .rpg-atlas--monde-sauvage .rpg-atlas-monument { width: 96px; height: 108px; }
+  .rpg-atlas--monde-sauvage .rpg-atlas-lieu > .rpg-atlas-monument { transform: translate(-50%, -24%); }
   .rpg-monde-sauvage__debarquement small { font-size: 7px; }
 }
 @media (max-width: 600px) {

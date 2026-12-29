@@ -54,6 +54,16 @@ test('le trajet continu part du débarquement côtier et relie les trois tours v
   }
 });
 
+test('les illustrations des tours reposent dans leur cercle sans décaler le trajet', async () => {
+  const css = await readFile(new URL('../src/games/rpg-conquete-carte-monde-sauvage.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rpg-atlas--monde-sauvage \.rpg-atlas-lieu__socle\s*\{\s*bottom:\s*35px/u,
+    'le socle visuel conserve son ancrage sur le fond');
+  assert.match(css, /\.rpg-atlas--monde-sauvage \.rpg-atlas-lieu > \.rpg-atlas-monument\s*\{\s*position:\s*relative;\s*left:\s*50%;\s*transform:\s*translate\(-50%,\s*-33%\);/u,
+    'seule l’illustration remonte au-dessus de son cercle, sans déplacer les coordonnées du chemin');
+  assert.match(css, /@media \(max-width:\s*850px\)[\s\S]*?\.rpg-atlas--monde-sauvage \.rpg-atlas-lieu > \.rpg-atlas-monument\s*\{\s*transform:\s*translate\(-50%,\s*-24%\);/u,
+    'le pied reste aligné quand les marqueurs sont plus petits sur mobile');
+});
+
 test('la progression du nouvel atlas commence après les Souverains et reste séquentielle', () => {
   const vide = resumeConquete(progressionHistoireVide(), {}, RPG_CONQUETE_TOURS);
   const mondeVide = vide.tours.filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id));

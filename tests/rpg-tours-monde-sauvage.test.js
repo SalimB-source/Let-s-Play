@@ -22,6 +22,7 @@ import { prixCarteCatalogue } from '../src/games/rpgCatalogueAchat.js';
 import {
   RPG_COULEURS,
   rpgNouveauDuel,
+  rpgJouerCreature,
   rpgSorcierAnnonceSuivante,
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
@@ -216,6 +217,81 @@ test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool 
       assert.ok(nombre <= cardCopyLimit(cardById(id)), `${deckId} respecte la limite de ${id}`);
     }
   }
+});
+
+test('les decks de la Sylve mêlent soins rares, venin, charge et dégâts de zone', () => {
+  const soinsAttendus = {
+    'sylve-eclaireuse': 2,
+    'sylve-gardiennes': 2,
+    'sylve-ancien': 1,
+  };
+  for (const [deckId, nombreSoins] of Object.entries(soinsAttendus)) {
+    const deck = RPG_TOUR_SAUVAGE_DECKS[deckId];
+    const arrivees = deck.map(cardById).filter((carte) => carte.arrivee);
+    const types = [...new Set(arrivees.map(({ arrivee }) => arrivee.type))].sort();
+    assert.deepEqual(types, ['combat', 'debuff', 'degats', 'soin'], `${deckId} propose quatre familles d’arrivée`);
+    assert.equal(deck.filter((id) => ['soin', 'soin-creatures'].includes(cardById(id).arrivee?.type)).length, nombreSoins,
+      `${deckId} garde seulement ${nombreSoins} soin(s) sur 20 cartes`);
+  }
+
+  assert.deepEqual(cardById('herboriste-des-marais').arrivee, {
+    type: 'debuff', cible: 'creature', atk: -1, def: -1, tours: 1, jusquaFinTourAdverse: true,
+  }, 'le venin affaiblit une cible ennemie jusqu’à la fin de son prochain tour');
+  assert.equal(cardById('cerf-des-lianes').arrivee.type, 'combat', 'le Cerf charge une cible à son arrivée');
+  assert.deepEqual(cardById('ancien-du-ruisseau').arrivee, {
+    type: 'degats', amount: 2, cible: 'toutes-creatures', exclutSites: true,
+  }, 'l’Ancien frappe toutes les créatures adverses sans toucher aux sites');
+  assert.equal(cardById('garde-des-fougeres').contreAttaque, true, 'les épines de la Garde punissent les attaques et les effets de créature');
+});
+
+test('le venin, la charge et la vague de racines se résolvent sur le champ', () => {
+  const themeJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable');
+  const creatureTest = (id, atk, def, pv = def) => ({
+    id, carteId: 'chien-du-guet', name: id, atk, def, pv, pvMax: def, emplacement: 0, mobaLane: null,
+  });
+  const preparerDuel = (carteId, cibles = []) => {
+    const duel = rpgNouveauDuel({
+      joueurDeck: themeJoueur.cardIds,
+      sorcierDeck: RPG_TOUR_SAUVAGE_DECKS['sylve-eclaireuse'],
+      sorcierPuissance: 24,
+      sorcierIA: { niveau: 'oubliee', style: 'prudent' },
+      modeMana: RPG_MODE_MANA_ESSAI,
+      rng: () => 0.5,
+      lignes: true,
+      etal: true,
+      structuresEvolutives: true,
+    });
+    Object.assign(duel, { tour: 'sorcier', phase: 'principale', premierTour: false, numeroTour: 2 });
+    Object.assign(duel.sorcier, { or: 100, main: [carteId], invocationNormaleJouee: false, manaChoixEnAttente: false });
+    duel.joueur.creatures.push(...cibles);
+    return duel;
+  };
+
+  const cibleVenin = creatureTest('cible-venin', 3, 3);
+  const venin = preparerDuel('herboriste-des-marais', [cibleVenin]);
+  assert.equal(rpgJouerCreature(venin, 'sorcier', 'herboriste-des-marais', cibleVenin.id).ok, true);
+  assert.deepEqual([cibleVenin.atk, cibleVenin.def, cibleVenin.pv], [2, 2, 2]);
+  assert.deepEqual(cibleVenin.venin, { atk: -1, def: -1, toursRestants: 1 });
+
+  const cibleCharge = creatureTest('cible-charge', 2, 3);
+  const charge = preparerDuel('cerf-des-lianes', [cibleCharge]);
+  assert.equal(rpgJouerCreature(charge, 'sorcier', 'cerf-des-lianes', cibleCharge.id).ok, true);
+  assert.equal(charge.joueur.creatures.includes(cibleCharge), false, 'la charge abat la cible');
+  const cerf = charge.sorcier.creatures.find(({ carteId }) => carteId === 'cerf-des-lianes');
+  assert.ok(cerf, 'le Cerf reste en jeu après sa charge');
+  assert.deepEqual([cerf.atk, cerf.pv], [4, 2], 'le Cerf survit au combat et grandit avec Nature sauvage');
+
+  const cibleRacines = creatureTest('cible-racines', 2, 3);
+  const racines = preparerDuel('druidesse-des-clairieres', [cibleRacines]);
+  assert.equal(rpgJouerCreature(racines, 'sorcier', 'druidesse-des-clairieres', cibleRacines.id).ok, true);
+  assert.equal(cibleRacines.pv, 1, 'les racines infligent les 2 dégâts annoncés');
+
+  const robuste = creatureTest('cible-robuste', 1, 5, 5);
+  const fragile = creatureTest('cible-fragile', 2, 2, 2);
+  const vague = preparerDuel('ancien-du-ruisseau', [robuste, fragile]);
+  assert.equal(rpgJouerCreature(vague, 'sorcier', 'ancien-du-ruisseau').ok, true);
+  assert.deepEqual(vague.joueur.creatures.map(({ id, pv }) => [id, pv]), [['cible-robuste', 3]],
+    'les racines blessent toutes les cibles adverses et éliminent la plus fragile');
 });
 
 test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en joue une carte', () => {

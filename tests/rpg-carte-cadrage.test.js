@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { cadresSablier } from '../src/games/rpgCadreSablier.js';
 import { RPG_DUEL_CARDS, carteEstArme } from '../src/games/rpgCards.js';
+import { RPG_TOUR_SAUVAGE_CREATURES } from '../src/games/rpgToursMondeSauvage.js';
 
 const racine = new URL('../', import.meta.url);
 const lire = (chemin) => readFileSync(new URL(chemin, racine), 'utf8');
@@ -18,6 +19,15 @@ test('chaque cadrage vise une illustration livrée, une seule fois, sans découv
   for (const [, valeur] of css.matchAll(/--cadrage: (\d+);/g)) assert.ok(Number(valeur) <= 48);
   // Au-delà de 2, la peinture descendrait sous le bord du cadre.
   for (const [, valeur] of css.matchAll(/--cadrage: -(\d+);/g)) assert.ok(Number(valeur) <= 2);
+});
+
+test('les 48 nouvelles peintures sauvages ont un cadrage de visage dans les aperçus', () => {
+  const css = lire('src/games/rpg-cadrage-illustrations.css');
+  const manquantes = RPG_TOUR_SAUVAGE_CREATURES
+    .map(({ id }) => id)
+    .filter((id) => !css.includes(`img[src*='/cards/${id}.']`));
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 48);
+  assert.deepEqual(manquantes, [], 'chaque nouvelle carte pointe vers son cadrage dédié');
 });
 
 test('sur la table, la peinture tient dans la fenêtre du cadre, tête comprise', () => {

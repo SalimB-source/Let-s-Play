@@ -1,5 +1,6 @@
 /** Géographie de l’expédition, séparée de l’Atlas de Bab El. Les coordonnées
- * normalisées se posent directement sur le fond 4K approuvé. */
+ * normalisées fixent les repères et le trajet sur le fond 4K; la feuille de style
+ * recale l’illustration dans son socle sans déplacer ces ancres. */
 
 export const RPG_CARTE_MONDE_SAUVAGE_FICHIER = 'sablier-conquete/carte-monde-sauvage-4k.png';
 export const RPG_CARTE_MONDE_SAUVAGE_REVISION = 'monde-sauvage-4k-v1';
