@@ -24,6 +24,7 @@ function IconeCarte({ type }) {
     cible: 'M12 2v4m0 12v4M2 12h4m12 0h4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
     liste: 'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
     retour: 'M20 12H4m6-6-6 6 6 6',
+    ecran: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
     fleche: 'M4 12h16m-6-6 6 6-6 6',
     cadenas: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 4v3',
     coche: 'm5 12 4 4L19 6',
@@ -55,7 +56,6 @@ export default function RpgConqueteCarteMondeSauvage({
   const clicBloqueRef = useRef(false);
   const aideId = useId();
   const [liste, setListe] = useState(false);
-  const [ficheOuverte, setFicheOuverte] = useState(false);
   const [zoom, setZoom] = useState(1);
 
   useLayoutEffect(() => {
@@ -80,15 +80,11 @@ export default function RpgConqueteCarteMondeSauvage({
   if (!active || !lieu) return null;
   const prerequis = prerequisTourCarte(bilan?.tours ?? [], active.tour.id);
   const etat = etatLieuConquete(active);
-  const choisir = (id, ouvrir = false) => {
+  const choisir = (id) => {
     onSelect?.(id);
-    if (ouvrir) {
-      setListe(false);
-      setFicheOuverte(true);
-    }
+    setListe(false);
   };
   const retourBabEl = () => {
-    setFicheOuverte(false);
     setListe(false);
     onBackToBabEl?.();
   };
@@ -126,10 +122,9 @@ export default function RpgConqueteCarteMondeSauvage({
     data-map-monde-sauvage="oui"
     onKeyDown={(event) => {
       if (event.key === 'Escape') {
-        if (ficheOuverte || liste) {
+        if (liste) {
           event.preventDefault();
           event.stopPropagation();
-          setFicheOuverte(false);
           setListe(false);
           viewportRef.current?.focus?.({ preventScroll: true });
         } else if (pleinEcran) {
@@ -149,12 +144,6 @@ export default function RpgConqueteCarteMondeSauvage({
     <div className="rpg-atlas__barre">
       {pleinEcran && <button type="button" className="rpg-atlas__sortie" aria-label="Retourner à l’Atlas de Bab El" onClick={retourBabEl}><IconeCarte type="retour" /></button>}
       <div className="rpg-atlas__titre"><IconeCarte type="carte" /><span><small>EXPÉDITION · APRÈS BAB EL</small><strong>Le Monde sauvage</strong></span></div>
-      <div className="rpg-atlas__outils" role="group" aria-label="Navigation de l’expédition">
-        {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><IconeCarte type="carte" /></button>}
-        <button type="button" onClick={() => { setListe((value) => !value); setFicheOuverte(false); }} aria-pressed={liste} aria-label={liste ? 'Afficher la carte du Monde sauvage' : 'Afficher la liste des tours du Monde sauvage'}><IconeCarte type={liste ? 'carte' : 'liste'} /><span>{liste ? 'Carte' : 'Liste'}</span></button>
-        <button type="button" onClick={retourBabEl} aria-label="Retourner à l’Atlas de Bab El"><IconeCarte type="retour" /><span>Bab El</span></button>
-        <button type="button" aria-label="Recentrer sur mon expédition" onClick={() => { setListe(false); setFicheOuverte(false); choisir(prochaine?.tour.id ?? active.tour.id); }}><IconeCarte type="cible" /><span>Mon expédition</span></button>
-      </div>
     </div>
     <div className="rpg-atlas__corps">
       <div className="rpg-atlas__monde rpg-atlas__monde--sauvage">
@@ -171,7 +160,7 @@ export default function RpgConqueteCarteMondeSauvage({
             if (event.key === '-') { event.preventDefault(); setZoom((value) => Math.max(.85, Math.round((value - .1) * 100) / 100)); }
           }}>
           <div ref={terrainRef} className="rpg-atlas__terrain rpg-monde-sauvage__terrain"
-            style={{ width: `max(100%, ${largeurTerrain}px)`, aspectRatio: `${RPG_CARTE_MONDE_SAUVAGE_LARGEUR} / ${RPG_CARTE_MONDE_SAUVAGE_HAUTEUR}` }}>
+            style={{ width: `${largeurTerrain}px`, aspectRatio: `${RPG_CARTE_MONDE_SAUVAGE_LARGEUR} / ${RPG_CARTE_MONDE_SAUVAGE_HAUTEUR}` }}>
             <img className="rpg-atlas__peinture rpg-monde-sauvage__peinture"
               src={`${import.meta.env.BASE_URL}${RPG_CARTE_MONDE_SAUVAGE_FICHIER}?v=${RPG_CARTE_MONDE_SAUVAGE_REVISION}`}
               alt="" aria-hidden="true" draggable="false" decoding="async" fetchPriority="high"
@@ -198,45 +187,52 @@ export default function RpgConqueteCarteMondeSauvage({
                 style={{ left: `${repere.x}%`, top: `${repere.y}%`, '--lieu-couleur': repere.couleur }}
                 data-conquete-selection={entree.tour.id}
                 aria-pressed={active.tour.id === entree.tour.id}
-                aria-expanded={active.tour.id === entree.tour.id && ficheOuverte}
                 aria-controls={`${aideId}-fiche`}
                 aria-label={`${entree.tour.nom} — ${ETATS[statut]} — ${entree.resume.vaincus} sur ${entree.resume.total} étages`}
-                onClick={() => choisir(entree.tour.id, true)}>
+                onClick={() => choisir(entree.tour.id)}>
                 <span className="rpg-atlas-lieu__socle" />
                 <MonumentCarte tourId={entree.tour.id} />
                 <span className="rpg-atlas-lieu__numero" aria-hidden="true">{entree.terminee ? <IconeCarte type="coche" /> : !entree.ouverte ? <IconeCarte type="cadenas" /> : String(index + 2).padStart(2, '0')}</span>
                 <span className="rpg-atlas-lieu__nom">{repere.nom}<small>{entree.resume.vaincus}/{entree.resume.total} <span>étages</span></small></span>
               </button>;
             })}
-            <aside id={`${aideId}-fiche`} className="rpg-atlas-fiche rpg-monde-sauvage__fiche" hidden={!ficheOuverte}
-              aria-label={`Détails de la tour ${active.tour.nom}`} data-tour-fiche={active.tour.id}
-              style={{ left: `${lieu.x}%`, top: `calc(${lieu.y}% + 52px)`, '--lieu-couleur': lieu.couleur }}>
-              <header className="rpg-atlas-fiche__entete">
-                <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
-                <button type="button" className="rpg-atlas-fiche__retour" aria-label={`Fermer la fiche de ${active.tour.nom}`} onClick={() => { setFicheOuverte(false); viewportRef.current?.focus?.({ preventScroll: true }); }}><IconeCarte type="retour" /></button>
-              </header>
-              <div className="rpg-atlas-fiche__principal">
-                <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /><span className={`rpg-atlas-fiche__etat is-${etat}`}>{!active.ouverte && <IconeCarte type="cadenas" />}{ETATS[etat]}</span></div>
-                <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
-                  <small>EXPÉDITION {String(RPG_MONDE_SAUVAGE_TOUR_IDS.indexOf(active.tour.id) + 1).padStart(2, '0')} / 03</small>
-                  <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>
-                </div>
-              </div>
-              <div className="rpg-atlas-fiche__progression"><span>Ascension</span><b>{active.resume.vaincus} / {active.resume.total}</b></div>
-              <div className="rpg-atlas-fiche__jauge" role="progressbar" aria-label={`Étages déblayés de ${active.tour.nom}`} aria-valuenow={active.resume.vaincus} aria-valuemin={0} aria-valuemax={active.resume.total}><span style={{ width: `${active.resume.total ? active.resume.vaincus / active.resume.total * 100 : 0}%` }} /></div>
-              {active.gains && <div className="rpg-atlas-fiche__butin"><span>◈</span><div><strong>{creditsLisible(active.gains.reste)} crédits</strong><small>{active.gains.reste > 0 ? 'de progression à conquérir' : 'de progression restant · tout est encaissé'}</small></div></div>}
-              {!active.ouverte && <p className="rpg-atlas-fiche__verrou">Terminez {prerequis?.nom ?? 'la tour précédente'} pour ouvrir ce chemin.</p>}
-              <button className="rpg-atlas-fiche__jouer" type="button" data-tour={active.tour.id} disabled={!active.ouverte}
-                onClick={() => { if (active.ouverte) onOpen?.(active.tour.id); }}>{!active.ouverte ? 'Chemin verrouillé' : active.terminee ? 'Revisiter la tour' : active.resume.vaincus ? 'Reprendre l’ascension' : 'Explorer la tour'}<IconeCarte type={active.ouverte ? 'fleche' : 'cadenas'} /></button>
-            </aside>
           </div>
         </div>
+        <div className="rpg-atlas__outils" role="group" aria-label="Navigation de l’expédition">
+          {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} title={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><IconeCarte type="ecran" /></button>}
+          <button type="button" onClick={() => setListe((value) => !value)} aria-pressed={liste} aria-label={liste ? 'Afficher la carte du Monde sauvage' : 'Afficher la liste des tours du Monde sauvage'} title={liste ? 'Carte' : 'Liste des tours'}><IconeCarte type={liste ? 'carte' : 'liste'} /></button>
+          {!pleinEcran && <button type="button" onClick={retourBabEl} aria-label="Retourner à l’Atlas de Bab El" title="Retour à Bab El"><IconeCarte type="retour" /></button>}
+          <button type="button" aria-label="Recentrer sur mon expédition" title="Mon expédition" onClick={() => choisir(prochaine?.tour.id ?? active.tour.id)}><IconeCarte type="cible" /></button>
+        </div>
+        <aside id={`${aideId}-fiche`} className="rpg-atlas-fiche rpg-monde-sauvage__fiche"
+          aria-label={`Détails de la tour ${active.tour.nom}`} data-tour-fiche={active.tour.id}
+          style={{ '--lieu-couleur': lieu.couleur }}>
+          <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /></div>
+          <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
+            <small>EXPÉDITION {String(RPG_MONDE_SAUVAGE_TOUR_IDS.indexOf(active.tour.id) + 1).padStart(2, '0')} / 03 · {lieu.region}</small>
+            <h3>{active.tour.nom}</h3>
+            <span className={`rpg-atlas-fiche__etat is-${etat}`}>{!active.ouverte && <IconeCarte type="cadenas" />}{ETATS[etat]}</span>
+            <p>{active.tour.resume}</p>
+          </div>
+          <div className="rpg-atlas-fiche__suivi">
+            <div className="rpg-atlas-fiche__progression"><span>Ascension</span><b>{active.resume.vaincus} / {active.resume.total} étages</b></div>
+            <div className="rpg-atlas-fiche__jauge" role="progressbar" aria-label={`Étages déblayés de ${active.tour.nom}`} aria-valuenow={active.resume.vaincus} aria-valuemin={0} aria-valuemax={active.resume.total}><span style={{ width: `${active.resume.total ? active.resume.vaincus / active.resume.total * 100 : 0}%` }} /></div>
+            {active.gains && <p className="rpg-atlas-fiche__butin"><span aria-hidden="true">◈</span> {active.gains.reste > 0 ? `${creditsLisible(active.gains.reste)} crédits à conquérir` : 'Tous les crédits sont encaissés'}</p>}
+            {!active.ouverte && <p className="rpg-atlas-fiche__verrou">Terminez {prerequis?.nom ?? 'la tour précédente'} pour ouvrir ce chemin.</p>}
+            <button className="rpg-atlas-fiche__jouer" type="button" data-tour={active.tour.id} data-tour-jouer={active.tour.id}
+              aria-label={`${!active.ouverte ? 'Tour verrouillée' : active.terminee ? 'Rejouer' : active.resume.vaincus ? 'Reprendre' : 'Jouer'} : ${active.tour.nom}`}
+              disabled={!active.ouverte} onClick={() => { if (active.ouverte) onOpen?.(active.tour.id); }}>
+              {!active.ouverte ? 'Tour verrouillée' : active.terminee ? 'Rejouer la tour' : active.resume.vaincus ? 'Reprendre la tour' : 'Jouer la tour'}
+              <IconeCarte type={active.ouverte ? 'fleche' : 'cadenas'} />
+            </button>
+          </div>
+        </aside>
         {liste && <div className="rpg-atlas__liste rpg-monde-sauvage__liste" role="group" aria-label="Tours du Monde sauvage">
           {entrees.map((entree, index) => {
             const statut = etatLieuConquete(entree);
             const repere = RPG_CONQUETE_LIEUX_MONDE_SAUVAGE[entree.tour.id];
             return <button type="button" key={entree.tour.id} className={`is-${statut}`} aria-pressed={active.tour.id === entree.tour.id}
-              onClick={() => choisir(entree.tour.id, true)}>
+              onClick={() => choisir(entree.tour.id)}>
               <b>{String(index + 2).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[statut]} · {entree.resume.vaincus}/{entree.resume.total} étages · {repere.region}</small></span>
               <IconeCarte type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} />
             </button>;
@@ -255,7 +251,7 @@ export default function RpgConqueteCarteMondeSauvage({
             <button type="button" className="rpg-atlas__defilement is-bas" aria-label="Défiler la carte vers le bas" onClick={() => viewportRef.current?.scrollBy({ top: 260, behavior: 'smooth' })}><IconeCarte type="fleche" /></button>
           </div>
         </>}
-        <p id={aideId} className="rpg-atlas__aide">Trajet continu : débarquement côtier → Sylve → Canopée → eaux intérieures. Glissez pour explorer, puis choisissez une tour.</p>
+        <p id={aideId} className="rpg-atlas__aide">Trajet continu : débarquement côtier → Sylve → Canopée → eaux intérieures. Sélectionnez une tour, puis utilisez le bouton « Jouer la tour » dans sa fiche.</p>
       </div>
     </div>
     <footer className="rpg-atlas__legende">
