@@ -48,7 +48,7 @@ test('la Tour des Abysses garde ses quatre étapes mais reste neige/eau', () => 
   for (const deckId of paquets) {
     const cartes = deckHistoire(deckId);
     assert.equal(rpgValiderDeck(cartes).ok, true, deckId);
-    assert.equal(cartes.length, 20);
+    assert.equal(cartes.length, 30);
     assert.deepEqual(new Set(cartes.flatMap((id) => cardColors(cardById(id)))), new Set(['neige', 'eau']));
   }
 });

@@ -177,12 +177,12 @@ test('chaque coffret est un deck valide, deux cents tirages de suite', () => {
   }
 });
 
-test('un coffret se lit en deck maison : vingt cartes, sa mythique en peinture', () => {
+test('un coffret se lit en deck maison : trente cartes, sa mythique en peinture', () => {
   const coffret = composerCoffret('neige', { rng: suite(3) });
   const deck = coffretEnDeckMaison(coffret);
   assert.equal(deck.maison, true);
-  assert.equal(deck.cardIds.length, 20);
-  assert.deepEqual(deck.cardIds, coffret.cardIds.slice(0, 20), 'seul le deck est réduit ; les 30 cartes possédées restent intactes');
+  assert.equal(deck.cardIds.length, 30);
+  assert.deepEqual(deck.cardIds, coffret.cardIds.slice(0, 30), 'le deck conserve les trente cartes du coffret');
   assert.equal(coffret.cardIds.length, 30);
   assert.equal(deck.boxArt, coffret.mythiqueId, 'le boîtier montre la mythique');
   assert.equal(deck.element, 'neige');

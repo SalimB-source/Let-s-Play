@@ -9,10 +9,11 @@
  * **Ce que vend l'étal : un exemplaire, jusqu'au quota du deck.** Posséder une
  * carte ouvre son playset à l'atelier (`exemplairesPossedables`), mais le stock
  * acquis, lui, se compte — dans `portefeuille.exemplaires` (`rpgCredits.js`).
- * Une rare achetée une fois est donc vendable une seconde fois ; une mythique,
- * unique dans un deck, ne s'achète qu'avant de la posséder. Au-delà du quota,
- * la carte est « complète » : rien n'est facturé, et l'étal le dit au lieu de
- * laisser le joueur croire qu'il lui manque encore quelque chose.
+ * Une rare ou une mythique déjà possédée peut recevoir d'autres exemplaires
+ * achetés, dans la limite de son quota (trois pour une rare ordinaire, deux
+ * pour une mythique). Au-delà, la carte est « complète » : rien n'est facturé,
+ * et l'étal le dit au lieu de laisser le joueur croire qu'il lui manque encore
+ * quelque chose.
  */
 
 import {
@@ -69,8 +70,8 @@ function ensembleDe(collection, secours = null) {
  * reste, complet }`. Le quota vient de la rareté (`cardCopyLimit`) et le stock
  * du compteur du portefeuille (`lireExemplaire`) — l'écran n'invente ni l'un ni
  * l'autre. Une carte possédée hors du Souk (héritée des Tours, reçue d'un autre
- * appareil) compte déjà pour un exemplaire : c'est exactement ce qui la rend
- * **complète** si sa rareté n'en admet qu'un.
+ * appareil) compte déjà pour un exemplaire ; le reste à acquérir dépend de son
+ * plafond de rareté.
  */
 export function stockDeLaCarte(carteOuId, { collection = null, exemplaires = null } = {}) {
   const carte = typeof carteOuId === 'string' ? cardById(carteOuId) : carteOuId;
@@ -93,10 +94,10 @@ export function stockDeLaCarte(carteOuId, { collection = null, exemplaires = nul
 
 /**
  * Ce que l'étal doit montrer pour une carte : son prix, son stock, et l'état
- * qui en découle. `disponible` veut dire « il vous manque encore une copie » —
- * que ce soit la première ou la seconde ; `complet` veut dire « le quota du deck
- * est atteint, il n'y a plus rien à acheter ici ». Le garde-fou du jour
- * (`achetee`) passe avant tout : c'est ce qui rend un double clic inoffensif.
+ * qui en découle. `disponible` veut dire « il vous manque encore une copie
+ * pour atteindre le quota » ; `complet` veut dire « le quota du deck est
+ * atteint, il n'y a plus rien à acheter ici ». Le garde-fou du jour (`achetee`)
+ * passe avant tout : c'est ce qui rend un double clic inoffensif.
  */
 export function vueCarteDeEtal({
   id,

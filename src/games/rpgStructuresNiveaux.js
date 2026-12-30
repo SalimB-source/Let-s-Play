@@ -48,7 +48,7 @@ export function rpgStructureDuDeck(deck = [], choix = null, couleurs = null) {
     .reduce((mieux, s) => ((compte.get(s.element) ?? 0) > (compte.get(mieux.element) ?? 0) ? s : mieux)).id;
 }
 
-/** L'arbitre range le deck d'une invitation en une seule liste : les vingt
+/** L'arbitre range le deck d'une invitation en une seule liste : les trente
  * cartes, puis la Structure choisie. */
 export function rpgSeparerStructure(liste = []) {
   return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };

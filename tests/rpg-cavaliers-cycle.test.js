@@ -154,7 +154,7 @@ for (const { id, couleurs, palier, rarete, etage, prix } of CYCLE) {
       'une exigence de chaque couleur : la monture se paie dans les deux');
     assert.equal(cardFrameInfo(c).key, `hybride-${couleurs[0]}-${couleurs[1]}`);
     assert.equal(cardHasShinyFrame(c), false, 'une hybride ne brille pas');
-    assert.equal(cardCopyLimit(c), rarete === 'mythique' ? 1 : 2);
+    assert.equal(cardCopyLimit(c), rarete === 'mythique' ? 2 : 3);
     assert.ok(c.text && c.flavor, 'texte de règle et citation sont écrits');
   });
 

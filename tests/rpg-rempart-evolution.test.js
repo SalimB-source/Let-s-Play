@@ -43,7 +43,7 @@ import { mobaRetirer } from '../src/games/rpgMoba.js';
 test('Rempart : coût 4, trois formes et illustration N3 originale intacte',()=>{
  const c=cardById(ID);
  assert.equal(c.cost,4);assert.equal(c.defenseur,true);assert.equal(c.arrivee,undefined);
- assert.equal(cardCopyLimit(c),1);assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
+ assert.equal(cardCopyLimit(c),2);assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
  assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[3,5],[4,5],[5,6]]);
  const images=[];
  for(const niveauEvolution of [1,2,3]) {

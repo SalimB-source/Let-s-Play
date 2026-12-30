@@ -90,7 +90,7 @@ test('son cadre suit la diagonale Eau + Ténèbres, sans reflet même mythique',
   assert.equal(cardFrameInfo(c).key, 'hybride-eau-tenebres');
   assert.equal(cardHasMythicFrame(c), true);
   assert.equal(cardHasShinyFrame(c), false, 'une hybride ne brille pas');
-  assert.equal(cardCopyLimit(c), 1, 'une mythique ne s’aligne qu’à un exemplaire');
+  assert.equal(cardCopyLimit(c), 2, 'une mythique peut s’aligner en deux exemplaires');
 });
 
 test('sa peinture est livrée au format du cadre (768 × 960), sous le plafond', () => {

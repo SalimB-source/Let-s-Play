@@ -9,7 +9,7 @@
  * cartes qui portent son archétype. Le composeur remplit le reste avec **les
  * meilleures cartes de l'identité**, dans l'ordre du palier de rareté puis de
  * la puissance (`rpgCardPower.js`), chaque carte prise à son maximum légal
- * (une mythique en un exemplaire, les autres jusqu'à deux).
+ * (jusqu'à deux copies par mythique et trois par carte ordinaire ; une par arme).
  *
  * Quatre garde-fous :
  *
@@ -43,7 +43,7 @@ function seauDe(carte) {
 }
 
 /**
- * Compose la liste de cartes d'une recette (20 pour le format courant).
+ * Compose la liste de cartes d'une recette (30 pour le format courant).
  *
  * `catalogue` : `{ cartes, couleursDe, limiteDe }` — les cartes du duel
  * (terrains compris), la lecture des couleurs d'une carte (`cardColors`) et la

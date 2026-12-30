@@ -38,8 +38,9 @@ function quotaLibre(duel, cote) {
 test('la cinquième couleur existe partout où l’élément se nomme', () => {
   assert.equal(RPG_ELEMENTS.length, 5);
   assert.equal(RPG_ELEMENTS[4], 'tenebres');
-  const couleurs = Object.keys(CARD_FRAME_COLORS).filter((key) => !key.startsWith('arme'));
+  const couleurs = Object.keys(CARD_FRAME_COLORS).filter((key) => !key.startsWith('arme') && key !== 'nature');
   assert.equal(couleurs.length, 31, '5 mono + 26 combinaisons (binômes, trinômes, quadrinômes et le tout-éléments)');
+  assert.ok(CARD_FRAME_COLORS.nature, 'Nature reste un cadre réservé aux cartes IA du Monde sauvage');
   assert.ok(CARD_FRAME_COLORS.tenebres, 'la couleur mono Ténèbres');
   assert.ok(CARD_FRAME_COLORS['hybride-braise-eau-sable-neige-tenebres'], 'le repli à cinq couleurs');
   assert.equal(Object.keys(CARD_FRAME_COLORS).some((key) => key.startsWith('arme')), false,
@@ -389,7 +390,7 @@ test('La Dernière Pesée est une sorcellerie mythique Ténèbres à 8 mana', ()
   assert.equal(carte.rarity, 'mythique');
   assert.equal(carte.element, 'tenebres');
   assert.ok(!carte.instant);
-  assert.equal(cardCopyLimit(carte), 1);
+  assert.equal(cardCopyLimit(carte), 2, 'une mythique peut figurer deux fois dans un deck');
   assert.equal(carte.text, 'Détruisez toutes les créatures.');
   assert.ok(pastillesPourCarte(carte).some((p) => p.label === 'Destruction totale'));
 });

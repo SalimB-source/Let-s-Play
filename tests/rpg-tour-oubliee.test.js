@@ -256,7 +256,7 @@ test('les six listes historiques restent valides ; la campagne joue des Vampires
     assert.notDeepEqual(deckHistoire(deckId), vampires.cardIds, `${deckId} reçoit des renforts`);
     assert.equal(rpgValiderDeck(deckHistoire(deckId)).ok, true);
     assert.ok(deckHistoire(deckId).every(id => cardColors(id).every(c => vampires.elements.includes(c))));
-    assert.equal(liste.length, 20, `${deckId} : vingt cartes`);
+    assert.equal(liste.length, 30, `${deckId} : trente cartes`);
     const validation = rpgValiderDeck(liste);
     assert.equal(validation.ok, true, `${deckId} : ${validation.raison}`);
     for (const id of liste) {

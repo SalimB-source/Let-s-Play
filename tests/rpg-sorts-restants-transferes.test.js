@@ -44,9 +44,9 @@ test('aucun sort jouable ; les 42 fiches, associations et illustrations restent 
     assert.ok(existsSync(new URL(`../public/${path}`,import.meta.url)), `${id} : illustration conservée`);
   }
 });
-test('les listes de départ et thématiques restent légales, vingt cartes et sans sorts', () => {
+test('les listes de départ et thématiques restent légales, trente cartes et sans sorts', () => {
   for(const deck of [...RPG_DECKS_DEBUTANTS,...RPG_DECKS_THEMATIQUES]){
-    assert.equal(deck.cardIds.length,20,deck.id); assert.ok(deck.cardIds.every(id=>!sortTransfere(id)),deck.id);
+    assert.equal(deck.cardIds.length,30,deck.id); assert.ok(deck.cardIds.every(id=>!sortTransfere(id)),deck.id);
     assert.ok(rpgValiderDeck(deck.cardIds).ok,deck.id);
     assert.ok(rpgMobaValiderDeck(deck).ok,deck.id);
     assert.equal(deck.cardIds.filter(id=>cardById(id).kind==='arme').length,2,deck.id);
@@ -90,7 +90,7 @@ for(const mode of ['classique','pvp','moba'])for(const side of ['joueur','sorcie
 
 test('campagne et leçons ne réintroduisent aucun sort retiré', () => {
   for(const [id,cartes] of Object.entries(RPG_STORY_DECKS)) {
-    assert.equal(cartes.length,20,id); assert.ok(cartes.every(id=>!sortTransfere(id)),id);
+    assert.equal(cartes.length,30,id); assert.ok(cartes.every(id=>!sortTransfere(id)),id);
     assert.ok(rpgValiderDeck(cartes).ok,id);
   }
   for(const lecon of RPG_TUTORIELS) assert.ok(cartesDeLaLecon(lecon).every(id=>!sortTransfere(id)),lecon.id);

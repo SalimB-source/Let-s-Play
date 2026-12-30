@@ -8,7 +8,7 @@
  *
  * ## Ce qu'il y a dans un coffret
  *
- * Trente cartes de collection exactement, dont on compose un deck de vingt cartes :
+ * Trente cartes de collection exactement, dont on compose un deck de trente cartes :
  *
  *   - **une mythique**, tirée au hasard dans la couleur du coffret ;
  *   - **trois rares**, distinctes, à **un exemplaire chacune** ;
@@ -20,7 +20,7 @@
  * remplissage puise alors dans la **couleur alliée** du coffret — le Sable pour
  * la Braise (les deux font la Tour des Listes et le Souk), l'Eau pour la Neige
  * (les Abysses révèlent les premières cartes du Nord). Le coffret reste donc à
- * deux couleurs au plus, dans la limite de trois que le format autorise.
+ * deux couleurs au plus, dans la limite de deux couleurs que le format autorise.
  *
  * ## Ce qui est tiré, et quand
  *
@@ -144,7 +144,7 @@ export function composerCoffret(couleur, { cartes = RPG_DUEL_CARDS, rng = Math.r
   const place = () => COFFRET_TAILLE - cardIds.length;
   // Le compte des copies, toutes sources confondues : une carte déjà posée par
   // la mythique ou par une rare ne revient pas par le remplissage, et une
-  // commune ne dépasse jamais ses deux exemplaires.
+  // commune ne dépasse jamais ses trois exemplaires.
   const copies = new Map([[mythique.id, 1]]);
   for (const carte of raresChoisies) copies.set(carte.id, 1);
 
@@ -165,8 +165,8 @@ export function composerCoffret(couleur, { cartes = RPG_DUEL_CARDS, rng = Math.r
   const socle = (source) => source.filter((carte) => carte.rarity === 'commune'
     || carte.rarity === 'inhabituelle');
   // Le coffret reste **mono-couleur ou à deux couleurs** : sa couleur, puis son
-  // alliée. Jamais une troisième — un coffret de quatre couleurs ne serait pas
-  // un deck, et la règle en autorise trois au maximum.
+  // alliée. Jamais une troisième — un coffret plus large ne serait pas un deck,
+  // et le format en autorise deux au maximum.
   const paire = new Set([couleur, identite.alliee]);
   const dansLaPaire = socle(cartes.filter((carte) => carteJouableSansTerrain(carte)
     && cardColors(carte).every((autre) => paire.has(autre))));
@@ -284,7 +284,7 @@ export function vaguesDuCoffret(coffret) {
 }
 
 /**
- * Le coffret contient-il un deck jouable ? Vingt cartes, deux couleurs au plus,
+ * Le coffret contient-il un deck jouable ? Trente cartes, deux couleurs au plus,
  * quotas de rareté respectés — c'est `rpgValiderDeck`, la règle du format.
  */
 export function coffretEstJouable(coffret) {
@@ -333,7 +333,7 @@ export function mythiqueVitrineDuCoffret(coffret) {
   return cardById(coffret.mythiqueId) ?? null;
 }
 
-/** Le coffret en deck maison : un nom, une peinture, vingt cartes. Le stock du coffret reste intact. */
+/** Le coffret en deck maison : un nom, une peinture, trente cartes. Le stock du coffret reste intact. */
 export function coffretEnDeckMaison(coffret) {
   if (!coffret) return null;
   return {

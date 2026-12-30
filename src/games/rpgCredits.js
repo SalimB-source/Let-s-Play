@@ -116,10 +116,10 @@ export function etalVide() {
  * - **une carte possédée sans entrée explicite compte pour un exemplaire** :
  *   c'est ce que valaient toutes les sauvegardes avant l'étal, aucune ne peut
  *   donc maigrir ;
- * - **un exemplaire unique n'est pas écrit** : la valeur implicite est `1`, ce
- *   qui rend la normalisation idempotente et le `jsonb` du compte minuscule ;
- * - **le quota borne le stock** : une mythique — unique dans un deck — ne peut
- *   jamais compter deux copies ;
+ * - **le premier exemplaire n'est pas écrit** : la valeur implicite est `1`,
+ *   et seules les copies supplémentaires conservées jusqu'au quota sont stockées ;
+ * - **le quota borne le stock** : une mythique — limitée à deux copies dans un deck — ne peut
+ *   jamais dépasser ce plafond ;
  * - **le stock ne déborde pas de la possession** : une entrée qui ne
  *   correspond à aucune carte du portefeuille est jetée, un compteur ne peut
  *   donc pas faire exister une carte.
@@ -135,8 +135,8 @@ export function normaliserExemplaires(value, cartes = []) {
     // Aucun quota pour les terrains (`Infinity`) : ils ne se vendent pas à
     // l'unité et n'ont donc pas de stock à compter.
     if (!carte || !Number.isFinite(limite)) continue;
-    // Le quota borne d'abord, l'implicite ensuite : cinq copies d'une mythique
-    // ramenées à une ne s'écrivent pas, `1` étant déjà la valeur par défaut.
+    // Le quota borne d'abord, l'implicite ensuite : un compteur supérieur au
+    // plafond est ramené au maximum autorisé ; `1` reste la valeur implicite.
     const copies = Math.min(entierPositif(nombre), limite);
     if (copies <= 1) continue;
     comptes[id] = copies;
@@ -155,10 +155,10 @@ export function exemplairesDuPortefeuille(portefeuille) {
  * possession) et le compteur d'`exemplaires` (le stock) se font ensemble, pour
  * qu'un achat à l'unité ne puisse jamais débiter une copie sans la ranger.
  *
- * Le quota de rareté borne le stock : `ajoute: false` quand il est atteint, et
- * le portefeuille rendu est alors **identique** — un geste rejoué ne crée ni
- * copie ni dépense de plus. La première copie n'est pas écrite (`1` est la
- * valeur implicite) ; la seconde, si.
+ * Le quota de la carte borne le stock : `ajoute: false` quand il est atteint,
+ * et le portefeuille rendu est alors **identique** — un geste rejoué ne crée
+ * ni copie ni dépense de plus. La première copie n'est pas écrite (`1` est la
+ * valeur implicite) ; les suivantes, jusqu'au quota, le sont.
  */
 export function ajouterExemplaireAuPortefeuille(portefeuille, cardId, { possedee = null } = {}) {
   const base = normaliserPortefeuille(portefeuille);

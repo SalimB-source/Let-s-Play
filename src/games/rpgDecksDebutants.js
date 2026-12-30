@@ -1,6 +1,6 @@
 /** Cinq préconstruits de départ gratuits, sans dépendance au catalogue.
  * Une couleur principale par deck ; une alliée complète les listes de
- * vingt cartes sans déroger aux quotas ni à l’audit Conquête. Chaque deck
+ * trente cartes sans déroger aux quotas ni à l’audit Conquête. Chaque deck
  * contient exactement deux équipements distincts et conserve une majorité
  * de créatures ; chaque liste inclut un dragon de sa couleur principale, deux menaces supplémentaires
  * et des créatures portant les anciens sorts. Les identifiants restent stables ;
@@ -20,6 +20,10 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'javelot-du-beffroi', 'armure-de-cendres', 'ashigaru-des-braises',
       'gardienne-des-portes-de-sable', 'oni-de-la-fournaise', 'tengu-du-mont-ardent',
       'susanoo', 'guetteur-du-beffroi',
+      'ashigaru-des-braises', 'hatamoto-des-cendres', 'le-ninja-de-la-vengeance',
+      'ronin-du-soleil-rouge', 'orc-des-cendres', 'vampire-des-braises',
+      'tislit-des-aures', 'chien-du-guet', 'minotaure-du-tonnerre',
+      'tengu-du-mont-ardent',
     ]),
   deck('eau', 'Veille des marées', ['eau', 'neige'], 'drake-des-marees',
     'Veilleurs et Bâton des citernes soutiennent le front ; le Loup brise les armes et le Gardien lunaire vise les menaces.', [
@@ -30,6 +34,10 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'hache-de-la-banquise', 'baton-des-citernes', 'porteuse-de-cruches',
       'loup-des-neiges', 'valkyrie-des-glaces', 'veilleuse-des-citernes',
       'veilleur-des-citernes', 'leviathan',
+      'guetteuse-des-marees', 'veilleur-des-citernes', 'sonneur-fele',
+      'viking-des-neiges', 'guerrier-au-bouclier-rond', 'volva-soigneuse',
+      'gardien-viking-du-fjord', 'drake-des-marees', 'loup-briseur-de-banquise',
+      'pilote-de-la-carreira',
     ]),
   deck('sable', 'Gardiens des pistes', ['sable', 'neige'], 'girafe-cuirasse-de-sel',
     'Les sept Chevaliers de sel — Tortue, Reptile, Serpent, Dragon, Girafe, Chat et Chien — tiennent le rempart de sable et de glace ; le Lion, le Scarabée, la Lionne, le Faucon et le Chacal défendent les pistes.', [
@@ -40,6 +48,11 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'lionne-des-pistes-royales', 'jitte-d-amayas', 'takouba-de-tin-hinan',
       'gardienne-des-portes-de-sable', 'loup-des-neiges', 'drakkar-a-tete-de-dragon',
       'scalde-des-runes', 'faucon-du-zenith',
+      'chevalier-chat-cuirasse-de-sel', 'vieille-tortue-des-salines',
+      'chevalier-reptile-du-sel', 'chevalier-serpent-des-salines',
+      'scarabee-cuirasse-de-sel', 'chacal-de-la-garde-d-amayas',
+      'aksil-le-rempart-des-ergs', 'faucon-cuirasse-de-sel',
+      'lionne-des-pistes-royales', 'girafe-cuirasse-de-sel',
     ]),
   deck('neige', 'Premier hiver', ['neige', 'tenebres'], 'dragon-du-givre',
     'Vikings et soins protègent l’évolution de Haldor ; les alliés des Ténèbres soutiennent le front avant l’arrivée de l’Ours du tonnerre et du dragon.', [
@@ -50,6 +63,10 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'hache-de-la-banquise', 'marteau-du-tonnerre', 'loup-des-neiges',
       'scarabee-du-natron', 'valkyrie-des-glaces', 'valkyrie-des-neuf-nuits',
       'drakkar-a-tete-de-dragon', 'scalde-des-runes',
+      'guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord',
+      'archere-viking-du-givre', 'garde-du-voile', 'haldor-elu-des-tempetes',
+      'chacal-du-seuil', 'berserk-des-trois-hivers', 'valkyrie-au-corbeau',
+      'dragon-du-givre',
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
     'Les Guetteurs infiltrent les voies tandis que le Hibou archer frappe depuis les airs ; Ounès devient le Berger des âmes et peut, au niveau 3, exiler toute créature adverse de coût 5 ou plus.', [
@@ -60,5 +77,9 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'khopesh-d-or', 'baton-des-citernes', 'scarabee-du-natron',
       'veilleuse-des-citernes', 'gardien-des-sept-sceaux', 'lecteur-du-dernier-nom',
       'pretre-de-la-bouche', 'ureus-du-seuil',
+      'garde-du-voile', 'guetteuse-des-marees', 'chacal-du-seuil',
+      'porteur-de-la-plume', 'pretre-de-la-bouche', 'guetteur-corbeau',
+      'veuve-des-urnes', 'gardien-des-sept-sceaux', 'ounes-le-berger-des-ames',
+      'momie-de-lin',
     ]),
 ]);

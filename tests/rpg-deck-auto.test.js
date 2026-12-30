@@ -36,7 +36,7 @@ const carte = (id, surcharge = {}) => ({
 const catalogueDe = (cartes) => ({
   cartes,
   couleursDe: (c) => (Array.isArray(c?.colors) && c.colors.length ? c.colors : [c?.element].filter(Boolean)),
-  limiteDe: (c) => (c?.rarity === 'mythique' ? 1 : 2),
+  limiteDe: cardCopyLimit,
 });
 
 test('mecaniquesDeCarte lit les tribus, les capacités et les effets', () => {
@@ -76,15 +76,15 @@ test('genererDeckAssiste pose les choix puis complète avec les compléments', (
   assert.equal(cardIds.length, 14, 'le deck est complet tant que la collection mène');
   const comptes = new Map();
   for (const id of cardIds) comptes.set(id, (comptes.get(id) ?? 0) + 1);
-  assert.equal(comptes.get('chef'), 2, 'chaque carte choisie est posée à deux exemplaires');
-  assert.equal(comptes.get('sort-doux'), 2, 'y compris les sorts choisis');
-  assert.equal(comptes.get('renfort-a'), 2, 'le remplissage prend aussi deux exemplaires');
+  assert.equal(comptes.get('chef'), 3, 'chaque carte ordinaire choisie est posée au plafond de trois');
+  assert.equal(comptes.get('sort-doux'), 3, 'y compris les sorts choisis');
+  assert.ok((comptes.get('renfort-a') ?? 0) > 0, 'le remplissage ajoute aussi une carte complémentaire');
   for (const [id, nombre] of comptes) {
-    assert.ok(nombre <= 2, `${id} : deux exemplaires au plus`);
+    assert.ok(nombre <= 3, `${id} : trois exemplaires ordinaires au plus`);
   }
 });
 
-test('genererDeckAssiste respecte la mythique à un exemplaire et la collection', () => {
+test('genererDeckAssiste respecte le plafond mythique de deux et la collection', () => {
   const cartes = [
     carte('figure', { rarity: 'mythique', atk: 6, def: 6 }),
     carte('commune', {}),
@@ -100,10 +100,10 @@ test('genererDeckAssiste respecte la mythique à un exemplaire et la collection'
   });
   const comptes = new Map();
   for (const id of cardIds) comptes.set(id, (comptes.get(id) ?? 0) + 1);
-  assert.equal(comptes.get('figure'), 1, 'la mythique reste unique');
-  assert.equal(comptes.get('commune'), 2, 'la commune est posée à deux');
+  assert.equal(comptes.get('figure'), 2, 'la mythique peut être jouée en deux exemplaires');
+  assert.equal(comptes.get('commune'), 3, 'la carte ordinaire est posée à trois');
   assert.equal(comptes.get('verrouillee'), undefined, 'hors collection : jamais dans le deck');
-  assert.equal(cardIds.length, 3, 'la collection trop petite rend un brouillon, pas un deck faux');
+  assert.equal(cardIds.length, 5, 'la collection trop petite rend un brouillon, pas un deck faux');
 });
 
 test('le remplissage privilégie les mécaniques des cartes choisies', () => {
@@ -121,11 +121,11 @@ test('le remplissage privilégie les mécaniques des cartes choisies', () => {
     creatures: ['chef-serpent', 'guide-serpent'],
     sorts: [],
     catalogue: catalogueDe(cartes),
-    taille: 8,
+    taille: 12,
   });
-  assert.equal(cardIds.filter((id) => id === 'allié-serpent').length, 2,
-    'les Serpents complètent les Serpents choisis');
-  assert.equal(cardIds.filter((id) => id === 'allié2-serpent').length, 2,
+  assert.equal(cardIds.filter((id) => id === 'allié-serpent').length, 3,
+    'les Serpents complètent les Serpents choisis jusqu’au quota de trois');
+  assert.equal(cardIds.filter((id) => id === 'allié2-serpent').length, 3,
     'et les deux alliés passent avant l’étranger');
   assert.ok(!cardIds.includes('autre'), 'l’étranger à la mécanique n’est pas retenu');
 });
@@ -145,9 +145,9 @@ test('le remplissage comble la courbe : les choix chers appellent du jeu précoc
     creatures: ['colosse', 'geant'],
     sorts: [],
     catalogue: catalogueDe(cartes),
-    taille: 8,
+    taille: 10,
   });
-  assert.equal(cardIds.filter((id) => id === 'eclaireur').length, 2, 'le jeu à 1 mana est complémentaire');
+  assert.equal(cardIds.filter((id) => id === 'eclaireur').length, 3, 'le jeu à 1 mana complète jusqu’au quota ordinaire');
   assert.ok(cardIds.filter((id) => ['eclaireur', 'guetteur'].includes(id)).length >= 3, 'la majorité du complément est précoce');
   assert.ok(cardIds.filter(id => ['colosse-tard', 'geant-tard'].includes(id)).length <= 1,
     'les gros corps tardifs ne sont pas complémentaires d’un deck déjà cher');
@@ -238,7 +238,7 @@ test('la création assistée du catalogue réel rend un deck maison légal', () 
     collection,
     catalogue,
   });
-  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'le deck réel compte 20 cartes');
+  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'le deck réel compte 30 cartes');
   assert.ok(rpgValiderDeck(cardIds).ok, 'le format du duel est tenu');
   const validation = rpgValiderDeckMaison(cardIds, collection);
   assert.ok(validation.ok, `deck maison valide : ${validation.raisons.join(' · ')}`);
@@ -248,14 +248,14 @@ test('la création assistée du catalogue réel rend un deck maison légal', () 
   assert.ok(embleme && [...creatures, ...sorts].includes(embleme), 'l’emblème vient des cartes choisies');
 });
 
-test('RPG_STYLES_JEU propose aggro, contrôle et mix, chacun cohérent avec 20 cartes', () => {
+test('RPG_STYLES_JEU propose aggro, contrôle et mix, chacun cohérent avec 30 cartes', () => {
   assert.deepEqual(RPG_STYLES_JEU.map((profil) => profil.id), ['aggro', 'controle', 'mix']);
   for (const profil of RPG_STYLES_JEU) {
     assert.equal(profil.courbe.length, 7, 'sept paliers de mana (1…6, 7+)');
     assert.equal(profil.courbe.reduce((total, palier) => total + palier, 0), RPG_ASSISTANT_TAILLE,
-      `${profil.id} : la courbe cible totalise 20 places`);
+      `${profil.id} : la courbe cible totalise 30 places`);
     assert.equal(profil.creatures + profil.sorts, RPG_ASSISTANT_TAILLE,
-      `${profil.id} : créatures et sorts totalisent 20`);
+      `${profil.id} : créatures et sorts totalisent 30`);
     assert.ok(profil.description && profil.label, `${profil.id} : le style porte un libellé et une description`);
   }
   assert.equal(profilStyle('inconnu').id, 'mix', 'un style inconnu retombe sur mix');
@@ -319,7 +319,7 @@ test('chaque style génère un deck Sable légal dans la collection de départ',
   const collection = collectionJoueur();
   for (const style of ['aggro', 'controle', 'mix']) {
     const { cardIds } = genererDeckAssiste({ couleurs: ['sable'], style, collection, catalogue });
-    assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, `${style} : vingt cartes`);
+    assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, `${style} : trente cartes`);
     assert.ok(rpgValiderDeck(cardIds).ok, `${style} : le format du duel est tenu`);
     const validation = rpgValiderDeckMaison(cardIds, collection);
     assert.ok(validation.ok, `${style} : deck maison valide — ${validation.raisons.join(' · ')}`);

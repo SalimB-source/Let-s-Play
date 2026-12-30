@@ -226,20 +226,22 @@ test('fusionnerCollections est une union monotone et sans doublon', () => {
 });
 
 test('exemplairesPossedables suit les quotas de rareté et la possession', () => {
-  assert.equal(exemplairesPossedables(COLLECTION_DEPART, 'chien-du-guet'), 2, 'commune : deux exemplaires');
+  assert.equal(exemplairesPossedables(COLLECTION_DEPART, 'chien-du-guet'), 3, 'commune : trois exemplaires');
   assert.equal(exemplairesPossedables(COLLECTION_DEPART, 'kraken'), 0, 'verrouillée : rien');
   const avecKraken = fusionnerCollections(COLLECTION_DEPART, ['kraken']);
-  assert.equal(exemplairesPossedables(avecKraken, 'kraken'), 1, 'mythique : un exemplaire');
+  assert.equal(exemplairesPossedables(avecKraken, 'kraken'), 1, 'la possession seule compte un exemplaire mythique');
+  assert.equal(exemplairesPossedables(avecKraken, 'kraken', { kraken: 2 }), 2,
+    'le stock acquis ouvre le deuxième exemplaire mythique');
   assert.equal(exemplairesPossedables(COLLECTION_DEPART, 'petra'), 0, 'Pétra verrouillée au départ');
 });
 
 test('nombreExemplaires compte le stock acquis pour les pastilles', () => {
-  assert.equal(nombreExemplaires(COLLECTION_DEPART, 'chien-du-guet'), 2, 'la dotation contient son playset');
+  assert.equal(nombreExemplaires(COLLECTION_DEPART, 'chien-du-guet'), 3, 'la dotation contient son quota complet');
   assert.equal(nombreExemplaires(COLLECTION_DEPART, 'kraken'), 0, 'une carte absente reste à zéro');
   const avecAcquisitions = fusionnerCollections(COLLECTION_DEPART, ['kraken', 'scribe-de-la-liste']);
   assert.equal(nombreExemplaires(avecAcquisitions, 'kraken'), 1, 'une mythique acquise compte pour une');
   assert.equal(nombreExemplaires(avecAcquisitions, 'scribe-de-la-liste'), 1, 'une rare acquise compte pour une aussi');
-  assert.equal(nombreExemplaires(avecAcquisitions, 'chien-du-guet'), 2, 'la dotation ne perd pas ses exemplaires');
+  assert.equal(nombreExemplaires(avecAcquisitions, 'chien-du-guet'), 3, 'la dotation ne perd pas son quota complet');
 });
 
 test('le compteur d’exemplaires de l’étal remonte dans la pastille', () => {
@@ -247,12 +249,12 @@ test('le compteur d’exemplaires de l’étal remonte dans la pastille', () => 
   const comptes = { 'scribe-de-la-liste': 2, kraken: 2 };
   assert.equal(nombreExemplaires(avecAcquisitions, 'scribe-de-la-liste', comptes), 2,
     'rachetée à l’étal : la rare compte deux copies');
-  assert.equal(nombreExemplaires(avecAcquisitions, 'kraken', comptes), 1,
-    'la mythique reste bornée à son quota, compteur mentant ou non');
+  assert.equal(nombreExemplaires(avecAcquisitions, 'kraken', comptes), 2,
+    'la mythique reste bornée à deux, compteur mentant ou non');
   assert.equal(nombreExemplaires(avecAcquisitions, 'tarek', { tarek: 2 }), 0,
     'un compteur ne rend pas possédée une carte absente de la collection');
-  assert.equal(nombreExemplaires(avecAcquisitions, 'chien-du-guet', { 'chien-du-guet': 9 }), 2,
-    'la dotation garde son playset, sans se laisser décréter un stock');
+  assert.equal(nombreExemplaires(avecAcquisitions, 'chien-du-guet', { 'chien-du-guet': 9 }), 3,
+    'la dotation garde son quota complet, sans se laisser décréter un stock');
   assert.equal(lireExemplaire(null, 'kraken', true), 1, 'sans compteur, la lecture reste celle d’avant l’étal');
   assert.equal(lireExemplareSafe(), 0, 'une carte inconnue du catalogue n’a pas de stock');
 });
@@ -329,7 +331,7 @@ test('le plafonnement du stock ne mange jamais le playset de la dotation', () =>
     const carte = cardById(id);
     if (!carte || carte.kind === 'terrain') continue;
     assert.equal(exemplairesPossedables(COLLECTION_DEPART, id, {}), cardCopyLimit(carte),
-      `${id} : la dotation garde ses deux copies, compteur ou pas`);
+      `${id} : la dotation garde son quota entier, compteur ou pas`);
     assert.equal(nombreExemplaires(COLLECTION_DEPART, id, {}), cardCopyLimit(carte));
   }
 });

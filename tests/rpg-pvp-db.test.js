@@ -129,12 +129,15 @@ test('la file apparie deux joueurs et crée le duel, sans passer par l’arbitre
   assert.equal(restants.rows[0].n, 0);
 });
 
-test('la file refuse un deck incomplet et ne garde pas de fantôme', async () => {
+test('la file exige exactement 30 cartes et ne garde pas de fantôme', async () => {
   const c = await newUser('c');
-  await assert.rejects(
-    () => rejoindre(c, { deck: JSON.stringify(['une', 'deux', 'trois']) }),
-    (err) => err.code === '22023' && err.message === 'deck_invalide',
-  );
+  for (const taille of [3, 29, 31]) {
+    await assert.rejects(
+      () => rejoindre(c, { deck: JSON.stringify(Array.from({ length: taille }, (_, i) => `carte-${i}`)) }),
+      (err) => err.code === '22023' && err.message === 'deck_invalide',
+      `${taille} cartes doivent être refusées`,
+    );
+  }
   await rejoindre(c, { mode: 'async' });
   await as(player(c), (tx) => tx.query('select public.rpg_sablier_file_quitter()'));
   const restants = await db.query('select count(*)::int as n from public.rpg_sablier_file where joueur_id = $1', [c]);

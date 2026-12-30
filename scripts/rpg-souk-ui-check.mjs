@@ -195,16 +195,16 @@ assert.match(ecranCode, /import \{ SOUK_DIRECT_REGLES, vueCarteDeEtal \} from '\
 assert.ok(!/\b(80|150|300)\b/.test(ecranCode), 'aucun prix de carte à l’unité n’est écrit en dur dans l’écran');
 assert.match(ecranCode, /const vue = vueCarteDeEtal\(\{ id, collection, exemplaires, acheteAujourdhui, credits \}\)/,
   'la carte de l’étal relit la vue pure : elle ne décide ni du quota ni du stock');
-// Le bug d’origine : un « déjà possédée » affiché sur une carte à un seul
-// exemplaire, alors qu’il restait sa seconde copie à acheter. L’écran ne doit
-// plus jamais trancher la possession pour un bouton — seul le quota le fait.
+// Le bug d’origine : un « déjà possédée » affiché alors qu'il restait encore
+// des exemplaires à acheter avant d'atteindre le quota. L’écran ne doit jamais
+// trancher la possession pour un bouton — seul le quota le fait.
 assert.ok(!/Déjà possédée/.test(ecranCode),
   'plus de « déjà possédée » : l’étal dit l’exemplaire manquant ou le quota atteint');
 assert.match(ecranCode, /etat === 'complet'/,
   'et le seul refus de possession qui reste s’appelle « complet »');
 const badge = lire('src/games/RpgCardCopyBadge.jsx');
 assert.ok(badge.includes('data-card-copies={exemplaires}'), 'la pastille expose le nombre d’exemplaires');
-assert.ok(badge.includes('data-card-copies-max'), 'et le quota qui le borne, pour qu’un « 1/2 » se lise');
+assert.ok(badge.includes('data-card-copies-max'), 'et le quota qui le borne, pour qu’un « 1/3 » ordinaire ou « 1/2 » mythique se lise');
 assert.ok(badge.includes('aria-label={libelle}'), 'et le vocalise pour les lecteurs d’écran');
 assert.match(page, /const exemplaires = nombreExemplaires\(collection, carte\.id, portefeuille\?\.exemplaires\)/,
   'le catalogue lit le même stock que l’étal, au même endroit');

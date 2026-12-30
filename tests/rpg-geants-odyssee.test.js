@@ -180,7 +180,7 @@ for (const { id, element, palier, rarete, prix } of CYCLE) {
     assert.deepEqual(cardColors(c), [element]);
     assert.equal(cardFrameInfo(c).key, element, 'un cadre monocouleur, celui de sa couleur');
     assert.equal(cardHasShinyFrame(c), rarete === 'mythique', 'seules les mythiques brillent');
-    assert.equal(cardCopyLimit(c), rarete === 'mythique' ? 1 : 2);
+    assert.equal(cardCopyLimit(c), rarete === 'mythique' ? 2 : 3);
     assert.ok(c.text && c.flavor, 'texte de règle et citation sont écrits');
   });
 

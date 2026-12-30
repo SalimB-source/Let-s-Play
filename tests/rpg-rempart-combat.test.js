@@ -39,7 +39,7 @@ test('un bloqueur déjà disparu avant le combat ne libère pas', () => {
 test('Rempart mythique légendaire : commence N1, protection collective réservée au N3', () => {
   const c = cardById('rempart-des-sables-eternels');
   assert.deepEqual([c.element, c.cost, c.atk, c.def, c.rarity, c.defenseur], ['sable', 4, 3, 5, 'mythique', true]);
-  assert.match(c.typeLine, /légendaire.*Géant.*Gardien/); assert.equal(cardCopyLimit(c), 1);
+  assert.match(c.typeLine, /légendaire.*Géant.*Gardien/); assert.equal(cardCopyLimit(c), 2);
   assert.ok(RPG_REVELATIONS_PAR_ETAGE['sables-3'].includes(c.id)); assert.ok(existsSync('public/cards/rempart-des-sables-eternels.jpg'));
   const d = creer(); const allie = poser(d, 'joueur', 'chien-du-guet'); const ennemi = poser(d, 'sorcier', 'chien-du-guet');
   const rempart = poser(d, 'joueur', c.id);

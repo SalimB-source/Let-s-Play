@@ -9,6 +9,7 @@ import { COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt } from '../src/games/rpgCardArt.js';
 import { EFFET_DEFINITIONS, EFFET_ICONE, EFFET_LIBELLES, pastillesPourCarte } from '../src/games/effetIcons.js';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
+import { RPG_DECK_TAILLE } from '../src/games/rpgDeckFormat.js';
 import { rpgNouveauDuel, rpgReglerHasard, rpgLancerAttaque, rpgAttaquerCreature } from '../src/games/rpgDuel.js';
 import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
@@ -97,21 +98,22 @@ test('ses deux pastilles : Infiltration et Harakiri uniquement', () => {
   assert.equal(EFFET_DEFINITIONS.frappeSansRiposte, undefined);
 });
 
-test('un deck Braise + Ténèbres l’accepte, deux exemplaires au plus', () => {
+test('un deck Braise + Ténèbres tient le format et les quotas de copies', () => {
   // Le starter préconstruit est Braise + Neige : l'hybride Ténèbres y ferait
   // une troisième couleur. Le deck se compose donc du set et de lui.
   const deck = [ID, ID];
   for (const carte of RPG_SOLEIL_ROUGE_CARDS) {
-    if (carte.id === ID || deck.length >= 20) continue;
-    const max = Math.min(2, cardCopyLimit(carte));
-    for (let copie = 0; copie < max && deck.length < 20; copie += 1) deck.push(carte.id);
+    if (carte.id === ID || deck.length >= RPG_DECK_TAILLE) continue;
+    const max = cardCopyLimit(carte);
+    for (let copie = 0; copie < max && deck.length < RPG_DECK_TAILLE; copie += 1) deck.push(carte.id);
   }
+  assert.equal(deck.length, RPG_DECK_TAILLE, 'le set fournit assez de cartes pour un deck complet');
   assert.deepEqual(rpgValiderDeck(deck), { ok: true, terrains: 0 });
   assert.deepEqual([...new Set(deck.flatMap((id) => cardColors(id)))], ['braise', 'tenebres'],
     'deux couleurs, la Braise du set et les Ténèbres du ninja');
 
   const starter = RPG_DECKS_ARCHETYPES.find((deckArchetype) => deckArchetype.id === RPG_SOLEIL_ROUGE_SET_ID);
-  const melange = [...starter.cardIds.slice(0, 18), ID, ID];
+  const melange = [...starter.cardIds.filter((id) => id !== ID).slice(0, RPG_DECK_TAILLE - 2), ID, ID];
   assert.equal(rpgValiderDeck(melange).ok, false, 'Braise + Neige + Ténèbres : trois couleurs refusées');
 
   const trois = [...deck.slice(0, 17), ID, ID, ID];

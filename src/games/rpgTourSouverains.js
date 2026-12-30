@@ -1,4 +1,4 @@
-/** Listes de fin de jeu explicites et figées : aucun tirage ni modification des decks publics. */
+/** Listes de fin de jeu explicites et figées : les trente cartes gardent leur rampe de menaces mythiques et de soutien. */
 export const RPG_SOUVERAINS_THEMES = Object.freeze({
   'souverains-braises': 'sahir',
   'souverains-tempetes': 'vikings',
@@ -30,6 +30,11 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'tombeau-des-soleils',
     'veilleuse-des-cendres',
     'susanoo',
+    // Salem conserve sa densité de fin de jeu sur trente cartes.
+    'salem', 'oni-de-la-fournaise', 'sahir-des-braises', 'tarek',
+    'bouchra-guerriere-des-cretes', 'susanoo',
+    'djinn-des-cendres-vengeresses', 'djinn-de-la-premiere-etincelle',
+    'djinn-de-la-fleche-ardente', 'dragon-des-sables',
   ]),
   'souverains-tempetes': Object.freeze([
     'maitre-du-marteau',
@@ -52,6 +57,9 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'clairiere-des-neuf-givres',
     'valkyrie-au-corbeau',
     'jarl-au-marteau-de-guerre',
+    'maitre-du-marteau', 'dame-des-neuf-mondes', 'eirik-du-premier-serment',
+    'bakunawa', 'yamina', 'berserk-des-trois-hivers', 'scalde-des-runes',
+    'valkyrie-au-corbeau', 'dragon-du-givre', 'jarl-au-marteau-de-guerre',
   ]),
   'souverains-eclipses': Object.freeze([
     'bouchra-guerriere-des-cretes',
@@ -74,6 +82,9 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'khopesh-d-or',
     'la-devoreuse',
     'faussoyeur-des-dunes',
+    'bouchra-guerriere-des-cretes', 'salem', 'chacal-du-seuil',
+    'souverain-de-la-lune-noire', 'passeur-au-masque-de-chacal', 'la-devoreuse',
+    'veuve-des-urnes', 'rodeuse-des-tombes', 'celle-qui-pese', 'eclipse-silencieuse',
   ]),
   'souverains-conquetes': Object.freeze([
     'bouchra-guerriere-des-cretes',
@@ -96,6 +107,9 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'le-tresor-de-lima',
     'rempart-des-sables-eternels',
     'kraken',
+    'bouchra-guerriere-des-cretes', 'salem', 'bakunawa', 'la-barbe-rousse',
+    'le-chasseur-d-ocracoke', 'mousse-des-galiotes', 'negociant-des-ranscons',
+    'rais-de-la-galiote', 'cotre-de-course', 'vipere-de-verre',
   ]),
   'souverains-jugements': Object.freeze([
     'eirik-du-premier-serment',
@@ -118,6 +132,10 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'scarabee-du-natron',
     'gardien-des-sept-sceaux',
     'valkyrie-des-neuf-nuits',
+    'eirik-du-premier-serment', 'dame-des-neuf-mondes', 'la-devoreuse',
+    'maitre-des-hieroglyphes', 'viking-des-neiges', 'dragon-du-givre',
+    'pretre-de-la-bouche', 'momie-de-lin', 'scarabee-du-natron',
+    'gardien-des-sept-sceaux',
   ]),
   'souverains-couronne': Object.freeze([
     'ninja-samourai-des-toits',
@@ -140,6 +158,10 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'citadelle-du-dernier-hiver',
     'oni-de-la-fournaise',
     'gardien-du-croissant-givre',
+    'feriel', 'eirik-du-premier-serment', 'sahir-des-braises',
+    'dame-des-neuf-mondes', 'daimyo-du-soleil-rouge',
+    'cavalier-des-deux-sabres', 'oni-de-la-fournaise',
+    'kenshi-de-la-forge', 'samourai-du-torii', 'tengu-du-mont-ardent',
   ]),
 });
 

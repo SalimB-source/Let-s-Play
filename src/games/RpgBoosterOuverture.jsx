@@ -80,7 +80,7 @@ function CarteRevelee({ detail, cardArt, index, visible = true }) {
   const annonce = etat === 'remboursee'
     ? `, doublon remboursé ${detail.remboursement} crédits`
     : etat === 'exemplaire'
-      ? ', deuxième exemplaire gardé : deux copies jouables en deck'
+      ? `, exemplaire supplémentaire gardé : ${exemplaires} copies jouables en deck`
       : etat === 'deja' ? ', déjà possédée' : ', nouvelle carte';
   return (
     <article
@@ -300,9 +300,9 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
   // Les actes où aucun booster n'est encore en main.
   const surTable = phase === 'coffret' || phase === 'choix';
   const total = ouverture.remboursement ?? 0;
-  // Les deuxièmes exemplaires gardés ne rapportent pas de crédits : sans ce
+  // Les copies supplémentaires gardées ne rapportent pas de crédits : sans ce
   // compte, un paquet de doublons utiles se résumait à « 0 nouvelle ».
-  const gardees = cartes.filter((detail) => etatDeCarte(detail) === 'exemplaire').length;
+  const copiesConservees = cartes.filter((detail) => etatDeCarte(detail) === 'exemplaire').length;
 
   const conseils = toutRevele ? conseilsBooster(cartes, decks) : [];
   const dernierCadeau = !lancement || ouverture.lancementIndex >= ouverture.lancementTotal;
@@ -496,7 +496,7 @@ export default function RpgBoosterOuverture({ ouverture, cardArt, onFermer, onPl
             {toutRevele ? (
               <>
                 {ouverture.nouvelles ?? 0} nouvelle{(ouverture.nouvelles ?? 0) > 1 ? 's' : ''}
-                {gardees ? <> {'·'} {gardees} deuxième{gardees > 1 ? 's' : ''} exemplaire{gardees > 1 ? 's' : ''} gardé{gardees > 1 ? 's' : ''}</> : ''}
+                {copiesConservees ? <> {'·'} {copiesConservees} exemplaire{copiesConservees > 1 ? 's' : ''} supplémentaire{copiesConservees > 1 ? 's' : ''} gardé{copiesConservees > 1 ? 's' : ''}</> : ''}
                 {total ? <> {'·'} {total} <RpgCreditIcon /> rendus par les doublons</> : ''}
               </>
             ) : surTable ? `${nombrePages} boosters · ${cartes.length} cartes`

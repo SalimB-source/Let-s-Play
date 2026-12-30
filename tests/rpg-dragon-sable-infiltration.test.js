@@ -105,11 +105,11 @@ test('interfaces et glossaire annoncent la règle et ne surlignent plus les infi
     assert.doesNotMatch(code, /Les magies et effets ne sont pas masqués/);
   }
 });
-for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : un dragon principal au plus, 20 cartes, couleurs et quotas conservés`, () => {
+for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : un dragon principal au plus, 30 cartes, couleurs et quotas conservés`, () => {
   const dragons = deck.cardIds.map(cardById).filter(c => /Créature — (Dragon|Drake)$/.test(c.typeLine));
   if (deck.id === 'preconstruit-depart-sable') assert.equal(dragons.length, 0, 'le paquet Sable n’a plus de dragon');
   else { assert.equal(dragons.length, 1); assert.equal(dragons[0].element, deck.elements[0]); assert.equal(deck.boxArt, dragons[0].id); }
-  assert.equal(deck.cardIds.length, 20); assert.ok(rpgValiderDeck(deck.cardIds).ok); assert.ok(rpgMobaValiderDeck(deck).ok);
+  assert.equal(deck.cardIds.length, 30); assert.ok(rpgValiderDeck(deck.cardIds).ok); assert.ok(rpgMobaValiderDeck(deck).ok);
   assert.equal(RPG_DECKS_PRECONSTRUITS, RPG_DECKS_DEBUTANTS); assert.equal(MOBA_DECKS, RPG_DECKS_DEBUTANTS); assert.equal(RPG_DECKS_VERSION, 1);
 });
 
@@ -117,7 +117,7 @@ for (const deck of RPG_DECKS_THEMATIQUES) test(`${deck.id} : la liste thématiqu
   const dragons = deck.cardIds.map(cardById).filter(c => /Créature — (Dragon|Drake)$/.test(c.typeLine));
   if (deck.id === 'sable') assert.equal(dragons.length, 0, 'la liste Sable n’a plus de dragon');
   else { assert.equal(dragons.length, 1); assert.equal(dragons[0].element, deck.elements[0]); }
-  assert.equal(deck.cardIds.length, 20); assert.ok(rpgValiderDeck(deck.cardIds).ok); assert.ok(rpgMobaValiderDeck(deck).ok);
+  assert.equal(deck.cardIds.length, 30); assert.ok(rpgValiderDeck(deck.cardIds).ok); assert.ok(rpgMobaValiderDeck(deck).ok);
 });
 test('une nouvelle présence réinitialise la réanimation et Infiltration, contrairement à un simple changement de tour', () => {
   const d = partie(), dragon = poser(d, 'joueur'); pret(dragon); d.joueur.cimetiere = ['chien-du-guet'];

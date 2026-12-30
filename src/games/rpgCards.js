@@ -2113,26 +2113,23 @@ export function duelCardById(id) {
  */
 export const RPG_ART_PROVISOIRE = [];
 
-/**
- * Raretés d'exception : une seule copie par deck. Les raretés du Sablier sont
- * celles de Magic — commune, inhabituelle, rare, mythique — et seule la
- * mythique est unique.
- */
-export const CARD_UNIQUE_RARITIES = ['mythique'];
+/** Raretés qui ont un plafond dédié dans le format. */
+export const CARD_EXCEPTIONAL_RARITIES = ['mythique'];
 
-/** Exemplaires autorisés dans un deck : terrains illimités, raretés d'exception
- *  et chaque arme à un exemplaire, tout le reste à deux. */
+/** Exemplaires autorisés dans un deck : terrains illimités, armes à un,
+ * mythiques à deux et cartes ordinaires à trois. */
 export function cardCopyLimit(card) {
   if (card?.kind === 'terrain') return Infinity;
+  if (CARD_EXCEPTIONAL_RARITIES.includes(card?.rarity)) return 2;
   if (carteEstArme(card)) return 1;
-  return CARD_UNIQUE_RARITIES.includes(card?.rarity) ? 1 : 2;
+  return 3;
 }
 
 /** Cartes conservées dans les archives, mais incompatibles avec le mana automatique. */
 /**
  * Les raretés que **l'étal du Souk vend à l'unité** (doc 13, D10). La commune en
- * est absente, et ce n'est pas un oubli : sa seconde copie ne s'achète nulle
- * part, donc on ne la compte pas — le playset suit la seule possession
+ * est absente, et ce n'est pas un oubli : ses copies supplémentaires jusqu'au
+ * quota ne s'achètent nulle part, donc elles suivent la possession seule
  * (`carteEnPlayset`, `rpgCollection.js`). Le prix, lui, se lit côté Souk.
  */
 export const RARETES_A_LETAL = Object.freeze(['inhabituelle', 'rare', 'mythique']);
@@ -2177,9 +2174,9 @@ export function convertirDeckSansTerrain(ids, collection = null, limiteDe = card
   return retenues;
 }
 
-/** Format commun : vingt cartes, zéro terrain, une à deux couleurs. */
+/** Format commun : trente cartes, zéro terrain, une à deux couleurs. */
 export function rpgValiderDeck(deck) {
-  if (!Array.isArray(deck) || deck.length !== RPG_DECK_TAILLE) return { ok: false, raison: '20 cartes exigées' };
+  if (!Array.isArray(deck) || deck.length !== RPG_DECK_TAILLE) return { ok: false, raison: '30 cartes exigées' };
   const comptes = {};
   const couleurs = new Set();
   for (const id of deck) {
@@ -2187,7 +2184,7 @@ export function rpgValiderDeck(deck) {
     if (equipementRetire(id)) return { ok: false, raison: `${carte?.name ?? id} est retiré du jeu : remplacez cette carte.` };
     if (sortTransfere(id)) return { ok: false, raison: `${carte?.name ?? id} est devenu une capacité de créature : remplacez cette carte.` };
     if (estBossTour(id)) return { ok: false, raison: `${carte.name} ne se joue que par l’adversaire du dernier étage.` };
-    if (carte?.structure) return { ok: false, raison: `${carte.name} se choisit à part des 20 cartes.` };
+    if (carte?.structure) return { ok: false, raison: `${carte.name} se choisit à part des ${RPG_DECK_TAILLE} cartes.` };
     if (!carteJouableSansTerrain(carte)) return { ok: false, raison: `carte hors format : ${id}` };
     cardColors(carte).forEach((c) => couleurs.add(c));
     comptes[id] = (comptes[id] ?? 0) + 1;

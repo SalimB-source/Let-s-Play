@@ -399,8 +399,8 @@ export function estCarteOubliee(id) {
 
 // ── Les paquets de la tour ──────────────────────────────────────────────────
 //
-// Format commun des paquets de campagne : 20 cartes, aucune carte de terrain,
-// deux exemplaires au plus (un seul pour les mythiques). La rampe se lit dans
+// Format commun des paquets de campagne : 30 cartes, aucune carte de terrain,
+// trois exemplaires ordinaires, deux mythiques et une copie par arme. La rampe se lit dans
 // la composition : les premiers étages n'alignent que des communes et des
 // inhabituelles, le sommet aligne les quatre mythiques du set.
 
@@ -422,6 +422,10 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     'aiguille-du-sabbat',
     'dame-aux-crocs-longs',
     'soif-du-sabbat',
+    // Le premier étage grossit en créatures communes et inhabituelles, sans menace rare.
+    'rodeur-des-fosses', 'portefaix-cousu', 'charognard-du-puits',
+    'chauve-souris-du-seuil', 'chacal-sans-maitre', 'goule-des-cimetieres',
+    'mange-souvenirs', 'noye-du-puits', 'buveur-de-nuits', 'ifrit-d-encre',
   ],
   // Étage 2 — la Cour de sang : le vol de vie, et le Comte en unique figure.
   'cour-de-sang': [
@@ -443,6 +447,9 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     // Une seule rare pour ce palier encore équilibré : le premier avant-goût
     // de la Goule, qui efface les petites créatures.
     'goule-affamee',
+    'chauve-souris-du-seuil', 'rodeur-des-fosses', 'portefaix-cousu',
+    'chacal-sans-maitre', 'goule-des-cimetieres', 'encre-du-registre',
+    'buveur-de-nuits', 'dame-aux-crocs-longs', 'soif-du-sabbat', 'ifrit-d-encre',
   ],
   // Étage 3 — les Cauchemars du Gourara : les rares entrent, Bou Jeloud mène.
   'cauchemars-du-gourara': [
@@ -464,6 +471,9 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     'reveil-de-la-horde',
     'pacte-de-l-oubliee',
     'aicha-kandicha',
+    'chacal-sans-maitre', 'goule-des-cimetieres', 'rodeur-des-fosses',
+    'portefaix-cousu', 'chauve-souris-du-seuil', 'ifrit-d-encre',
+    'aiguille-du-sabbat', 'buveur-de-nuits', 'goule-affamee', 'bou-jeloud',
   ],
   // Étage 4 — le registre : la goule ouvre, Aïcha Kandicha ferme les blocages.
   'cauchemars-du-registre': [
@@ -484,6 +494,9 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     'reveil-de-la-horde',
     'aicha-kandicha',
     'teryel-aux-sept-cornes',
+    'goule-des-cimetieres', 'chacal-sans-maitre', 'chauve-souris-du-seuil',
+    'rodeur-des-fosses', 'encre-du-registre', 'ifrit-d-encre',
+    'aiguille-du-sabbat', 'soif-du-sabbat', 'goule-affamee', 'bou-jeloud',
   ],
   // Étage 5 — le bestiaire réuni : trois mythiques, toutes les réponses.
   'bestiaire-oublie': [
@@ -505,6 +518,9 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     'aicha-kandicha',
     'teryel-aux-sept-cornes',
     'comte-des-mille-dents',
+    'rodeur-des-fosses', 'chauve-souris-du-seuil', 'chacal-sans-maitre',
+    'buveur-de-nuits', 'ifrit-d-encre', 'mange-souvenirs',
+    'goule-affamee', 'bou-jeloud', 'aicha-kandicha', 'comte-des-mille-dents',
   ],
   // Étage 6 — le Roi sans nom : les quatre mythiques, et le registre effacé.
   'le-roi-sans-nom': [
@@ -527,6 +543,9 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
     'teryel-aux-sept-cornes',
     'comte-des-mille-dents',
     'l-oublie',
+    'rodeur-des-fosses', 'chauve-souris-du-seuil', 'buveur-de-nuits',
+    'ifrit-d-encre', 'goule-affamee', 'bou-jeloud', 'aicha-kandicha',
+    'teryel-aux-sept-cornes', 'comte-des-mille-dents', 'l-oublie',
   ],
 };
 

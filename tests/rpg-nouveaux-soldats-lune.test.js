@@ -53,7 +53,7 @@ test('L’arrivée différée du Gardien confère le bouclier et +0/+2 à la mê
 test('le Sanguinaire est révélé au Souk et limité à un exemplaire mythique', async () => {
   const { carteReveleePar, COLLECTION_DEPART } = await import('../src/games/rpgCollection.js');
   const { cardCopyLimit } = await import('../src/games/rpgCards.js');
-  assert.equal(cardCopyLimit(cardById(ids[3])), 1);
+  assert.equal(cardCopyLimit(cardById(ids[3])), 2);
   assert.equal(COLLECTION_DEPART.includes(ids[3]), false);
   assert.equal(carteReveleePar(ids[3])?.etageId, 'necropole-4');
 });

@@ -5,7 +5,7 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
  * Le joueur pose les fondations, le moteur compose. Deux choix le guident
  * désormais : les **couleurs** du deck (1 à 2), puis son **style de jeu**
  * (`aggro`, `controle` ou `mix`, voir `RPG_STYLES_JEU`). Le moteur bâtit alors
- * un deck de vingt cartes **uniquement avec des cartes possédées**, en
+ * un deck de trente cartes **uniquement avec des cartes possédées**, en
  * respectant la courbe de mana, le mix créatures / sorts et les affinités
  * d'effets du style choisi. L'ancien parcours (quatre créatures puis quatre
  * sorts choisis à la main) reste supporté par les paramètres `creatures` et
@@ -36,7 +36,7 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
  *   - **Courbe de mana** — les places du palier cible encore ouvertes reçoivent
  *     un bonus ; une main de finisseurs appelle du jeu précoce ;
  *   - **Mix créatures / sorts** — la répartition des recettes du catalogue
- *     (environ 12 créatures sur 20) ;
+ *     (environ 18 créatures sur 30) ;
  *   - **Couleurs** — une couleur choisie encore absente du deck appelle ses
  *     cartes : le deck final porte bien les couleurs promises ;
  *   - **Puissance** (`rpgCardPower.js`) — en départage final seulement ;
@@ -47,8 +47,8 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
  *
  * Les contraintes sont dures et vérifiées : taille exacte, identité chromatique
  * choisie (toutes les couleurs de chaque carte dedans), collection du joueur,
- * plafond de copies (une mythique, deux des autres). Chaque carte choisie est
- * posée à deux exemplaires (une si mythique) — le cœur du deck reste au joueur,
+ * plafond de copies (deux par mythique, trois par carte ordinaire et une par arme). Chaque carte choisie est
+ * posée jusqu’au plafond applicable (deux pour une mythique) — le cœur du deck reste au joueur,
  * l'IA bâtit autour.
  *
  * Le module ne connaît ni le catalogue ni les règles de couleur : ils arrivent
@@ -58,25 +58,25 @@ import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 
 import { puissanceCarte } from './rpgCardPower.js';
 
-/** Le deck complet de la création assistée : 20 cartes, comme le format du duel. */
+/** Le deck complet de la création assistée : 30 cartes, comme le format du duel. */
 export const RPG_ASSISTANT_TAILLE = RPG_DECK_TAILLE;
 
 /** Combien de créatures, puis de sorts, le joueur choisit. */
 export const RPG_ASSISTANT_CREATURES = 4;
 export const RPG_ASSISTANT_SORTS = 4;
 
-/** Exemplaires posés de chaque carte choisie (la mythique garde sa règle de une). */
-export const RPG_ASSISTANT_COPIES = 2;
+/** Copies ajoutées pour chaque carte choisie, dans la limite du format. */
+export const RPG_ASSISTANT_COPIES = 3;
 
 /**
  * Les styles de jeu de la création assistée. Le joueur ne choisit plus de
  * cartes une à une : il dit ses **couleurs**, puis son **style**, et le moteur
- * compose vingt cartes dans sa collection. Chaque profil règle trois leviers
+ * compose trente cartes dans sa collection. Chaque profil règle trois leviers
  * du score (`scoreComplementarite`) :
  *
  *   - `courbe` — les places visées à chaque palier de mana (1…6, 7+) ;
  *   - `creatures` / `sorts` — le mix de familles visé (les deux nombres
- *     totalisent toujours la taille du deck, 20) ;
+ *     totalisent toujours la taille du deck, 30) ;
  *   - les affinités de `bonusStyle` — les capacités et types d'effet que le
  *     style récompense (vitesse et dégâts pour l'aggro, retraits et pioche
  *     pour le contrôle).
@@ -92,9 +92,9 @@ export const RPG_STYLES_JEU = [
     icone: '⚔️',
     accroche: 'Vite, fort, sans attendre',
     description: 'Une courbe basse, des créatures rapides et des sorts de dégâts : submerger l’adversaire avant qu’il ne s’installe.',
-    courbe: [5, 5, 4, 3, 1, 1, 1],
-    creatures: 15,
-    sorts: 5,
+    courbe: [7, 8, 6, 5, 2, 1, 1],
+    creatures: 23,
+    sorts: 7,
   },
   {
     id: 'controle',
@@ -102,9 +102,9 @@ export const RPG_STYLES_JEU = [
     icone: '🛡️',
     accroche: 'Tenir, puis dominer',
     description: 'Retraits, contres, pioche et soins pour survivre, puis de gros finishers pour prendre le dessus.',
-    courbe: [1, 2, 3, 4, 4, 3, 3],
-    creatures: 9,
-    sorts: 11,
+    courbe: [1, 3, 5, 6, 6, 4, 5],
+    creatures: 14,
+    sorts: 16,
   },
   {
     id: 'mix',
@@ -112,9 +112,9 @@ export const RPG_STYLES_JEU = [
     icone: '⊙',
     accroche: 'L’équilibre avant tout',
     description: 'Une courbe équilibrée et un mélange de créatures et de sorts, pour s’adapter à tous les plans de jeu.',
-    courbe: [3, 4, 4, 3, 3, 2, 1],
-    creatures: 12,
-    sorts: 8,
+    courbe: [5, 6, 6, 4, 4, 3, 2],
+    creatures: 18,
+    sorts: 12,
   },
 ];
 
@@ -486,7 +486,7 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
   const identite = new Set(Array.isArray(couleurs) ? couleurs : []);
   const { cartes = [], couleursDe = () => [] } = catalogue ?? {};
   return cartes.filter((carte) => {
-    if (carte.structure) return false; // choisie à part des vingt cartes
+    if (carte.structure) return false; // choisie à part des trente cartes
     const familleCarte = familleDeCarte(carte);
     if (famille === 'creatures' && familleCarte !== 'creature') return false;
     if (famille === 'sorts' && familleCarte === 'creature') return false;
@@ -500,8 +500,8 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
 
 /**
  * Génère le deck autour des choix du joueur. Rend `{ cardIds, embleme }` :
- * la liste complète (les cartes choisies d'abord, à deux exemplaires — une si
- * mythique — puis les compléments par score décroissant), et la carte emblème
+ * la liste complète (les cartes choisies d'abord, jusqu'au plafond autorisé — deux copies
+ * pour une mythique — puis les compléments par score décroissant), et la carte emblème
  * du boîtier (la plus rare des cartes choisies).
  *
  * La création assistée actuelle ne demande plus que les **couleurs** et le
@@ -514,7 +514,7 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
  * courbe, raretés, refus et cartes nommées. Absente, elle ne change rien —
  * le score historique est strictement le même.
  *
- * `taille` est paramétrable pour les tests ; le deck maison réel vaut 20.
+ * `taille` est paramétrable pour les tests ; le deck maison réel vaut 30.
  * Quand la collection ne mène pas jusqu'à la taille, le deck rendu reste
  * volontairement incomplet : l'atelier l'affiche en brouillon, jamais cassé.
  */
@@ -530,7 +530,7 @@ export function genererDeckAssiste({
   base = [],
 } = {}) {
   const identite = [...new Set(couleurs)].slice(0, 2);
-  const { cartes = [], couleursDe = () => [], limiteDe = () => 2 } = catalogue ?? {};
+  const { cartes = [], couleursDe = () => [], limiteDe = (carte) => (carte?.rarity === 'mythique' ? 2 : familleDeCarte(carte) === 'arme' ? 1 : 3) } = catalogue ?? {};
   // Toutes les cartes portent leurs couleurs lues : le score et l'état de
   // construction n'ont plus jamais à redemander la règle au catalogue.
   const cartesP = cartes.filter((carte) => !carte.structure).map((carte) => ({ ...carte, couleurs: couleursDe(carte) }));
@@ -539,8 +539,7 @@ export function genererDeckAssiste({
   const demande = normaliserIntention(intention);
 
   // 1. La signature : les choix du joueur — cartes nommées dans l'invite
-  //    d'abord, puis les sélections historiques — deux exemplaires (une
-  //    mythique).
+  //    d'abord, puis les sélections historiques — jusqu’au plafond de copies applicable.
   const choixIds = [...(demande?.signature ?? []), ...creatures, ...sorts]
     .filter((id, rang, liste) => liste.indexOf(id) === rang);
   // `base` : les cartes déjà choisies par le joueur. Elles restent toutes, dans
@@ -561,8 +560,7 @@ export function genererDeckAssiste({
     const carte = cartesParId.get(id);
     if (!carte || !possedees(id) || !carte.couleurs.length
       || !carte.couleurs.every((couleur) => identite.includes(couleur))) continue;
-    const plafond = carte.rarity === 'mythique' ? 1 : RPG_ASSISTANT_COPIES;
-    poser(id, plafond);
+    poser(id, Math.min(RPG_ASSISTANT_COPIES, limiteDe(carte)));
   }
 
   // 2. Le vivier de remplissage : possédé, dans l'identité choisie, jamais

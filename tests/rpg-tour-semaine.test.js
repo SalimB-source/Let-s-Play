@@ -41,7 +41,7 @@ test('chaque semaine a trois gardiens jouables, et la suivante change de règle 
     assert.equal(new Set(tour.etages.map(({ source }) => etageHistoireParId(source).tour.id)).size, 3);
     assert.ok(bossParId(tour.etages[2].boss), 'un boss garde le sommet');
     for (const etage of tour.etages) {
-      assert.equal(deckHistoire(etage.deck).length, 20);
+      assert.equal(deckHistoire(etage.deck).length, 30);
       assert.equal(etageJouableParId(etage.id).etage, etage);
     }
     affiches.add(`${tour.regle.id}/${tour.monument}`);

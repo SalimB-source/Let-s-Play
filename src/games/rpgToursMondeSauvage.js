@@ -3,7 +3,7 @@
  *
  * Les trois pools (Sylve Nature, prédateurs Braise/Ténèbres, colosses Sable/Eau)
  * contiennent uniquement 16 créatures chacun et restent hors de RPG_DUEL_CARDS.
- * Les 9 listes IA ont chacune 20 créatures et utilisent le pool de leur tour.
+ * Les 9 listes IA ont chacune 30 créatures et utilisent le pool de leur tour.
  *
  * Les noms, règles et quotas restent la base approuvée par l'utilisateur.
  * Les fiches gardent le résolveur plein art par identifiant (sans propriété
@@ -140,10 +140,11 @@ export const RPG_TOUR_SAUVAGE_MAGIES = Object.freeze(
 );
 export const RPG_TOUR_SAUVAGE_JETONS = Object.freeze([]);
 
-const doubler = (ids) => ids.flatMap((id) => [id, id]);
-const deck = (ids, mythiques = []) => Object.freeze([...doubler(ids), ...mythiques]);
+const tripler = (ids) => ids.flatMap((id) => [id, id, id]);
+// Les derniers paliers reçoivent aussi une seconde copie de leur première figure mythique.
+const deck = (ids, mythiques = []) => Object.freeze([...tripler(ids), ...mythiques, ...mythiques.slice(0, 1)]);
 
-/** Trois decks IA de 20 créatures par tour. */
+/** Trois decks IA de 30 cartes par tour, avec la densité de menaces qui monte au sommet. */
 export const RPG_TOUR_SAUVAGE_DECKS = Object.freeze({
   'sylve-eclaireuse': deck([
     'eclaireur-des-racines', 'faon-des-mousses', 'garde-des-fougeres',

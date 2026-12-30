@@ -45,11 +45,15 @@ function activer(d, mode, side, s, id) {
       : rpgActiverEffetReponse(d, side, s.id, { cibleId: id });
 }
 
-test('chaque arme est singleton, pas les créatures communes', () => {
+test('les armes ordinaires sont uniques, les mythiques gardent deux copies', () => {
   const armes = RPG_DUEL_CARDS.filter(carteEstArme);
-  assert.ok(armes.length > 10);
-  for (const c of armes) assert.equal(cardCopyLimit(c), 1, c.id);
-  assert.equal(cardCopyLimit(cardById('chien-du-guet')), 2);
+  const armesOrdinaires = armes.filter((carte) => carte.rarity !== 'mythique');
+  const armesMythiques = armes.filter((carte) => carte.rarity === 'mythique');
+  assert.ok(armesOrdinaires.length > 10);
+  assert.ok(armesMythiques.length > 0);
+  for (const carte of armesOrdinaires) assert.equal(cardCopyLimit(carte), 1, carte.id);
+  for (const carte of armesMythiques) assert.equal(cardCopyLimit(carte), 2, carte.id);
+  assert.equal(cardCopyLimit(cardById('chien-du-guet')), 3);
 });
 test('Archonte : plus d’arrivée, texte de réponse sans restriction de colonne', () => {
   const carte = cardById(ARCHONTE);
@@ -176,9 +180,9 @@ test('la suspension de Défenseur permet toujours au chevalier d’attaquer', ()
   delete s.defenseurSuspendu;
   assert.equal(rpgPeutAttaquer(s), false);
 });
-test('l’atelier refuse la deuxième même arme mais autorise une arme distincte', async () => {
+test('l’atelier refuse la deuxième même arme ordinaire mais autorise une arme distincte', async () => {
   const { peutAjouterCarte } = await import('../src/games/rpgDeckBuilder.js');
-  const [a, b] = RPG_DUEL_CARDS.filter(carteEstArme);
+  const [a, b] = RPG_DUEL_CARDS.filter((carte) => carteEstArme(carte) && carte.rarity !== 'mythique');
   assert.equal(peutAjouterCarte(a.id, [a.id]).ok, false);
   assert.match(peutAjouterCarte(a.id, [a.id]).raison, /chaque arme/);
   assert.equal(peutAjouterCarte(b.id, [a.id]).ok, true);
