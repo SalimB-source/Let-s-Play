@@ -4187,7 +4187,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       data-furie-declenchee={estEnFurie ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img className="rpg-art-ecrit" src={cardArtEcrite(carte, illustrationEcrite, { furie: estEnFurie })} alt="" loading={faceSeulement ? 'lazy' : undefined} />
+      <img className="rpg-art-ecrit" src={cardArtEcrite(carte, illustrationEcrite)} alt="" loading={faceSeulement ? 'lazy' : undefined} />
       <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} chrome={!faceSeulement} afficherType={!estCreature || faceSeulement} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
@@ -4197,7 +4197,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {entite && carte?.malediction && <AuraOndes variante="malediction" phase={phaseAura(entite)} />}
       {entite && estDefenseur(entite) && <AuraOndes variante="garde" phase={phaseAura(entite)} />}
       {entite?.envol && <span className="rpg-card__envol" aria-hidden="true"><span className="rpg-card__envol-souffle" /></span>}
-      {entite?.infiltration && <RpgInfiltrationGlitch src={cardArtEcrite(carte, illustrationEcrite, { furie: estEnFurie })} />}
+      {entite?.infiltration && <RpgInfiltrationGlitch src={cardArtEcrite(carte, illustrationEcrite)} />}
       {entite?.blessee && <span className="rpg-card__blood" aria-hidden="true" />}
       {entite && <RpgAfflictionsVisuelles entite={entite} />}
       {entite?.gelToursRestants > 0 && <span className="rpg-card__frost" aria-hidden="true">

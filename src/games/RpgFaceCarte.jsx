@@ -17,7 +17,7 @@ const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0
  * `chrome` : le cadre chromé des aperçus, pour une mythique. */
 export default function RpgFaceCarte({ carte, rechargeToursRestants, activationIndisponible = false, haute = false, chrome = false }) {
   if (!carte?.kind) return null;
-  const illustration = cardArtEcrite(carte, cardArt(carte), { furie: Boolean(carte.furie) });
+  const illustration = cardArtEcrite(carte, cardArt(carte));
   const creature = carte.kind === 'creature' || carte.kind === 'hero';
   const arme = carteEstArme(carte);
   const bonus = arme ? bonusArme(carte) : null;
