@@ -464,6 +464,9 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
       ajouter('protection', label, null, { contres });
     }
     if (entite.tenaciteDisponible) ajouter('tenacite', 'Tenacité');
+    if (entite.degradation?.toursRestants > 0) {
+      ajouter('degradationActive', 'Dégradée — subit -1/-1 au début de son tour ; tours restants :', entite.degradation.toursRestants);
+    }
     if (entite.poison?.toursRestants > 0) {
       ajouter('poisonActif', 'Empoisonnée — perd 1 PV au début de son tour ; tours restants :', entite.poison.toursRestants);
     }

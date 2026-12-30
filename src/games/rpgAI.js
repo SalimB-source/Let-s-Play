@@ -332,11 +332,13 @@ export function valeurEntite(entite) {
   if (carte.honneur) valeur += carte.honneur;
   // Butin (le Chien du guet) : chaque touche au sorcier rapporte une carte.
   if (carte.butin) valeur += 0.8;
+  if (carte.degradation) valeur += 1.2;
   if (carte.poison) valeur += 0.8; // morsure lente, seulement si elle touche une créature
   if (carte.combat) valeur += 2;
   // Une affliction déjà posée grignote la valeur du corps qui la subit ; les
   // mises à mort proches comptent davantage que les ticks encore lointains.
   valeur -= valeurMenacePoison(entite?.pv ?? entite?.def, entite?.poison);
+  valeur -= Math.min(Math.max(0, entite?.pv ?? 0), entite?.degradation?.toursRestants ?? 0) * 0.7;
   // L'arme portée : bonus et mot-clé sont déjà dans les chiffres et les champs
   // de l'entité (envol, esquive lus plus haut) ; seul le déclenché s'ajoute.
   if (entite?.arme && armeById(entite.arme.carteId)?.declenche) valeur += 1.5;
@@ -2207,6 +2209,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
   // Le Tribut (set Ténèbres) : un contact qui vaut des PV à chaque frappe.
   if (carte.tribut) score += carte.tribut * 0.9;
   if (carte.destruction) score += 1;
+  if (carte.degradation) score += nombreCorps(duel, duel[adv]) ? 1.5 : 0.3;
   if (carte.poison) score += nombreCorps(duel, duel[adv]) ? 1 : 0.3;
   if (carte.honneur) score += carte.honneur * (nombreCorps(duel, duel[adv]) ? 0.8 : 0.3);
   if (carte.combat) score += 2;

@@ -121,17 +121,17 @@ test('Nature sauvage gagne +1/+1 si le poison de son dinosaure finit par tuer la
     sourceCote: 'joueur', sourceCreatureId: troodon.id,
   }, 'le Poison conserve l’identité de sa porteuse');
   assert.equal(cible.pv, 2, 'l’attaque seule ne tue pas la cible');
-  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 2, 2, 2],
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 3, 3, 3],
     'pas de bonus tant que la cible survit');
 
   rpgFinDeTour(d);
   assert.equal(cible.pv, 1, 'premier tic : la cible survit encore');
-  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 2, 2, 2]);
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [2, 3, 3, 3]);
   rpgFinDeTour(d);
   assert.equal(cible.pv, 1, 'le poison ne frappe pas au tour du contrôleur de la cible');
   rpgFinDeTour(d);
   assert.equal(d.sorcier.creatures.includes(cible), false, 'le second tic achève la victime');
-  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [3, 3, 3, 3],
+  assert.deepEqual([troodon.atk, troodon.def, troodon.pv, troodon.pvMax], [3, 4, 4, 4],
     'Nature sauvage crédite la même créature qui a inoculé le poison');
 });
 

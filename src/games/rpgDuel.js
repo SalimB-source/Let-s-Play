@@ -2769,6 +2769,9 @@ function creerEntiteCreature(carte, duel) {
     // Poison du Scorpion : 1 PV au début des deux prochains tours du
     // contrôleur. Une nouvelle blessure remet la durée à deux (sans empiler).
     poison: null,
+    // Dégradation : deux pertes permanentes de -1/-1, sans cumul de doses.
+    degradation: null,
+    degradationMalus: { atk: 0, def: 0 },
     // Brûlure (effet d'élément de la Braise) : 1 PV au début de chaque tour du
     // contrôleur, et aucun soin ne l'éteint — jusqu'à la mort.
     brulure: false,
@@ -2855,8 +2858,8 @@ function appliquerSilenceCreature(duel, cote, entite) {
 
   // Keep negative timed spell effects, but discard the positive grants and
   // temporary keywords they shared a record with.
-  let malusAtk = Math.min(0, Number(entite.venin?.atk) || 0);
-  let malusDef = Math.min(0, Number(entite.venin?.def) || 0);
+  let malusAtk = Math.min(0, Number(entite.venin?.atk) || 0) + (entite.degradationMalus?.atk ?? 0);
+  let malusDef = Math.min(0, Number(entite.venin?.def) || 0) + (entite.degradationMalus?.def ?? 0);
   for (const camp of ['joueur', 'sorcier']) {
     const conserves = [];
     for (const entry of duel[camp].bonusTemporaires ?? []) {
@@ -4365,6 +4368,13 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
         sourceCarteId: source.carteId, sourceCote: coup.sourceCote, sourceCreatureId: source.id,
       };
     }
+    const degradation = coup.sourceType === 'attaque' ? ficheCapacitesEntite(source)?.degradation : null;
+    if (degats > 0 && degradation?.tours > 0 && !estSite(entite)) {
+      blessure.degradation = {
+        toursRestants: degradation.tours, sourceCarteId: source.carteId,
+        sourceCote: coup.sourceCote, sourceCreatureId: source.id,
+      };
+    }
     if (source && !blessure.sources.some((candidate) => candidate.id === source.id)) {
       blessure.sources.push({ id: source.id, name: source.name, carteId: source.carteId, cote: coup.sourceCote, distance: Boolean(source.distance) });
       if (coup.sourceType === 'attaque') {
@@ -4402,6 +4412,11 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
       inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId,
         blessure.poison.sourceCote, blessure.poison.sourceCreatureId);
+    }
+    if (entite.pv > 0 && degatsReels > 0 && blessure.degradation) {
+      // Comme Poison : une nouvelle blessure renouvelle la durée, pas les doses.
+      entite.degradation = { ...blessure.degradation };
+      duel.log.push(`${entite.name} subit Dégradation pour ${entite.degradation.toursRestants} tours.`);
     }
     // Les coups ont déjà été cumulés : une créature à 0 PV meurt une seule
     // fois, quels que soient le nombre d'attaquants et de bloqueurs. Tenacité
@@ -13364,6 +13379,39 @@ function resoudrePoisons(duel, cote) {
   }
 }
 
+/** Dégradation n'inflige pas de dégâts : elle réduit définitivement ATQ,
+ * DEF et PV (actuels et maximums). Seule la dose expire après deux débuts de
+ * tour. Ni armure, ni bouclier, ni Esquive ne bloquent un malus déjà inoculé. */
+function resoudreDegradations(duel, cote) {
+  for (const entite of [...duel[cote].creatures]) {
+    if (duel.moba?.winner) break;
+    if (!duel[cote].creatures.includes(entite) || estSite(entite)) continue;
+    const degradation = entite.degradation;
+    if (!(degradation?.toursRestants > 0)) continue;
+    if (--degradation.toursRestants === 0) entite.degradation = null;
+    const atkAvant = entite.atk, pvMaxAvant = entite.pvMax ?? entite.def;
+    entite.atk = Math.max(0, entite.atk - 1);
+    entite.pvMax = Math.max(0, pvMaxAvant - 1);
+    entite.def = Math.max(0, entite.def - 1);
+    entite.pv = Math.max(0, entite.pv - 1);
+    const malus = (entite.degradationMalus ??= { atk: 0, def: 0 });
+    malus.atk += entite.atk - atkAvant;
+    malus.def += entite.pvMax - pvMaxAvant;
+    duel.log.push(`Dégradation : ${entite.name} subit -1/-1.`);
+    journaliserEffetNefaste(duel, cote, entite);
+    if (!(entite.pv > 0)) {
+      const tueur = degradation.sourceCreatureId && degradation.sourceCote
+        ? { id: degradation.sourceCreatureId, cote: degradation.sourceCote } : null;
+      const elements = cardColors(duelCardById(degradation.sourceCarteId));
+      enterrer(duel, cote, entite, elements, null, tueur, degradation.sourceCote, false,
+        { sourceCarteId: degradation.sourceCarteId, elements });
+      if (tueur) croissanceNatureSauvageApresMeurtre(duel, tueur, entite);
+    }
+    rafraichirAuras(duel);
+    rpgActionsEtat(duel);
+  }
+}
+
 /** Fin du tour : le tour qui se ferme efface les renforts « jusqu'à la fin du
  *  tour », puis l'autre camp commence — DÉBUT DE TOUR : revenu de sable,
  *  pioche 1, ses créatures deviennent prêtes (le mal d'invocation tombe) et les
@@ -13755,6 +13803,7 @@ function commencerNouveauTour(duel) {
 
 function terminerTransitionRetours(duel) {
   resoudrePoisons(duel, duel.tour); // deux débuts de tour de la victime
+  resoudreDegradations(duel, duel.tour);
   resoudreBrulures(duel, duel.tour); // la braise brûle au début du tour du contrôleur
   if (duel.moba?.winner) return duel;
   resoudreHeures(duel);             // les compteurs d'Heures du beffroi

@@ -4,6 +4,7 @@ export function rpgAfflictionsVisuelles(entite) {
   if (!entite) return [];
   return [
     entite.poison?.toursRestants > 0 && 'poison',
+    entite.degradation?.toursRestants > 0 && 'degradation',
     entite.brulure && 'brulure',
     entite.etourdissementToursRestants > 0 && 'etourdissement',
     entite.silence && 'silence',

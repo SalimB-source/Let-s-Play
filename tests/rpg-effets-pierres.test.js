@@ -116,7 +116,7 @@ test('les couleurs demandées suivent le symbole sans recolorer les autres effet
   const fonds = new Set();
   for (const cle of Object.keys(EFFET_ICONE)) {
     const plaque = plaqueEffet(cle);
-    const registre = exceptions[plaque.symbole] ?? attendues[plaque.famille];
+    const registre = ['degradation', 'degradationActive'].includes(cle) ? 'braise' : exceptions[plaque.symbole] ?? attendues[plaque.famille];
     assert.deepEqual(teinteEffet(cle), PLAQUE_PIERRES[registre], cle);
     if (exceptions[plaque.symbole]) {
       assert.equal(plaque.pierre, registre, `${cle} signale aussi sa pierre dans le DOM`);
