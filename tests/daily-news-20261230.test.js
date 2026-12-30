@@ -32,7 +32,7 @@ test('édition du 30 décembre : quatre actus sourcées, illustrées et indexée
   assert.equal(dec30.dailySeoEntries['/news/esports/kpl-spring-2027-30-decembre'].section, 'Actualités esports');
   assert.equal(KEYS.filter((key) => key.startsWith('cinema/')).length, 1);
   assert.equal(KEYS.filter((key) => key.startsWith('tech/')).length, 1);
-  const imageHosts = new Set(['i.ytimg.com', 'liquipedia.net', 'mmx.prnewswire.com']);
+  const imageHosts = new Set(['i.ytimg.com', 'mmx.prnewswire.com']);
   for (const [key, story] of Object.entries(dec30.dailyStories)) {
     assert.equal(story.date, dec30.editionDate, key);
     assert.equal(story.image, story.thumbnail, key);

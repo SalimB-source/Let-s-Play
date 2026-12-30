@@ -15,7 +15,7 @@ export const listings = {
     "title": "KPL 2027",
     "accent": "يفتتح اليوم.",
     "dek": "تنطلق بطولة King Pro League Spring 2027، البطولة الصينية للعبة Honor of Kings، اليوم 30 ديسمبر بثمانية عشر فريقًا وجوائز قدرها 12 مليون يوان، على أن تستمر حتى 3 أبريل 2027.",
-    "imageAlt": "الشعار الرسمي لبطولة King Pro League، البطولة الصينية للعبة Honor of Kings.",
+    "imageAlt": "الصورة الرسمية لموسم King Pro League Spring 2027، منشورة من القناة الرسمية للدوري.",
     "category": "رياضات إلكترونية · HONOR OF KINGS",
     "readTime": "3 دقائق قراءة"
   },

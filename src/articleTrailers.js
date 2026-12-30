@@ -138,8 +138,8 @@ export const articleTrailers = {
   },
   "esports/kpl-spring-2027-30-decembre": {
     label: "KPL · SPRING 2027", meta: "KING PRO LEAGUE · HONOR OF KINGS",
-    pending: "Note interne : aucune vidéo officielle de la King Pro League Spring 2027 n’a pu être identifiée sur une chaîne officielle contrôlée (oEmbed) pour cette édition ; seuls les diffuseurs officiels de la ligue sont cités dans l’article.",
-    credit: "Logo officiel de la King Pro League.",
+    pending: "Note interne : la chaîne officielle de la KPL publie des directs et des plans POV de matchs (dont un direct intitulé KPL Spring 2027), mais aucune bande-annonce ou présentation officielle de la saison n’a pu être contrôlée pour cette édition ; aucun identifiant n’est intégré comme vidéo de présentation.",
+    credit: "Visuel officiel de la King Pro League Spring 2027, repris de sa chaîne YouTube officielle.",
   },
   "cinema/lodyssee-trailer-retour-imax-28-decembre": {
     label: "THE ODYSSEY · TRAILER",

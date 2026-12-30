@@ -1779,7 +1779,7 @@ export const dailySeoEntries = {
   "/news/esports/kpl-spring-2027-30-decembre": {
     "title": "KPL 2027 S’OUVRE AUJOURD’HUI. — Let’s Play",
     "description": "La King Pro League Spring 2027, le championnat chinois d’Honor of Kings, débute ce 30 décembre avec dix-huit équipes et une dotation de 12 millions de yuans, prévue jusqu’au 3 avril 2027.",
-    "image": "https://liquipedia.net/commons/images/f/f0/KPL_2024_allmode.png",
+    "image": "https://i.ytimg.com/vi/uFWpCuXT6jg/maxresdefault.jpg",
     "type": "article",
     "published": "2026-12-30",
     "section": "Actualités esports"

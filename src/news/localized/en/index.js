@@ -15,7 +15,7 @@ export const listings = {
     "title": "KPL 2027",
     "accent": "OPENS TODAY.",
     "dek": "The King Pro League Spring 2027, China’s Honor of Kings championship, starts today, 30 December, with eighteen teams and a 12-million-yuan prize pool, running until 3 April 2027.",
-    "imageAlt": "Official King Pro League logo, the Chinese championship of Honor of Kings.",
+    "imageAlt": "Official visual of the King Pro League Spring 2027 season, published by the league’s official channel.",
     "category": "ESPORTS · HONOR OF KINGS",
     "readTime": "3 MIN READ"
   },
