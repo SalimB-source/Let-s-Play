@@ -66,14 +66,15 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 4) * -1.1cqw);
 }
-/* Les dérivés 4:3 n'existent que sur les faces écrites : les cartes de table,
-   leurs copies d'hologramme et leurs animations gardent leurs peintures. */
+/* Le dérivé 4:3 est déjà recadré au format de la chambre : ne jamais appliquer
+   le cadrage vertical des peintures portrait. Les cartes de table et leurs
+   hologrammes gardent leurs propres peintures et leur cadrage. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut'][data-face='complete']) > .rpg-art-ecrit,
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut'][data-face='complete']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-art-ecrit):not(#carte-moderne) {
   box-sizing: border-box;
-  padding: 5% 6% 70%;
+  padding: 0;
   object-fit: cover;
-  object-position: 50% calc(var(--cadrage, 4) * -1.1cqw);
+  object-position: center;
 }
 
 /* ── La carte écrite, en 3:4 ──────────────────────────────────────────────

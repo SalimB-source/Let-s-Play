@@ -96,6 +96,7 @@ test('la fenêtre écrite commune fait 428 × 321 (4:3) sans toucher les bandeau
 test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent alignés', () => {
   const css = lire('src/games/rpg-carte-moderne.css');
   assert.match(css, /padding: 5% 6% 70%;/);
+  assert.match(css, /padding: 0;\s*object-fit: cover;\s*object-position: center;/);
   assert.match(css, /padding-bottom: 58\.5%;/);
   assert.match(css, /linear-gradient\(#000 48\.3%, transparent 0\)/);
   assert.match(css, /linear-gradient\(#000 48\.3%, transparent 0\)/);
@@ -103,10 +104,10 @@ test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent
 
 
 test('les faces écrites utilisent des dérivés 4:3 sans modifier les sources portrait', () => {
-  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v1');
-  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v1');
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v2');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v2');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
-  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v1');
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v2');
   assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
   assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-4-3/${cardArtId(carte)}.jpg`, racine))), true);
 });
