@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { artLargeEcrite } from '../src/games/rpgCardArtEcrite.js';
 import { cadresSablier } from '../src/games/rpgCadreSablier.js';
 import { RPG_DUEL_CARDS, carteEstArme } from '../src/games/rpgCards.js';
 import { RPG_TOUR_SAUVAGE_CREATURES } from '../src/games/rpgToursMondeSauvage.js';
@@ -15,8 +16,8 @@ test('chaque cadrage vise une illustration livrée, une seule fois, sans découv
   assert.equal(new Set(vues).size, vues.length, 'une peinture n’a qu’un cadrage');
   const absentes = vues.filter((nom) => !['jpg', 'webp'].some((ext) => existsSync(new URL(`public/cards/${nom}.${ext}`, racine))));
   assert.deepEqual(absentes, []);
-  // La fenêtre montre 52 % de la peinture : plus bas que 48, elle en sortirait.
-  for (const [, valeur] of css.matchAll(/--cadrage: (\d+);/g)) assert.ok(Number(valeur) <= 48);
+  // La fenêtre montre ~44 % de la hauteur source : plus bas que 54, elle en sortirait.
+  for (const [, valeur] of css.matchAll(/--cadrage: (\d+);/g)) assert.ok(Number(valeur) <= 54);
   // Au-delà de 2, la peinture descendrait sous le bord du cadre.
   for (const [, valeur] of css.matchAll(/--cadrage: -(\d+);/g)) assert.ok(Number(valeur) <= 2);
 });
@@ -49,7 +50,7 @@ test('les copies de l’hologramme d’Infiltration suivent le cadrage de l’il
 });
 
 test('la face écrite applique le cadrage de son illustration', () => {
-  assert.match(lire('src/games/rpg-carte-moderne.css'), /object-position: 50% calc\(var\(--cadrage, 0\) \* -1\.1cqw\);/);
+  assert.match(lire('src/games/rpg-carte-moderne.css'), /object-position: 50% calc\(var\(--cadrage, 4\) \* -1\.1cqw\);/);
   assert.match(lire('src/games/RpgCadreCarte.jsx'), /import '\.\/rpg-cadrage-illustrations\.css';/);
 });
 
@@ -79,4 +80,31 @@ test('la main, le plateau et les petites vignettes restent en 4:5 ; toute carte 
   for (const page of ['RpgDuelPage', 'RpgMobaBoard', 'RpgSouk']) {
     assert.doesNotMatch(lire(`src/games/${page}.jsx`), /<Rpg(?:Cadre|Face)Carte [^>]*longue/, page);
   }
+});
+
+
+test('la fenêtre écrite commune fait 428 × 241 sans toucher les bandeaux', () => {
+  const source = lire('src/games/rpgCadreSablier.js');
+  const fenetre = 'M36 34H464V181C464 229 426 255 338 275H162C74 255 36 229 36 181Z';
+  assert.equal((source.match(new RegExp(fenetre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length, 1);
+  assert.match(source, /const CARTE = \{[\s\S]*?haute: CHAMBRE_HAUTE/);
+  assert.match(source, /const CARTE_HAUTE = \{[\s\S]*?haute: CHAMBRE_HAUTE/);
+  assert.match(source, /const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';/);
+  assert.match(source, /bandeau: 'M4 362 30 348H470L496 362V402L470 416H30L4 402Z'/);
+});
+
+test('la fenêtre de face écrite fait 88 × 50 cqw et les masques restent alignés', () => {
+  const css = lire('src/games/rpg-carte-moderne.css');
+  assert.match(css, /padding: 5% 6% 70%;/);
+  assert.match(css, /padding-bottom: 78\.3%;/);
+  assert.match(css, /linear-gradient\(#000 40\.2%, transparent 0\)/);
+  assert.match(css, /linear-gradient\(#000 37\.7%, transparent 0\)/);
+});
+
+
+test('les prolongements 16:9 ne remplacent jamais une illustration choisie sans variante', () => {
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/landscape/susanoo.jpg?v=landscape-v1');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/landscape/tarek-niveau-2.jpg?v=landscape-v1');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/landscape/sentinelle-des-sables.jpg?v=landscape-v1');
 });

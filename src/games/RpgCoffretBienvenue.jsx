@@ -149,7 +149,8 @@ function CarteDuCoffret({ ligne, rang, total, reduit }) {
         <div className="rpg-coffret__carte-corps">
           <div className="rpg-coffret__carte-face">
             <div className="rpg-coffret__carte-art">
-              <IllustrationCarte carte={carte} /><RpgFaceCarte carte={carte} haute />
+              <img className="rpg-art-ecrit" src={cardArt(carte)} alt="" loading="lazy" />
+              <RpgFaceCarte carte={carte} haute />
             </div>
             <div className="rpg-coffret__carte-texte">
               <p className="rpg-coffret__carte-nom">{carte.name}</p>

@@ -567,7 +567,6 @@ function CarteDeLEtal({
         aria-label={`Voir la fiche de ${carte.name}, ${rarete.label}`}
         onClick={() => onVoir?.(carte)}
       >
-        <img src={cardArt?.(carte)} alt="" loading="lazy" draggable={false} />
         <RpgFaceCarte carte={carte} haute />
       </button>
       <div className="rpg-souk__direct-infos">

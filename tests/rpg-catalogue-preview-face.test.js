@@ -26,7 +26,7 @@ test('catalogue : même face que les previews, sauf le type de créature déplac
         const grille = dom.window.document.querySelector('#grille');
         const face = grille.querySelector('.rpg-hover-card-preview__face');
         const preview = dom.window.document.querySelector('#fiche .rpg-hover-card-preview__face');
-        face.querySelector('img').removeAttribute('loading');
+        face.querySelector('.rpg-art-ecrit').removeAttribute('loading');
         if (['creature', 'hero'].includes(carte.kind)) {
           assert.ok(face.querySelector('.rpg-face-moderne__type'), 'le type reste sur la vignette');
           assert.equal(preview.querySelector('.rpg-face-moderne__type'), null);

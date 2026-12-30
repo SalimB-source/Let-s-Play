@@ -99,8 +99,7 @@ function CarteRevelee({ detail, cardArt, index, visible = true }) {
     >
       <div className="rpg-souk__carte-volume">
         <div className="rpg-souk__carte-art">
-          <img src={cardArt(carte)} alt="" width="176" height="235" />
-          <RpgFaceCarte carte={carte} haute />
+              <RpgFaceCarte carte={carte} haute />
         </div>
         <span className="rpg-souk__carte-reflet" aria-hidden="true" />
         <RpgCardCopyBadge nombre={exemplaires} className="rpg-souk__carte-copies" />
