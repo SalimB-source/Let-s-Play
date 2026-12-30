@@ -183,6 +183,13 @@ const officialDomains = [
   // nothing.tech est le site et la boutique officiels de Nothing. Aucun
   // contenu utilisateur sur ces sites.
   'moonton.com', 'ruridra-anime.jp', 'kyotoanimation.co.jp', 'nothing.tech',
+  // 30 décembre 2026 : odysseymovie.com est le site officiel du film
+  // « The Odyssey » (Universal Pictures), qui y publie bande-annonce et
+  // informations de sortie ; aucun contenu utilisateur. kpl.qq.com, site
+  // officiel de la King Pro League, et le communiqué LG diffusé sur
+  // PR Newswire ne sont liés que par page exacte ci-dessous, jamais par
+  // domaine entier.
+  'odysseymovie.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -222,6 +229,11 @@ export function officialSourceUrl(value) {
     if (url.href === 'https://rocketleague.blast.tv/tournaments/rlcs-club-championship-kick-off-2027') return url.href;
     // Official Dune film site, exact publisher-controlled release calendar.
     if (url.href === 'https://www.dunemovie.com/') return url.href;
+    // Official King Pro League site (exact page only, never all of qq.com).
+    if (url.href === 'https://kpl.qq.com/') return url.href;
+    // LG Electronics official gram Pro CES 2027 release distributed via
+    // PR Newswire on 29 December 2026 (exact release only).
+    if (url.href === 'https://www.prnewswire.com/news-releases/lg-electronics-to-unveil-lg-gram-pro-lineup-led-by-worlds-lightest-17-inch-aerominum-laptop-at-ces-2027-302975643.html') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
     // The S-GAME publisher listing supplies an official Phantom Blade Zero visual.
     if (url.href === 'https://store.epicgames.com/p/phantom-blade-zero-e78a35') return url.href;

@@ -1767,5 +1767,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-29",
     "section": "Actualités tech"
+  },
+  "/news/iron-man-trailer-direct-20-janvier-30-decembre": {
+    "title": "IRON MAN S’ENVOLE EN 2027. — Let’s Play",
+    "description": "EA et Motive Studio ont dévoilé début décembre le premier trailer de Marvel’s Iron Man, jeu d’aventure solo prévu en 2027 sur PlayStation 5, Xbox Series X|S et PC, avec une présentation de gameplay promise le 20 janvier 2027.",
+    "image": "https://i.ytimg.com/vi/qb2ngsLuFd8/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-30",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/kpl-spring-2027-30-decembre": {
+    "title": "KPL 2027 S’OUVRE AUJOURD’HUI. — Let’s Play",
+    "description": "La King Pro League Spring 2027, le championnat chinois d’Honor of Kings, débute ce 30 décembre avec dix-huit équipes et une dotation de 12 millions de yuans, prévue jusqu’au 3 avril 2027.",
+    "image": "https://liquipedia.net/commons/images/f/f0/KPL_2024_allmode.png",
+    "type": "article",
+    "published": "2026-12-30",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/lodyssee-trailer-retour-imax-28-decembre": {
+    "title": "L’ODYSSÉE REVIENT EN IMAX. — Let’s Play",
+    "description": "Universal et IMAX ont mis en ligne le 28 décembre un nouveau trailer de The Odyssey de Christopher Nolan, projeté avant les séances IMAX de Dune : Part Three pour annoncer le retour du film sur grand écran.",
+    "image": "https://i.ytimg.com/vi/f_bKjZeJBBI/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-30",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/lg-gram-pro-ces-2027-29-decembre": {
+    "title": "GRAM PRO 2027 DÉBARQUE AU CES. — Let’s Play",
+    "description": "LG présentera sa gamme 2027 de portables gram Pro au CES 2027, menée par un modèle 17 pouces Aerominum avec graphique RTX présenté comme le portable 17 pouces Aerominum le plus léger au monde équipé d’une carte graphique dédiée.",
+    "image": "https://mmx.prnewswire.com/media/MS2058966/20261228211053EST_image_2.jpg",
+    "type": "article",
+    "published": "2026-12-30",
+    "section": "Actualités tech"
   }
 };

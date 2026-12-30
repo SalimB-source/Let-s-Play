@@ -219,6 +219,11 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actu gaming du 30.12.2026 : la seule clé sans préfixe de
+                l'édition du jour reçoit sa route explicite. Les actus esports,
+                cinéma et tech sont servies par /news/esports/:slug,
+                /news/cinema/:slug et /news/tech/:slug. */}
+            <Route path="/news/iron-man-trailer-direct-20-janvier-30-decembre" element={<CurrentNews slug="iron-man-trailer-direct-20-janvier-30-decembre" />} />
             {/* Actu gaming du 29.12.2026 : la seule clé sans préfixe de
                 l'édition du jour reçoit sa route explicite. Les actus esports,
                 cinéma et tech sont servies par /news/esports/:slug,

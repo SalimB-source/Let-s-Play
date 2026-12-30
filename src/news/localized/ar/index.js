@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/iron-man-trailer-direct-20-janvier-30-decembre": {
+    "title": "IRON MAN",
+    "accent": "ينطلق في 2027.",
+    "dek": "كشفت EA وMotive Studio في مطلع ديسمبر عن أول مقطورة للعبة Marvel’s Iron Man، لعبة مغامرات فردية مقررة في 2027 على PlayStation 5 وXbox Series X|S وPC، مع عرض للعب موعود في 20 يناير 2027.",
+    "imageAlt": "الصورة المصغرة الرسمية من أول مقطورة للعبة Marvel’s Iron Man، منشورة من Marvel Entertainment.",
+    "category": "ألعاب · MARVEL GAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/kpl-spring-2027-30-decembre": {
+    "title": "KPL 2027",
+    "accent": "يفتتح اليوم.",
+    "dek": "تنطلق بطولة King Pro League Spring 2027، البطولة الصينية للعبة Honor of Kings، اليوم 30 ديسمبر بثمانية عشر فريقًا وجوائز قدرها 12 مليون يوان، على أن تستمر حتى 3 أبريل 2027.",
+    "imageAlt": "الشعار الرسمي لبطولة King Pro League، البطولة الصينية للعبة Honor of Kings.",
+    "category": "رياضات إلكترونية · HONOR OF KINGS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/lodyssee-trailer-retour-imax-28-decembre": {
+    "title": "L’ODYSSÉE",
+    "accent": "يعود إلى IMAX.",
+    "dek": "نشرت Universal وIMAX في 28 ديسمبر مقطورة جديدة لفيلم Christopher Nolan‏ The Odyssey، تُعرض قبل عروض IMAX لفيلم Dune: Part Three للإعلان عن عودة الفيلم إلى الشاشة الكبيرة.",
+    "imageAlt": "الصورة المصغرة الرسمية من المقطورة الجديدة لفيلم The Odyssey من إخراج Christopher Nolan، منشورة من Universal Pictures.",
+    "category": "سينما · UNIVERSAL",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/lg-gram-pro-ces-2027-29-decembre": {
+    "title": "GRAM PRO 2027",
+    "accent": "يصل إلى CES.",
+    "dek": "ستقدّم LG تشكيلة حواسيب gram Pro لعام 2027 في معرض CES 2027، في مقدمتها طراز Aerominum بشاشة 17 بوصة مع رسوميات RTX، يُقدَّم على أنه أخف حاسوب محمول Aerominum بشاشة 17 بوصة في العالم مزوّد ببطاقة رسوميات مخصصة.",
+    "imageAlt": "الصورة الصحفية الرسمية لتشكيلة LG gram Pro لعام 2027 المقدَّمة في معرض CES 2027.",
+    "category": "تقنية · LG",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
     "title": "ELDER SCROLLS",
     "accent": "في 32 عامًا.",

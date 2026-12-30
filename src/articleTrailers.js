@@ -119,6 +119,45 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 30 décembre 2026 -----------------------------------------
+  // Deux vidéos officielles contrôlées le 30.12.2026 (oEmbed) : Marvel
+  // Entertainment pour Marvel's Iron Man et Universal Pictures pour
+  // The Odyssey. Aucune vidéo de la chaîne officielle de la KPL ni de LG
+  // n'a pu être identifiée pour cette édition : notes internes seulement.
+  "iron-man-trailer-direct-20-janvier-30-decembre": {
+    label: "MARVEL’S IRON MAN · TRAILER",
+    meta: "MARVEL ENTERTAINMENT · MOTIVE STUDIO",
+    credit: "Trailer officiel publié par Marvel Entertainment le 3 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "qb2ngsLuFd8", kind: "trailer",
+      title: "Marvel’s Iron Man | Official Reveal Trailer",
+      channel: "Marvel Entertainment",
+      note: "Premier trailer officiel du jeu de Motive Studio et EA, prévu en 2027 sur PS5, Xbox Series X|S et PC. Iron Man Direct annoncé le 20 janvier 2027.",
+      verified: "30.12.2026",
+    }],
+  },
+  "esports/kpl-spring-2027-30-decembre": {
+    label: "KPL · SPRING 2027", meta: "KING PRO LEAGUE · HONOR OF KINGS",
+    pending: "Note interne : aucune vidéo officielle de la King Pro League Spring 2027 n’a pu être identifiée sur une chaîne officielle contrôlée (oEmbed) pour cette édition ; seuls les diffuseurs officiels de la ligue sont cités dans l’article.",
+    credit: "Logo officiel de la King Pro League.",
+  },
+  "cinema/lodyssee-trailer-retour-imax-28-decembre": {
+    label: "THE ODYSSEY · TRAILER",
+    meta: "UNIVERSAL PICTURES · IMAX",
+    credit: "Trailer officiel publié par Universal Pictures le 28 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "f_bKjZeJBBI", kind: "trailer",
+      title: "The Odyssey | Official New Trailer",
+      channel: "Universal Pictures",
+      note: "Nouveau trailer officiel du film de Christopher Nolan, publié le 28 décembre 2026 en vue d’un retour en salles IMAX. Le film est entièrement tourné en IMAX.",
+      verified: "30.12.2026",
+    }],
+  },
+  "tech/lg-gram-pro-ces-2027-29-decembre": {
+    label: "LG GRAM PRO · CES 2027", meta: "LG ELECTRONICS · CES 2027",
+    pending: "Note interne : le communiqué officiel de LG du 29 décembre 2026 n’intègre aucune vidéo YouTube identifiable ; aucune vidéo de la chaîne officielle de LG n’a pu être contrôlée pour cette édition.",
+    credit: "Visuel officiel de presse de LG Electronics.",
+  },
   // ---- Édition du 29 décembre 2026 -----------------------------------------
   // Notes internes (jamais affichées). Xbox Wire, Moonton et la fiche de Nothing
   // n'intègrent aucune vidéo YouTube identifiable ; le teaser de RuriDragon

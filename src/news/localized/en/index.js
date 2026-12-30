@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/iron-man-trailer-direct-20-janvier-30-decembre": {
+    "title": "IRON MAN",
+    "accent": "TAKES OFF IN 2027.",
+    "dek": "EA and Motive Studio unveiled the first trailer for Marvel’s Iron Man in early December, a solo adventure game planned for 2027 on PlayStation 5, Xbox Series X|S and PC, with a gameplay presentation promised for 20 January 2027.",
+    "imageAlt": "Official thumbnail from the first Marvel’s Iron Man trailer, published by Marvel Entertainment.",
+    "category": "GAMING · MARVEL GAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/kpl-spring-2027-30-decembre": {
+    "title": "KPL 2027",
+    "accent": "OPENS TODAY.",
+    "dek": "The King Pro League Spring 2027, China’s Honor of Kings championship, starts today, 30 December, with eighteen teams and a 12-million-yuan prize pool, running until 3 April 2027.",
+    "imageAlt": "Official King Pro League logo, the Chinese championship of Honor of Kings.",
+    "category": "ESPORTS · HONOR OF KINGS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/lodyssee-trailer-retour-imax-28-decembre": {
+    "title": "THE ODYSSEY",
+    "accent": "RETURNS TO IMAX.",
+    "dek": "Universal and IMAX put a new trailer for Christopher Nolan’s The Odyssey online on 28 December, shown before IMAX screenings of Dune: Part Three to announce the film’s return to the big screen.",
+    "imageAlt": "Official thumbnail from the new trailer for Christopher Nolan’s The Odyssey, published by Universal Pictures.",
+    "category": "CINEMA · UNIVERSAL",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/lg-gram-pro-ces-2027-29-decembre": {
+    "title": "GRAM PRO 2027",
+    "accent": "LANDS AT CES.",
+    "dek": "LG will present its 2027 gram Pro laptop range at CES 2027, led by a 17-inch Aerominum model with RTX graphics billed as the world’s lightest 17-inch Aerominum laptop with a dedicated graphics card.",
+    "imageAlt": "Official press visual of the LG gram Pro 2027 range presented at CES 2027.",
+    "category": "TECH · LG",
+    "readTime": "3 MIN READ"
+  },
   "/news/elder-scrolls-heritage-innovation-xbox-wire-28-decembre": {
     "title": "ELDER SCROLLS",
     "accent": "IN 32 YEARS.",

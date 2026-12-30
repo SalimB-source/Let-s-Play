@@ -15,7 +15,7 @@ import '../home-live.css';
 import ScrollAutoplayVideo from '../components/ScrollAutoplayVideo';
 import { Arrow } from '../components/Arrow';
 import { AwaitedBand, clockOffset } from '../components/ReleasesCalendar';
-import { dailyNewsListing, editionDate } from '../news/daily/2026-12-29';
+import { dailyNewsListing, editionDate } from '../news/daily/2026-12-30';
 import { HERO_SLIDE_MS, heroFallbackImage, heroSlides } from '../theme/homeHero';
 
 // Le seul morceau de l'accueil qui a besoin du catalogue des quizz (226 ko) :
@@ -64,7 +64,7 @@ const djezzyEpisode = {
 const newsImageUrl = (image) => /^https?:\/\//i.test(image) ? image : `${base}${image}`;
 
 // La une ouvre sur le premier sujet gaming de l’édition du jour (le
-// 29.12.2026 : Xbox Wire retrace l’histoire de The Elder Scrolls).
+// 30.12.2026 : Marvel’s Iron Man prend son envol en 2027).
 const featuredStory = dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/') && !story.to.startsWith('/news/esports/'));
 
 // Les autres sujets de l’édition, en cartes sous la une.
