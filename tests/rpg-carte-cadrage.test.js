@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { artLargeEcrite } from '../src/games/rpgCardArtEcrite.js';
 import { cadresSablier } from '../src/games/rpgCadreSablier.js';
-import { RPG_DUEL_CARDS, carteEstArme } from '../src/games/rpgCards.js';
+import { RPG_DUEL_CARDS, carteEstArme, cardArtId } from '../src/games/rpgCards.js';
 import { RPG_TOUR_SAUVAGE_CREATURES } from '../src/games/rpgToursMondeSauvage.js';
 
 const racine = new URL('../', import.meta.url);
@@ -83,9 +83,9 @@ test('la main, le plateau et les petites vignettes restent en 4:5 ; toute carte 
 });
 
 
-test('la fenêtre écrite commune fait 428 × 241 sans toucher les bandeaux', () => {
+test('la fenêtre écrite commune fait 428 × 321 (4:3) sans toucher les bandeaux', () => {
   const source = lire('src/games/rpgCadreSablier.js');
-  const fenetre = 'M36 34H464V181C464 229 426 255 338 275H162C74 255 36 229 36 181Z';
+  const fenetre = 'M36 34H464V235C464 293 426 320 338 339H162C74 320 36 293 36 235Z';
   assert.equal((source.match(new RegExp(fenetre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length, 1);
   assert.match(source, /const CARTE = \{[\s\S]*?haute: CHAMBRE_HAUTE/);
   assert.match(source, /const CARTE_HAUTE = \{[\s\S]*?haute: CHAMBRE_HAUTE/);
@@ -93,18 +93,20 @@ test('la fenêtre écrite commune fait 428 × 241 sans toucher les bandeaux', ()
   assert.match(source, /bandeau: 'M4 362 30 348H470L496 362V402L470 416H30L4 402Z'/);
 });
 
-test('la fenêtre de face écrite fait 88 × 50 cqw et les masques restent alignés', () => {
+test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent alignés', () => {
   const css = lire('src/games/rpg-carte-moderne.css');
   assert.match(css, /padding: 5% 6% 70%;/);
-  assert.match(css, /padding-bottom: 78\.3%;/);
-  assert.match(css, /linear-gradient\(#000 40\.2%, transparent 0\)/);
-  assert.match(css, /linear-gradient\(#000 37\.7%, transparent 0\)/);
+  assert.match(css, /padding-bottom: 58\.5%;/);
+  assert.match(css, /linear-gradient\(#000 48\.3%, transparent 0\)/);
+  assert.match(css, /linear-gradient\(#000 48\.3%, transparent 0\)/);
 });
 
 
-test('les prolongements 16:9 ne remplacent jamais une illustration choisie sans variante', () => {
-  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/landscape/susanoo.jpg?v=landscape-v1');
-  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/landscape/tarek-niveau-2.jpg?v=landscape-v1');
+test('les faces écrites utilisent des dérivés 4:3 sans modifier les sources portrait', () => {
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v1');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v1');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
-  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/landscape/sentinelle-des-sables.jpg?v=landscape-v1');
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v1');
+  assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
+  assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-4-3/${cardArtId(carte)}.jpg`, racine))), true);
 });
