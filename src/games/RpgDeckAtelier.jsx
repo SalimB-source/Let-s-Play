@@ -2,6 +2,8 @@ import { familleCarteAtelier, normaliserRechercheAtelier } from './rpgAtelierLec
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 import RpgElementCarte from './RpgElementCarte.jsx';
+import { cardArt } from './rpgCardArt.js';
+import { cardArtEcrite } from './rpgCardArtEcrite.js';
 /**
  * L'atelier de création et d'édition de deck — `src/games/RpgDeckAtelier.jsx`
  * ----------------------------------------------------------------------------
@@ -559,7 +561,7 @@ export function RpgDeckAtelier({
         <span className={`rpg-atelier__carte-art rpg-card-catalogue__art ${cardFrameClass(carte)} ${cardMotifClass(carte)} ${classeBouclier(carte)}`}>
           {renderCatalogueFace
             ? renderCatalogueFace(carte, { exemplaires: limite, verrouillee: !possedee })
-            : <><img src={artUrl?.(carte.id)} alt={`Illustration de ${carte.name}`} loading="lazy" /><RpgCadreCarte carte={carte} /><Cout carte={carte} /><RpgElementCarte carte={carte} /></>}
+            : <><img className="rpg-art-ecrit" src={cardArtEcrite(carte, artUrl?.(carte.id) ?? cardArt(carte.id))} alt={`Illustration de ${carte.name}`} loading="lazy" /><RpgCadreCarte carte={carte} /><Cout carte={carte} /><RpgElementCarte carte={carte} /></>}
           <button
             type="button"
             className="rpg-atelier__carte-ouvrir rpg-card-catalogue__ouvrir"

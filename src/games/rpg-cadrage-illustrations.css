@@ -1,15 +1,15 @@
 /* ── Le cadrage des illustrations ──────────────────────────────────────────
-   Une carte écrite ne montre qu'une moitié de sa peinture, en hauteur.
+   Une carte écrite ne montre environ 44 % de sa peinture, en hauteur.
    `--cadrage` dit où commence cette moitié, en centièmes de la hauteur de
    l'image, pour que le visage ou le sujet tombe au milieu de la fenêtre.
-   Sans entrée, la fenêtre part du haut ; une valeur négative descend une tête
+   Sans entrée, la fenêtre part à 4 % de la peinture ; une valeur négative descend une tête
    peinte au ras du bord, de 2 au plus, l'épaisseur que le cadre recouvre.
    La clé est le fichier de la peinture : une illustration alternative a donc
    son propre cadrage, partout. */
 :where(
   img[src*='/cards/tarek-niveau-2.'],
   img[src*='/cards/sentinelle-des-sables.']
-) { --cadrage: -2; }
+) { --cadrage: 8; }
 :where(
   img[src*='/cards/alt/cavalier-des-deux-sabres.'],
   img[src*='/cards/alt/faussoyeur-des-dunes.'],
@@ -55,7 +55,7 @@
   img[src*='/cards/serpent-des-citernes.'],
   img[src*='/cards/tiziri-du-djurdjura.'],
   img[src*='/cards/veilleur-du-dernier-crepuscule.']
-) { --cadrage: 2; }
+) { --cadrage: 6; }
 :where(
   img[src*='/cards/alt/armure-de-cendres.'],
   img[src*='/cards/alt/avant-souls-berserk-des-trois-hivers-furie.'],
@@ -129,7 +129,7 @@
   img[src*='/cards/tarek-niveau-1.'],
   img[src*='/cards/veilleuse-des-citernes.'],
   img[src*='/cards/vigie-des-glaces.']
-) { --cadrage: 4; }
+) { --cadrage: 8; }
 :where(
   img[src*='/cards/aksil-le-rempart-des-ergs-niveau-3.'],
   img[src*='/cards/alt/cavalier-amazigh-du-desert.'],
@@ -162,7 +162,7 @@
   img[src*='/cards/teryel-aux-sept-cornes.'],
   img[src*='/cards/traqueuse-du-givre-silencieux.'],
   img[src*='/cards/valkyrie-au-corbeau.']
-) { --cadrage: 6; }
+) { --cadrage: 10; }
 :where(
   img[src*='/cards/alt/avant-souls-maitre-du-marteau.'],
   img[src*='/cards/alt/avant-tavern-maitre-du-marteau.'],
@@ -220,7 +220,7 @@
   img[src*='/cards/valkyrie-des-neuf-nuits-furie.'],
   img[src*='/cards/veilleuse-au-corbeau-noir.'],
   img[src*='/cards/volva-soigneuse.']
-) { --cadrage: 8; }
+) { --cadrage: 12; }
 :where(
   img[src*='/cards/aksil-le-rempart-des-ergs-niveau-2.'],
   img[src*='/cards/alt/avant-furie-souls-valkyrie-des-neuf-nuits.'],
@@ -291,7 +291,7 @@
   img[src*='/cards/veuve-des-urnes.'],
   img[src*='/cards/voileuse-des-abysses.'],
   img[src*='/cards/volva-soigneuse-furie.']
-) { --cadrage: 10; }
+) { --cadrage: 14; }
 :where(
   img[src*='/cards/aksil-le-rempart-des-ergs.'],
   img[src*='/cards/alt/anqa-des-braises.'],
@@ -322,7 +322,7 @@
   img[src*='/cards/seigneur-des-machoires.'],
   img[src*='/cards/tengu-du-mont-ardent.'],
   img[src*='/cards/viking-des-neiges.']
-) { --cadrage: 12; }
+) { --cadrage: 16; }
 :where(
   img[src*='/cards/alt/boualem.'],
   img[src*='/cards/alt/lance-de-givre.'],
@@ -336,7 +336,7 @@
   img[src*='/cards/tojiro-le-pourfendeur.'],
   img[src*='/cards/trait-de-braise.'],
   img[src*='/cards/veille-des-braises.']
-) { --cadrage: 14; }
+) { --cadrage: 18; }
 :where(
   img[src*='/cards/alt/bakunawa.'],
   img[src*='/cards/alt/brisure-de-verre.'],
@@ -381,7 +381,7 @@
   img[src*='/cards/ureus-du-seuil.'],
   img[src*='/cards/valkyrie-des-glaces.'],
   img[src*='/cards/vipere-de-verre.']
-) { --cadrage: 16; }
+) { --cadrage: 20; }
 :where(
   img[src*='/cards/alt/avant-souls-valkyrie-au-corbeau-furie.'],
   img[src*='/cards/alt/frappe-iaijutsu.'],
@@ -396,7 +396,7 @@
   img[src*='/cards/pourfendeur-des-djinns.'],
   img[src*='/cards/scalde-des-runes.'],
   img[src*='/cards/valkyrie-au-corbeau-furie.']
-) { --cadrage: 18; }
+) { --cadrage: 22; }
 :where(
   img[src*='/cards/alt/amayas-du-hoggar.'],
   img[src*='/cards/alt/eau-de-la-source.'],
@@ -447,7 +447,7 @@
   img[src*='/cards/tempete-de-foudre-et-de-givre.'],
   img[src*='/cards/tombeau-des-soleils.'],
   img[src*='/cards/tombeau-des-soleils-2.']
-) { --cadrage: 20; }
+) { --cadrage: 24; }
 :where(
   img[src*='/cards/alt/avant-iaijutsu-v2-frappe-iaijutsu.'],
   img[src*='/cards/alt/braisier-du-souk.'],
@@ -475,7 +475,7 @@
   img[src*='/cards/porteur-de-la-plume.'],
   img[src*='/cards/sonneur-fele.'],
   img[src*='/cards/susanoo.']
-) { --cadrage: 22; }
+) { --cadrage: 26; }
 :where(
   img[src*='/cards/abysses-des-sirens.'],
   img[src*='/cards/alt/avant-brouillard-grand-voile-blanc.'],
@@ -518,14 +518,14 @@
   img[src*='/cards/veilleur-des-cendres.'],
   img[src*='/cards/verglas.'],
   img[src*='/cards/vieille-tortue-des-salines.']
-) { --cadrage: 24; }
+) { --cadrage: 28; }
 :where(
   img[src*='/cards/alt/maree-contraire.'],
   img[src*='/cards/alt/mur-de-boucliers.'],
   img[src*='/cards/chercheuse-des-armes-ensevelies.'],
   img[src*='/cards/l-oublie.'],
   img[src*='/cards/ninja-samourai-des-toits.']
-) { --cadrage: 26; }
+) { --cadrage: 30; }
 :where(
   img[src*='/cards/aiguille-du-sabbat.'],
   img[src*='/cards/alt/chacal-du-seuil.'],
@@ -543,7 +543,7 @@
   img[src*='/cards/poigne-de-givre.'],
   img[src*='/cards/recrue-de-la-lune-noire.'],
   img[src*='/cards/samourai-du-daimyo.']
-) { --cadrage: 28; }
+) { --cadrage: 32; }
 :where(
   img[src*='/cards/alt/avant-souls-loup-des-neiges-furie.'],
   img[src*='/cards/alt/galion-de-la-flotte.'],
@@ -568,17 +568,17 @@
   img[src*='/cards/source-de-bimini-1.'],
   img[src*='/cards/traqueur-des-dunes-muettes.'],
   img[src*='/cards/voile-de-la-lune-noire.']
-) { --cadrage: 30; }
+) { --cadrage: 34; }
 :where(
   img[src*='/cards/alt/amani-des-ksour.'],
   img[src*='/cards/alt/festin-des-vaillants.'],
   img[src*='/cards/alt/vipere-de-verre.'],
   img[src*='/cards/samourai-du-torii.']
-) { --cadrage: 32; }
+) { --cadrage: 36; }
 :where(
   img[src*='/cards/noye-du-puits.'],
   img[src*='/cards/tribut-des-cryptes.']
-) { --cadrage: 34; }
+) { --cadrage: 38; }
 :where(
   img[src*='/cards/abysses-des-sirens-1.'],
   img[src*='/cards/abysses-des-sirens-2.'],
@@ -595,12 +595,12 @@
   img[src*='/cards/scorpion-du-seuil.'],
   img[src*='/cards/source-de-bimini.'],
   img[src*='/cards/tempete-de-sable.']
-) { --cadrage: 36; }
+) { --cadrage: 40; }
 :where(
   img[src*='/cards/alt/vent-rouge.'],
   img[src*='/cards/chacal-du-seuil.'],
   img[src*='/cards/effacement-des-faibles.']
-) { --cadrage: 38; }
+) { --cadrage: 42; }
 :where(
   img[src*='/cards/echoppe-des-dinars.'],
   img[src*='/cards/grand-voile-blanc.'],
@@ -608,33 +608,33 @@
   img[src*='/cards/le-tresor-de-lima-0.'],
   img[src*='/cards/maree-contraire.'],
   img[src*='/cards/vent-rouge.']
-) { --cadrage: 40; }
+) { --cadrage: 44; }
 :where(
   img[src*='/cards/alt/defi-du-jarl.'],
   img[src*='/cards/alt/javelot-du-beffroi.'],
   img[src*='/cards/scarabee-des-sceaux.']
-) { --cadrage: 42; }
+) { --cadrage: 46; }
 :where(
   img[src*='/cards/veilleur-du-couchant.']
-) { --cadrage: 44; }
+) { --cadrage: 48; }
 :where(
   img[src*='/cards/festin-des-vaillants.']
-) { --cadrage: 46; }
+) { --cadrage: 50; }
 :where(
   img[src*='/cards/alt/le-grand-debarquement.'],
   img[src*='/cards/alt/rempart-de-dunes.'],
   img[src*='/cards/charognard-du-puits.']
-) { --cadrage: 48; }
+) { --cadrage: 52; }
 
 /* Monde sauvage : peintures neuves recadrées sur le visage ou la tête du sujet.
    Le nombre indique où commence la fenêtre utile ; les aperçus 3:4 gardent ainsi
    les yeux dans l'image au lieu de couper les portraits placés bas dans la scène. */
 :where(
   img[src*='/cards/compsognathe-de-la-canopee.']
-) { --cadrage: 0; }
+) { --cadrage: 4; }
 :where(
   img[src*='/cards/sauropode-des-fougeres.']
-) { --cadrage: 2; }
+) { --cadrage: 6; }
 :where(
   img[src*='/cards/faon-des-mousses.'],
   img[src*='/cards/herboriste-des-marais.'],
@@ -648,7 +648,7 @@
   img[src*='/cards/brachiosaure-des-mares.'],
   img[src*='/cards/sauropode-des-arbres.'],
   img[src*='/cards/titanosaure-de-la-canopee.']
-) { --cadrage: 4; }
+) { --cadrage: 8; }
 :where(
   img[src*='/cards/garde-des-fougeres.'],
   img[src*='/cards/sentinelle-du-chene.'],
@@ -661,7 +661,7 @@
   img[src*='/cards/matriarche-des-crocs.'],
   img[src*='/cards/jeune-triceratops-des-dunes.'],
   img[src*='/cards/camptosaure-du-couvert.']
-) { --cadrage: 6; }
+) { --cadrage: 10; }
 :where(
   img[src*='/cards/chouette-de-la-canopee.'],
   img[src*='/cards/parasaurolophe-des-marais.'],
@@ -669,7 +669,7 @@
   img[src*='/cards/carnotaure-des-racines.'],
   img[src*='/cards/ankylosaure-aux-plaques-d-ambre.'],
   img[src*='/cards/triceratops-du-dernier-rempart.']
-) { --cadrage: 8; }
+) { --cadrage: 12; }
 :where(
   img[src*='/cards/archere-des-cimes.'],
   img[src*='/cards/veilleur-des-lianes.'],
@@ -680,22 +680,22 @@
   img[src*='/cards/stegosaure-des-marais.'],
   img[src*='/cards/pachycephalosaure-des-lianes.'],
   img[src*='/cards/stegosaure-cuirasse.']
-) { --cadrage: 10; }
+) { --cadrage: 14; }
 :where(
   img[src*='/cards/roi-des-colosses-forestiers.']
-) { --cadrage: 12; }
+) { --cadrage: 16; }
 :where(
   img[src*='/cards/eclaireur-des-racines.'],
   img[src*='/cards/allosaure-des-racines.']
-) { --cadrage: 14; }
+) { --cadrage: 18; }
 :where(
   img[src*='/cards/ancien-des-frondaisons.'],
   img[src*='/cards/raptor-des-epines.']
-) { --cadrage: 16; }
+) { --cadrage: 20; }
 :where(
   img[src*='/cards/triceratops-du-sous-bois.'],
   img[src*='/cards/diplodocus-des-fougeres.']
-) { --cadrage: 18; }
+) { --cadrage: 22; }
 :where(
   img[src*='/cards/ankylosaure-des-roseaux.']
-) { --cadrage: 20; }
+) { --cadrage: 24; }

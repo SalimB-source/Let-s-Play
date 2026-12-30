@@ -549,6 +549,7 @@ import {
 // La ligne de type conserve sa teinte et son texte, sans sceau sur la carte.
 import { classeLigneFamille, SortSceau } from './rpgSortSignature.jsx';
 import { cardArt, cardArtEntite, cardArtFurie, cardArtSurTable } from './rpgCardArt.js';
+import { cardArtEcrite } from './rpgCardArtEcrite.js';
 import {
   ALTERNATIVES_DE_BOUTIQUE,
   ALTERNATIVES_DE_L_ECHELLE,
@@ -1293,7 +1294,7 @@ const CAPACITES_CATALOGUE = capacitesDuCatalogue(RPG_DUEL_CARDS);
 function CatalogueCardFace({ carte, exemplaires, verrouillee }) {
   return (
     <>
-      <img src={cardArt(carte)} alt={`Illustration de ${carte.name}`} loading="lazy" />
+      <img className="rpg-art-ecrit" src={cardArtEcrite(carte, cardArt(carte))} alt={`Illustration de ${carte.name}`} loading="lazy" />
       <RpgCadreCarte carte={carte} />
 
       <ManaCost carte={carte} showElement={false} />
@@ -4176,6 +4177,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   // L'Abordage se lit dans les détails : la créature captive est montrée en
   // vignette, comme une arme portée, sans doubler la face principale.
   // Une carte posée reprend son état ; toutes les faces restent rectangulaires.
+  const illustrationEcrite = estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)));
   const face = (
     <div className={`rpg-hover-card-preview__empile${entite && armesEquipees.length > 0 ? ' has-arme' : ''}`}>
     <div
@@ -4185,7 +4187,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       data-furie-declenchee={estEnFurie ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
+      <img className="rpg-art-ecrit" src={cardArtEcrite(carte, illustrationEcrite, { furie: estEnFurie })} alt="" loading={faceSeulement ? 'lazy' : undefined} />
       <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} chrome={!faceSeulement} afficherType={!estCreature || faceSeulement} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
@@ -4195,7 +4197,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {entite && carte?.malediction && <AuraOndes variante="malediction" phase={phaseAura(entite)} />}
       {entite && estDefenseur(entite) && <AuraOndes variante="garde" phase={phaseAura(entite)} />}
       {entite?.envol && <span className="rpg-card__envol" aria-hidden="true"><span className="rpg-card__envol-souffle" /></span>}
-      {entite?.infiltration && <RpgInfiltrationGlitch src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} />}
+      {entite?.infiltration && <RpgInfiltrationGlitch src={cardArtEcrite(carte, illustrationEcrite, { furie: estEnFurie })} />}
       {entite?.blessee && <span className="rpg-card__blood" aria-hidden="true" />}
       {entite && <RpgAfflictionsVisuelles entite={entite} />}
       {entite?.gelToursRestants > 0 && <span className="rpg-card__frost" aria-hidden="true">
@@ -4229,7 +4231,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           <span data-armure={entite?.armure ?? undefined} className={`rpg-card__pt${entite?.blessee ? ' is-wounded' : ''} ${entite ? classeVariationStatCreature(defenseAffichee, carte.def) : ''}`}><CardStatIcon type="defense" /><span className="rpg-stat-value">{defenseAffichee}</span></span>
         </footer>
       )}
-      {carte.kind === 'site' && <RpgPvSite carte={carte} entite={entite} />}
+      {carte.kind === 'site' && entite && <RpgPvSite carte={carte} entite={entite} />}
       {carteEstArme(carte) && (
         <span className="rpg-card__foot" aria-hidden="true">
           <span className="rpg-card__stat--atk"><CardStatIcon type="attack" /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.atk)}</span></span>
