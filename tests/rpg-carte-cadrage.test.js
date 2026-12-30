@@ -108,6 +108,7 @@ test('les faces écrites utilisent des dérivés 4:3 sans modifier les sources p
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v2');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
   assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v2');
+  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-4-3/profanatrice-des-sanctuaires.jpg?v=faces-4-3-v2');
   assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
   assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-4-3/${cardArtId(carte)}.jpg`, racine))), true);
 });
