@@ -8,7 +8,7 @@ export const CIBLE_SORCIER = 'sorcier';
 const autre = (cote) => (cote === 'joueur' ? 'sorcier' : 'joueur');
 
 const NOMS_ETATS = {
-  gel: 'Gel', poison: 'Poison', brulure: 'Brûlure', etourdissement: 'Étourdie', silence: 'Silence',
+  gel: 'Gel', poison: 'Poison', degradation: 'Dégradation', brulure: 'Brûlure', etourdissement: 'Étourdie', silence: 'Silence',
   'entrave-attaque': 'Attaque entravée', 'entrave-blocage': 'Blocage entravé',
 };
 const etatsDe = (entite) => [entite.gelToursRestants > 0 && 'gel', ...rpgAfflictionsVisuelles(entite)].filter(Boolean);

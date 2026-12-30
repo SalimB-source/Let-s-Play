@@ -30,6 +30,7 @@ const EXPLICATIONS = {
   butin: () => 'chaque coup porté au gardien vous rapporte 1 or.',
   overkill: () => 'les dégâts en trop sur une créature touchent aussi le gardien.',
   fauchage: () => 'blesse aussi les créatures voisines de sa cible, pour la moitié des dégâts.',
+  degradation: () => 'la créature blessée subit -1/-1 au début de chacun de ses deux prochains tours.',
   poison: () => 'la créature blessée perd 1 PV au début de ses deux prochains tours.',
   natureSauvage: () => 'chaque créature qu’elle tue lui donne définitivement +1/+1, même si son poison l’achève.',
   malediction: (n) => `toutes les créatures adverses perdent ${n} d’attaque.`,

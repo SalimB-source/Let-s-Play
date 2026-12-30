@@ -7,6 +7,7 @@ export function instantaneEffetsNefastes(duel) {
     gel: e.gelToursRestants ?? 0,
     etourdissement: e.etourdissementToursRestants ?? 0,
     poison: e.poison?.toursRestants ?? 0,
+    degradation: e.degradation?.toursRestants ?? 0,
     brulure: Boolean(e.brulure),
     attaqueInterdite: e.empecheAttaqueToursRestants ?? 0,
     blocageInterdit: e.empecheBlocageToursRestants ?? 0,
@@ -30,7 +31,7 @@ export function ciblesEffetsNefastes(avant, apres, blessures = [], animations = 
     const malusStats = actuel.atk < precedent.atk
       || (actuel.pvMax < precedent.pvMax)
       || (actuel.def < precedent.def && actuel.pv >= precedent.pv);
-    if (malusStats || actuel.etourdissement > precedent.etourdissement || actuel.gel > precedent.gel || actuel.poison > precedent.poison
+    if (malusStats || actuel.etourdissement > precedent.etourdissement || actuel.gel > precedent.gel || actuel.poison > precedent.poison || actuel.degradation > precedent.degradation
       || (actuel.brulure && !precedent.brulure)
       || actuel.attaqueInterdite > precedent.attaqueInterdite
       || actuel.blocageInterdit > precedent.blocageInterdit) ids.add(id);

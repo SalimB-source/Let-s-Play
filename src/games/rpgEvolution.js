@@ -41,7 +41,7 @@ export function rpgCarteEvolution(carte, entite) {
     'combat', 'abordage', 'abordageDynamique', 'butin', 'caleComble', 'clairvoyance',
     'contreAttaque', 'coupCritique', 'coupRapide', 'defenseur', 'distance', 'doitBloquer',
     'envol', 'esquive', 'fauchage', 'furtif', 'infiltration', 'insaisissable', 'mur',
-    'nePeutPasAttaquer', 'overkill', 'poison', 'prioriteAttaqueRapide', 'protection',
+    'nePeutPasAttaquer', 'overkill', 'poison', 'degradation', 'prioriteAttaqueRapide', 'protection',
     'protectionSorts', 'protectionSortsContre', 'rapidite', 'retourDeclenche', 'retourDeck',
     'forceAttaqueDebutTourAdverse', 'degatsArcDebutTour', 'epines', 'bouclierInitial',
     'tribut', 'volDeVie', 'ephemere', 'detruireFinDuTour',

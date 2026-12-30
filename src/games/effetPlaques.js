@@ -87,10 +87,10 @@ const CLES_PAR_FAMILLE = Object.freeze({
   ]),
   garde: Object.freeze([
     'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'bouclier-lumiere',
-    'tenacite', 'defenseur', 'blocage', 'aura', 'banniere', 'buff', 'resonance', 'compagnie',
+    'tenacite', 'defenseur', 'blocage', 'aura', 'banniere', 'buff', 'resonance', 'natureSauvage', 'compagnie',
   ]),
   ombre: Object.freeze([
-    'malediction', 'poison', 'poisonActif', 'volDeVie', 'furtif', 'infiltration', 'exil', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'contresort', 'silence',
+    'malediction', 'poison', 'poisonActif', 'degradation', 'degradationActive', 'volDeVie', 'furtif', 'infiltration', 'exil', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'contresort', 'silence',
     'transfert', 'tribut', 'defausse', 'defausse-adverse', 'defaussePaquet', 'mue-mondiale',
     'empeche-blocage', 'empeche-attaque', 'cale',
   ]),
@@ -362,8 +362,9 @@ export function plaqueEffet(cle) {
   const famille = PLAQUE_FAMILLE_EFFET[cleReperee] ?? FAMILLE_PAR_SYMBOLE[symbole] ?? 'garde';
   const { forme, pierre } = PLAQUE_FAMILLES[famille];
   // Le même symbole prend la même pierre sur la fiche, la face et dans le
-  // journal, même lorsqu'on l'appelle par son id de sprite.
-  return { cle: cleReperee, symbole, famille, forme, pierre: PIERRE_SPECIALE_PAR_SYMBOLE[symbole] ?? pierre };
+  // journal, même lorsqu'on l'appelle par son id de sprite. Dégradation
+  // reprend explicitement le dessin de Poison, mais sur une pierre rouge.
+  return { cle: cleReperee, symbole, famille, forme, pierre: ['degradation', 'degradationActive'].includes(cleReperee) ? 'braise' : PIERRE_SPECIALE_PAR_SYMBOLE[symbole] ?? pierre };
 }
 
 /**

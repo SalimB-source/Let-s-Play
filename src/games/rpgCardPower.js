@@ -419,6 +419,7 @@ export function valeurCarte(carte) {
   // Poison : deux pertes de PV si la piqûre touche une créature qui survit ;
   // moins qu'un effet garanti à l'arrivée, mais mieux qu'une simple 1/2.
   if (carte.poison) valeur += 1.2;
+  if (carte.degradation) valeur += 1.6;
   // Tribut (set Ténèbres) : chaque contact avec le sorcier adverse transfère
   // des PV — pesé au même rythme que le Butin, un peu en dessous.
   if (carte.tribut) valeur += 0.9 * carte.tribut;

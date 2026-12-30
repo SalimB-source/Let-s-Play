@@ -10,6 +10,8 @@ export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-fl
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...Object.values(RPG_ASSOCIATIONS_SORTS),
   ...Object.values(RPG_SORTS_SANS_PORTEUR),
+  // Dégradation au contact, auditée avec la résolution commune du combat.
+  'herboriste-des-marais', 'cueilletteuse-de-lichens', 'gardienne-des-marais',
   'faussoyeur-des-dunes',
   ...RPG_PORTEURS_EQUIPEMENTS.map(carte => carte.id),
   'ounes-le-berger-des-ames', 'aksil-le-rempart-des-ergs', 'haldor-elu-des-tempetes', 'le-ninja-de-la-vengeance', 'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',
