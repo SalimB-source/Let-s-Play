@@ -2,10 +2,10 @@
  * normalisées fixent les repères et le trajet sur le fond 4K; la feuille de style
  * recale l’illustration dans son socle sans déplacer ces ancres. */
 
-export const RPG_CARTE_MONDE_SAUVAGE_FICHIER = 'sablier-conquete/carte-monde-sauvage-4k.png';
-export const RPG_CARTE_MONDE_SAUVAGE_REVISION = 'monde-sauvage-4k-v1';
+export const RPG_CARTE_MONDE_SAUVAGE_FICHIER = 'sablier-conquete/carte-monde-sauvage-4k.webp';
+export const RPG_CARTE_MONDE_SAUVAGE_REVISION = 'monde-sauvage-4k-v2';
 export const RPG_CARTE_MONDE_SAUVAGE_LARGEUR = 3840;
-export const RPG_CARTE_MONDE_SAUVAGE_HAUTEUR = 2576;
+export const RPG_CARTE_MONDE_SAUVAGE_HAUTEUR = 2160;
 
 export const RPG_MONDE_SAUVAGE_TOUR_IDS = Object.freeze([
   'tour-de-la-sylve',
