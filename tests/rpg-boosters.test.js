@@ -250,7 +250,7 @@ test('un paquet de doublons n’enrichit jamais son acheteur', () => {
 });
 
 test('le deuxième exemplaire d’une carte possédée se garde sans remboursement', () => {
-  // `samourai-du-torii` : rare non-dotation, deux exemplaires max en deck.
+  // `samourai-du-torii` : rare non-dotation, trois exemplaires max en deck.
   // La graine 13 le fait sortir dans le paquet (déterministe).
   const cible = 'samourai-du-torii';
   const tirage = ouvrirBooster({
@@ -282,7 +282,7 @@ test('l’étiquette d’une carte révélée dit ce qui vient de se passer', ()
   });
   const detail = tirage.tirage.details.find((carte) => carte.id === cible);
   assert.equal(etatDeCarteRevelee(detail), 'exemplaire');
-  assert.equal(TAMPON_CARTE.exemplaire, '2ᵉ exemplaire');
+  assert.equal(TAMPON_CARTE.exemplaire, 'Exemplaire gardé');
 
   // Les autres états, sur les mêmes détails que la cérémonie reçoit.
   assert.equal(etatDeCarteRevelee({ doublon: false, remboursement: 0, exemplaires: 1 }), 'nouvelle');
@@ -302,10 +302,10 @@ test('une nouvelle carte n’est jamais étiquetée comme un doublon', () => {
   }
 });
 
-test('le troisième exemplaire d’une carte complète est remboursé au barème', () => {
+test('le quatrième exemplaire d’une carte complète est remboursé au barème', () => {
   const cible = 'samourai-du-torii';
-  // Le stock déclare déjà deux exemplaires : la carte est complète.
-  const portefeuille = { ...journalier(100000), cartes: [cible], exemplaires: { [cible]: 2 } };
+  // Le stock déclare déjà les trois exemplaires du quota ordinaire.
+  const portefeuille = { ...journalier(100000), cartes: [cible], exemplaires: { [cible]: 3 } };
   const tirage = ouvrirBooster({
     portefeuille,
     rayonId: 'souk',
@@ -316,8 +316,8 @@ test('le troisième exemplaire d’une carte complète est remboursé au barème
   const detail = tirage.tirage.details.find((carte) => carte.id === cible);
   assert.ok(detail);
   assert.equal(detail.doublon, true);
-  assert.equal(detail.remboursement, BAREME_DOUBLON.rare, 'le troisième exemplaire est remboursé au barème rare');
-  assert.equal(detail.exemplaires, 2, 'le stock reste bloqué au quota de deck');
+  assert.equal(detail.remboursement, BAREME_DOUBLON.rare, 'le quatrième exemplaire est remboursé au barème rare');
+  assert.equal(detail.exemplaires, 3, 'le stock reste bloqué au quota de deck');
   assert.equal(tirage.tirage.remboursement, BAREME_DOUBLON.rare);
   assert.equal(tirage.portefeuille.credits, 100000 - 140 + BAREME_DOUBLON.rare);
 });
@@ -355,17 +355,17 @@ test('le coffret vend dix paquets avec la remise, et une mythique assurée', () 
   assert.deepEqual(pauvre.paquets, []);
 });
 
-test('dans un coffret, le doublon d’un paquet précédent se rembourse au barème', () => {
+test('dans un coffret, les copies montent au quota puis la suivante se rembourse', () => {
   // La graine choisie fait tomber cette rare dans deux paquets.
   const cible = 'samourai-du-torii';
-  const depart = { ...journalier(100000), cartes: [cible], exemplaires: { [cible]: 1 } };
+  const depart = { ...journalier(100000), cartes: [cible], exemplaires: { [cible]: 2 } };
   const coffret = ouvrirCoffret({ portefeuille: depart, rayonId: 'souk', collection: [cible], rng: rngSeme(26) });
   assert.equal(coffret.ok, true);
   const details = coffret.paquets.flatMap((paquet) => paquet.details).filter((carte) => carte.id === cible);
   assert.equal(details.length, 2, 'la rare tombe dans deux paquets du coffret');
-  assert.equal(details[0].remboursement, 0, 'le deuxième exemplaire se garde, il complète le playset');
-  assert.equal(details[1].remboursement, BAREME_DOUBLON.rare, 'le troisième exemplaire se rembourse au barème rare');
-  assert.equal(coffret.portefeuille.exemplaires[cible], 2, 'le stock reste bloqué au quota de deck');
+  assert.equal(details[0].remboursement, 0, 'le troisième exemplaire se garde jusqu’au quota');
+  assert.equal(details[1].remboursement, BAREME_DOUBLON.rare, 'le quatrième exemplaire se rembourse au barème rare');
+  assert.equal(coffret.portefeuille.exemplaires[cible], 3, 'le stock reste bloqué au quota de deck');
 });
 
 // ── Le journal des ouvertures ────────────────────────────────────────────────

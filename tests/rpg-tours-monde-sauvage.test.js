@@ -255,7 +255,7 @@ test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool 
   for (const [deckId, deck] of Object.entries(RPG_TOUR_SAUVAGE_DECKS)) {
     const [, setId, pool] = setParPrefixe.find(([prefixe]) => deckId.startsWith(prefixe)) ?? [];
     assert.ok(setId, `${deckId} est rattaché à un pool connu`);
-    assert.equal(deck.length, 20, `${deckId} contient 20 créatures`);
+    assert.equal(deck.length, 30, `${deckId} contient 30 créatures`);
     assert.equal(rpgValiderDeck(deck).ok, false, `${deckId} n’est pas un deck joueur valide`);
 
     const idsPool = new Set(pool.map(({ id }) => id));
@@ -282,8 +282,8 @@ test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool 
 
 test('les decks de la Sylve mêlent soins rares, venin, charge et dégâts de zone', () => {
   const soinsAttendus = {
-    'sylve-eclaireuse': 2,
-    'sylve-gardiennes': 2,
+    'sylve-eclaireuse': 3,
+    'sylve-gardiennes': 3,
     'sylve-ancien': 1,
   };
   for (const [deckId, nombreSoins] of Object.entries(soinsAttendus)) {
@@ -292,7 +292,7 @@ test('les decks de la Sylve mêlent soins rares, venin, charge et dégâts de zo
     const types = [...new Set(arrivees.map(({ arrivee }) => arrivee.type))].sort();
     assert.deepEqual(types, ['combat', 'debuff', 'degats', 'soin'], `${deckId} propose quatre familles d’arrivée`);
     assert.equal(deck.filter((id) => ['soin', 'soin-creatures'].includes(cardById(id).arrivee?.type)).length, nombreSoins,
-      `${deckId} garde seulement ${nombreSoins} soin(s) sur 20 cartes`);
+      `${deckId} garde seulement ${nombreSoins} soin(s) sur 30 cartes`);
   }
 
   assert.deepEqual(cardById('herboriste-des-marais').arrivee, {

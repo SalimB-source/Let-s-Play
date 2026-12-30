@@ -13,7 +13,7 @@ for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES]) {
     const cards = deck.cardIds.map(cardById);
     const weapons = cards.filter(carteEstArme);
     const creatures = cards.filter(c => ['creature', 'hero'].includes(c.kind));
-    assert.equal(cards.length, 20);
+    assert.equal(cards.length, 30);
     assert.ok(cards.every(c => c && cardColors(c).every(color => deck.elements.includes(color))));
     assert.equal(weapons.length, 2, 'exactement deux armes, armes-sort comprises');
     assert.equal(new Set(weapons.map(c => c.id)).size, weapons.length, 'pas de doublon d’équipement');
@@ -30,7 +30,7 @@ test('les renforts de chaque étage restent applicables après les substitutions
   for (const [id, renforts] of Object.entries(RPG_RENFORTS_TOURS)) {
     for (let niveau = 0; niveau <= renforts.length; niveau++) {
       const cards = renforcerDeckHistoire(id, niveau);
-      assert.equal(cards.length, 20);
+      assert.equal(cards.length, 30);
       assert.equal(rpgValiderDeck(cards).ok, true, `${id} / ${niveau}`);
     }
   }

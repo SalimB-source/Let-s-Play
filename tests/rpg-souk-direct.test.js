@@ -26,7 +26,7 @@ const ouvrir = (credits = 1000, horloge = JOUR) => ouvrirEtalDuJour({
   portefeuille: bourse(credits), graine: GRAINE, horloge,
 }).portefeuille;
 const parRarete = (etal, rarete) => etal.cartes.find((id) => cardRarityInfo(cardById(id)).key === rarete
-  && (rarete !== 'rare' || cardCopyLimit(cardById(id)) === 2));
+  && (rarete !== 'rare' || cardCopyLimit(cardById(id)) === 3));
 
 test('les prix et le format de l’étal sont publics', () => {
   assert.deepEqual(PRIX_CARTE_DIRECTE, { inhabituelle: 80, rare: 150, mythique: 300 });
@@ -45,7 +45,7 @@ test('l’inhabituelle se vend, la commune non — et la commune gardée au play
     && carte.kind !== 'terrain');
   assert.ok(inhabituelle, 'le catalogue compte des inhabituelles');
   assert.equal(prixCarteDirecte(inhabituelle.id), 80);
-  // Une commune ne s’achète pas : son second exemplaire vient du playset, pas d’une caisse.
+  // Une commune ne s’achète pas : ses copies jusqu’au quota viennent du playset.
   const commune = RPG_DUEL_CARDS.find((carte) => cardRarityInfo(carte).key === 'commune' && carte.kind !== 'terrain');
   assert.equal(prixCarteDirecte(commune.id), null);
 });
@@ -127,7 +127,7 @@ test('une rare coûte 150 et une mythique 300, chacune ajoutée en un seul exemp
   assert.equal(achatMythique.portefeuille.cartes.length, 2, 'deux achats donnent deux cartes, jamais un playset');
 });
 
-test('un second achat, une carte possédée ou un solde insuffisant ne débite rien', () => {
+test('l’achat du jour est borné, mais une mythique possédée reste achetable une seconde fois', () => {
   const initial = ouvrir();
   const rare = parRarete(initial.etal, 'rare');
   const mythique = parRarete(initial.etal, 'mythique');
@@ -146,10 +146,8 @@ test('un second achat, une carte possédée ou un solde insuffisant ne débite r
   assert.equal(second.portefeuille.credits, 850);
   assert.equal(second.portefeuille.cartes.filter((id) => id === rare).length, 1);
 
-  // Une carte déjà possédée n'est plus un refus sans nuance : elle reste
-  // achetable **tant que le quota du deck n'est pas atteint**. Une mythique,
-  // elle, est unique dans un deck — c'est la seule carte qu'un second achat
-  // ne peut pas acheter, et la raison le dit au lieu de mentir.
+  // Une mythique possédée compte déjà pour une copie, mais le plafond en est
+  // deux : son exemplaire suivant peut être acheté sans répéter la possession.
   const possedee = acheterCarteDirecte({
     portefeuille: { ...initial, cartes: [mythique] },
     cardId: mythique,
@@ -157,11 +155,26 @@ test('un second achat, une carte possédée ou un solde insuffisant ne débite r
     graine: GRAINE,
     horloge: JOUR,
   });
-  assert.equal(possedee.ok, false);
-  assert.equal(possedee.raison, 'quota-atteint');
-  assert.equal(possedee.acquis, 1);
-  assert.equal(possedee.limite, 1);
-  assert.equal(possedee.portefeuille.credits, 1000);
+  assert.equal(possedee.ok, true);
+  assert.equal(possedee.acquis, 2);
+  assert.equal(possedee.limite, 2);
+  assert.equal(possedee.complet, true);
+  assert.deepEqual(possedee.portefeuille.exemplaires, { [mythique]: 2 });
+  assert.equal(possedee.portefeuille.credits, 700);
+
+  const mythiqueAuPlafond = acheterCarteDirecte({
+    portefeuille: jourSuivant(possedee.portefeuille),
+    cardId: mythique,
+    collection: possedee.portefeuille.cartes,
+    exemplaires: possedee.portefeuille.exemplaires,
+    graine: GRAINE,
+    horloge: LENDEMAIN,
+  });
+  assert.equal(mythiqueAuPlafond.ok, false);
+  assert.equal(mythiqueAuPlafond.raison, 'quota-atteint');
+  assert.equal(mythiqueAuPlafond.acquis, 2);
+  assert.equal(mythiqueAuPlafond.limite, 2);
+  assert.equal(mythiqueAuPlafond.portefeuille.credits, 700, 'une mythique complète ne débite plus');
 
   const pauvre = ouvrir(299);
   const refus = acheterCarteDirecte({
@@ -186,14 +199,14 @@ test('un second achat, une carte possédée ou un solde insuffisant ne débite r
 /**
  * Le lendemain, sans relancer le dé : la journée change et le garde-fou des
  * achats se vide, mais les cinq offres restent les mêmes. C’est ce qu’on veut
- * mesurer ici — la **seconde copie**, pas le tirage.
+ * mesurer ici — les copies acquises, pas le tirage.
  */
 const jourSuivant = (portefeuille) => ({
   ...portefeuille,
   etal: { ...portefeuille.etal, jour: '2026-10-25', achetees: [] },
 });
 
-test("la seconde copie d'une rare s'achète, la troisième non", () => {
+test("une rare ordinaire s'achète jusqu'à trois exemplaires, pas quatre", () => {
   const initial = ouvrir();
   const rare = parRarete(initial.etal, 'rare');
   assert.ok(rare);
@@ -204,7 +217,7 @@ test("la seconde copie d'une rare s'achète, la troisième non", () => {
   assert.equal(premier.ok, true);
   assert.equal(premier.exemplaires, 1, 'un achat vend un exemplaire');
   assert.equal(premier.acquis, 1);
-  assert.equal(premier.limite, 2, 'une rare a droit à deux exemplaires au deck');
+  assert.equal(premier.limite, 3, 'une rare ordinaire a droit à trois exemplaires au deck');
   assert.equal(premier.complet, false);
   assert.deepEqual(premier.portefeuille.exemplaires, {}, 'le premier exemplaire reste la valeur implicite');
   assert.equal(premier.portefeuille.credits, 850);
@@ -216,27 +229,41 @@ test("la seconde copie d'une rare s'achète, la troisième non", () => {
     graine: GRAINE,
     horloge: LENDEMAIN,
   });
-  assert.equal(avecSeconde.ok, true, 'un exemplaire sur deux veut dire qu’il en manque un');
-  assert.equal(avecSeconde.prix, 150, 'la seconde copie se paie au même prix');
+  assert.equal(avecSeconde.ok, true, 'deux exemplaires sur trois laissent encore un achat possible');
+  assert.equal(avecSeconde.prix, 150, 'la deuxième copie se paie au même prix');
   assert.equal(avecSeconde.acquis, 2);
-  assert.equal(avecSeconde.complet, true);
-  assert.deepEqual(avecSeconde.portefeuille.exemplaires, { [rare]: 2 }, 'le stock écrit la seconde copie');
+  assert.equal(avecSeconde.complet, false);
+  assert.deepEqual(avecSeconde.portefeuille.exemplaires, { [rare]: 2 }, 'le stock écrit la deuxième copie');
   assert.equal(avecSeconde.portefeuille.credits, 700);
-  assert.equal(avecSeconde.portefeuille.cartes.filter((id) => id === rare).length, 1,
-    'la possession reste un ensemble : c’est le stock qui compte');
 
-  const enTrop = acheterCarteDirecte({
+  const avecTroisieme = acheterCarteDirecte({
     portefeuille: jourSuivant(avecSeconde.portefeuille),
     cardId: rare,
     collection: avecSeconde.portefeuille.cartes,
     exemplaires: avecSeconde.portefeuille.exemplaires,
     graine: GRAINE,
+    horloge: LENDEMAIN,
+  });
+  assert.equal(avecTroisieme.ok, true, 'le troisième exemplaire complète le quota ordinaire');
+  assert.equal(avecTroisieme.acquis, 3);
+  assert.equal(avecTroisieme.complet, true);
+  assert.deepEqual(avecTroisieme.portefeuille.exemplaires, { [rare]: 3 }, 'le stock écrit trois exemplaires');
+  assert.equal(avecTroisieme.portefeuille.credits, 550);
+  assert.equal(avecTroisieme.portefeuille.cartes.filter((id) => id === rare).length, 1,
+    'la possession reste un ensemble : c’est le stock qui compte');
+
+  const enTrop = acheterCarteDirecte({
+    portefeuille: jourSuivant(avecTroisieme.portefeuille),
+    cardId: rare,
+    collection: avecTroisieme.portefeuille.cartes,
+    exemplaires: avecTroisieme.portefeuille.exemplaires,
+    graine: GRAINE,
     horloge: JOUR,
   });
   assert.equal(enTrop.ok, false);
   assert.equal(enTrop.raison, 'quota-atteint');
-  assert.equal(enTrop.portefeuille.credits, 700, 'refus = aucun débit, pas même partiel');
-  assert.deepEqual(enTrop.portefeuille.exemplaires, { [rare]: 2 }, 'et le stock ne bouge pas');
+  assert.equal(enTrop.portefeuille.credits, 550, 'refus = aucun débit, pas même partiel');
+  assert.deepEqual(enTrop.portefeuille.exemplaires, { [rare]: 3 }, 'et le stock ne bouge pas');
 });
 
 test('une carte héritée des Tours compte déjà son exemplaire', () => {
@@ -248,11 +275,25 @@ test('une carte héritée des Tours compte déjà son exemplaire', () => {
   });
   assert.equal(achat.ok, true);
   assert.equal(achat.acquis, 2, 'la copie héritée et celle qui vient d’être payée');
-  assert.equal(achat.complet, true, 'et la carte est dès lors au quota');
+  assert.equal(achat.complet, false, 'il reste une copie ordinaire à acquérir');
   assert.deepEqual(achat.portefeuille.exemplaires, { [rare]: 2 });
   assert.equal(achat.portefeuille.cartes.filter((id) => id === rare).length, 1,
     'le portefeuille range la carte, une fois, comme n’importe quel achat');
   assert.equal(achat.portefeuille.credits, 850);
+
+  const troisieme = acheterCarteDirecte({
+    portefeuille: jourSuivant(achat.portefeuille),
+    cardId: rare,
+    collection: achat.portefeuille.cartes,
+    exemplaires: achat.portefeuille.exemplaires,
+    graine: GRAINE,
+    horloge: LENDEMAIN,
+  });
+  assert.equal(troisieme.ok, true);
+  assert.equal(troisieme.acquis, 3, 'la copie suivante atteint le quota ordinaire');
+  assert.equal(troisieme.complet, true);
+  assert.deepEqual(troisieme.portefeuille.exemplaires, { [rare]: 3 });
+  assert.equal(troisieme.portefeuille.credits, 700);
 });
 
 test('la vue de l’étal nomme l’exemplaire manquant au lieu d’un « déjà obtenu »', () => {
@@ -264,24 +305,33 @@ test('la vue de l’étal nomme l’exemplaire manquant au lieu d’un « déjà
   assert.equal(neuve.etat, 'disponible');
   assert.equal(neuve.manquante, true);
   assert.equal(neuve.acquis, 0);
-  assert.equal(neuve.limite, 2);
-  assert.equal(neuve.reste, 2);
+  assert.equal(neuve.limite, 3);
+  assert.equal(neuve.reste, 3);
 
   const uneCopie = vueCarteDeEtal({ id: rare, collection: [rare], exemplaires: {}, credits: 1000 });
-  assert.equal(uneCopie.etat, 'disponible', 'un exemplaire sur deux : la seconde copie est en vente');
+  assert.equal(uneCopie.etat, 'disponible', 'une copie sur trois laisse encore deux à acheter');
   assert.equal(uneCopie.manquante, false);
   assert.equal(uneCopie.possedee, true);
-  assert.equal(uneCopie.reste, 1);
+  assert.equal(uneCopie.reste, 2);
   assert.equal(uneCopie.achatPossible, true);
 
-  const complete = vueCarteDeEtal({ id: rare, collection: [rare], exemplaires: { [rare]: 2 }, credits: 1000 });
+  const deuxCopies = vueCarteDeEtal({ id: rare, collection: [rare], exemplaires: { [rare]: 2 }, credits: 1000 });
+  assert.equal(deuxCopies.etat, 'disponible', 'deux copies sur trois laissent le dernier exemplaire en vente');
+  assert.equal(deuxCopies.reste, 1);
+  assert.equal(deuxCopies.achatPossible, true);
+
+  const complete = vueCarteDeEtal({ id: rare, collection: [rare], exemplaires: { [rare]: 3 }, credits: 1000 });
+  assert.equal(complete.limite, 3);
   assert.equal(complete.etat, 'complet');
   assert.equal(complete.achatPossible, false);
   assert.equal(complete.reste, 0);
 
-  const unique = vueCarteDeEtal({ id: mythique, collection: [mythique], exemplaires: {}, credits: 1000 });
-  assert.equal(unique.limite, 1, 'une mythique est unique dans un deck');
-  assert.equal(unique.etat, 'complet', 'la posséder la complète : rien de plus à payer');
+  const uneCopieMythique = vueCarteDeEtal({ id: mythique, collection: [mythique], exemplaires: {}, credits: 1000 });
+  assert.equal(uneCopieMythique.limite, 2, 'une mythique peut figurer deux fois dans un deck');
+  assert.equal(uneCopieMythique.acquis, 1, 'la possession héritée compte pour une copie');
+  assert.equal(uneCopieMythique.etat, 'disponible', 'il reste une copie à acheter');
+  assert.equal(uneCopieMythique.reste, 1);
+  assert.equal(uneCopieMythique.achatPossible, true);
 
   const duJour = vueCarteDeEtal({ id: rare, collection: [], exemplaires: {}, credits: 1000, acheteAujourdhui: true });
   assert.equal(duJour.etat, 'achetee', 'le garde-fou du jour passe avant toute autre lecture');

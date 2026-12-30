@@ -404,7 +404,7 @@ test('le stock d’exemplaires part vide et se normalise sans bruit', () => {
     'et une carte hors catalogue n’a pas de stock');
 });
 
-test('le quota de rareté borne le stock, la mythique reste unique', () => {
+test('le quota propre à chaque carte borne le stock, y compris les deux mythiques', () => {
   let p = portefeuilleVide();
   const premiere = ajouterExemplaireAuPortefeuille(p, 'scribe-de-la-liste');
   assert.equal(premiere.ajoute, true);
@@ -417,20 +417,35 @@ test('le quota de rareté borne le stock, la mythique reste unique', () => {
   assert.equal(seconde.total, 2);
   assert.deepEqual(seconde.portefeuille.exemplaires, { 'scribe-de-la-liste': 2 });
   p = seconde.portefeuille;
-  const avant = JSON.stringify(p);
   const troisieme = ajouterExemplaireAuPortefeuille(p, 'scribe-de-la-liste');
-  assert.equal(troisieme.ajoute, false, 'le troisième est hors quota');
-  assert.equal(troisieme.total, 2);
-  assert.equal(JSON.stringify(troisieme.portefeuille), avant, 'et le portefeuille ne bouge pas d’un octet');
+  assert.equal(troisieme.ajoute, true, 'une rare ordinaire accepte la troisième copie');
+  assert.equal(troisieme.total, 3);
+  assert.deepEqual(troisieme.portefeuille.exemplaires, { 'scribe-de-la-liste': 3 });
+  p = troisieme.portefeuille;
+  const avant = JSON.stringify(p);
+  const quatrieme = ajouterExemplaireAuPortefeuille(p, 'scribe-de-la-liste');
+  assert.equal(quatrieme.ajoute, false, 'la quatrième dépasse le quota ordinaire');
+  assert.equal(quatrieme.total, 3);
+  assert.equal(JSON.stringify(quatrieme.portefeuille), avant, 'et le portefeuille ne bouge pas d’un octet');
+
+  const mythiquePremiere = ajouterCartesAuPortefeuille(portefeuilleVide(), ['tarek']);
+  const mythiqueSeconde = ajouterExemplaireAuPortefeuille(mythiquePremiere, 'tarek');
+  assert.equal(mythiqueSeconde.ajoute, true, 'une mythique déjà possédée accepte sa deuxième copie');
+  assert.equal(mythiqueSeconde.total, 2);
+  assert.deepEqual(mythiqueSeconde.portefeuille.exemplaires, { tarek: 2 });
+  const mythiqueComplete = ajouterExemplaireAuPortefeuille(mythiqueSeconde.portefeuille, 'tarek');
+  assert.equal(mythiqueComplete.ajoute, false, 'la troisième copie mythique dépasse le quota');
+  assert.equal(mythiqueComplete.total, 2);
+
   // Une mythique déclarée à cinq copies par une sauvegarde retouchée : la borne
   // du catalogue gagne, toujours.
   const triche = normaliserPortefeuille({ cartes: ['tarek'], exemplaires: { tarek: 5 } });
-  assert.deepEqual(triche.exemplaires, {}, 'tarek est mythique : une seule copie, donc rien d’écrit');
+  assert.deepEqual(triche.exemplaires, { tarek: 2 }, 'tarek est mythique : son stock se borne à deux');
 });
 
 test('la possession d’un appareil ne dépend pas du compteur de l’autre', () => {
-  // Une rare, quota de deux copies : `tarek` est mythique et ne serait jamais
-  // écrit, ce qui est exactement la règle à vérifier ailleurs.
+  // Deux copies sur trois acquises d'une rare restent le maximum fusionné,
+  // jamais la somme ni la valeur la plus récente.
   assert.deepEqual(fusionnerExemplaires(
     { 'scribe-de-la-liste': 2 }, { 'scribe-de-la-liste': 1 }, ['scribe-de-la-liste'],
   ), { 'scribe-de-la-liste': 2 }, 'le maximum gagne, jamais la somme ni le plus récent');
@@ -448,19 +463,22 @@ test('la possession d’un appareil ne dépend pas du compteur de l’autre', ()
 test('le stock traverse le stockage local comme le reste du portefeuille', () => {
   const stockage = stockageEnMemoire();
   avecStockage({ value: stockage.stockage.value }, () => {
-    const trop = ajouterExemplaireAuPortefeuille(
-      ajouterCartesAuPortefeuille(portefeuilleVide(), ['kraken']), 'kraken', { possedee: true },
-    );
-    assert.equal(trop.ajoute, false, 'une mythique possédée n’a plus de copie à vendre');
-    assert.equal(trop.total, 1, 'et son stock reste au quota, sans écriture');
-    const avecSeconde = ajouterExemplaireAuPortefeuille(
-      ajouterCartesAuPortefeuille(portefeuilleVide(), ['scribe-de-la-liste']), 'scribe-de-la-liste', { possedee: true },
-    );
-    assert.equal(avecSeconde.total, 2);
-    assert.equal(sauverPortefeuille(avecSeconde.portefeuille), true);
+    const mythiquePossedee = ajouterCartesAuPortefeuille(portefeuilleVide(), ['kraken']);
+    const mythiqueDeuxieme = ajouterExemplaireAuPortefeuille(mythiquePossedee, 'kraken', { possedee: true });
+    assert.equal(mythiqueDeuxieme.ajoute, true, 'la deuxième copie mythique est conservée');
+    assert.equal(mythiqueDeuxieme.total, 2);
+    const trop = ajouterExemplaireAuPortefeuille(mythiqueDeuxieme.portefeuille, 'kraken', { possedee: true });
+    assert.equal(trop.ajoute, false, 'une mythique à deux exemplaires n’a plus de copie à vendre');
+    assert.equal(trop.total, 2, 'et son stock reste au quota, sans écriture');
+
+    const rarePossedee = ajouterCartesAuPortefeuille(portefeuilleVide(), ['scribe-de-la-liste']);
+    const rareDeuxieme = ajouterExemplaireAuPortefeuille(rarePossedee, 'scribe-de-la-liste', { possedee: true });
+    const rareTroisieme = ajouterExemplaireAuPortefeuille(rareDeuxieme.portefeuille, 'scribe-de-la-liste');
+    assert.equal(rareTroisieme.total, 3);
+    assert.equal(sauverPortefeuille(rareTroisieme.portefeuille), true);
     const relu = chargerPortefeuille();
-    assert.deepEqual(relu.exemplaires, { 'scribe-de-la-liste': 2 }, 'la relecture retrouve le stock');
-    assert.deepEqual(exemplairesDuPortefeuille(relu), { 'scribe-de-la-liste': 2 });
+    assert.deepEqual(relu.exemplaires, { 'scribe-de-la-liste': 3 }, 'la relecture retrouve le quota ordinaire');
+    assert.deepEqual(exemplairesDuPortefeuille(relu), { 'scribe-de-la-liste': 3 });
     assert.deepEqual(exemplairesDuPortefeuille(null), {}, 'un portefeuille absent ne dit rien');
   });
 });

@@ -14,7 +14,7 @@
  *     mieux classée (palier de rareté, puis puissance) qu'une carte retenue :
  *     c'est la définition même de « les meilleures d'abord ».
  *  3. **Les invariants du jeu** — 30 cartes sans terrain,
- *     mythiques à un exemplaire, identité chromatique stricte, plafonds de la
+ *     mythiques à deux exemplaires au plus, identité chromatique stricte, plafonds de la
  *     campagne tenus, boîtier illustré par une carte du deck.
  */
 
@@ -87,10 +87,10 @@ test('les decks joués et les recettes anciennes restent distincts', () => {
 
 // ── 1. Les recettes historiques restent composables ────────────────────────
 
-test('chaque recette somme 20 cartes sans terrain et désigne un quota cohérent', () => {
+test('chaque recette somme 30 cartes sans terrain et désigne un quota cohérent', () => {
   for (const [deckId, recette] of Object.entries(RECETTES)) {
     const terrains = recette.terrains.reduce((somme, [, nombre]) => somme + nombre, 0);
-    assert.equal(terrains + recette.creatures + recette.magies + (recette.armes ?? 0), 20,
+    assert.equal(terrains + recette.creatures + recette.magies + (recette.armes ?? 0), 30,
       `${deckId} : créatures + magies + armes doivent faire 30`);
     assert.equal(terrains, 0, `${deckId} : aucun terrain`);
     assert.ok(recette.identite.length >= 1, `${deckId} : une identité chromatique`);
@@ -148,6 +148,10 @@ test('aucune carte laissée de côté n’est mieux classée qu’une carte rete
       const memes = [...comptes.keys()]
         .map((id) => carteParId.get(id))
         .filter((autre) => seau(autre) === famille && autre.kind !== 'terrain');
+      const finisseurs = [...comptes.entries()].reduce((somme, [id, nombre]) => (
+        (carteParId.get(id)?.cost ?? 0) >= 5 ? somme + nombre : somme
+      ), 0);
+      if ((carte.cost ?? 0) >= 5 && finisseurs >= (recette.finisseursMax ?? Infinity)) return true;
       if (carte.rarity === 'mythique') {
         return distinctes('mythique') >= (recette.mythiquesTotalMax ?? Infinity)
           || memes.filter((autre) => autre.rarity === 'mythique').length >= (recette.mythiquesMax ?? Infinity);
@@ -263,18 +267,19 @@ test('le composeur garde la signature, remplit au maximum et ne laisse pas de pl
   const catalogueDeTest = {
     cartes,
     couleursDe: (carte) => (carte.element ? [carte.element] : []),
-    limiteDe: (carte) => (carte.kind === 'terrain' ? Infinity : carte.rarity === 'mythique' ? 1 : 3),
+    limiteDe: cardCopyLimit,
   };
   const recette = {
     identite: ['sable'],
-    terrains: [['terrain-sable', 37]],
-    creatures: 2,
+    terrains: [['terrain-sable', 36]],
+    creatures: 3,
     magies: 1,
     signature: [['faible-mythique', 1]],
   };
   const liste = composerDeck(recette, catalogueDeTest);
   assert.equal(liste.length, 40, 'la composition rend toujours quarante cartes');
-  assert.equal(liste.filter((id) => id === 'faible-mythique').length, 1, 'la signature est posée, même faible');
+  assert.equal(liste.filter((id) => id === 'faible-mythique').length, 2,
+    'la signature est posée puis montée à la limite mythique de deux exemplaires');
   assert.equal(liste.filter((id) => id === 'rare-forte').length, 1, 'le remplissage prend la meilleure carte restante');
   assert.equal(liste.filter((id) => id === 'commune').length, 0, 'la commune passe après la rare');
   assert.equal(liste.filter((id) => id === 'rituel').length, 1, 'le sort remplit le quota des magies');
@@ -286,10 +291,10 @@ test('le composeur garde la signature, remplit au maximum et ne laisse pas de pl
   };
   const listeSansLaCarte = composerDeck(recetteAvecDisparue, catalogueDeTest);
   assert.equal(listeSansLaCarte.length, 40, 'la place de la carte disparue est reprise');
-  assert.equal(listeSansLaCarte.filter((id) => id === 'faible-mythique').length, 1,
-    'la mythique restante entre la première');
-  assert.equal(listeSansLaCarte.filter((id) => id === 'rare-forte').length, 2,
-    'la rare prend les places restantes, jusqu’au quota');
+  assert.equal(listeSansLaCarte.filter((id) => id === 'faible-mythique').length, 2,
+    'la mythique restante prend ses deux places autorisées');
+  assert.equal(listeSansLaCarte.filter((id) => id === 'rare-forte').length, 1,
+    'la rare prend la place qui reste après le maximum mythique');
 
   // Le plafond de courbe compte les exemplaires, signature comprise : la
   // mythique à six manas épuise l’unique place de finisseur, donc la rare à

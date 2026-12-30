@@ -15,7 +15,7 @@ for (const c of RPG_PORTEURS_EQUIPEMENTS) test(`${c.id} : disponible dans un dé
 
 for (const d of [...RPG_DECKS_DEBUTANTS, ...RPG_DECKS_THEMATIQUES]) test(`${d.id} : l’intégration conserve l’armée, l’économie et les couleurs`, () => {
   const cartes = d.cardIds.map(cardById);
-  assert.equal(cartes.length, 20);
+  assert.equal(cartes.length, 30);
   assert.ok(cartes.every(c => c && cardColors(c).every(e => d.elements.includes(e))));
   assert.ok(cartes.filter(c => ['creature', 'hero'].includes(c.kind)).length >= 12);
   assert.ok(cartes.filter(c => ['creature', 'hero'].includes(c.kind) && c.cost <= 3).length >= 6);

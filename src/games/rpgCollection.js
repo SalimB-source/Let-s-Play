@@ -340,13 +340,13 @@ export function possedeCarte(collection, cardId) {
  * - **les communes**, partout — y compris celles des sets récents que la
  *   dotation ne couvre pas. L'étal ne vend pas de commune (`rpgSoukDirect.js`) :
  *   borner une commune à ce qu'on a payé la rendrait donc incomplète **pour
- *   toujours**, sans aucun chemin pour la seconde copie ;
+ *   toujours**, sans aucun chemin pour acquérir ses autres copies ;
  * - **la dotation de départ** (communes et inhabituelles des quatre couleurs
  *   historiques), qui est livrée en playset et non en cartons (doc 13, D9).
  *
  * À partir de l'inhabituelle hors dotation, le deck compte les copies possédées :
- * la seconde copie d'une rare ou d'une inhabituelle s'**achète** à l'étal
- * (doc 13, D10), et une mythique reste unique.
+ * les exemplaires supplémentaires s'**achètent** à l'étal (doc 13, D10), dans
+ * la limite propre à chaque carte — jusqu'à trois copies ordinaires et deux mythiques.
  */
 export function carteEnPlayset(carteOuId) {
   const carte = typeof carteOuId === 'string' ? cardById(carteOuId) : carteOuId;
@@ -381,7 +381,7 @@ export function exemplairesPossedables(collection, cardId, comptes = null) {
  * - non possédée → `0`, et aucune comptabilité ne s'invente ;
  * - possédée sans entrée explicite → `1` : c'est la valeur de toutes les
  *   sauvegardes antérieures à l'étal, donc aucune collection ne maigrit ;
- * - toujours borné par le quota de rareté : une mythique compte une copie,
+ * - toujours borné par le quota de rareté : une mythique compte au plus deux copies,
  *   même si une sauvegarde retouchée en déclare cinq. Les terrains n'ont pas
  *   de quota (`Infinity`) et gardent le nombre déclaré.
  */
@@ -416,9 +416,9 @@ export function nombreExemplaires(collection, cardId, comptes = null) {
  * Le plafond à **afficher** : ce que le deck laisserait aligner **si la carte
  * était à vous aujourd'hui**. Une carte verrouillée n'a donc pas un plafond de
  * `0` — elle n'est pas absente du deck, elle est absente de la collection. Ce
- * qu'elle y pèserait se lit dans la même règle qu'ailleurs : le playset pour les
- * communes et la dotation (deux copies offertes à la possession), une copie
- * ailleurs (la seconde s'achète à l'étal).
+ * qu'elle y pèserait se lit dans la même règle qu'ailleurs : son quota entier
+ * pour les communes et la dotation (offert à la possession), une copie ailleurs
+ * (les suivantes s'achètent à l'étal jusqu'au quota de la carte).
  *
  * Un plafond affiché doit coller à la porte de l'atelier : c'est `exemplairesPossedables`
  * qui tranche, et les deux partagent `carteEnPlayset` pour ne jamais s'annoncer

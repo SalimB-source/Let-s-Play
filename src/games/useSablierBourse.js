@@ -947,7 +947,8 @@ export function useSablierBourse({
    * Range un **coffret de bienvenue** dans la bourse : la possession et le
    * stock de copies, d'un seul geste, puis l'état est publié et poussé au
    * compte. C'est ce qui rend le deck du coffret jouable tout de suite — sans
-   * ce compte, ses inhabituelles posées deux fois n'auraient qu'une copie.
+   * ce compte, ses cartes posées plusieurs fois dans le coffret n'auraient
+   * qu'une copie déclarée au stock.
    */
   const rangerCoffret = useCallback((coffret, { synchroniser = true } = {}) => {
     const avant = etatRef.current;

@@ -18,7 +18,7 @@ const publics = new Set(RPG_DUEL_CARDS.map(c => c.id));
 
 function verifierListe(ids, themeId, label) {
   const theme = themes.get(themeId);
-  assert.equal(ids.length, 20, label);
+  assert.equal(ids.length, 30, label);
   assert.equal(rpgValiderDeck(ids).ok, true, label);
   const moba = rpgMobaValiderDeck({ cardIds: ids, elements: theme.elements });
   assert.equal(moba.ok, true, `${label} : ${moba.raison}`);
@@ -81,7 +81,7 @@ test('chaque tour gagne des renforts en montant et les six étages de l’Oubli�
   assert.equal(niveauRenfortEtage(RPG_STORY_TOURS[0].etages[0], 0, 'tour-des-listes'), 1, 'initiation : un seul renfort, pas une avalanche de mythiques');
 });
 
-test('les moteurs classique et MOBA reçoivent les vingt cartes renforcées sans perte ni mutation', () => {
+test('les moteurs classique et MOBA reçoivent les trente cartes renforcées sans perte ni mutation', () => {
   for (const tour of RPG_STORY_TOURS) {
     const e = tour.etages.at(-1);
     const ids = deckHistoire(e.deck);

@@ -125,7 +125,7 @@ function memeDeck(a, b) {
   return true;
 }
 
-/** Le deck tel qu'il se range : ses vingt cartes, puis la Structure choisie. */
+/** Le deck tel qu'il se range : ses trente cartes, puis la Structure choisie. */
 const avecStructure = (deck, structure) => (estStructure(structure) ? [...deck, structure] : deck);
 
 /**

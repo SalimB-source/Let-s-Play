@@ -556,7 +556,7 @@ export async function checkRpgSoukEcran(assert) {
     conteneur.remove();
     await wait(20);
 
-    // ── Achat à l’unité : une rare, un second tirage, puis une mythique ────
+    // ── Achat à l’unité : rare jusqu’au quota, second tirage, puis mythique ──
     // Une seconde sonde part avec une bourse garnie par la règle de crédit ;
     // le parcours utilise ensuite uniquement les vrais boutons et le vrai hook.
     window.localStorage.clear();
@@ -581,11 +581,11 @@ export async function checkRpgSoukEcran(assert) {
     const carteAchetee = noeud(`[data-souk-direct-carte="${rareId}"]`);
     assert.equal(carteAchetee?.querySelector('[data-card-copies]')?.dataset.cardCopies, '1',
       'la pastille de l’étal voit le nouvel exemplaire');
-    assert.equal(carteAchetee?.querySelector('[data-card-copies]')?.dataset.cardCopiesMax, '2',
-      'et elle dit le quota du deck : « 1/2 », pas un chiffre sans bord');
+    assert.equal(carteAchetee?.querySelector('[data-card-copies]')?.dataset.cardCopiesMax, '3',
+      'et elle dit le quota du deck : « 1/3 », pas un chiffre sans bord');
     assert.equal(carteAchetee?.dataset.soukDirectEtat, 'achetee',
       'la carte du jour reste marquée « achetée », pas « déjà obtenue »');
-    assert.match(carteAchetee?.textContent ?? '', /1\/2/, 'la ligne de stock reste lisible sous le nom');
+    assert.match(carteAchetee?.textContent ?? '', /1\/3/, 'la ligne de stock reste lisible sous le nom');
     assert.ok(noeud(`[data-souk-direct-acheter="${rareId}"]`).disabled, 'la carte achetée ne peut pas être facturée deux fois le même jour');
     assert.equal(noeud('[data-souk-ceremonie]'), null, 'un achat direct ne déclenche aucune cérémonie de booster');
     // Le bug d’origine, côté DOM : une carte possédée en un exemplaire portait
@@ -622,7 +622,7 @@ export async function checkRpgSoukEcran(assert) {
     // Le tirage est rejoué à l'identique (même graine, même jour) et seul le
     // garde-fou des achats se vide — c'est exactement ce que voit le joueur qui
     // revient après minuit. Une rare tenue à un seul exemplaire doit donc être
-    // **achetable**, et non pas marquée d'un « déjà obtenu » qui la dit finie.
+    // **achetable**, et une rare à deux exemplaires doit encore vendre le troisième.
     await act(async () => rootDirect.unmount());
     rootDirect = null;
     conteneurDirect.remove();
@@ -641,19 +641,49 @@ export async function checkRpgSoukEcran(assert) {
 
     const auLendemain = noeud(`[data-souk-direct-carte="${rareId}"]`);
     assert.equal(auLendemain?.dataset.soukDirectEtat, 'disponible',
-      'un exemplaire sur deux : la carte est disponible, pas « déjà obtenue »');
+      'un exemplaire sur trois : la carte est disponible, pas « déjà obtenue »');
     assert.match(auLendemain?.querySelector('[data-souk-direct-acheter]')?.textContent ?? '', /Acheter\s*·\s*150/,
       'le bouton propose directement l’achat au prix de la carte');
-    assert.equal(auLendemain?.querySelector('[data-card-copies]')?.textContent, '1/2',
+    assert.equal(auLendemain?.querySelector('[data-card-copies]')?.textContent, '1/3',
       'la pastille sur l’illustration suffit à lire le stock');
     await act(async () => noeud(`[data-souk-direct-acheter="${rareId}"]`).click());
-    assert.equal(bourse.bourse.credits, 400, 'la seconde copie se paie au même prix, 150 crédits');
-    assert.deepEqual(bourse.bourse.exemplaires, { [rareId]: 2 }, 'le portefeuille compte deux copies');
+    assert.equal(bourse.bourse.credits, 400, 'la deuxième copie se paie au même prix, 150 crédits');
+    assert.deepEqual(bourse.bourse.exemplaires, { [rareId]: 2 }, 'le portefeuille compte deux des trois copies');
     assert.equal(bourse.bourse.cartes.filter((id) => id === rareId).length, 1,
       'la possession, elle, reste un seul identifiant : c’est le stock qui compte');
+    const deuxieme = noeud(`[data-souk-direct-carte="${rareId}"]`);
+    assert.equal(deuxieme?.dataset.soukDirectEtat, 'disponible', 'au deuxième exemplaire, le troisième reste achetable');
+    assert.equal(deuxieme?.querySelector('[data-card-copies]')?.textContent, '2/3');
+    assert.equal(noeud(`[data-souk-direct-acheter="${rareId}"]`).disabled, false);
+
+    // Réouvrir la même offre avec le garde-fou quotidien vidé : la troisième
+    // copie complète le quota et la pastille doit annoncer 3/3.
+    await act(async () => rootDirect.unmount());
+    rootDirect = null;
+    conteneurDirect.remove();
+    conteneurDirect = null;
+    await wait(20);
+    const apresDeuxieme = chargerPortefeuille();
+    sauverPortefeuille({
+      ...apresDeuxieme,
+      etal: { ...apresDeuxieme.etal, cartes: premierTirage, achetees: [] },
+    });
+    conteneurDirect = document.createElement('div');
+    document.body.appendChild(conteneurDirect);
+    rootDirect = createRoot(conteneurDirect);
+    await act(async () => rendre(rootDirect));
+
+    const avantTroisieme = noeud(`[data-souk-direct-carte="${rareId}"]`);
+    assert.equal(avantTroisieme?.dataset.soukDirectEtat, 'disponible');
+    assert.equal(avantTroisieme?.querySelector('[data-card-copies]')?.textContent, '2/3');
+    await act(async () => noeud(`[data-souk-direct-acheter="${rareId}"]`).click());
+    assert.equal(bourse.bourse.credits, 250, 'la troisième copie se paie au même prix, 150 crédits');
+    assert.deepEqual(bourse.bourse.exemplaires, { [rareId]: 3 }, 'le portefeuille atteint trois copies');
+    assert.equal(bourse.bourse.cartes.filter((id) => id === rareId).length, 1,
+      'la possession reste un identifiant, même lorsque le stock atteint trois');
     const complete = noeud(`[data-souk-direct-carte="${rareId}"]`);
     assert.equal(complete?.dataset.soukDirectEtat, 'complet', 'au quota du deck, la carte devient « complète »');
-    assert.equal(complete?.querySelector('[data-card-copies]')?.dataset.cardCopies, '2');
+    assert.equal(complete?.querySelector('[data-card-copies]')?.dataset.cardCopies, '3');
     assert.equal(complete?.querySelector('[data-souk-direct-acheter]')?.textContent?.trim(), 'Complet',
       'le bouton indique simplement « Complet »');
     assert.ok(noeud(`[data-souk-direct-acheter="${rareId}"]`).disabled, 'plus rien à payer sur cette carte');

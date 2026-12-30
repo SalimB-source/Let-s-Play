@@ -59,7 +59,7 @@ function stockageEnMemoire(donnees = new Map()) {
 // étages ne donnent plus de cartes (dossier 13).
 const COLLECTION = collectionJoueur();
 
-/** Un deck maison valide de 40 cartes, entièrement dans la dotation (mono-Sable). */
+/** Un deck maison valide de 30 cartes, entièrement dans la dotation (mono-Sable). */
 function deckValide(nom = 'Deck d\'essai', element = 'sable', id = nouvelIdDeckMaison()) {
   const depart = { sable: 'chien-du-guet', braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches' }[element];
   const cardIds = convertirDeckSansTerrain([depart], COLLECTION);
@@ -215,7 +215,7 @@ test('peutAjouterCarte refuse l\'inconnu, le verrouillé et le dépassement de q
 test('rpgValiderDeckMaison liste les raisons de structure ET de collection', () => {
   const court = rpgValiderDeckMaison(['desert'], COLLECTION);
   assert.equal(court.ok, false);
-  assert.match(court.raisons[0], /20 cartes/);
+  assert.match(court.raisons[0], /30 cartes/);
   const verrouille = rpgValiderDeckMaison([...Array(40).fill('kraken')], COLLECTION);
   assert.equal(verrouille.ok, false);
   assert.ok(verrouille.raisons.some((raison) => raison.includes('hors collection')), 'les cartes non possédées sont nommées');
@@ -402,7 +402,7 @@ const INHABITUELLE_DOTEE = cartePourTest({ rarete: 'inhabituelle', dotee: true }
 // « 0 » pour bonne raison (rien n'est possédé) et le test ne dit plus rien.
 const AVEC = [...COLLECTION, RARE, INHABITUELLE, COMMUNE];
 
-test('le playset est une règle : communes et dotation tiennent leurs deux copies sans rien payer', () => {
+test('le playset est une règle : communes et dotation tiennent leur quota entier sans rien payer', () => {
   assert.equal(carteEnPlayset(COMMUNE), true, 'une commune reste au playset — l’étal n’en vend pas');
   assert.equal(carteEnPlayset(RARE), false, 'une rare hors dotation se compte en exemplaires payés');
   assert.equal(carteEnPlayset(INHABITUELLE), false, 'une inhabituelle hors dotation aussi : c’est le palier à 80 ◈');
@@ -415,19 +415,21 @@ test('le playset est une règle : communes et dotation tiennent leurs deux copie
     'possédée une seule fois, la commune tient pourtant son playset');
   assert.equal(exemplairesPossedables(AVEC, RARE, null), 1, 'débloquer une rare donne UN exemplaire, pas le carton');
   assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 1 }), 1);
-  assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 2 }), 2, 'la copie payée ouvre la seconde place');
-  assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 9 }), 2, 'le stock ne dépasse jamais le quota du format');
+  assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 2 }), 2, 'les copies payées montent le stock');
+  assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 3 }), 3, 'une rare ordinaire peut atteindre trois exemplaires');
+  assert.equal(exemplairesPossedables(AVEC, RARE, { [RARE]: 9 }), 3, 'le stock ne dépasse jamais le quota du format');
   assert.equal(exemplairesPossedables(AVEC, 'carte-fantome', { 'carte-fantome': 4 }), 0, 'et ne crédite pas une carte inconnue');
 });
 
 test('le plafond affiché ne promet jamais ce que le deck refuse, ni n’invente une dette', () => {
   assert.equal(plafondVisible(COLLECTION, RARE, null), 1,
     'une carte verrouillée n’est pas un zéro : la gagner, c’en recevoir un exemplaire');
-  assert.equal(plafondVisible(COLLECTION, COMMUNE, null), 2,
-    'une commune verrouillée annonce déjà son playset entier');
+  assert.equal(plafondVisible(COLLECTION, COMMUNE, null), 3,
+    'une commune verrouillée annonce déjà son quota entier');
   assert.equal(plafondVisible(AVEC, RARE, null), 1, 'possédée en un exemplaire : le deck annonce 1, pas le quota');
-  assert.equal(plafondVisible(AVEC, RARE, { [RARE]: 2 }), 2, 'et 2 quand la seconde copie est payée');
-  assert.equal(plafondVisible(COLLECTION, INHABITUELLE_DOTEE, null), 2, 'la dotation garde son playset affiché');
+  assert.equal(plafondVisible(AVEC, RARE, { [RARE]: 2 }), 2, 'et 2 quand deux copies sont acquises');
+  assert.equal(plafondVisible(AVEC, RARE, { [RARE]: 3 }), 3, 'le plafond atteint celui de la rare ordinaire');
+  assert.equal(plafondVisible(COLLECTION, INHABITUELLE_DOTEE, null), 3, 'la dotation garde son playset affiché');
   assert.equal(plafondVisible(COLLECTION, 'carte-fantome', null), 0, 'une carte inconnue n’a pas de plafond');
 });
 
@@ -437,8 +439,15 @@ test('peutAjouterCarte refuse la seconde copie d’une carte payée une fois', (
   const refus = peutAjouterCarte(RARE, [RARE], collection, null);
   assert.equal(refus.ok, false, 'la seconde copie d’un seul exemplaire possédé est refusée');
   assert.match(refus.raison, /Souk/, 'et le refus nomme où acheter : ' + refus.raison);
-  assert.equal(peutAjouterCarte(RARE, [RARE], collection, { [RARE]: 2 }).ok, true, 'la copie rachetée ouvre la seconde place');
-  assert.match(peutAjouterCarte(RARE, [RARE, RARE], collection, { [RARE]: 2 }).raison, /Quota/, 'le quota de rareté reste le plafond');
+  assert.equal(peutAjouterCarte(RARE, [RARE], collection, { [RARE]: 2 }).ok, true,
+    'le deuxième exemplaire acquis ouvre une deuxième place');
+  const stockEpuise = peutAjouterCarte(RARE, [RARE, RARE], collection, { [RARE]: 2 });
+  assert.equal(stockEpuise.ok, false, 'sans le troisième exemplaire acquis, le deck ne le promet pas');
+  assert.match(stockEpuise.raison, /Souk/);
+  assert.equal(peutAjouterCarte(RARE, [RARE, RARE], collection, { [RARE]: 3 }).ok, true,
+    'le troisième exemplaire acquis ouvre la troisième place');
+  assert.match(peutAjouterCarte(RARE, [RARE, RARE, RARE], collection, { [RARE]: 3 }).raison, /Quota/,
+    'le quota ordinaire de trois exemplaires reste le plafond');
   // Le jeu, lui, ne consulte pas la boutique : sans collection, l’ancien droit.
   assert.equal(peutAjouterCarte(RARE, [RARE], null, null).ok, true);
 });
@@ -455,7 +464,7 @@ test('une inhabituelle et une commune ne vivent pas la même règle à l’ateli
 test('la validation et la sélection du deck lisent le stock, carte par carte', () => {
   const collection = [...COLLECTION, RARE];
   const deck = deckValide('Deck surchargé');
-  // Vingt cartes, dont deux copies d'une rare payée une fois : la structure est
+  // Trente cartes, dont deux copies d'une rare payée une fois : la structure est
   // bonne, seul le stock coince — sinon ce serait le format qui parlerait.
   const surcharge = { ...deck, cardIds: [...deck.cardIds.slice(0, RPG_DECK_TAILLE - 2), RARE, RARE] };
   assert.equal(surcharge.cardIds.length, RPG_DECK_TAILLE);
@@ -474,16 +483,16 @@ test('la validation et la sélection du deck lisent le stock, carte par carte', 
 
 test('la réparation rend les copies de trop et complète le deck, sans rien donner', () => {
   const collection = [...COLLECTION, RARE];
-  // Vingt cartes dont deux copies d’une rare payée une fois : la seconde tombe,
+  // Trente cartes dont deux copies d’une rare payée une fois : la seconde tombe,
   // et sa place revient à une carte légale — le deck ne reste pas à dix-neuf.
   const surcharge = [...deckValide('Deck surchargé').cardIds.slice(0, RPG_DECK_TAILLE - 2), RARE, RARE];
-  assert.equal(surcharge.length, 20);
+  assert.equal(surcharge.length, 30);
   const repare = reparerDeckHorsStock(surcharge, collection, null);
   assert.equal(repare.modifie, true);
   assert.equal(repare.retires, 1, 'la seconde copie de RARE tombait, une seule');
   assert.equal(repare.ajoutes, 1, 'et la place libérée est reprise');
   assert.equal(repare.cardIds.filter((id) => id === RARE).length, 1);
-  assert.equal(repare.cardIds.length, 20, 'le deck ne reste pas boiteux');
+  assert.equal(repare.cardIds.length, 30, 'le deck ne reste pas boiteux');
   assert.deepEqual(rpgValiderDeckMaison(repare.cardIds, collection, null), { ok: true, raisons: [] });
   assert.ok(repare.cardIds.every((id) => collection.includes(id)), 'la réparation ne joue que des cartes possédées');
   assert.equal(reparerDeckHorsStock(repare.cardIds, collection, null).modifie, false, 'rejouée, elle ne touche plus rien');

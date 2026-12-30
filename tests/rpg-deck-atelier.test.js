@@ -80,10 +80,13 @@ test('atelier : ajouter, retirer, consulter, sans toucher au deck par erreur', a
 
   await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout'));
   assert.ok(carteDe('chien-du-guet').classList.contains('is-picked'));
-  assert.equal(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-nombre').textContent, '1/2');
+  assert.equal(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-nombre').textContent, '1/3');
+  await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout'));
+  assert.equal(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout').disabled, false,
+    'une troisième copie ordinaire est permise');
   await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout'));
   assert.equal(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout').disabled, true, 'quota respecté');
-  assert.equal(ligneDe('chien-du-guet').querySelector('.rpg-atelier__ligne-qte').textContent, '2');
+  assert.equal(ligneDe('chien-du-guet').querySelector('.rpg-atelier__ligne-qte').textContent, '3');
 
   const chere = $$('.rpg-atelier__carte').find((e) => cardCost(cardById(e.dataset.cardId)) >= 4 && cardById(e.dataset.cardId).kind === 'creature');
   await clic(chere.querySelector('.rpg-atelier__carte-ajout'));
@@ -91,6 +94,7 @@ test('atelier : ajouter, retirer, consulter, sans toucher au deck par erreur', a
   assert.deepEqual(couts, [...couts].sort((a, b) => a - b), 'chaque famille est triée par coût');
 
   await clic(ligneDe('chien-du-guet').querySelector('.rpg-atelier__ligne-compte button'));
+  await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-retrait'));
   await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-retrait'));
   assert.equal(ligneDe('chien-du-guet'), null);
   assert.equal(carteDe('chien-du-guet').classList.contains('is-picked'), false);
@@ -203,7 +207,7 @@ test('création : deux gestes donnent un deck prêt à jouer', async () => avecP
   assert.equal(composer().disabled, true, 'il faut un élément');
   await clic($('.rpg-depart__element--sable'));
   await clic(composer());
-  assert.equal(total(), '20');
+  assert.equal(total(), '30');
   assert.equal($('.rpg-atelier__verdict').textContent, 'Deck prêt à jouer');
   assert.equal($('.rpg-atelier').dataset.mobileView, 'deck');
   assert.ok($$('.rpg-atelier__ligne').every((e) => cardColors(cardById(e.dataset.cardId)).every((c) => c === 'sable')));
@@ -224,11 +228,11 @@ test('création : deux gestes donnent un deck prêt à jouer', async () => avecP
   assert.equal($$('.rpg-atelier__toolbar .rpg-atelier__toggle--pip.is-on').length, 2);
   await clic(carteDe('chien-du-guet').querySelector('.rpg-atelier__carte-ajout'));
   await clic($('.rpg-atelier__actions .rpg-atelier__completer'));
-  assert.equal(total(), '20');
+  assert.equal(total(), '30');
   assert.ok(ligneDe('chien-du-guet'));
   const autre = $$('.rpg-atelier__carte:not(.is-picked) .rpg-atelier__carte-ajout')[0];
   await clic(autre);
-  assert.equal(total(), '20');
+  assert.equal(total(), '30');
   assert.match($('.rpg-atelier__statut').textContent, /Deck plein/);
 
   // L'idée écrite règle les choix du dessus.
@@ -254,7 +258,7 @@ test('completerDeck ne retire rien et reste dans deux éléments', async () => {
   const sables = catalogue.cartes.filter((c) => cardColors(c).join() === 'sable').slice(0, 3).map((c) => c.id);
   const braises = catalogue.cartes.filter((c) => cardColors(c).join() === 'braise').slice(0, 30).map((c) => c.id);
   const mixte = completerDeck({ cardIds: [sables[0]], catalogue, collection: [...sables, ...braises] });
-  assert.equal(mixte.cardIds.length, 20);
+  assert.equal(mixte.cardIds.length, 30);
   assert.deepEqual([...new Set(mixte.cardIds.flatMap((id) => cardColors(cardById(id))))].sort(), ['braise', 'sable']);
 
   // Trois éléments : rien à compléter sans décision du joueur.

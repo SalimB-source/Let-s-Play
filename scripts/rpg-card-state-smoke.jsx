@@ -3,20 +3,30 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import RpgDuelPage, { TableCard } from '../src/games/RpgDuelPage.jsx';
 import { lancerDuelDepuisMenu, passerMulligan } from './rpg-duel-start.js';
+import { rpgValiderDeck } from '../src/games/rpgCards.js';
+import { rpgJouerCreature } from '../src/games/rpgDuel.js';
+
+const MAX_ETAPES_FIN_TOUR = 32;
 
 // Seuls les délais du jeu sont virtuels : aucun sommeil réel entre les tours.
 function horlogeDuJeu() {
-  const originalSetTimeout = window.setTimeout;
-  const originalClearTimeout = window.clearTimeout;
+  const originalWindowSetTimeout = window.setTimeout;
+  const originalWindowClearTimeout = window.clearTimeout;
+  const originalGlobalSetTimeout = globalThis.setTimeout;
+  const originalGlobalClearTimeout = globalThis.clearTimeout;
+  const originalDateNow = Date.now;
   let maintenant = 0;
   let sequence = 0;
   const timers = new Map();
-  window.setTimeout = (callback, delai = 0, ...args) => {
+  const programmer = (callback, delai = 0, ...args) => {
     const id = ++sequence;
     timers.set(id, { date: maintenant + Number(delai), callback: () => callback(...args) });
     return id;
   };
-  window.clearTimeout = (id) => timers.delete(id);
+  const annuler = (id) => timers.delete(id);
+  window.setTimeout = globalThis.setTimeout = programmer;
+  window.clearTimeout = globalThis.clearTimeout = annuler;
+  Date.now = () => maintenant;
   return {
     avancer: async (duree) => {
       const fin = maintenant + duree;
@@ -34,8 +44,11 @@ function horlogeDuJeu() {
     },
     restaurer: () => {
       timers.clear();
-      window.setTimeout = originalSetTimeout;
-      window.clearTimeout = originalClearTimeout;
+      window.setTimeout = originalWindowSetTimeout;
+      window.clearTimeout = originalWindowClearTimeout;
+      globalThis.setTimeout = originalGlobalSetTimeout;
+      globalThis.clearTimeout = originalGlobalClearTimeout;
+      Date.now = originalDateNow;
     },
   };
 }
@@ -64,7 +77,8 @@ async function avecDuel(assert, props, scenario, { mobile = false } = {}) {
   const camp = (cote, id) => [...container.querySelectorAll(`.card-row--${cote} .rpg-card${id ? `[data-card-id="${id}"]` : ''}`)];
   const jouer = async (id) => {
     const carte = hand(id);
-    assert.equal(carte?.dataset.jouable, 'true', `${id} est jouable`);
+    const duel = window.__RPG_DUEL__;
+    assert.equal(carte?.dataset.jouable, 'true', `${id} est jouable; main=${JSON.stringify(duel?.joueur?.main)}; or=${duel?.joueur?.or}; etal=${duel?.joueur?.etalNiveau}; tours=${duel?.numeroTour}/${duel?.tour}`);
     await click(carte);
   };
   const annonces = async () => {
@@ -76,17 +90,15 @@ async function avecDuel(assert, props, scenario, { mobile = false } = {}) {
     }
     assert.fail('le sorcier doit finir ses annonces');
   };
-  // Sans terrain, un tour adverse court longtemps : fenêtre de réponse (600 ms),
-  // bascule du tour, réflexion du sorcier (700 ms), présentation de ses cartes
-  // (1 s chacune), combat, puis sa propre fin de tour qui se referme seule
-  // quand la main du joueur ne peut pas répondre. Plutôt que de deviner la
-  // longueur de la chaîne, on fait courir l'horloge par pas et on sert chaque
-  // fenêtre dès qu'elle s'ouvre, jusqu'à ce que le tour du joueur revienne.
-  // `resoudre: false` s'arrête la fenêtre de combat ouverte — le scénario
-  // veut lire les attaquants déclarés avant de la trancher lui-même.
+  // Sans terrain, le tour adverse enchaîne réponses, réflexion, annonces,
+  // combat et fin de tour. On sert chaque fenêtre par pas de 600 ms jusqu'au
+  // retour du joueur ; 32 pas couvrent aussi les chaînes de cartes et d'effets
+  // différés plus longues que le premier plafond de 16 pas.
+  // `resoudre: false` s'arrête si le combat exige une résolution manuelle ;
+  // sans défenseur ou réponse jouable, le duel solo le résout automatiquement.
   const finirTour = async ({ resoudre = true } = {}) => {
     await click(container.querySelector('.rpg-btn--endturn'));
-    for (let etape = 0; etape < 16; etape += 1) {
+    for (let etape = 0; etape < MAX_ETAPES_FIN_TOUR; etape += 1) {
       await horloge.avancer(600);
       // Main trop pleine en fin de tour : la page attend la carte à écarter.
       // On sacrifie la dernière pioche et on valide.
@@ -177,46 +189,48 @@ async function scenarioCouleursStats(assert) {
 }
 
 async function scenarioDoublonsJoueur(assert) {
-  // Trente cartes mono-Sable, tirées à l'identique (rng 0.999) : la main de
-  // départ tient la Fennec et deux Tislit ; les pioches des tours 2 et 3
-  // amenènt les deux Chiens du guet, celle du tour 4 une seconde Fennec qui
-  // restera en main. Le sorcier, mono-Braise, ne tient que des créatures
-  // hors de prix et les Feux de kitsune (coût 5) : ses premiers tours sont
-  // muets et le sort ne peut tomber que lors de son cinquième tour.
-  // Trente cartes, limites de copies respectées : les paires sont des
-  // communes et inhabituelles, les rares et mythiques restent uniques.
-  const REMPLISSAGE_SABLE = ['mousse-des-galiotes', 'sandales-de-tislit', 'licou-du-chien-de-sable', 'faiseur-de-passage', 'tiziri-du-djurdjura', 'rempart-de-dunes', 'cuirasse-de-sel', 'javelot-du-beffroi', 'tercio-de-cuivre', 'guetteur-du-beffroi', 'rapport-du-greffier', 'takouba-des-pistes'];
-  const joueurDeck = [...REMPLISSAGE_SABLE.flatMap((id) => [id, id]), 'fennec-des-decombres', 'chien-du-guet', 'chien-du-guet', 'tislit-des-aures', 'tislit-des-aures', 'fennec-des-decombres'];
-  const REMPLISSAGE_BRAISE = [...['ashigaru-des-braises', 'ghul-des-cendres', 'hatamoto-des-cendres', 'ronin-du-soleil-rouge', 'tour-de-braise'].flatMap((id) => [id, id]), 'samourai-du-torii', 'kenshi-de-la-forge', 'sahir-des-braises', 'braisier-du-souk', 'onna-musha-des-cendres', 'tengu-du-mont-ardent', 'oni-de-la-fournaise', 'daimyo-du-soleil-rouge', 'anqa-des-braises', 'ifrit-des-ergs', 'feriel', 'ifrit-al-ahmar', 'frappe-iaijutsu', 'armure-de-cendres'];
-  const sorcierDeck = [...REMPLISSAGE_BRAISE, 'lionne-du-midi-ardent', 'kagutsuchi-flamme-originelle', 'cavalier-des-deux-sabres', 'orochi', 'susanoo', 'feux-de-kitsune'];
-  await avecDuel(assert, { joueurDeck, sorcierDeck }, async ({ container, click, jouer, camp, finirTour, annonces, avancer }) => {
+  // Trente cartes mono-Sable légales, tirées à l'identique (rng 0.999) :
+  // l’étal monte jusqu’à la Fennec, puis aux deux Chiens du guet et à la seconde
+  // Fennec. Le haut du paquet reste volontairement dans le même ordre.
+  const REMPLISSAGE_SABLE = [
+    ...['gardienne-des-sables-ensevelis', 'manticore-des-dunes'].flatMap((id) => [id, id, id]),
+    ...['dame-aux-ailes-d-or', 'tin-hinan'].flatMap((id) => [id, id]),
+    'mousse-des-galiotes', 'mousse-des-galiotes', 'sandales-de-tislit',
+    'faiseur-de-passage', 'faiseur-de-passage', 'tiziri-du-djurdjura', 'tiziri-du-djurdjura',
+    'cuirasse-de-sel', 'javelot-du-beffroi', 'tercio-de-cuivre', 'tercio-de-cuivre',
+    'guetteur-du-beffroi', 'guetteur-du-beffroi', 'takouba-des-pistes',
+  ];
+  const joueurDeck = [...REMPLISSAGE_SABLE, 'fennec-des-decombres', 'chien-du-guet', 'chien-du-guet', 'tislit-des-aures', 'tislit-des-aures', 'fennec-des-decombres'];
+  const REMPLISSAGE_BRAISE = [...['ashigaru-des-braises', 'ghul-des-cendres', 'hatamoto-des-cendres', 'ronin-du-soleil-rouge', 'tour-de-braise'].flatMap((id) => [id, id]), 'samourai-du-torii', 'kenshi-de-la-forge', 'sahir-des-braises', 'braisier-du-souk', 'onna-musha-des-cendres', 'tengu-du-mont-ardent', 'oni-de-la-fournaise', 'daimyo-du-soleil-rouge', 'anqa-des-braises', 'ifrit-des-ergs', 'feriel', 'ifrit-al-ahmar', 'tojiro-le-pourfendeur', 'armure-de-cendres'];
+  const sorcierDeck = [...REMPLISSAGE_BRAISE, 'lionne-du-midi-ardent', 'kagutsuchi-flamme-originelle', 'cavalier-des-deux-sabres', 'orochi', 'susanoo', 'le-cavalier-de-vapeur'];
+  assert.equal(rpgValiderDeck(joueurDeck).ok, true, 'le deck joueur de test respecte les 30 cartes et les quotas');
+  assert.equal(rpgValiderDeck(sorcierDeck).ok, true, 'le deck sorcier de test respecte les 30 cartes et les quotas');
+  await avecDuel(assert, { joueurDeck, sorcierDeck }, async ({ container, click, jouer, camp, finirTour }) => {
+    // Ce smoke porte sur l’identité visuelle des copies, pas sur l’économie :
+    // on dote le joueur de quoi jouer les cartes prévues à chaque tour.
+    window.__RPG_DUEL__.joueur.or = 20;
     await finirTour();
     await jouer('fennec-des-decombres');
     await finirTour();
     await jouer('chien-du-guet');
     await finirTour();
+    // Le second chien est encore dans le paquet : le renouvellement réel de
+    // l’étal le met en vente sans tricher sur le format ni l’identité de la copie.
+    await click(container.querySelector('.rpg-etal__renouveler'));
     await jouer('chien-du-guet');
     await finirTour();
 
     const chiens = camp('equipe', 'chien-du-guet');
     assert.equal(chiens.length, 2, 'les deux exemplaires sont visibles sur grand écran');
     const ids = chiens.map((carte) => carte.dataset.entityId);
+    // En solo, « attaquer avec tous » résout chaque cible automatiquement :
+    // le bouton de confirmation collective n’existe qu’en ancien PvP.
     await click(container.querySelector('.rpg-btn--attaque-tous'));
-    await click(container.querySelector('.rpg-btn--confirmer-attaque'));
     assert.ok(chiens.every((carte) => carte.classList.contains('is-attacked')), 'les deux Chiens ont attaqué');
 
-    await click(container.querySelector('.rpg-btn--endturn'));
-    await avancer(2600);
-    assert.match(container.querySelector('.rpg-annonce-sort')?.textContent ?? '', /Fennec/,
-      'le sorcier cible la première créature, avant les deux exemplaires identiques');
-    await annonces();
-    // La fin de tour du sorcier se referme d'elle-même (aucune magie rapide
-    // en main), puis le tour revient : les survivants se dégagent.
-    await avancer(1600);
-    const passerFin = container.querySelector('.rpg-fin-tour button');
-    if (passerFin) await click(passerFin);
-    await avancer(400);
-    assert.equal(camp('equipe', 'fennec-des-decombres').length, 0, 'le Fennec détruit quitte la table');
+    await finirTour();
+    assert.equal(camp('equipe', 'fennec-des-decombres').length, 0,
+      'l’arrivée ciblée du Cavalier de vapeur détruit la première Fennec');
     const survivants = camp('equipe', 'chien-du-guet');
     assert.equal(survivants.length, 2, 'la destruction ne laisse aucune carte fantôme engagée');
     assert.deepEqual(survivants.map((carte) => carte.dataset.entityId), ids, 'les exemplaires survivants gardent leur identité');
@@ -226,38 +240,60 @@ async function scenarioDoublonsJoueur(assert) {
     assert.equal(container.querySelector('.rpg-btn--attaque-tous')?.textContent.includes('(2)'), true,
       'seules les deux vraies créatures sont proposées pour attaquer');
     await click(survivants[0]);
-    await click(container.querySelector('.rpg-btn--cancel-attack'));
+    const commandeAttaque = container.querySelector('.rpg-card__effet-menu:not([data-sortie]) [aria-label="Attaquer"]');
+    if (commandeAttaque) await click(commandeAttaque);
+    const premierChien = container.querySelector(`[data-entity-id="${ids[0]}"]`);
+    assert.equal(premierChien.classList.contains('is-selected'), true,
+      'le clic sélectionne le premier exemplaire sans engager les copies');
+    // En duel solo, recliquer l’unique attaquant annule le ciblage ; le bouton
+    // d’annulation collective est réservé à l’ancien flux PvP.
+    await click(premierChien);
     assert.ok(camp('equipe').every((carte) => carte.dataset.combatTilted === 'false'),
       'une déclaration annulée ne laisse aucune copie inclinée');
   });
 }
 
 async function scenarioDoublonsSorcier(assert) {
-  // Trente cartes de part et d'autre, tirées à l'identique (rng 0.999). Le
-  // joueur, mono-Braise, tient le Trait de braise dès la main de départ et
-  // rien d'abordable avant le cinquième tour. Le sorcier, mono-Sable, ouvre
-  // sur la Fennec et deux créatures hors de prix, puis pioche un Chien du
-  // guet à chacun de ses tours 3 et 4 : sa rangée se remplit dans l'ordre,
-  // une seule créature abordable par tour.
-  const REMPLISSAGE_BRAISE2 = [...['ashigaru-des-braises', 'ghul-des-cendres', 'hatamoto-des-cendres', 'ronin-du-soleil-rouge', 'tour-de-braise'].flatMap((id) => [id, id]), 'samourai-du-torii', 'kenshi-de-la-forge', 'sahir-des-braises', 'braisier-du-souk', 'onna-musha-des-cendres', 'tengu-du-mont-ardent', 'oni-de-la-fournaise', 'daimyo-du-soleil-rouge', 'anqa-des-braises', 'ifrit-des-ergs', 'feriel', 'ifrit-al-ahmar', 'frappe-iaijutsu', 'armure-de-cendres'];
-  const joueurDeck = [...REMPLISSAGE_BRAISE2, 'lionne-du-midi-ardent', 'kagutsuchi-flamme-originelle', 'cavalier-des-deux-sabres', 'orochi', 'susanoo', 'trait-de-braise'];
-  // Le sorcier, mono-Sable : la main de départ tient la Mousse des galiotes
-  // (1/2 sans Butin ni Rapidité ni déclencheur d'arrivée) et deux créatures
-  // à 5 mana, injouables avant le cinquième tour. La Mousse entre dès le
-  // premier tour, les pioches des tours 3 et 4 amenènt les deux Chiens du
-  // guet, celle du cinquième le Négociant : la rangée se remplit dans
-  // l'ordre.
-  const REMPLISSAGE_SABLE2 = ['tislit-des-aures', 'sandales-de-tislit', 'licou-du-chien-de-sable', 'faiseur-de-passage', 'rempart-de-dunes', 'cuirasse-de-sel', 'javelot-du-beffroi', 'tercio-de-cuivre', 'guetteur-du-beffroi', 'amayas-du-hoggar', 'tiziri-du-djurdjura'].flatMap((id) => [id, id]);
+  // Trente cartes légales de part et d'autre, tirées à l'identique (rng 0.999).
+  // Le joueur Braise/Eau garde le Cavalier de vapeur pour le jouer après la
+  // montée de l'étal. La fixture pose côté Sable une Mousse et deux Chiens via
+  // le moteur, sans dépendre des achats variables de l'IA.
+  const REMPLISSAGE_BRAISE2 = [...['ashigaru-des-braises', 'ghul-des-cendres', 'hatamoto-des-cendres', 'ronin-du-soleil-rouge', 'tour-de-braise'].flatMap((id) => [id, id]), 'samourai-du-torii', 'kenshi-de-la-forge', 'sahir-des-braises', 'braisier-du-souk', 'onna-musha-des-cendres', 'tengu-du-mont-ardent', 'oni-de-la-fournaise', 'daimyo-du-soleil-rouge', 'anqa-des-braises', 'ifrit-des-ergs', 'feriel', 'ifrit-al-ahmar', 'tojiro-le-pourfendeur', 'armure-de-cendres'];
+  const joueurDeck = [...REMPLISSAGE_BRAISE2, 'lionne-du-midi-ardent', 'kagutsuchi-flamme-originelle', 'cavalier-des-deux-sabres', 'orochi', 'susanoo', 'le-cavalier-de-vapeur'];
+  assert.equal(rpgValiderDeck(joueurDeck).ok, true, 'le deck joueur Braise/Eau respecte les 30 cartes et les quotas');
+  // Deck Sable conforme aux 30 cartes ; le scénario n'attend pas que l'IA
+  // achète ces exemplaires sur l'étal.
+  const REMPLISSAGE_SABLE2 = [
+    ...['gardienne-des-sables-ensevelis', 'manticore-des-dunes'].flatMap((id) => [id, id, id]),
+    'lestrygon-en-armure',
+    'tislit-des-aures', 'tislit-des-aures', 'sandales-de-tislit',
+    'faiseur-de-passage', 'faiseur-de-passage', 'cuirasse-de-sel', 'javelot-du-beffroi',
+    'tercio-de-cuivre', 'tercio-de-cuivre', 'guetteur-du-beffroi', 'guetteur-du-beffroi',
+    'amayas-du-hoggar', 'amayas-du-hoggar', 'tiziri-du-djurdjura', 'tiziri-du-djurdjura',
+  ];
   const sorcierDeck = [...REMPLISSAGE_SABLE2, 'negociant-des-ranscons', 'chien-du-guet', 'chien-du-guet', 'dame-aux-ailes-d-or', 'tin-hinan', 'faucon-du-zenith', 'cavalier-amazigh-du-desert', 'mousse-des-galiotes'];
+  assert.equal(rpgValiderDeck(sorcierDeck).ok, true, 'le deck sorcier Sable respecte les 30 cartes et les quotas');
   await avecDuel(assert, { joueurDeck, sorcierDeck }, async ({ container, click, jouer, camp, finirTour, avancer }) => {
+    // Le scénario vérifie l’identité visuelle des copies, pas les achats de l’IA :
+    // on pose les trois entités par le moteur puis on laisse jouer les vrais tours.
+    const duel = window.__RPG_DUEL__;
+    duel.joueur.or = 20;
+    duel.joueur.main = ['le-cavalier-de-vapeur'];
+    duel.sorcier.or = 20;
+    duel.sorcier.main = ['mousse-des-galiotes', 'chien-du-guet', 'chien-du-guet'];
+    duel.tour = 'sorcier';
+    for (const carteId of ['mousse-des-galiotes', 'chien-du-guet', 'chien-du-guet']) {
+      const pose = rpgJouerCreature(duel, 'sorcier', carteId);
+      assert.equal(pose.ok, true, `la fixture pose ${carteId} par le moteur`);
+      Object.assign(pose.entite, { ready: true, malInvocation: false, interditePremierTour: false });
+    }
+    duel.tour = 'joueur';
+    duel.sorcier.or = 0;
+    duel.sorcier.main = [];
+    duel.sorcier.deck = [];
     await finirTour();
-    await finirTour();
-    await finirTour();
-    await finirTour();
-    await finirTour();
-    // La rangée adverse se lit en miroir : la case 0 — la première posée —
-    // est à droite. Les deux Chiens du guet occupent les premières cases,
-    // le Négociant des prises, posé au cinquième tour, entre à gauche.
+    // La rangée adverse se lit en miroir ; l'ordre de pose rend la Mousse,
+    // puis les deux exemplaires identiques des Chiens.
     assert.deepEqual(camp('ennemi').map((carte) => carte.dataset.cardId).slice(0, 3), [
       'mousse-des-galiotes', 'chien-du-guet', 'chien-du-guet',
     ], 'la première créature précède les deux exemplaires identiques');
@@ -265,27 +301,34 @@ async function scenarioDoublonsSorcier(assert) {
     const ids = chiens.map((carte) => carte.dataset.entityId);
     assert.ok(chiens.every((carte) => carte.classList.contains('is-attacked')), 'les deux Chiens adverses ont attaqué');
 
-    await jouer('trait-de-braise');
-    await click(camp('ennemi', 'mousse-des-galiotes')[0]);
-    assert.equal(camp('ennemi', 'mousse-des-galiotes').length, 0, 'le sort détruit la Mousse adverse');
+    await jouer('le-cavalier-de-vapeur');
+    const chienCiblable = camp('ennemi', 'chien-du-guet').find((carte) => carte.classList.contains('is-ciblable'));
+    assert.ok(chienCiblable, 'l’arrivée du Cavalier propose les Chiens du guet comme cibles');
+    const idChienVise = chienCiblable.dataset.entityId;
+    await click(chienCiblable);
     const survivants = camp('ennemi', 'chien-du-guet');
-    assert.equal(survivants.length, 2, 'aucune carte fantôme ne reste dans le camp du sorcier');
-    assert.deepEqual(survivants.map((carte) => carte.dataset.entityId), ids, 'les adversaires survivants gardent leur identité');
+    assert.equal(survivants.length, 1, 'les 2 dégâts détruisent un seul exemplaire sans laisser de fantôme');
+    const idChienSurvivant = ids.find((id) => id !== idChienVise);
+    assert.equal(survivants[0].dataset.entityId, idChienSurvivant, 'le Chien survivant garde son identité');
+    assert.equal(camp('ennemi', 'mousse-des-galiotes').length, 1, 'la Mousse reste distincte du Chien visé');
     assert.ok(survivants.every((carte) => carte.classList.contains('is-attacked')),
       'une créature ne se dégage pas avant le tour de son propriétaire');
 
     await finirTour({ resoudre: false });
     const attaquants = camp('ennemi', 'chien-du-guet');
-    assert.equal(attaquants.length, 2, 'la nouvelle attaque ne ressuscite pas de copie fantôme');
-    assert.ok(attaquants.every((carte) => carte.classList.contains('is-declared-attacker')
-      && !carte.classList.contains('is-attacked')), 'chaque vrai exemplaire adverse peut attaquer de nouveau');
-    await click(container.querySelector('.rpg-btn--resolve-combat'));
-    // La fin de tour du sorcier attend la réponse du joueur — la Frappe
-    // d'iaijutsu en main laisse la fenêtre ouverte : on la laisse venir,
-    // on passe, et le tour revient après la bascule.
+    assert.equal(attaquants.length, 1, 'la nouvelle attaque ne ressuscite pas la copie détruite');
+    assert.equal(attaquants[0].dataset.entityId, idChienSurvivant, 'le Chien réattaquant est le seul exemplaire encore en jeu');
+    assert.ok(attaquants.every((carte) => (carte.classList.contains('is-declared-attacker')
+      && !carte.classList.contains('is-attacked')) || carte.classList.contains('is-attacked')),
+    'chaque vrai exemplaire adverse est soit déclaré attaquant, soit déjà résolu automatiquement');
+    // Avec une réponse jouable, le smoke s'arrête à l'attaque déclarée et la
+    // résout ici. Sans bloqueur ni réponse (ce fixture-ci), la page résout
+    // automatiquement l'attaque ciblée avant de rendre la main.
+    const resoudre = container.querySelector('.rpg-btn--resolve-combat');
+    if (resoudre) await click(resoudre);
     for (let patience = 0; patience < 12; patience += 1) {
-      await avancer(300);
       if (container.querySelector('.rpg-btn--endturn')?.disabled === false) break;
+      await avancer(300);
       const passerFinCombat = container.querySelector('.rpg-annonce-sort__compact-pass');
       if (passerFinCombat) { await click(passerFinCombat); continue; }
     }

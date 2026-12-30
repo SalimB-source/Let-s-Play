@@ -207,7 +207,7 @@ test('Bouchra, guerrière des crêtes : une mythique Sable 2/1 pour 2, Rapidité
   assert.deepEqual(cardColors(carte), ['sable'], 'elle reste mono-Sable, comme sa montagne');
   assert.equal(carte.rapidite, true, 'sa chèvre de guerre ne connaît pas le mal d’invocation');
   assert.equal(carte.esquive, true, 'la pente la rend insaisissable');
-  assert.equal(cardCopyLimit(carte), 1, 'une mythique reste unique');
+  assert.equal(cardCopyLimit(carte), 2, 'une mythique peut se jouer en deux exemplaires');
   assert.equal(RPG_DUEL_CARDS.some((candidate) => candidate.id === carte.id), true);
   assert.match(carte.flavor, /chèvre|sentier/);
   assert.match(carte.flavor, /flèche/, 'la saveur nomme l’arc, plus le sabre');
@@ -265,7 +265,7 @@ test('Le roi Kusayla : un héros Sable mythique 5/3 pour 5, Esquive, Contre-atta
   assert.deepEqual(carte.arrivee, { type: 'jetons', jeton: 'guepard', nombre: 1 },
     'son arrivée appelle son fauve, elle ne désigne aucune victime');
   assert.equal(arriveeCiblePortee(carte), null, 'aucune cible à désigner sur la table');
-  assert.equal(cardCopyLimit(carte), 1, 'sa rareté mythique le limite à un exemplaire');
+  assert.equal(cardCopyLimit(carte), 2, 'sa rareté mythique lui autorise deux exemplaires');
   assert.equal(RPG_DUEL_CARDS.some((candidate) => candidate.id === carte.id), true);
   assert.match(carte.flavor, /Tahouda|défilé|dunes|fauve/);
 });
@@ -302,7 +302,7 @@ test('les cinq Tours de défense appartiennent au catalogue et peuvent être jou
     assert.equal(creatureById(tour.id)?.id, tour.id, `${tour.name} se résout comme une créature`);
     assert.equal(carteJouableSansTerrain(carteCatalogue), true,
       `${tour.name} est éligible au format et peut entrer dans un deck`);
-    assert.equal(cardCopyLimit(carteCatalogue), tour.rarity === 'mythique' ? 1 : 2,
+    assert.equal(cardCopyLimit(carteCatalogue), tour.rarity === 'mythique' ? 2 : 3,
       `${tour.name} respecte la limite d’exemplaires de sa rareté`);
   }
 });
@@ -1338,20 +1338,19 @@ test('le Serment des Neuf Hivers joue les Vikings neige/eau ; sa recette Neige r
       `${id} reste dans l’identité Neige/Eau des Vikings`);
   }
 
-  // Les raretés sont celles de Magic : seule la mythique est unique ; la
-  // Valkyrie des glaces, désormais mythique, ne se joue donc qu'en un exemplaire.
+  // Les cartes ordinaires montent à trois exemplaires ; les mythiques à deux.
   assert.deepEqual(Object.keys(CARD_RARITIES), ['commune', 'inhabituelle', 'rare', 'mythique'], 'pas de rareté « épique »');
-  assert.equal(cardCopyLimit(cardById('valkyrie-des-glaces')), 1);
-  assert.equal(cardCopyLimit(cardById('maitre-du-marteau')), 1);
-  assert.equal(cardCopyLimit(cardById('loup-des-neiges')), 2);
-  const mythiqueEnDouble = [...RPG_DECK_NEIGE_BASE];
-  const placeDuLoup = mythiqueEnDouble.lastIndexOf('loup-des-neiges');
-  mythiqueEnDouble[placeDuLoup] = 'maitre-du-marteau';
-  assert.equal(rpgValiderDeck(mythiqueEnDouble).ok, false, 'deux Maîtres du marteau sont refusés');
-  assert.match(rpgValiderDeck(mythiqueEnDouble).raison, /1 max/);
+  assert.equal(cardCopyLimit(cardById('valkyrie-des-glaces')), 2);
+  assert.equal(cardCopyLimit(cardById('maitre-du-marteau')), 2);
+  assert.equal(cardCopyLimit(cardById('loup-des-neiges')), 3);
+  const mythiqueEnTriple = [...RPG_DECK_NEIGE_BASE];
+  const placeDuLoup = mythiqueEnTriple.lastIndexOf('loup-des-neiges');
+  mythiqueEnTriple[placeDuLoup] = 'maitre-du-marteau';
+  assert.equal(rpgValiderDeck(mythiqueEnTriple).ok, false, 'trois Maîtres du marteau sont refusés');
+  assert.match(rpgValiderDeck(mythiqueEnTriple).raison, /2 max/);
   for (const carte of RPG_DUEL_CARDS.filter((candidate) => candidate.element === 'neige' && candidate.rarity === 'mythique')) {
-    assert.ok(RPG_DECK_NEIGE_BASE.filter((id) => id === carte.id).length <= 1,
-      `${carte.id} mythique apparaît au plus une fois dans le deck Neige`);
+    assert.ok(RPG_DECK_NEIGE_BASE.filter((id) => id === carte.id).length <= 2,
+      `${carte.id} mythique apparaît au plus deux fois dans le deck Neige`);
     assert.ok(cardColors(carte).length >= 1, `${carte.id} porte au moins une couleur`);
   }
 

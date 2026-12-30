@@ -46,7 +46,7 @@ export const RPG_MANA_ESSAI_DECKS = Object.freeze(RPG_DECKS_THEMATIQUES.map((the
 export function validerDeckManaEssai(deck) {
   const ids = deck?.cardIds;
   const couleurs = deck?.elements;
-  if (!Array.isArray(ids) || ids.length !== RPG_MANA_ESSAI_TAILLE) return { ok: false, raison: '20 cartes exigées' };
+  if (!Array.isArray(ids) || ids.length !== RPG_MANA_ESSAI_TAILLE) return { ok: false, raison: '30 cartes exigées' };
   if (!Array.isArray(couleurs) || couleurs.length < 1 || couleurs.length > 2
     || new Set(couleurs).size !== couleurs.length || couleurs.some((c) => !RPG_ELEMENTS.includes(c))) {
     return { ok: false, raison: '1 à 2 couleurs valides exigées' };

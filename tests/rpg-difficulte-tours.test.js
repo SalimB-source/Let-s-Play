@@ -123,7 +123,7 @@ test('chaque tour applique sa pression à tous ses étages, sans toucher aux paq
     for (const etage of pressee.etages) {
       const paquet = deckHistoire(etage.deck);
       assert.ok(paquet, `${etage.id} : paquet connu`);
-      assert.equal(paquet.length, 20, `${etage.id} : trente cartes`);
+      assert.equal(paquet.length, 30, `${etage.id} : trente cartes`);
       assert.deepEqual(paquet, avant.get(etage.deck), `${etage.id} : le pacte ne modifie pas la liste renforcée`);
     }
   }

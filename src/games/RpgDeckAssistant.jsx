@@ -3,7 +3,7 @@
  *
  *   1. un ou deux éléments ;
  *   2. une façon de jouer (`RPG_STYLES_JEU`), déjà réglée sur l'équilibre ;
- *   3. « Composer mon deck » : le moteur aligne 20 cartes possédées.
+ *   3. « Composer mon deck » : le moteur aligne 30 cartes possédées.
  *
  * Qui préfère choisir carte par carte prend « Partir d'un deck vide » ; les
  * éléments retenus filtrent alors la collection. L'idée écrite en toutes lettres

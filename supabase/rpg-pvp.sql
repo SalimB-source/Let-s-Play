@@ -198,7 +198,10 @@ begin
   if uid is null then
     raise exception 'connexion_requise' using errcode = '42501';
   end if;
-  if p_deck is null or jsonb_typeof(p_deck) <> 'array' or jsonb_array_length(p_deck) < 20 then
+  if p_deck is null or jsonb_typeof(p_deck) <> 'array' then
+    raise exception 'deck_invalide' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_deck) <> 30 then
     raise exception 'deck_invalide' using errcode = '22023';
   end if;
 

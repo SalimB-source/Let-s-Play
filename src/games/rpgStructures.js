@@ -1,4 +1,4 @@
-/** Structures économiques : une par deck, choisie dans l'éditeur, hors des vingt
+/** Structures économiques : une par deck, choisie dans l'éditeur, hors des trente
  * cartes. Elle commence en jeu dans sa réserve (`camp.structure`), loin des
  * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
  * Elle ne sert qu'à l'or : les cinq se valent, seuls le nom et l'image changent. */
@@ -31,7 +31,7 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element]) => ({
   typeLine: 'Structure', art: id,
   site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
   text: 'Améliorez-la pour gagner plus d’or à chaque tour.',
-  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Les cinq rapportent autant. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. '
+  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 30 cartes. Les cinq rapportent autant. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. '
     + `Au NIV.1, vous recevez ${RPG_REVENU_FIXE_OR} or par tour, sans bonus. Une fois par tour, améliorez-la : les NIV.2 à 6 coûtent ${enumerer(Object.values(RPG_STRUCTURE_PRIX))} or. Vous recevez alors ${enumerer(NIVEAUX_PAYANTS.map(rpgOrParTour))} or au début de chacun de vos tours.`,
 }));
 

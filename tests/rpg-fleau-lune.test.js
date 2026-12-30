@@ -30,7 +30,7 @@ function poser(d, camp, carte) {
 test('Le Fléau est une créature mythique bicolore et illustrée coûtant huit', () => {
   const c = cardById(id); assert.deepEqual([c.cost, c.atk, c.def, c.rarity], [8, 7, 7, 'mythique']);
   assert.deepEqual(cardColors(c), ['braise', 'tenebres']); assert.equal(c.reactionTourAdverse, undefined);
-  assert.equal(cardCopyLimit(c), 1); assert.equal(carteReveleePar(id).etageId, 'necropole-4');
+  assert.equal(cardCopyLimit(c), 2); assert.equal(carteReveleePar(id).etageId, 'necropole-4');
   assert.ok(cardHasPrintedType(c, 'Vampire')); assert.ok(existsSync(new URL(`../public/cards/${id}.jpg`, import.meta.url)));
 });
 test('Overkill et Vol de vie soignent la moitié des dégâts infligés', () => {

@@ -521,11 +521,11 @@ function copieLisible(nombre) {
  * ouvre sa fiche.
  *
  * L'état de la carte ne se devine pas ici — il se lit dans la règle pure
- * (`vueCarteDeEtal`) : « disponible » veut dire qu'**il manque une copie**, la
- * première ou la seconde ; « complet » veut dire que le quota du deck est
- * atteint et qu'il n'y a plus rien à acheter. Un joueur qui possède une carte
- * en un seul exemplaire ne voit donc plus « déjà obtenue » : il voit le
- * deuxième exemplaire en vente, ou la raison pour laquelle il n'est pas en vente.
+ * (`vueCarteDeEtal`) : « disponible » veut dire qu'**il manque encore une
+ * copie au quota** ; « complet » veut dire que le quota du deck est atteint
+ * et qu'il n'y a plus rien à acheter. Un joueur qui possède une carte en un
+ * seul exemplaire ne voit donc plus « déjà obtenue » : il voit le prochain
+ * exemplaire en vente, ou la raison pour laquelle il n'est pas en vente.
  */
 function CarteDeLEtal({
   id, collection, exemplaires, acheteAujourdhui, credits, cardArt, onAcheter, onVoir,

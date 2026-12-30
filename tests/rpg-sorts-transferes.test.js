@@ -15,7 +15,7 @@ const ids = new Set(RPG_SORTS_TRANSFERES);
 test('les douze préconstruits restent jouables en classique, essai et Conquête', () => {
   assert.ok(validerDeckManaEssai({ cardIds: MOBA_DECK_ESSAI, elements: ['braise', 'sable'] }).ok);
   for (const deck of RPG_DECKS_THEMATIQUES) {
-    assert.equal(deck.cardIds.length, 20, deck.id);
+    assert.equal(deck.cardIds.length, 30, deck.id);
     assert.ok(deck.cardIds.every(id => !ids.has(id)), deck.id);
     assert.ok(rpgValiderDeck(deck.cardIds).ok, deck.id);
     assert.ok(validerDeckManaEssai(deck).ok, deck.id);

@@ -482,9 +482,9 @@ export function tirerCartes({ rayonId, progression = null, collection = null, rn
  *
  * `comptes` est le stock d'exemplaires du portefeuille
  * (`portefeuille.exemplaires`, voir `rpgCredits.js`) : la pastille de la
- * cérémonie dit la même chose que celle du catalogue et de l'étal, jusqu'à la
- * seconde copie rachetée à l'unité. Le paquet, lui, ne compte jamais ses
- * doublons : ils se remboursent (doc 13, D4).
+ * cérémonie dit la même chose que celle du catalogue et de l'étal, jusqu'au
+ * quota de chaque carte. Le paquet, lui, rembourse les doublons au-delà de ce
+ * quota (doc 13, D4).
  */
 function detaillerTirage(cartes, collection, comptes = null) {
   const possedees = new Set(collection ?? []);
@@ -493,13 +493,13 @@ function detaillerTirage(cartes, collection, comptes = null) {
     const exemplairesAvant = nombreExemplaires([...collection], id, comptes);
     const doublon = exemplairesAvant > 0;
     const limite = cardCopyLimit(carte) ?? 1;
-    // Le second exemplaire se garde : il complète le playset et n'est pas
-    // remboursé. Seul l'exemplaire au-delà du quota de deck (3e et plus)
-    // rapporte des crédits au barème des doublons (doc 13, D4).
+    // Chaque exemplaire supplémentaire jusqu'au quota se garde sans
+    // remboursement ; seul le doublon qui arrive une fois le quota atteint
+    // rapporte des crédits au barème (doc 13, D4).
     const remboursable = doublon && exemplairesAvant >= limite;
-    // Stock après rangement de cette carte : 1 pour une nouvelle acquisition,
-    // le quota monté d'un cran pour le second exemplaire conservé, et le
-    // playset (ou le stock déjà écrit) pour une carte déjà complète.
+    // Stock après rangement : 1 pour une nouvelle acquisition, le stock monte
+    // d'un cran pour chaque copie conservée, et reste au quota si la carte est
+    // déjà complète.
     const exemplairesApres = doublon
       ? Math.min(exemplairesAvant + 1, limite)
       : nombreExemplaires([...collection, id], id, comptes);
@@ -520,15 +520,14 @@ function detaillerTirage(cartes, collection, comptes = null) {
  *
  *   - `nouvelle`   — la carte entre dans la collection ;
  *   - `remboursee` — déjà au quota : le doublon est payé au barème (D4) ;
- *   - `exemplaire` — **le deuxième exemplaire se garde** : il complète le
- *     playset et se joue à deux en deck ;
+ *   - `exemplaire` — une copie supplémentaire est conservée et monte le stock
+ *     jusqu'au quota du deck ;
  *   - `deja`       — le reste : une copie qui ne peut pas monter (rien à
  *     ajouter, rien à rendre).
  *
- * C'est la **seule** règle de l'étiquette : sans elle, la rare — la seule
- * rareté dont le premier doublon tombe pile sur le quota de deux — affichait
- * « déjà possédée » alors que la copie venait d'être ajoutée au stock, et le
- * joueur croyait n'avoir rien reçu (doc 13, D4).
+ * C'est la **seule** règle de l'étiquette : sans elle, une copie gardée avant
+ * que le quota soit atteint apparaîtrait comme « déjà possédée », et le joueur
+ * croirait n'avoir rien reçu (doc 13, D4).
  */
 export function etatDeCarteRevelee(detail) {
   if (!detail || !detail.doublon) return 'nouvelle';
@@ -539,7 +538,7 @@ export function etatDeCarteRevelee(detail) {
 /** Les mots de la pastille, pour l'œil et pour le lecteur d'écran. */
 export const TAMPON_CARTE = Object.freeze({
   nouvelle: 'Nouvelle',
-  exemplaire: '2ᵉ exemplaire',
+  exemplaire: 'Exemplaire gardé',
   deja: 'Déjà possédée',
 });
 
@@ -568,9 +567,8 @@ function ouvrirUnPaquet({ portefeuille, rayonId, progression = null, collection 
   const { details, remboursement } = detaillerTirage(tirage.cartes, possedees, base.exemplaires);
   let apres = achat.portefeuille;
   apres = ajouterCartesAuPortefeuille(apres, tirage.cartes);
-  // Le second exemplaire d'une carte se garde (il complète le playset) : on le
-  // note au stock d'exemplaires pour que le suivant (3e et au-delà) soit le
-  // premier remboursé. Un exemplaire déjà au quota ne bouge pas.
+  // Chaque copie gardée jusqu'au quota est notée au stock ; la suivante sera
+  // la première remboursée. Un doublon déjà au quota ne fait pas bouger le stock.
   for (const detail of details) {
     if (detail.doublon && detail.remboursement === 0) {
       const suite = ajouterExemplaireAuPortefeuille(apres, detail.id);
@@ -654,9 +652,8 @@ export function ouvrirCoffret({ portefeuille, rayonId, progression = null, colle
     const { details, remboursement } = detaillerTirage(tirage.cartes, possedees, apres.exemplaires);
     for (const carte of details) possedees.add(carte.id);
     apres = ajouterCartesAuPortefeuille(apres, tirage.cartes);
-    // Le second exemplaire d'une carte se garde (il complète le playset) : on le
-    // note au stock d'exemplaires pour que le suivant (3e et au-delà) soit le
-    // premier remboursé.
+    // Chaque copie gardée jusqu'au quota est notée au stock pour que la
+    // suivante, au-delà du quota, soit remboursée.
     for (const detail of details) {
       if (detail.doublon && detail.remboursement === 0) {
         const suite = ajouterExemplaireAuPortefeuille(apres, detail.id);

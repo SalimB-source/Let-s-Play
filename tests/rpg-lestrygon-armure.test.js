@@ -40,7 +40,7 @@ test('Lestrygon en armure : mythique Sable / Ténèbres, coût 8, 3/8 et seuleme
   assert.deepEqual([c.cost, c.atk, c.def], [8, 3, 8]);
   assert.deepEqual(cardColors(c), ['sable', 'tenebres']);
   assert.deepEqual(c.colorCost, { sable: 1, tenebres: 1 });
-  assert.equal(c.rarity, 'mythique'); assert.equal(cardHasShinyFrame(c), false, 'le cadre hybride suit la présentation bicolore habituelle'); assert.equal(cardCopyLimit(c), 1);
+  assert.equal(c.rarity, 'mythique'); assert.equal(cardHasShinyFrame(c), false, 'le cadre hybride suit la présentation bicolore habituelle'); assert.equal(cardCopyLimit(c), 2);
   assert.equal(cardFrameInfo(c).key, 'hybride-sable-tenebres');
   assert.equal(c.set, 'chant-des-geants'); assert.match(c.typeLine, /Géant · Lestrygon/);
   assert.equal(RPG_DUEL_CARDS.filter(c => c.id === ID).length, 1);

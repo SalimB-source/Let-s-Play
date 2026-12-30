@@ -3,7 +3,6 @@ import { RPG_DECKS_VERSION, decksApresReset } from './rpgDecksVersion.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
-import { rpgSansStructures } from './rpgStructures.js';
 import { estStructure } from './rpgStructuresNiveaux.js';
 /**
  * Les decks maison — les decks créés par le joueur dans l'atelier.
@@ -118,8 +117,8 @@ export function maintenantIso() {
 /**
  * Un enregistrement de deck maison, ou `null`. Les identifiants de cartes
  * inconnus et hors format (terrains, effets liés aux terrains) sont retirés ;
- * les anciens sorts transférés restent intacts jusqu’à la fusion du stock, puis
- * sont remplacés par `reparerCasierHorsStock` avec les cartes possédées. L'état civil chromatique est
+ * les Structures sauvegardées, les anciens sorts transférés et les équipements
+ * retirés restent intacts pour que le propriétaire les remplace lui-même. L'état civil chromatique est
  * recalculé à chaque lecture — l'affichage ne dépend jamais d'une donnée
  * périmée.
  */
@@ -128,8 +127,8 @@ export function normaliserDeckMaison(value) {
   const id = typeof value.id === 'string' && value.id.startsWith('maison-') ? value.id : null;
   if (!id) return null;
   const nomBrut = typeof value.nom === 'string' ? value.nom.trim().slice(0, RPG_DECK_NOM_MAX) : '';
-  const cardIds = rpgSansStructures(Array.isArray(value.cardIds) ? value.cardIds : [])
-    .filter((idCarte) => typeof idCarte === 'string' && (sortTransfere(idCarte) || equipementRetire(idCarte) || carteJouableSansTerrain(cardById(idCarte))));
+  const cardIds = (Array.isArray(value.cardIds) ? value.cardIds : [])
+    .filter((idCarte) => typeof idCarte === 'string' && (estStructure(idCarte) || sortTransfere(idCarte) || equipementRetire(idCarte) || carteJouableSansTerrain(cardById(idCarte))));
   const boxArt = typeof value.boxArt === 'string' && cardById(value.boxArt) ? value.boxArt : null;
   const couleurs = couleursDeckMaison(cardIds);
   return {
@@ -295,7 +294,7 @@ export function compteExemplaires(cardIds) {
  * `exemplairesPossedables` (`rpgCollection.js`), pas dans le seul quota de
  * rareté : depuis la règle de l'étal (doc 13, D10), un deck aligne autant de
  * copies qu'on en **possède**, sauf playset (communes et dotation, qui tiennent
- * leur seconde copie de la possession seule).
+ * leur quota entier de la possession seule).
  *
  * `comptes` est le stock du portefeuille (`exemplairesDuPortefeuille`,
  * `rpgCredits.js`). Sans lui — et sans collection — la lecture reste l'ancienne :
@@ -309,7 +308,7 @@ export function peutAjouterCarte(cardId, cardIds, collection = null, comptes = n
   if (sortTransfere(cardId)) return { ok: false, raison: 'Ce sort est devenu une capacité de créature et ne peut plus être ajouté.' };
   if (carte.structure) return { ok: false, raison: 'La Structure se choisit à part, dans « Mon deck ».' };
   if (!carteJouableSansTerrain(carte)) return { ok: false, raison: 'Carte hors format : le mana est automatique, sans terrain.' };
-  if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 20 cartes au maximum.' };
+  if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 30 cartes au maximum.' };
   if (collection && !collection.includes(cardId)) {
     return { ok: false, raison: 'Carte verrouillée : elle se débloque dans les Tours de Bab El.' };
   }
@@ -370,7 +369,7 @@ export function remplacerSortsDansDeck(cardIds, collection = null, comptes = nul
  * Répare un deck maison construit sous la règle du playset : les copies qui
  * dépassent le stock **tombent**, et la place libérée est reprise par des
  * cartes légales — la même mécanique que la conversion des anciennes recettes
- * (`convertirDeckSansTerrain`), donc le deck revient à vingt cartes sans trou.
+ * (`convertirDeckSansTerrain`), donc un deck complet revient à trente cartes sans trou.
  *
  * Un deck conforme ressort **identique** : la passe peut donc se rejouer à
  * chaque lecture du casier, y compris après une fusion de compte qui ramènerait
@@ -382,9 +381,9 @@ export function remplacerSortsDansDeck(cardIds, collection = null, comptes = nul
 export function reparerDeckHorsStock(cardIds, collection = null, comptes = null) {
   const bruts = Array.isArray(cardIds) ? cardIds : [];
   const rendu = { cardIds: [...bruts], retires: 0, ajoutes: 0, modifie: false };
-  // Ne jamais tronquer un ancien deck de plus de 20 cartes ni réécrire un
-  // équipement retiré : le propriétaire choisit ses retraits dans l'atelier.
-  if (bruts.length > RPG_DECK_TAILLE || bruts.some(equipementRetire)) return rendu;
+  // Ne jamais tronquer, compléter ni réécrire un deck personnel incomplet ou
+  // plus grand que le format : son propriétaire choisit ses modifications.
+  if (bruts.length !== RPG_DECK_TAILLE || bruts.some(equipementRetire)) return rendu;
   // Les sorts ne sont remplacés qu'après lecture du stock complet : aucune
   // autre carte du deck n'est retirée pendant cette migration.
   if (bruts.some(sortTransfere)) return rendu; // Le propriétaire remplace ses anciens sorts dans l’atelier.
@@ -499,7 +498,7 @@ export function completerEnTerrains(cardIds, collection = null) {
 }
 
 /**
- * Valide un deck maison : les règles du duel (`rpgValiderDeck` — 20 cartes,
+ * Valide un deck maison : les règles du duel (`rpgValiderDeck` — 30 cartes,
  * sans terrain, quotas) **et** la collection : chaque carte doit être possédée.
  * Rend `{ ok, raisons: [] }` — les deux familles de raisons sont listées
  * ensemble, pour que la fiche explique tout d'un coup.

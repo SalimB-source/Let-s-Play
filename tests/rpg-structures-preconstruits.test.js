@@ -12,7 +12,7 @@ import { rpgStructureDuDeck } from '../src/games/rpgStructuresNiveaux.js';
 
 const souverains = Object.entries(RPG_SOUVERAINS_DECKS).map(([id, cardIds]) => ({ id, cardIds }));
 for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES, ...souverains]) {
-  test(`${deck.id} : vingt cartes sans Structure, qui se choisit à part`, () => {
+  test(`${deck.id} : trente cartes sans Structure, qui se choisit à part`, () => {
     assert.equal(deck.cardIds.length, RPG_DECK_TAILLE);
     assert.ok(deck.cardIds.every((id) => !cardById(id).structure));
     assert.deepEqual(rpgValiderDeck(deck.cardIds), { ok: true, terrains: 0 });
@@ -31,23 +31,30 @@ test('une Structure n’est plus une carte de deck, d’étal ni de Souk, mais e
   }
 });
 
-test('un ancien deck garde vingt cartes : deux communes possédées remplacent ses Structures', () => {
+test('un ancien deck personnel garde sa taille et ses Structures pour un remplacement manuel', () => {
   for (const { id, element } of RPG_STRUCTURES) {
     assert.ok(RPG_STRUCTURE_REMPLACANTES[id].every((r) => cardById(r).rarity === 'commune' && cardColors(r).join() === element), id);
   }
-  // Le deck d'un joueur dont la collection se limite à ces cartes.
+  // Les Structures étaient autrefois rangées parmi les cartes du deck. La
+  // normalisation conserve la liste entière, même si elle n'est plus jouable.
   const base = RPG_DECKS_PRECONSTRUITS[0].cardIds.slice(0, 18);
   const ancien = [...base, 'atelier-des-deniers-ardents', 'echoppe-des-dinars'];
   const collection = collectionJoueur({ acquis: { cartes: [] }, distante: [], souk: [], coffret: { cardIds: ancien } });
   const deck = normaliserDeckMaison({ id: 'maison-a', nom: 'A', cardIds: ancien });
   assert.equal(deck.cardIds.length, 20);
-  assert.deepEqual(deck.cardIds.slice(0, 18), base);
+  assert.deepEqual(deck.cardIds, ancien, 'aucune carte personnelle n’est supprimée silencieusement');
   assert.equal(deck.structureId, undefined);
-  assert.deepEqual(rpgValiderDeckMaison(deck.cardIds, collection), { ok: true, raisons: [] });
-  assert.equal(reparerCasierHorsStock({ decks: [deck], supprimes: [] }, collection).modifie, false);
-  assert.deepEqual(normaliserDeckMaison(deck).cardIds, deck.cardIds, 'la conversion ne se rejoue pas');
-  assert.equal(convertirDeckSansTerrain(ancien).length, 20);
-  assert.deepEqual(rpgSansStructures(base), base);
+  assert.equal(rpgValiderDeckMaison(deck.cardIds, collection).ok, false, 'le deck historique doit être corrigé manuellement');
+  const repare = reparerCasierHorsStock({ decks: [deck], supprimes: [] }, collection);
+  assert.equal(repare.modifie, false, 'aucune complétion automatique du deck personnel');
+  assert.deepEqual(repare.casier.decks[0].cardIds, ancien);
+  assert.deepEqual(normaliserDeckMaison(deck).cardIds, ancien, 'la liste ancienne reste intacte après relecture');
+  assert.equal(convertirDeckSansTerrain(ancien).length, 30, 'la conversion explicite du contenu reste disponible');
+  const sansStructures = rpgSansStructures(ancien);
+  assert.equal(sansStructures.length, ancien.length, 'les remplacements gardent la taille du deck historique');
+  assert.deepEqual(sansStructures.slice(0, base.length), base);
+  assert.ok(RPG_STRUCTURE_REMPLACANTES['atelier-des-deniers-ardents'].includes(sansStructures[base.length]));
+  assert.ok(RPG_STRUCTURE_REMPLACANTES['echoppe-des-dinars'].includes(sansStructures[base.length + 1]));
 });
 
 test('le deck enregistre la Structure choisie et ignore tout autre identifiant', () => {

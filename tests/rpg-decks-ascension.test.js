@@ -65,11 +65,11 @@ for (const [theme, ascensionId] of [
   ['vikings', 'jarl-du-dernier-rempart'], ['ascension-rempart', 'jarl-du-dernier-rempart'],
 ]) test(`${theme} : matériaux nommés et Ascension ${ascensionId} dans la réserve`, () => {
   const d = deck(theme), carte = cardById(ascensionId);
-  assert.equal(d.cardIds.length, 20); assert.ok(rpgValiderDeck(d.cardIds).ok);
+  assert.equal(d.cardIds.length, 30); assert.ok(rpgValiderDeck(d.cardIds).ok);
   assert.deepEqual(rpgMobaValiderDeck(d), { ok: true });
   for (const role of carte.ascension.materiaux) {
     const attendu = theme.startsWith('ascension-') ? 2 : 1;
-    assert.equal(compte(d, role.carteId), attendu, `${theme} : ${role.carteId}`);
+    assert.ok(compte(d, role.carteId) >= attendu, `${theme} : il faut au moins ${attendu} exemplaire(s) de ${role.carteId}`);
   }
   assert.ok(combinaisonsAscension({ creatures: presences(d) }, ascensionId).length > 0);
   assert.ok(!d.cardIds.includes(ascensionId));

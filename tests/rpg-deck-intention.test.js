@@ -47,7 +47,7 @@ const carte = (id, surcharge = {}) => ({
 const catalogueDe = (cartes) => ({
   cartes,
   couleursDe: (c) => (Array.isArray(c?.colors) && c.colors.length ? c.colors : [c?.element].filter(Boolean)),
-  limiteDe: (c) => (c?.rarity === 'mythique' ? 1 : 2),
+  limiteDe: cardCopyLimit,
 });
 
 const CATALOGUE_REEL = {
@@ -296,7 +296,7 @@ test('le deck dicté « viking neige ténèbres » est légal, dans l’identit�
     collection,
     catalogue: CATALOGUE_REEL,
   });
-  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'vingt cartes');
+  assert.equal(cardIds.length, RPG_ASSISTANT_TAILLE, 'trente cartes');
   assert.ok(rpgValiderDeck(cardIds).ok, 'le format du duel est tenu');
   const stock = Object.fromEntries(RPG_DUEL_CARDS.map((carte) => [carte.id, 4]));
   const validation = rpgValiderDeckMaison(cardIds, collection, stock);
@@ -350,7 +350,7 @@ test('une carte nommée devient la signature du deck', () => {
     collection,
     catalogue: CATALOGUE_REEL,
   });
-  assert.equal(cardIds.filter((id) => id === nom.id).length, 2, 'elle est posée en deux exemplaires');
+  assert.equal(cardIds.filter((id) => id === nom.id).length, 3, 'elle est posée au plafond ordinaire de trois exemplaires');
   assert.equal(embleme, nom.id, 'et elle illustre le boîtier');
 });
 
