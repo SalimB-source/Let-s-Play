@@ -14,7 +14,7 @@ export function artLargeEcrite(carte) {
   const estCreature = carte.kind === 'creature' || carte.kind === 'hero';
   if (!estCreature && !INVENTAIRE.has(id)) return null;
   const base = import.meta.env?.BASE_URL ?? '/';
-  return `${base}cards/faces-4-3/${id}.jpg?v=faces-4-3-v2`;
+  return `${base}cards/faces-4-3/${id}.jpg?v=faces-4-3-v3`;
 }
 
 export function cardArtEcrite(carte, portrait) {

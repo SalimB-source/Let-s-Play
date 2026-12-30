@@ -104,11 +104,35 @@ test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent
 
 
 test('les faces écrites utilisent des dérivés 4:3 sans modifier les sources portrait', () => {
-  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v2');
-  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v2');
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v3');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v3');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
-  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v2');
-  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-4-3/profanatrice-des-sanctuaires.jpg?v=faces-4-3-v2');
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v3');
+  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-4-3/profanatrice-des-sanctuaires.jpg?v=faces-4-3-v3');
   assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
   assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-4-3/${cardArtId(carte)}.jpg`, racine))), true);
+});
+
+
+test('chaque dérivé 4:3 est un vrai recadrage 4:3 (1200 × 900), jamais un portrait posé dans un canevas', () => {
+  // Lire les dimensions dans l'en-tête SOF, sans décoder l'image.
+  const dimensions = (chemin) => {
+    const octets = readFileSync(chemin);
+    for (let i = 2; i + 9 < octets.length;) {
+      if (octets[i] !== 0xff) { i += 1; continue; }
+      const balise = octets[i + 1];
+      if (balise >= 0xc0 && balise <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(balise)) {
+        return [octets.readUInt16BE(i + 7), octets.readUInt16BE(i + 5)];
+      }
+      i += 2 + octets.readUInt16BE(i + 2);
+    }
+    throw new Error(`${chemin} : en-tête SOF introuvable`);
+  };
+  const fautifs = RPG_DUEL_CARDS
+    .map((carte) => `public/cards/faces-4-3/${cardArtId(carte)}.jpg`)
+    .filter((chemin) => {
+      const [largeur, hauteur] = dimensions(new URL(chemin, racine));
+      return largeur * 3 !== hauteur * 4;
+    });
+  assert.deepEqual(fautifs, [], 'un portrait 768×960 posé dans un canevas 1280×960 laissait une bande noire');
 });
