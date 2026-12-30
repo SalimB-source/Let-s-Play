@@ -21,12 +21,12 @@ function progressionApresSouverains() {
 }
 
 test('le Monde sauvage utilise exclusivement la peinture 4K approuvée, sans modifier Bab El', async () => {
-  assert.equal(RPG_CARTE_MONDE_SAUVAGE_FICHIER, 'sablier-conquete/carte-monde-sauvage-4k.png');
-  assert.deepEqual([RPG_CARTE_MONDE_SAUVAGE_LARGEUR, RPG_CARTE_MONDE_SAUVAGE_HAUTEUR], [3840, 2576]);
+  assert.equal(RPG_CARTE_MONDE_SAUVAGE_FICHIER, 'sablier-conquete/carte-monde-sauvage-4k.webp');
+  assert.deepEqual([RPG_CARTE_MONDE_SAUVAGE_LARGEUR, RPG_CARTE_MONDE_SAUVAGE_HAUTEUR], [3840, 2160]);
   const image = await readFile(new URL(`../public/${RPG_CARTE_MONDE_SAUVAGE_FICHIER}`, import.meta.url));
-  assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'le fond est un PNG');
-  assert.equal(image.toString('ascii', 12, 16), 'IHDR');
-  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [3840, 2576]);
+  assert.equal(image.toString('ascii', 0, 4), 'RIFF', 'le fond est un WebP');
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  assert.deepEqual([image.readUInt16LE(26) & 0x3fff, image.readUInt16LE(28) & 0x3fff], [3840, 2160]);
 
   const atlasBabEl = await readFile(new URL('../src/games/RpgConqueteCarte.jsx', import.meta.url), 'utf8');
   const atlasSauvage = await readFile(new URL('../src/games/RpgConqueteCarteMondeSauvage.jsx', import.meta.url), 'utf8');
