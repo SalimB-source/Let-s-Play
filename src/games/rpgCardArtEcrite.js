@@ -10,7 +10,7 @@ export function artLargeEcrite(carte) {
   const ids = new Set(Object.values(ARTS_LARGES_LIVRES).flat());
   if (!id || !ids.has(id)) return null;
   const base = import.meta.env?.BASE_URL ?? '/';
-  return `${base}cards/faces-4-3/${id}.jpg?v=faces-4-3-v1`;
+  return `${base}cards/faces-4-3/${id}.jpg?v=faces-4-3-v2`;
 }
 
 export function cardArtEcrite(carte, portrait) {
