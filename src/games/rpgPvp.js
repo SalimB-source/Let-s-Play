@@ -359,6 +359,7 @@ export function retournerPartie(vue) {
       if (entite?.campPose) entite.campPose = remplace(entite.campPose);
       if (entite?.brulureSourceCote) entite.brulureSourceCote = remplace(entite.brulureSourceCote);
       if (entite?.poison?.sourceCote) entite.poison.sourceCote = remplace(entite.poison.sourceCote);
+      if (entite?.degradation?.sourceCote) entite.degradation.sourceCote = remplace(entite.degradation.sourceCote);
       if (entite?.blocageForce?.par) {
         entite.blocageForce = { ...entite.blocageForce, par: remplace(entite.blocageForce.par) };
       }

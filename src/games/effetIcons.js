@@ -105,6 +105,8 @@ export const EFFET_ICONE = {
   butin: 'i-butin',
   poison: 'i-poison',
   poisonActif: 'i-poison',
+  degradation: 'i-poison',
+  degradationActive: 'i-poison',
   abordage: 'i-abordage',
   malediction: 'i-malediction',
   cargaison: 'i-cargaison',
@@ -215,7 +217,7 @@ export const MOTS_CLES_PASTILLES = [
   'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'fauchage', 'furie', 'esquive',
   'contreAttaque',
   'tenacite', 'natureSauvage', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
-  'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison',
+  'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison', 'degradation',
 ];
 
 /** Les pastilles d’une carte, en HTML — `carte` = fiche `rpgCards.js`. */
@@ -245,6 +247,7 @@ export const EFFET_LIBELLES = {
   reactionTourAdverse: 'Invocation spéciale',
   butin: 'Butin',
   poison: 'Poison',
+  degradation: 'Dégradation',
   abordage: 'Abordage',
   malediction: 'Malédiction',
   cargaison: 'Cargaison',
@@ -410,6 +413,7 @@ export function pastillesPourCarte(carte) {
   }
   if (carte.butin) ajouter('butin', 'Butin');
   if (carte.poison) ajouter('poison', 'Poison');
+  if (carte.degradation) ajouter('degradation', 'Dégradation');
   if (carte.tribut) ajouter('tribut', 'Tribut', Number(carte.tribut) || null);
   // La Malédiction (La Barbe Noire) : -2/-0 à toutes les créatures adverses
   // tant que la source reste en jeu — sans adjacence, contrairement à l'Aura.
@@ -541,6 +545,7 @@ const MOTIFS_LIGNE = [
   ['traque', /\btraque\b/iu],
   ['butin', /\bbutin\b/iu],
   ['poison', /\bpoison\b/iu],
+  ['degradation', /dégradation/iu],
   ['abordage', /\babordage\b/iu],
   ['malediction', /\bmalédiction\b/iu],
   ['cargaison', /\bcargaison\b/iu],
@@ -727,6 +732,7 @@ export const EFFET_DEFINITIONS = {
   banniere: 'Tant qu’elle est en jeu, les créatures de sa tribu gagnent un bonus.',
   honneur: (n) => `Quand cette créature meurt, elle inflige ${n ?? 'X'} dégât${n > 1 ? 's' : ''} à une créature adverse choisie au hasard, ou au sorcier adverse s’il n’y en a aucune.`,
   butin: 'Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
+  degradation: 'Quand cette créature blesse une créature, la victime subit -1/-1 au début de chacun de ses deux prochains tours. Ces pertes restent acquises. Une nouvelle blessure renouvelle la durée sans cumuler les doses.',
   poison: 'Quand cette créature blesse une créature, la victime perd 1 PV au début de chacun de ses deux prochains tours. Une nouvelle blessure renouvelle la durée sans cumuler les dégâts.',
   abordage: (n, evolutionAutomatique = false) => `${n == null
     ? 'L’Abordage met une créature adverse éligible en cale, selon le seuil et le moment indiqués sur la carte.'
@@ -783,6 +789,7 @@ const LIBELLES_IMPRIMES = [
   ['honneur', 'Harakiri(?: \\d+)?'],
   ['butin', 'Butin'],
   ['poison', 'Poison'],
+  ['degradation', 'Dégradation'],
   ['tribut', 'Tribut(?: \\d+)?'],
   ['abordage', 'Abordage(?: \\d+)?'],
   ['protection', 'Bouclier d[’\'](?:Eau|Neige|Braise|Sable|Ténèbres)(?: et de (?:Eau|Neige|Braise|Sable|Ténèbres))?'],

@@ -134,7 +134,7 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
               : Math.max(0, Math.floor(Number(effetJetons.nombre) || 1));
             const crees = Math.min(places, demande);
             const valeurJeton = 2 + Math.max(0, Number(modele.atk) || 0) * 1.5
-              + Math.max(0, Number(modele.def) || 0) * 0.9 + (modele.poison ? 2 : 0)
+              + Math.max(0, Number(modele.def) || 0) * 0.9 + (modele.poison ? 2 : 0) + (modele.degradation ? 3 : 0)
               + (modele.rapidite ? 1.5 : 0);
             score = crees * valeurJeton * (effetJetons.ephemere ? 0.25 : 1);
           }

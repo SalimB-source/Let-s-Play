@@ -18,3 +18,6 @@
   right: auto;
   left: -4%;
 }
+
+/* Les deux afflictions coexistent sans superposer leurs fioles. */
+.rpg-fiole-poison ~ .rpg-fiole-degradation { top: 63%; }
