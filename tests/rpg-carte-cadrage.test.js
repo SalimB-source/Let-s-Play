@@ -104,17 +104,17 @@ test('la fenêtre de face écrite fait 88 × 70 cqw (5:4) et les masques restent
 
 
 test('les faces écrites utilisent des dérivés 5:4 sans modifier les sources portrait', () => {
-  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-5-4/susanoo.jpg?v=faces-5-4-v1');
-  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-5-4/tarek-niveau-2.jpg?v=faces-5-4-v1');
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-5-4/susanoo.jpg?v=faces-5-4-v28');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-5-4/tarek-niveau-2.jpg?v=faces-5-4-v28');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
-  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-5-4/sentinelle-des-sables.jpg?v=faces-5-4-v1');
-  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-5-4/profanatrice-des-sanctuaires.jpg?v=faces-5-4-v1');
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-5-4/sentinelle-des-sables.jpg?v=faces-5-4-v28');
+  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-5-4/profanatrice-des-sanctuaires.jpg?v=faces-5-4-v28');
   assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
   assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-5-4/${cardArtId(carte)}.jpg`, racine))), true);
 });
 
 
-test('chaque dérivé 5:4 fait 1200 × 960 : les côtés sont étendus, jamais le portrait rogné ni posé dans un canevas', () => {
+test('chaque dérivé 5:4 fait 1200 × 960 : peinture pleine, ni bande floue ni canevas', () => {
   // Lire les dimensions dans l'en-tête SOF, sans décoder l'image.
   const dimensions = (chemin) => {
     const octets = readFileSync(chemin);
