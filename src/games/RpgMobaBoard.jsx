@@ -279,7 +279,7 @@ function etatsCreature(entity, duel) {
   if (entity.empecheAttaqueToursRestants > 0) etats.push('Ne peut pas attaquer jusqu’à la fin de son prochain tour');
   if (entity.empecheBlocageToursRestants > 0) etats.push('Ne peut pas bloquer jusqu’à la fin de son prochain tour');
   if (entity.poison?.toursRestants > 0) etats.push(`Empoisonnée : ${entity.poison.toursRestants} tour${entity.poison.toursRestants > 1 ? 's' : ''} restant${entity.poison.toursRestants > 1 ? 's' : ''}`);
-  if (entity.degradation?.toursRestants > 0) etats.push(`Dégradée : -1/-1 au début de ${entity.degradation.toursRestants === 1 ? 'son prochain tour' : `chacun de ses ${entity.degradation.toursRestants} prochains tours`}`);
+  if (entity.degradation?.toursRestants > 0) etats.push(`Dégradée : -1/-1 au début de ${entity.degradation.toursRestants === 1 ? 'son prochain tour' : `chacun de ses ${entity.degradation.toursRestants} prochains tours`}, sans descendre sous 1 PV ni 1 de défense`);
   if (entity.brulure) etats.push('Brûlée : perd 1 PV au début de son tour et ne peut pas être soignée');
   if (entity.defensePreparee) etats.push('Défense : +0/+2 jusqu’à la fin du tour adverse');
   if (entity.attaquee) etats.push('Engagée après son attaque : ne peut pas être sacrifiée avant son prochain tour');

@@ -732,7 +732,7 @@ export const EFFET_DEFINITIONS = {
   banniere: 'Tant qu’elle est en jeu, les créatures de sa tribu gagnent un bonus.',
   honneur: (n) => `Quand cette créature meurt, elle inflige ${n ?? 'X'} dégât${n > 1 ? 's' : ''} à une créature adverse choisie au hasard, ou au sorcier adverse s’il n’y en a aucune.`,
   butin: 'Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
-  degradation: 'Quand cette créature blesse une créature, la victime subit -1/-1 au début de chacun de ses deux prochains tours. Ces pertes restent acquises. Une nouvelle blessure renouvelle la durée sans cumuler les doses.',
+  degradation: 'Quand cette créature blesse une créature, la victime subit -1/-1 au début de chacun de ses deux prochains tours, sans descendre sous 1 PV ni 1 de défense. Ces pertes restent acquises. Une nouvelle blessure renouvelle la durée sans cumuler les doses.',
   poison: 'Quand cette créature blesse une créature, la victime perd 1 PV au début de chacun de ses deux prochains tours. Une nouvelle blessure renouvelle la durée sans cumuler les dégâts.',
   abordage: (n, evolutionAutomatique = false) => `${n == null
     ? 'L’Abordage met une créature adverse éligible en cale, selon le seuil et le moment indiqués sur la carte.'

@@ -65,6 +65,7 @@ test('Dégradation est ajoutée à trois créatures de la Sylve, sans remplacer 
     const p = effetsDetailles(cardById(id)).pastilles.find(p => p.cle === 'degradation');
     assert.match(p.description, /blesse une créature.*-1\/-1.*début.*deux prochains tours/);
     assert.match(p.description, /renouvelle.*sans cumuler/);
+    assert.match(p.description, /sans descendre sous 1 PV ni 1 de défense/);
   }
   for (const id of ['sylve-eclaireuse', 'sylve-gardiennes', 'sylve-ancien']) {
     assert.ok(RPG_TOUR_SAUVAGE_DECKS[id].some(id => PORTEUSES.includes(id)), id);
@@ -118,7 +119,7 @@ for (const conquete of [false, true]) for (const cote of ['joueur', 'sorcier']) 
     assert.deepEqual(stats(c), avant.map(n => n - 1));
   });
 
-  test(`${nom} : la victime dégradée meurt à 0 défense et crédite Nature sauvage`, () => {
+  test(`${nom} : Dégradation laisse la victime à 1 PV sans déclencher Nature sauvage`, () => {
     const { d, a, c } = scene(conquete, cote);
     Object.assign(c, { atk: 0, pv: 4, def: 4, pvMax: 4 });
     attaque(d, cote, a, c);
@@ -127,9 +128,11 @@ for (const conquete of [false, true]) for (const cote of ['joueur', 'sorcier']) 
     assert.equal(c.pv, 1);
     assert.deepEqual(stats(a), avant);
     finTour(d); finTour(d);
-    assert.ok(!d[autre(cote)].creatures.includes(c));
-    assert.equal(d[autre(cote)].cimetiere.filter(id => id === c.carteId).length, 1);
-    assert.deepEqual(stats(a), avant.map(n => n + 1));
+    assert.ok(d[autre(cote)].creatures.includes(c));
+    assert.deepEqual(stats(c), [0, 1, 1, 2]);
+    assert.equal(c.degradation, null, 'la durée expire aussi quand le plancher empêche de perdre des PV');
+    assert.equal(d[autre(cote)].cimetiere.filter(id => id === c.carteId).length, 0);
+    assert.deepEqual(stats(a), avant, 'pas de mise à mort, donc aucun bonus Nature sauvage');
     if (conquete) assert.ok(moba.rpgMobaPlacementCoherent(d));
   });
 
@@ -277,4 +280,34 @@ test('la prévision du combat annonce Dégradation sans muter la vraie partie', 
   assert.ok(issue.cible.gagnes.includes('degradation'));
   assert.deepEqual(nommerEtats(['degradation']), ['Dégradation']);
   assert.equal(JSON.stringify(d), avant);
+});
+
+for (const conquete of [false, true]) for (const cote of ['joueur', 'sorcier']) {
+  test(`${conquete ? 'Conquête' : 'Duel'} ${cote} : une victime déjà à 1 PV survit aux deux doses sans être soignée`, () => {
+    for (const maximum of [1, 8]) {
+      const { d, a, c } = scene(conquete, cote);
+      attaque(d, cote, a, c);
+      Object.assign(c, { atk: 1, def: 1, pv: 1, pvMax: maximum });
+      const porteuseAvant = stats(a);
+      finTour(d);
+      assert.deepEqual(stats(c), [0, 1, 1, Math.max(1, maximum - 1)]);
+      assert.equal(c.degradation.toursRestants, 1);
+      finTour(d); finTour(d);
+      assert.deepEqual(stats(c), [0, 1, 1, Math.max(1, maximum - 2)]);
+      assert.equal(c.degradation, null);
+      assert.ok(d[autre(cote)].creatures.includes(c));
+      assert.deepEqual(stats(a), porteuseAvant);
+      if (conquete) assert.ok(moba.rpgMobaPlacementCoherent(d));
+    }
+  });
+}
+
+test('la protection non mortelle de Dégradation ne rend pas Poison non mortel', () => {
+  const { d, a, c } = scene(false);
+  attaque(d, 'joueur', a, c);
+  c.def = c.pv = 1;
+  c.poison = { degats: 1, toursRestants: 2, sourceCarteId: 'scorpion-du-seuil', sourceCote: 'joueur' };
+  finTour(d);
+  assert.ok(!d.sorcier.creatures.includes(c));
+  assert.ok(d.sorcier.cimetiere.includes(c.carteId));
 });

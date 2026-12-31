@@ -29,6 +29,7 @@ test('Dégradation garde l’icône Poison rouge, son aide et sa fiole dans la c
     await render();
     const carte = document.querySelector('button.rpg-card');
     assert.match(carte.getAttribute('aria-label'), /dégradée.*-1\/-1.*2 prochains tours/);
+    assert.match(carte.getAttribute('aria-label'), /sans descendre sous 1 PV ni 1 de défense/);
     assert.equal(JSON.parse(carte.dataset.apercuEntite).degradation.toursRestants, 2);
     assert.ok(carte.querySelector('[data-symbole="i-poison"][data-pierre="braise"]'), 'l’affliction a sa pierre rouge');
     assert.ok(carte.querySelector('[data-symbole="i-poison"][data-pierre="venin"]'), 'Poison reste vert');
