@@ -123,6 +123,21 @@ export function preparerZone(element, cle, zone) {
   const etat = { element, zone, unite, p: {}, calques: {} };
   const nb = (n) => Math.round(n * Math.min(1.6, Math.max(.6, (zone.w * zone.h) / 50000)));
 
+  // Les gerces du coup : des gerces qui courent depuis un point de la zone
+  // quand l'effet s'y pose, et que le dessinant teinte selon l'élément.
+  const gercesSol = (origine = { x: .5, y: .5 }) => Array.from({ length: 7 }, () => {
+    let angle = a(-.4, Math.PI + .4), x = origine.x, y = origine.y;
+    const points = [{ x, y }];
+    const segments = 5 + Math.floor(r() * 3);
+    for (let i = 0; i < segments; i++) {
+      angle += a(-.55, .55);
+      const pasX = a(.06, .13), pasY = Math.abs(Math.sin(angle)) * pasX * .6 + pasX * .15;
+      x += Math.cos(angle) * pasX; y += pasY;
+      points.push({ x: Math.min(Math.max(x, -.05), 1.05), y: Math.min(y, 1.08) });
+    }
+    return { points, delai: a(0, .08) };
+  });
+
   if (element === 'neige') {
     // Le gel gagne toute la zone depuis quelques foyers : un voile de givre
     // qui couvre les cartes, parcouru de cristaux en fougère ; des flocons à
@@ -157,14 +172,22 @@ export function preparerZone(element, cle, zone) {
     etat.p.scintilles = Array.from({ length: nb(40) }, () => ({ t0: a(.25, .78), vie: a(.08, .18), x: a(0, 1), y: a(0, 1), taille: a(3, 6) }));
     etat.p.flocons = Array.from({ length: nb(46) }, () => ({ t0: a(-.2, .55), vie: a(.4, .6), x: a(-.15, 1.1), y: a(-.45, .55), dx: a(.05, .25), dy: a(.55, 1), taille: a(3.5, 9), spin: a(-4, 4), phase: a(0, 6.28) }));
     etat.p.poudre = Array.from({ length: nb(70) }, () => ({ t0: a(-.1, .65), vie: a(.3, .5), x: a(-.2, 1.1), y: a(-.4, .6), dx: a(.1, .35), dy: a(.6, 1.1), taille: a(.8, 1.8), phase: a(0, 6.28) }));
+    // Les craquelures du givre : elles courent depuis le centre quand le voile
+    // se pose, puis fondent avec lui.
+    etat.p.fissures = gercesSol();
   } else if (element === 'sable') {
     etat.p.nuages = Array.from({ length: nb(48) }, () => ({ t0: a(0, .55), vie: a(.35, .6), y: a(-.15, 1.12), x: a(-.55, .35), dx: a(.9, 1.6), taille: a(.18, .36), teinte: a(0, 1) }));
     etat.p.grains = Array.from({ length: nb(380) }, () => ({ t0: a(0, .72), vie: a(.12, .3), y: a(-.05, 1.05), x: a(-.3, .2), dx: a(1.1, 1.8), onde: a(.02, .07), phase: a(0, 6.28), taille: a(.7, 2.1), teinte: Math.floor(a(0, 3)) }));
     etat.p.traits = Array.from({ length: nb(22) }, () => ({ t0: a(.05, .7), vie: a(.1, .18), y: a(0, 1), longueur: a(.25, .5) }));
+    // Les gerces du sol battu : sombres, bordées d'or, quand la rafale passe.
+    etat.p.fissures = gercesSol();
   } else if (element === 'tenebres') {
     etat.p.fumee = Array.from({ length: nb(90) }, () => ({ t0: a(0, .6), vie: a(.3, .5), x: a(.02, .98), y: a(.75, 1.05), vy: a(.35, .8), taille: a(.1, .2), tourne: a(-1, 1), phase: a(0, 6.28) }));
     etat.p.vrilles = Array.from({ length: Math.max(4, Math.round(zone.w / 30)) }, () => ({ x: a(.08, .92), t0: a(.05, .3), h: a(.55, .95), onde: a(.04, .1), phase: a(0, 6.28), epaisseur: a(3, 6) }));
     etat.p.ames = Array.from({ length: nb(46) }, () => ({ t0: a(.1, .6), vie: a(.22, .38), angle: a(0, 6.28), rayon: a(.55, .95), spin: a(1.5, 3.5) * (r() < .5 ? -1 : 1), taille: a(1.5, 3.5) }));
+    // Les fissures d'ombre : des gerces noires qui courent depuis le puits
+    // quand il s'ouvre, bordées d'un liseré violet qui s'éteint avec lui.
+    etat.p.fissures = gercesSol({ x: .5, y: .62 });
   } else if (element === 'eau') {
     // Une déferlante traverse la zone de gauche à droite ; son front porte
     // l'écume et les embruns, elle laisse des gouttes, des ondes et un voile
@@ -174,6 +197,8 @@ export function preparerZone(element, cle, zone) {
     etat.p.embruns = Array.from({ length: nb(110) }, () => ({ y: a(0, 1), t0: a(.1, .55), vie: a(.14, .26), vx: a(.15, .55), vy: a(-.75, -.3), taille: a(.8, 2.4) }));
     etat.p.gouttes = Array.from({ length: nb(60) }, () => ({ t0: a(.4, .78), vie: a(.16, .26), x: a(.03, .97), y: a(.05, .9), longueur: a(.03, .07), taille: a(1, 2) }));
     etat.p.ondes = Array.from({ length: nb(8) }, () => ({ t0: a(.42, .78), vie: a(.18, .3), x: a(.08, .92), y: a(.12, .95), rayon: a(.12, .24) }));
+    // Les traînées d'écume : ce que la vague laisse derrière son front.
+    etat.p.fissures = gercesSol({ x: .15, y: .5 });
   }
   return etat;
 }
@@ -186,6 +211,30 @@ export function dessinerZone(ctx, etat, u) {
   const W = zone.w, H = zone.h;
   const X = (v) => v * W, Y = (v) => v * H;
   const age = (p) => (u - p.t0) / p.vie;
+
+  /** Les gerces du coup, propagées segment par segment, teintées par passes. */
+  const dessinerGerces = (fissures, { debut = .27, duree = .22, alpha = 1, passes }) => {
+    if (!fissures || alpha <= .01) return;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const f of fissures) {
+      const avance = clamp01((u - debut - f.delai) / duree) * (f.points.length - 1);
+      if (avance <= 0) continue;
+      const entiers = Math.floor(avance), reste = avance - entiers;
+      const tracer = () => {
+        ctx.beginPath(); ctx.moveTo(X(f.points[0].x), Y(f.points[0].y));
+        for (let i = 1; i <= entiers && i < f.points.length; i++) ctx.lineTo(X(f.points[i].x), Y(f.points[i].y));
+        if (entiers < f.points.length - 1) {
+          const p0 = f.points[entiers], p1 = f.points[entiers + 1];
+          ctx.lineTo(X(p0.x + (p1.x - p0.x) * reste), Y(p0.y + (p1.y - p0.y) * reste));
+        }
+      };
+      for (const passe of passes) {
+        ctx.strokeStyle = passe.couleur; ctx.lineWidth = passe.largeur;
+        ctx.globalAlpha = passe.alpha * alpha; tracer(); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
 
   if (etat.element === 'neige') {
     const fonte = 1 - lisse(.78, .98, u);
@@ -207,6 +256,12 @@ export function dessinerZone(ctx, etat, u) {
     ctx.globalCompositeOperation = 'source-over';
     // Les cristaux en fougère.
     dessinerCristaux(ctx, etat, u, fonte);
+    // Les craquelures du givre, qui fondent avec le voile.
+    ctx.globalCompositeOperation = 'source-over';
+    dessinerGerces(etat.p.fissures, { alpha: lisse(.25, .45, u) * fonte, passes: [
+      { couleur: 'rgb(150,205,240)', largeur: 2.4, alpha: .5 },
+      { couleur: 'rgb(238,250,255)', largeur: 1.1, alpha: .55 },
+    ] });
     // Les scintillements sur la glace.
     ctx.globalCompositeOperation = 'lighter';
     for (const p of etat.p.scintilles) {
@@ -247,6 +302,12 @@ export function dessinerZone(ctx, etat, u) {
       // Un grain rapide s'étire : petite traînée dans le sens du vent.
       ctx.fillRect(x - p.taille * 3, y, p.taille * 3.5, p.taille * .8);
     }
+    // Les gerces du sol battu, bordées d'or, laissées par la rafale.
+    ctx.globalCompositeOperation = 'source-over';
+    dessinerGerces(etat.p.fissures, { debut: .3, alpha: lisse(.3, .5, u) * (1 - lisse(.8, 1, u)), passes: [
+      { couleur: 'rgb(74,48,20)', largeur: 2.6, alpha: .5 },
+      { couleur: 'rgb(242,202,110)', largeur: 1.1, alpha: .45 },
+    ] });
     ctx.globalCompositeOperation = 'lighter';
     for (const p of etat.p.traits) {
       const k = age(p); if (k < 0 || k > 1) continue;
@@ -281,6 +342,38 @@ export function dessinerZone(ctx, etat, u) {
         ctx.globalAlpha = fin * (1 - a0 * .5);
         dessinerTroncon(ctx, i, segments, v.epaisseur, px(a0), Y(1.02 - a0 * 1.1), px(a1), Y(1.02 - a1 * 1.1));
       }
+    }
+    // Le coup du puits : un anneau d'ombre qui s'étend quand il s'ouvre, puis
+    // les fissures qu'il laisse courir au sol jusqu'à l'extinction.
+    const anneau = lisse(.28, .33, u) * (1 - lisse(.5, .72, u));
+    if (anneau > .01) {
+      const k = clamp01((u - .3) / .3), rayon = Math.max(W, H) * (.12 + .5 * k);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = .5 * anneau * (1 - k * .4);
+      ctx.strokeStyle = 'rgb(150,80,255)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(X(.5), Y(.62), rayon, rayon * H / Math.max(W, 1) * .62, 0, 0, 6.29); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const tracesOmbre = lisse(.3, .42, u) * (1 - lisse(.82, 1, u));
+    if (tracesOmbre > .01) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const f of etat.p.fissures) {
+        const avance = clamp01((u - .3 - f.delai) / .22) * (f.points.length - 1);
+        if (avance <= 0) continue;
+        const entiers = Math.floor(avance), reste = avance - entiers;
+        const tracer = () => {
+          ctx.beginPath(); ctx.moveTo(X(f.points[0].x), Y(f.points[0].y));
+          for (let i = 1; i <= entiers && i < f.points.length; i++) ctx.lineTo(X(f.points[i].x), Y(f.points[i].y));
+          if (entiers < f.points.length - 1) {
+            const p0 = f.points[entiers], p1 = f.points[entiers + 1];
+            ctx.lineTo(X(p0.x + (p1.x - p0.x) * reste), Y(p0.y + (p1.y - p0.y) * reste));
+          }
+        };
+        ctx.strokeStyle = 'rgb(8,2,16)'; ctx.lineWidth = 3; ctx.globalAlpha = .65 * tracesOmbre; tracer(); ctx.stroke();
+        ctx.strokeStyle = 'rgb(140,70,230)'; ctx.lineWidth = 1.1; ctx.globalAlpha = .45 * tracesOmbre; tracer(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
     // Les âmes aspirées : des lueurs violettes qui spiralent vers le puits.
     ctx.globalCompositeOperation = 'lighter';
@@ -365,6 +458,12 @@ export function dessinerZone(ctx, etat, u) {
       ctx.globalAlpha = .4 * (1 - k);
       ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), r * .6, r * .25, 0, 0, Math.PI * 2); ctx.stroke();
     }
+    // Les traînées d'écume laissées par la vague, qui s'effacent en ruisselant.
+    ctx.globalCompositeOperation = 'source-over';
+    dessinerGerces(etat.p.fissures, { debut: .32, alpha: enveloppe(u, .35, .55, .75, 1), passes: [
+      { couleur: 'rgba(120,195,235,.9)', largeur: 2.2, alpha: .4 },
+      { couleur: 'rgba(230,250,255,.95)', largeur: 1, alpha: .5 },
+    ] });
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';

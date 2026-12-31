@@ -85,7 +85,21 @@ export function preparerFeu(cle, zone) {
     return { x, y, t0: atteint(x, y), phase: a(0, 6.28), ...plus(x, y) };
   });
   bruitTuile();
-  return { zone, c, rangs, cadre, gl, gh, foyer, atteint, rideaux, toile, lueur, pinceau, image: pinceau.createImageData(gl, gh),
+  // Les fissures du coup : des gerces lumineuses qui courent depuis le foyer
+  // une fois l'incendie passé, puis refroidissent comme une veine de braise.
+  const fissures = Array.from({ length: 8 }, () => {
+    let angle = a(-.5, Math.PI + .5), x = foyer.x, y = foyer.y;
+    const points = [{ x, y }];
+    const segments = 5 + Math.floor(r() * 3);
+    for (let i = 0; i < segments; i++) {
+      angle += a(-.55, .55);
+      const pas = c * a(.3, .62);
+      x += Math.cos(angle) * pas; y += Math.abs(Math.sin(angle)) * pas * .55 + pas * .18;
+      points.push({ x: Math.min(Math.max(x, -c * .4), w + c * .4), y: Math.min(y, h + c * .25) });
+    }
+    return { points, delai: a(0, 160) };
+  });
+  return { zone, c, rangs, cadre, gl, gh, foyer, atteint, rideaux, fissures, toile, lueur, pinceau, image: pinceau.createImageData(gl, gh),
     chaleur: new Float32Array(gl * gh), decalage: a(0, N), calques: {},
     // Les éclats du coup : ils jaillissent du foyer et retombent.
     eclats: Array.from({ length: Math.round(46 * surface) }, () => {
@@ -212,6 +226,28 @@ export function dessinerFeu(ctx, etat, u) {
     l.clearRect(0, 0, lueur.width, lueur.height); l.drawImage(etat.toile, 0, 0, lueur.width, lueur.height);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .2;
     ctx.drawImage(lueur, cadre.x, cadre.y, cadre.w, cadre.h);
+    // Les fissures de braise : elles se propagent avec le coup, luisent au
+    // plus fort de l'incendie, puis refroidissent jusqu'à la fin de l'effet.
+    const traces = lisse(0, 90, dt) * (1 - lisse(920, 1280, ms));
+    if (traces > .01) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const f of etat.fissures) {
+        const avance = clamp01((dt - f.delai) / 320) * (f.points.length - 1);
+        if (avance <= 0) continue;
+        const entiers = Math.floor(avance), reste = avance - entiers, pulses = .8 + .2 * Math.sin(ms * .02 + f.delai);
+        ctx.strokeStyle = 'rgb(255,116,26)'; ctx.lineWidth = 2.4; ctx.globalAlpha = .55 * traces * pulses;
+        ctx.beginPath(); ctx.moveTo(f.points[0].x, f.points[0].y);
+        for (let i = 1; i <= entiers && i < f.points.length; i++) ctx.lineTo(f.points[i].x, f.points[i].y);
+        if (entiers < f.points.length - 1) {
+          const p0 = f.points[entiers], p1 = f.points[entiers + 1];
+          ctx.lineTo(p0.x + (p1.x - p0.x) * reste, p0.y + (p1.y - p0.y) * reste);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgb(255,214,150)'; ctx.lineWidth = 1; ctx.globalAlpha = .5 * traces * pulses;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
   ctx.globalCompositeOperation = 'lighter';

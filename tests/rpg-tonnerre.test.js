@@ -52,6 +52,50 @@ test('le Marteau du tonnerre foudroie sa cible, puis atteint ses voisines', () =
   assert.ok(tonnerre.cibles.includes(cible.id) && tonnerre.cibles.includes(voisine.id));
 });
 
+test('le Coup de l’horloge du Titan des Heures est une déflagration braise partie du Titan', () => {
+  const d = scene(); d.tour = 'sorcier';
+  const titan = poser(d, 'sorcier', 'titan-des-heures', 0);
+  const cible = poser(d, 'joueur', 'chien-du-guet', 0), voisine = poser(d, 'joueur', 'orc-des-cendres', 1);
+  assert.equal(rpgActiverCapacite(d, 'sorcier', titan.id, null).ok, true);
+  const [tonnerre, ...autres] = eclairs(d);
+  assert.equal(autres.length, 0, 'une seule déflagration');
+  assert.equal(tonnerre.epicentre, titan.id);
+  const blessees = d.joueur.creatures.filter((e) => e.pv < 10).map((e) => e.id);
+  assert.ok(blessees.includes(cible.id) && blessees.includes(voisine.id));
+  assert.deepEqual(new Set(tonnerre.cibles), new Set(blessees));
+  const rect = (r, id) => ({ entityId: id, left: 0, top: 0, width: 20, height: 30 });
+  const cases = { [titan.id]: rect(null, titan.id), [cible.id]: rect(null, cible.id) };
+  const [effet] = tonnerresVisuels(d.combatAnimations, (id) => cases[id], []);
+  assert.equal(effet.frappes[0].braise, true, 'palette ardente du boss braise');
+});
+
+test('le Venin du seuil de l’Uræus est une déflagration ténèbres partie de l’Uræus', () => {
+  const d = scene(); d.tour = 'sorcier';
+  const ureus = poser(d, 'sorcier', 'ureus-du-seuil', 0);
+  const cible = poser(d, 'joueur', 'chien-du-guet', 0), voisine = poser(d, 'joueur', 'orc-des-cendres', 1);
+  assert.equal(rpgActiverCapacite(d, 'sorcier', ureus.id, null).ok, true);
+  const [tonnerre] = eclairs(d);
+  assert.equal(tonnerre.epicentre, ureus.id);
+  assert.deepEqual(new Set(tonnerre.cibles), new Set([cible.id, voisine.id]));
+  const [effet] = tonnerresVisuels(d.combatAnimations, (id) => ({ entityId: id, left: 0, top: 0, width: 20, height: 30 }), []);
+  assert.equal(effet.frappes[0].tenebres, true, 'palette violette des ténèbres');
+  assert.equal(effet.frappes[0].braise, undefined);
+});
+
+test('la Rupture du Rempart des sables éternels est une déflagration sable partie du Rempart', () => {
+  const d = scene(); d.tour = 'sorcier';
+  const rempart = poser(d, 'sorcier', 'rempart-des-sables-eternels', 0, { niveauEvolution: 3 });
+  const cible = poser(d, 'joueur', 'chien-du-guet', 0), voisine = poser(d, 'joueur', 'orc-des-cendres', 1);
+  assert.equal(rpgActiverCapacite(d, 'sorcier', rempart.id, null).ok, true);
+  const [tonnerre] = eclairs(d);
+  assert.equal(tonnerre.epicentre, rempart.id);
+  assert.deepEqual(new Set(tonnerre.cibles), new Set([cible.id, voisine.id]));
+  const [effet] = tonnerresVisuels(d.combatAnimations, (id) => ({ entityId: id, left: 0, top: 0, width: 20, height: 30 }), []);
+  assert.equal(effet.frappes[0].sable, true, 'palette dorée du sable');
+  assert.equal(effet.frappes[0].braise, undefined);
+  assert.equal(effet.frappes[0].tenebres, undefined);
+});
+
 test('géométrie : cases d’avant l’action, morts comprises, épicentre exclu des arcs', () => {
   const rect = (left) => ({ left, top: 0, width: 20, height: 30 });
   const cases = { a: rect(0), b: rect(40) };

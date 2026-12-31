@@ -148,7 +148,7 @@ const TOURS_SANS_PRESSION = [
         nom: 'Le Grand Horloger',
         fonction: 'Chef de la Chambre des Heures',
         deck: 'grand-horloger',
-        puissance: 5,
+        puissance: 6,
         ia: { niveau: 'veilleur', style: 'controle' },
         note: 'Le sommet. Il ménage son feu jusqu’à l’instant exact où il vous tue.',
       },

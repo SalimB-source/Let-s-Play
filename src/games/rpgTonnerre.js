@@ -29,7 +29,9 @@ export function tonnerresVisuels(animations, rectDe, cartes = []) {
     const cibles = (animation.cibles ?? []).filter((id) => id !== animation.epicentre)
       .flatMap((id) => { const r = rectDe(id); return r ? [boite(r, id)] : []; });
     const surCible = (animation.cibles ?? []).includes(animation.epicentre);
-    return [{ id: animation.id, frappes: [{ ...boite(epicentre, animation.epicentre), brandi: !surCible }], cibles, cartes: cartes.map((r) => boite(r)) }];
+    const element = cardById(animation.sourceCarteId)?.element;
+    const teinte = element === 'braise' ? { braise: true } : element === 'tenebres' ? { tenebres: true } : element === 'sable' ? { sable: true } : {};
+    return [{ id: animation.id, frappes: [{ ...boite(epicentre, animation.epicentre), brandi: !surCible, ...teinte }], cibles, cartes: cartes.map((r) => boite(r)) }];
   });
 }
 
@@ -47,6 +49,8 @@ export const orageVisuel = (id, victimes, cartes = []) => ({ id, cibles: [], car
 
 const FROIDE = Object.freeze({ halo: [58, 118, 255], lueur: [142, 196, 255], coeur: [246, 251, 255] });
 const ARDENTE = Object.freeze({ halo: [255, 74, 16], lueur: [255, 168, 84], coeur: [255, 247, 228] });
+const TENEBRES = Object.freeze({ halo: [124, 42, 224], lueur: [182, 122, 255], coeur: [242, 232, 255] });
+const SABLE = Object.freeze({ halo: [214, 158, 58], lueur: [242, 202, 112], coeur: [255, 246, 216] });
 export const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 /** Une ligne brisée par déplacement du milieu, comme un vrai canal ionisé. */
@@ -191,7 +195,7 @@ export function preparerTonnerre(effet, vue) {
   const cartes = effet.cartes?.length ? effet.cartes : [...effet.frappes, ...cibles];
   // Un orage tombe en une rafale serrée, jamais partout au même instant.
   const frappes = effet.frappes.map((carte, n) => {
-    const teinte = carte.braise ? ARDENTE : FROIDE;
+    const teinte = carte.tenebres ? TENEBRES : carte.braise ? ARDENTE : carte.sable ? SABLE : FROIDE;
     // Le marteau brandi de l'Ours attire l'éclair ; une victime le prend au cœur.
     const point = carte.brandi ? { x: carte.left + carte.width * .7, y: carte.top + carte.height * .2 }
       : { x: carte.left + carte.width / 2, y: carte.top + carte.height * .36 };

@@ -3850,8 +3850,13 @@ function activationFoudre(carte) {
     || activation?.sortAssocie === 'tempete-de-foudre-et-de-givre';
 }
 
-/** La capacité frappe le sol : la foudre part du lanceur vers ses cibles. */
-const activationTonnerre = (carte) => carte?.id === 'ours-du-tonnerre';
+/** La capacité frappe le sol : la foudre part du lanceur vers ses cibles.
+ * Le Coup de l’horloge du Titan des Heures suit le même patron en braise :
+ * la déflagration part du Titan et couvre les créatures qu’il atteint.
+ * Le Venin du seuil de l’Uræus suit le même patron en ténèbres, et les deux
+ * effondrements de sable (Rempart, Dune marchante) en sable. */
+const activationTonnerre = (carte) => carte?.id === 'ours-du-tonnerre' || carte?.id === 'titan-des-heures' || carte?.id === 'ureus-du-seuil'
+  || carte?.id === 'rempart-des-sables-eternels' || carte?.id === 'dune-marchante';
 
 function varianteFxActivation(carte, effet) {
   if (carte?.id === 'archere-viking-du-givre') return 'fleches-glace';
