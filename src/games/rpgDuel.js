@@ -2369,8 +2369,8 @@ function appliquerCompagnies(duel) {
 
 /**
  * Malédiction (La Barbe Noire, set Lettres de Marque) : tant que la source est
- * en jeu, **toutes les créatures du camp adverse** perdent l'attaque imprimée
- * (`malediction.atk`, selon sa forme actuelle). Contrairement à l'Aura, il n'y a **aucune
+ * en jeu, **toutes les créatures du camp adverse** perdent 1 ATQ par source,
+ * sans variante de puissance. Contrairement à l'Aura, il n'y a **aucune
  * adjacence** : le camp entier est touché, où que soient les cases, y compris
  * les créatures qui arrivent APRÈS la source. Le malus est un effet de
  * présence : il se lève dès que la dernière source quitte la table, et deux
@@ -2379,7 +2379,7 @@ function appliquerCompagnies(duel) {
  * Chaque entité ne retient que l'écart qu'elle a déjà reçu (`maledictionBonus`)
  * — même contrat que les Aura — afin qu'une arrivée, une mort ou un renfort ne
  * fasse jamais dériver les statistiques gagnées par ailleurs. L'attaque
- * retombe au plancher de 0 ; la défense n'est pas touchée (`-2/-0`), donc
+ * retombe au plancher de 0 ; la défense n'est pas touchée (`-1/-0`), donc
  * perdre ou gagner la Malédiction ne tue jamais.
  */
 function appliquerMaledictions(duel) {
@@ -2387,10 +2387,8 @@ function appliquerMaledictions(duel) {
     const opposant = autre(cote);
     const sources = duel[cote].creatures.filter((entite) => !entite.silence && entite.pv > 0
       && rpgCarteEvolution(ficheCapacitesEntite(entite), entite)?.malediction);
-    const voulu = -sources.reduce((total, source) => {
-      const malediction = rpgCarteEvolution(ficheCapacitesEntite(source), source).malediction;
-      return total + Math.max(0, Number(malediction.atk ?? malediction) || 0);
-    }, 0);
+    // Une source vaut toujours -1/-0, même si une ancienne fiche portait un rang.
+    const voulu = -sources.length;
     const camp = duel[opposant];
     const dejaMaudit = camp.creatures.some((entite) => (entite.maledictionBonus ?? 0) < 0);
     for (const entite of camp.creatures) {
@@ -2401,8 +2399,7 @@ function appliquerMaledictions(duel) {
       delete entite.maledictionsBloquees;
       const cible = estSite(entite) || entite.silence ? 0 : -sources.reduce((total, source) => {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane)) return total;
-        const effet = rpgCarteEvolution(ficheCapacitesEntite(source), source).malediction;
-        return total + Math.max(0, Number(effet.atk ?? effet) || 0);
+        return total + 1;
       }, 0);
       const deja = entite.maledictionBonus ?? 0;
       if (cible === deja) continue;

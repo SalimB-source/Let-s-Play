@@ -30,7 +30,7 @@ const REDITES = [
   /(?:Elle|Il) riposte même si (?:elle|il) esquive ou est détruite?\./gu,
   /Mur — Ne peut ni attaquer ni être équipée\./gu,
   /Le Drakkar ne peut pas attaquer\./gu,
-  /Malédiction \d+(?: —[^.]*)?\./gu,
+  /Malédiction(?: \d+)?(?: —[^.]*)?\./gu,
   /Ce retour depuis le cimetière ne rapporte pas d’or\./gu,
   /En Conquête, [^.]*\./gu,
   /À distance(?: — [^.]*)?\./gu,

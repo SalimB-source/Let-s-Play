@@ -44,8 +44,8 @@
  *     destruction d’une telle proie.
  *
  * Deux marqueurs pour La Barbe Noire (la carte de la malédiction) :
- *   - `malediction: { atk, def }` — Malédiction : tant qu'elle est en jeu,
- *     TOUTES les créatures du camp adverse perdent ce bonus (ici -2/-0).
+ *   - `malediction: { atk: 1, def: 0 }` — Malédiction : tant qu'elle est en jeu,
+ *     TOUTES les créatures du camp adverse subissent -1/-0 par source.
  *     Contrairement à l'Aura, aucune adjacence : le camp entier est touché, y
  *     compris les créatures qui arrivent après elle. Le moteur tient l'écart
  *     par entité (`appliquerMaledictions`, appelé par `rafraichirAuras`) ;
@@ -361,12 +361,12 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 4,
     bouclierInitial: true,
     // Malédiction : tant qu'elle est en jeu, TOUTES les créatures adverses
-    // perdent 2 ATQ (et 0 DEF). Effet de présence, sans adjacence — voir
+    // perdent 1 ATQ (et 0 DEF). Effet de présence, sans adjacence — voir
     // `appliquerMaledictions` dans `rpgDuel.js`.
-    malediction: { atk: 2, def: 0 },
+    malediction: { atk: 1, def: 0 },
     typeLine: 'Créature légendaire — Pirate · Terreur',
     contreAttaque: true,
-    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
+    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -1/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Thatch comptait les rançons au sou près ; la chose qui brûlait dans sa barbe n’a jamais rien compté.',
   }),
 ];

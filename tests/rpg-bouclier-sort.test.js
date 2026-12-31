@@ -143,11 +143,11 @@ test('une malédiction ignore la parade sans la consommer, sans cumul à chaque 
   assert.equal(cible.bouclier, 1);
   const avant = cible.atk;
   poser(duel, 'joueur', 'la-barbe-noire');
-  assert.equal(cible.bouclier, 1); assert.equal(cible.atk, Math.max(0, avant - 2));
+  assert.equal(cible.bouclier, 1); assert.equal(cible.atk, Math.max(0, avant - 1));
   poser(duel, 'sorcier', 'chien-du-guet');
-  assert.equal(cible.atk, Math.max(0, avant - 2), 'le malus reste actif sans se cumuler');
+  assert.equal(cible.atk, Math.max(0, avant - 1), 'le malus reste actif sans se cumuler');
   poser(duel, 'joueur', 'la-barbe-noire');
-  assert.equal(cible.atk, Math.max(0, avant - 4), 'les deux sources continues se cumulent');
+  assert.equal(cible.atk, Math.max(0, avant - 2), 'les deux sources continues se cumulent');
 });
 
 test('une capacité de mort ciblée est bloquée après le choix différé', () => {

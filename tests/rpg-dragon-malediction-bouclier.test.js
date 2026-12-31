@@ -38,14 +38,14 @@ function proteger(d, mode, cote, cible) {
   assert.ok(r.ok, JSON.stringify(r));
 }
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
-  test(`${mode} ${cote} : un Gardien qui protège un allié subit les -2 ATQ`, () => {
+  test(`${mode} ${cote} : un Gardien qui protège un allié subit les -1 ATQ`, () => {
     const d = partie(mode), ennemi = autre(cote);
     const allie = poser(d, mode, ennemi, 'chasseur-des-epreuves');
     const gardien = poser(d, mode, ennemi, GARDIEN, 1);
     proteger(d, mode, ennemi, allie);
     const dragon = poser(d, mode, cote, DRAGON);
-    assert.deepEqual([gardien.atk, gardien.pv], [1, 2]);
-    assert.deepEqual([allie.atk, allie.pv, allie.bouclier], [1, 6, 1]);
+    assert.deepEqual([gardien.atk, gardien.pv], [2, 2]);
+    assert.deepEqual([allie.atk, allie.pv, allie.bouclier], [2, 6, 1]);
     assert.ok(rpgBlesserCreature(d, cote, dragon.id, 100).ok);
     assert.equal(gardien.atk, 3, 'le malus se lève quand le dragon quitte le jeu');
     assert.equal(allie.atk, 3, 'le porteur du bouclier retrouve son attaque imprimée');
@@ -59,9 +59,9 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     poser(d, mode, cote, DRAGON);
     const gardien = poser(d, mode, ennemi, GARDIEN);
     proteger(d, mode, ennemi, gardien);
-    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [1, 4, 1]);
+    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [2, 4, 1]);
     poser(d, mode, cote, 'chien-du-guet', 1);
-    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [1, 4, 1]);
+    assert.deepEqual([gardien.atk, gardien.pv, gardien.bouclier], [2, 4, 1]);
   });
   test(`${mode} ${cote} : une ancienne immunité sauvegardée est supprimée sans toucher au bouclier`, () => {
     let d = partie(mode); const ennemi = autre(cote);
@@ -73,7 +73,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     d = JSON.parse(JSON.stringify(d));
     poser(d, mode, cote, 'chien-du-guet', 1);
     const repris = d[ennemi].creatures.find(e => e.id === gardien.id);
-    assert.deepEqual([repris.atk, repris.pv, repris.bouclier], [1, 4, 1]);
+    assert.deepEqual([repris.atk, repris.pv, repris.bouclier], [2, 4, 1]);
     assert.equal(repris.maledictionsVues, undefined);
     assert.equal(repris.maledictionsBloquees, undefined);
   });

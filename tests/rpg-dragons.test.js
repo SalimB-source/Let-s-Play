@@ -58,7 +58,7 @@ test('les quatre profils et la seconde illustration Furie correspondent à la de
   const feu = cardById('dragon-du-brasier'), eau = cardById('drake-des-marees'), noir = cardById('dragon-de-la-malediction'), glace = cardById('dragon-du-givre');
   assert.deepEqual([feu.cost, feu.atk, feu.def, feu.fauchage, feu.envol], [8, 8, 5, true, true]);
   assert.deepEqual([eau.cost, eau.atk, eau.def, eau.rapidite, eau.clairvoyance, eau.envol], [5, 4, 4, true, true, true]);
-  assert.deepEqual([noir.cost, noir.atk, noir.def, noir.malediction.atk, noir.envol], [7, 6, 6, 2, true]);
+  assert.deepEqual([noir.cost, noir.atk, noir.def, noir.malediction.atk, noir.envol], [7, 6, 6, 1, true]);
   assert.deepEqual([glace.cost, glace.atk, glace.def, glace.furie, glace.envol, glace.overkill], [5, 4, 6, 2, true, true]);
   assert.match(cardArtFurie(glace.id), /dragon-du-givre-furie\.jpg/);
   assert.ok(existsSync(new URL('../public/cards/dragon-du-givre-furie.jpg', import.meta.url)));
@@ -173,9 +173,9 @@ test('Conquête : souffle noir létal ferme la voie et restitue les événements
   assert.ok(r.damageEvents.some(e => e.damage === 3 && e.targetSide === 'sorcier' && e.laneId === 'left'));
   assert.ok(r.healingEvents.some(e => e.healing === 3 && e.side === 'joueur' && e.laneId === 'left'));
 });
-test('Malédiction 2 s’applique tant que le dragon noir reste en jeu', () => {
+test('Malédiction -1/-0 s’applique tant que le dragon noir reste en jeu', () => {
   const d = partie(), cible = poser(d, 'sorcier', 'drake-des-marees'), dragon = poser(d, 'joueur', 'dragon-de-la-malediction');
-  assert.equal(cible.atk, 2);
+  assert.equal(cible.atk, 3);
   assert.ok(rpgBlesserCreature(d, 'joueur', dragon.id, 20, 'braise').ok);
   assert.equal(cible.atk, 4);
 });

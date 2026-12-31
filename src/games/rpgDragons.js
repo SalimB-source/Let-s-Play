@@ -38,9 +38,9 @@ export const RPG_DRAGONS_CREATURES = [
   {
     id: 'dragon-de-la-malediction', name: 'Dragon de la malédiction', element: 'tenebres',
     cost: 7, atk: 6, def: 6, rarity: 'mythique', typeLine: 'Créature — Dragon',
-    envol: true, malediction: { atk: 2, def: 0 },
+    envol: true, malediction: { atk: 1, def: 0 },
     activation: { nom: 'Souffle dévorant', cible: 'aucune', effet: { type: 'souffle-drain', amount: 3 } },
-    text: 'Envol. Malédiction 2.',
+    text: 'Envol. Malédiction.',
     flavor: 'Sous ses ailes, même les vivants retiennent leur souffle.',
   },
   {
