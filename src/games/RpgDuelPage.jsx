@@ -187,6 +187,7 @@ import './rpg-navigation-icones.css';
 import './rpg-deck-fiche.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgConqueteCarteMondeSauvage from './RpgConqueteCarteMondeSauvage.jsx';
+import RpgConqueteChoixCarte from './RpgConqueteChoixCarte.jsx';
 import { RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
 import RpgTourEtages from './RpgTourEtages.jsx';
 import RpgTourSemaine from './RpgTourSemaine.jsx';
@@ -5104,12 +5105,18 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(tourARouvrirId);
   const [choixTourDemande, setChoixTourDemande] = useState(0);
   const [chroniqueOuverte, setChroniqueOuverte] = useState(false);
-  // La Conquête s'ouvre directement sur l'Atlas immersif. Le joueur peut le
-  // réduire à la demande; quitter le mode réarme le plein écran pour la
-  // prochaine entrée sans écraser ce choix pendant la navigation des tours.
+  // La destination choisie s’ouvre sur l’Atlas immersif (Bab El directement
+  // avant de débloquer l’expédition). Quitter le mode réarme le plein écran
+  // sans écraser le choix de taille pendant la navigation des tours.
   const [cartePleinEcran, setCartePleinEcran] = useState(() => screen === 'tours');
   useLayoutEffect(() => { setCartePleinEcran(screen === 'tours'); }, [screen]);
-  const [atlasMondeSauvage, setAtlasMondeSauvage] = useState(false);
+  const [atlasMondeSauvage, setAtlasMondeSauvage] = useState(() => RPG_TOUR_SAUVAGE_TOURS.some(tour => tour.id === tourARouvrirId));
+  // Pas de préférence persistante : chaque nouvelle entrée propose les deux
+  // destinations. Un retour de combat reste cependant dans la tour concernée.
+  const [carteConqueteChoisie, setCarteConqueteChoisie] = useState(() => Boolean(tourARouvrirId));
+  useLayoutEffect(() => {
+    if (screen !== 'tours') setCarteConqueteChoisie(false);
+  }, [screen]);
   // Les deux atlas gardent leur sélection indépendamment : ouvrir l’expédition
   // ne change ni le dernier repère de Bab El ni ses routes historiques.
   const [derniereTour, setDerniereTour] = useState(() => {
@@ -5127,6 +5134,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     enregistrerDerniereTour(id);
     if (RPG_TOUR_SAUVAGE_TOURS.some((tour) => tour.id === id)) setDerniereTourMondeSauvage(id);
     else setDerniereTour(id);
+    setCarteConqueteChoisie(true);
+    setAtlasMondeSauvage(RPG_TOUR_SAUVAGE_TOURS.some(tour => tour.id === id));
     setTourLibreOuverteId(id);
   };
   // La Tour de la semaine partage l’écran, sans entrer dans la progression.
@@ -5135,6 +5144,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const ouvrirTourSemaine = () => {
     play('select');
     onChangeScreen('tours');
+    setCarteConqueteChoisie(true);
+    setAtlasMondeSauvage(false);
     setTourLibreOuverteId(RPG_TOUR_SEMAINE_ID);
   };
   const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille, RPG_CONQUETE_TOURS) : null;
@@ -5144,6 +5155,18 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   useEffect(() => {
     if (screen !== 'tours' || !expeditionDisponible) setAtlasMondeSauvage(false);
   }, [screen, expeditionDisponible]);
+  const choisirCarteConquete = (id) => {
+    if (id !== 'bab-el' && (id !== 'monde-sauvage' || !expeditionDisponible)) return;
+    play('select');
+    setAtlasMondeSauvage(id === 'monde-sauvage');
+    setCarteConqueteChoisie(true);
+    setCartePleinEcran(true);
+  };
+  const revenirAuChoixCarte = expeditionDisponible ? () => {
+    play('menu');
+    setCarteConqueteChoisie(false);
+    setCartePleinEcran(true);
+  } : undefined;
   const [confirmerResetConquete, setConfirmerResetConquete] = useState(false);
   const [erreurResetConquete, setErreurResetConquete] = useState(false);
   const libreRef = useRef(null);
@@ -5671,6 +5694,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 onChoisir={() => play('select')}
                 onJouer={(etageId) => { play('select'); onStartEtage(etageId); }}
               />
+            ) : expeditionDisponible && !carteConqueteChoisie ? (
+              <RpgConqueteChoixCarte bilanBabEl={bilanBabEl} bilanMondeSauvage={bilanMondeSauvage}
+                onChoisir={choisirCarteConquete} onRetour={() => { play('menu'); onChangeScreen('jouer'); }} />
             ) : (
               <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
@@ -5697,6 +5723,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </div>}
                 {atlasMondeSauvage ? (
                   <RpgConqueteCarteMondeSauvage
+                    onChooseMap={revenirAuChoixCarte}
                     pleinEcran={cartePleinEcran}
                     onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
                     onExit={() => { play('menu'); setAtlasMondeSauvage(false); }}
@@ -5709,6 +5736,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   />
                 ) : (
                   <RpgConqueteCarte
+                    onChooseMap={revenirAuChoixCarte}
                     pleinEcran={cartePleinEcran}
                     onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
                     onExit={() => { play('menu'); onChangeScreen('jouer'); }}
