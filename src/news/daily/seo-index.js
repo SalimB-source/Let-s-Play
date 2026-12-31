@@ -1799,5 +1799,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-30",
     "section": "Actualités tech"
+  },
+  "/news/stalker-2-teases-make-a-wish-30-decembre": {
+    "title": "STALKER 2 FAIT UN VŒU. — Let’s Play",
+    "description": "GSC Game World a publié le 30 décembre un teaser du Nouvel An de cinq minutes pour S.T.A.L.K.E.R. 2: Heart of Chornobyl, qui entrevoit le prochain chapitre du jeu en 2027 autour de la faction Monolith.",
+    "image": "https://i.ytimg.com/vi/eOLl4i7ljXE/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-31",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/lck-dplus-kia-vente-slot-30-decembre": {
+    "title": "LCK VENT LE SLOT DPLUS KIA. — Let’s Play",
+    "description": "La LCK a sécurisé le 30 décembre le droit de vendre le slot de Dplus KIA après le manquement de son opérateur AD Esports à son obligation de payer les joueurs et l’encadrement, les recettes devant d’abord couvrir les salaires dus.",
+    "image": "https://static.invenglobal.com/upload/image/2026/12/30/r1798633985716204.jpeg",
+    "type": "article",
+    "published": "2026-12-31",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/star-trek-reboot-casting-30-decembre": {
+    "title": "STAR TREK UN NOUVEAU DÉPART. — Let’s Play",
+    "description": "Paramount prépare un reboot de Star Trek sans Captain Kirk ni Spock : Deadline rapporte le 30 décembre que deux rôles principaux, un capitaine âgé et un jeune second, sont en cours d’attribution, sans aucun casting encore annoncé.",
+    "image": "https://images.prismic.io/star-trek-untold/01c9c8ae-e7f4-4ba0-857f-5618f3067212_SocialSharingImage.png?auto=compress,format",
+    "type": "article",
+    "published": "2026-12-31",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/samsung-odyssey-ces-2027-30-decembre": {
+    "title": "ODYSSEY 2027 SIX MONITEURS AU CES. — Let’s Play",
+    "description": "Samsung présentera au CES 2027 six nouveaux moniteurs gaming Odyssey, menés par un Neo G9 de 57 pouces et des modèles OLED affichant jusqu’à 720 Hz en mode Dual HD, tous compatibles FreeSync Premium Pro.",
+    "image": "https://mmx.prnewswire.com/media/MS2059089/01_G75SJ_1MB.jpg",
+    "type": "article",
+    "published": "2026-12-31",
+    "section": "Actualités tech"
   }
 };

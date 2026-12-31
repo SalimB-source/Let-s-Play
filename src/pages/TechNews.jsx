@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261230, editionDate } from '../news/daily/2026-12-30';
+import { dailyNewsListing as news20261231, editionDate } from '../news/daily/2026-12-31';
+import { dailyNewsListing as news20261230 } from '../news/daily/2026-12-30';
 import { dailyNewsListing as news20261229 } from '../news/daily/2026-12-29';
 import { dailyNewsListing as news20261228 } from '../news/daily/2026-12-28';
 import { dailyNewsListing as news20261227 } from '../news/daily/2026-12-27';
@@ -141,6 +142,7 @@ export default function TechNews() {
   // Source brute, en français : traduite plus bas par `useLocalizedListings`.
   const rawArticles = useMemo(() => [
     ...news20261229.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
+    ...news20261231.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261230.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261228.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261227.filter((story) => story.to.startsWith('/news/tech/')).map((story) => ({ ...story, read: copy.read })),

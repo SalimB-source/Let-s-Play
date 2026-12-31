@@ -119,6 +119,39 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 31 décembre 2026 -----------------------------------------
+  // Une vidéo officielle contrôlée par oEmbed le 31.12.2026 : le teaser du
+  // Nouvel An de GSC Game World pour S.T.A.L.K.E.R. 2. La déclaration de la
+  // LCK, le reboot Star Trek et le communiqué Samsung n'intègrent aucune
+  // bande-annonce ou présentation officielle contrôlable pour cette édition :
+  // notes internes uniquement, aucun identifiant non vérifié.
+  "stalker-2-teases-make-a-wish-30-decembre": {
+    label: "S.T.A.L.K.E.R. 2 · MAKE A WISH",
+    meta: "GSC GAME WORLD · TEASER DU NOUVEL AN",
+    credit: "Teaser officiel publié par GSC Game World le 30 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "eOLl4i7ljXE", kind: "teaser",
+      title: "S.T.A.L.K.E.R. 2 New Year Teaser – Make a Wish",
+      channel: "GSC Game World",
+      note: "Teaser officiel du Nouvel An entrevoyant le prochain chapitre de S.T.A.L.K.E.R. 2 en 2027, autour du Monolith. Aucun gameplay ni date annoncés.",
+      verified: "31.12.2026",
+    }],
+  },
+  "esports/lck-dplus-kia-vente-slot-30-decembre": {
+    label: "LCK · SLOT DPLUS KIA", meta: "LCK · RIOT GAMES",
+    pending: "Note interne : les déclarations de la LCK des 22 et 30 décembre 2026 sont des communiqués écrits sans vidéo YouTube identifiable ; aucune vidéo officielle liée à la vente du slot n’a pu être contrôlée pour cette édition.",
+    credit: "Graphique officiel de la LCK du 30 décembre 2026. © Riot Games.",
+  },
+  "cinema/star-trek-reboot-casting-30-decembre": {
+    label: "STAR TREK · REBOOT", meta: "PARAMOUNT · GOLDSTEIN & DALEY",
+    pending: "Note interne : le reboot n’a ni casting ni date annoncés et aucune bande-annonce officielle n’existe pour cette édition ; seuls des visuels de franchise sont publiés par Paramount.",
+    credit: "Visuel officiel de la franchise repris du site officiel Star Trek.",
+  },
+  "tech/samsung-odyssey-ces-2027-30-decembre": {
+    label: "SAMSUNG ODYSSEY · CES 2027", meta: "SAMSUNG ELECTRONICS · CES 2027",
+    pending: "Note interne : le communiqué officiel de Samsung du 30 décembre 2026 n’intègre aucune vidéo YouTube identifiable ; aucune vidéo de la chaîne officielle de Samsung n’a pu être contrôlée pour cette édition.",
+    credit: "Visuel officiel de presse de Samsung Electronics.",
+  },
   // ---- Édition du 30 décembre 2026 -----------------------------------------
   // Deux vidéos officielles contrôlées le 30.12.2026 (oEmbed) : Marvel
   // Entertainment pour Marvel's Iron Man et Universal Pictures pour

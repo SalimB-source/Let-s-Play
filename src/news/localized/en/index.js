@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/stalker-2-teases-make-a-wish-30-decembre": {
+    "title": "STALKER 2",
+    "accent": "MAKES A WISH.",
+    "dek": "GSC Game World published a five-minute New Year teaser for S.T.A.L.K.E.R. 2: Heart of Chornobyl on 30 December, glimpsing the game’s next chapter in 2027 around the Monolith faction.",
+    "imageAlt": "Official thumbnail from the “Make a Wish” New Year teaser for S.T.A.L.K.E.R. 2, published by GSC Game World.",
+    "category": "GAMING · GSC GAME WORLD",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/lck-dplus-kia-vente-slot-30-decembre": {
+    "title": "LCK",
+    "accent": "SELLS THE DPLUS KIA SLOT.",
+    "dek": "The LCK secured the right to sell Dplus KIA’s slot on 30 December after operator AD Esports failed in its obligation to pay players and staff, with proceeds first covering the wages owed.",
+    "imageAlt": "Official LCK graphic announcing the sale of the Dplus KIA slot.",
+    "category": "ESPORTS · LEAGUE OF LEGENDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/star-trek-reboot-casting-30-decembre": {
+    "title": "STAR TREK",
+    "accent": "A NEW BEGINNING.",
+    "dek": "Paramount is preparing a Star Trek reboot without Captain Kirk or Spock: Deadline reported on 30 December that two lead roles — an aging captain and a young second-in-command — are being lined up, with no casting announced yet.",
+    "imageAlt": "Official franchise visual published by the official Star Trek website.",
+    "category": "CINEMA · PARAMOUNT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/samsung-odyssey-ces-2027-30-decembre": {
+    "title": "ODYSSEY 2027",
+    "accent": "SIX MONITORS AT CES.",
+    "dek": "Samsung will present six new Odyssey gaming monitors at CES 2027, led by a 57-inch Neo G9 and OLED models reaching 720 Hz in Dual HD mode, all compatible with FreeSync Premium Pro.",
+    "imageAlt": "Official press visual of the Samsung Odyssey gaming monitor range presented at CES 2027.",
+    "category": "TECH · SAMSUNG",
+    "readTime": "3 MIN READ"
+  },
   "/news/iron-man-trailer-direct-20-janvier-30-decembre": {
     "title": "IRON MAN",
     "accent": "TAKES OFF IN 2027.",

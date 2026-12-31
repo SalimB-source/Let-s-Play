@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/stalker-2-teases-make-a-wish-30-decembre": {
+    "title": "STALKER 2",
+    "accent": "يتمنى أمنية.",
+    "dek": "نشرت GSC Game World في 30 ديسمبر مقطورة رأس السنة لمدة خمس دقائق للعبة S.T.A.L.K.E.R. 2: Heart of Chornobyl، تلمّح إلى الفصل التالي من اللعبة في 2027 حول فصيل Monolith.",
+    "imageAlt": "الصورة المصغرة الرسمية من مقطع رأس السنة التشويقي «Make a Wish» للعبة S.T.A.L.K.E.R. 2، منشورة من GSC Game World.",
+    "category": "ألعاب · GSC GAME WORLD",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/lck-dplus-kia-vente-slot-30-decembre": {
+    "title": "LCK",
+    "accent": "يبيع مقعد Dplus KIA.",
+    "dek": "أمّنت LCK في 30 ديسمبر حق بيع مقعد Dplus KIA بعد إخلال المشغّل AD Esports بالتزامه بدفع أجور اللاعبين والجهاز الفني، على أن تُغطي العائدات أولًا الأجور المستحقة.",
+    "imageAlt": "الرسم البياني الرسمي للرابطة LCK المعلن عن بيع مقعد Dplus KIA.",
+    "category": "رياضات إلكترونية · LEAGUE OF LEGENDS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/star-trek-reboot-casting-30-decembre": {
+    "title": "STAR TREK",
+    "accent": "بداية جديدة.",
+    "dek": "تحضّر Paramount لإعادة إطلاق Star Trek دون Captain Kirk أو Spock: أفادت Deadline في 30 ديسمبر بأن دورين رئيسيين — قبطان مسنّ ومساعد ثانٍ شاب — قيد الإسناد، دون أي اختيار ممثلين مُعلن بعد.",
+    "imageAlt": "الصورة الرسمية للسلسلة المنشورة من الموقع الرسمي لسلسلة Star Trek.",
+    "category": "سينما · PARAMOUNT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/samsung-odyssey-ces-2027-30-decembre": {
+    "title": "ODYSSEY 2027",
+    "accent": "ستة شاشات في CES.",
+    "dek": "ستقدّم Samsung ست شاشات ألعاب Odyssey جديدة في معرض CES 2027، في مقدمتها Neo G9 بقياس 57 بوصة وطرازات OLED تصل إلى 720 Hz في وضع Dual HD، وكلها متوافقة مع FreeSync Premium Pro.",
+    "imageAlt": "الصورة الصحفية الرسمية لتشكيلة شاشات ألعاب Samsung Odyssey المقدَّمة في معرض CES 2027.",
+    "category": "تقنية · SAMSUNG",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/iron-man-trailer-direct-20-janvier-30-decembre": {
     "title": "IRON MAN",
     "accent": "ينطلق في 2027.",

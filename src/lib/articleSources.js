@@ -190,6 +190,11 @@ const officialDomains = [
   // PR Newswire ne sont liés que par page exacte ci-dessous, jamais par
   // domaine entier.
   'odysseymovie.com',
+  // 31 décembre 2026 : lolesports.com est le site officiel des compétitions
+  // League of Legends de Riot Games (déclarations de la LCK sur Dplus KIA),
+  // et startrek.com le site officiel de la franchise Star Trek de Paramount
+  // (visuels du reboot en préparation). Aucun contenu utilisateur.
+  'lolesports.com', 'startrek.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -234,6 +239,9 @@ export function officialSourceUrl(value) {
     // LG Electronics official gram Pro CES 2027 release distributed via
     // PR Newswire on 29 December 2026 (exact release only).
     if (url.href === 'https://www.prnewswire.com/news-releases/lg-electronics-to-unveil-lg-gram-pro-lineup-led-by-worlds-lightest-17-inch-aerominum-laptop-at-ces-2027-302975643.html') return url.href;
+    // Samsung Electronics official Odyssey CES 2027 release distributed via
+    // PR Newswire on 30 December 2026 (exact release only).
+    if (url.href === 'https://www.prnewswire.com/news-releases/samsung-to-showcase-new-odyssey-gaming-monitor-lineup-at-ces-2027-302975827.html') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
     // The S-GAME publisher listing supplies an official Phantom Blade Zero visual.
     if (url.href === 'https://store.epicgames.com/p/phantom-blade-zero-e78a35') return url.href;
