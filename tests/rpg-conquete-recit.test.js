@@ -69,10 +69,10 @@ test('Bab El garde ses 12 tours et la chronique accompagne l’expédition', () 
   assert.equal(RPG_CONQUETE_RECIT_MONDE, 'Veyra');
   assert.equal(RPG_STORY_TOURS.length, 12);
   assert.equal(tousLesEtages().length, 55);
-  assert.equal(RPG_CONQUETE_TOURS.length, 15);
-  assert.equal(tousLesEtagesConquete().length, 64);
-  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 30);
-  assert.equal(new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id)).size, 30);
+  assert.equal(RPG_CONQUETE_TOURS.length, 16);
+  assert.equal(tousLesEtagesConquete().length, 67);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 32);
+  assert.equal(new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id)).size, 32);
 
   RPG_STORY_TOURS.forEach((tour, index) => {
     const entree = RPG_CONQUETE_RECIT_SCENES[index * 2];
@@ -93,6 +93,8 @@ test('Bab El garde ses 12 tours et la chronique accompagne l’expédition', () 
     ['expedition-14-sommet', 'tour-des-predateurs', 'sommet', 'predateurs-3'],
     ['expedition-15-entree', 'tour-des-colosses', 'entree', 'colosses-1'],
     ['expedition-15-sommet', 'tour-des-colosses', 'sommet', 'colosses-3'],
+    ['expedition-16-entree', 'tour-des-marees', 'entree', 'marees-1'],
+    ['expedition-16-sommet', 'tour-des-marees', 'sommet', 'marees-3'],
   ]);
   assert.equal(RPG_CONQUETE_RECIT_FINS.length, 2);
   assert.deepEqual(RPG_CONQUETE_RECIT_FINS.map((fin) => fin.id), ['relier', 'preserver']);
@@ -164,13 +166,13 @@ test('la chronique des douze terres puis l’expédition se termine sans modifie
   }
 
   const resume = resumeRecitConquete(progression);
-  assert.equal(resume.lues, 30);
-  assert.equal(resume.total, 30);
+  assert.equal(resume.lues, 32);
+  assert.equal(resume.total, 32);
   assert.equal(resume.terminee, true);
   assert.equal(resume.choixFin, 'relier');
   assert.equal(prochaineSceneConquete(progression), null);
-  assert.equal(progression.etagesVaincus.length, 64, 'les scènes ne créent ni ne suppriment d’étage');
-  assert.equal(new Set(progression.etagesVaincus).size, 64);
+  assert.equal(progression.etagesVaincus.length, 67, 'les scènes ne créent ni ne suppriment d’étage');
+  assert.equal(new Set(progression.etagesVaincus).size, 67);
 });
 
 test('normalisation coupe les faux fragments et migrations v2 gardent l’ancien récit en archive', () => {
@@ -239,9 +241,9 @@ test('les dialogues plein écran utilisent les compositions 16:9 et gardent les 
   const scenesVeyra = RPG_CONQUETE_RECIT_SCENES.filter((scene) => scene.id.startsWith('atlas-'));
   const scenesExpedition = RPG_CONQUETE_RECIT_SCENES.filter((scene) => scene.id.startsWith('expedition-'));
 
-  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 30);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 32);
   assert.equal(scenesVeyra.length, 24, 'les scènes historiques de Veyra restent illustrées');
-  assert.equal(scenesExpedition.length, 6, 'les scènes nouvelles utilisent les couvertures des tours');
+  assert.equal(scenesExpedition.length, 8, 'les scènes nouvelles utilisent les couvertures des tours');
   assert.equal(fichiersWebp.length, 48, 'les 48 images desktop restent suivies');
   assert.equal(fichiersMobiles.length, 48, 'chaque image desktop garde sa variante mobile');
   for (const scene of RPG_CONQUETE_RECIT_SCENES) {

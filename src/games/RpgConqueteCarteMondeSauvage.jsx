@@ -22,7 +22,7 @@ const ETATS = { conquise: 'Conquise', disponible: 'Disponible', 'en-cours': 'En 
 const LARGEUR_CANEVA = 1100;
 const HAUTEUR_CANEVA = LARGEUR_CANEVA * RPG_CARTE_MONDE_SAUVAGE_HAUTEUR / RPG_CARTE_MONDE_SAUVAGE_LARGEUR;
 
-/** Même cadrage « voir toute la carte » que Bab El, ajusté aux quatre jalons
+/** Même cadrage « voir toute la carte » que Bab El, ajusté aux cinq jalons
  * du Monde sauvage et à la taille fixe des repères sur petit écran. */
 function vueEnsembleMondeSauvage(largeur, hauteur) {
   const points = RPG_MONDE_SAUVAGE_TRAJET.map(({ x, y }) => ({ x: x * LARGEUR_CANEVA / 100, y: y * HAUTEUR_CANEVA / 100 }));
@@ -62,7 +62,7 @@ function IconeCarte({ type }) {
 }
 
 /** Carte indépendante : débarquement côtier, Sylve, prédateurs, puis eaux
- * intérieures. Les repères et le tracé sont toujours alignés sur le fond 4K. */
+ * intérieures et sanctuaire du large. Les repères et le tracé sont toujours alignés sur le fond 4K. */
 export default function RpgConqueteCarteMondeSauvage({
   bilan,
   selection,
@@ -372,7 +372,7 @@ export default function RpgConqueteCarteMondeSauvage({
           style={{ '--lieu-couleur': lieu.couleur }}>
           <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /></div>
           <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
-            <small>EXPÉDITION {String(RPG_MONDE_SAUVAGE_TOUR_IDS.indexOf(active.tour.id) + 1).padStart(2, '0')} / 03 · {lieu.region}</small>
+            <small>EXPÉDITION {String(RPG_MONDE_SAUVAGE_TOUR_IDS.indexOf(active.tour.id) + 1).padStart(2, '0')} / {String(RPG_MONDE_SAUVAGE_TOUR_IDS.length).padStart(2, '0')} · {lieu.region}</small>
             <h3>{active.tour.nom}</h3>
             <span className={`rpg-atlas-fiche__etat is-${etat}`}>{!active.ouverte && <IconeCarte type="cadenas" />}{ETATS[etat]}</span>
             <p>{active.tour.resume}</p>
@@ -407,7 +407,7 @@ export default function RpgConqueteCarteMondeSauvage({
     <footer className="rpg-atlas__legende">
       <span><i className="is-disponible" /> Disponible</span><span><i className="is-en-cours" /> En cours</span>
       <span><i className="is-conquise" /> Conquise</span><span><i className="is-verrouillee" /> Verrouillée</span>
-      <strong>{entrees.filter((entree) => entree.terminee).length} / 3 tours conquises</strong>
+      <strong>{entrees.filter((entree) => entree.terminee).length} / {RPG_MONDE_SAUVAGE_TOUR_IDS.length} tours conquises</strong>
     </footer>
   </section>;
 }

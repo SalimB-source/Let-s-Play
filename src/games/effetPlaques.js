@@ -96,7 +96,7 @@ const CLES_PAR_FAMILLE = Object.freeze({
   ]),
   flux: Object.freeze([
     'pioche', 'pioche-defausse', 'recherche', 'recherche-deck', 'butin', 'cargaison',
-    'manaEngagement', 'soin', 'soin-creatures', 'recyclage', 'heures', 'jetons', 'lien',
+    'manaEngagement', 'regeneration', 'soin', 'soin-creatures', 'recyclage', 'heures', 'jetons', 'lien',
   ]),
   tempo: Object.freeze([
     'rapidite', 'envol', 'esquive', 'clairvoyance', 'contreAttaque', 'reactionTourAdverse', 'retour-main',

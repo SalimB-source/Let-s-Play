@@ -63,7 +63,7 @@
   padding: clamp(12px, 3vh, 26px) max(clamp(12px, 2vw, 24px), env(safe-area-inset-right)) max(clamp(12px, 3vh, 24px), env(safe-area-inset-bottom)) clamp(12px, 1.4vw, 20px);
 }
 .rpg-atlas--monde-sauvage .rpg-atlas-fiche__visuel {
-  display: flex; flex: 0 0 clamp(104px, 20vh, 180px); align-items: center; justify-content: center;
+  display: flex; flex: 0 1 clamp(104px, 20vh, 180px); align-items: center; justify-content: center;
   width: 100%; min-height: 0; max-height: 180px; overflow: hidden;
 }
 .rpg-atlas--monde-sauvage .rpg-atlas-fiche__visuel > .rpg-atlas-monument {

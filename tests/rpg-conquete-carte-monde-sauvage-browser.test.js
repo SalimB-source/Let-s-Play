@@ -146,6 +146,18 @@ test('atlas du Monde sauvage : fiche, contrôles et accès au jeu PC/mobile', { 
           `${width} : sélectionner une tour ne l’ouvre pas en plein écran`);
         assert.equal(await page.$eval('[data-tour-jouer="tour-des-predateurs"]', (button) => button.disabled), true,
           `${width} : une tour verrouillée explique qu’elle ne peut pas encore être lancée`);
+        await page.click('[data-conquete-selection="tour-des-marees"]');
+        await page.waitForFunction(() => document.querySelector('[data-tour-fiche]')?.dataset.tourFiche === 'tour-des-marees');
+        await page.waitForFunction(() => {
+          const img = document.querySelector('[data-tour-fiche="tour-des-marees"] img');
+          return img?.complete && img.naturalWidth > 0;
+        });
+        assert.match(await page.$eval('.rpg-atlas-fiche__texte', el => el.textContent), /EXPÉDITION 04 \/ 04/);
+        const marees = await page.$eval('[data-tour-jouer="tour-des-marees"]', button => ({
+          disabled: button.disabled, bottom: button.getBoundingClientRect().bottom,
+        }));
+        assert.equal(marees.disabled, true, `${width} : les Marées attendent les Colosses`);
+        assert.ok(marees.bottom <= height + 1, `${width} : le bouton des Marées reste dans l’écran`);
         await page.click('[data-conquete-selection="tour-de-la-sylve"]');
         await page.click('[data-tour-jouer="tour-de-la-sylve"]');
         await page.waitForFunction(() => document.querySelector('#tour-ouverte')?.dataset.tourOuverte === 'tour-de-la-sylve');

@@ -14,7 +14,7 @@ import {
   preparerDeckSorcierSansTerrain,
   rpgValiderDeck,
 } from '../src/games/rpgCards.js';
-import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
+import { CARD_ART_HAUTEUR, CARD_ART_LARGEUR, CARD_ART_MAREES_HAUTEUR, CARD_ART_MAREES_REVISION, cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, normaliserCollection } from '../src/games/rpgCollection.js';
 import { ajouterExemplaireAuPortefeuille, portefeuilleVide } from '../src/games/rpgCredits.js';
@@ -40,6 +40,7 @@ import { personnageEtage, personnageHistoire, portraitHistoire, RPG_STORY_OPPONE
 import { REPLIQUE_DEFAITE_GENERIQUE, repliqueDefaite } from '../src/games/rpgRepliquesDefaite.js';
 import {
   RPG_COLOSSES_CARTES,
+  RPG_MAREES_CARTES,
   RPG_MONDE_SAUVAGE_SET_IDS,
   RPG_NATURE_CARTES,
   RPG_PREDATEURS_CARTES,
@@ -70,30 +71,33 @@ function dimensionsJpeg(data) {
   return null;
 }
 
-test('les 48 créatures du Monde sauvage ont leur peinture locale et passent par le résolveur plein art', () => {
-  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 48);
+test('les 64 créatures du Monde sauvage ont leur peinture locale et passent par le résolveur plein art', () => {
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 64);
   assert.equal(CARD_ART_LARGEUR, 768);
   assert.equal(CARD_ART_HAUTEUR, 960);
   for (const carte of RPG_TOUR_SAUVAGE_CREATURES) {
     const fichier = new URL(`../public/cards/${carte.id}.jpg`, import.meta.url);
     assert.ok(existsSync(fichier), `${carte.id} : peinture livrée`);
     const image = readFileSync(fichier);
-    assert.deepEqual(dimensionsJpeg(image), { width: CARD_ART_LARGEUR, height: CARD_ART_HAUTEUR }, carte.id);
+    const marine = carte.set === RPG_MONDE_SAUVAGE_SET_IDS.marees;
+    assert.deepEqual(dimensionsJpeg(image), { width: CARD_ART_LARGEUR, height: marine ? CARD_ART_MAREES_HAUTEUR : CARD_ART_HAUTEUR }, carte.id);
+    if (marine) assert.deepEqual(dimensionsJpeg(image), { width: 768, height: 1024 }, `${carte.id} : vrai format 3:4`);
     assert.ok(image.length < 450_000, `${carte.id} : image allégée pour l’affichage en carte`);
-    const url = `/cards/${carte.id}.jpg?v=monde-sauvage-creatures-v2`;
+    const revision = marine ? CARD_ART_MAREES_REVISION : 'monde-sauvage-creatures-v2';
+    const url = `/cards/${carte.id}.jpg?v=${revision}`;
     assert.equal(cardArt(carte), url, `${carte.id} : URL cache-bustée`);
     assert.equal(cardArtEntite({ carteId: carte.id }), url, `${carte.id} : même peinture sur l’entité`);
   }
 });
 
-test('les trois pools Monde sauvage ne contiennent que des créatures IA-only', () => {
-  const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES];
+test('les quatre pools Monde sauvage ne contiennent que des créatures IA-only', () => {
+  const pools = [RPG_NATURE_CARTES, RPG_PREDATEURS_CARTES, RPG_COLOSSES_CARTES, RPG_MAREES_CARTES];
   const ids = new Set();
 
-  assert.deepEqual(pools.map((pool) => pool.length), [16, 16, 16]);
-  assert.equal(RPG_TOUR_SAUVAGE_CARTES.length, 48);
+  assert.deepEqual(pools.map((pool) => pool.length), [16, 16, 16, 16]);
+  assert.equal(RPG_TOUR_SAUVAGE_CARTES.length, 64);
   assert.equal(RPG_TOUR_SAUVAGE_JETONS.length, 0);
-  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 48);
+  assert.equal(RPG_TOUR_SAUVAGE_CREATURES.length, 64);
   assert.equal(RPG_TOUR_SAUVAGE_MAGIES.length, 0);
 
   for (const [index, pool] of pools.entries()) {
@@ -122,7 +126,7 @@ test('les trois pools Monde sauvage ne contiennent que des créatures IA-only', 
     }
   }
 
-  assert.equal(ids.size, 48);
+  assert.equal(ids.size, 64);
 });
 
 test('Nature sauvage donne +1/+1 permanent quand sa porteuse tue une créature', () => {
@@ -206,7 +210,7 @@ test('les 32 dinosaures du Monde sauvage reçoivent le poison standard par défa
   }
 });
 
-test('les 48 créatures restent dans une même enveloppe de puissance par rareté', () => {
+test('les 64 créatures restent dans une même enveloppe de puissance par rareté', () => {
   for (const rarete of ['commune', 'inhabituelle', 'rare', 'mythique']) {
     const puissances = RPG_TOUR_SAUVAGE_CREATURES
       .filter((carte) => carte.rarity === rarete)
@@ -244,14 +248,15 @@ test('Nature reste interdite aux decks joueurs et aux identités PvP', () => {
   }), /identité/);
 });
 
-test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool et respectent les quotas', () => {
+test('les douze decks d’adversaires font 30 créatures, restent dans leur pool et respectent les quotas', () => {
   const setParPrefixe = [
     ['sylve-', RPG_MONDE_SAUVAGE_SET_IDS.nature, RPG_NATURE_CARTES],
     ['canopee-', RPG_MONDE_SAUVAGE_SET_IDS.predatory, RPG_PREDATEURS_CARTES],
     ['sous-bois-', RPG_MONDE_SAUVAGE_SET_IDS.colosses, RPG_COLOSSES_CARTES],
+    ['marees-', RPG_MONDE_SAUVAGE_SET_IDS.marees, RPG_MAREES_CARTES],
   ];
 
-  assert.equal(Object.keys(RPG_TOUR_SAUVAGE_DECKS).length, 9);
+  assert.equal(Object.keys(RPG_TOUR_SAUVAGE_DECKS).length, 12);
   for (const [deckId, deck] of Object.entries(RPG_TOUR_SAUVAGE_DECKS)) {
     const [, setId, pool] = setParPrefixe.find(([prefixe]) => deckId.startsWith(prefixe)) ?? [];
     assert.ok(setId, `${deckId} est rattaché à un pool connu`);
@@ -272,7 +277,7 @@ test('les neuf decks d’adversaires font 20 créatures, restent dans leur pool 
     assert.ok(couleurs.size >= 1 && couleurs.size <= 2, `${deckId} reste mono ou bicolore`);
     const expectedColors = deckId.startsWith('sylve-')
       ? ['nature']
-      : deckId.startsWith('canopee-') ? ['braise', 'tenebres'] : ['eau', 'sable'];
+      : deckId.startsWith('marees-') ? ['eau'] : deckId.startsWith('canopee-') ? ['braise', 'tenebres'] : ['eau', 'sable'];
     assert.deepEqual([...couleurs].sort(), expectedColors, `${deckId} garde l’identité de son tour`);
     for (const [id, nombre] of comptes) {
       assert.ok(nombre <= cardCopyLimit(cardById(id)), `${deckId} respecte la limite de ${id}`);
@@ -430,7 +435,7 @@ test('les activations d’or, de combat, de poison et de zone appliquent leurs e
   assert.equal(champion.pv, 4, 'le champion encaisse simultanément les dégâts adverses');
 });
 
-test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en joue une carte', () => {
+test('les douze étages Monde sauvage gardent leur deck IA et l’adversaire en joue une carte', () => {
   const themeJoueur = RPG_DECKS_THEMATIQUES.find(({ id }) => id === 'sable');
   const etages = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages: niveaux }) => niveaux);
   const pageDuel = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
@@ -486,9 +491,9 @@ test('les neuf étages Monde sauvage gardent leur deck IA et l’adversaire en j
   }
 });
 
-test('les neuf adversaires ont des portraits, avatars et répliques dédiés sans modifier le cast dialogué', () => {
+test('les douze adversaires ont des portraits, avatars et répliques dédiés sans modifier le cast dialogué', () => {
   const idsAdversaires = RPG_TOUR_SAUVAGE_TOURS.flatMap(({ etages }) => etages.map(({ id }) => id));
-  assert.equal(idsAdversaires.length, 9);
+  assert.equal(idsAdversaires.length, 12);
   for (const etageId of idsAdversaires) {
     const personnageId = personnageEtage(etageId);
     assert.ok(personnageId, `${etageId} a une identité narrative`);
@@ -498,7 +503,8 @@ test('les neuf adversaires ont des portraits, avatars et répliques dédiés san
     assert.ok(portrait, `${personnageId} a sa peinture canonique`);
     assert.ok(existsSync(new URL(`../public/${portrait}`, import.meta.url)), `${portrait} est livré`);
     assert.equal(portraitHistoire(personnageId).split('?')[0], `/${portrait}`);
-    assert.match(portraitHistoire(personnageId), /\?v=monde-sauvage-personnages-1$/);
+    assert.match(portraitHistoire(personnageId), personnageId.startsWith('marees-')
+      ? /\?v=marees-mutantes-v1$/ : /\?v=monde-sauvage-personnages-1$/);
     assert.match(avatarDuel(personnageId), new RegExp(`sablier-story/visages/${personnageId}\\.webp\\?v=`));
     assert.notEqual(repliqueDefaite(personnageId), REPLIQUE_DEFAITE_GENERIQUE,
       `${personnageId} garde une réplique de défaite liée à son lieu`);

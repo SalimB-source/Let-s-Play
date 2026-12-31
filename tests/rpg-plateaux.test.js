@@ -68,9 +68,10 @@ test('chaque Tour du Monde sauvage partage un plateau dédié à ses trois étag
     ['tour-de-la-sylve', 'sylve-des-anciens', 'plateau-sylve-des-anciens-4k-v1.jpg'],
     ['tour-des-predateurs', 'predateurs-de-la-canopee', 'plateau-predateurs-de-la-canopee-4k-v1.jpg'],
     ['tour-des-colosses', 'colosses-du-sous-bois', 'plateau-colosses-du-sous-bois-4k-v1.jpg'],
+    ['tour-des-marees', 'abysses-phosphorescentes', 'plateau-abysses-phosphorescentes-4k-v3.jpg'],
   ];
-  assert.equal(RPG_TOUR_SAUVAGE_TOURS.length, 3);
-  assert.equal(new Set(associations.map(([, plateauId]) => plateauId)).size, 3,
+  assert.equal(RPG_TOUR_SAUVAGE_TOURS.length, 4);
+  assert.equal(new Set(associations.map(([, plateauId]) => plateauId)).size, 4,
     'chaque Tour a son propre plateau');
 
   let nombreEtages = 0;
@@ -96,7 +97,7 @@ test('chaque Tour du Monde sauvage partage un plateau dédié à ses trois étag
       assert.equal(terrain.motif, 'deck');
     }
   }
-  assert.equal(nombreEtages, 9);
+  assert.equal(nombreEtages, 12);
 });
 
 test('le désert du Sahara est livré comme plateau de plein droit', () => {

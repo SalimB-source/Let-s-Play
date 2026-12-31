@@ -12,6 +12,13 @@ export const CARTES_COMBAT_AUDITEES = new Set([
   ...Object.values(RPG_SORTS_SANS_PORTEUR),
   // Dégradation au contact, auditée avec la résolution commune du combat.
   'herboriste-des-marais', 'cueilletteuse-de-lichens', 'gardienne-des-marais',
+  // Marées : mots-clés communs, auras adjacentes et soins limités à leur voie.
+  // Les seize arrivées et les effets actifs sont couverts dans rpg-marees.test.js.
+  'ammonite-des-recifs', 'nautile-des-hauts-fonds', 'hippocampe-des-herbiers',
+  'meduse-des-eaux-noires', 'murene-des-failles', 'ichtyosaure-des-vagues',
+  'crabe-des-epaves', 'raie-des-profondeurs', 'plesiosaure-du-detroit',
+  'tortue-des-sanctuaires', 'sirene-des-brumes', 'serpent-des-tempetes',
+  'pieuvre-des-ruines', 'gardienne-du-corail', 'kraken-des-eaux-anciennes', 'leviathan-des-marees',
   'faussoyeur-des-dunes',
   ...RPG_PORTEURS_EQUIPEMENTS.map(carte => carte.id),
   'ounes-le-berger-des-ames', 'aksil-le-rempart-des-ergs', 'haldor-elu-des-tempetes', 'le-ninja-de-la-vengeance', 'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',

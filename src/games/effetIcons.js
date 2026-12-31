@@ -114,6 +114,7 @@ export const EFFET_ICONE = {
   cale: 'i-cargaison',
   furie: 'i-furie',
   natureSauvage: 'i-resonance',
+  regeneration: 'i-soin',
   esquive: 'i-esquive',
   contreAttaque: 'i-contre-attaque',
   envol: 'i-envol',
@@ -216,7 +217,7 @@ export function effetIcon(cle, { size = 16, classe = '', titre = '' } = {}) {
 export const MOTS_CLES_PASTILLES = [
   'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'fauchage', 'furie', 'esquive',
   'contreAttaque',
-  'tenacite', 'natureSauvage', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
+  'tenacite', 'regeneration', 'natureSauvage', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
   'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison', 'degradation',
 ];
 
@@ -277,6 +278,7 @@ export const EFFET_LIBELLES = {
   bouclier: 'Bouclier',
   aura: 'Aura',
   natureSauvage: 'Nature sauvage',
+  regeneration: 'Régénération',
   banniere: 'Bannière',
   resonance: 'Résonance',
   // Le mot-clé du set Soleil rouge se nomme Harakiri : un mot, pas une
@@ -403,6 +405,7 @@ export function pastillesPourCarte(carte) {
     ajouter('protectionSortsContre', `Protection contre les effets de créature de ${contre}`, null, { contres });
   }
   if (carte.aura) ajouter('aura', 'Aura');
+  if (carte.regeneration) ajouter('regeneration', 'Régénération', Number(carte.regeneration) || 1);
   if (carte.natureSauvage) ajouter('natureSauvage', EFFET_LIBELLES.natureSauvage);
   if (carte.banniere) ajouter('banniere', 'Bannière');
   // Le Harakiri est un mot-clé, pas une statistique : le chiffre de dégâts
@@ -412,8 +415,8 @@ export function pastillesPourCarte(carte) {
     ajouter('honneur', 'Harakiri', Number(carte.honneur) || null, { valeurMasquee: true });
   }
   if (carte.butin) ajouter('butin', 'Butin');
-  if (carte.poison) ajouter('poison', 'Poison');
-  if (carte.degradation) ajouter('degradation', 'Dégradation');
+  if (carte.poison || carte.furieGains?.poison) ajouter('poison', carte.poison ? 'Poison' : 'Poison (furie)');
+  if (carte.degradation || carte.furieGains?.degradation) ajouter('degradation', carte.degradation ? 'Dégradation' : 'Dégradation (furie)');
   if (carte.tribut) ajouter('tribut', 'Tribut', Number(carte.tribut) || null);
   // La Malédiction (La Barbe Noire) : -2/-0 à toutes les créatures adverses
   // tant que la source reste en jeu — sans adjacence, contrairement à l'Aura.
@@ -498,7 +501,9 @@ export function pastillesPourCarte(carte) {
  */
 export function effetsFurieInactifs(carte, entite = null) {
   if (!carte?.furieGains) return [];
-  return ['envol', 'overkill'].filter((cle) => carte.furieGains[cle] && !entite?.[cle]);
+  const effective = rpgCarteEvolution(carte, entite);
+  return ['envol', 'overkill', 'poison', 'degradation'].filter((cle) => carte.furieGains[cle]
+    && !(['poison', 'degradation'].includes(cle) ? entite && effective?.[cle] : entite?.[cle]));
 }
 
 /**
@@ -542,6 +547,7 @@ export function effetsEpuisesPourEntite(carte, entite) {
 const MOTIFS_LIGNE = [
   ['reactionTourAdverse', /\b(?:embuscade|invocation spéciale)\b/iu],
   ['natureSauvage', /\bnature sauvage\b/iu],
+  ['regeneration', /régénération/iu],
   ['traque', /\btraque\b/iu],
   ['butin', /\bbutin\b/iu],
   ['poison', /\bpoison\b/iu],
@@ -722,6 +728,7 @@ export const EFFET_DEFINITIONS = {
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
+  regeneration: (n) => `Au début de son tour, cette créature récupère ${n ?? 1} PV, sans dépasser ses PV maximums ni réparer l’armure. Le Poison, Dégradation et la Brûlure se résolvent d’abord : une créature morte ne revient pas. La Brûlure empêche ce soin et le Silence retire cette capacité.`,
   natureSauvage: 'Chaque fois qu’elle tue une créature, elle gagne définitivement +1 en attaque et +1 en défense. Le bonus de défense augmente aussi ses PV actuels et maximums de 1. Si son poison achève une créature, elle gagne également ce bonus.',
   compagnie: (n) => `Tant qu’elle est en jeu, elle gagne +${n ?? 1}/+${n ?? 1} pour chaque AUTRE créature de sa tribu dans son camp. Elle ne se compte pas elle-même, et une créature de la même tribu dans le camp adverse ne compte pas non plus : perdre un frère d’armes fait redescendre le bonus, jamais sous 1 PV.`,
   protection: (couleur) => `Bouclier ${couleur ?? 'de cette couleur'} : bloque le prochain effet adverse d’arrivée, de mort ou activé de cette couleur, puis se brise. Les attaques, les autres capacités et les effets alliés passent.`,
@@ -785,6 +792,7 @@ const LIBELLES_IMPRIMES = [
   ['tenacite', 'T[ée]nacité'],
   ['resonance', 'Résonance(?: samouraï|viking| vampire| djinn)?'],
   ['natureSauvage', 'Nature sauvage'],
+  ['regeneration', 'Régénération'],
   ['compagnie', 'Compagnie(?: viking| samouraï)?'],
   ['honneur', 'Harakiri(?: \\d+)?'],
   ['butin', 'Butin'],
@@ -1026,7 +1034,7 @@ export function effetsDetailles(carte) {
   });
 
   for (const pastille of pastilles) {
-    if (MOTS_COMBAT_INDIVIDUEL.has(pastille.cle) || ['esquive', 'blocage', 'contreAttaque', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier'].includes(pastille.cle) || !pastille.description) pastille.description = definitionPastille(pastille);
+    if (MOTS_COMBAT_INDIVIDUEL.has(pastille.cle) || ['regeneration', 'esquive', 'blocage', 'contreAttaque', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier'].includes(pastille.cle) || !pastille.description) pastille.description = definitionPastille(pastille);
     // Pour les sorts de réanimation sans restriction, la phrase imprimée dit
     // aussi que le joueur choisit la créature. La conserver dans la bulle évite
     // de la répéter sur la fiche sans perdre ce choix. Les autres variantes

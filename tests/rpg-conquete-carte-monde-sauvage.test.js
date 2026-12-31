@@ -38,17 +38,17 @@ test('le Monde sauvage utilise exclusivement la peinture 4K approuvée, sans mod
     'ouvrir l’expédition réarme le plein écran, même si Bab El avait été réduit');
 });
 
-test('le trajet continu part du débarquement côtier et relie les trois tours vers l’intérieur', () => {
+test('le trajet continu part du débarquement côtier et relie les quatre tours vers l’intérieur', () => {
   assert.deepEqual(RPG_MONDE_SAUVAGE_TOUR_IDS, RPG_TOUR_SAUVAGE_TOURS.map(({ id }) => id));
   assert.deepEqual(RPG_MONDE_SAUVAGE_DEBARQUEMENT, {
     x: 91.5, y: 85.5, nom: 'Débarquement', region: 'LA CÔTE INCONNUE',
   });
   assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS.map(({ vers }) => vers), RPG_MONDE_SAUVAGE_TOUR_IDS);
-  assert.equal(RPG_MONDE_SAUVAGE_SEGMENTS.length, 3);
+  assert.equal(RPG_MONDE_SAUVAGE_SEGMENTS.length, 4);
   assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS[0].arrivee, RPG_CONQUETE_LIEUX_MONDE_SAUVAGE['tour-de-la-sylve']);
   assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS[1].depart, RPG_MONDE_SAUVAGE_SEGMENTS[0].arrivee);
   assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS[2].depart, RPG_MONDE_SAUVAGE_SEGMENTS[1].arrivee);
-  assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS.at(-1).arrivee, RPG_CONQUETE_LIEUX_MONDE_SAUVAGE['tour-des-colosses']);
+  assert.deepEqual(RPG_MONDE_SAUVAGE_SEGMENTS.at(-1).arrivee, RPG_CONQUETE_LIEUX_MONDE_SAUVAGE['tour-des-marees']);
   for (const { depart, arrivee } of RPG_MONDE_SAUVAGE_SEGMENTS) {
     assert.match(cheminMondeSauvage(depart, arrivee), new RegExp(`^M ${depart.x} ${depart.y} C .* ${arrivee.x} ${arrivee.y}$`));
   }
@@ -67,18 +67,18 @@ test('les illustrations des tours reposent dans leur cercle sans décaler le tra
 test('la progression du nouvel atlas commence après les Souverains et reste séquentielle', () => {
   const vide = resumeConquete(progressionHistoireVide(), {}, RPG_CONQUETE_TOURS);
   const mondeVide = vide.tours.filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id));
-  assert.equal(mondeVide.length, 3);
+  assert.equal(mondeVide.length, 4);
   assert.equal(mondeVide[0].ouverte, false);
 
   const bilanApresSouverains = resumeConquete(progressionApresSouverains(), {}, RPG_CONQUETE_TOURS);
   const mondeApresSouverains = bilanApresSouverains.tours.filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id));
-  assert.deepEqual(mondeApresSouverains.map(({ ouverte }) => ouverte), [true, false, false]);
+  assert.deepEqual(mondeApresSouverains.map(({ ouverte }) => ouverte), [true, false, false, false]);
   const progressionApresSylve = RPG_TOUR_SAUVAGE_TOURS[0].etages.reduce((progression, etage) => marquerEtageVaincu(progression, etage.id), progressionApresSouverains());
   const bilanApresSylve = resumeConquete(progressionApresSylve, {}, RPG_CONQUETE_TOURS);
-  assert.deepEqual(bilanApresSylve.tours.filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id)).map(({ ouverte }) => ouverte), [true, true, false]);
+  assert.deepEqual(bilanApresSylve.tours.filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id)).map(({ ouverte }) => ouverte), [true, true, false, false]);
 });
 
-test('l’interface sépare les deux atlas, expose la porte après les Souverains et garde trois repères', async () => {
+test('l’interface sépare les deux atlas, expose la porte après les Souverains et garde quatre repères', async () => {
   const { createServer } = await import('vite');
   const { default: React } = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
@@ -120,7 +120,7 @@ test('l’interface sépare les deux atlas, expose la porte après les Souverain
       const sauvage = domSauvage.window.document;
       assert.ok(sauvage.querySelector('[data-map-monde-sauvage="oui"]'));
       assert.equal(sauvage.querySelector('[data-map-background]').getAttribute('data-map-background'), RPG_CARTE_MONDE_SAUVAGE_FICHIER);
-      assert.equal(sauvage.querySelectorAll('[data-conquete-selection]').length, 3);
+      assert.equal(sauvage.querySelectorAll('[data-conquete-selection]').length, 4);
       const repereSylve = sauvage.querySelector('[data-conquete-selection="tour-de-la-sylve"]');
       assert.match(repereSylve.querySelector('img').getAttribute('src'), /tour-de-la-sylve\.webp\?v=sylve-tower-v2$/u, 'la miniature de la tour est cache-bustée');
       const imageTourSylve = await readFile(new URL('../public/sablier-conquete/tours/tour-de-la-sylve.webp', import.meta.url));
@@ -130,11 +130,13 @@ test('l’interface sépare les deux atlas, expose la porte après les Souverain
       assert.equal(repereSylve.querySelector('.rpg-atlas-lieu__numero'), null, 'le chiffre d’index caché sous le nom est retiré');
       assert.equal(repereSylve.querySelector('.rpg-atlas-lieu__statut'), null, 'une tour ouverte ne réserve plus un emplacement au chiffre');
       assert.match(repereSylve.querySelector('.rpg-atlas-lieu__nom').textContent, /0\/3/u, 'la progression reste lisible dans le libellé');
-      assert.equal(sauvage.querySelectorAll('.rpg-atlas-lieu__statut').length, 2, 'les cadenas des tours verrouillées restent visibles');
-      assert.equal(sauvage.querySelectorAll('[data-trajet-vers]').length, 3);
+      assert.equal(sauvage.querySelectorAll('.rpg-atlas-lieu__statut').length, 3, 'les cadenas des tours verrouillées restent visibles');
+      assert.equal(sauvage.querySelectorAll('[data-trajet-vers]').length, 4);
       assert.ok(sauvage.querySelector('[data-trajet-vers="tour-de-la-sylve"]'));
       assert.ok(sauvage.querySelector('.rpg-monde-sauvage__debarquement'));
       const fiche = sauvage.querySelector('[data-tour-fiche="tour-de-la-sylve"]');
+      assert.match(fiche.textContent, /EXPÉDITION 01 \/ 04/u);
+      assert.match(sauvage.querySelector('.rpg-atlas__legende').textContent, /0 \/ 4 tours conquises/u);
       assert.ok(fiche, 'la fiche de la tour sélectionnée est affichée dès l’ouverture');
       assert.equal(fiche.hasAttribute('hidden'), false);
       assert.equal(fiche.parentElement.classList.contains('rpg-atlas__monde'), true,
@@ -169,7 +171,7 @@ test('l’interface sépare les deux atlas, expose la porte après les Souverain
   }
 });
 
-test('les trois tours de l’expédition ont des miniatures illustrées dédiées et légères', async () => {
+test('les quatre tours de l’expédition ont des miniatures illustrées dédiées et légères', async () => {
   for (const tour of RPG_TOUR_SAUVAGE_TOURS) {
     assert.ok(tour.miniature.startsWith('sablier-conquete/tours/'));
     assert.equal(tour.miniature, `sablier-conquete/tours/${tour.id}-portrait.webp`);

@@ -16,6 +16,7 @@ export const RPG_AVATARS_DUEL_IDS = Object.freeze([
   'sylve-eclaireuse', 'sylve-gardiennes', 'sylve-ancien',
   'canopee-meute', 'canopee-chasse', 'canopee-tyran',
   'sous-bois-troupeau', 'sous-bois-rempart', 'sous-bois-roi',
+  'marees-recifs', 'marees-sanctuaire', 'marees-leviathan',
 ]);
 
 export function visageDuelRelative(id) {
@@ -24,5 +25,6 @@ export function visageDuelRelative(id) {
 
 export function avatarDuel(id, baseUrl = '/') {
   const relative = visageDuelRelative(id);
-  return relative ? `${baseUrl}${relative}?v=${AVATAR_DUEL_REVISION}` : null;
+  const revision = id?.startsWith('marees-') ? 'marees-mutantes-v1' : AVATAR_DUEL_REVISION;
+  return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }

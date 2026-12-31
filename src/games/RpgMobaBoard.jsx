@@ -263,6 +263,7 @@ function etatsCreature(entity, duel) {
   if ((entity.rapidite ?? cardById(entity.carteId)?.rapidite) || entity.rapiditeAccordee) etats.push('Rapidité : attaque ou effet activé possible dès l’arrivée sauf au premier tour');
   if (entity.interditePremierTour) etats.push('Attaque indisponible pendant le premier tour');
   const carteCapacites = rpgCarteEvolution(cardById(entity.carteId), entity);
+  if (carteCapacites?.regeneration) etats.push(`Régénération : récupère ${carteCapacites.regeneration} PV au début de son tour, sans dépasser ses PV maximums ni réparer l’armure ; la Brûlure empêche le soin`);
   if (carteCapacites?.activation && !rpgEstEffetReponse(carteCapacites) && rpgActivationAttendProchainTour(entity)) etats.push('Effet activé disponible au prochain tour de son camp');
   const rechargeActivation = rpgActivationRechargeRestante(entity);
   if (carteCapacites?.activation && rechargeActivation > 0) {

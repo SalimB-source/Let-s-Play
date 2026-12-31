@@ -163,7 +163,7 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     { question: 'Que faire des routes entre les douze terres ?', options: fins }),
 
   // Épilogue jouable : les deux choix de Veyra restent acquis; ils ouvrent
-  // ensuite la même expédition, racontée au fil des trois tours IA-only.
+  // ensuite la même expédition, racontée au fil des quatre tours IA-only.
   scene('expedition-13-entree', 13, 'tour-de-la-sylve', 'entree', 'sylve-1',
     'Le débarquement', 'Monde sauvage · La côte inconnue',
     'Après le choix des douze terres, les six souverains ont respecté le pacte d’expédition. Le cartographe pose le pied sur une côte inconnue et ajoute le débarquement à son Atlas. Des racines fraîches montent de la plage vers la forêt : le premier chemin conduit à la Sylve.',
@@ -186,8 +186,16 @@ export const RPG_CONQUETE_RECIT_SCENES = Object.freeze([
     [{ interlocuteur: 'Le Veilleur de la rive intérieure', texte: 'Le troupeau ouvre le gué à son rythme. N’essayez pas de le forcer.' }]),
   scene('expedition-15-sommet', 15, 'tour-des-colosses', 'sommet', 'colosses-3',
     'Le chemin du retour', 'Monde sauvage · Le cœur intérieur',
-    'Au cœur du territoire, le Roi des colosses révèle une ancienne voie qui rejoint la côte. Le cartographe relie enfin le débarquement aux eaux intérieures sur son Atlas. L’expédition peut rentrer sans effacer les routes de Veyra ni revendiquer cette terre.',
+    'Au cœur du territoire, le Roi des colosses révèle une ancienne voie qui rejoint la côte. Le cartographe relie enfin le débarquement aux eaux intérieures sur son Atlas. Au large, une dernière tour émerge des récifs : le sanctuaire des Marées.',
     [{ interlocuteur: 'Le Roi des colosses forestiers', texte: 'Le chemin est ouvert. Emportez la carte, pas le territoire.' }]),
+  scene('expedition-16-entree', 16, 'tour-des-marees', 'entree', 'marees-1',
+    'La tour du large', 'Monde sauvage · Le sanctuaire des Marées',
+    'La voie des colosses rejoint la côte orientale. Une tour dressée au milieu des récifs garde les passages marins. Sous ses arches, des carapaces anciennes et des bancs venimeux veillent sur le sanctuaire.',
+    [{ interlocuteur: 'La Vigie des récifs', texte: 'La mer ouvre ses routes à ceux qui respectent ses gardiens.' }]),
+  scene('expedition-16-sommet', 16, 'tour-des-marees', 'sommet', 'marees-3',
+    'Le pacte des marées', 'Monde sauvage · La route du retour',
+    'Le Léviathan apaise les courants. L’Atlas relie désormais la forêt, le gué et les récifs. L’expédition peut rentrer sans effacer les routes de Veyra ni revendiquer cette terre : le passage restera partagé avec les gardiens du large.',
+    [{ interlocuteur: 'Le Léviathan des marées', texte: 'Tracez une route, pas une frontière. La mer ne se possède pas.' }]),
 ]);
 
 const scenesParId = new Map(RPG_CONQUETE_RECIT_SCENES.map((entree) => [entree.id, entree]));
@@ -202,7 +210,7 @@ function tourEstTerminee(tour, gagnees) {
 }
 
 /** Les tours historiques suivent leurs objets ; l’expédition suit les étapes
- * explicites déclarées par ses trois tours. Une tour déjà commencée reste
+ * explicites déclarées par ses quatre tours. Une tour déjà commencée reste
  * rejouable, y compris avec une sauvegarde ancienne. */
 function tourEstOuverte(tourId, gagnees) {
   const tour = toursParId.get(tourId)?.tour;

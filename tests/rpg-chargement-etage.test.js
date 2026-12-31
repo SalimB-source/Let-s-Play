@@ -64,9 +64,9 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('les neuf étages sauvages conservent leur portrait et chargent chacun sa composition 16:9', () => {
-  assert.equal(RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES.length, 9,
-    'les neuf paliers sauvages ont une composition dédiée');
+test('les douze étages sauvages conservent leur portrait et chargent chacun sa composition 16:9', () => {
+  assert.equal(RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES.length, 12,
+    'les douze paliers sauvages ont une composition dédiée');
   const illustrations = new Set();
   for (const tour of RPG_TOUR_SAUVAGE_TOURS) for (const etage of tour.etages) {
     const personnage = personnageEtage(etage.id);
@@ -79,14 +79,14 @@ test('les neuf étages sauvages conservent leur portrait et chargent chacun sa c
 
     const illustration = illustrationEcranChargementEtage(etage);
     assert.equal(illustration,
-      `/sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=monde-sauvage-16-9-v2`,
+      `/sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=${etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v1' : 'monde-sauvage-16-9-v2'}`,
       `${etage.id} charge sa nouvelle composition panoramique propre`);
     assert.deepEqual(dimensionsJpeg(fichierPublicDepuisIllustration(illustration)), [1600, 900],
       `${etage.id} est peint et livré sur une vraie toile 16:9`);
     assert.ok(!illustrations.has(illustration), `${etage.id} a une illustration propre à cet étage`);
     illustrations.add(illustration);
   }
-  assert.equal(illustrations.size, 9, 'les neuf étages ont neuf compositions différentes');
+  assert.equal(illustrations.size, 12, 'les douze étages ont douze compositions différentes');
 });
 
 test('toutes les images réellement chargées pour les étages narratifs et sauvages sont en 16:9', () => {

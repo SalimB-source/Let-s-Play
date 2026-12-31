@@ -393,6 +393,7 @@ export function valeurCarte(carte) {
     const croissance = carte.croissanceSurvieCombat;
     valeur += (Number(croissance.atk) || 0) * 0.8 + (Number(croissance.def) || 0) * 0.8;
   }
+  if (carte.regeneration) valeur += 0.8 * carte.regeneration;
   if (carte.natureSauvage) valeur += 1.4;
   if (carte.overkill) valeur += 1.5;
   if (carte.fauchage) valeur += 1.5;
@@ -400,6 +401,8 @@ export function valeurCarte(carte) {
   // sous la Furie : une fraction de leur prix imprimé.
   if (carte.furieGains?.overkill) valeur += 0.8;
   if (carte.furieGains?.envol) valeur += 1.1;
+  if (carte.furieGains?.poison && !carte.poison) valeur += 0.6;
+  if (carte.furieGains?.degradation && !carte.degradation) valeur += 0.8;
   if (carte.resonance) valeur += 2 + 2 * carte.resonance;
   // Compagnie : un renfort qui monte avec la tribu présente — deux frères
   // d'armes valent déjà +2/+2, mais la table peut les reprendre : même prix
