@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DUREE_POIDS, directionDuCoup, forceDuCoup, reculDuCoup, tremblementVoisin } from '../src/games/rpgPoidsCoups.js';
-import { ATTENTE_COUP_FINAL, CONTACT_FINAL, pasDeCharge, DUREE_COUP_FINAL, PAS_RALENTI, PAS_ZOOM, campDuCoupFinal } from '../src/games/rpgCoupFinal.js';
+import { ATTENTE_COUP_FINAL, CONTACT_FINAL, DUREE_COUP_FINAL, PAS_RALENTI, PAS_ZOOM, campDuCoupFinal } from '../src/games/rpgCoupFinal.js';
 
 const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
 const ampleur = (pas) => Math.max(...pas.map(({ translate }) => Math.hypot(...translate.split(' ').map(parseFloat))));
@@ -57,11 +57,15 @@ test('le duel et la Conquête partagent le poids des coups, jamais en mouvement 
   for (const feuille of ['rpg-poids-coups.css', 'rpg-coup-final.css']) assert.match(lire(feuille), /prefers-reduced-motion: reduce\) \{[^}]*display: none/);
 });
 
-test('l’attaquant du coup final atteint l’avatar à l’instant du choc, puis revient à sa case', () => {
-  const pas = pasDeCharge(-200, -300, 25);
-  const contact = pas.find(({ offset }) => offset === CONTACT_FINAL / ATTENTE_COUP_FINAL);
-  const [x, y] = contact.translate.split(' ').map(parseFloat);
-  assert.ok(Math.hypot(x + 200, y + 300) < 25, 'la carte recouvre le bord de l’avatar');
-  assert.equal(parseFloat(pas.at(-1).translate), 0);
-  assert.ok(pas.every((p, i) => !i || p.offset > pas[i - 1].offset));
+test('le coup final ne déplace plus la créature vers l’avatar, mais conserve la scène de fin', () => {
+  const composant = lire('RpgCoupFinal.jsx');
+  assert.doesNotMatch(composant, /pasDeCharge|sourceId|attaquant\.animate|style\.zIndex/);
+  assert.doesNotMatch(lire('rpgCoupFinal.js'), /pasDeCharge/);
+  assert.match(composant, /surface\.animate\(PAS_ZOOM/);
+  assert.match(composant, /PAS_RALENTI/);
+  assert.match(composant, /vue\?\.cancel\(\)/);
+  const duel = lire('RpgDuelPage.jsx');
+  assert.match(duel, /setCoupFinal\(\{ token: `pvp-/);
+  assert.match(duel, /setCoupFinal\(\{ token: `final-/);
+  assert.match(duel, /<RpgAvatarEclatement/);
 });

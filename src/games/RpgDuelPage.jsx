@@ -6938,7 +6938,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     for (const son of rpgSonsAttaquesRateesAnimations(entrant.combatAnimations, champAvant.combatAnimationIds)) jouerSfx(son.nom, son.delai);
     const direct = avant.combatDeclare?.cibleIndividuelle?.cibleId === null && !entrant.combatDeclare;
     const vaincuPvp = direct && !avant.fin?.gagnant ? campDuCoupFinal(entrant.fin?.gagnant, 1) : null;
-    if (vaincuPvp && !animationsReduites()) setCoupFinal({ token: `pvp-${pvp.seq}`, camp: vaincuPvp, sourceId: avant.combatDeclare.attaquants?.[0] });
+    if (vaincuPvp && !animationsReduites()) setCoupFinal({ token: `pvp-${pvp.seq}`, camp: vaincuPvp });
     if (campTouche(avant.joueur, entrant.joueur)) declencherImpactEcran('received', { attaqueDirecte: direct });
     if (campTouche(avant.sorcier, entrant.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: direct });
 
@@ -13985,7 +13985,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const impact = cinematiqueCombatClassique(combat, cote, res, positionsImpact, noms);
     const vaincu = animationsReduites() ? null : campDuCoupFinal(rpgVainqueur(duel), res.resume.frappeSorcier);
     const ralenti = vaincu ? RETARD_RALENTI : 0;
-    if (vaincu) setCoupFinal({ token: `final-${sequenceImpactClassiqueRef.current}`, camp: vaincu, sourceId: id });
+    if (vaincu) setCoupFinal({ token: `final-${sequenceImpactClassiqueRef.current}`, camp: vaincu });
     if (impact) {
       const token = ++sequenceImpactClassiqueRef.current;
       // Ces minuteries visuelles ne doivent pas être annulées par la fin d'un
