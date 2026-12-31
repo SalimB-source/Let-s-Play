@@ -72,6 +72,7 @@ export default function RpgConqueteCarteMondeSauvage({
   pleinEcran = false,
   onExit,
   onBackToBabEl,
+  onChooseMap,
   onToggleFullscreen,
 }) {
   const entrees = (bilan?.tours ?? []).filter(({ tour }) => RPG_MONDE_SAUVAGE_TOUR_IDS.includes(tour.id));
@@ -286,6 +287,7 @@ export default function RpgConqueteCarteMondeSauvage({
     <div className="rpg-atlas__barre">
       {pleinEcran && <button type="button" className="rpg-atlas__sortie" aria-label="Retourner à l’Atlas de Bab El" onClick={retourBabEl}><AtlasIcon type="retour" /></button>}
       <div className="rpg-atlas__titre"><AtlasIcon type="carte" /><span><small>EXPÉDITION · APRÈS BAB EL</small><strong>Le Monde sauvage</strong></span></div>
+      {onChooseMap && <button type="button" className="rpg-atlas__changer-carte" onClick={onChooseMap}>Choisir la carte</button>}
     </div>
     <div className="rpg-atlas__corps">
       <div className="rpg-atlas__monde rpg-atlas__monde--sauvage">

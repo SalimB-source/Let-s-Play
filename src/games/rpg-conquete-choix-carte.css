@@ -1,0 +1,41 @@
+.rpg-conquete-choix { position: fixed; inset: 0; z-index: 1200; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; color: #f5edde; background: radial-gradient(ellipse at 75% 0, #243b39 0, #0b1419 55%, #080d12 100%); padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.rpg-conquete-choix *, .rpg-conquete-choix *::before, .rpg-conquete-choix *::after { box-sizing: border-box; }
+.rpg-conquete-choix__contenu { max-width: 1080px; margin: 0 auto; }
+.rpg-conquete-choix button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rpg-conquete-choix button:focus-visible { outline: 3px solid #ffe3a5; outline-offset: 4px; }
+.rpg-conquete-choix__retour { min-height: 44px; padding: 8px 14px; border: 1px solid #d4bb854d; border-radius: 8px; background: #172327; }
+.rpg-conquete-choix header { margin: clamp(16px, 4vh, 40px) 0 24px; text-align: center; }
+.rpg-conquete-choix__surtitre { color: #d6bc85; font: 600 11px/1.5 system-ui; letter-spacing: .15em; }
+.rpg-conquete-choix h2 { outline: none; margin: 8px 0; color: #fff1d7; font: 500 clamp(28px, 4vw, 44px)/1.2 Georgia, serif; }
+.rpg-conquete-choix header > p:last-child, .rpg-conquete-choix__note { color: #bec9c7; font: 400 14px/1.6 system-ui; }
+.rpg-conquete-choix__cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.rpg-conquete-choix .rpg-conquete-choix__carte { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #bca16d66; border-radius: 16px; background: #122025; text-align: left; box-shadow: 0 16px 40px #0005; }
+.rpg-conquete-choix__carte:hover { border-color: #f2d297; background: #1b2c30; }
+.rpg-conquete-choix__carte > img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid #bca16d40; }
+.rpg-conquete-choix__details { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; }
+.rpg-conquete-choix__details small { color: #d6bc85; font: 600 10px/1.5 system-ui; letter-spacing: .1em; }
+.rpg-conquete-choix__details > strong { font: 500 clamp(24px, 3vw, 32px)/1.2 Georgia, serif; color: #fff0d4; }
+.rpg-conquete-choix__description { color: #d0d9d7; font: 400 14px/1.6 system-ui; }
+.rpg-conquete-choix__progression { margin-top: auto; padding-top: 8px; color: #b5d2c5; font: 500 12px/1.5 system-ui; }
+.rpg-conquete-choix__action { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding-top: 14px; border-top: 1px solid #bca16d40; color: #ffe1a8; font: 600 14px/1.4 system-ui; }
+.rpg-conquete-choix__note { margin: 22px auto 0; max-width: 650px; text-align: center; }
+@media (max-width: 600px) {
+  .rpg-conquete-choix { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .rpg-conquete-choix__cartes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .rpg-conquete-choix .rpg-conquete-choix__carte { display: grid; grid-template-columns: 86px minmax(0, 1fr); }
+  .rpg-conquete-choix__carte > img { height: 100%; min-height: 150px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid #bca16d40; }
+  .rpg-conquete-choix__details { padding: 14px; gap: 8px; }
+  .rpg-conquete-choix__details > strong { font-size: 22px; }
+  .rpg-conquete-choix__description { display: none; }
+  .rpg-conquete-choix__progression { padding-top: 0; font-size: 11px; }
+  .rpg-conquete-choix__action { padding-top: 10px; font-size: 12px; }
+  .rpg-conquete-choix header { margin: 14px 0 18px; }
+  .rpg-conquete-choix__note { font-size: 12px; }
+}
+.rpg-atlas .rpg-atlas__changer-carte { pointer-events: auto; min-height: 44px; padding: 9px 14px; border: 1px solid #ddc18b88; border-radius: 8px; background: #0c171bf2; color: #f2d9a7; font: 600 12px/1.3 system-ui; }
+.rpg-atlas .rpg-atlas__changer-carte:hover { background: #2b3a3b; }
+@media (max-width: 600px) {
+  .rpg-atlas:has(.rpg-atlas__changer-carte) .rpg-atlas__barre { right: max(12px, env(safe-area-inset-right)); gap: 8px; }
+  .rpg-atlas:has(.rpg-atlas__changer-carte) .rpg-atlas__titre { flex: 1; min-width: 0; }
+  .rpg-atlas .rpg-atlas__changer-carte { max-width: 100px; padding: 8px; }
+}

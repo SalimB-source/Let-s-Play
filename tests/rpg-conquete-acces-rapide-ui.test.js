@@ -63,3 +63,74 @@ test('Conquête : carte interactive, consultation sans changement des verrouilla
   await click(document.querySelector('.rpg-story__back'));
   assert.ok(document.querySelector('.rpg-atlas--plein-ecran'), 'le retour aux tours retrouve la carte immersive');
 }));
+
+test('Conquête terminée : choisir la carte à chaque entrée, changer de destination et retrouver sa progression', async () => avecTable(async ({ vite, root, click }) => {
+  const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+  const { RPG_STORY_TOURS } = await vite.ssrLoadModule('/src/games/rpgStoryTours.js');
+  const { progressionHistoireVide, marquerEtageVaincu, sauverProgressionHistoire, chargerProgressionHistoire } = await vite.ssrLoadModule('/src/games/rpgStory.js');
+  const finie = [...RPG_STORY_TOURS.flatMap(t => t.etages.map(e => e.id)), 'sylve-1']
+    .reduce((p, id) => marquerEtageVaincu(p, id), progressionHistoireVide());
+  assert.ok(sauverProgressionHistoire(finie));
+  const avant = JSON.stringify(chargerProgressionHistoire());
+  window.HTMLElement.prototype.scrollTo = function () {};
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  await act(async () => root.render(React.createElement(Page)));
+  await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
+  let choix = document.querySelector('[data-conquete-choix-carte]');
+  assert.ok(choix, 'le vétéran choisit sa destination avant de voir un atlas');
+  assert.equal(choix.getAttribute('aria-modal'), 'true');
+  assert.equal(document.activeElement.textContent, 'Choisissez votre carte');
+  assert.match(choix.querySelector('[data-choisir-carte="bab-el"]').textContent, /12 \/ 12 tours conquises/);
+  assert.match(choix.querySelector('[data-choisir-carte="monde-sauvage"]').textContent, /1 \/ 12 étages/);
+  assert.equal(document.querySelector('.rpg-atlas'), null);
+  assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
+
+  // Le clavier reste dans le choix ; Échap ramène à l’accueil sans ouvrir de carte.
+  const premier = choix.querySelector('button'), dernier = choix.querySelector('[data-choisir-carte="monde-sauvage"]');
+  dernier.focus();
+  await act(async () => dernier.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true })));
+  assert.equal(document.activeElement, premier);
+  await act(async () => choix.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(document.querySelector('[data-conquete-choix-carte]'), null);
+  await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
+  await click(document.querySelector('[data-choisir-carte="monde-sauvage"]'));
+  assert.ok(document.querySelector('[data-map-monde-sauvage]'));
+  assert.equal(document.querySelector('[data-conquete-choix-carte]'), null);
+  assert.ok(document.querySelector('.rpg-atlas--plein-ecran'));
+  await click(document.querySelector('.rpg-atlas__changer-carte'));
+  await click(document.querySelector('[data-choisir-carte="bab-el"]'));
+  assert.ok(document.querySelector('[aria-label="Carte interactive des tours de Bab El"]'));
+  assert.equal(document.querySelector('[data-map-monde-sauvage]'), null);
+  assert.equal(document.querySelector('[data-open-monde-sauvage]'), null, 'la flèche seule est remplacée par le bouton explicite');
+
+  // Revenir d’une tour conserve la destination, sans redemander le choix.
+  await click(document.querySelector('.rpg-atlas__changer-carte'));
+  await click(document.querySelector('[data-choisir-carte="monde-sauvage"]'));
+  await click(document.querySelector('[data-conquete-selection="tour-de-la-sylve"]'));
+  await click(document.querySelector('.rpg-atlas-fiche__jouer'));
+  assert.ok(document.querySelector('.rpg-story__detail'));
+  await click(document.querySelector('.rpg-story__back'));
+  assert.ok(document.querySelector('[data-map-monde-sauvage]'));
+  assert.equal(document.querySelector('[data-conquete-choix-carte]'), null);
+
+  await click(document.querySelector('.rpg-atlas__changer-carte'));
+  await click(document.querySelector('.rpg-conquete-choix__retour'));
+  await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
+  assert.ok(document.querySelector('[data-conquete-choix-carte]'), 'chaque visite redonne réellement le choix');
+  assert.equal(JSON.stringify(chargerProgressionHistoire()), avant, 'aucune victoire n’est modifiée par la navigation');
+}));
+
+test('Conquête : une première carte inachevée ne propose pas l’expédition', async () => avecTable(async ({ vite, root, click }) => {
+  const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+  const { RPG_STORY_TOURS } = await vite.ssrLoadModule('/src/games/rpgStoryTours.js');
+  const { progressionHistoireVide, marquerEtageVaincu, sauverProgressionHistoire } = await vite.ssrLoadModule('/src/games/rpgStory.js');
+  const presqueFinie = RPG_STORY_TOURS.flatMap(t => t.etages).slice(0, -1)
+    .reduce((p, e) => marquerEtageVaincu(p, e.id), progressionHistoireVide());
+  assert.ok(sauverProgressionHistoire(presqueFinie));
+  await act(async () => root.render(React.createElement(Page)));
+  await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
+  assert.ok(document.querySelector('.rpg-atlas--plein-ecran'));
+  assert.equal(document.querySelector('[data-conquete-choix-carte]'), null);
+  assert.equal(document.querySelector('.rpg-atlas__changer-carte'), null);
+  assert.equal(document.querySelector('[data-open-monde-sauvage]'), null);
+}));
