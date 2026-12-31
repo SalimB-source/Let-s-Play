@@ -67,7 +67,7 @@ export function RpgFlashCarte({ evenement }) {
     {rpgFlashSonarSite(evenement) && <div className="rpg-flash-site__sonar" aria-hidden="true"><i /><i /><i /></div>}
     <div className="rpg-flash-site__carte" aria-hidden="true">
       <img src={art} alt="" />
-      <RpgFaceCarte carte={carteFlash(carte, evenement)} haute chrome />
+      <RpgFaceCarte carte={carteFlash(carte, evenement)} haute chrome art={art} />
       {evenement.type === 'site' && evenement.restants > 0 && <span className="rpg-card__compteurs-creature"><CompteurCarte type="heures" valeur={evenement.restants} /></span>}
       <span className="rpg-flash-site__eclat" />
     </div>
