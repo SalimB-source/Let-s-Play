@@ -75,7 +75,7 @@ test('on n’améliore qu’à son tour', () => {
   assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
 });
 
-test('à tous les niveaux, la Structure ne change aucune statistique des créatures de son élément', () => {
+test('les niveaux 1 à 5 restent économiques, le niveau 6 ajoute le bonus continu', () => {
   const creatures = { braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches', sable: 'chien-du-guet', neige: 'loup-des-neiges', tenebres: 'scarabee-du-natron' };
   const lire = (e) => ['atk', 'def', 'pv', 'pvMax', 'esquiveChance', 'esquiveChanceSite', 'gelCombatChanceSite', 'coupCritique', 'coupCritiqueChanceSite'].map((champ) => e[champ] || 0);
   for (const carte of RPG_STRUCTURES) {
@@ -94,10 +94,15 @@ test('à tous les niveaux, la Structure ne change aucune statistique des créatu
     for (let niveau = 2; niveau <= 6; niveau += 1) {
       d.joueur.structureAmelioree = false;
       assert.ok(rpgAmeliorerStructure(d, 'joueur').ok);
-      assert.deepEqual(lire(creature), avant, `${carte.id} niveau ${niveau}`);
+      if (niveau < 6) assert.deepEqual(lire(creature), avant, `${carte.id} niveau ${niveau}`);
+      else {
+        assert.equal(creature.atk, avant[0] + (carte.bonusNiveau6.atk ?? 0));
+        assert.equal(creature.pvMax, avant[3] + (carte.bonusNiveau6.def ?? 0));
+      }
     }
+    const auNiveau6 = lire(creature);
     tourSuivantDe(d, 'joueur');
-    assert.deepEqual(lire(creature), avant, `${carte.id} après un tour complet`);
+    assert.deepEqual(lire(creature), auNiveau6, `${carte.id} sans cumul après un tour complet`);
   }
 });
 
@@ -166,8 +171,8 @@ test('la Structure par défaut suit l’élément dominant, et la carte annonce 
     assert.equal(rpgStructureDuDeck([carte.id, carte.id]), carte.id);
     assert.equal(rpgStructureDuDeck(deck, carte.id), carte.id);
     assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id }), carte);
-    assert.equal(carte.text, 'Améliorez-la pour gagner plus d’or à chaque tour.');
-    assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, 'Au début de votre tour : gagnez 5 or.');
+    assert.equal(carte.text, `Améliorez-la pour gagner plus d’or à chaque tour. NIV.6 — ${carte.bonusNiveau6.texte}`);
+    assert.equal(rpgCarteAuNiveau(carte, { carteId: carte.id, niveauStructure: 4 }).text, `Au début de votre tour : gagnez 5 or. NIV.6 — ${carte.bonusNiveau6.texte}`);
   }
 });
 

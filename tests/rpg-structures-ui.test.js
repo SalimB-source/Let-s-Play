@@ -51,3 +51,71 @@ test('structures : règle courte et peinture visibles, sans prix, PV, attaque ni
     }
   } finally { await vite.close(); }
 });
+
+test('le bonus NIV.6 reste lisible dans le choix de deck, les niveaux et l’aperçu', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { RpgChoixStructure, RpgNiveauxStructure } = await vite.ssrLoadModule('/src/games/RpgStructureNiveau.jsx');
+    const { HoverCardPreview, TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { RPG_STRUCTURES } = await vite.ssrLoadModule('/src/games/rpgStructures.js');
+    for (const carte of RPG_STRUCTURES) for (const niveau of [1, 5, 6]) {
+      const entite = { id: 'structure', carteId: carte.id, name: carte.name, pv: 5, pvMax: 5, def: 5, niveauStructure: niveau };
+      const html = renderToStaticMarkup(React.createElement('main', null,
+        React.createElement(RpgChoixStructure, { choisie: carte.id, onChoisir() {}, artUrl: id => `${id}.jpg` }),
+        React.createElement(RpgNiveauxStructure, { carte, entite }),
+        React.createElement(HoverCardPreview, { carte, entite, variante: 'catalogue' }),
+        React.createElement(TableCard, { entite, cote: 'joueur' })));
+      const dom = new JSDOM(html);
+      try {
+        const doc = dom.window.document;
+        assert.match(doc.querySelector('.rpg-choix-structure__bonus').textContent, /NIV.6/);
+        assert.ok(doc.querySelector('.rpg-choix-structure__bonus').textContent.includes(carte.bonusNiveau6.texte));
+        assert.ok(doc.querySelector(`[data-structure="${carte.id}"]`).getAttribute('aria-label').includes(carte.bonusNiveau6.texte));
+        const bonus = doc.querySelector('[data-structure-bonus-niveau="6"]');
+        assert.ok(bonus.textContent.includes(carte.bonusNiveau6.texte));
+        assert.match(bonus.textContent, /Toutes couleurs, toutes voies/);
+        assert.equal(bonus.textContent.includes('continu actif'), niveau === 6);
+        assert.ok(doc.querySelector('.rpg-hover-card-preview').textContent.includes(carte.bonusNiveau6.texte));
+        assert.equal(doc.querySelector('button.rpg-card').getAttribute('aria-label').includes('bonus continu actif'), niveau === 6);
+        assert.doesNotMatch(bonus.textContent, /…/);
+      } finally { dom.window.close(); }
+    }
+  } finally { await vite.close(); }
+});
+
+test('Nature IA : dix niveaux lisibles, revenu plafonné et faveur active uniquement au NIV.10', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { RpgChoixStructure, RpgNiveauxStructure, RpgNiveauStructure, RpgCoffreStructure } = await vite.ssrLoadModule('/src/games/RpgStructureNiveau.jsx');
+    const { HoverCardPreview, TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { RPG_STRUCTURE_NATURE: carte, RPG_STRUCTURES } = await vite.ssrLoadModule('/src/games/rpgStructures.js');
+    for (const niveau of [1, 6, 9, 10]) {
+      const entite = { id: 'structure-nature', carteId: carte.id, name: carte.name, pv: 5, pvMax: 5, def: 5, niveauStructure: niveau };
+      const html = renderToStaticMarkup(React.createElement('main', null,
+        React.createElement(RpgChoixStructure, { choisie: RPG_STRUCTURES[0].id, onChoisir() {}, artUrl: id => `${id}.jpg` }),
+        React.createElement(RpgNiveauxStructure, { carte, entite }),
+        React.createElement(RpgNiveauStructure, { entite }),
+        React.createElement(RpgCoffreStructure, { entite }),
+        React.createElement(HoverCardPreview, { carte, entite, variante: 'catalogue' }),
+        React.createElement(TableCard, { entite, cote: 'ennemi' })));
+      const dom = new JSDOM(html);
+      try {
+        const doc = dom.window.document;
+        assert.equal(doc.querySelectorAll('.rpg-choix-structure [data-structure]').length, 5);
+        assert.equal(doc.querySelector(`[data-structure="${carte.id}"]`), null);
+        const niveaux = doc.querySelectorAll('.rpg-structure-niveaux ul');
+        for (const liste of niveaux) {
+          assert.equal(liste.children.length, 10);
+          assert.equal(liste.children[9].querySelector('span').textContent, '10 or');
+        }
+        const bonus = doc.querySelector('[data-structure-bonus-niveau="10"]');
+        assert.match(bonus.textContent, /Vos créatures gagnent \+2\/\+2/);
+        assert.equal(bonus.textContent.includes('continu actif'), niveau === 10);
+        assert.equal(doc.querySelector('button.rpg-card').getAttribute('aria-label').includes('bonus continu actif'), niveau === 10);
+        assert.match(doc.querySelector('.rpg-structure-niveau').getAttribute('title'), new RegExp(`${niveau === 1 ? 1 : 10} or par tour`));
+        if (niveau > 1) assert.equal(doc.querySelector('.rpg-structure-coffre b').textContent, '+10');
+        assert.doesNotMatch(doc.body.textContent, /undefined|NaN/);
+      } finally { dom.window.close(); }
+    }
+  } finally { await vite.close(); }
+});

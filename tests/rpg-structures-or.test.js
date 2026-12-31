@@ -35,8 +35,8 @@ test('cinq structures, une par couleur, illustrées, hors des cartes de deck', (
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
     assert.match(c.detailsRegles, /Une seule par deck.*ni attaquée, ni ciblée, ni détruite/);
     assert.equal(carteJouableSansTerrain(c), false); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
-    assert.equal(c.text, 'Améliorez-la pour gagner plus d’or à chaque tour.');
-    assert.deepEqual(c.site.effets, [], 'une Structure ne sert qu’à l’or');
+    assert.equal(c.text, `Améliorez-la pour gagner plus d’or à chaque tour. NIV.6 — ${c.bonusNiveau6.texte}`);
+    assert.deepEqual(c.site.effets, [], 'aucune faveur avant le NIV.6 : ce ne sont pas les effets d’un Site éveillé');
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));
     assert.ok(existsSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url)));
