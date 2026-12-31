@@ -13381,31 +13381,27 @@ function resoudrePoisons(duel, cote) {
 
 /** Dégradation n'inflige pas de dégâts : elle réduit définitivement ATQ,
  * DEF et PV (actuels et maximums). Seule la dose expire après deux débuts de
- * tour. Ni armure, ni bouclier, ni Esquive ne bloquent un malus déjà inoculé. */
+ * tour. Elle ne peut pas tuer : DEF et PV restent à 1 minimum (ATQ à 0).
+ * Ni armure, ni bouclier, ni Esquive ne bloquent un malus déjà inoculé. */
 function resoudreDegradations(duel, cote) {
   for (const entite of [...duel[cote].creatures]) {
     if (duel.moba?.winner) break;
-    if (!duel[cote].creatures.includes(entite) || estSite(entite)) continue;
+    if (!duel[cote].creatures.includes(entite) || !(entite.pv > 0) || estSite(entite)) continue;
     const degradation = entite.degradation;
     if (!(degradation?.toursRestants > 0)) continue;
     if (--degradation.toursRestants === 0) entite.degradation = null;
     const atkAvant = entite.atk, pvMaxAvant = entite.pvMax ?? entite.def;
+    const defAvant = entite.def, pvAvant = entite.pv;
     entite.atk = Math.max(0, entite.atk - 1);
-    entite.pvMax = Math.max(0, pvMaxAvant - 1);
-    entite.def = Math.max(0, entite.def - 1);
-    entite.pv = Math.max(0, entite.pv - 1);
+    entite.pvMax = Math.max(1, pvMaxAvant - 1);
+    entite.def = Math.max(1, entite.def - 1);
+    entite.pv = Math.max(1, entite.pv - 1);
     const malus = (entite.degradationMalus ??= { atk: 0, def: 0 });
     malus.atk += entite.atk - atkAvant;
     malus.def += entite.pvMax - pvMaxAvant;
-    duel.log.push(`Dégradation : ${entite.name} subit -1/-1.`);
-    journaliserEffetNefaste(duel, cote, entite);
-    if (!(entite.pv > 0)) {
-      const tueur = degradation.sourceCreatureId && degradation.sourceCote
-        ? { id: degradation.sourceCreatureId, cote: degradation.sourceCote } : null;
-      const elements = cardColors(duelCardById(degradation.sourceCarteId));
-      enterrer(duel, cote, entite, elements, null, tueur, degradation.sourceCote, false,
-        { sourceCarteId: degradation.sourceCarteId, elements });
-      if (tueur) croissanceNatureSauvageApresMeurtre(duel, tueur, entite);
+    duel.log.push(`Dégradation : ${entite.name} s’affaiblit, sans descendre sous 1 PV ni 1 de défense.`);
+    if (entite.atk !== atkAvant || entite.pvMax !== pvMaxAvant || entite.def !== defAvant || entite.pv !== pvAvant) {
+      journaliserEffetNefaste(duel, cote, entite);
     }
     rafraichirAuras(duel);
     rpgActionsEtat(duel);

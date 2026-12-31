@@ -338,7 +338,7 @@ export function valeurEntite(entite) {
   // Une affliction déjà posée grignote la valeur du corps qui la subit ; les
   // mises à mort proches comptent davantage que les ticks encore lointains.
   valeur -= valeurMenacePoison(entite?.pv ?? entite?.def, entite?.poison);
-  valeur -= Math.min(Math.max(0, entite?.pv ?? 0), entite?.degradation?.toursRestants ?? 0) * 0.7;
+  valeur -= Math.min(Math.max(0, (entite?.pv ?? 0) - 1), entite?.degradation?.toursRestants ?? 0) * 0.7;
   // L'arme portée : bonus et mot-clé sont déjà dans les chiffres et les champs
   // de l'entité (envol, esquive lus plus haut) ; seul le déclenché s'ajoute.
   if (entite?.arme && armeById(entite.arme.carteId)?.declenche) valeur += 1.5;
