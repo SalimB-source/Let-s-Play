@@ -143,6 +143,15 @@
 ],
 "p": "landscape/corbeau-de-givre.jpg"
 },
+"daimyo-du-soleil-rouge": {
+"f": [
+0.0833,
+0.0,
+0.8333,
+1.0
+],
+"p": "landscape/plein/daimyo-du-soleil-rouge.jpg"
+},
 "dame-aux-ailes-d-or": {
 "f": [
 0.2355,
@@ -233,6 +242,15 @@
 ],
 "p": "landscape/feriel.jpg"
 },
+"fleau-de-la-lune-noire": {
+"f": [
+0.2398,
+0.0,
+0.5205,
+1.0
+],
+"p": "landscape/plein/fleau-de-la-lune-noire.jpg"
+},
 "galion-de-la-flotte": {
 "f": [
 0.2355,
@@ -268,6 +286,15 @@
 0.95
 ],
 "p": "landscape/guerrier-au-bouclier-rond.jpg"
+},
+"guetteur-du-beffroi": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/guetteur-du-beffroi.jpg"
 },
 "ifrit-al-ahmar": {
 "f": [
@@ -449,6 +476,15 @@
 ],
 "p": "landscape/leviathan.jpg"
 },
+"lionne-du-midi-ardent": {
+"f": [
+0.0836,
+0.0,
+0.8328,
+1.0
+],
+"p": "landscape/plein/lionne-du-midi-ardent.jpg"
+},
 "loup-des-neiges": {
 "f": [
 0.1535,
@@ -530,6 +566,15 @@
 ],
 "p": "landscape/orochi.jpg"
 },
+"ouvrier-du-natron": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/ouvrier-du-natron.jpg"
+},
 "passeur-au-masque-de-chacal": {
 "f": [
 0.2355,
@@ -538,6 +583,24 @@
 1.0
 ],
 "p": "landscape/passeur-au-masque-de-chacal.jpg"
+},
+"pere-des-corbeaux": {
+"f": [
+0.0833,
+0.0,
+0.8333,
+1.0
+],
+"p": "landscape/plein/pere-des-corbeaux.jpg"
+},
+"rais-de-la-galiote": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/rais-de-la-galiote.jpg"
 },
 "rempart-des-sables-eternels": {
 "f": [
@@ -556,6 +619,24 @@
 0.95
 ],
 "p": "landscape/rodeur-des-fosses.jpg"
+},
+"ronin-du-soleil-rouge": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/ronin-du-soleil-rouge.jpg"
+},
+"sahir-des-braises": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/sahir-des-braises.jpg"
 },
 "salem": {
 "f": [
@@ -674,6 +755,15 @@
 ],
 "p": "landscape/tarek-niveau-2.jpg"
 },
+"tercio-de-cuivre": {
+"f": [
+0.1591,
+0.0,
+0.6818,
+1.0
+],
+"p": "tercio-de-cuivre.jpg"
+},
 "teryel-aux-sept-cornes": {
 "f": [
 0.1312,
@@ -691,6 +781,15 @@
 1.0
 ],
 "p": "landscape/tin-hinan-des-pistes.jpg"
+},
+"tojiro-le-pourfendeur": {
+"f": [
+0.0833,
+0.0,
+0.8333,
+1.0
+],
+"p": "landscape/plein/tojiro-le-pourfendeur.jpg"
 },
 "tour-des-tenebres": {
 "f": [
@@ -736,6 +835,15 @@
 0.8
 ],
 "p": "landscape/plein/valkyrie-des-neuf-nuits-furie.jpg"
+},
+"veilleur-des-citernes": {
+"f": [
+0.1512,
+0.0,
+0.6977,
+1.0
+],
+"p": "landscape/veilleur-des-citernes.jpg"
 },
 "veilleuse-au-corbeau-noir": {
 "f": [
