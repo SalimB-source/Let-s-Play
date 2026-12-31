@@ -322,6 +322,8 @@ import { rpgBilanDuel } from './rpgBilanDuel.js';
 import { effacerDuelSauve, preparerRepriseDuel } from './rpgDuelSauve.js';
 import { useDuelSauve } from './useDuelSauve.js';
 import RpgTonnerre from './RpgTonnerre.jsx';
+import RpgGlitchArrivee from './RpgGlitchArrivee.jsx';
+import useRpgGlitchArrivee from './useRpgGlitchArrivee.js';
 import { DUREE_TONNERRE, estTonnerre, orageVisuel, tonnerresVisuels, victimesTempete } from './rpgTonnerre.js';
 import { blessureDuMarteau, MAITRE_DU_MARTEAU_ID, rpgFoudreSoundFor } from './rpgFoudreAudio.js';
 import { blessuresVisuelles } from './rpgAnimationsElementaires.js';
@@ -9151,6 +9153,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const delaiReflexionSorcier = () => rpgDelaiReflexionIA(duel, 'sorcier');
   useRpgMythicImpact(duel, ecran, tableRef, cardById, jouerSfx);
   useRpgTracesDragon(duel, ecran === 'partie', tableRef, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
+  const glitchsArrivee = useRpgGlitchArrivee(duel, ecran === 'partie', tableRef, jouerSfx,
+    modePvp ? `pvp:${pvp?.code ?? ''}` : duel, sacrificeFx?.entiteArriveeId ? [sacrificeFx.entiteArriveeId] : []);
   const plateau = plateauParId(plateauId) ?? PLATEAU_PAR_DEFAUT;
   // La moitié haute de la table : le terrain du deck adverse. Chaque moitié
   // possède son propre rendu 3D quand les deux terrains diffèrent.
@@ -16331,6 +16335,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         {/* Le tonnerre de toutes les cartes de foudre. */}
         {tonnerres.map((effet) => <RpgTonnerre key={`tonnerre-${effet.id}`} effet={effet} />)}
+        {glitchsArrivee.map(effet => <RpgGlitchArrivee key={`glitch-${effet.id}`} effet={effet} />)}
 
         {/* Renvoi ou exil : le tourbillon ou le trou noir se referme sur l'ancienne place. */}
         {tourbillonsEau.map((effet) => (

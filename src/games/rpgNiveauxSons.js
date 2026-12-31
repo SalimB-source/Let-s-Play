@@ -88,6 +88,7 @@ export function gainDepuisMesure(mesure, cible = RPG_NIVEAU_CIBLE_LUFS, plafond 
  * sur le fichier livré dans `src/games/assets/`.
  */
 export const RPG_NIVEAUX_ECHANTILLONS = Object.freeze({
+  infiltration_glitch: [-18.06, -4.00],
   card_draw: [-20.16, -1.0],
   piece_or: [-15.06, -3.00],
   booster_dechire: [-9.66, -1.51],

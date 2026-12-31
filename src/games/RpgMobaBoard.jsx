@@ -77,6 +77,8 @@ import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille, magieFamilleInfo } from './rpgCards.js';
 import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
 import RpgTonnerre from './RpgTonnerre.jsx';
+import RpgGlitchArrivee from './RpgGlitchArrivee.jsx';
+import useRpgGlitchArrivee from './useRpgGlitchArrivee.js';
 import { DUREE_TONNERRE } from './rpgTonnerre.js';
 import RpgCoups from './RpgCoups.jsx';
 import RpgPoidsCoups from './RpgPoidsCoups.jsx';
@@ -513,6 +515,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const toucherGlisseRef = useRef(null);
   const terrainRef = useRef(null);
   useRpgTracesDragon(duel, etape !== 'choix' && etape !== 'mulligan', terrainRef);
+  const glitchsArrivee = useRpgGlitchArrivee(duel, etape !== 'choix' && etape !== 'mulligan', terrainRef, onPlaySfx,
+    duel, cerclesSacrifice.map(effet => effet.entiteArriveeId).filter(Boolean));
   const appuiLong = useRef(null);
   const sourceApercu = useRef(null);
   const focusApercu = useRef(null);
@@ -1988,6 +1992,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       return Composant ? <Composant key={id} effet={effet} /> : null;
     })}
     {Object.entries(tonnerresVisibles).map(([id, effet]) => <RpgTonnerre key={id} effet={effet} />)}
+    {glitchsArrivee.map(effet => <RpgGlitchArrivee key={`glitch-${effet.id}`} effet={effet} />)}
     {Object.entries(coupsVisibles).map(([id, effet]) => <RpgCoups key={id} effet={effet} />)}
     {Object.entries(mortsVisibles).map(([id, effet]) => <RpgMorts key={id} effet={effet} />)}
     {Object.entries(chocsVisuels).map(([id, choc]) => <span key={id} className="moba__exchange-clash" data-moba-clash="" aria-hidden="true" style={{ left: choc.x, top: choc.y }}><i /><i /></span>)}

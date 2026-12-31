@@ -85,6 +85,8 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   // Ouverture du menu de jeu depuis le bouton « Jouer ».
   ['gameplay_menu_open_up', new URL('./assets/gameplay-menu-open-up.wav', import.meta.url), 'gameplayMenuOpenUpAudio'],
   ['card_draw', new URL('./assets/card-draw.wav', import.meta.url), 'cardDrawAudio'],
+  // Matérialisation des infiltrés (tools/make-infiltration-glitch.mjs), hors ligne.
+  ['infiltration_glitch', new URL('./assets/infiltration-glitch.wav', import.meta.url), 'infiltrationGlitchAudio'],
   // Cliquetis métallique court, produit hors ligne par tools/make-piece-or.mjs.
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
   // Ancien son de montée de niveau d'une créature (tools/make-son-montee-niveau.mjs).
@@ -224,6 +226,7 @@ export const RPG_FREEZE_IMPACT_SFX = 'freeze_impact';
  * nom absent d'ici se joue en silence.
  */
 const RPG_SFX_TABLE = {
+  infiltration_glitch: [{ kind: 'sample', at: 0, dur: 1.12, g: 1 }],
   // Interface : le froissement d'une carte effleurée.
   hover: [{ kind: 'sample', at: 0, dur: 0.08, g: DOSE_SURVOL }],
   // Ouverture du menu de jeu (`GameplayMenuOpenUp.wav`, 1,229 s).
