@@ -56,6 +56,7 @@ def ids_des_cartes() -> list[str]:
     script = r"""
 import { RPG_DUEL_CARDS, cardArtId } from './src/games/rpgCards.js';
 import { ARTS_LARGES_LIVRES } from './src/games/rpg-card-art-large.js';
+import { RPG_TOUR_SAUVAGE_CARTES } from './src/games/rpgToursMondeSauvage.js';
 const ids = new Set();
 for (const carte of RPG_DUEL_CARDS) {
   const id = cardArtId(carte);
@@ -66,6 +67,11 @@ for (const carte of RPG_DUEL_CARDS) {
     ids.add(`${id}-furie`);
     for (const niveau of carte.evolution?.niveaux ?? []) if (niveau.art) ids.add(`${niveau.art}-furie`);
   }
+}
+for (const carte of RPG_TOUR_SAUVAGE_CARTES) {
+  const id = cardArtId(carte);
+  ids.add(id);
+  if (carte.furie) ids.add(`${id}-furie`);
 }
 for (const liste of Object.values(ARTS_LARGES_LIVRES)) for (const id of liste) ids.add(id);
 console.log(JSON.stringify([...ids].sort()));
