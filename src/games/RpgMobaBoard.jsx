@@ -301,7 +301,7 @@ function etatsCreature(entity, duel) {
   if (entity.contreAttaque) etats.push('Contre-attaque');
   if (entity.overkill || entity.overkillTemporaire > 0) etats.push('Overkill');
   if (entity.furieDeclenchee) etats.push('Furie active');
-  if (entity.maledictionBonus < 0) etats.push(`Malédiction ${entity.maledictionBonus} ATQ`);
+  if (entity.maledictionBonus < 0) etats.push(`Malédiction : ${entity.maledictionBonus} ATQ au total`);
   if (entity.bouclier > 0) etats.push('Bouclier');
   if (entity.protection?.contre) etats.push(`Bouclier contre les sorts : ${[entity.protection.contre].flat().join(', ')}`);
   if (entity.bouclierLumiere) etats.push('Bouclier parfait');

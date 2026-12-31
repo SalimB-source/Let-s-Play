@@ -40,8 +40,8 @@ async function verifier() {
   const { rendreCartes } = await import('../node_modules/.cache/rpg-malediction-sonar/rpg-resonance-smoke.js');
   const rendu = rendreCartes();
 
-  assert.deepEqual(rendu.malediction.carte?.malediction, { atk: 2, def: 0 },
-    'La Barbe Noire imprime la Malédiction -2/-0');
+  assert.deepEqual(rendu.malediction.carte?.malediction, { atk: 1, def: 0 },
+    'La Barbe Noire imprime la Malédiction -1/-0');
   assert.equal(rendu.maledictionNeutre.carte?.malediction, undefined,
     'le Fennec des décombres ne l’imprime pas');
 
@@ -98,8 +98,8 @@ async function verifier() {
   for (const carte of sources) {
     assert.ok(['creature', 'hero'].includes(carte.kind),
       `${carte.id} : seules les créatures invoquées portent la Malédiction`);
-    assert.ok((carte.malediction.atk ?? 0) > 0,
-      `${carte.id} : la Malédiction retire au moins 1 point d’attaque`);
+    assert.deepEqual(carte.malediction, { atk: 1, def: 0 },
+      `${carte.id} : la Malédiction est toujours -1/-0, sans variante`);
   }
   assert.ok(cardById('la-barbe-noire')?.malediction,
     'La Barbe Noire reste la source de Malédiction du catalogue');
@@ -170,7 +170,7 @@ async function verifier() {
     'rafraichirAuras recalcule le malus à chaque changement de la table');
   assert.doesNotMatch(moteur, /function appliquerMaledictions\(duel\) \{[\s\S]{0,1200}?voisines\(/,
     'aucun voisinage dans le calcul : le camp entier est maudit');
-  assert.match(lire('effetIcons.js'), /malediction: \(\) => 'Tant qu’elle est en jeu, TOUTES les créatures du camp adverse/,
+  assert.match(lire('effetIcons.js'), /malediction: \(\) => `Tant qu’elle est en jeu, les créatures du camp adverse gagnent -1\/-0/,
     'la définition du mot-clé dit le camp entier');
   assert.match(duel, /malédiction : toutes les créatures adverses gagnent -/,
     'la description lue de la table le dit elle aussi');

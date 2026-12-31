@@ -418,9 +418,9 @@ export function pastillesPourCarte(carte) {
   if (carte.poison || carte.furieGains?.poison) ajouter('poison', carte.poison ? 'Poison' : 'Poison (furie)');
   if (carte.degradation || carte.furieGains?.degradation) ajouter('degradation', carte.degradation ? 'Dégradation' : 'Dégradation (furie)');
   if (carte.tribut) ajouter('tribut', 'Tribut', Number(carte.tribut) || null);
-  // La Malédiction (La Barbe Noire) : -2/-0 à toutes les créatures adverses
+  // La Malédiction : toujours -1/-0 à toutes les créatures adverses
   // tant que la source reste en jeu — sans adjacence, contrairement à l'Aura.
-  if (carte.malediction) ajouter('malediction', 'Malédiction', Number(carte.malediction.atk) || null);
+  if (carte.malediction) ajouter('malediction', 'Malédiction');
   if (carte.cargaison) ajouter('cargaison', 'Cargaison', Number(carte.cargaison) || null);
   if (carte.declenchePrise) ajouter('prise', 'Prise', Number(carte.declenchePrise) || null);
   // L'Ifrit furtif : sa présence s'éteint à la fin du tour — la pastille
@@ -746,7 +746,7 @@ export const EFFET_DEFINITIONS = {
     : evolutionAutomatique
       ? `Au passage au niveau 3, cette créature prend automatiquement en cale une créature adverse éligible de coût ${n} ou moins à portée, une seule fois. La prise éligible de plus grande valeur est choisie ; sans cible ou avec une cale occupée, aucun effet ni nouvelle tentative aux tours suivants.`
       : `À son arrivée, cette créature prend en cale une créature adverse éligible de coût ${n} ou moins.`} La prise ne déclenche pas de mort et ne peut pas être rachetée. Si le capteur meurt, elle revient en jeu avec ses statistiques de prise, sans effet d’arrivée ; s’il est renvoyé ou exilé, elle revient en main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`,
-  malediction: (n) => `Tant qu’elle est en jeu, les créatures du camp adverse perdent ${n ?? 'N'} point${n > 1 ? 's' : ''} d’attaque (et aucun de défense). Aucune adjacence en duel ; en MOBA, seules les voies partagées sont touchées. Cet effet continu ignore les boucliers sans les consommer. Les créatures arrivées ensuite sont aussi maudites ; les sources se cumulent et leur malus disparaît lorsqu’elles quittent le jeu.`,
+  malediction: () => `Tant qu’elle est en jeu, les créatures du camp adverse gagnent -1/-0 : elles perdent 1 point d’attaque, sans perdre de défense. Aucune adjacence en duel ; en MOBA, seules les voies partagées sont touchées. Cet effet continu ignore les boucliers sans les consommer. Les créatures arrivées ensuite sont aussi maudites ; les sources se cumulent et leur malus disparaît lorsqu’elles quittent le jeu.`,
   cargaison: (n) => `Quand cette créature meurt ou est prise en cale, son propriétaire pioche ${n ?? 'N'} carte${n > 1 ? 's' : ''} : le convoi est assuré.`,
   prise: (n) => `Chaque fois qu’une créature est prise en cale, vous piochez ${n ?? 1} carte${n > 1 ? 's' : ''} : la commission du négociant.`,
   cale: 'La créature détenue par ce capteur. Elle ne se rachète pas : il faut détruire le capteur (elle revient alors en jeu avec ses statistiques de prise, sans effet d’arrivée), ou l’exiler, ou le renvoyer en main (elle revient en main). Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',

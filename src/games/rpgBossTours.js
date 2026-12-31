@@ -86,7 +86,7 @@ export const RPG_BOSS_CARTES = Object.freeze([
     arrivee: escorte('serpent-des-citernes'),
     activation: surCreature('Engloutir', { type: 'exil' }),
     typeLine: 'Créature légendaire — Boss · Bête marine',
-    text: 'Défenseur. Malédiction 1. Quand la Gueule arrive : elle crée deux créatures-jetons « Serpent des citernes » 1/1.',
+    text: 'Défenseur. Malédiction. Quand la Gueule arrive : elle crée deux créatures-jetons « Serpent des citernes » 1/1.',
     flavor: 'Au fond des citernes, ce n’était pas le fond.',
   }),
   boss('tour-des-corsaires', {
@@ -128,11 +128,11 @@ export const RPG_BOSS_CARTES = Object.freeze([
   }),
   boss('tour-du-corbeau', {
     id: 'roi-des-neuf-nuits', name: 'Le Roi des neuf nuits', element: 'tenebres', atk: 7, def: 13,
-    malediction: { atk: 2, def: 0 },
+    malediction: { atk: 1, def: 0 },
     arrivee: { type: 'transfert', amount: 3 },
     activation: { nom: 'Nuée de corbeaux', cible: 'aucune', effet: { type: 'transfert', amount: 3 } },
     typeLine: 'Créature légendaire — Boss · Corbeau',
-    text: 'Défenseur. Malédiction 2. Quand le Roi arrive : le sorcier adverse perd 3 PV et le sien en gagne 3.',
+    text: 'Défenseur. Malédiction. Quand le Roi arrive : le sorcier adverse perd 3 PV et le sien en gagne 3.',
     flavor: 'Quand il ouvre les ailes, la dixième nuit commence.',
   }),
   boss('tour-du-sablier-renverse', {

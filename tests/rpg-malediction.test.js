@@ -2,7 +2,7 @@
  * Malédiction — la nouvelle règle de La Barbe Noire (Lettres de Marque).
  *
  * Les Deux Visages ont disparu : plus d'`alternance`, plus de pastille, plus de
- * compteur 🎭 sur la table. À la place, un effet de présence qui donne **-2/-0
+ * compteur 🎭 sur la table. À la place, un effet de présence qui donne **-1/-0
  * à TOUTES les créatures du camp adverse** — sans aucune adjacence (contrairement
  * à l'Aura), recalculé à chaque changement de la table. Voir `rpgDuel.js`.
  */
@@ -50,23 +50,23 @@ const poser = (duel, cote, carteId, emplacement = null) => {
 const libelles = () => pastillesPourCarte(cardById('la-barbe-noire'))
   .map((pastille) => (pastille.valeur != null ? `${pastille.label} ${pastille.valeur}` : pastille.label));
 
-test('La Barbe Noire est un 4/5 fixe qui imprime Malédiction -2/-0', () => {
+test('La Barbe Noire est un 4/5 fixe qui imprime Malédiction -1/-0', () => {
   const noire = cardById('la-barbe-noire');
   assert.deepEqual([noire.cost, noire.atk, noire.def], [5, 4, 5]);
   assert.equal(noire.defenseur, true, 'elle garde le rempart');
   assert.equal(noire.abordage, 4, 'et son Abordage 4');
   assert.equal(noire.alternance, undefined, 'les Deux Visages ont quitté la fiche');
-  assert.deepEqual(noire.malediction, { atk: 2, def: 0 });
-  assert.match(noire.text, /Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2\/-0/);
+  assert.deepEqual(noire.malediction, { atk: 1, def: 0 });
+  assert.match(noire.text, /Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -1\/-0/);
   assert.doesNotMatch(noire.text, /Deux Visages|change de visage|l’homme|la légende/,
     'plus aucune trace de l’ancien effet');
 });
 
 test('le mot-clé Malédiction remplace Deux Visages dans les pastilles et le glossaire', () => {
   const noire = cardById('la-barbe-noire');
-  assert.deepEqual(libelles(), ['Défenseur', 'Abordage 4', 'Contre-attaque', 'Malédiction 2', 'Bouclier']);
+  assert.deepEqual(libelles(), ['Défenseur', 'Abordage 4', 'Contre-attaque', 'Malédiction', 'Bouclier']);
   assert.equal(iconePourLigne(noire,
-    'Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0.'),
+    'Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -1/-0.'),
     'malediction');
   assert.match(EFFET_DEFINITIONS.malediction(), /créatures du camp adverse/);
   assert.match(EFFET_DEFINITIONS.malediction(), /aucune adjacence/i);
@@ -95,8 +95,8 @@ test('la Malédiction ignore les cases vides : tout le camp adverse est touché'
   const atkMien = mien.atk;
   const noire = poser(duel, 'joueur', 'la-barbe-noire', 2);
   assert.equal(noire.enCale, null, 'coût 5 : personne n’est pris par l’Abordage 4');
-  assert.equal(gauche.atk, atkGauche - 2, 'la créature de la case 0 est maudite');
-  assert.equal(droite.atk, atkDroite - 2, 'celle de la case 3 aussi, malgré la distance');
+  assert.equal(gauche.atk, atkGauche - 1, 'la créature de la case 0 est maudite');
+  assert.equal(droite.atk, atkDroite - 1, 'celle de la case 3 aussi, malgré la distance');
   assert.equal(mien.atk, atkMien, 'le camp de la source est épargné');
   assert.equal(noire.atk, 4, 'la source ne se maudit pas elle-même');
   assert.ok(duel.log.some((ligne) => ligne.startsWith('Malédiction :')),
@@ -108,12 +108,12 @@ test('une arrivée après la source est maudite ; la mort de la source lève tou
   const ancien = poser(duel, 'sorcier', 'faucon-du-zenith', 0);
   ancien.bouclier = 0;
   const noire = poser(duel, 'joueur', 'la-barbe-noire', 0);
-  assert.equal(ancien.atk, 1, '3/3 → 1/3');
+  assert.equal(ancien.atk, 2, '3/3 → 2/3');
   const nouveau = poser(duel, 'sorcier', 'ifrit-des-ergs', 3);
-  assert.equal(nouveau.atk, 3, '5/3 → 3/3 : l’arrivée est maudite dès la pose');
+  assert.equal(nouveau.atk, 4, '5/3 → 4/3 : l’arrivée est maudite dès la pose');
   // Un petit corps : le plancher de 0 est respecté, la défense ne bouge pas.
   const petit = poser(duel, 'sorcier', 'tercio-de-cuivre', 2);
-  assert.deepEqual([petit.atk, petit.def, petit.pv], [0, 4, 4], '-2/-0 ne tue jamais');
+  assert.deepEqual([petit.atk, petit.def, petit.pv], [0, 4, 4], '-1/-0 ne tue jamais');
   assert.ok(duel.sorcier.creatures.includes(petit));
 
   assert.equal(rpgBlesserCreature(duel, 'joueur', noire.id, 100, 'braise').ok, true);
@@ -128,16 +128,16 @@ test('deux sources cumulent ; en retirer une ne rend que son malus', () => {
   const adverse = poser(duel, 'sorcier', 'faucon-du-zenith', 0);
   adverse.bouclier = 0;
   const premiere = poser(duel, 'joueur', 'la-barbe-noire', 0);
-  assert.equal(adverse.atk, 1, 'une source : -2');
+  assert.equal(adverse.atk, 2, 'une source : -1');
   const seconde = poser(duel, 'joueur', 'la-barbe-noire', 3);
-  assert.equal(adverse.atk, 0, 'deux sources : -4, plancher à 0');
+  assert.equal(adverse.atk, 1, 'deux sources : -2');
   assert.equal(premiere.atk, 4, 'les deux sources restent intactes dans leur camp');
   assert.equal(seconde.atk, 4);
   assert.equal(rpgBlesserCreature(duel, 'joueur', premiere.id, 100, 'braise').ok, true);
-  assert.equal(adverse.atk, 1, 'il reste la Malédiction de la seconde');
+  assert.equal(adverse.atk, 2, 'il reste la Malédiction de la seconde');
   // Le malus est un écart mémorisé : un nouveau rafraîchissement ne l'empile pas.
   rpgFinDeTour(duel);
-  assert.equal(adverse.atk, 1, 'aucune dérive au tour suivant');
+  assert.equal(adverse.atk, 2, 'aucune dérive au tour suivant');
   assert.equal(seconde.atk, 4, 'la fin de tour ne change plus les visages');
   assert.ok(!duel.log.some((ligne) => ligne.includes('change de visage')));
 });

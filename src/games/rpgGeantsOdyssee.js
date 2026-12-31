@@ -105,7 +105,7 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     typeLine: 'Créature légendaire — Géant · Cyclope',
     overkill: true,
     malediction: { atk: 1, def: 0 },
-    text: `Malédiction 1 — Les créatures adverses perdent 1 ATK tant que Polyphème l’aveuglé est en jeu. ${ECRASEMENT}`,
+    text: `Malédiction — Les créatures adverses perdent 1 ATK tant que Polyphème l’aveuglé est en jeu. ${ECRASEMENT}`,
     flavor: 'Il tâtonne dans le noir et maudit un nom qu’on ne lui a pas donné.',
   }),
 ];

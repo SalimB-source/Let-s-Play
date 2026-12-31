@@ -522,22 +522,22 @@ test('La Barbe Noire maudit tout le camp adverse tant qu’elle est en jeu', () 
   assert.deepEqual([noire.atk, noire.def, noire.defenseur], [4, 5, true],
     'la Noire est un 4/5 fixe avec Défenseur — plus aucun visage');
   assert.equal(noire.visage, undefined, 'le champ `visage` a disparu des entités');
-  assert.equal(rousse.atk, atkRousse - 2, 'la créature adverse déjà en jeu perd 2 ATQ');
+  assert.equal(rousse.atk, atkRousse - 1, 'la créature adverse déjà en jeu perd 1 ATQ');
   assert.equal(mien.atk, atkMien, 'son propre camp est épargné');
   assert.equal(duel.sorcier.pv, pvSorcier, 'le sorcier adverse n’est pas une créature');
 
   // Une créature qui arrive APRÈS la source est maudite elle aussi.
   donner(duel, 'sorcier', 'chien-du-guet');
   const nouveau = jouer(duel, 'sorcier', 'chien-du-guet').entite;
-  assert.equal(nouveau.atk, 0, '2/2 → 0/2 : le plancher de 0 est respecté');
-  assert.equal(nouveau.def, 2, 'la défense ne bouge pas (-2/-0)');
+  assert.equal(nouveau.atk, 1, '2/2 → 1/2 : le plancher de 0 est respecté');
+  assert.equal(nouveau.def, 2, 'la défense ne bouge pas (-1/-0)');
 
   // Le malus ne se rejoue pas à chaque rafraîchissement : la table bouge,
   // les chiffres restent stables.
   rpgFinDeTour(duel);
   rpgFinDeTour(duel);
-  assert.equal(rousse.atk, atkRousse - 2, 'aucune dérive au fil des tours');
-  assert.equal(nouveau.atk, 0);
+  assert.equal(rousse.atk, atkRousse - 1, 'aucune dérive au fil des tours');
+  assert.equal(nouveau.atk, 1);
 
   // Quand la source quitte la table, la Malédiction se lève partout.
   assert.equal(rpgBlesserCreature(duel, 'joueur', noire.id, 100, 'braise').ok, true);

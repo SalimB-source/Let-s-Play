@@ -230,7 +230,7 @@ export const RPG_TENEBRES_CREATURES = [
     malediction: { atk: 1, def: 0 },
     defenseur: true,
     typeLine: 'Créature — Humain · Gardien',
-    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Gardien est en jeu. Défenseur.',
+    text: 'Malédiction — Les créatures adverses perdent 1 ATK tant que le Gardien est en jeu. Défenseur.',
     flavor: 'La porte n’a plus besoin de clé tant qu’il veille.',
   }),
   carte({
@@ -263,7 +263,7 @@ export const RPG_TENEBRES_CREATURES = [
     rarity: 'mythique',
     malediction: { atk: 1, def: 0 },
     typeLine: 'Créature légendaire — Passeur du seuil',
-    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu.',
+    text: 'Malédiction — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu.',
     flavor: 'Il connaît le poids de chaque cœur avant même que l’aiguille ne bouge.',
   }),
   carte({
