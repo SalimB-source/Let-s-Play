@@ -83,7 +83,7 @@ test('la main, le plateau et les petites vignettes restent en 4:5 ; toute carte 
 });
 
 
-test('la fenêtre écrite commune fait 428 × 321 (4:3) sans toucher les bandeaux', () => {
+test('la fenêtre écrite commune fait 428 × 321 sans toucher les bandeaux', () => {
   const source = lire('src/games/rpgCadreSablier.js');
   const fenetre = 'M36 34H464V235C464 293 426 320 338 339H162C74 320 36 293 36 235Z';
   assert.equal((source.match(new RegExp(fenetre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length, 1);
@@ -93,7 +93,7 @@ test('la fenêtre écrite commune fait 428 × 321 (4:3) sans toucher les bandeau
   assert.match(source, /bandeau: 'M4 362 30 348H470L496 362V402L470 416H30L4 402Z'/);
 });
 
-test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent alignés', () => {
+test('la fenêtre de face écrite fait 88 × 70 cqw (5:4) et les masques restent alignés', () => {
   const css = lire('src/games/rpg-carte-moderne.css');
   assert.match(css, /padding: 5% 6% 70%;/);
   assert.match(css, /padding: 0;\s*object-fit: cover;\s*object-position: center;/);
@@ -103,18 +103,18 @@ test('la fenêtre de face écrite fait 88 × 66 cqw (4:3) et les masques restent
 });
 
 
-test('les faces écrites utilisent des dérivés 4:3 sans modifier les sources portrait', () => {
-  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-4-3/susanoo.jpg?v=faces-4-3-v3');
-  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-4-3/tarek-niveau-2.jpg?v=faces-4-3-v3');
+test('les faces écrites utilisent des dérivés 5:4 sans modifier les sources portrait', () => {
+  assert.equal(artLargeEcrite({ id: 'susanoo' }), '/cards/faces-5-4/susanoo.jpg?v=faces-5-4-v1');
+  assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }), '/cards/faces-5-4/tarek-niveau-2.jpg?v=faces-5-4-v1');
   assert.equal(artLargeEcrite({ id: 'tarek', art: 'tarek-niveau-2' }).includes('/cards/tarek-niveau-2.'), false);
-  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-4-3/sentinelle-des-sables.jpg?v=faces-4-3-v3');
-  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-4-3/profanatrice-des-sanctuaires.jpg?v=faces-4-3-v3');
+  assert.equal(artLargeEcrite({ id: 'sentinelle-des-sables' }), '/cards/faces-5-4/sentinelle-des-sables.jpg?v=faces-5-4-v1');
+  assert.equal(artLargeEcrite({ id: 'profanatrice-des-sanctuaires', kind: 'creature' }), '/cards/faces-5-4/profanatrice-des-sanctuaires.jpg?v=faces-5-4-v1');
   assert.equal(artLargeEcrite({ id: 'absent-du-inventaire' }), null);
-  assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-4-3/${cardArtId(carte)}.jpg`, racine))), true);
+  assert.equal(RPG_DUEL_CARDS.every((carte) => existsSync(new URL(`public/cards/faces-5-4/${cardArtId(carte)}.jpg`, racine))), true);
 });
 
 
-test('chaque dérivé 4:3 est un vrai recadrage 4:3 (1200 × 900), jamais un portrait posé dans un canevas', () => {
+test('chaque dérivé 5:4 fait 1200 × 960 : les côtés sont étendus, jamais le portrait rogné ni posé dans un canevas', () => {
   // Lire les dimensions dans l'en-tête SOF, sans décoder l'image.
   const dimensions = (chemin) => {
     const octets = readFileSync(chemin);
@@ -129,10 +129,10 @@ test('chaque dérivé 4:3 est un vrai recadrage 4:3 (1200 × 900), jamais un por
     throw new Error(`${chemin} : en-tête SOF introuvable`);
   };
   const fautifs = RPG_DUEL_CARDS
-    .map((carte) => `public/cards/faces-4-3/${cardArtId(carte)}.jpg`)
+    .map((carte) => `public/cards/faces-5-4/${cardArtId(carte)}.jpg`)
     .filter((chemin) => {
       const [largeur, hauteur] = dimensions(new URL(chemin, racine));
-      return largeur * 3 !== hauteur * 4;
+      return largeur * 4 !== hauteur * 5;
     });
-  assert.deepEqual(fautifs, [], 'un portrait 768×960 posé dans un canevas 1280×960 laissait une bande noire');
+  assert.deepEqual(fautifs, [], 'un dérivé qui n’est pas exactement 5:4 laisse une bande noire ou rogne la fenêtre');
 });
