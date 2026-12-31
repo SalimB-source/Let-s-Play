@@ -70,6 +70,9 @@ export const REPLIQUES_DEFAITE = Object.freeze({
   'sous-bois-troupeau': 'Le gué reste au troupeau.',
   'sous-bois-rempart': 'La rive tient encore.',
   'sous-bois-roi': 'Le chemin intérieur reste ouvert.',
+  'marees-recifs': 'Le récif vous laisse le passage.',
+  'marees-sanctuaire': 'Le corail gardera votre trace.',
+  'marees-leviathan': 'La marée emporte la couronne, pas la mer.',
 });
 
 /** La réplique d'un avatar, ou la phrase générique s'il n'en a pas. */

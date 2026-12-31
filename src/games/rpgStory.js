@@ -101,8 +101,8 @@ export function tourEstDebloquee(progression, tourId) {
   const tourSauvage = RPG_TOUR_SAUVAGE_TOURS.find((entree) => entree.id === tourId);
   if (!tourSauvage) return tourOuverteParObjets(tourId, progression?.etagesVaincus);
 
-  // Une tour déjà commencée reste rejouable. Les trois escales suivent leurs
-  // prérequis déclarés : Souverains → Sylve → Prédateurs → Colosses.
+  // Une tour déjà commencée reste rejouable. Les quatre escales suivent leurs
+  // prérequis déclarés : Souverains → Sylve → Prédateurs → Colosses → Marées.
   if (tourSauvage.etages.some((etage) => etageEstVaincu(progression, etage.id))) return true;
   return Boolean(tourSauvage.deblocage?.tour && tourEstTerminee(tourSauvage.deblocage.tour, progression));
 }

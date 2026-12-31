@@ -1,11 +1,11 @@
 /**
  * Cartes et decks IA-only de l'extension Monde sauvage.
  *
- * Les trois pools (Sylve Nature, prédateurs Braise/Ténèbres, colosses Sable/Eau)
+ * Les quatre pools (Sylve, prédateurs, colosses et créatures des marées)
  * contiennent uniquement 16 créatures chacun et restent hors de RPG_DUEL_CARDS.
- * Les 9 listes IA ont chacune 30 créatures et utilisent le pool de leur tour.
+ * Les 12 listes IA ont chacune 30 créatures et utilisent le pool de leur tour.
  *
- * Les noms, règles et quotas restent la base approuvée par l'utilisateur.
+ * Les cartes et quotas des trois tours historiques restent inchangés.
  * Les fiches gardent le résolveur plein art par identifiant (sans propriété
  * `art` ad hoc) ; portraits des gardiens et miniatures de tour sont déclarés
  * dans leurs registres visuels dédiés.
@@ -15,6 +15,7 @@ export const RPG_MONDE_SAUVAGE_SET_IDS = Object.freeze({
   nature: 'sylve-des-anciens',
   predatory: 'predateurs-de-la-canopee',
   colosses: 'colosses-du-sous-bois',
+  marees: 'sanctuaire-des-marees',
 });
 
 const creerFiche = (set, elementDefaut, definition) => {
@@ -127,10 +128,39 @@ export const RPG_COLOSSES_MAGIES = Object.freeze(
 );
 export const RPG_COLOSSES_CARTES = RPG_COLOSSES_FICHES;
 
+/** Reptiles marins et faune du large : pas des dinosaures, donc aucun
+ * renforcement ni Poison implicite. Tous les effets utilisent les règles communes. */
+const marine = (definition) => creerFiche(RPG_MONDE_SAUVAGE_SET_IDS.marees, 'eau', {
+  ...definition,
+  regeneration: 1,
+  text: [definition.text, 'Régénération — Au début de votre tour, cette créature récupère 1 PV, sans dépasser ses PV maximums.']
+    .filter(Boolean).join(' '),
+});
+export const RPG_MAREES_CARTES = Object.freeze([
+  marine({ id: 'ammonite-des-recifs', name: 'Ammonite des récifs', cost: 1, atk: 1, def: 3, rarity: 'commune', defenseur: true, typeLine: 'Créature — Mollusque · Ammonite', text: 'Défenseur.' }),
+  marine({ id: 'nautile-des-hauts-fonds', name: 'Nautile des hauts-fonds', cost: 2, atk: 1, def: 3, rarity: 'commune', bouclierInitial: true, typeLine: 'Créature — Mollusque · Nautile', text: 'Bouclier — Bloque le premier effet de créature adverse qui le touche.' }),
+  marine({ id: 'hippocampe-des-herbiers', name: 'Hippocampe des herbiers', cost: 2, atk: 2, def: 2, rarity: 'commune', arrivee: { type: 'soin', amount: 1 }, typeLine: 'Créature — Poisson · Hippocampe', text: 'À son arrivée, vous gagnez 1 PV.' }),
+  marine({ id: 'meduse-des-eaux-noires', name: 'Méduse des eaux noires', cost: 2, atk: 1, def: 3, rarity: 'commune', poison: { degats: 1, tours: 2 }, typeLine: 'Créature — Méduse', text: 'Poison — Les créatures blessées subissent 1 dégât au début de leurs 2 prochains tours.' }),
+  marine({ id: 'murene-des-failles', infiltration: true, name: 'Murène des failles', cost: 3, atk: 3, def: 2, rarity: 'commune', rapidite: true, typeLine: 'Créature — Poisson · Murène', text: 'Rapidité. Infiltration.' }),
+  marine({ id: 'ichtyosaure-des-vagues', furie: 1, furieGains: { poison: { degats: 1, tours: 2 }, degradation: { tours: 2 } }, name: 'Ichtyosaure des vagues', cost: 3, atk: 3, def: 3, rarity: 'commune', typeLine: 'Créature — Reptile marin · Ichtyosaure', text: 'Furie — Tant qu’il est blessé, il gagne +1/+0, Poison et Dégradation. Poison — Les créatures blessées subissent 1 dégât au début de leurs 2 prochains tours. Dégradation — Les créatures blessées subissent -1/-1 au début de leurs 2 prochains tours, sans descendre sous 1 PV ni 1 de défense.' }),
+  marine({ id: 'crabe-des-epaves', name: 'Crabe des épaves', cost: 3, atk: 2, def: 4, rarity: 'commune', defenseur: true, contreAttaque: true, typeLine: 'Créature — Crustacé · Crabe', text: 'Défenseur. Contre-attaque — Riposte aux attaques et aux effets de créature adverses.' }),
+  marine({ id: 'raie-des-profondeurs', name: 'Raie des profondeurs', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle', poison: { degats: 1, tours: 2 }, typeLine: 'Créature — Poisson · Raie', text: 'Poison — Les créatures blessées subissent 1 dégât au début de leurs 2 prochains tours.' }),
+  marine({ id: 'plesiosaure-du-detroit', name: 'Plésiosaure du détroit', cost: 4, atk: 3, def: 5, rarity: 'inhabituelle', defenseur: true, typeLine: 'Créature — Reptile marin · Plésiosaure', text: 'Défenseur.' }),
+  marine({ id: 'tortue-des-sanctuaires', name: 'Tortue des sanctuaires', cost: 4, atk: 2, def: 5, rarity: 'inhabituelle', defenseur: true, bouclierInitial: true, typeLine: 'Créature — Reptile marin · Tortue', text: 'Défenseur. Bouclier — Bloque le premier effet de créature adverse qui la touche.' }),
+  marine({ id: 'sirene-des-brumes', name: 'Sirène des brumes', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle', arrivee: { type: 'soin', amount: 2 }, typeLine: 'Créature — Sirène · Veilleuse', text: 'À son arrivée, vous gagnez 2 PV.' }),
+  marine({ id: 'serpent-des-tempetes', furie: 2, furieGains: { poison: { degats: 1, tours: 2 }, degradation: { tours: 2 } }, name: 'Serpent des tempêtes', cost: 6, atk: 5, def: 6, rarity: 'rare', overkill: true, typeLine: 'Créature — Serpent marin', text: 'Overkill — L’excédent de sa force traverse les bloqueurs et touche le sorcier adverse. Furie — Tant qu’il est blessé, il gagne +2/+0, Poison et Dégradation. Poison — Les créatures blessées subissent 1 dégât au début de leurs 2 prochains tours. Dégradation — Les créatures blessées subissent -1/-1 au début de leurs 2 prochains tours, sans descendre sous 1 PV ni 1 de défense.' }),
+  marine({ id: 'pieuvre-des-ruines', name: 'Pieuvre des ruines', cost: 5, atk: 4, def: 5, rarity: 'rare', contreAttaque: true, typeLine: 'Créature — Mollusque · Pieuvre', text: 'Contre-attaque — Riposte aux attaques et aux effets de créature adverses.' }),
+  marine({ id: 'gardienne-du-corail', clairvoyance: true, name: 'Gardienne du corail', cost: 5, atk: 3, def: 6, rarity: 'rare', aura: { type: 'buff-autres', atk: 0, def: 1, saufSoi: true, camps: 'camp' }, typeLine: 'Créature — Sirène · Gardienne', text: 'Clairvoyance. Vos créatures adjacentes gagnent +0/+1.' }),
+  marine({ id: 'kraken-des-eaux-anciennes', name: 'Kraken des eaux anciennes', cost: 7, atk: 6, def: 7, rarity: 'mythique', overkill: true, contreAttaque: true, typeLine: 'Créature légendaire — Mollusque · Kraken', text: 'Overkill. Contre-attaque — Riposte aux attaques et aux effets de créature adverses.' }),
+  marine({ id: 'leviathan-des-marees', name: 'Léviathan des marées', cost: 7, atk: 5, def: 8, rarity: 'mythique', aura: { type: 'buff-autres', atk: 1, def: 1, saufSoi: true, camps: 'camp' }, typeLine: 'Créature légendaire — Serpent marin · Souverain', text: 'Vos créatures adjacentes gagnent +1/+1.' }),
+]);
+export const RPG_MAREES_CREATURES = RPG_MAREES_CARTES;
+
 export const RPG_TOUR_SAUVAGE_CARTES = Object.freeze([
   ...RPG_NATURE_CARTES,
   ...RPG_PREDATEURS_CARTES,
   ...RPG_COLOSSES_CARTES,
+  ...RPG_MAREES_CARTES,
 ]);
 export const RPG_TOUR_SAUVAGE_CREATURES = Object.freeze(
   RPG_TOUR_SAUVAGE_CARTES.filter(({ kind }) => kind !== 'magie'),
@@ -197,19 +227,36 @@ export const RPG_TOUR_SAUVAGE_DECKS = Object.freeze({
     'triceratops-du-sous-bois', 'ankylosaure-aux-plaques-d-ambre', 'diplodocus-des-fougeres',
     'brachiosaure-des-mares', 'stegosaure-cuirasse', 'sauropode-des-arbres',
   ], ['titanosaure-de-la-canopee', 'roi-des-colosses-forestiers']),
+  'marees-recifs': deck([
+    'ammonite-des-recifs', 'nautile-des-hauts-fonds', 'hippocampe-des-herbiers',
+    'meduse-des-eaux-noires', 'murene-des-failles', 'ichtyosaure-des-vagues',
+    'crabe-des-epaves', 'raie-des-profondeurs', 'plesiosaure-du-detroit', 'tortue-des-sanctuaires',
+  ]),
+  'marees-sanctuaire': deck([
+    'nautile-des-hauts-fonds', 'hippocampe-des-herbiers', 'meduse-des-eaux-noires',
+    'crabe-des-epaves', 'raie-des-profondeurs', 'plesiosaure-du-detroit',
+    'tortue-des-sanctuaires', 'sirene-des-brumes', 'pieuvre-des-ruines', 'gardienne-du-corail',
+  ]),
+  'marees-leviathan': deck([
+    'meduse-des-eaux-noires', 'murene-des-failles', 'raie-des-profondeurs',
+    'plesiosaure-du-detroit', 'tortue-des-sanctuaires', 'sirene-des-brumes',
+    'serpent-des-tempetes', 'pieuvre-des-ruines', 'gardienne-du-corail',
+  ], ['kraken-des-eaux-anciennes', 'leviathan-des-marees']),
 });
 
-/** Les trois tours de l’expédition, après la Tour des Souverains. */
+/** Les quatre tours de l’expédition, après la Tour des Souverains. */
 export const RPG_MONDE_SAUVAGE_TOUR_IDS = Object.freeze([
   'tour-de-la-sylve',
   'tour-des-predateurs',
   'tour-des-colosses',
+  'tour-des-marees',
 ]);
 
 export const RPG_TOUR_SAUVAGE_ETAGE_IDS = Object.freeze([
   'sylve-1', 'sylve-2', 'sylve-3',
   'predateurs-1', 'predateurs-2', 'predateurs-3',
   'colosses-1', 'colosses-2', 'colosses-3',
+  'marees-1', 'marees-2', 'marees-3',
 ]);
 
 const etageSauvage = (id, nom, fonction, deckId, puissance, style, note) => Object.freeze({
@@ -267,6 +314,18 @@ export const RPG_TOUR_SAUVAGE_TOURS = Object.freeze([
       etageSauvage('colosses-1', 'Troupeau des roseaux', 'Gardiens du gué', 'sous-bois-troupeau', 30, 'equilibre', 'Les jeunes colosses tiennent les roseaux pendant que les soigneurs prolongent la défense.'),
       etageSauvage('colosses-2', 'Rempart des fougères', 'Veilleurs de la rive intérieure', 'sous-bois-rempart', 31, 'prudent', 'Les plaques et les Défenseurs absorbent les attaques jusqu’au contre-assaut.'),
       etageSauvage('colosses-3', 'Roi des colosses forestiers', 'Souverain des eaux intérieures', 'sous-bois-roi', 32, 'equilibre', 'Le Titanosaure et le Roi renforcent le troupeau au terme du trajet intérieur.'),
+    ],
+  ),
+  tourSauvage(
+    'tour-des-marees',
+    'Le Sanctuaire des Marées',
+    'sablier-conquete/tours/tour-des-marees-portrait.webp',
+    'Au large de la côte orientale, une tour émerge des récifs. Traversez les bancs venimeux, franchissez le sanctuaire de corail et affrontez le Léviathan.',
+    'tour-des-colosses',
+    [
+      etageSauvage('marees-1', 'Vigie des récifs', 'Gardienne du passage marin', 'marees-recifs', 33, 'prudent', 'Carapaces, contre-attaques et méduses empoisonnées défendent les hauts-fonds.'),
+      etageSauvage('marees-2', 'Gardienne du corail', 'Veilleuse du sanctuaire englouti', 'marees-sanctuaire', 34, 'controle', 'Les soins et les carapaces prolongent la défense du sanctuaire.'),
+      etageSauvage('marees-3', 'Léviathan des marées', 'Souverain du large', 'marees-leviathan', 35, 'equilibre', 'Le Kraken perce les défenses et le Léviathan renforce les créatures du large.'),
     ],
   ),
 ]);

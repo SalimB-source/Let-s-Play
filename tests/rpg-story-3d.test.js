@@ -24,6 +24,7 @@ const FEATURES_SAUVAGE = {
   'tour-de-la-sylve': ['arbre-des-anciens', 'racines-enlacees', 'canopée-en-etages', 'paliers-de-la-sylve', 'lanternes-de-seve'],
   'tour-des-predateurs': ['epine-de-basalte', 'crocs-de-cendre', 'bannieres-de-chasse'],
   'tour-des-colosses': ['carapace-du-roi', 'quatre-piliers-du-gue', 'eaux-interieures'],
+  'tour-des-marees': ['sanctuaire-des-marees', 'piliers-des-recifs', 'couronne-de-corail'],
 };
 
 test('les maquettes gardent une orientation fixe sans rotation automatique', () => {
@@ -81,7 +82,7 @@ test('les tours du catalogue ont chacune leur maquette et leur ambiance', () => 
   assert.equal(createStoryTowerModel('tour-inconnue'), null);
 });
 
-test('les trois tours de l’expédition ont des maquettes 3D distinctes après les douze tours de Bab El', () => {
+test('les quatre tours de l’expédition ont des maquettes 3D distinctes après les douze tours de Bab El', () => {
   assert.deepEqual(RPG_CONQUETE_TOURS.slice(RPG_STORY_TOURS.length).map(({ id }) => id), Object.keys(FEATURES_SAUVAGE));
   assert.deepEqual(Object.keys(RPG_CONQUETE_TOWER_THEMES), RPG_CONQUETE_TOURS.map(({ id }) => id));
   const signatures = new Set();
@@ -108,7 +109,7 @@ test('les trois tours de l’expédition ont des maquettes 3D distinctes après 
       signatures.add(`${size.y}:${triangles}`);
     } finally { disposeStoryTowerModel(model); }
   }
-  assert.equal(signatures.size, 3, 'les tours ne sont pas de simples recolorations');
+  assert.equal(signatures.size, 4, 'les tours ne sont pas de simples recolorations');
 });
 
 test('le portail de la Tour des Sables est vraiment ouvert en 3D', () => {

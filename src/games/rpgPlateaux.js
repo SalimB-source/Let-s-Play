@@ -378,6 +378,9 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'sous-bois-troupeau': 'colosses-du-sous-bois',
   'sous-bois-rempart': 'colosses-du-sous-bois',
   'sous-bois-roi': 'colosses-du-sous-bois',
+  'marees-recifs': 'abysses-phosphorescentes',
+  'marees-sanctuaire': 'abysses-phosphorescentes',
+  'marees-leviathan': 'abysses-phosphorescentes',
   // La Tour de la Nécropole : les trois premières cryptes s'ouvrent sur les
   // dalles du Nil, en plein jour ; le tribunal du sommet siège dans la salle du
   // trône du Pharaon, le seuil où se rend la sentence.

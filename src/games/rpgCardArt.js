@@ -74,6 +74,10 @@ const CARD_ART_WEBP_VERSION = 'evolutions-4k-2026-12';
  */
 export const CARD_ART_LARGEUR = 768;
 export const CARD_ART_HAUTEUR = 960;
+/** Les peintures des Marées sont explicitement demandées en 3:4, sans
+ * modifier les formats historiques des autres extensions. */
+export const CARD_ART_MAREES_HAUTEUR = 1024;
+export const CARD_ART_MAREES_REVISION = 'marees-mutantes-3-4-v2';
 
 /**
  * Le set Neige a été peint en plusieurs passes, et sa **passe Souls** (octobre
@@ -589,7 +593,8 @@ export const cardArt = (id) => {
     return `${CARD_ART_BASE_URL}cards/${artId}.webp?v=${CARD_ART_WEBP_VERSION}`;
   }
   const revision = CARD_ART_CACHE_VERSIONS[artId]
-    ?? (carte?.set === RPG_TOUR_OUBLIEE_SET_ID ? SET_TOUR_OUBLIEE_ART_VERSION
+    ?? (carte?.set === RPG_MONDE_SAUVAGE_SET_IDS.marees ? CARD_ART_MAREES_REVISION
+      : carte?.set === RPG_TOUR_OUBLIEE_SET_ID ? SET_TOUR_OUBLIEE_ART_VERSION
       : SETS_MONDE_SAUVAGE.has(carte?.set) && carte.kind !== 'magie'
         ? SET_MONDE_SAUVAGE_ART_VERSION : undefined);
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
@@ -618,7 +623,7 @@ export const cardArtEntite = (entite) => {
 /**
  * Illustration « furie » d'une créature : tant que son état Furie est actif
  * (`entite.furieDeclenchee === true`), on affiche sa peinture alternative
- * entachée de sang et en colère ; dès qu'il retombe, la face normale revient.
+ * transformée (verte et violette pour les mutants des Marées) ; dès qu'il retombe, la face normale revient.
  * Retourne l'URL de l'image `public/cards/<id>-furie.jpg` avec sa révision
  * de cache. Chaque porteur de Furie doit donc livrer ce fichier : le moteur
  * ne le demande que lorsque l'état est actif, mais ne devine pas son absence.
@@ -628,7 +633,8 @@ export const cardArtFurie = (id) => {
   if (CARD_ART_WEBP.has(artId)) {
     return `${CARD_ART_BASE_URL}cards/${artId}.webp?v=${CARD_ART_WEBP_VERSION}`;
   }
-  const revision = CARD_ART_CACHE_VERSIONS[artId];
+  const revision = CARD_ART_CACHE_VERSIONS[artId]
+    ?? (cardById(cardArtId(id))?.set === RPG_MONDE_SAUVAGE_SET_IDS.marees ? 'marees-furie-mutante-v1' : undefined);
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
 };
 

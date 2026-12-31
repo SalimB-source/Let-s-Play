@@ -32,6 +32,7 @@ const EXPLICATIONS = {
   fauchage: () => 'blesse aussi les créatures voisines de sa cible, pour la moitié des dégâts.',
   degradation: () => 'la créature blessée subit -1/-1 au début de chacun de ses deux prochains tours, sans descendre sous 1 PV ni 1 de défense.',
   poison: () => 'la créature blessée perd 1 PV au début de ses deux prochains tours.',
+  regeneration: (n) => `récupère ${n} PV au début de votre tour, sans dépasser ses PV maximums.`,
   natureSauvage: () => 'chaque créature qu’elle tue lui donne définitivement +1/+1, même si son poison l’achève.',
   malediction: (n) => `toutes les créatures adverses perdent ${n} d’attaque.`,
   bouclier: () => 'bloque le premier effet de créature adverse. Les attaques, elles, passent.',

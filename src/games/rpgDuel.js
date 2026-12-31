@@ -3544,7 +3544,8 @@ function synchroniserFurieEntite(duel, entite) {
   appliquerGainsFurie(duel, entite);
   if (duel && pv > 0 && active && !etaitActive) {
     const gains = gainsFurieActifs(duel, entite);
-    const mots = [gains?.overkill ? 'Overkill' : null, gains?.envol ? 'Envol' : null].filter(Boolean);
+    const mots = [gains?.overkill ? 'Overkill' : null, gains?.envol ? 'Envol' : null,
+      gains?.poison ? 'Poison' : null, gains?.degradation ? 'Dégradation' : null].filter(Boolean);
     const perte = perdDefenseur ? ' Elle perd Défenseur.' : '';
     duel.log.push(mots.length
       ? `${entite.name} entre en furie : +${furie}/+0, ${mots.join(' et ')}.${perte}`
@@ -13357,6 +13358,27 @@ function resoudreBrulures(duel, cote) {
   }
 }
 
+/** Régénération : un soin personnel, une fois au début du tour de son camp.
+ * Les afflictions sont résolues avant : aucun sauvetage d'une blessure mortelle.
+ * Même plafond que les autres soins : ni armure réparée, ni PV maximum augmentés.
+ * La Brûlure interdit le soin, le Silence retire la capacité imprimée. */
+function resoudreRegenerations(duel, cote) {
+  for (const entite of duel[cote].creatures) {
+    if (duel.moba?.winner || duel.fin?.gagnant || duel.fin?.nul) break;
+    if (!(entite.pv > 0) || entite.brulure || estSite(entite)) continue;
+    const montant = Math.max(0, Number(ficheCapacitesEntite(entite)?.regeneration) || 0);
+    if (!montant) continue;
+    const avant = entite.pv;
+    const plafond = plafondSoinCreature(entite);
+    if (!(avant < plafond)) continue;
+    entite.pv = Math.min(plafond, avant + montant);
+    entite.def = Math.max(entite.def, entite.pv);
+    journaliserSoin(duel, cote, entite.pv - avant, entite.id);
+    synchroniserFurieEntite(duel, entite);
+    duel.log.push(`Régénération : ${entite.name} récupère ${entite.pv - avant} PV.`);
+  }
+}
+
 /** Le Poison frappe au début des deux prochains tours du propriétaire de la
  *  victime. Il est attaché à l'entité : renvoi, exil et mort l'effacent ; une
  *  nouvelle créature du même nom n'hérite jamais de l'ancienne morsure. La
@@ -13807,6 +13829,7 @@ function terminerTransitionRetours(duel) {
   resoudreDegradations(duel, duel.tour);
   resoudreBrulures(duel, duel.tour); // la braise brûle au début du tour du contrôleur
   if (duel.moba?.winner) return duel;
+  resoudreRegenerations(duel, duel.tour);
   resoudreHeures(duel);             // les compteurs d'Heures du beffroi
   if (duel.moba?.winner || duel.mobaDebutTourEnAttente) return duel;
   return terminerDebutTour(duel);

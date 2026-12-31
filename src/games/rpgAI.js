@@ -332,8 +332,11 @@ export function valeurEntite(entite) {
   if (carte.honneur) valeur += carte.honneur;
   // Butin (le Chien du guet) : chaque touche au sorcier rapporte une carte.
   if (carte.butin) valeur += 0.8;
+  if (carte.regeneration && !entite?.brulure) valeur += 0.8 * carte.regeneration;
   if (carte.degradation) valeur += 1.2;
   if (carte.poison) valeur += 0.8; // morsure lente, seulement si elle touche une créature
+  if (!entite?.silence && carte.furieGains?.poison && !carte.poison) valeur += entite?.furieDeclenchee ? 0.8 : 0.4;
+  if (!entite?.silence && carte.furieGains?.degradation && !carte.degradation) valeur += entite?.furieDeclenchee ? 1.2 : 0.6;
   if (carte.combat) valeur += 2;
   // Une affliction déjà posée grignote la valeur du corps qui la subit ; les
   // mises à mort proches comptent davantage que les ticks encore lointains.

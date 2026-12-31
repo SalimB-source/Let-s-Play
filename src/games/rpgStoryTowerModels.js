@@ -32,6 +32,7 @@ export const RPG_CONQUETE_TOWER_THEMES = Object.freeze({
   'tour-de-la-sylve': Object.freeze({ stone: '#4b7554', dark: '#203526', tile: '#497b5a', ground: '#344b38', accent: '#c8d88b', fill: '#82c087', particles: '#d9f0a0', leaf: '#547d42' }),
   'tour-des-predateurs': Object.freeze({ stone: '#75463b', dark: '#281b20', tile: '#8f3d31', ground: '#3a2728', accent: '#f08c61', fill: '#c96549', particles: '#ff9a66', leaf: '#506344' }),
   'tour-des-colosses': Object.freeze({ stone: '#497575', dark: '#20383c', tile: '#367b7b', ground: '#344744', accent: '#b8ce8e', fill: '#73b7aa', particles: '#b5e7ce', leaf: '#46786c' }),
+  'tour-des-marees': Object.freeze({ stone: '#79a9af', dark: '#203f52', tile: '#308f9b', ground: '#254c60', accent: '#8cf1e5', fill: '#69c9e0', particles: '#b5ffff', leaf: '#417b82' }),
 });
 
 function randomFrom(seed) {
@@ -914,6 +915,27 @@ function buildColosses(k) {
   k.sphere(m.water, 0, 6.38, 0, [.2, .24, .2]);
 }
 
+/** Phare des récifs : trois galeries, piliers immergés et couronne de corail. */
+function buildMarees(k) {
+  const { materials: m } = k;
+  k.feature('sanctuaire-des-marees'); k.feature('piliers-des-recifs'); k.feature('couronne-de-corail');
+  k.cylinder(m.water, 0, .35, 0, 2.15, .14, 1, 48);
+  for (const [bas, rayon, haut] of [[.42, 1.4, 1.5], [1.92, 1.1, 1.5], [3.42, .8, 1.45]]) {
+    k.roundTier(bas, rayon, haut);
+    k.ring(m.accent, 0, bas + haut, 0, rayon + .12, .045);
+  }
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    const x = Math.cos(angle) * 1.72, z = Math.sin(angle) * 1.72;
+    k.cylinder(m.stone, x, 1.03, z, .17, 1.45, .8, 8);
+    k.sphere(m.accent, x, 1.82, z, [.17, .22, .17]);
+    branche(k, [x, 1.1, z], [x * .78, 2.35, z * .78], .09, m.tile);
+  }
+  k.dome(0, 4.95, 0, .96, .85);
+  k.cylinder(m.gold, 0, 6, 0, .08, .6, 1, 8);
+  k.sphere(m.accent, 0, 6.4, 0, [.22, .3, .22]);
+}
+
 const BUILDERS = {
   'tour-des-listes': buildLists,
   'tour-du-souk': buildSouk,
@@ -930,6 +952,7 @@ const BUILDERS = {
   'tour-de-la-sylve': buildSylve,
   'tour-des-predateurs': buildPredateurs,
   'tour-des-colosses': buildColosses,
+  'tour-des-marees': buildMarees,
 };
 
 /** Une maquette autonome. L'identifiant inconnu ne produit pas une autre tour. */

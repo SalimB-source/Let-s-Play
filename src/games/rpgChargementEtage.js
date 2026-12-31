@@ -60,7 +60,7 @@ export const RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES = Object.freeze([
 ]);
 const ETAGES_PANORAMIQUES_RECOMPOSEES = new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES_RECOMPOSEES);
 
-/** Les neuf gardiens sauvages gardent leur portrait vertical sur mobile ;
+/** Les gardiens sauvages gardent leur portrait vertical sur mobile ;
  * chargement et dialogues plein écran utilisent une peinture panoramique
  * originale, recomposée pour chaque étage (révision v2).
  */
@@ -68,6 +68,7 @@ export const RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES = Object.freeze([
   'sylve-1', 'sylve-2', 'sylve-3',
   'predateurs-1', 'predateurs-2', 'predateurs-3',
   'colosses-1', 'colosses-2', 'colosses-3',
+  'marees-1', 'marees-2', 'marees-3',
 ]);
 const ETAGES_SAUVAGES_PANORAMIQUES = new Set(RPG_ETAGES_SAUVAGES_ILLUSTRATIONS_PANORAMIQUES);
 
@@ -101,7 +102,8 @@ export function illustrationChargementEtage(etage) {
 export function illustrationEcranChargementEtage(etage) {
   const illustration = illustrationChargementEtage(etage);
   if (ETAGES_SAUVAGES_PANORAMIQUES.has(etage?.id)) {
-    return `${ETAGE_ART_BASE_URL}sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=monde-sauvage-16-9-v2`;
+    const revision = etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v1' : 'monde-sauvage-16-9-v2';
+    return `${ETAGE_ART_BASE_URL}sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=${revision}`;
   }
   const fichier = typeof illustration === 'string'
     ? illustration.split(/[?#]/, 1)[0].split('/').at(-1)

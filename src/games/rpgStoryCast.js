@@ -83,6 +83,9 @@ const personnages = {
   'canopee-tyran': { nom: 'Tyran de la canopée', fonction: 'Souverain des prédateurs', portrait: null, couleur: '#c96549' },
   'sous-bois-troupeau': { nom: 'Troupeau des roseaux', fonction: 'Gardiens du gué', portrait: null, couleur: '#8dd0c3' },
   'sous-bois-rempart': { nom: 'Rempart des fougères', fonction: 'Veilleurs de la rive intérieure', portrait: null, couleur: '#73b7aa' },
+  'marees-recifs': { nom: 'Vigie des récifs', fonction: 'Gardienne du passage marin', portrait: null, couleur: '#73d8e0' },
+  'marees-sanctuaire': { nom: 'Gardienne du corail', fonction: 'Veilleuse du sanctuaire englouti', portrait: null, couleur: '#8ee0ce' },
+  'marees-leviathan': { nom: 'Léviathan des marées', fonction: 'Souverain du large', portrait: null, couleur: '#62bcd5' },
   'sous-bois-roi': { nom: 'Roi des colosses forestiers', fonction: 'Souverain des eaux intérieures', portrait: null, couleur: '#b8ce8e' },
 };
 export const RPG_STORY_CAST = Object.freeze(Object.fromEntries(
@@ -131,6 +134,9 @@ export const RPG_STORY_OPPONENT_CAST = Object.freeze({
   'colosses-1': 'sous-bois-troupeau',
   'colosses-2': 'sous-bois-rempart',
   'colosses-3': 'sous-bois-roi',
+  'marees-1': 'marees-recifs',
+  'marees-2': 'marees-sanctuaire',
+  'marees-3': 'marees-leviathan',
 });
 
 /**
@@ -206,7 +212,8 @@ export function portraitHistoire(id, baseUrl = '/', cardArt = null) {
   const portrait = portraitHistoireRelative(id);
   if (!portrait) return null;
   if (personnage.carte && cardArt) return cardArt(personnage.carte);
-  const revision = personnage.portrait ? 'recit-listes-2' : 'monde-sauvage-personnages-1';
+  const revision = id?.startsWith('marees-') ? 'marees-mutantes-v1'
+    : personnage.portrait ? 'recit-listes-2' : 'monde-sauvage-personnages-1';
   return `${baseUrl}${portrait}?v=${revision}`;
 }
 
@@ -243,7 +250,7 @@ export function personnageEtage(etageId) {
   return RPG_STORY_OPPONENT_CAST[etageId] ?? null;
 }
 
-/** Peintures dédiées aux neuf gardiens du Monde sauvage.
+/** Peintures dédiées aux douze gardiens du Monde sauvage.
  * Elles restent séparées du cast dialogué de Bab El : les rencontres de
  * l’expédition ont leurs propres portraits, sans inventer de sprite de scène.
  */
@@ -257,6 +264,9 @@ export const RPG_STORY_OPPONENT_PORTRAITS = Object.freeze({
   'sous-bois-troupeau': 'sablier-conquete/personnages/sous-bois-troupeau.jpg',
   'sous-bois-rempart': 'sablier-conquete/personnages/sous-bois-rempart.jpg',
   'sous-bois-roi': 'cards/roi-des-colosses-forestiers.jpg',
+  'marees-recifs': 'cards/nautile-des-hauts-fonds.jpg',
+  'marees-sanctuaire': 'cards/gardienne-du-corail.jpg',
+  'marees-leviathan': 'cards/leviathan-des-marees.jpg',
 });
 
 /** Peinture source, cast dialogué ou gardien de l’expédition. */

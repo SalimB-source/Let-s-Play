@@ -28,14 +28,24 @@ export function rpgCarteEvolution(carte, entite) {
     ...((rpgFormeEvolution(carte, entite)?.activation ?? carte.activation)?.niveauMinimum > niveau ? { activation: null } : {}),
     text: carte.text,
   } : carte;
-  if (!entite?.silence) return entite?.poisonAccorde ? { ...fiche, poison: { ...entite.poisonAccorde } } : fiche;
+  if (!entite?.silence) {
+    // Les afflictions reçues (entite.poison/degradation) ne confèrent jamais
+    // ces capacités : seuls les gains de Furie de la fiche les prêtent.
+    const gains = entite?.furieDeclenchee && entite?.pv > 0 ? fiche.furieGains : null;
+    return gains?.poison || gains?.degradation || entite?.poisonAccorde ? {
+      ...fiche,
+      ...(gains?.poison ? { poison: gains.poison } : {}),
+      ...(gains?.degradation ? { degradation: gains.degradation } : {}),
+      ...(entite?.poisonAccorde ? { poison: { ...entite.poisonAccorde } } : {}),
+    } : fiche;
+  }
   // A Silenced presence keeps its identity and stats, but contributes no
   // printed/evolved abilities. Equipment is handled by the duel engine.
   const annulees = [
     'activation', 'arrivee', 'destruction', 'mortAlliee', 'honneur', 'cargaison', 'tenacite',
     'aura', 'compagnie', 'banniere', 'malediction', 'resonance', 'resonanceDefense',
     'resonanceExclutSource', 'resonanceTribu', 'furie', 'furieGains', 'bonusBlessureReelle', 'croissanceTour',
-    'croissanceSurvieCombat', 'natureSauvage', 'effetEvolution', 'bonusContreType', 'bonusContreElement',
+    'croissanceSurvieCombat', 'regeneration', 'natureSauvage', 'effetEvolution', 'bonusContreType', 'bonusContreElement',
     'critiqueEnInfiltration', 'gelEnInfiltration', 'gelCombatChance', 'primeChasseur', 'traquePirates',
     'declenchePrise', 'finTour', 'porteurMeurt', 'riposteAttaque', 'reactionAttaque',
     'combat', 'abordage', 'abordageDynamique', 'butin', 'caleComble', 'clairvoyance',

@@ -312,7 +312,7 @@ test('l’expédition du Monde sauvage suit les Souverains sans déplacer l’At
   assert.equal(RPG_STORY_TOURS.at(-1).id, 'tour-des-souverains');
   assert.deepEqual(RPG_CONQUETE_TOURS.slice(0, RPG_STORY_TOURS.length), RPG_STORY_TOURS);
   assert.deepEqual(RPG_CONQUETE_TOURS.slice(RPG_STORY_TOURS.length).map(({ id }) => id), [
-    'tour-de-la-sylve', 'tour-des-predateurs', 'tour-des-colosses',
+    'tour-de-la-sylve', 'tour-des-predateurs', 'tour-des-colosses', 'tour-des-marees',
   ]);
 
   let progression = progressionHistoireVide();
