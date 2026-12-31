@@ -79,7 +79,7 @@ test('les douze étages sauvages conservent leur portrait et chargent chacun sa 
 
     const illustration = illustrationEcranChargementEtage(etage);
     assert.equal(illustration,
-      `/sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=${etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v1' : 'monde-sauvage-16-9-v2'}`,
+      `/sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=${etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v2' : 'monde-sauvage-16-9-v2'}`,
       `${etage.id} charge sa nouvelle composition panoramique propre`);
     assert.deepEqual(dimensionsJpeg(fichierPublicDepuisIllustration(illustration)), [1600, 900],
       `${etage.id} est peint et livré sur une vraie toile 16:9`);

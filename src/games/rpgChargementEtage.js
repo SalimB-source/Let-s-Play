@@ -102,7 +102,7 @@ export function illustrationChargementEtage(etage) {
 export function illustrationEcranChargementEtage(etage) {
   const illustration = illustrationChargementEtage(etage);
   if (ETAGES_SAUVAGES_PANORAMIQUES.has(etage?.id)) {
-    const revision = etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v1' : 'monde-sauvage-16-9-v2';
+    const revision = etage.id.startsWith('marees-') ? 'marees-mutantes-16-9-v2' : 'monde-sauvage-16-9-v2';
     return `${ETAGE_ART_BASE_URL}sablier-conquete/tours/chargement-16-9/${etage.id}.jpg?v=${revision}`;
   }
   const fichier = typeof illustration === 'string'
