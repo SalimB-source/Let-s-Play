@@ -47,12 +47,26 @@ RATIO_54 = LARGEUR / HAUTEUR
 
 
 def ids_des_cartes() -> list[str]:
-    """Les ids écrits, lus dans les modules du jeu."""
+    """Les ids écrits, lus dans les modules du jeu.
+
+    Camp de base, niveaux d'évolution (`-niveau-2`, `-niveau-3`), faces de
+    Furie (`-furie`) et paliers des sites (`source-de-bimini-0`…) : tout ce
+    que `cardArtEcrite` peut demander doit avoir son dérivé 5:4.
+    """
     script = r"""
 import { RPG_DUEL_CARDS, cardArtId } from './src/games/rpgCards.js';
 import { ARTS_LARGES_LIVRES } from './src/games/rpg-card-art-large.js';
 const ids = new Set();
-for (const carte of RPG_DUEL_CARDS) ids.add(cardArtId(carte));
+for (const carte of RPG_DUEL_CARDS) {
+  const id = cardArtId(carte);
+  ids.add(id);
+  for (const niveau of carte.evolution?.niveaux ?? []) if (niveau.art) ids.add(niveau.art);
+  for (const art of Object.values(carte.site?.arts ?? {})) ids.add(art);
+  if (carte.furie) {
+    ids.add(`${id}-furie`);
+    for (const niveau of carte.evolution?.niveaux ?? []) if (niveau.art) ids.add(`${niveau.art}-furie`);
+  }
+}
 for (const liste of Object.values(ARTS_LARGES_LIVRES)) for (const id of liste) ids.add(id);
 console.log(JSON.stringify([...ids].sort()));
 """
