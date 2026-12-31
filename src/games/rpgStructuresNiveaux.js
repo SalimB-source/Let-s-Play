@@ -3,36 +3,42 @@
  * Le revenu de base reste à 1 or par tour. Chaque camp commence avec la
  * Structure de son deck au niveau 1, éteinte : elle ne produit rien. Il paie pour
  * la faire monter : chaque niveau gagné augmente l'or par tour (`RPG_STRUCTURE_OR`),
- * et rien d'autre.
+ * puis le niveau maximal débloque son bonus continu de camp (6 pour le joueur,
+ * 10 pour la Structure Nature des gardiens du Monde sauvage).
  *
  * Elle vit dans `camp.structure`, jamais parmi `camp.creatures` : aucune
  * attaque, aucun sort ni aucun effet ne peut l'atteindre. L'état tient dans
  * `duel.structuresEvolutives` (posé par la fabrique : les leçons gardent le
  * revenu par paliers), `structure.niveauStructure` et `camp.structureAmelioree`. */
 import { duelCardById } from './rpgCards.js';
-import { RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, RPG_STRUCTURES, rpgOrParTour } from './rpgStructures.js';
+import { RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, RPG_STRUCTURES } from './rpgStructures.js';
 
-export { RPG_REVENU_FIXE_OR, RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX, rpgOrParTour } from './rpgStructures.js';
+export { RPG_REVENU_FIXE_OR, RPG_STRUCTURE_OR, RPG_STRUCTURE_PRIX } from './rpgStructures.js';
 
 export const RPG_STRUCTURE_NIVEAU_MAX = 6;
+const ficheStructure = carteOuEntite => carteOuEntite?.carteId ? duelCardById(carteOuEntite.carteId) : carteOuEntite;
+export const rpgNiveauMaxStructure = carteOuEntite => ficheStructure(carteOuEntite)?.niveauMaxStructure ?? RPG_STRUCTURE_NIVEAU_MAX;
+export const rpgFaveurStructure = carte => carte?.bonusNiveauMax ?? carte?.bonusNiveau6 ?? null;
+export const rpgPrixNiveauStructure = (carteOuEntite, niveau) => (ficheStructure(carteOuEntite)?.prixStructure ?? RPG_STRUCTURE_PRIX)[niveau] ?? null;
 export const structuresEvolutives = (duel) => Boolean(duel?.structuresEvolutives);
 
 /** Niveau d'une Structure posée ; 0 pour toute autre carte. */
 export function rpgNiveauStructure(entite) {
   if (!duelCardById(entite?.carteId)?.structure) return 0;
-  return Math.max(1, Math.min(RPG_STRUCTURE_NIVEAU_MAX, Math.trunc(Number(entite.niveauStructure) || 1)));
+  return Math.max(1, Math.min(rpgNiveauMaxStructure(entite), Math.trunc(Number(entite.niveauStructure) || 1)));
 }
 
 /** Or produit chaque tour à un niveau donné, en plus du revenu de base. */
-export const rpgOrDuNiveau = (niveau) => RPG_STRUCTURE_OR[niveau] ?? 0;
+export const rpgOrDuNiveau = (niveau, carteOuEntite = null) => (ficheStructure(carteOuEntite)?.orStructure ?? RPG_STRUCTURE_OR)[niveau] ?? 0;
+export const rpgOrParTour = (niveau, carteOuEntite = null) => 1 + rpgOrDuNiveau(niveau, carteOuEntite);
 
 /** Prix de la prochaine amélioration, ou null au niveau maximal. */
 export function rpgPrixAmelioration(entite) {
   const niveau = rpgNiveauStructure(entite);
-  return niveau ? RPG_STRUCTURE_PRIX[niveau + 1] ?? null : null;
+  return niveau && niveau < rpgNiveauMaxStructure(entite) ? rpgPrixNiveauStructure(entite, niveau + 1) : null;
 }
 
-export const estStructure = (id) => Boolean(duelCardById(id)?.structure);
+export const estStructure = (id) => RPG_STRUCTURES.some(carte => carte.id === id);
 
 /** La Structure d'un deck : celle qu'il a choisie, sinon celle de l'élément le
  * plus présent dans ses cartes. */
@@ -54,8 +60,17 @@ export function rpgSeparerStructure(liste = []) {
   return { cardIds: liste.filter((id) => !estStructure(id)), structure: liste.find(estStructure) ?? null };
 }
 
+/** Le bonus reste sur la fiche, pas sur la Structure comme un ancien Site. */
+export function rpgBonusStructure(entite) {
+  return rpgNiveauStructure(entite) === rpgNiveauMaxStructure(entite) && !entite?.silence && entite?.pv > 0
+    ? rpgFaveurStructure(duelCardById(entite.carteId)) : null;
+}
+
 /** La carte telle qu'elle se lit à son niveau : l'or reçu par tour, revenu fixe compris. */
 export function rpgCarteAuNiveau(carte, entite) {
   const niveau = carte?.structure ? rpgNiveauStructure(entite) : 0;
-  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau)} or.` } : carte;
+  const bonus = rpgFaveurStructure(carte)?.texte;
+  const maximum = rpgNiveauMaxStructure(carte);
+  return niveau > 1 ? { ...carte, text: `Au début de votre tour : gagnez ${rpgOrParTour(niveau, carte)} or.`
+    + (bonus ? ` ${niveau === maximum ? 'Bonus continu' : `NIV.${maximum}`} — ${bonus}` : '') } : carte;
 }

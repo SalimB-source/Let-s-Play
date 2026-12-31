@@ -45,7 +45,7 @@ export function rpgProchainRevenuSiteOr(entite) {
   const prochain = (entite.toursProductionOr ?? 0) + 1;
   if (prochain % (config.intervalleOr ?? 1) !== 0) return 0;
   // Seule la Structure d'un deck porte un niveau ; elle produit selon lui.
-  return entite.niveauStructure ? rpgOrDuNiveau(rpgNiveauStructure(entite)) : config.orParTour;
+  return entite.niveauStructure ? rpgOrDuNiveau(rpgNiveauStructure(entite), entite) : config.orParTour;
 }
 
 /** Prime d’Heures déjà programmée pour le prochain tour.

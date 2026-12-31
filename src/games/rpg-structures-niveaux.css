@@ -184,3 +184,9 @@ button.rpg-structure-ligne { cursor: pointer; }
 .rpg-structure-ligne small { color: #ffd98a; font-size: 12px; }
 .rpg-structure-ligne strong { color: #fff3da; }
 .rpg-structure-ligne em { font-style: normal; }
+
+.rpg-structure-niveaux__bonus { margin: 12px 0 0; line-height: 1.5; }
+.rpg-structure-niveaux__bonus > b, .rpg-choix-structure__bonus { display: block; }
+
+.rpg-structure-niveau:is([data-niveau='7'], [data-niveau='8'], [data-niveau='9'], [data-niveau='10']) { border-color: #b9ffda; background: linear-gradient(150deg, #eafff1, #7ed1a2 50%, #246c42); color: #082f1c; }
+.rpg-structure-cadre:is([data-niveau='7'], [data-niveau='8'], [data-niveau='9'], [data-niveau='10']) { box-shadow: 0 0 6px #b9ffda, 0 0 16px #4d8b5880; }

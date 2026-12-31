@@ -4,7 +4,7 @@ import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
-import { RPG_STRUCTURES, rpgSansStructures } from './rpgStructures.js';
+import { RPG_STRUCTURES, RPG_STRUCTURE_NATURE, rpgSansStructures } from './rpgStructures.js';
 import { RPG_DRAGONS_CREATURES, RPG_DRAGONS_MAGIES } from './rpgDragons.js';
 import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
@@ -2092,7 +2092,7 @@ export function heroById(id) {
 
 /** Toute carte jouable du duel : créature ou héros. */
 export function duelCardById(id) {
-  return creatureById(id) ?? heroById(id);
+  return creatureById(id) ?? heroById(id) ?? (id === RPG_STRUCTURE_NATURE.id ? RPG_STRUCTURE_NATURE : undefined);
 }
 
 /*
@@ -3212,6 +3212,7 @@ const CATALOG = new Map(
     // Les extensions réservées à l'IA restent lisibles par `cardById` et par
     // les lookups de type, mais ne sont jamais fusionnées dans `RPG_DUEL_CARDS`.
     ...RPG_TOUR_SAUVAGE_CARTES,
+    RPG_STRUCTURE_NATURE,
     // La Tour Oubliée suit le même modèle historique.
     ...RPG_TOUR_OUBLIEE_CARTES,
     ...RPG_TOUR_OUBLIEE_JETONS,

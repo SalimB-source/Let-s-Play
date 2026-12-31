@@ -78,6 +78,7 @@ const cache = new Map();
 /** `{ cadre, zone }`, prêts pour `background-image` et `mask` ; `zone` vaut
  * `null` tant que le cadre ne brille pas. */
 export function cadreStructure(carte, niveau) {
+  niveau = Math.max(1, Math.min(6, Number(niveau) || 1)); // le cadre diamant coiffe aussi les niveaux IA 7 à 10
   const couleurs = couleursSablier(carte);
   const cle = [...couleurs, niveau].join('|');
   if (!cache.has(cle)) {

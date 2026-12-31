@@ -719,7 +719,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: CIBLE_STRUCTURE,
         eyebrow: 'ÉCONOMIE MAÎTRISÉE',
         title: 'À vous de faire fortune',
-        text: 'Vous savez acheter, renouveler et investir. Vous pouvez choisir votre Structure dans l’éditeur de deck : les cinq rapportent autant d’or.',
+        text: 'Vous savez acheter, renouveler et investir. Vous pouvez choisir votre Structure dans l’éditeur de deck : les cinq rapportent autant d’or, mais chacune accorde un bonus continu différent à vos créatures au niveau 6.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },

@@ -1,3 +1,5 @@
+import { RPG_STRUCTURE_NATURE } from './rpgStructures.js';
+import { RPG_TOUR_SAUVAGE_TOURS } from './rpgToursMondeSauvage.js';
 import { noterMortDuTour, retirerCarteCimetiere } from './rpgMortsDuTour.js';
 import { zonesSortMoba, entiteDansZoneMoba } from './rpgMobaZones.js';
 import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
@@ -12,7 +14,7 @@ import {
   RPG_ETAL_NIVEAU_MAX, RPG_ETAL_NIVEAUX, RPG_ETAL_PRIX_AMELIORATION, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif,
   rpgEtalEpuise, rpgEtalSuivantUtile, rpgNiveauEtal, rpgPlacesLibresEtal, rpgTailleEtal, rpgTirerIndexEtal,
 } from './rpgEtal.js';
-import { rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
+import { rpgBonusStructure, rpgNiveauStructure, rpgOrDuNiveau, rpgPrixAmelioration, rpgStructureDuDeck, structuresEvolutives } from './rpgStructuresNiveaux.js';
 import { regleDuDuel, regleSemaineParId } from './rpgReglesSemaine.js';
 import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
@@ -633,7 +635,7 @@ export const RPG_DEFENSE_BONUS = 2;
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
  */
-export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false, regle = null } = {}) {
+export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = false, joueurStructure = null, sorcierStructure = null, sorcierEtageId = null, joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, sorcierBoss = null, lignes = false, etal = false, regle = null } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
   const identiteSorcier = essaiMana
@@ -722,7 +724,9 @@ export function rpgNouveauDuel({ structuresEvolutives: structuresAuDepart = fals
   if (regleActive.id) duel.log.push(`Règle de la semaine, ${regleActive.nom} : ${regleActive.texte}`);
   if (structuresEvolutives(duel)) {
     for (const [cote, deck, choix, couleurs] of [['joueur', joueurDeck, joueurStructure, joueurCouleurs], ['sorcier', sorcierDeck, sorcierStructure, sorcierCouleurs]]) {
-      duel[cote].structure = creerEntiteCreature(duelCardById(rpgStructureDuDeck(deck, choix, couleurs)), duel);
+      const natureIA = cote === 'sorcier' && !pvp && RPG_TOUR_SAUVAGE_TOURS.some(tour => tour.etages.some(etage => etage.id === sorcierEtageId));
+      const structureId = natureIA ? RPG_STRUCTURE_NATURE.id : rpgStructureDuDeck(deck, choix, couleurs);
+      duel[cote].structure = creerEntiteCreature(duelCardById(structureId), duel);
       Object.assign(duel[cote].structure, { emplacement: null, ready: true, niveauStructure: regleActive.structure ?? 1 });
       // Une Structure n'est jamais une carte du paquet.
       duel[cote].deck = duel[cote].deck.filter((id) => !duelCardById(id)?.structure);
@@ -1131,7 +1135,7 @@ function crediterRevenuDebutTour(duel) {
   const camp = duel[duel.tour];
   // Un gardien de Tour met de côté une part de ce revenu pour son boss (`rpgBossIA.js`).
   if (bossEnReserve(duel, duel.tour)) {
-    camp.epargneBoss = epargneDuTour(duel, duel.tour, montant + rpgOrDuNiveau(rpgNiveauStructure(camp.structure)));
+    camp.epargneBoss = epargneDuTour(duel, duel.tour, montant + rpgOrDuNiveau(rpgNiveauStructure(camp.structure), camp.structure));
   }
   gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
 }
@@ -2519,6 +2523,12 @@ function appliquerLiensArmes(duel) {
 function appliquerAurasSites(duel) {
   const sources = ['joueur', 'sorcier'].flatMap((cote) => duel[cote].creatures
     .filter(rpgSiteEveille).map((entite) => ({ cote, entite, carte: ficheCapacitesEntite(entite) })));
+  // La Structure vit hors du champ : sa faveur couvre toutes les voies, sans
+  // rendre sa réserve attaquable ni modifier la portée des vrais Sites.
+  if (structuresEvolutives(duel)) for (const cote of ['joueur', 'sorcier']) {
+    const bonus = rpgBonusStructure(duel[cote].structure);
+    if (bonus) sources.push({ cote, entite: duel[cote].structure, structure: true, effets: [bonus] });
+  }
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of duel[cote].creatures) {
       if (estSite(entite) || !(entite.pv > 0)) continue;
@@ -2527,8 +2537,9 @@ function appliquerAurasSites(duel) {
       const baseMax = (entite.pvMax ?? entite.def) - ancien.def;
       let atk = 0, def = 0, minimum = 0, gelCombatChance = 0, esquiveChance = 0, coupCritiqueChance = 0;
       for (const source of sources) {
-        if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
-        for (const effet of source.carte?.site?.effets ?? []) {
+        if (source.structure && entite.silence) continue;
+        if (!source.structure && duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
+        for (const effet of source.effets ?? source.carte?.site?.effets ?? []) {
           if (effet.type !== 'buff' || Number(effet.tours) > 0 || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
             || (effet.element && !cardColors(ficheCapacitesEntite(entite)).includes(effet.element))) continue;
           atk += effet.atk ?? 0;
@@ -8017,6 +8028,9 @@ export function rpgAmeliorerStructure(duel, cote) {
   camp.or -= prix;
   camp.structureAmelioree = true;
   structure.niveauStructure = rpgNiveauStructure(structure) + 1;
+  rafraichirAuras(duel); // la faveur du niveau maximal commence dès l’amélioration
+  const bonus = rpgBonusStructure(structure);
+  if (bonus) duel.log.push(`Bonus continu — ${structure.name} : ${bonus.texte}`);
   duel.log.push(`${cote === 'joueur' ? 'Vous améliorez' : 'Le sorcier améliore'} ${structure.name} au niveau ${structure.niveauStructure} pour ${prix} pièces d’or.`);
   return { ok: true, niveau: structure.niveauStructure, prix };
 }
