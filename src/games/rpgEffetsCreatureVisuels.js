@@ -3,6 +3,7 @@
  * restent prioritaires. Les anciennes sauvegardes gardent leur `variante`. */
 const ELEMENTS = Object.freeze({ braise: 'feu', neige: 'tempete', eau: 'vague', sable: 'sable', tenebres: 'ombre' });
 const EFFETS = Object.freeze({
+  poison: 'poison',
   'destruction-site-legendaire': 'ruine', 'destruction-cible': 'ruine', 'destruction-coutmax': 'ruine', 'destruction-totale': 'ruine',
   'destruction-arme': 'bris', 'equiper-cimetiere': 'forge',
   'exil-cimetiere-adverse': 'exil', exil: 'exil', 'exil-temporaire': 'exil',
@@ -18,7 +19,7 @@ const EFFETS = Object.freeze({
   contresort: 'contre', 'redirection-attaque': 'interception',
 });
 export const RPG_SIGNATURES_CREATURE_NOUVELLES = Object.freeze([
-  'feu', 'tempete', 'vague', 'sable', 'ombre', 'egide', 'plume', 'defausse',
+  'feu', 'tempete', 'vague', 'sable', 'ombre', 'poison', 'egide', 'plume', 'defausse',
   'ruine', 'bris', 'exil', 'renfort', 'forge', 'duel', 'entrave', 'drain', 'traque', 'or', 'interception',
 ]);
 
@@ -34,7 +35,7 @@ export function rpgAnimationEffetCreature(carte) {
  * dégâts peut émettre un soin secondaire ; un réanimé peut avoir sa propre
  * capacité différente. Ne jamais changer la signature de ces événements. */
 export function rpgDetailsVisuelsCreature(carte, variante) {
-  const preserves = ['foudre', 'interception', 'or', 'orbe-chaos', 'fleches-glace', 'soin', 'renvoi', 'reanimation', 'bonus-stats', 'malus-stats', 'contre', 'portail-jeton'];
+  const preserves = ['foudre', 'interception', 'or', 'orbe-chaos', 'fleches-glace', 'poison', 'soin', 'renvoi', 'reanimation', 'bonus-stats', 'malus-stats', 'contre', 'portail-jeton'];
   const signature = preserves.includes(variante) ? variante
     : carte?.activation ? rpgAnimationEffetCreature(carte) : variante;
   return { effetVisuel: signature, ...(carte?.element && ELEMENTS[carte.element] ? { elementVisuel: carte.element } : {}) };
