@@ -44,6 +44,16 @@ test('choix de carte Conquête : destinations, images et navigation PC/mobile', 
         assert.equal(await page.$eval('[data-conquete-choix-carte]', el => el.clientWidth < el.scrollWidth), false, `${width} : pas de débordement horizontal`);
         await page.waitForFunction(() => [...document.querySelectorAll('[data-choisir-carte] img')].every(img => img.complete && img.naturalWidth > 0));
         assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Choisissez votre carte');
+        const miniatures = await page.$$eval('[data-choisir-carte] img', images => images.map(img => ({
+          src: new URL(img.src).pathname, dimensions: [img.naturalWidth, img.naturalHeight],
+          ajustement: getComputedStyle(img).objectFit, transition: getComputedStyle(img).transitionDuration,
+        })));
+        assert.deepEqual(miniatures.map(img => img.dimensions), [[960, 600], [960, 600]]);
+        assert.ok(miniatures.every(img => img.src.includes('/sablier-conquete/destinations/')));
+        assert.ok(miniatures.every(img => img.ajustement === 'contain'), 'les dioramas restent entiers, même sur mobile');
+        assert.ok(miniatures.every(img => img.transition === '0s'), 'aucun mouvement en mode réduit');
+        assert.equal(await page.$$eval('[data-choisir-carte="bab-el"] .is-conquis', elements => elements.length), 12);
+        assert.equal(await page.$$eval('[data-choisir-carte="monde-sauvage"] .is-conquis', elements => elements.length), 0);
         for (const id of ['bab-el', 'monde-sauvage']) {
           const selector = `[data-choisir-carte="${id}"]`;
           await page.$eval(`${selector} .rpg-conquete-choix__action`, el => el.scrollIntoView({ block: 'center' }));

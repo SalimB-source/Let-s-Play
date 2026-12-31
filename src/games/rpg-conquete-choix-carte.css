@@ -9,23 +9,40 @@
 .rpg-conquete-choix h2 { outline: none; margin: 8px 0; color: #fff1d7; font: 500 clamp(28px, 4vw, 44px)/1.2 Georgia, serif; }
 .rpg-conquete-choix header > p:last-child, .rpg-conquete-choix__note { color: #bec9c7; font: 400 14px/1.6 system-ui; }
 .rpg-conquete-choix__cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.rpg-conquete-choix .rpg-conquete-choix__carte { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #bca16d66; border-radius: 16px; background: #122025; text-align: left; box-shadow: 0 16px 40px #0005; }
-.rpg-conquete-choix__carte:hover { border-color: #f2d297; background: #1b2c30; }
-.rpg-conquete-choix__carte > img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid #bca16d40; }
+.rpg-conquete-choix .rpg-conquete-choix__carte { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; --destination-accent: #f1c879; border: 1px solid #bca16d66; border-radius: 22px; background: #122025; text-align: left; box-shadow: 0 16px 40px #0005; }
+.rpg-conquete-choix__carte[data-choisir-carte="monde-sauvage"] { --destination-accent: #79e2bf; border-color: #79e2bf50; }
+.rpg-conquete-choix__carte:hover, .rpg-conquete-choix__carte:focus-visible { border-color: var(--destination-accent); background: #1b2c30; }
+.rpg-conquete-choix__visuel { position: relative; display: block; width: 100%; overflow: hidden; background: #050f20; border-bottom: 1px solid #bca16d30; }
+.rpg-conquete-choix__visuel > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; transition: transform 180ms ease-out; }
+.rpg-conquete-choix__numero, .rpg-conquete-choix__statut { position: absolute; top: 16px; padding: 7px 10px; border: 1px solid #ffffff24; border-radius: 8px; background: #07111de8; color: var(--destination-accent); font: 700 10px/1.2 system-ui; letter-spacing: .08em; }
+.rpg-conquete-choix__numero { left: 16px; }
+.rpg-conquete-choix__statut { right: 16px; letter-spacing: .02em; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rpg-conquete-choix__carte:hover .rpg-conquete-choix__visuel > img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-conquete-choix__visuel > img { transition: none; }
+}
 .rpg-conquete-choix__details { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; }
-.rpg-conquete-choix__details small { color: #d6bc85; font: 600 10px/1.5 system-ui; letter-spacing: .1em; }
+.rpg-conquete-choix__details small { color: var(--destination-accent); font: 600 10px/1.5 system-ui; letter-spacing: .1em; }
 .rpg-conquete-choix__details > strong { font: 500 clamp(24px, 3vw, 32px)/1.2 Georgia, serif; color: #fff0d4; }
 .rpg-conquete-choix__description { color: #d0d9d7; font: 400 14px/1.6 system-ui; }
-.rpg-conquete-choix__progression { margin-top: auto; padding-top: 8px; color: #b5d2c5; font: 500 12px/1.5 system-ui; }
-.rpg-conquete-choix__action { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding-top: 14px; border-top: 1px solid #bca16d40; color: #ffe1a8; font: 600 14px/1.4 system-ui; }
+.rpg-conquete-choix__progression { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: auto; padding-top: 8px; color: #b5d2c5; font: 500 12px/1.5 system-ui; }
+.rpg-conquete-choix__jalons { display: flex; gap: 4px; width: 100%; }
+.rpg-conquete-choix__jalons > i { flex: 1; height: 5px; border-radius: 4px; background: #ffffff20; }
+.rpg-conquete-choix__jalons > .is-conquis { background: var(--destination-accent); }
+.rpg-conquete-choix__action { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding-top: 14px; border-top: 1px solid #bca16d40; color: var(--destination-accent); font: 600 14px/1.4 system-ui; }
 .rpg-conquete-choix__note { margin: 22px auto 0; max-width: 650px; text-align: center; }
 @media (max-width: 600px) {
   .rpg-conquete-choix { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   .rpg-conquete-choix__cartes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .rpg-conquete-choix .rpg-conquete-choix__carte { display: grid; grid-template-columns: 86px minmax(0, 1fr); }
-  .rpg-conquete-choix__carte > img { height: 100%; min-height: 150px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid #bca16d40; }
+  .rpg-conquete-choix .rpg-conquete-choix__carte { display: grid; grid-template-columns: 112px minmax(0, 1fr); }
+  .rpg-conquete-choix__visuel { display: flex; align-items: center; min-height: 166px; border-bottom: 0; border-right: 1px solid #bca16d30; }
+  .rpg-conquete-choix__visuel > img { flex: none; width: 100%; height: auto; }
+  .rpg-conquete-choix__numero { top: 10px; left: 8px; padding: 5px 7px; font-size: 8px; }
+  .rpg-conquete-choix__statut { top: auto; bottom: 10px; left: 8px; right: auto; padding: 5px 7px; font-size: 9px; }
   .rpg-conquete-choix__details { padding: 14px; gap: 8px; }
-  .rpg-conquete-choix__details > strong { font-size: 22px; }
+  .rpg-conquete-choix__details > strong { font-size: 21px; }
   .rpg-conquete-choix__description { display: none; }
   .rpg-conquete-choix__progression { padding-top: 0; font-size: 11px; }
   .rpg-conquete-choix__action { padding-top: 10px; font-size: 12px; }

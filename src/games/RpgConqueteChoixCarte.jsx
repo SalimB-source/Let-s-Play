@@ -1,5 +1,4 @@
 import { useId, useLayoutEffect, useRef } from 'react';
-import { RPG_CARTE_MONDE_SAUVAGE_FICHIER, RPG_CARTE_MONDE_SAUVAGE_REVISION } from './rpgConqueteCarteMondeSauvage.js';
 import './rpg-conquete-choix-carte.css';
 
 /** Un choix de destination à chaque nouvelle visite, sans modifier la sauvegarde. */
@@ -14,11 +13,11 @@ export default function RpgConqueteChoixCarte({ bilanBabEl, bilanMondeSauvage, o
   const cartes = [
     { id: 'bab-el', nom: 'Bab El', chapitre: 'LA PREMIÈRE CONQUÊTE',
       description: 'Retrouvez les douze tours, leurs gardiens et les routes de Veyra.',
-      image: 'sablier-conquete/carte-bab-el.webp?v=carte-bab-el-4k', bilan: bilanBabEl,
+      image: 'bab-el', numero: '01', bilan: bilanBabEl,
       action: 'Revenir à Bab El' },
     { id: 'monde-sauvage', nom: 'Le Monde sauvage', chapitre: 'L’EXPÉDITION DÉBLOQUÉE',
       description: 'Explorez la Sylve, affrontez les Prédateurs et les Colosses, puis rejoignez le Sanctuaire des Marées.',
-      image: `${RPG_CARTE_MONDE_SAUVAGE_FICHIER}?v=${RPG_CARTE_MONDE_SAUVAGE_REVISION}`, bilan: bilanMondeSauvage,
+      image: 'monde-sauvage', numero: '02', bilan: bilanMondeSauvage,
       action: 'Explorer le Monde sauvage' },
   ];
   return <section className="rpg-conquete-choix" role="dialog" aria-modal="true" aria-labelledby={titreId}
@@ -41,13 +40,22 @@ export default function RpgConqueteChoixCarte({ bilanBabEl, bilanMondeSauvage, o
         <p>Bab El est conquise. Poursuivez l’expédition ou retrouvez vos premières tours.</p>
       </header>
       <div className="rpg-conquete-choix__cartes">
-        {cartes.map(({ id, nom, chapitre, description, image, bilan, action }) => <button type="button" key={id}
+        {cartes.map(({ id, nom, chapitre, description, image, numero, bilan, action }) => <button type="button" key={id}
           className="rpg-conquete-choix__carte" data-choisir-carte={id} onClick={() => onChoisir(id)}>
-          <img src={`${import.meta.env.BASE_URL}${image}`} alt="" draggable="false" />
+          <span className="rpg-conquete-choix__visuel">
+            <img src={`${import.meta.env.BASE_URL}sablier-conquete/destinations/${image}.webp?v=dioramas-v1`}
+              width="960" height="600" alt="" draggable="false" decoding="async" />
+            <span className="rpg-conquete-choix__numero">MONDE {numero}</span>
+            <span className="rpg-conquete-choix__statut">{bilan.terminees === bilan.tours.length ? 'Conquis' : bilan.etages > 0 ? 'En cours' : 'À explorer'}</span>
+          </span>
           <span className="rpg-conquete-choix__details">
             <small>{chapitre}</small><strong>{nom}</strong>
             <span className="rpg-conquete-choix__description">{description}</span>
-            <span className="rpg-conquete-choix__progression">{bilan.terminees} / {bilan.tours.length} tours conquises · {bilan.etages} / {bilan.totalEtages} étages</span>
+            <span className="rpg-conquete-choix__progression">
+              <span>{bilan.terminees} / {bilan.tours.length} tours conquises · {bilan.etages} / {bilan.totalEtages} étages</span>
+              <span className="rpg-conquete-choix__jalons" aria-hidden="true">{bilan.tours.map(({ tour, terminee }) =>
+                <i key={tour.id} className={terminee ? 'is-conquis' : undefined} />)}</span>
+            </span>
             <span className="rpg-conquete-choix__action">{action}<span aria-hidden="true"> →</span></span>
           </span>
         </button>)}
