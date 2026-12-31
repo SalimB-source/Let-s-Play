@@ -3802,6 +3802,7 @@ const FX_ACTIVATION_ELEMENT = Object.freeze({
   braise: 'feu', neige: 'tempete', eau: 'vague', sable: 'sable', tenebres: 'ombre',
 });
 const FX_ACTIVATION_EFFET = Object.freeze({
+  poison: 'poison',
   'bouclier-tour': 'egide',
   'renvoi-main': 'renvoi',
   'soin-tout': 'soin',
@@ -3862,12 +3863,10 @@ function activationFoudre(carte) {
     || activation?.sortAssocie === 'tempete-de-foudre-et-de-givre';
 }
 
-/** La capacité frappe le sol : la foudre part du lanceur vers ses cibles.
- * Le Coup de l’horloge du Titan des Heures suit le même patron en braise :
- * la déflagration part du Titan et couvre les créatures qu’il atteint.
- * Le Venin du seuil de l’Uræus suit le même patron en ténèbres, et les deux
- * effondrements de sable (Rempart, Dune marchante) en sable. */
-const activationTonnerre = (carte) => carte?.id === 'ours-du-tonnerre' || carte?.id === 'titan-des-heures' || carte?.id === 'ureus-du-seuil'
+/** Déflagration de zone réservée aux capacités dont l’animation est réellement
+ * un tonnerre : l’Ours, le Titan (en braise) et les effondrements de sable.
+ * Le Venin de l’Uræus part en projectiles de poison, pas en éclairs. */
+const activationTonnerre = (carte) => carte?.id === 'ours-du-tonnerre' || carte?.id === 'titan-des-heures'
   || carte?.id === 'rempart-des-sables-eternels' || carte?.id === 'dune-marchante';
 
 function varianteFxActivation(carte, effet) {

@@ -78,10 +78,11 @@ test('catalogue : chaque capacité a une famille, les signatures précédentes r
   assert.ok(capacites.length > 30);
   for (const carte of capacites) {
     assert.ok(rpgAnimationEffetCreature(carte), carte.id);
-    for (const signature of ['soin', 'reanimation', 'renvoi', 'bonus-stats', 'malus-stats', 'contre', 'orbe-chaos', 'fleches-glace', 'foudre', 'portail-jeton']) {
+    for (const signature of ['soin', 'reanimation', 'renvoi', 'bonus-stats', 'malus-stats', 'contre', 'orbe-chaos', 'fleches-glace', 'foudre', 'poison', 'portail-jeton']) {
       assert.equal(rpgDetailsVisuelsCreature(carte, signature).effetVisuel, signature, `${carte.id}: ${signature}`);
     }
   }
+  assert.equal(rpgAnimationEffetCreature(cardById('ureus-du-seuil')), 'poison');
   assert.equal(rpgAnimationEffetCreature(cardById('le-chasseur-d-ocracoke')), 'traque');
   assert.equal(rpgAnimationEffetCreature(cardById('celle-qui-pese')), 'drain');
   assert.equal(rpgAnimationEffetCreature(cardById('gardien-de-la-porte-ardente')), 'bris');
@@ -122,9 +123,14 @@ test('rendu partagé : gestes distincts, coordonnées figées, décoratif et mou
       if (!moba) rendus.add(html);
     }
     assert.equal(rendus.size, RPG_SIGNATURES_CREATURE_NOUVELLES.length);
+    const poison = renderToStaticMarkup(React.createElement(Projectile, { tir: { variante: 'poison', effetVisuel: 'poison', elementVisuel: 'tenebres', x: 0, y: 0, dx: 100, dy: 0 } }));
+    assert.match(poison, /rpg-effet-creature--poison/);
+    assert.doesNotMatch(poison, /rpg-effet-creature--element-tenebres/);
+    assert.match(poison, /rpg-effet-creature__sceau/);
     const html = renderToStaticMarkup(React.createElement(Projectile, { tir: { variante: 'contre', effetVisuel: 'contre', elementVisuel: 'braise', x: 0, y: 0, dx: 0, dy: 0 } }));
     assert.match(html, /rpg-signature-activation--element-braise/);
     const css = readFileSync('src/games/rpg-effet-creature.css', 'utf8');
+    assert.match(css, /\.rpg-effet-creature--poison\s*\{[^}]*--effet-vif:\s*#9bd547/su, 'le poison garde sa palette toxique verte');
     assert.match(css, /pointer-events: none/);
     assert.match(css, /prefers-reduced-motion: reduce/);
     assert.match(css, /\.is-reduced/);

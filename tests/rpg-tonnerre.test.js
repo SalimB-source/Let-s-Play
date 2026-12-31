@@ -69,17 +69,19 @@ test('le Coup de l’horloge du Titan des Heures est une déflagration braise pa
   assert.equal(effet.frappes[0].braise, true, 'palette ardente du boss braise');
 });
 
-test('le Venin du seuil de l’Uræus est une déflagration ténèbres partie de l’Uræus', () => {
+test('le Venin du seuil de l’Uræus envoie du poison, sans animation électrique', () => {
   const d = scene(); d.tour = 'sorcier';
   const ureus = poser(d, 'sorcier', 'ureus-du-seuil', 0);
   const cible = poser(d, 'joueur', 'chien-du-guet', 0), voisine = poser(d, 'joueur', 'orc-des-cendres', 1);
   assert.equal(rpgActiverCapacite(d, 'sorcier', ureus.id, null).ok, true);
-  const [tonnerre] = eclairs(d);
-  assert.equal(tonnerre.epicentre, ureus.id);
-  assert.deepEqual(new Set(tonnerre.cibles), new Set([cible.id, voisine.id]));
-  const [effet] = tonnerresVisuels(d.combatAnimations, (id) => ({ entityId: id, left: 0, top: 0, width: 20, height: 30 }), []);
-  assert.equal(effet.frappes[0].tenebres, true, 'palette violette des ténèbres');
-  assert.equal(effet.frappes[0].braise, undefined);
+  assert.equal(eclairs(d).length, 0, 'le poison ne déclenche plus le calque de foudre');
+  const projectiles = d.combatAnimations.filter((animation) => animation.type === 'projectile-combat');
+  assert.equal(projectiles.length, 2, 'un projectile toxique par cible');
+  assert.ok(projectiles.every((animation) => animation.source.entiteId === ureus.id));
+  assert.ok(projectiles.every((animation) => animation.variante === 'poison' && animation.effetVisuel === 'poison'));
+  assert.deepEqual(new Set(projectiles.map((animation) => animation.cible.entiteId)), new Set([cible.id, voisine.id]));
+  assert.equal(cible.poison?.toursRestants, 2);
+  assert.equal(voisine.poison?.toursRestants, 2);
 });
 
 test('la Rupture du Rempart des sables éternels est une déflagration sable partie du Rempart', () => {

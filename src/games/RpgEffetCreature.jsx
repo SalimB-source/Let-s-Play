@@ -1,6 +1,7 @@
 import './rpg-effet-creature.css';
 
 const GLYPHES = Object.freeze({
+  poison: 'M32 5C26 15 17 24 17 37a15 15 0 0 0 30 0C47 24 38 15 32 5ZM24 37a8 8 0 0 0 8 8M49 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8',
   egide: 'M32 6 53 14V31C53 45 40 55 32 60 24 55 11 45 11 31V14ZM32 18V46M20 30H44',
   interception: 'M32 7 50 15V32C50 44 40 53 32 58 24 53 14 44 14 32V15ZM5 22C3 9 23 3 29 11M5 22 2 13M5 22 14 18',
   plume: 'M8 17 31 22 56 17V49L32 54 8 49ZM32 22V54M15 28 25 30M39 29 49 27M15 37 25 39M39 38 49 36',
@@ -23,7 +24,7 @@ const GLYPHES = Object.freeze({
 export default function RpgEffetCreature({ tir, moba = false }) {
   const type = tir.effetVisuel ?? tir.variante;
   const surPlace = Math.abs(tir.dx) + Math.abs(tir.dy) < 1;
-  const element = ['braise', 'eau', 'neige', 'sable', 'tenebres'].includes(tir.elementVisuel) ? tir.elementVisuel : null;
+  const element = type !== 'poison' && ['braise', 'eau', 'neige', 'sable', 'tenebres'].includes(tir.elementVisuel) ? tir.elementVisuel : null;
   return <span className={`rpg-effet-creature rpg-effet-creature--${type}${element ? ` rpg-effet-creature--element-${element}` : ''}${surPlace ? ' is-sur-place' : ''}`}
     data-effet-creature={type} data-moba-projectile={moba ? type : undefined} aria-hidden="true"
     style={{ left: tir.x, top: tir.y, '--effet-dx': `${tir.dx}px`, '--effet-dy': `${tir.dy}px`, '--effet-angle': `${tir.angle ?? 0}deg` }}>

@@ -9,6 +9,7 @@
 .rpg-effet-creature--tempete, .rpg-effet-creature--element-neige { --effet-vif: #51c3ff; --effet-clair: #e8ffff; --effet-sombre: #15508d; }
 .rpg-effet-creature--vague, .rpg-effet-creature--element-eau { --effet-vif: #23cfda; --effet-clair: #d0fffa; --effet-sombre: #0a547c; }
 .rpg-effet-creature--ombre, .rpg-effet-creature--element-tenebres { --effet-vif: #a96be3; --effet-clair: #f1d6ff; --effet-sombre: #33164e; }
+.rpg-effet-creature--poison { --effet-vif: #9bd547; --effet-clair: #edffbd; --effet-sombre: #24420f; }
 .rpg-effet-creature--drain, .rpg-effet-creature--entrave { --effet-vif: #bb5de6; --effet-clair: #f8d2ff; --effet-sombre: #361247; }
 .rpg-effet-creature--or, .rpg-effet-creature--forge { --effet-vif: #ffc547; --effet-clair: #fff4be; --effet-sombre: #996219; }
 .rpg-effet-creature--interception { --effet-vif: #739cff; --effet-clair: #e3edff; --effet-sombre: #293d82; }
@@ -21,6 +22,10 @@
 .rpg-effet-creature--vague .rpg-effet-creature__noyau { border-radius: 70% 20% 60% 40%; border: 2px solid #b4fffd; transform: rotate(var(--effet-angle)); }
 .rpg-effet-creature--sable .rpg-effet-creature__trainee { filter: none; height: 20px; background: radial-gradient(circle,#ffdfa4 1px,transparent 2px) 0 0 / 9px 7px; }
 .rpg-effet-creature--ombre .rpg-effet-creature__noyau { background: #251232; border: 3px solid #b978df; border-left-color: transparent; box-shadow: 0 0 18px #66329f; }
+.rpg-effet-creature--poison .rpg-effet-creature__noyau { left: -9px; top: -14px; width: 18px; height: 22px; border-radius: 50% 50% 48% 8%; transform: rotate(45deg); box-shadow: 0 0 14px rgba(155, 213, 71, .85); }
+.rpg-effet-creature--poison .rpg-effet-creature__trainee { left: -55px; top: -13px; width: 55px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, rgba(185, 255, 95, .55), rgba(93, 161, 38, .35) 48%, transparent 74%); filter: blur(4px); }
+.rpg-effet-creature--poison .rpg-effet-creature__onde { border-radius: 45% 55% 38% 62% / 54% 42% 58% 46%; border-style: dashed; }
+.rpg-effet-creature--poison .rpg-effet-creature__fragment { width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--effet-clair), var(--effet-vif) 60%, var(--effet-sombre)); }
 .rpg-effet-creature--drain .rpg-effet-creature__vol { animation-name: rpg-creature-drain; }
 .rpg-effet-creature__destination { position: absolute; left: var(--effet-dx); top: var(--effet-dy); }
 .rpg-effet-creature__halo { position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle,var(--effet-vif),transparent 65%); animation: rpg-creature-halo calc(.72s * var(--rpg-anim-scale, 1)) ease-out both; }
