@@ -56,9 +56,11 @@
   .rpg-face-moderne__reflet::before { animation: none; }
 }
 /* L'illustration se cale dans la chambre haute, centrée sur son sujet : elle y
-   mesure 88 × 66 cqw, et `--cadrage` (rpg-cadrage-illustrations.css) la remonte.
-   Les copies de l'hologramme d'Infiltration suivent le même cadrage, sinon
-   elles dédoublent le personnage. */
+   mesure 88 × ~70 cqw, un 5:4. Les dérivés écrits (`/cards/faces-5-4/`) sont
+   déjà à ce format : ils remplissent la chambre sans cadrage. Les peintures
+   portrait 4:5 (sites, armes, cartes de table) gardent `--cadrage`
+   (rpg-cadrage-illustrations.css), qui les remonte. Les copies de l'hologramme
+   d'Infiltration suivent le même traitement, sinon elles se dédoublent. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > img:not(#carte-moderne) {
   box-sizing: border-box;
@@ -66,7 +68,11 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 4) * -1.1cqw);
 }
-/* Le dérivé 4:3 est déjà recadré au format de la chambre : ne jamais appliquer
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-art-ecrit):not(#carte-moderne),
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-art-ecrit {
+  object-position: center;
+}
+/* Le dérivé 5:4 est déjà recadré au format de la chambre : ne jamais appliquer
    le cadrage vertical des peintures portrait. Les cartes de table et leurs
    hologrammes gardent leurs propres peintures et leur cadrage. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut'][data-face='complete']) > .rpg-art-ecrit,
@@ -79,13 +85,17 @@
 
 /* ── La carte écrite, en 3:4 ──────────────────────────────────────────────
    Aperçus, boosters, Souk, catalogue et deck : la face donne sa forme à la carte.
-   La fenêtre d'illustration est en 4:3 : elle conserve davantage le personnage
+   La fenêtre d'illustration est en 5:4 : elle conserve davantage le personnage
    et le décor que la fenêtre 16:9, sans modifier la forme globale de la carte. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) { aspect-ratio: 3 / 4; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, img):not(#carte-moderne),
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > img:not(#carte-moderne) {
   padding-bottom: 58.5%;
   object-position: 50% calc(var(--cadrage, 4) * -1.1cqw);
+}
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-card__glitch :is(.rpg-card__glitch-rgb, .rpg-art-ecrit):not(#carte-moderne),
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='haut']) > .rpg-art-ecrit {
+  object-position: center;
 }
 .rpg-face-moderne[data-format='haut'] .rpg-face-moderne__nom { top: 52.6%; height: 9.4%; }
 .rpg-face-moderne[data-format='haut'] .rpg-face-moderne__texte { top: 65.2%; height: 26.5%; }

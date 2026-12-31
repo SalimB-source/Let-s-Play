@@ -18,7 +18,7 @@ const EXTERIEUR = {
   droit: 'M36 8H464Q492 8 492 36V589Q492 617 464 617H36Q8 617 8 589V36Q8 8 36 8Z',
   ecu: 'M36 8H464Q492 8 492 36V540L250 617 8 540V36Q8 8 36 8Z',
 };
-// Fenêtre 4:3 partagée par les deux dessins écrits : 428 × 321 unités.
+// Fenêtre de la chambre haute, partagée par les deux dessins écrits : 428 × 321 unités.
 const CHAMBRE_HAUTE = 'M36 34H464V235C464 293 426 320 338 339H162C74 320 36 293 36 235Z';
 const CHAMBRE_BASSE = {
   droit: 'M162 356H338C426 376 464 400 464 446V591H36V446C36 400 74 376 162 356Z',
