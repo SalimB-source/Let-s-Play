@@ -3313,8 +3313,8 @@ export function TableCard({
   const activationArmeDescriptionRecharge = activationArmeEpuisee
     ? `Effet de l’arme en recharge : ${rpgTexteRechargeActivation(activationArmeRechargeToursRestants)}`
     : null;
-  const afficherBadgeActivationArme = Boolean(activationArme && activationArme.niveauMinimum <= (armeCarte.niveauEvolution ?? 1));
-  const afficherBadgeActivationCreature = Boolean(activation && activation.niveauMinimum <= (carte.niveauEvolution ?? 1));
+  const afficherBadgeActivationArme = Boolean(activationArme && (activationArme.niveauMinimum ?? 1) <= (armeCarte.niveauEvolution ?? 1));
+  const afficherBadgeActivationCreature = Boolean(activation && (activation.niveauMinimum ?? 1) <= (carte.niveauEvolution ?? 1));
   const afficherBadgeCreature = afficherBadgeActivationCreature || Boolean(rpgEffetPassifMontre(carte, entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!entite.attaquee && !entite.defensePreparee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
@@ -4223,10 +4223,10 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
         effetsInactifs={effetsInactifsActifs}
       />
       {estCreature && carte.activation && (
-        <RpgBadgeActivation carte={carte} entite={entite} rechargeToursRestants={toursRechargeApercu} className={armeActivationApercue && carte.activation.niveauMinimum <= (carte.niveauEvolution ?? 1) ? 'rpg-card__effet-badge--duo-principal' : ''} decoratif indisponible={activationApercuEnAttente || activationApercuEpuisee} />
+        <RpgBadgeActivation carte={carte} entite={entite} rechargeToursRestants={toursRechargeApercu} className={armeActivationApercue && (carte.activation.niveauMinimum ?? 1) <= (carte.niveauEvolution ?? 1) ? 'rpg-card__effet-badge--duo-principal' : ''} decoratif indisponible={activationApercuEnAttente || activationApercuEpuisee} />
       )}
       {estCreature && armeActivationApercue && (
-        <RpgBadgeActivation carte={armeActivationApercue} rechargeToursRestants={rechargeArmeApercue} className={carte.activation && carte.activation.niveauMinimum <= (carte.niveauEvolution ?? 1) ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={armeApercueEnRecharge} />
+        <RpgBadgeActivation carte={armeActivationApercue} rechargeToursRestants={rechargeArmeApercue} className={carte.activation && (carte.activation.niveauMinimum ?? 1) <= (carte.niveauEvolution ?? 1) ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={armeApercueEnRecharge} />
       )}
       {estCreature && (
         <footer className="rpg-card__foot" aria-label={`Attaque ${attaqueAffichee}, défense ${defenseAffichee}`}>
@@ -4620,7 +4620,6 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
       {magieFamille(carte) && <SortSceau carte={carte} className="rpg-mulligan__sceau" />}
       {afficherIcones && <IconesCarte carte={carte} className="rpg-card-icones--colonne rpg-card-icones--main" />}
 
-      {estCreature && carte.activation && <RpgBadgeActivation carte={carte} decoratif />}
       {estCreature && (
         <footer className="rpg-card__foot rpg-mulligan__stats" aria-hidden="true">
           <span className="rpg-card__stat--atk"><CardStatIcon type="attack" attaqueCiblee={carte.coupRapide} distance={carte.distance} /><span className="rpg-stat-value">{carte.atk}</span></span>
