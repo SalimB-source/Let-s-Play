@@ -946,6 +946,11 @@ test('l’Erg du Sahara joue « Clash of Sands »', () => {
   assert.match(RPG_PLATEAU_MUSIC_FILES['erg-du-sahara'], /audio\/clash-of-sands\.mp3$/);
 });
 
+test('la Sylve, première tour du Monde sauvage, joue « Breath of the Predator »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['sylve-des-anciens'], /audio\/breath-of-the-predator\.mp3$/);
+  assert.ok(existsSync(new URL('../public/audio/breath-of-the-predator.mp3', import.meta.url)));
+});
+
 test('les Abysses phosphorescentes jouent « Coral Sanctuary »', () => {
   assert.match(RPG_PLATEAU_MUSIC_FILES['abysses-phosphorescentes'], /audio\/coral-sanctuary\.mp3$/);
 });

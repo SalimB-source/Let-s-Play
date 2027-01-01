@@ -423,6 +423,7 @@ export const RPG_NIVEAUX_MUSIQUES = Object.freeze({
   'Le Sceau de Sang (Instrumental) (1).mp3': -16.0,
   'Cathedral_of_Ash.mp3': -12.2,
   'Nocturne_of_the_Last_Hand.mp3': -15.0,
+  'breath-of-the-predator.mp3': -13.0,
 });
 
 /** Une piste ajoutée sans mesure est supposée au niveau courant des autres. */
