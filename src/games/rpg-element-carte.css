@@ -59,6 +59,8 @@
 .rpg-card__element-gemme--neige { --gemme-clair: #f4fcff; --gemme-sombre: #6aa7cb; --gemme-filet: #2c5f80; --gemme-embleme: #0b2a3d; --gemme-ombre: rgb(240 251 255 / .8); }
 .rpg-card__element-gemme--tenebres { --gemme-clair: #a98bea; --gemme-sombre: #2a184d; --gemme-filet: #170c2e; }
 
+.rpg-card__element-gemme--nature { --gemme-clair: #b6e69b; --gemme-sombre: #32683f; --gemme-filet: #193d25; }
+
 /* Une arme équipée pose son médaillon sur ce coin : la gemme se range à sa gauche. */
 :is(body, #carte-moderne) .rpg-card.has-arme:has(> .rpg-face-moderne) > .rpg-card__element { right: 30cqw; }
 /* Le sceau du Silence occupait le coin : il descend sous la gemme. */
