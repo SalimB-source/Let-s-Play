@@ -190,3 +190,48 @@ button.rpg-structure-ligne { cursor: pointer; }
 
 .rpg-structure-niveau:is([data-niveau='7'], [data-niveau='8'], [data-niveau='9'], [data-niveau='10']) { border-color: #b9ffda; background: linear-gradient(150deg, #eafff1, #7ed1a2 50%, #246c42); color: #082f1c; }
 .rpg-structure-cadre:is([data-niveau='7'], [data-niveau='8'], [data-niveau='9'], [data-niveau='10']) { box-shadow: 0 0 6px #b9ffda, 0 0 16px #4d8b5880; }
+
+/* Le bouton d'évolution payante d'une créature : même style d'achat que
+   « Améliorer » de la Structure, avec un liseré doré propre à l'évolution. */
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--evoluer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px 6px;
+  width: auto;
+  height: 48px;
+  padding: 0 5px 0 8px;
+  border: 1.5px solid #f0d48a;
+  border-radius: 10px;
+  background: linear-gradient(#7a5a1e, #3a2a0c);
+  box-shadow: 0 0 0 1px #1a1204, 0 4px 12px #000c, 0 0 12px #f0d48a66, inset 0 1px #ffffff40;
+  color: #fff6dc;
+  font: 900 17px/1 system-ui, sans-serif;
+  text-align: left;
+  white-space: nowrap;
+}
+.rpg-battle .rpg-card__effet-btn--evoluer small { display: block; grid-area: 2 / 1; color: #ffe9b0; font: 700 11px/1 system-ui, sans-serif; }
+.rpg-battle .rpg-card__effet-btn--evoluer b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  grid-area: 1 / 2 / 3 / 3;
+  height: 34px;
+  padding: 0 6px 0 5px;
+  border-radius: 7px;
+  background: linear-gradient(#f3dca4, #cfa45a);
+  box-shadow: inset 0 1px #fff8, 0 1px 3px #000a;
+  color: #2b1705;
+  font-size: 17px;
+}
+.rpg-battle .rpg-card__effet-btn--evoluer img { width: 16px; height: 16px; }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--evoluer:active:not(:disabled) { filter: brightness(1.2); transform: scale(.96); }
+.rpg-battle[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn--evoluer:disabled { border-color: #7d7667; background: linear-gradient(#4a453d, #211d18); box-shadow: 0 0 0 1px #000, 0 4px 12px #000c; opacity: 1; filter: none; }
+.rpg-battle .rpg-card__effet-btn--evoluer:disabled b { filter: grayscale(.8) brightness(.8); }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--evoluer { height: 60px; gap: 4px 10px; padding: 0 7px 0 12px; border-radius: 12px; font-size: 21px; cursor: pointer; }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--evoluer:hover:not(:disabled) { filter: brightness(1.15); }
+.rpg-battle:not(.rpg-battle--touch)[class][data-scene] .card-table[class] > .rpg-card__effet-menu[class][class] > .rpg-card__effet-btn.rpg-card__effet-btn--evoluer:disabled { cursor: not-allowed; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--evoluer small { font-size: 13px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--evoluer b { height: 44px; padding: 0 9px 0 7px; border-radius: 8px; font-size: 21px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-card__effet-btn--evoluer img { width: 20px; height: 20px; }

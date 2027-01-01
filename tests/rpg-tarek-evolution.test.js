@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -29,9 +29,15 @@ function finir(d) {
  const s=d.tour;const r=rpgMobaTerminerTour(d,s); assert.ok(r.ok,JSON.stringify(r));
  const p=rpgMobaPasserFinDeTour(d,autre(s));assert.ok(p.ok,JSON.stringify(p));
 }
+function evoluer(d,side) {
+ d.tour=side; d.phase='principale';
+ if((d[side].or??0)<10) d[side].or=10;
+ for(const e of [...d[side].creatures]) rpgEvoluerCreature(d,side,e.id);
+}
 function cycle(d,side) {
  d.tour=side;d.phase='principale'; for(const s of ['joueur','sorcier']) d[s].main=[];
  finir(d);finir(d);assert.equal(d.tour,side);
+ evoluer(d,side);
 }
 
 test('Tarek : trois formes et trois illustrations distinctes, une seule carte de collection', () => {

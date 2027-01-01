@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_DUEL_CARDS, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgEvoluerCreatures, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
 import { rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
@@ -151,7 +151,7 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
 test('Défendre : le renfort expire, l’évolution reste', () => {
  const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true; c.malInvocation=false;
  const def=c.def; assert.ok(rpgDefendre(d,'joueur',c.id).ok); assert.equal(c.def,def+2);
- cycle(d); assert.equal(c.def,def+1, 'défense temporaire expirée, évolution N2 conservée');
+ cycle(d); d.joueur.or=Math.max(d.joueur.or,1); rpgEvoluerCreatures(d,'joueur'); assert.equal(c.def,def+1, 'défense temporaire expirée, évolution N2 conservée');
 });
 
 test('les commandes de la créature et de son arme sont interdites après une attaque', () => {

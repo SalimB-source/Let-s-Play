@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
+import { rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgActiverCapacite, rpgChoisirBloqueurs, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from '../src/games/rpgStatutsCreature.js';
 import { rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
@@ -131,7 +131,14 @@ for (const moba of [false, true]) for (const [source, token] of [['tarek', 'chie
     const parent = poser(d, 'joueur', source);
     if (source === 'tarek') {
       assert.equal(d.joueur.creatures.some(c => c.carteId === token), false);
-      passer(d); passer(d); passer(d); passer(d);
+      passer(d); passer(d);
+      d.numeroTour = 20; d.joueur.or = 10;
+      d.tour = 'joueur'; d.phase = 'principale';
+      assert.ok(rpgEvoluerCreature(d, 'joueur', parent.id).ok, 'N2 payé 1 or');
+      passer(d); passer(d);
+      d.numeroTour = 20; d.joueur.or = 10;
+      d.tour = 'joueur'; d.phase = 'principale';
+      assert.ok(rpgEvoluerCreature(d, 'joueur', parent.id).ok, 'N3 payé 2 or');
     }
     const e = d.joueur.creatures.find(c => c.carteId === token);
     assert.ok(e, token); assert.equal(e.malInvocation, true);

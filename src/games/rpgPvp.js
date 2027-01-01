@@ -35,6 +35,7 @@ import {
   rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
   rpgAmeliorerStructure,
+  rpgEvoluerCreature,
   rpgAmeliorerEtal,
   rpgRenouvelerEtal,
   rpgActiverCapacite,
@@ -107,6 +108,7 @@ export const RPG_PVP_INTENTIONS = [
   'renouveler-etal',
   'ameliorer-etal',
   'ameliorer-structure',
+  'evoluer',
   'resoudre-destruction',
   'resoudre-site',
   'resoudre-boualem',
@@ -594,6 +596,8 @@ function executerIntention(duel, cote, intention) {
       return rpgAmeliorerEtal(duel, cote);
     case 'ameliorer-structure':
       return rpgAmeliorerStructure(duel, cote);
+    case 'evoluer':
+      return rpgEvoluerCreature(duel, cote, intention.entiteId);
     case 'preparer-defausse-fin-tour': {
       const restant = rpgPreparerDefausseFinDeTour(duel, cote);
       if (!restant) return { ok: false, raison: 'aucun-exces' };

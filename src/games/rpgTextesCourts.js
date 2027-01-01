@@ -6,16 +6,16 @@
  * écrits ici existent bien dans la règle.
  */
 export const TEXTES_COURTS = Object.freeze({
-  'rempart-des-sables-eternels': { regles: [['Évolue', 'N2 : Bouclier. N3 : Bouclier à vos créatures et Rupture du rempart.']] },
-  'mousse-des-galiotes': { regles: [['Évolue', 'N3 : Abordage 3 et Entaille spatio-temporelle.']] },
-  'sentinelle-des-sables': { regles: [['Évolue', 'N2 : Contre-attaque. N3 : Défi des sables.']] },
-  feriel: { regles: [['Évolue', 'N2 : Clairvoyance. N3 : Tempête de verre.']] },
-  tarek: { regles: [['Évolue', 'N3 : invoque deux chiens de sable 1/1.'], [null, 'Vos créatures Sable adjacentes gagnent +1/+1.']] },
-  'haldor-elu-des-tempetes': { regles: [['Évolue', 'N2 : Fauchage. N3 : Envol, Tribut 2 et Colère de la tempête.']] },
-  'aksil-le-rempart-des-ergs': { regles: [['Évolue', 'N2 : Contre-attaque. N3 : Overkill, se soigne et perd Défenseur.']] },
-  'ounes-le-berger-des-ames': { regles: [['Évolue', 'N2 : Infiltration. N3 : Tribut 2 et La Moisson des âmes.']] },
-  salem: { regles: [['Évolue', 'N3 : Le Sondeur.']] },
-  'le-ninja-de-la-vengeance': { regles: [['Évolue', 'N2 : Infiltration. N3 : Vol de vie et Coup critique.']] },
+  'rempart-des-sables-eternels': { regles: [['Évolue', '1 or : N2 Bouclier. 2 or : N3 Bouclier à vos créatures et Rupture du rempart.']] },
+  'mousse-des-galiotes': { regles: [['Évolue', '2 or : N3 Abordage 3 et Entaille spatio-temporelle.']] },
+  'sentinelle-des-sables': { regles: [['Évolue', '1 or : N2 Contre-attaque. 2 or : N3 Défi des sables.']] },
+  feriel: { regles: [['Évolue', '1 or : N2 Clairvoyance. 2 or : N3 Tempête de verre.']] },
+  tarek: { regles: [['Évolue', '2 or : N3 invoque deux chiens de sable 1/1.'], [null, 'Vos créatures Sable adjacentes gagnent +1/+1.']] },
+  'haldor-elu-des-tempetes': { regles: [['Évolue', '1 or : N2 Fauchage. 2 or : N3 Envol, Tribut 2 et Colère de la tempête.']] },
+  'aksil-le-rempart-des-ergs': { regles: [['Évolue', '1 or : N2 Contre-attaque. 2 or : N3 Overkill, se soigne et perd Défenseur.']] },
+  'ounes-le-berger-des-ames': { regles: [['Évolue', '1 or : N2 Infiltration. 2 or : N3 Tribut 2 et La Moisson des âmes.']] },
+  salem: { regles: [['Évolue', '2 or : N3 Le Sondeur.']] },
+  'le-ninja-de-la-vengeance': { regles: [['Évolue', '1 or : N2 Infiltration. 2 or : N3 Vol de vie et Coup critique.']] },
 
   'source-de-bimini': { regles: [['Éveil dans 3 tours', 'Soignez une créature alliée ; elle gagne +3/+3, Tenacité et un Bouclier.'], [null, 'Vos créatures gagnent +0/+1.']] },
   'le-tresor-de-lima': { regles: [['Éveil dans 2 tours', 'Piochez deux cartes. Vos créatures gagnent +1/+0.']] },

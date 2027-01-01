@@ -113,7 +113,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
         abordage: 3, activation: { nom: 'Entaille spatio-temporelle', cible: 'emplacement-vide',
           effet: { type: 'teleportation-frappe' } }, effetEvolution: { type: 'abordage-automatique', seuil: 3 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Sans cible dans la colonne, se téléporte seulement.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Sans cible dans la colonne, se téléporte seulement.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({

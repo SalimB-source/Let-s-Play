@@ -5,7 +5,7 @@ import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { cardArt, cardArtEntite, cardArtSurTable } from '../src/games/rpgCardArt.js';
 import { actualiserStatsApercu } from '../src/games/rpgApercuStatistiques.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -32,9 +32,15 @@ function finir(d) {
  const s=d.tour;const r=rpgMobaTerminerTour(d,s); assert.ok(r.ok,JSON.stringify(r));
  const p=rpgMobaPasserFinDeTour(d,autre(s));assert.ok(p.ok,JSON.stringify(p));
 }
+function evoluer(d,side) {
+ d.tour=side; d.phase='principale';
+ if((d[side].or??0)<10) d[side].or=10;
+ for(const e of [...d[side].creatures]) rpgEvoluerCreature(d,side,e.id);
+}
 function cycle(d,side) {
  d.tour=side;d.phase='principale'; for(const s of ['joueur','sorcier']) d[s].main=[];
  finir(d);finir(d);assert.equal(d.tour,side);
+ evoluer(d,side);
 }
 
 test('Salem : coût 2, trois formes, trois peintures et capacités conservées',()=>{
@@ -66,7 +72,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'aucun effet au N1, même avec Rapidité');
   rpgBlesserCreature(d,side,n.id,1);
   n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
-  finir(d);assert.equal(n.niveauEvolution,1);finir(d);
+  finir(d);assert.equal(n.niveauEvolution,1);finir(d);evoluer(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[2,4,4,5]);
   cycle(d,side);assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[3,5,5,6]);
   assert.equal(n.rapidite,true);assert.equal(Boolean(n.coupRapide),false);

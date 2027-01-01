@@ -64,6 +64,25 @@ export function RpgBoutonAmeliorer({ amelioration }) {
   </button>;
 }
 
+const EVOLUTION_REFUS = {
+  or: 'Pas assez d’or.',
+  'moment-invalide': 'Attendez votre phase principale.',
+  silence: 'Réduite au Silence : elle ne peut pas évoluer.',
+  'niveau-max': 'Déjà au niveau maximal.',
+};
+
+/** La commande d'évolution d'une créature : 1 or pour le niveau 2, 2 or pour
+ * le niveau 3. `evolution` : { niveau, prix, refus, onEvoluer }. */
+export function RpgBoutonEvoluer({ evolution }) {
+  const { niveau, prix, refus, onEvoluer } = evolution;
+  return <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--evoluer" disabled={Boolean(refus)}
+    aria-label={`Évoluer au niveau ${niveau} pour ${prix} pièce${prix > 1 ? 's' : ''} d’or${refus ? `. ${EVOLUTION_REFUS[refus] ?? 'Impossible pour le moment.'}` : ''}`}
+    title={refus ? EVOLUTION_REFUS[refus] ?? 'Impossible pour le moment.' : `NIV.${niveau} pour ${prix} or`}
+    onClick={(event) => { event.stopPropagation(); onEvoluer(); }}>
+    <span>NIV.{niveau}</span><small>{refus ? (EVOLUTION_REFUS[refus] ?? 'Pas maintenant') : 'Évoluer'}</small><b><Piece />{prix}</b>
+  </button>;
+}
+
 /** Sur la carte agrandie : ce que donne chaque niveau, et son prix. */
 export function RpgNiveauxStructure({ entite = null, carte }) {
   if (!carte?.structure) return null;

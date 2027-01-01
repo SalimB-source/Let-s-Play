@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
 import { cardArtEntite, cardArtSurTable } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgJouerArme } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgJouerArme, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgConsommerInfiltration } from '../src/games/rpgInfiltration.js';
@@ -33,10 +33,16 @@ function finir(d) {
   const p=rpgMobaPasserFinDeTour(d,adv); assert.ok(p.ok,JSON.stringify(p));
  } else rpgFinDeTour(d);
 }
+function evoluer(d,side) {
+ d.tour=side; d.phase='principale';
+ if((d[side].or??0)<10) d[side].or=10;
+ for(const e of [...d[side].creatures]) rpgEvoluerCreature(d,side,e.id);
+}
 function cycle(d, side) {
  d.tour=side; d.phase='principale';
  for(const s of ['joueur','sorcier']) d[s].main=[];
  finir(d); finir(d); assert.equal(d.tour,side);
+ evoluer(d,side);
 }
 
 test('Ninja de la vengeance : une seule carte de coût 3, trois formes, sans Harakiri ni effet initial',()=>{
@@ -64,7 +70,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const signature=rpgSignaturePile(n), art1=cardArtEntite(n);
   n.atk+=2; n.def+=2; n.pvMax+=2; n.pv+=1; // bonus +2/+2 et blessure de 1
   finir(d); assert.equal(d.tour,autre); assert.equal(n.niveauEvolution,1);
-  finir(d); assert.equal(d.tour,side); assert.equal(n.niveauEvolution,2);
+  finir(d); evoluer(d,side); assert.equal(d.tour,side); assert.equal(n.niveauEvolution,2);
   assert.deepEqual([n.atk,n.def,n.pv,n.pvMax,n.infiltration],[5,5,4,5,true]);
   assert.notEqual(rpgSignaturePile(n),signature); assert.notEqual(cardArtEntite(n),art1);
   assert.match(cardArtSurTable(n).src,/niveau-2/);

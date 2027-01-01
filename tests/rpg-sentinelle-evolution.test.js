@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
 const ID = 'sentinelle-des-sables';
@@ -29,9 +29,15 @@ function finir(d) {
  const s=d.tour;const r=rpgMobaTerminerTour(d,s); assert.ok(r.ok,JSON.stringify(r));
  const p=rpgMobaPasserFinDeTour(d,autre(s));assert.ok(p.ok,JSON.stringify(p));
 }
+function evoluer(d,side) {
+ d.tour=side; d.phase='principale';
+ if((d[side].or??0)<10) d[side].or=10;
+ for(const e of [...d[side].creatures]) rpgEvoluerCreature(d,side,e.id);
+}
 function cycle(d,side) {
  d.tour=side;d.phase='principale'; for(const s of ['joueur','sorcier']) d[s].main=[];
  finir(d);finir(d);assert.equal(d.tour,side);
+ evoluer(d,side);
 }
 
 
@@ -74,7 +80,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
   assert.equal(rpgCiblesActivationLegales(d,side,n.id),null);
   rpgBlesserCreature(d,side,n.id,1);n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
-  finir(d);assert.equal(n.niveauEvolution,1);finir(d);
+  finir(d);assert.equal(n.niveauEvolution,1);finir(d);evoluer(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[2,6,4,5]);
   assert.equal(n.contreAttaque,true);assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
   cycle(d,side);assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[3,7,5,6]);

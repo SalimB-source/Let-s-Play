@@ -543,7 +543,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 5, def: 6, art: 'rempart-des-sables-eternels', defenseur: true,
         effetEvolution: { type: 'buff', cible: 'creatures-alliees', bouclier: 1, inclutSource: true, ignoreProtectionAlliee: true, toutesVoies: true } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Conserve Défenseur.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Conserve Défenseur.',
     flavor: 'Tant que le rempart tient, la cité ne tombera pas.',
   },
   {
@@ -558,7 +558,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 4, def: 3, art: 'sentinelle-des-sables-niveau-2', contreAttaque: true },
       { atk: 5, def: 4, art: 'sentinelle-des-sables-niveau-3', contreAttaque: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/3, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. En Conquête, la cible doit être dans la même colonne physique.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. N1 : 3/3, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. En Conquête, la cible doit être dans la même colonne physique.',
     flavor: 'Le désert attend que ses ennemis avancent.',
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
@@ -700,7 +700,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 2, def: 5, art: 'aksil-le-rempart-des-ergs-niveau-2', defenseur: true, contreAttaque: true },
       { atk: 4, def: 5, art: 'aksil-le-rempart-des-ergs-niveau-3', defenseur: false, contreAttaque: true, overkill: true, soinCompletEvolution: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/4 et Défenseur. Niveau 2 : 2/5, Défenseur et Contre-attaque. Niveau 3 : 4/5, Contre-attaque et Overkill ; perd Défenseur et se soigne entièrement une seule fois en atteignant ce niveau.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 1/4 et Défenseur. Niveau 2 : 2/5, Défenseur et Contre-attaque. Niveau 3 : 4/5, Contre-attaque et Overkill ; perd Défenseur et se soigne entièrement une seule fois en atteignant ce niveau.',
     flavor: 'Il fut le rempart. Il devient la tempête qui le dépasse.',
   },
   {
@@ -1081,7 +1081,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 3, def: 2, art: 'ounes-le-berger-des-ames-niveau-2', tribut: 1, infiltration: true },
       { atk: 4, def: 3, art: 'ounes-le-berger-des-ames-niveau-3', tribut: 2, infiltration: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
     flavor: 'Il cherchait ses brebis parmi les tombes. Les morts l’ont suivi à leur place.',
   },
   {
@@ -1097,7 +1097,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
       { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature d’une rangée adverse au choix, avec un tirage indépendant par créature. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2. Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature d’une rangée adverse au choix, avec un tirage indépendant par créature. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
@@ -1852,7 +1852,7 @@ export const RPG_HERO_CARDS = [
       { atk: 2, def: 3, art: 'salem-niveau-2' },
       { atk: 3, def: 4, art: 'salem' },
     ] },
-    text: 'Rapidité. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité à tous les niveaux. Le Sondeur est disponible uniquement au niveau 3.',
+    text: 'Rapidité. Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité à tous les niveaux. Le Sondeur est disponible uniquement au niveau 3.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },
   {
@@ -1902,7 +1902,7 @@ export const RPG_HERO_CARDS = [
       { atk: 4, def: 3, art: 'feriel-niveau-2', distance: true, clairvoyance: true },
       { atk: 5, def: 4, art: 'feriel-niveau-3', distance: true, clairvoyance: true },
     ] },
-    text: 'À distance. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
+    text: 'À distance. Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
@@ -1925,7 +1925,7 @@ export const RPG_HERO_CARDS = [
       { atk: 4, def: 5, art: 'tarek', effetEvolution: { type: 'jetons', jeton: 'chien-de-sable', nombre: 2, prioriteGaucheDroite: true } },
     ] },
     art: 'tarek-niveau-1',
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/3. Niveau 2 : 3/4. Niveau 3 : 4/5 ; en atteignant ce niveau, invoque gratuitement deux chiens de sable 1/1 de coût 1 avec Rapidité, de préférence un à sa gauche et un à sa droite ; sinon sur les autres cases libres autorisées. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 2/3. Niveau 2 : 3/4. Niveau 3 : 4/5 ; en atteignant ce niveau, invoque gratuitement deux chiens de sable 1/1 de coût 1 avec Rapidité, de préférence un à sa gauche et un à sa droite ; sinon sur les autres cases libres autorisées. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
     flavor: 'Il frappe avec ce qu’il porte.',
   },
   {

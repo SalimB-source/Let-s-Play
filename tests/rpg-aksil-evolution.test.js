@@ -6,7 +6,7 @@ import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { cardArtEntite, cardArtSurTable } from '../src/games/rpgCardArt.js';
 import { actualiserStatsApercu } from '../src/games/rpgApercuStatistiques.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgJouerArme, rpgPeutAttaquer, rpgPeutActiverCapacite, rpgConsommerSoins, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgBlesserCreature, rpgJouerArme, rpgPeutAttaquer, rpgPeutActiverCapacite, rpgConsommerSoins, rpgReglerHasard, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { mobaRetirer, mobaVoie } from '../src/games/rpgMoba.js';
@@ -34,9 +34,15 @@ function finir(d) {
  const s=d.tour;const r=rpgMobaTerminerTour(d,s); assert.ok(r.ok,JSON.stringify(r));
  const p=rpgMobaPasserFinDeTour(d,autre(s));assert.ok(p.ok,JSON.stringify(p));
 }
+function evoluer(d,side) {
+ d.tour=side; d.phase='principale';
+ if((d[side].or??0)<10) d[side].or=10;
+ for(const e of [...d[side].creatures]) rpgEvoluerCreature(d,side,e.id);
+}
 function cycle(d,side) {
  d.tour=side;d.phase='principale'; for(const s of ['joueur','sorcier']) d[s].main=[];
  finir(d);finir(d);assert.equal(d.tour,side);
+ evoluer(d,side);
 }
 
 test('Aksil : Sable, mêlée, coût 3, trois formes humaines distinctes sans Bouclier ni activation',()=>{
@@ -64,7 +70,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);assert.equal(Boolean(n.bouclier),false);
   rpgBlesserCreature(d,side,n.id,2);
   finir(d);assert.equal(n.niveauEvolution,1,'pas au début du tour adverse');
-  finir(d);
+  finir(d);evoluer(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax,n.contreAttaque],[2,2,3,5,true]);
   assert.equal(estDefenseur(n),true);assert.equal(rpgPeutAttaquer(n),false);
   // Un bonus permanent ne doit pas être remplacé par les stats imprimées.

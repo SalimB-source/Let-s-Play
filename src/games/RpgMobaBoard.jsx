@@ -6,7 +6,7 @@ import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgActivationArmeRechargeRestante, rpgActivationRechargeRestante, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
-import { rpgCarteEvolution } from './rpgEvolution.js';
+import { rpgCarteEvolution, rpgPrixEvolution } from './rpgEvolution.js';
 import { DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -105,7 +105,7 @@ import { rpgMobaMouvementsCartes, rpgMobaTrajetCarte } from './rpgMobaCartesFx.j
 import { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaArrowTarget, rpgMobaCombatIndicators } from './rpgMobaCombatIndicators.js';
 import { rpgAttaqueTousMobaDisponible, rpgPlanAttaqueTousMoba, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
-import { rpgEffetsReponseDisponibles, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere, rpgCibleArriveeAPortee, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgSouffreMalInvocation, rpgPeutBloquerAttaquant, rpgCibleEmbuscadeLegale, cibleRespecteCoutMax, rpgNombreDestructions, rpgDestructionsDepuis, rpgNombreBlessures, rpgBlessuresDepuis, rpgRenvoisEnMain, rpgExils, rpgConsommerSoins, rpgConsommerPresentations, rpgConsommerArriveesCreature, rpgConsommerArriveesPirate, rpgConsommerArriveesNavire, rpgConsommerArriveesDwarf } from './rpgDuel.js';
+import { rpgEffetsReponseDisponibles, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere, rpgRefusEvoluerCreature, rpgEvoluerCreature, rpgEvoluerCreatureIA, rpgCibleArriveeAPortee, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgSouffreMalInvocation, rpgPeutBloquerAttaquant, rpgCibleEmbuscadeLegale, cibleRespecteCoutMax, rpgNombreDestructions, rpgDestructionsDepuis, rpgNombreBlessures, rpgBlessuresDepuis, rpgRenvoisEnMain, rpgExils, rpgConsommerSoins, rpgConsommerPresentations, rpgConsommerArriveesCreature, rpgConsommerArriveesPirate, rpgConsommerArriveesNavire, rpgConsommerArriveesDwarf } from './rpgDuel.js';
 import {
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_DECKS, rpgMobaValiderDeck, MOBA_ARMES, MOBA_CONTRESORTS, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_HOSTILES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_NEUTRES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_VOIES, MOBA_MAGIES_SOINS, MOBA_MAGIES_PRIX, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_ZONE_REPONSE, MOBA_MAGIES_ZONE_TOTALE_REPONSE, MOBA_MAGIES_RENFORT_REPONSE, rpgMobaCreerPartie, rpgMobaCiblesDestruction, rpgMobaResoudreDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaCiblesPrise, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaCiblesAttaque, rpgMobaDeclarerAttaque, rpgMobaDeclarerBlocages, rpgMobaDefausser, rpgMobaPeutEmbuscade, rpgMobaInvocationSpecialeDisponible, rpgMobaJouerCreature, rpgMobaJouerArme,
   rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaReprendreActivationApresFlash, rpgMobaChoixActivation, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan,
@@ -1679,6 +1679,10 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       try {
         // Les interactions et animations peuvent continuer pendant la recherche.
         // Aucun résultat d'une ancienne version du plateau ne doit être appliqué.
+        // Le sorcier paie ses évolutions avant de choisir sa carte du tour,
+        // comme il investit dans sa Structure en Duel.
+        if (etape === 'tour' && !site && !destruction && !recherche && !defausse
+          && rpgEvoluerCreatureIA(duel, 'sorcier').ok) { redraw(); return; }
         let decision = null;
         if (!(site && !destruction && !recherche && !defausse) && !recherche && !defausse && etape !== 'arrivee') {
           const instantane = rpgInstantaneIA(duel);
@@ -2152,6 +2156,13 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
                   }] : []}
                   onActiver={() => { setMenuCreature(null); setActivationSource(id); setAttaquants([]); setCible(null); }}
                   onDefendre={menuPossible && cardById(entity.carteId)?.kind !== 'site' ? () => { const res = rpgDefendre(duel, 'joueur', id); setMenuCreature(null); afficherResultat(res); } : null}
+                  evolution={menuPossible && side === 'joueur' && cardById(entity.carteId)?.kind !== 'site' ? (() => {
+                    const fiche = rpgCarteEvolution(cardById(entity.carteId), entity);
+                    const prix = rpgPrixEvolution(fiche, entity);
+                    if (prix == null) return null;
+                    return { niveau: (entity.niveauEvolution ?? 1) + 1, prix, refus: rpgRefusEvoluerCreature(duel, 'joueur', id),
+                      onEvoluer: () => { const avant = instantaneDestructions(); const res = rpgEvoluerCreature(duel, 'joueur', id); setMenuCreature(null); if (afficherResultat(res)) montrerDestructions(avant); } };
+                  })() : null}
                   defensePossible={rpgPeutDefendre(duel, 'joueur', id)}
                   onEnvoyerCimetiere={menuPossible && cardById(entity.carteId)?.kind === 'site' ? () => { const avant = instantaneDestructions(); const res = rpgEnvoyerCreatureCimetiere(duel, 'joueur', id); setMenuCreature(null); if (afficherResultat(res)) { montrerDestructions(avant); if (duel.effetCreatureEnAttente) setEtape('reponse-arrivee'); } } : null}
                   moba={{ className: `moba__slot has-creature${invocationEnCours ? ' is-invoking' : ''}${isAttacker ? ' is-attacking' : ''}${isBlocked ? ' is-blocking' : ''}${cible === id || isRapidTarget || cibleSortPrimaire === id || (etape === 'arrivee' && duel.arriveeEnAttente?.cibleOni === id) ? ' is-target' : ''}${sacrificeCible ? ' is-sacrifice' : ''}${combatFeedback?.critiques[id] ? ' is-moba-critique' : ''}`, disabled: destruction ? !mayDeathTarget : site ? !maySiteTarget : !(mayTeleport || annuleFaille || annuleArmeSite || menuPossible || maySacrifice || mayPlace || mayAttack || mayTarget || mayBlock || maySpellTarget || mayArrivalTarget || mayTargetRapide || peutGlisserBloqueur), ariaLabel: label, draggable: Boolean(!destruction && peutGlisserBloqueur), onPointerDown: !destruction && peutGlisserBloqueur ? (event) => glisserTactile(event, { type: 'bloqueur', id }) : undefined, onDragStart: !destruction && peutGlisserBloqueur ? (event) => glisserSouris(event, { type: 'bloqueur', id }) : undefined, onDragEnd: finGlissement }} />
