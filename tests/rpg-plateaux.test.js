@@ -65,9 +65,9 @@ test('chaque plateau a un identifiant unique, un nom et un fichier livré', () =
 
 test('chaque Tour du Monde sauvage partage un plateau dédié à ses trois étages', () => {
   const associations = [
-    ['tour-de-la-sylve', 'sylve-des-anciens', 'plateau-sylve-des-anciens-4k-v1.jpg'],
-    ['tour-des-predateurs', 'predateurs-de-la-canopee', 'plateau-predateurs-de-la-canopee-4k-v1.jpg'],
-    ['tour-des-colosses', 'colosses-du-sous-bois', 'plateau-colosses-du-sous-bois-4k-v1.jpg'],
+    ['tour-de-la-sylve', 'sylve-des-anciens', 'plateau-sylve-des-anciens-4k-v2.jpg'],
+    ['tour-des-predateurs', 'predateurs-de-la-canopee', 'plateau-predateurs-de-la-canopee-4k-v2.jpg'],
+    ['tour-des-colosses', 'colosses-du-sous-bois', 'plateau-colosses-du-sous-bois-4k-v2.jpg'],
     ['tour-des-marees', 'abysses-phosphorescentes', 'plateau-abysses-phosphorescentes-4k-v3.jpg'],
   ];
   assert.equal(RPG_TOUR_SAUVAGE_TOURS.length, 4);
@@ -176,7 +176,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-24/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-25/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');

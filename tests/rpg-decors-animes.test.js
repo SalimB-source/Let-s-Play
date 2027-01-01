@@ -25,7 +25,7 @@ test('les seize illustrations renouvelées sont exportées en 4K, légères et s
     const data = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
     assert.deepEqual(tailleJpeg(data), [3840, 2560], id);
     assert.ok(data.length < 2_500_000, `${id} : JPEG sous 2,5 Mo`);
-    assert.match(vignettePlateau(id), /profil-plateaux-24/);
+    assert.match(vignettePlateau(id), /profil-plateaux-25/);
     const thumb = readFileSync(new URL(`../public/profil/plateaux/${id}.webp`, import.meta.url));
     assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
     assert.equal(tablePlaqueFile(p), p.fichier, `${id} : nouvelle peinture aussi en WebGL`);
@@ -52,8 +52,6 @@ test('le village corrigé garde son cadrage de dessus et ses effets hors des ran
 test('chaque autre plateau reçoit une animation appropriée, sans doubler le Nil', () => {
   assert.deepEqual(Object.keys(RPG_DECORS_ANIMES).sort(), RPG_PLATEAUX.filter(p => p.id !== 'necropole-des-dalles').map(p => p.id).sort());
   assert.equal(RPG_DECORS_ANIMES['champ-de-bataille-viking'].foyers, undefined, 'pas de flamme sur la lice');
-  assert.equal(RPG_DECORS_ANIMES['predateurs-de-la-canopee'].type, 'predateurs', 'les braises de la piste rouge ont leur calque');
-  assert.equal(RPG_DECORS_ANIMES['colosses-du-sous-bois'].type, 'caustiques', 'les bulles restent sur les bords des eaux intérieures');
   assert.deepEqual(RPG_DECORS_ANIMES['palais-du-pharaon'].foyers, [[228, 393], [976, 396]], 'les flammes suivent les braseros de la nouvelle peinture');
   assert.equal(RPG_DECORS_ANIMES['palais-du-pharaon'].eau.length, 2, 'deux canaux latéraux autour de la zone de jeu');
   assert.equal(RPG_DECORS_ANIMES['palais-du-pharaon'].peintureAnimee, true);
@@ -104,12 +102,6 @@ test('les calques sont décoratifs, découpés par territoire et leurs identifia
     await act(async () => root.render(React.createElement('div', null,
       ...Object.keys(RPG_DECORS_ANIMES).flatMap(plateau => ['joueur', 'adverse'].map(cote => React.createElement(Decor, { key: plateau + cote, plateau, cote }))))));
     assert.equal(document.querySelectorAll('[data-decor-anime]').length, Object.keys(RPG_DECORS_ANIMES).length * 2);
-    assert.equal(document.querySelectorAll('[data-decor-anime="sylve-des-anciens"] .rpg-sylve-luciole__halo').length, 18,
-      'les deux moitiés reçoivent les neuf lucioles périphériques');
-    assert.equal(document.querySelectorAll('[data-decor-anime="predateurs-de-la-canopee"] .rpg-decor-grain').length, 48,
-      'les braises de la Canopée restent sur les deux marges');
-    assert.equal(document.querySelectorAll('[data-decor-anime="colosses-du-sous-bois"] .rpg-decor-grain').length, 48,
-      'les bulles du Sous-Bois restent sur les deux marges');
     const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const e of document.querySelectorAll('[data-decor-anime]')) {

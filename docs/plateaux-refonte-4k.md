@@ -28,6 +28,11 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Plaines de Yōtei | `plateau-plaines-de-yotei-4k-v1.jpg` — double de la Cour de l’Empereur et terrain des trois premiers étages de la Tour du Soleil rouge (le sommet se joue dans la Cour de l’Empereur), relief modelé (`plateau-plaines-de-yotei-relief.png`), herbes couchées par le vent, feuilles volantes et lanternes |
 | Galaxie des Heures | `plateau-galaxie-des-heures-4k-v3.jpg` — puits d’étoiles dans un observatoire en ruine, relief modelé (`plateau-galaxie-des-heures-relief.png`), galaxie qui tourne, rayon d’heure, cristaux et étoiles filantes |
 | Îles Célestes | `plateau-iles-celestes-4k-v3.jpg` — lac gelé d’une île flottante vu de dessus, relief modelé (`plateau-iles-celestes-relief.png`), aurore qui ondule sur la glace, nuages, sapins et lanternes animés |
+| Sylve des Anciens | `plateau-sylve-des-anciens-4k-v2.jpg` — clairière vue de dessus, relief modelé (`plateau-sylve-des-anciens-relief.png`), ruisseaux, vent et lucioles ; huit jades s’allument, la sève monte dans l’arbre gravé et son onde réveille champignons et pierres levées |
+| Prédateurs de la Canopée | `plateau-predateurs-de-la-canopee-4k-v2.jpg` — terrain de chasse vu de dessus, relief modelé (`plateau-predateurs-de-la-canopee-relief.png`), lave, regards dans les fourrés, œufs qui remuent ; huit crocs rougeoient, le tyran rugit et l’onde soulève le sol |
+| Colosses du Sous-Bois | `plateau-colosses-du-sous-bois-4k-v2.jpg` — gué vu de dessus, relief modelé (`plateau-colosses-du-sous-bois-relief.png`), fleuve et brume ; l’ombre d’un sauropode traverse la table, un ambre s’allume à chaque pas, puis la lumière déroule le fossile |
+
+Les trois terrains du Monde sauvage partagent `src/games/rpgSauvageVivant.js`. Leur carte de relief porte trois couches : hauteurs (rouge), feuillages (vert), eau ou lave (bleu), produites par `tools/make-plateaux-sauvages-relief.py`.
 
 Les 17 vignettes ont été régénérées ; leur révision de cache est `profil-plateaux-9`. Le Nil garde sa révision dédiée. Les nouveaux noms de fonds renouvellent aussi leur cache.
 
