@@ -7,12 +7,6 @@ import RpgPalaisPharaonAnime from './RpgPalaisPharaonAnime.jsx';
 import RpgPlaineAnimee from './RpgPlaineAnimee.jsx';
 import RpgPlateauPeintAnime from './RpgPlateauPeintAnime.jsx';
 
-// Départs déterministes aux bords : aucun tirage ni minuterie de jeu.
-const PARTICULES = Array.from({ length: 24 }, (_, i) => [
-  i < 12 ? 24 + (i * 47) % 150 : 1026 + (i * 37) % 150,
-  30 + (i * 113) % 730,
-]);
-
 /** Un seul SVG, sans interaction, par territoire. Les dalles et accessoires
  * restent fixes ; seuls les rectangles d'eau sont redessinés/déformés. */
 export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
@@ -20,7 +14,6 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const decor = RPG_DECORS_ANIMES[plateau];
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
-  const particules = decor.type === 'caustiques' || decor.type === 'predateurs';
   const Peinture = decor.cosmos ? RpgCosmosAnime : decor.plaine ? RpgPlaineAnimee : decor.mers ? RpgPlateauPeintAnime : RpgPalaisPharaonAnime;
   return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"
@@ -56,20 +49,6 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
         <path className="rpg-decor-flamme" d="M0 6 C-10 0 -8 -8 0 -20 C-1 -11 10 -6 7 1 Q4 8 0 6Z" fill="#ffce7b" />
         <path className="rpg-decor-flamme rpg-decor-flamme--coeur" d="M0 5 Q-5 0 0 -9 Q6 0 0 5Z" fill="#fff2bd" />
       </g>)}
-      {particules && <g className="rpg-decor-particules">
-        {PARTICULES.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
-          <ellipse className="rpg-decor-grain" rx={2 + i % 3} ry={2 + i % 3}
-            style={{ '--decor-delai': `${-i * .83}s`, '--decor-duree': `${6 + i % 5}s` }} />
-        </g>)}
-      </g>}
-      {decor.sylve?.lucioles && <g className="rpg-sylve-lucioles">
-        {decor.sylve.lucioles.map(([x, y, rayon], i) => <g key={i} transform={`translate(${x} ${y})`}>
-          <circle className="rpg-sylve-luciole__halo" r={rayon * 2.4}
-            fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * .61}s` }} />
-          <circle className="rpg-sylve-luciole__coeur" r={Math.max(1, rayon * 0.32)}
-            style={{ '--decor-delai': `${-i * .61}s` }} />
-        </g>)}
-      </g>}
       {decor.type === 'brume' && <g className="rpg-decor-brumes">
         {[[60, 720], [1140, 700], [50, 160], [1150, 200]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
           <ellipse className="rpg-decor-brume" rx="220" ry="85" fill={`url(#${uid}-halo)`} style={{ '--decor-delai': `${-i * 3}s` }} />

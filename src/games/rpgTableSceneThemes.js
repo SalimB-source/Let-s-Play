@@ -399,31 +399,43 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 60, color: '#f4fbff', size: 0.024, opacity: 0.6, additive: true, vx: 0.04, vy: -0.06, sway: 0.2, swayHz: 0.25, z: 1 }),
     overlay: null,
   }),
-  // La clairière de la Sylve : le cercle de pierre et les arbres sont peints
-  // sur la table ; seuls les pollens dorés dérivent au-dessus du sol.
+  // Les trois terrains du Monde sauvage, vus strictement de dessus : arbres,
+  // rochers et ossements sont modelés dans le terrain, l'eau et la lave sont en
+  // creux. Le reste vit dans `rpgSauvageVivant.js`.
   'sylve-des-anciens': theme({
-    ambient: '#edf3df', ambientIntensity: 0.6, key: '#fff0c8', keyIntensity: 0.48,
-    keyDirection: [-0.52, 0.68, 1], relief: 0.35, roughness: 0.9, cameraFixe: true,
-    particles: motes({ count: 32, color: '#d8ed91', size: 0.018, opacity: 0.3, vx: 0.035, vy: 0.018, sway: 0.28, swayHz: 0.18, z: 0.55, zSpread: 0.35 }),
-    overlay: null,
-  }),
-  // La Canopée est plus sombre : des braises très légères flottent aux marges.
-  'predateurs-de-la-canopee': theme({
-    ambient: '#e8e7da', ambientIntensity: 0.56, key: '#ffe3b4', keyIntensity: 0.5,
-    keyDirection: [-0.62, 0.68, 1], relief: 0.34, roughness: 0.92, cameraFixe: true,
-    particles: motes({ count: 28, color: '#e5a566', size: 0.016, opacity: 0.24, vx: 0.025, vy: 0.012, sway: 0.2, swayHz: 0.16, z: 0.48, zSpread: 0.3 }),
-    overlay: null,
-  }),
-  // Les eaux intérieures restent fraîches : de discrètes lumières et gouttes
-  // turquoise accompagnent les rigoles sans masquer le gué.
-  'colosses-du-sous-bois': theme({
-    ambient: '#e6f1ec', ambientIntensity: 0.58, key: '#e5fff5', keyIntensity: 0.46,
-    keyDirection: [-0.48, 0.66, 1], relief: 0.34, roughness: 0.86, cameraFixe: true,
+    ambient: '#e9f6ee', ambientIntensity: 0.58, key: '#e6f4ff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-sylve-des-anciens-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
-      light({ color: '#6ed5c7', intensity: 0.22, distance: 1.1, x: -0.78, y: 0.24, z: 0.24, pulse: 0.12, pulseHz: 0.1 }),
-      light({ color: '#6ed5c7', intensity: 0.22, distance: 1.1, x: 0.79, y: -0.28, z: 0.24, pulse: 0.12, pulseHz: 0.1 }),
+      // Une lueur de jade par cercle de champignons.
+      light({ color: '#6dffc0', intensity: 0.4, distance: 1, x: -0.765, y: 0.19, z: 0.28, pulse: 0.3, pulseHz: 0.2 }),
+      light({ color: '#6dffc0', intensity: 0.4, distance: 1, x: 0.813, y: -0.305, z: 0.28, pulse: 0.3, pulseHz: 0.2 }),
     ],
-    particles: motes({ count: 26, color: '#9debe1', size: 0.016, opacity: 0.28, vx: 0.014, vy: 0.025, sway: 0.15, swayHz: 0.12, z: 0.5, zSpread: 0.3 }),
+    // Le pollen descend des cimes.
+    particles: motes({ count: 52, color: '#d8ed91', size: 0.02, opacity: 0.5, vx: 0.06, vy: -0.05, sway: 0.3, swayHz: 0.2, z: 0.8, zSpread: 0.6 }),
+    overlay: null,
+  }),
+  'predateurs-de-la-canopee': theme({
+    ambient: '#f4ebe8', ambientIntensity: 0.58, key: '#e8ecff', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-predateurs-de-la-canopee-relief.png', bas: -0.03, haut: 0.09 },
+    lights: [
+      // Deux lampes de braise le long de chaque coulée.
+      light({ color: '#ff6a24', intensity: 0.7, distance: 1.3, x: -0.95, y: 0.5, z: 0.26, flicker: 0.16 }),
+      light({ color: '#ff6a24', intensity: 0.7, distance: 1.3, x: -0.95, y: -0.5, z: 0.26, flicker: 0.16 }),
+      light({ color: '#ff6a24', intensity: 0.7, distance: 1.3, x: 0.95, y: 0.5, z: 0.26, flicker: 0.16 }),
+      light({ color: '#ff6a24', intensity: 0.7, distance: 1.3, x: 0.95, y: -0.5, z: 0.26, flicker: 0.16 }),
+    ],
+    // Les escarbilles montent de la lave.
+    particles: motes({ count: 58, color: '#ff8a3c', size: 0.022, opacity: 0.75, additive: true, vx: 0.05, vy: 0.17, sway: 0.3, swayHz: 0.35, z: 0.9, zSpread: 0.7 }),
+    overlay: null,
+  }),
+  'colosses-du-sous-bois': theme({
+    ambient: '#eaf3f2', ambientIntensity: 0.58, key: '#fff3dc', keyIntensity: 0.6,
+    keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
+    terrainModele: { fichier: 'plateau-colosses-du-sous-bois-relief.png', bas: -0.03, haut: 0.09 },
+    // Graines de roseaux dans la brume.
+    particles: motes({ count: 44, color: '#f1e7c4', size: 0.022, opacity: 0.5, vx: 0.09, vy: 0.02, sway: 0.26, swayHz: 0.18, z: 0.8, zSpread: 0.6 }),
     overlay: null,
   }),
 };

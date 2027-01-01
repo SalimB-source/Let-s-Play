@@ -22,6 +22,8 @@ const MATIERES = {
   'sablier-renverse': ['sable', 'pierre'], 'fosse-de-l-oubliee': ['pierre'],
   'cimetiere-des-noms-effaces': ['feu', 'feuilles', 'pierre'], 'cour-du-fleau': ['feu', 'pierre'],
   'desert-de-verre': ['feu', 'sable', 'eau'], 'abysses-phosphorescentes': ['eau'], 'iles-celestes': ['neige', 'eau'],
+  'sylve-des-anciens': ['eau', 'feuilles', 'pierre'], 'predateurs-de-la-canopee': ['feu', 'feuilles', 'pierre'],
+  'colosses-du-sous-bois': ['eau', 'feuilles', 'pierre'],
 };
 
 /** Teinte en degrés, saturation et éclat entre 0 et 1. */

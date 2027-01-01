@@ -212,43 +212,6 @@ test('le Sablier renversé a son relief modelé et anime sable, engrenages, gemm
   assert.ok(theme.particles.vy > 0, 'le sable remonte');
 });
 
-test('la Sylve des Anciens garde le cercle peint libre et ses lucioles aux marges', () => {
-  const plateau = plateauParId('sylve-des-anciens');
-  const theme = tableSceneTheme(plateau.id);
-  const decor = RPG_DECORS_ANIMES[plateau.id];
-  assert.deepEqual(theme.objets, [], 'la peinture porte tout le décor');
-  assert.deepEqual(theme.reliefs, [], 'aucun volume ne recouvre la peinture');
-  assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
-  assert.equal(theme.cameraFixe, true);
-  assert.equal(theme.lights.length, 0, 'aucune lumière artificielle dans la clairière');
-  assert.equal(theme.particles.count, 32, 'pollen léger dans le rayon de lumière');
-  assert.equal(decor.type, 'sylve');
-  assert.equal(decor.sylve.lucioles.length, 9);
-  assert.ok(decor.sylve.lucioles.every(([x, y]) => x < 300 || x > 900 || y < 80 || y > 720),
-    'les lucioles restent hors du cercle de pierre jouable');
-});
-
-test('la Canopée et le Sous-Bois gardent le centre libre sous leurs effets propres', () => {
-  const cas = [
-    ['predateurs-de-la-canopee', 'predateurs', '#e5a566'],
-    ['colosses-du-sous-bois', 'caustiques', '#9debe1'],
-  ];
-  for (const [id, type, couleur] of cas) {
-    const plateau = plateauParId(id);
-    const theme = tableSceneTheme(id);
-    assert.ok(plateau, `${id} : plateau connu`);
-    assert.deepEqual(theme.objets, [], `${id} : aucun accessoire sur la peinture`);
-    assert.deepEqual(theme.reliefs, [], `${id} : aucun volume ne couvre l'arène`);
-    assert.equal(theme.cameraFixe, true, `${id} : la peinture garde son cadrage`);
-    assert.equal(tablePlaqueFile(plateau), plateau.fichier);
-    assert.ok(theme.particles.count > 0, `${id} : ambiance discrète`);
-    assert.equal(RPG_DECORS_ANIMES[id].type, type);
-  }
-  assert.equal(tableSceneTheme('predateurs-de-la-canopee').particles.color, cas[0][2]);
-  assert.equal(tableSceneTheme('colosses-du-sous-bois').particles.color, cas[1][2]);
-});
-
 test('le village viking a son relief modelé et anime eau, glaçons, braseros, fumée et drakkar', () => {
   const plateau = plateauParId('village-viking');
   const theme = tableSceneTheme(plateau.id);

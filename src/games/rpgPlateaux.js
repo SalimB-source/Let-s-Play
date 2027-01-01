@@ -265,22 +265,22 @@ export const RPG_PLATEAUX = [
     id: 'sylve-des-anciens',
     nom: 'La Sylve des Anciens',
     lieu: 'Au cœur du Monde sauvage, dans la clairière des racines anciennes',
-    fichier: 'plateau-sylve-des-anciens-4k-v1.jpg',
-    resume: 'Au milieu d’une forêt profonde, un cercle de dalles moussu reste dégagé pour les cartes, marqué d’une feuille ancienne. Un ruisseau clair serpente sous les arbres, entre fougères, fleurs sauvages, racines noueuses et rayons de lumière filtrés par la canopée.',
+    fichier: 'plateau-sylve-des-anciens-4k-v2.jpg',
+    resume: 'Une clairière de dalles sombres, vue de dessus, au cœur de la forêt première. Au centre, un arbre de bronze déploie ses branches et ses racines dans un cercle tressé de huit jades : la sève y monte et réveille les champignons et les pierres levées. De chaque côté, chênes, fougères et rochers moussus bordent deux ruisseaux, où errent les lucioles. Le centre reste nu pour les cartes.',
   },
   {
     id: 'predateurs-de-la-canopee',
     nom: 'Les Prédateurs de la Canopée',
     lieu: 'Au-delà de la Sylve, sous les frondaisons de la piste rouge',
-    fichier: 'plateau-predateurs-de-la-canopee-4k-v1.jpg',
-    resume: 'Sous les feuilles rouges et les racines noueuses, une arène de terre ocre reste libre pour les cartes. Des empreintes profondes, des griffes fossilisées et des ossements bordent la piste des carnivores, dans l’ombre épaisse de la canopée.',
+    fichier: 'plateau-predateurs-de-la-canopee-4k-v2.jpg',
+    resume: 'Le terrain de chasse des carnivores, vu de dessus, entre deux coulées de lave. Au centre, un tyran de basalte dans un cercle de huit crocs : quand son œil s’ouvre, il rugit et le sol ondule. De chaque côté, un squelette géant, un nid, des feuilles pourpres et des regards qui guettent dans les fourrés. Le centre reste nu pour les cartes.',
   },
   {
     id: 'colosses-du-sous-bois',
     nom: 'Les Colosses du Sous-Bois',
     lieu: 'Aux eaux intérieures, sur le gué des grands troupeaux',
-    fichier: 'plateau-colosses-du-sous-bois-4k-v1.jpg',
-    resume: 'Au milieu des eaux intérieures, une vaste ronde de pierre claire, marquée d’un fossile spiralé, reste dégagée pour les cartes. Des racines de géants, des fossiles et des roseaux bordent le gué, où des bras d’eau turquoise serpentent sous la canopée.',
+    fichier: 'plateau-colosses-du-sous-bois-4k-v2.jpg',
+    resume: 'Le gué des grands troupeaux, vu de dessus, entre deux bras de fleuve. Au centre, un fossile en spirale dans un cercle de huit ambres. De chaque côté, des empreintes remplies d’eau, des ossements et des roseaux : l’ombre d’un colosse traverse la table, et chacun de ses pas ride l’eau. Le centre reste nu pour les cartes.',
   },
 ];
 
@@ -482,7 +482,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-24';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-25';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

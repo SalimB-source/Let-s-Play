@@ -373,23 +373,54 @@ export const RPG_DECORS_ANIMES = {
       lanternes: [[214, 236, 62], [995, 468, 62]],
     },
   },
-  // Clairière de la Sylve : quelques lucioles longent les marges feuillues,
-  // sans traverser le cercle de dalles réservé aux cartes.
+  // Les trois terrains du Monde sauvage, vus de dessus, vivent dans la scène 3D
+  // (`rpgSauvageVivant.js`) : rien n'est dessiné par-dessus. Feuillages, eau et
+  // lave sont masqués par les couches verte et bleue de leur carte de relief.
   'sylve-des-anciens': {
-    type: 'sylve',
-    sylve: {
-      lucioles: [[72, 116, 5], [164, 348, 4], [118, 676, 5], [288, 43, 3],
-        [914, 49, 4], [1063, 171, 5], [1112, 471, 4], [1008, 747, 5], [834, 779, 3]],
+    type: 'sauvage',
+    sauvage: {
+      terrain: 'sylve',
+      // Centre, rayon.
+      sceau: [600, 400, 228],
+      // Le pied de l'arbre gravé, d'où part la sève.
+      tronc: [600, 473],
+      // Dans l'ordre du tour : centre, rayon.
+      jades: [[599, 201, 16], [741, 259, 16], [803, 390, 16], [755, 528, 16], [599, 597, 16], [445, 528, 16], [394, 391, 16], [458, 259, 16]],
+      champignons: [[141, 325, 34], [1088, 522, 34]],
+      spirales: [[217, 276, 26], [1046, 438, 30]],
+      // Milieu du vol, portée.
+      lucioles: [[150, 230, 60], [300, 330, 55], [120, 520, 55], [290, 560, 60], [230, 680, 70], [330, 130, 55],
+        [890, 200, 60], [1060, 330, 60], [900, 420, 50], [1020, 600, 65], [870, 640, 55], [520, 690, 70], [700, 110, 70]],
     },
   },
-  // La piste rouge des Prédateurs : quelques braises courent sous les feuilles,
-  // sans traverser l'arène de terre au centre.
   'predateurs-de-la-canopee': {
-    type: 'predateurs',
-    couleur: '#e5a566',
+    type: 'sauvage',
+    sauvage: {
+      terrain: 'predateurs',
+      sceau: [600, 400, 222],
+      oeil: [613, 318, 11],
+      // D'où partent le feu de la gorge et l'onde du rugissement.
+      gueule: [655, 438],
+      crocs: [[600, 210, 38], [738, 265, 28], [793, 390, 30], [736, 532, 30], [600, 585, 36], [461, 533, 30], [407, 390, 30], [462, 265, 28]],
+      // Milieu du regard, demi-largeur d'un œil, inclinaison.
+      regards: [[232, 437, 5, 0.1], [232, 322, 4.2, -0.2], [62, 455, 4.6, 0.15], [985, 128, 4.6, -0.1], [1010, 420, 4.6, 0.2], [1040, 655, 5, -0.15]],
+      // Les deux coups de griffe peints sur la terre : début et fin de chaque entaille.
+      griffures: [[461, 26, 527, 127], [489, 24, 537, 106], [456, 62, 508, 135], [502, 640, 453, 715], [517, 648, 463, 730], [531, 664, 486, 732]],
+      // Deux des quatre œufs : centre, demi-axes.
+      oeufs: [[1026, 190, 21, 27], [1015, 247, 20, 25]],
+      // Abscisse moyenne des deux coulées de lave.
+      coulees: [30, 1172],
+    },
   },
-  // Les rigoles des eaux intérieures : de petites bulles restent aux marges.
   'colosses-du-sous-bois': {
-    type: 'caustiques',
+    type: 'sauvage',
+    sauvage: {
+      terrain: 'colosses',
+      sceau: [600, 400, 206],
+      // Cœur du fossile, rayon, croissance par tour, calage des spires.
+      spirale: [590, 411, 150, 2.2, 0.5],
+      ambres: [[598, 232, 17], [724, 282, 17], [776, 401, 17], [728, 517, 17], [599, 573, 17], [470, 520, 17], [420, 401, 17], [470, 282, 17]],
+      empreintes: [[298, 195], [300, 320], [312, 485], [878, 205], [920, 360], [895, 505]],
+    },
   },
 };
