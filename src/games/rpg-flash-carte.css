@@ -38,6 +38,12 @@
   animation: rpg-site-flash-carte 1s linear both;
 }
 .rpg-flash-site__carte > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* La face du flash montre le même dérivé 5:4 que l'aperçu, dans la même
+   chambre : il se pose sur la peinture d'origine (gardée dans le flux pour
+   les tests et le préchargement) et hérite du cadrage 5% 6% 58.5% des faces
+   écrites. Sans ce calque, l'image du dessous restait seule visible et le
+   flash semblait zoomé par rapport à l'aperçu. */
+.rpg-flash-site__carte > .rpg-art-ecrit { position: absolute; inset: 0; }
 /* Les Heures restantes, à la taille de la grande carte. */
 .rpg-flash-site__carte > .rpg-card__compteurs-creature { --rpg-card-counter-size: 13cqw; top: 6cqw; }
 .rpg-flash-site__carte > .rpg-card__compteurs-creature .rpg-card__compteur > span { font-size: 9cqw; }

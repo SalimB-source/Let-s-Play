@@ -18,6 +18,12 @@ test('la carte est agrandie tout en restant dans le viewport, même en paysage',
   }
 });
 
+test('la face du flash se pose sur la peinture d’origine, cadrée comme l’aperçu', () => {
+  assert.match(css, /\.rpg-flash-site__carte > \.rpg-art-ecrit\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/);
+  assert.match(composant, /<RpgFaceCarte carte=\{carteFlash\(carte, evenement\)\} haute chrome art=\{art\} \/>/);
+  assert.match(readFileSync(new URL('../src/games/RpgFaceCarte.jsx', import.meta.url), 'utf8'), /cardArtEcrite\(carte, art \|\| cardArt\(carte\)\)/);
+});
+
 test('éclair à l’ouverture puis fondu de fermeture dans la seconde prévue', () => {
   assert.match(readFileSync(new URL('../src/games/rpgFlashCartes.js', import.meta.url), 'utf8'), /RPG_FLASH_CARTE_DUREE\s*=\s*1000/);
   assert.match(css, /animation:\s*rpg-site-flash-carte 1s linear both/);
