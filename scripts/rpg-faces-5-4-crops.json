@@ -1,40 +1,4 @@
 {
- "oni-de-la-fournaise": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/oni-de-la-fournaise.jpg"
- },
- "orochi": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/orochi.jpg"
- },
- "ouvrier-du-natron": {
-  "f": [
-   0.1512,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/ouvrier-du-natron.jpg"
- },
- "passeur-au-masque-de-chacal": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/passeur-au-masque-de-chacal.jpg"
- },
  "pere-des-corbeaux": {
   "f": [
    0.0833,
@@ -43,15 +7,6 @@
    1.0
   ],
   "p": "landscape/plein/pere-des-corbeaux.jpg"
- },
- "rais-de-la-galiote": {
-  "f": [
-   0.1512,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/rais-de-la-galiote.jpg"
  },
  "rempart-des-sables-eternels": {
   "f": [
@@ -62,15 +17,6 @@
   ],
   "p": "landscape/rempart-des-sables-eternels.jpg"
  },
- "rodeur-des-fosses": {
-  "f": [
-   0.167,
-   0.019,
-   0.6628,
-   0.95
-  ],
-  "p": "landscape/rodeur-des-fosses.jpg"
- },
  "ronin-du-soleil-rouge": {
   "f": [
    0.1512,
@@ -79,15 +25,6 @@
    1.0
   ],
   "p": "landscape/ronin-du-soleil-rouge.jpg"
- },
- "sahir-des-braises": {
-  "f": [
-   0.1512,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/sahir-des-braises.jpg"
  },
  "salem": {
   "f": [
