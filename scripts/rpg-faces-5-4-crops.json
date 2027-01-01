@@ -1,13 +1,4 @@
 {
- "pere-des-corbeaux": {
-  "f": [
-   0.0833,
-   0.0,
-   0.8333,
-   1.0
-  ],
-  "p": "landscape/plein/pere-des-corbeaux.jpg"
- },
  "rempart-des-sables-eternels": {
   "f": [
    0.1535,
@@ -26,24 +17,6 @@
   ],
   "p": "landscape/ronin-du-soleil-rouge.jpg"
  },
- "salem": {
-  "f": [
-   0.167,
-   0.019,
-   0.6628,
-   0.95
-  ],
-  "p": "landscape/salem.jpg"
- },
- "samourai-du-torii": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/samourai-du-torii.jpg"
- },
  "scribe-de-la-liste": {
   "f": [
    0.1535,
@@ -53,24 +26,6 @@
   ],
   "p": "landscape/scribe-de-la-liste.jpg"
  },
- "seigneur-des-machoires": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/seigneur-des-machoires.jpg"
- },
- "sentinelle-des-sables": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/sentinelle-des-sables.jpg"
- },
  "serpent-des-deux-rivages": {
   "f": [
    0.2439,
@@ -79,15 +34,6 @@
    1.0
   ],
   "p": "landscape/serpent-des-deux-rivages.jpg"
- },
- "serpent-du-monde": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/serpent-du-monde.jpg"
  },
  "sonneur-fele": {
   "f": [
