@@ -5,7 +5,7 @@ import { zonesSortMoba, entiteDansZoneMoba } from './rpgMobaZones.js';
 import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { rpgDetailsVisuelsCreature } from './rpgEffetsCreatureVisuels.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
-import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution, rpgCarteEvolution } from './rpgEvolution.js';
+import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution, rpgCarteEvolution, rpgPrixEvolution } from './rpgEvolution.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
@@ -8031,6 +8031,71 @@ export function rpgAmeliorerStructure(duel, cote) {
   return { ok: true, niveau: structure.niveauStructure, prix };
 }
 
+/** Pourquoi cette créature ne peut pas monter de niveau maintenant ; null si
+ * elle le peut. Le prix se paie en or : 1 pour le niveau 2, 2 pour le niveau 3. */
+export function rpgRefusEvoluerCreature(duel, cote, entiteId) {
+  const camp = duel?.[cote];
+  if (!camp) return 'entite-inconnue';
+  const entite = camp.creatures.find((candidate) => candidate.id === entiteId);
+  if (!entite) return 'entite-inconnue';
+  if (!actionLibre(duel, cote)) return 'moment-invalide';
+  const fiche = ficheCapacitesEntite(entite);
+  if (!fiche?.evolution?.niveaux?.length) return 'sans-evolution';
+  if (entite.silence) return 'silence';
+  if (!(entite.pv > 0)) return 'morte';
+  const prix = rpgPrixEvolution(fiche, entite);
+  if (prix == null) return 'niveau-max';
+  if ((camp.or ?? 0) < prix) return 'or';
+  return null;
+}
+
+/** Fait monter une créature d'un niveau contre 1 or (niveau 2) puis 2 or
+ * (niveau 3). L'effet propre au niveau (jetons de Tarek, Bouclier du Rempart,
+ * soin d'Aksil…) s'applique ici, au moment du paiement. */
+export function rpgEvoluerCreature(duel, cote, entiteId) {
+  const refus = rpgRefusEvoluerCreature(duel, cote, entiteId);
+  if (refus) return { ok: false, raison: refus };
+  const camp = duel[cote];
+  const entite = camp.creatures.find((candidate) => candidate.id === entiteId);
+  const prix = rpgPrixEvolution(ficheCapacitesEntite(entite), entite);
+  camp.or -= prix;
+  rpgAvancerEvolution(ficheCapacitesEntite(entite), entite);
+  // Le soin complet du N3 (Aksil) : déclenché une seule fois, à la montée,
+  // et comme tout soin il respecte la brûlure.
+  if (rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.soinCompletEvolution && !entite.brulure) {
+    const avant = entite.pv;
+    entite.pv = Math.max(avant, plafondSoinCreature(entite, entite.pvMax));
+    entite.def = Math.max(entite.def, entite.pv);
+    journaliserSoin(duel, cote, entite.pv - avant, entite.id);
+    synchroniserFurieEntite(duel, entite);
+  }
+  recalculerCoupCritique(entite);
+  duel.log.push(`${entite.name} évolue au niveau ${entite.niveauEvolution} pour ${prix} pièce${prix > 1 ? 's' : ''} d’or.`);
+  const effetEvolution = rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.effetEvolution;
+  if (effetEvolution) {
+    appliquer(duel, cote, effetEvolution, null, entite.id,
+      cardColors(ficheCapacitesEntite(entite)), 'effet-creature', entite.carteId,
+      null, effetEvolution.toutesVoies ? { toutesVoies: true } : null);
+  }
+  rafraichirAuras(duel);
+  rpgActionsEtat(duel);
+  return { ok: true, niveau: entite.niveauEvolution, prix };
+}
+
+/** L'IA fait monter ses créatures avant ses achats quand l'or le permet : la
+ * plus avancée d'abord, sauf si la défense prime. */
+export function rpgEvoluerCreatureIA(duel, cote = 'sorcier') {
+  const camp = duel?.[cote];
+  if (!camp) return { ok: false, raison: 'entite-inconnue' };
+  const candidates = [...camp.creatures]
+    .filter((entite) => rpgRefusEvoluerCreature(duel, cote, entite.id) === null)
+    .filter((entite) => depensePermiseAvantBoss(duel, cote, rpgPrixEvolution(ficheCapacitesEntite(entite), entite)))
+    .sort((a, b) => (rpgNiveauEvolution(ficheCapacitesEntite(b), b) - rpgNiveauEvolution(ficheCapacitesEntite(a), a))
+      || ((b.atk + b.def) - (a.atk + a.def)));
+  if (!candidates.length) return { ok: false, raison: 'aucune' };
+  return rpgEvoluerCreature(duel, cote, candidates[0].id);
+}
+
 /** De combien l'attaque visible de l'adversaire dépasse celle du camp. */
 function retardAttaque(duel, cote) {
   const force = (c) => duel[c].creatures.reduce((n, e) => n + (e.pv > 0 && !estSite(e) ? Math.max(0, e.atk ?? 0) : 0), 0);
@@ -13737,23 +13802,9 @@ function commencerNouveauTour(duel) {
     duel.moba.sortsJoues = { joueur: false, sorcier: false };
     duel.moba.armesJouees = { joueur: false, sorcier: false };
   }
-  const effetsEvolution = [];
-  for (const entite of [...duel[duel.tour].creatures]) {
-    if (!rpgAvancerEvolution(ficheCapacitesEntite(entite), entite)) continue;
-    // Déclenché uniquement par une transition réussie, jamais aux tours
-    // suivants au niveau maximum. Comme tout soin, respecte brûlure et armure.
-    if (rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.soinCompletEvolution && !entite.brulure) {
-      const avant = entite.pv;
-      entite.pv = Math.max(avant, plafondSoinCreature(entite, entite.pvMax));
-      entite.def = Math.max(entite.def, entite.pv);
-      journaliserSoin(duel, duel.tour, entite.pv - avant, entite.id);
-      synchroniserFurieEntite(duel, entite);
-    }
-    recalculerCoupCritique(entite);
-    duel.log.push(`${entite.name} évolue au niveau ${entite.niveauEvolution}.`);
-    const effetEvolution = rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.effetEvolution;
-    if (effetEvolution) effetsEvolution.push({ entite, effet: effetEvolution });
-  }
+  // Les créatures ne montent plus seules : leur niveau s'achète pendant le
+  // tour de leur camp (`rpgEvoluerCreature`), 1 or pour le niveau 2 puis
+  // 2 or pour le niveau 3. Rien ne s'avance ici.
   for (const entite of duel[duel.tour].creatures) {
     const croissance = ficheCapacitesEntite(entite)?.croissanceTour;
     if (!croissance) continue;
@@ -13816,14 +13867,6 @@ function commencerNouveauTour(duel) {
       if (entite.pv > avant) duel.log.push(`Cape de soin : ${entite.name} récupère ${entite.pv - avant} PV.`);
     }
   }
-  // Les invocations du nouveau niveau arrivent après le dégagement : elles
-  // gardent leur mal d’invocation et leurs marqueurs normaux d’arrivée.
-  for (const { entite, effet } of effetsEvolution) {
-    appliquer(duel, duel.tour, effet, null, entite.id,
-      cardColors(ficheCapacitesEntite(entite)), 'effet-creature', entite.carteId,
-      null, effet.toutesVoies ? { toutesVoies: true } : null);
-  }
-  if (effetsEvolution.length) rafraichirAuras(duel);
   const file = [];
   for (const cote of ['joueur', 'sorcier']) {
     for (const retour of duel[cote].retoursProgrammes ?? []) file.push({ cote, retour });
@@ -14171,6 +14214,7 @@ export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
       if (rpgPreparerBossIA(duel, 'sorcier').ok) continue;
       if (rpgAmeliorerEtalIA(duel, 'sorcier').ok) continue;
       if (rpgAmeliorerStructureIA(duel, 'sorcier').ok) continue;
+      if (rpgEvoluerCreatureIA(duel, 'sorcier').ok) continue;
       break;
     }
   };
@@ -14221,3 +14265,14 @@ export function rpgVainqueur(duel) {
 /** Anciens points d'entrée conservés sans mutation : les déplacements sont retirés. */
 export const rpgCaseLateraleLibre = () => null;
 export const rpgDeplacerCreatureLateralement = () => false;
+
+/** Fait monter au maximum, en payant, toutes les créatures d'un camp qui le
+ * peuvent encore ce tour-ci. Rend le nombre de niveaux gagnés. */
+export function rpgEvoluerCreatures(duel, cote) {
+  let gagnes = 0;
+  for (const entite of [...(duel?.[cote]?.creatures ?? [])]) {
+    let garde = 4;
+    while (garde-- > 0 && rpgEvoluerCreature(duel, cote, entite.id).ok) gagnes += 1;
+  }
+  return gagnes;
+}

@@ -8,6 +8,19 @@ export function rpgNiveauEvolution(carte, entite) {
   return Math.min(maximum, Math.max(1, Math.trunc(Number(entite?.niveauEvolution ?? carte?.niveauEvolution) || 1)));
 }
 
+/** Le prix en or de chaque montée de niveau : 1 or pour le niveau 2, puis
+ * 2 or pour le niveau 3. Le joueur paie lui-même, comme pour la Structure. */
+export const RPG_PRIX_EVOLUTION = Object.freeze({ 2: 1, 3: 2 });
+
+/** Prix pour faire monter cette présence d'un niveau, `null` au niveau maximal
+ * ou pour une carte sans évolution. */
+export function rpgPrixEvolution(carte, entite) {
+  if (!carte?.evolution?.niveaux?.length) return null;
+  const suivant = rpgNiveauEvolution(carte, entite) + 1;
+  if (suivant > carte.evolution.niveaux.length) return null;
+  return RPG_PRIX_EVOLUTION[suivant] ?? 1;
+}
+
 /** Une seule scène par montée réelle, sans la rejouer après le niveau 3. */
 export function rpgTransitionEvolutionAnimee(niveauAvant, niveauApres) {
   const avant = Math.max(1, Math.trunc(Number(niveauAvant) || 1));

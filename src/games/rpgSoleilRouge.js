@@ -104,7 +104,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
       { atk: 3, def: 3, art: 'le-ninja-de-la-vengeance-niveau-2', infiltration: true },
       { atk: 4, def: 4, art: 'le-ninja-de-la-vengeance-niveau-3', infiltration: true, volDeVie: true, coupCritique: { chance: 0.08, fois: 2 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/3, sans effet. Niveau 2 : 3/3, Infiltration. Niveau 3 : 4/4, Infiltration, Vol de vie et Coup critique.',
+    text: 'Évolution — 1 or pour le niveau 2, 2 or pour le niveau 3. Niveau 1 : 2/3, sans effet. Niveau 2 : 3/3, Infiltration. Niveau 3 : 4/4, Infiltration, Vol de vie et Coup critique.',
     flavor: 'Il ne compte plus les nuits. Seulement les noms.',
   }),
   carte({

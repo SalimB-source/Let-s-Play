@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { rpgNouveauDuelRiche as rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 import { cardById, cardColorCost, cardColors, cardHasPrintedType, RPG_ELEMENTS } from '../src/games/rpgCards.js';
-import { rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgLancerAttaque, rpgFinDeTour, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgLancerAttaque, rpgFinDeTour, rpgBlesserCreature, rpgEvoluerCreatures, rpgEvoluerCreature } from '../src/games/rpgDuel.js';
 import { rpgJouerCreaturePrete as rpgJouerCreature } from './helpers/rpg-scene.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
@@ -52,6 +52,10 @@ test('L’Archonte ne renforce plus les Vampires à son arrivée', () => {
   const archonte = jouerArchonte(d).entite;
   assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 3]);
   rpgFinDeTour(d);
+  d.sorcier.or = Math.max(d.sorcier.or, 1);
+  d.tour = 'sorcier'; d.phase = 'principale';
+  assert.ok(rpgEvoluerCreature(d, 'sorcier', ennemi.id).ok, 'la Sentinelle paie 1 or pour le niveau 2');
+  d.tour = 'joueur';
   assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 3, 2, 4], 'seule la Sentinelle a monté de niveau');
 });
 test('La Danseuse rend la moitié des dégâts qu’elle inflige en points de vie', () => {
