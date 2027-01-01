@@ -1,49 +1,4 @@
 {
- "guerrier-au-bouclier-rond": {
-  "f": [
-   0.2095,
-   0.0,
-   0.6628,
-   0.95
-  ],
-  "p": "landscape/guerrier-au-bouclier-rond.jpg"
- },
- "guetteur-du-beffroi": {
-  "f": [
-   0.1512,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/guetteur-du-beffroi.jpg"
- },
- "ifrit-al-ahmar": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/ifrit-al-ahmar.jpg"
- },
- "ifrit-des-ergs": {
-  "f": [
-   0.1444,
-   0.068,
-   0.7081,
-   0.85
-  ],
-  "p": "landscape/plein/ifrit-des-ergs.jpg"
- },
- "jarl-au-marteau-de-guerre": {
-  "f": [
-   0.1953,
-   0.0,
-   0.6181,
-   1.0
-  ],
-  "p": "landscape/jarl-au-marteau-de-guerre.jpg"
- },
  "jarl-au-marteau-de-guerre-furie": {
   "f": [
    0.1535,
@@ -52,42 +7,6 @@
    1.0
   ],
   "p": "landscape/jarl-au-marteau-de-guerre-furie.jpg"
- },
- "jormungandr": {
-  "f": [
-   0.2396,
-   0.0,
-   0.5208,
-   1.0
-  ],
-  "p": "landscape/plein/jormungandr.jpg"
- },
- "kagutsuchi-flamme-originelle": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/kagutsuchi-flamme-originelle.jpg"
- },
- "kraken": {
-  "f": [
-   0.2355,
-   0.0,
-   0.5303,
-   1.0
-  ],
-  "p": "landscape/kraken.jpg"
- },
- "kusayla-roi-des-imazighen": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/kusayla-roi-des-imazighen.jpg"
  },
  "l-oublie": {
   "f": [
