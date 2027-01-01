@@ -403,7 +403,7 @@ const TABLE_SCENE_THEMES = {
   // rochers et ossements sont modelés dans le terrain, l'eau et la lave sont en
   // creux. Le reste vit dans `rpgSauvageVivant.js`.
   'sylve-des-anciens': theme({
-    ambient: '#e9f6ee', ambientIntensity: 0.6, key: '#e6f4ff', keyIntensity: 0.62,
+    ambient: '#e9f6ee', ambientIntensity: 0.58, key: '#e6f4ff', keyIntensity: 0.6,
     keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.88, cameraFixe: true,
     terrainModele: { fichier: 'plateau-sylve-des-anciens-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
@@ -416,7 +416,7 @@ const TABLE_SCENE_THEMES = {
     overlay: null,
   }),
   'predateurs-de-la-canopee': theme({
-    ambient: '#f4ebe8', ambientIntensity: 0.6, key: '#e8ecff', keyIntensity: 0.62,
+    ambient: '#f4ebe8', ambientIntensity: 0.58, key: '#e8ecff', keyIntensity: 0.6,
     keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
     terrainModele: { fichier: 'plateau-predateurs-de-la-canopee-relief.png', bas: -0.03, haut: 0.09 },
     lights: [
@@ -431,7 +431,7 @@ const TABLE_SCENE_THEMES = {
     overlay: null,
   }),
   'colosses-du-sous-bois': theme({
-    ambient: '#eaf3f2', ambientIntensity: 0.58, key: '#fff3dc', keyIntensity: 0.62,
+    ambient: '#eaf3f2', ambientIntensity: 0.58, key: '#fff3dc', keyIntensity: 0.6,
     keyDirection: [-0.6, 0.64, 0.8], relief: 0.4, roughness: 0.86, cameraFixe: true,
     terrainModele: { fichier: 'plateau-colosses-du-sous-bois-relief.png', bas: -0.03, haut: 0.09 },
     // Graines de roseaux dans la brume.
