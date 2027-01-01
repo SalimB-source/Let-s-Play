@@ -81,7 +81,8 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   // le thème principal revient là où tout se retourne.
   'sablier-renverse': RPG_MAIN_THEME_FILE,
   // Les trois Tours du Monde sauvage ont chacune leur plateau musical.
-  'sylve-des-anciens': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
+  // « Breath of the Predator » ouvre l'expédition, dans la Tour de la Sylve.
+  'sylve-des-anciens': `${RPG_AUDIO_BASE}breath-of-the-predator.mp3`,
   'predateurs-de-la-canopee': `${RPG_PUBLIC_BASE}Viking Howl.mp3`,
   'colosses-du-sous-bois': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
 });
