@@ -19,8 +19,8 @@ import { isEsportsRoute } from '../src/news/esports.js';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-31.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-30.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2027-01-01.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-31.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -410,7 +410,13 @@ for (const category of currentEditionListing.some((item) => item.to.startsWith('
   assert.ok(doc.querySelector('.section-label').textContent.includes(currentEditionDate));
   const links = [...doc.querySelectorAll('a[href^="/news/"]')].map((a) => a.getAttribute('href'))
     .filter((href) => href !== '/news' && href !== '/news/esports');
-  assert.ok(links.includes('/news/pgc-2026-finale-istanbul-13-decembre'), 'hub esports : finale du PGC 2026');
+  // Le hub n'affiche que ses 12 actus les plus récentes avant « tout voir » :
+  // depuis l'édition du 01.01.2027, la finale du PGC 2026 (13.12.2026) passe
+  // derrière ce bouton. On vérifie donc que l'actu esport de l'édition
+  // précédente reste visible, et que la finale du PGC reste classée esport.
+  const previousEsportsKey = Object.keys(previousEditionStories).find((key) => key.startsWith('esports/'));
+  if (previousEsportsKey) assert.ok(links.includes(`/news/${previousEsportsKey}`), 'hub esports : actu esport de l’édition précédente');
+  assert.ok(isEsportsRoute('/news/pgc-2026-finale-istanbul-13-decembre'), 'hub esports : finale du PGC 2026 classée esport');
   for (const href of links) assert.ok(isEsportsRoute(href), `hub esports : ${href} est une actu esport`);
   const esportsStory = currentEditionListing.find((item) => item.to.startsWith('/news/esports/'));
   if (esportsStory) assert.equal(doc.querySelector('.news-featured-story .daily-news-copy').getAttribute('href'), esportsStory.to);

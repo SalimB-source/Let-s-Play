@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/ps-plus-janvier-2027-ghost-of-yotei-legends-30-decembre": {
+    "title": "PS PLUS",
+    "accent": "YŌTEI في يناير.",
+    "dek": "كشفت Sony Interactive Entertainment في 30 ديسمبر عن الألعاب الشهرية الأربع لخدمة PlayStation Plus لشهر يناير 2027: Ghost of Yōtei Legends وKena: Bridge of Spirits وParty Animals وTails of Iron 2: Whiskers of Winter، المتاحة للعب ابتداءً من 5 يناير.",
+    "imageAlt": "صورة رسمية للألعاب الشهرية لخدمة PlayStation Plus لشهر يناير 2027 منشورة على PlayStation Blog.",
+    "category": "ألعاب · PLAYSTATION",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/esports/pain-n1ssim-capitaine-cs2-30-decembre": {
+    "title": "PAIN GAMING",
+    "accent": "N1SSIM قائدًا.",
+    "dek": "أعلنت paiN Gaming في 30 ديسمبر التعاقد مع Vinicius «n1ssim» Pereira، البالغ 25 عامًا، الذي يصبح قائد فريقها في Counter-Strike 2، بينما يتولى biguzera دور القناص وينتقل saffee إلى مقاعد البدلاء.",
+    "imageAlt": "صورة رسمية لـpaiN Gaming منشورة على موقع النادي البرازيلي.",
+    "category": "رياضات إلكترونية · COUNTER-STRIKE 2",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/ahsoka-saison-2-bande-annonce-finale-31-decembre": {
+    "title": "AHSOKA",
+    "accent": "الإعلان الأخير.",
+    "dek": "نشرت Lucasfilm ليلة 31 ديسمبر إلى 1 يناير الإعلان الأخير للموسم الثاني من Ahsoka، الذي ينطلق في 20 يناير 2027 على Disney+ بحلقتين وبودكاست رسمي.",
+    "imageAlt": "صورة رسمية للإعلان الأخير للموسم الثاني من Ahsoka منشورة على StarWars.com.",
+    "category": "سينما · LUCASFILM",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/lg-onspire-ces-2027-31-decembre": {
+    "title": "LG ONSPIRE",
+    "accent": "الذكاء الاصطناعي يقود.",
+    "dek": "ستقدم LG Electronics في CES 2027 منصة LG Onspire، الهوية الجديدة لحلولها للتنقل «AI Native»، لمساعدة مصنعي السيارات على الانتقال من مركبات يُضاف إليها الذكاء الاصطناعي إلى مركبات مبنية حوله.",
+    "imageAlt": "صورة صحفية رسمية لـLG Onspire، حلول التنقل بالذكاء الاصطناعي من LG Electronics المعروضة في CES 2027.",
+    "category": "تقنية · LG ELECTRONICS",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/stalker-2-teases-make-a-wish-30-decembre": {
     "title": "STALKER 2",
     "accent": "يتمنى أمنية.",

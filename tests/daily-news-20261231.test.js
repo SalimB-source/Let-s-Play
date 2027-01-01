@@ -77,7 +77,7 @@ test('édition du 31 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx', 'src/pages/EsportsNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-31'"), `${file}: Dec 31 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2027-01-01'"), `${file}: Jan 1 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/stalker-2-teases-make-a-wish-30-decembre"'));
   assert.ok(read('src/main.jsx').includes('path="/news/esports/:slug"'), 'route esports générique');
   assert.ok(!read('public/sitemap.xml').includes('github.io'), 'sitemap : adresse officielle uniquement');

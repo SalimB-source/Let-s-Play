@@ -58,7 +58,7 @@ test('édition du 23 décembre : les pages courantes pointent vers les nouvelles
     'src/pages/Home.jsx', 'src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx',
     'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx',
     'src/search/searchIndex.js',
-  ]) assert.ok(read(file).includes("daily/2026-12-31'"), `${file}: Dec 31 edition wired`);
+  ]) assert.ok(read(file).includes("daily/2027-01-01'"), `${file}: Jan 1 edition wired`);
   assert.ok(read('src/main.jsx').includes('path="/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027"'));
   assert.ok(read('src/main.jsx').includes('path="/news/avatar-legends-fighting-game-tagah-patch-5-0"'));
   assert.ok(!read('public/sitemap.xml').includes('github.io'), 'sitemap : adresse officielle uniquement');

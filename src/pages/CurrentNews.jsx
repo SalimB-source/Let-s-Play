@@ -1,3 +1,4 @@
+import { dailyStories as stories20270101 } from '../news/daily/2027-01-01';
 import { dailyStories as stories20261231 } from '../news/daily/2026-12-31';
 import { dailyStories as stories20261230 } from '../news/daily/2026-12-30';
 import { dailyStories as stories20261229 } from '../news/daily/2026-12-29';
@@ -71,6 +72,7 @@ import { getArticleGallery } from '../articleGalleries';
 import { getArticleTrailerEntry } from '../articleTrailers';
 
 const stories = {
+  ...stories20270101,
   ...stories20261231,
   ...stories20261230,
   ...stories20261229,

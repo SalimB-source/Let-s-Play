@@ -1831,5 +1831,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-31",
     "section": "Actualités tech"
+  },
+  "/news/ps-plus-janvier-2027-ghost-of-yotei-legends-30-decembre": {
+    "title": "PS PLUS YŌTEI EN JANVIER. — Let’s Play",
+    "description": "Sony Interactive Entertainment a dévoilé le 30 décembre les quatre jeux mensuels PlayStation Plus de janvier 2027 : Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals et Tails of Iron 2: Whiskers of Winter, jouables à partir du 5 janvier.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/28dedf9cdd3d160debca86f37d18345284a5d4c8.jpg",
+    "type": "article",
+    "published": "2027-01-01",
+    "section": "Actualités gaming"
+  },
+  "/news/esports/pain-n1ssim-capitaine-cs2-30-decembre": {
+    "title": "PAIN GAMING N1SSIM CAPITAINE. — Let’s Play",
+    "description": "paiN Gaming a annoncé le 30 décembre le recrutement de Vinicius « n1ssim » Pereira, 25 ans, qui devient capitaine de son équipe Counter-Strike 2, tandis que biguzera reprend le rôle de sniper et que saffee passe sur le banc.",
+    "image": "https://www.pain.gg/api/og?id=homePage&type=homePage",
+    "type": "article",
+    "published": "2027-01-01",
+    "section": "Actualités esports"
+  },
+  "/news/cinema/ahsoka-saison-2-bande-annonce-finale-31-decembre": {
+    "title": "AHSOKA LA BANDE-ANNONCE FINALE. — Let’s Play",
+    "description": "Lucasfilm a publié dans la nuit du 31 décembre au 1er janvier la bande-annonce finale de la saison 2 d’Ahsoka, qui débutera le 20 janvier 2027 sur Disney+ avec deux épisodes et un podcast officiel.",
+    "image": "https://lumiere-a.akamaihd.net/v1/images/ahsoka-final-trailer-podcast-announce-feature_d4db5fbd.jpeg?region=0%2C0%2C1600%2C900",
+    "type": "article",
+    "published": "2027-01-01",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/lg-onspire-ces-2027-31-decembre": {
+    "title": "LG ONSPIRE L’IA AU VOLANT. — Let’s Play",
+    "description": "LG Electronics présentera au CES 2027 LG Onspire, nouvelle identité de ses solutions de mobilité « AI Native », pour aider les constructeurs à passer de véhicules auxquels on ajoute l’IA à des véhicules conçus autour d’elle.",
+    "image": "https://mmx.prnewswire.com/media/MS2059396/LG-Electronics-LG-Onspire.jpg",
+    "type": "article",
+    "published": "2027-01-01",
+    "section": "Actualités tech"
   }
 };

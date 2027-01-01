@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/ps-plus-janvier-2027-ghost-of-yotei-legends-30-decembre": {
+    "title": "PS PLUS",
+    "accent": "YŌTEI IN JANUARY.",
+    "dek": "Sony Interactive Entertainment revealed the four PlayStation Plus Monthly Games for January 2027 on 30 December: Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals and Tails of Iron 2: Whiskers of Winter, playable from 5 January.",
+    "imageAlt": "Official visual of the January 2027 PlayStation Plus Monthly Games published by the PlayStation Blog.",
+    "category": "GAMING · PLAYSTATION",
+    "readTime": "3 MIN READ"
+  },
+  "/news/esports/pain-n1ssim-capitaine-cs2-30-decembre": {
+    "title": "PAIN GAMING",
+    "accent": "N1SSIM TAKES CHARGE.",
+    "dek": "paiN Gaming announced on 30 December the signing of Vinicius “n1ssim” Pereira, 25, who becomes captain of its Counter-Strike 2 team, while biguzera takes over the AWP and saffee moves to the bench.",
+    "imageAlt": "Official paiN Gaming visual published on the Brazilian club’s website.",
+    "category": "ESPORTS · COUNTER-STRIKE 2",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/ahsoka-saison-2-bande-annonce-finale-31-decembre": {
+    "title": "AHSOKA",
+    "accent": "THE FINAL TRAILER.",
+    "dek": "Lucasfilm released the final trailer for Ahsoka season 2 overnight from 31 December to 1 January; the season debuts on 20 January 2027 on Disney+ with two episodes and an official podcast.",
+    "imageAlt": "Official visual for the final trailer of Ahsoka season 2 published by StarWars.com.",
+    "category": "CINEMA · LUCASFILM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/lg-onspire-ces-2027-31-decembre": {
+    "title": "LG ONSPIRE",
+    "accent": "AI TAKES THE WHEEL.",
+    "dek": "LG Electronics will present LG Onspire at CES 2027, a new identity for its “AI Native” mobility solutions, to help automakers move from vehicles with AI added to vehicles built around it.",
+    "imageAlt": "Official press visual of LG Onspire, LG Electronics’ AI mobility solutions presented at CES 2027.",
+    "category": "TECH · LG ELECTRONICS",
+    "readTime": "3 MIN READ"
+  },
   "/news/stalker-2-teases-make-a-wish-30-decembre": {
     "title": "STALKER 2",
     "accent": "MAKES A WISH.",

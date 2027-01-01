@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261231, editionDate } from '../news/daily/2026-12-31';
+import { dailyNewsListing as news20270101, editionDate } from '../news/daily/2027-01-01';
+import { dailyNewsListing as news20261231 } from '../news/daily/2026-12-31';
 import { dailyNewsListing as news20261230 } from '../news/daily/2026-12-30';
 import { dailyNewsListing as news20261229 } from '../news/daily/2026-12-29';
 import { dailyNewsListing as news20261228 } from '../news/daily/2026-12-28';
@@ -149,6 +150,7 @@ export default function CinemaNews() {
   // Source brute, en français : `rawArticles` reçoit les cartes de toutes les
   // éditions, puis `useLocalizedListings` les traduit pour la langue de lecture.
   const rawArticles = useMemo(() => [
+    ...news20270101.filter((story) => story.to.startsWith('/news/cinema/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261229.filter((story) => story.to.startsWith('/news/cinema/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261231.filter((story) => story.to.startsWith('/news/cinema/')).map((story) => ({ ...story, read: copy.read })),
     ...news20261230.filter((story) => story.to.startsWith('/news/cinema/')).map((story) => ({ ...story, read: copy.read })),

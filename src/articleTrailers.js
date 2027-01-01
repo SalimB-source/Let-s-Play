@@ -119,6 +119,31 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 1er janvier 2027 -----------------------------------------
+  // Aucune vidéo n'a pu être contrôlée par oEmbed pendant cette édition (accès
+  // à YouTube indisponible depuis l'outil de vérification) : notes internes
+  // uniquement, aucun identifiant non vérifié. La bande-annonce finale
+  // d'Ahsoka est intégrée sur StarWars.com mais sa chaîne reste à confirmer.
+  "ps-plus-janvier-2027-ghost-of-yotei-legends-30-decembre": {
+    label: "PLAYSTATION PLUS · JANVIER 2027", meta: "PLAYSTATION · JEUX MENSUELS",
+    pending: "Note interne : le billet du PlayStation Blog du 30 décembre 2026 n’a pu être associé à aucune vidéo YouTube dont la chaîne a été contrôlée par oEmbed pour cette édition.",
+    credit: "Visuel officiel repris du PlayStation Blog, annonce du 30 décembre 2026.",
+  },
+  "esports/pain-n1ssim-capitaine-cs2-30-decembre": {
+    label: "PAIN · N1SSIM IGL", meta: "PAIN GAMING · COUNTER-STRIKE 2",
+    pending: "Note interne : aucune vidéo YouTube liée à l’annonce d’effectif de paiN Gaming du 30 décembre 2026 n’a pu être trouvée ni contrôlée par oEmbed pour cette édition.",
+    credit: "Visuel officiel repris du site de paiN Gaming.",
+  },
+  "cinema/ahsoka-saison-2-bande-annonce-finale-31-decembre": {
+    label: "AHSOKA · SAISON 2", meta: "LUCASFILM · DISNEY+",
+    pending: "Note interne : la bande-annonce finale est intégrée sur StarWars.com, mais sa chaîne YouTube n’a pas pu être contrôlée par oEmbed pendant cette édition ; aucun identifiant non vérifié n’est enregistré.",
+    credit: "Visuel officiel repris de l’annonce StarWars.com du 1er janvier 2027, © Lucasfilm.",
+  },
+  "tech/lg-onspire-ces-2027-31-decembre": {
+    label: "LG ONSPIRE · CES 2027", meta: "LG ELECTRONICS · CES 2027",
+    pending: "Note interne : le communiqué de LG Electronics des 30 et 31 décembre 2026 n’intègre aucune vidéo YouTube identifiable ; aucune vidéo de la chaîne officielle de LG n’a pu être contrôlée pour cette édition.",
+    credit: "Visuel officiel de presse de LG Electronics.",
+  },
   // ---- Édition du 31 décembre 2026 -----------------------------------------
   // Une vidéo officielle contrôlée par oEmbed le 31.12.2026 : le teaser du
   // Nouvel An de GSC Game World pour S.T.A.L.K.E.R. 2. La déclaration de la

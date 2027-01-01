@@ -195,6 +195,11 @@ const officialDomains = [
   // et startrek.com le site officiel de la franchise Star Trek de Paramount
   // (visuels du reboot en préparation). Aucun contenu utilisateur.
   'lolesports.com', 'startrek.com',
+  // 1er janvier 2027 : pain.gg est le site officiel du club brésilien paiN
+  // Gaming (boutique et présentation du club, édités par lui), et
+  // starwars.com le site officiel de Lucasfilm pour Star Wars (annonce de la
+  // bande-annonce finale d'Ahsoka). Aucun contenu utilisateur.
+  'pain.gg', 'starwars.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -242,6 +247,9 @@ export function officialSourceUrl(value) {
     // Samsung Electronics official Odyssey CES 2027 release distributed via
     // PR Newswire on 30 December 2026 (exact release only).
     if (url.href === 'https://www.prnewswire.com/news-releases/samsung-to-showcase-new-odyssey-gaming-monitor-lineup-at-ces-2027-302975827.html') return url.href;
+    // LG Electronics official LG Onspire CES 2027 release distributed via
+    // PR Newswire on 31 December 2026 (exact release only).
+    if (url.href === 'https://www.prnewswire.com/news-releases/lg-electronics-to-unveil-lg-onspire-at-ces-2027-putting-ai-at-the-heart-of-the-vehicle-302976398.html') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
     // The S-GAME publisher listing supplies an official Phantom Blade Zero visual.
     if (url.href === 'https://store.epicgames.com/p/phantom-blade-zero-e78a35') return url.href;
