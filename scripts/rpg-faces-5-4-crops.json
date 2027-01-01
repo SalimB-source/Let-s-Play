@@ -1,40 +1,4 @@
 {
- "valkyrie-des-neuf-nuits": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/valkyrie-des-neuf-nuits.jpg"
- },
- "valkyrie-des-neuf-nuits-furie": {
-  "f": [
-   0.1679,
-   0.08,
-   0.6664,
-   0.8
-  ],
-  "p": "landscape/plein/valkyrie-des-neuf-nuits-furie.jpg"
- },
- "veilleur-des-citernes": {
-  "f": [
-   0.1512,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/veilleur-des-citernes.jpg"
- },
- "veilleuse-au-corbeau-noir": {
-  "f": [
-   0.1535,
-   0.0,
-   0.6977,
-   1.0
-  ],
-  "p": "landscape/veilleuse-au-corbeau-noir.jpg"
- },
  "veilleuse-des-citernes": {
   "f": [
    0.1884,
