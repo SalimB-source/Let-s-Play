@@ -21,6 +21,8 @@ const EMBLEMS = {
   sable: <><path fill="currentColor" stroke="none" d="M6 2.6h12v2.1H6zM6 19.3h12v2.1H6z" /><path fill="currentColor" stroke="none" d="M7.7 4.7h8.6c0 3.5-2.5 5-3.3 7.3.8 2.3 3.3 3.8 3.3 7.3H7.7c0-3.5 2.5-5 3.3-7.3-.8-2.3-3.3-3.8-3.3-7.3z" /></>,
   braise: <path fill="currentColor" stroke="none" d="M12.6 1.6c.2 2.7 1.6 3.9 3 5.5 1.7 1.9 3.2 3.9 3.2 6.7a6.8 6.8 0 0 1-13.6 0c0-2.6 1.3-4.3 2.6-5.7.2 1.6.9 2.5 1.9 2.9C9.3 7.8 10.1 4.2 12.6 1.6z" />,
   eau: <path fill="currentColor" stroke="none" d="M12 2.6c3.5 4.3 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 2.5-6.6 6-10.9z" />,
+  // Nature (Sylve IA) : une large ramure, un tronc et des racines lisibles en petit.
+  nature: <path fill="currentColor" stroke="none" d="M12 1.5a4.3 4.3 0 0 0-4.2 3.4 4 4 0 0 0-3.9 4 3.8 3.8 0 0 0 1.3 7.3h5.3v2.9L7 21v1h10v-1l-3.5-1.9v-2.9h5.3a3.8 3.8 0 0 0 1.3-7.3 4 4 0 0 0-3.9-4A4.3 4.3 0 0 0 12 1.5Z" />,
   // Neige : le flocon à six branches de l'icône ❄️ imprimée sur les cartes.
   // Le choix du mana d'un deck hybride, la jauge, le filtre et les boîtiers
   // parlent donc tous la même langue ; les pointes en V restent lisibles

@@ -1,4 +1,4 @@
-import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo, carteEstArme } from './rpgCards.js';
+import { CARD_FRAME_COLORS, cardFrameElements, cardRarityInfo, carteEstArme } from './rpgCards.js';
 
 /**
  * Le dessin « Sablier » : l'illustration occupe la chambre haute, le nom passe
@@ -62,8 +62,7 @@ export const meler = (a, b, part) => `#${[0, 1, 2]
   .map((i) => Math.round(canal(a, i) * part + canal(b, i) * (1 - part)).toString(16).padStart(2, '0')).join('')}`;
 
 export function couleursSablier(carte) {
-  const presentes = cardColors(carte);
-  const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element))
+  const couleurs = cardFrameElements(carte)
     .map((element) => CARD_FRAME_COLORS[element].color);
   return couleurs.length ? [couleurs[0], couleurs.at(-1)] : [REPLI, REPLI];
 }

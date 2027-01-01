@@ -3280,6 +3280,13 @@ export function cardColors(cardOrId) {
     || (natureIA && color === 'nature')))];
 }
 
+/** Ordre visuel partagé par les cadres et les gemmes. Nature reste réservée
+ * aux cartes IA : elle ne rejoint ni les couleurs jouables ni leurs filtres. */
+export function cardFrameElements(cardOrId) {
+  const presentes = cardColors(cardOrId);
+  return [...RPG_ELEMENTS, 'nature'].filter((element) => presentes.includes(element));
+}
+
 /** Bandes nettes, une par élément, pour les coûts hybrides.
  *  L'ordre suit le même canon que le cadre de la carte (braise, eau, sable,
  *  neige) : la couleur du coût et celle de la carte se lisent dans le même
