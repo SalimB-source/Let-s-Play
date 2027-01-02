@@ -27,7 +27,7 @@
 .rpg-chargement-etage__illustration figcaption {
   position: absolute; z-index: 1; inset: 0 0 auto;
   padding: max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) 24px max(28px, env(safe-area-inset-left));
-  background: linear-gradient(#080d17b3, transparent); color: #f7e4bb;
+  background: linear-gradient(#080d17b3, transparent); color: #f7e4bb; text-align: right;
   font-size: 12px; letter-spacing: .04em; text-shadow: 0 1px 4px #000;
 }
 .rpg-chargement-etage__texte {
@@ -35,8 +35,7 @@
   padding: 32px max(28px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
   max-width: 1100px; width: 100%; margin: 0 auto; text-shadow: 0 1px 4px #000;
 }
-.rpg-chargement-etage__surtitre { color: #cdb888; font-size: 10px; letter-spacing: .13em; }
-.rpg-chargement-etage h2 { margin: 8px 0 18px; color: #fff0cf; font: 500 clamp(21px, 3vw, 32px)/1.15 Georgia, serif; }
+.rpg-chargement-etage h2 { align-self: flex-end; max-width: 54%; margin: 8px 0 14px; color: #fff0cf; font: 800 clamp(23px, 3.6vw, 46px)/1.05 'Cinzel Sablier', Georgia, serif; text-align: right; text-wrap: balance; text-shadow: 0 2px 4px #000, 0 0 28px #000; }
 .rpg-chargement-etage__conseil { margin: 0 0 18px; color: #ccd3db; font-size: 13px; line-height: 1.6; }
 .rpg-chargement-etage__conseil strong { display: block; margin-bottom: 4px; color: #e3c88c; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .rpg-chargement-etage__jauge { height: 3px; overflow: hidden; background: #ffffff12; border-radius: 2px; }
@@ -51,8 +50,89 @@
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .rpg-chargement-etage__texte { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  .rpg-chargement-etage h2 { font-size: 22px; margin: 6px 0 10px; }
+  .rpg-chargement-etage h2 { margin: 6px 0 8px; }
   .rpg-chargement-etage__conseil { margin-bottom: 10px; font-size: 12px; line-height: 1.4; }
   .rpg-chargement-etage footer { margin-top: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .rpg-chargement-etage__jauge span { animation: none; } }
+
+/* ── Le face à face ──────────────────────────────────────────────────────
+   Tout tient dans les trois secondes du chargement : le panorama glisse, le
+   héros surgit (.25 s), le choc (.62 s), les noms, puis le plongeon (2,5 s). */
+.rpg-chargement-etage { overflow: hidden; cursor: pointer; }
+.rpg-chargement-etage__carte { overflow: hidden; }
+.rpg-chargement-etage__illustration img {
+  transform: translateX(var(--face-decalage, 22%)) scale(1.2);
+  animation: rpg-face-panorama 3s linear both;
+}
+@keyframes rpg-face-panorama {
+  0% { transform: scale(1.02); filter: brightness(.5); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  9% { transform: scale(1.06); filter: brightness(1); animation-timing-function: cubic-bezier(.6, 0, .15, 1); }
+  21% { transform: translateX(var(--face-decalage, 22%)) scale(1.2); filter: brightness(1.7); animation-timing-function: ease-out; }
+  30% { filter: brightness(1.05); animation-timing-function: linear; }
+  83% { transform: translateX(var(--face-decalage, 22%)) scale(1.25); filter: brightness(1.05); animation-timing-function: cubic-bezier(.7, 0, .9, .6); }
+  100% { transform: scale(1.75); filter: brightness(1.25); }
+}
+.rpg-face { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.rpg-face__heros {
+  position: absolute; inset: 0 auto 0 0; width: 54%; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
+  background: #0a0d14;
+  animation: rpg-face-heros .42s cubic-bezier(.3, 0, .1, 1) .25s both, rpg-face-depart .34s cubic-bezier(.7, 0, 1, .6) 2.5s forwards;
+}
+@keyframes rpg-face-heros { from { transform: translateX(-104%); } 88% { transform: translateX(2%); } to { transform: none; } }
+@keyframes rpg-face-depart { to { transform: translateX(-108%); } }
+/* La fin de course secoue la vue, une fois. */
+.rpg-face__pan { position: absolute; inset: 0; animation: rpg-face-pan 2.2s ease-out .55s both; }
+@keyframes rpg-face-pan { from { transform: translateX(-4%) scale(1.06); } to { transform: none; } }
+.rpg-face__pan::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #080d17d9 82%, #080d17f5), linear-gradient(90deg, transparent 70%, #ffc06a33); }
+.rpg-face__decor { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(3px) brightness(.62) saturate(1.1); transform: scale(1.06); }
+.rpg-face__figure { position: absolute; left: -11%; top: 7%; width: 110%; height: 118%; object-fit: contain; object-position: center top; filter: drop-shadow(0 0 26px #000c); }
+.rpg-face__figure.is-miroir { transform: scaleX(-1); }
+/* La faille entre les deux camps : une déchirure incandescente, puis des braises. */
+.rpg-face__faille {
+  position: absolute; inset: 0 auto 0 0; width: 54%; z-index: 1;
+  filter: drop-shadow(0 0 3px #ffb55a) drop-shadow(0 0 14px #ff7a1e);
+  animation: rpg-face-choc 1.9s ease-out .62s both, rpg-face-eteint .2s linear 2.45s forwards;
+}
+.rpg-face__faille::before {
+  content: ''; position: absolute; inset: 0;
+  clip-path: polygon(98.9% 0%, 97.9% 6%, 96.4% 12%, 94.6% 18%, 93.3% 24%, 92.2% 29%, 91.1% 35%, 89.7% 41%, 88.7% 47%, 87.6% 53%, 86.9% 59%, 85.5% 65%, 83.5% 71%, 82.1% 76%, 80.8% 82%, 80.1% 88%, 78.9% 94%, 77.2% 100%, 77.4% 100%, 79.3% 94%, 80.7% 88%, 81.5% 82%, 83.0% 76%, 83.9% 71%, 86.0% 65%, 87.3% 59%, 88.2% 53%, 89.6% 47%, 90.2% 41%, 91.9% 35%, 92.6% 29%, 93.9% 24%, 95.2% 18%, 96.9% 12%, 98.3% 6%, 99.1% 0%);
+  background: linear-gradient(#ffdf9a, #fff6df 45%, #ff9a3c);
+  animation: rpg-face-dechire .5s ease-out .62s both;
+}
+@keyframes rpg-face-choc { 0% { opacity: 0; } 2%, 12% { opacity: 1; } 30%, 100% { opacity: .72; } }
+@keyframes rpg-face-dechire { from { clip-path: polygon(98.7% 0%, 97.3% 6%, 95.5% 12%, 93.6% 18%, 92.4% 24%, 91.6% 29%, 89.8% 35%, 89.0% 41%, 87.3% 47%, 86.7% 53%, 86.4% 59%, 84.7% 65%, 82.8% 71%, 80.9% 76%, 79.8% 82%, 79.3% 88%, 78.3% 94%, 77.0% 100%, 77.5% 100%, 79.7% 94%, 81.3% 88%, 82.2% 82%, 83.9% 76%, 84.3% 71%, 86.5% 65%, 87.7% 59%, 88.8% 53%, 90.6% 47%, 90.7% 41%, 92.8% 35%, 93.0% 29%, 94.5% 24%, 95.9% 18%, 97.5% 12%, 98.7% 6%, 99.2% 0%); } }
+@keyframes rpg-face-eteint { to { opacity: 0; } }
+.rpg-face__nom {
+  position: absolute; z-index: 2; left: max(28px, env(safe-area-inset-left), calc(50vw - 521px)); bottom: 48%; max-width: 40%;
+  color: #ffe3a0; font: 800 clamp(23px, 3.6vw, 46px)/1.05 'Cinzel Sablier', Georgia, serif; text-wrap: balance;
+  text-shadow: 0 2px 4px #000, 0 0 28px #000;
+  animation: rpg-face-frappe .32s cubic-bezier(.2, .8, .2, 1) .74s both, rpg-face-eteint .2s linear 2.5s forwards;
+}
+.rpg-chargement-etage h2 { animation: rpg-face-frappe .32s cubic-bezier(.2, .8, .2, 1) .92s both; }
+@keyframes rpg-face-frappe { from { opacity: 0; transform: scale(1.9); filter: blur(5px); } 60% { opacity: 1; filter: none; } to { opacity: 1; transform: none; } }
+.rpg-chargement-etage__conseil { animation: rpg-face-lecture .4s ease-out 1.1s both; }
+@keyframes rpg-face-lecture { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rpg-chargement-etage__texte { animation: rpg-face-eteint .28s linear 2.62s forwards; }
+.rpg-chargement-etage .rpg-ouverture__eclats { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+.rpg-plongee { position: fixed; inset: 0; z-index: 20000; overflow: hidden; pointer-events: none; animation: rpg-plongee-voile .7s ease-in both; }
+.rpg-plongee img { width: 100%; height: 100%; object-fit: cover; object-position: center 24%; animation: rpg-plongee-vue .7s cubic-bezier(.3, .5, .5, 1) both; }
+@keyframes rpg-plongee-voile { from { opacity: 1; } 15% { opacity: 1; } to { opacity: 0; } }
+@keyframes rpg-plongee-vue { from { transform: scale(1.75); filter: brightness(1.25); } to { transform: scale(3); filter: brightness(1.6) blur(3px); } }
+
+@media (orientation: portrait) {
+  .rpg-face__figure { width: 124%; left: -18%; height: 74%; }
+  .rpg-face__nom { bottom: 42%; }
+  .rpg-chargement-etage h2 { max-width: 80%; }
+}
+/* Téléphone couché : les noms au ras du conseil, rien sur les visages. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .rpg-face__nom { bottom: 35%; }
+}
+.rpg-chargement-etage.is-reduit, .rpg-chargement-etage.is-reduit * { animation: none; }
+@media (min-height: 541px) and (orientation: landscape) { .rpg-face__nom { bottom: 21%; } }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-chargement-etage, .rpg-chargement-etage * { animation: none !important; }
+  .rpg-plongee { display: none; }
+}

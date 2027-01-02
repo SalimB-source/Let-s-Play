@@ -15,10 +15,13 @@ import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import { ObjetGagne } from './RpgObjetsTours.jsx';
-import RpgFicheVictoire, { LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
+import RpgCompteur from './RpgCompteur.jsx';
+import RpgNiveauScene from './RpgNiveauScene.jsx';
+import { approcherTour, entrerEcran, prendreEnMain, sensDuPassage } from './rpgPassages.js';
+import RpgFicheVictoire, { DUREE_RECOLTE, LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
-import RpgChargementEtage from './RpgChargementEtage.jsx';
+import RpgChargementEtage, { RpgPlongee } from './RpgChargementEtage.jsx';
 import RpgDialogueGardien from './RpgDialogueGardien.jsx';
 import { gardienDeLEnquete, tourAttendChoix } from './rpgEnqueteTours.js';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
@@ -253,6 +256,8 @@ import RpgDecorTactile from './RpgDecorTactile.jsx';
 import RpgIssueAttaque, { RpgApresCombat } from './RpgIssueAttaque.jsx';
 import RpgSignalAction from './RpgSignalAction.jsx';
 import './rpg-glisser-attaque.css';
+import './rpg-passages.css';
+import './rpg-lieux.css';
 import { cibleApercuClicDroit } from './rpgApercuCible.js';
 import {
   etageEstDebloque,
@@ -4534,6 +4539,13 @@ function ApercuCarteCatalogue({
   clicDroit = null,
 }) {
   const boutonFermerRef = useRef(null);
+  const ficheRef = useRef(null);
+  // Hors partie, la carte vient de l'album jusque dans la main. Sur la table,
+  // la fiche ne sert qu'à lire : elle ne bouge pas.
+  const carteEnMain = avecVitrine ? carte : null;
+  const carteEnMainId = carteEnMain?.id ?? null;
+  const rareteEnMain = carteEnMain ? cardRarityInfo(carteEnMain).key : null;
+  useLayoutEffect(() => (carteEnMainId ? prendreEnMain(ficheRef.current, carteEnMainId, rareteEnMain) : undefined), [carteEnMainId, rareteEnMain]);
   // Le focus va au bouton Fermer sans faire défiler la grille : le catalogue
   // reste où le joueur l'avait laissé, et Échap referme depuis là.
   useEffect(() => {
@@ -4542,6 +4554,7 @@ function ApercuCarteCatalogue({
   if (!carte) return null;
   return (
     <div
+      ref={ficheRef}
       className="rpg-card-peek rpg-card-peek--catalogue rpg-card-peek--centree"
       role="dialog"
       aria-modal="true"
@@ -4870,9 +4883,15 @@ function writeRpgVolumePref(key, value) {
  * l'onglet au milieu d'un retournement ne coûte rien, comme au Souk.
  */
 function MonteeDeNiveau({ montee, profil, cardArt, onFermer, onPlaySfx }) {
+  // La scène du niveau passe d'abord ; le paquet attend dessous, déjà monté.
+  const [sceneVue, setSceneVue] = useState(null);
   if (!montee) return null;
+  const scene = sceneVue !== montee.token && !rpgAnimationsReduites()
+    ? <RpgNiveauScene key={`niveau-${montee.token}`} montee={montee} profil={profil} onPlaySfx={onPlaySfx}
+        onSuite={() => { setSceneVue(montee.token); if (!montee.ouverture) onFermer?.(); }} />
+    : null;
   if (montee.ouverture) {
-    return (
+    return (<>
       <RpgBoosterOuverture
         key={montee.token}
         ouverture={montee.ouverture}
@@ -4880,8 +4899,10 @@ function MonteeDeNiveau({ montee, profil, cardArt, onFermer, onPlaySfx }) {
         onFermer={onFermer}
         onPlaySfx={onPlaySfx}
       />
-    );
+      {scene}
+    </>);
   }
+  if (scene) return scene;
   const dus = montee.dus ?? 0;
   return (
     <div className="rpg-niveau-toast" role="status" aria-live="polite" data-niveau-toast={montee.vers} data-niveau-dus={dus}>
@@ -5092,6 +5113,14 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
+/** Les écrans du menu qui se tiennent dans un lieu de Bab El. */
+const LIEUX_DU_MENU = Object.freeze({
+  catalogue: 'sablier-story/greffe.jpg',
+  profil: 'sablier-story/decor-tour.jpg',
+  tutoriels: 'sablier-story/decor-sables.jpg',
+  parametres: 'sablier-story/decor-atelier.jpg',
+});
+
 function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, tourARouvrirId = null, onLireSceneConquete, onChoisirTourConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut, onCreerCompte = null }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire);
@@ -5103,6 +5132,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [catalogueCout, setCatalogueCout] = useState('tous');
   const [catalogueCapacite, setCatalogueCapacite] = useState('toutes');
   const [catalogueRecherche, setCatalogueRecherche] = useState('');
+  const [filtresDeplies, setFiltresDeplies] = useState(false);
   const [openDeckId, setOpenDeckId] = useState(null);
   const [deckCouleur, setDeckCouleur] = useState('toutes');
   const [confirmation, setConfirmation] = useState(null);
@@ -5294,6 +5324,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     || catalogueCollection !== 'toutes'
     || catalogueCout !== 'tous'
     || catalogueCapacite !== 'toutes';
+  // La recherche reste visible : seuls les choix rangés sont comptés.
+  const nombreFiltresCatalogue = [catalogueCouleur, catalogueType, catalogueRarete, catalogueCollection, catalogueCout, catalogueCapacite]
+    .filter((choix) => choix !== 'toutes' && choix !== 'tous').length;
   const reinitialiserFiltresCatalogue = () => {
     setCatalogueCouleur('toutes');
     setCatalogueType('tous');
@@ -5341,13 +5374,25 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   // s'efface : le ciel clair et les dunes doivent rester visibles. Les autres
   // écrans (Deck, Souk, Catalogue…) gardent leur keyart d'origine.
   const estAccueilJouer = screen === 'jouer';
-  const fondMenu = estAccueilJouer
+  // Le catalogue, le profil, les leçons et les paramètres ont chacun leur lieu.
+  const lieu = LIEUX_DU_MENU[screen];
+  const fondMenu = lieu ?? (estAccueilJouer
     ? 'sablier-accueil-desert-clair.jpg'
-    : 'sablier-de-bab-el-keyart.jpg';
-  const voileMenu = estAccueilJouer
+    : 'sablier-de-bab-el-keyart.jpg');
+  const voileMenu = lieu ? 'linear-gradient(180deg, rgba(9, 7, 10, .5), rgba(9, 7, 10, .8) 75%)' : estAccueilJouer
     ? 'linear-gradient(105deg, rgba(10, 11, 20, .78) 0%, rgba(10, 11, 20, .48) 48%, rgba(10, 11, 20, .16) 100%)'
     : 'linear-gradient(105deg, rgba(8, 7, 13, .80) 0%, rgba(8, 7, 13, .58) 48%, rgba(8, 7, 13, .40) 100%)';
   const menuBackground = `${voileMenu}, url("${import.meta.env.BASE_URL}${fondMenu}")`;
+  // D'un onglet à l'autre, le nouvel écran glisse depuis le côté où il se range.
+  const ecranPrecedentRef = useRef(screen);
+  useLayoutEffect(() => {
+    const avant = ecranPrecedentRef.current;
+    ecranPrecedentRef.current = screen;
+    if (avant === screen) return;
+    const contenu = menuScrollRef.current?.querySelector('.rpg-mode-menu__content');
+    const barre = contenu?.querySelector('.rpg-mode-menu__switch')?.getBoundingClientRect();
+    entrerEcran(contenu?.querySelector(':scope > main'), sensDuPassage(avant, screen), Boolean(barre) && barre.height > barre.width);
+  }, [screen]);
   // Quitter l'onglet Deck referme l'étagère et l'atelier : le prochain passage repart sans liste.
   useEffect(() => { if (screen !== 'decks') { setOpenDeckId(null); setAtelier(null); } }, [screen]);
   useEffect(() => { if (screen !== 'jouer') setPartieRapideOuverte(false); }, [screen]);
@@ -5422,7 +5467,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   return (
     <section
       ref={menuScrollRef}
-      className={`rpg-mode-menu rpg-interface--modern rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}`}
+      className={`rpg-mode-menu rpg-interface--modern rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}${lieu ? ' rpg-mode-menu--lieu' : ''}`}
       inert={bloqueAccueil || undefined}
       data-motion-reduced={animReduite ? 'true' : undefined}
       style={{ backgroundImage: menuBackground }}
@@ -5737,7 +5782,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     objets={bilanBabEl.tours.map(({ objet }) => objet).filter(Boolean)}
                     selection={derniereTourMondeSauvage}
                     onSelect={(id) => { play('select'); setDerniereTourMondeSauvage(id); }}
-                    onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                    onOpen={(id) => { play('select'); approcherTour(id, () => ouvrirTourLibre(id)); }}
                   />
                 ) : (
                   <RpgConqueteCarte
@@ -5752,7 +5797,11 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     onOpenExpedition={() => {
                       if (expeditionDisponible) { play('select'); setCartePleinEcran(true); setAtlasMondeSauvage(true); }
                     }}
-                    onOpen={(id) => { if (id === RPG_TOUR_SEMAINE_ID) { ouvrirTourSemaine(); return; } play('select'); ouvrirTourLibre(id); }}
+                    onOpen={(id) => {
+                      if (id === RPG_TOUR_SEMAINE_ID) { approcherTour(id, ouvrirTourSemaine); return; }
+                      play('select');
+                      approcherTour(id, () => ouvrirTourLibre(id));
+                    }}
                   />
                 )}
                 <div className="rpg-conquete-bilan" aria-label={atlasMondeSauvage ? 'Progression de l’expédition Monde sauvage' : 'Progression de Bab El'}>
@@ -6122,7 +6171,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </p>
               </div>
             </header>
-            <div className="rpg-card-catalogue__filters" aria-label="Recherche et filtres du catalogue">
+            <div id="rpg-catalogue-filtres" className={`rpg-card-catalogue__filters${filtresDeplies ? ' is-deplie' : ''}`} aria-label="Recherche et filtres du catalogue">
               <label className="rpg-card-catalogue__search">
                 <span>Recherche</span>
                 <input
@@ -6133,6 +6182,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   onChange={(event) => setCatalogueRecherche(event.target.value)}
                 />
               </label>
+              <button type="button" className="rpg-card-catalogue__deplier" aria-expanded={filtresDeplies} aria-controls="rpg-catalogue-filtres"
+                onClick={() => { play('menu'); setFiltresDeplies((ouverts) => !ouverts); }}>
+                {nombreFiltresCatalogue ? `Filtres · ${nombreFiltresCatalogue}` : 'Filtres'}
+              </button>
               <label>
                 <span>Couleur</span>
                 <select aria-label="Filtrer par couleur" value={catalogueCouleur} onChange={(event) => { play('menu'); setCatalogueCouleur(event.target.value); }}>
@@ -7198,6 +7251,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [histoireEtageId, setHistoireEtageId] = useState(null);
   const [preparationEtage, setPreparationEtage] = useState(null);
   const preparationEtageRef = useRef(null);
+  // La fin du face à face : sa peinture plonge et s'efface sur la vraie table.
+  const [plongee, setPlongee] = useState(null);
+  const finirPlongee = useCallback(() => setPlongee(null), []);
   const annulerPreparationEtage = () => { preparationEtageRef.current = null; setPreparationEtage(null); };
   // Le gardien parle une fois avant son premier duel ; ensuite, on combat.
   const [dialogueGardien, setDialogueGardien] = useState(null);
@@ -7866,7 +7922,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   useEffect(() => {
     setFinEnScene(Boolean(coupFinal));
     if (!coupFinal) return undefined;
-    const timer = window.setTimeout(() => setFinEnScene(false), dureeAnimation(ATTENTE_COUP_FINAL + DUREE_REPLIQUE + DUREE_ECLATEMENT_MAX));
+    const timer = window.setTimeout(() => setFinEnScene(false), dureeAnimation(ATTENTE_COUP_FINAL + DUREE_REPLIQUE + DUREE_ECLATEMENT_MAX + (coupFinal.camp === 'ennemi' ? DUREE_RECOLTE : 0)));
     return () => window.clearTimeout(timer);
   }, [coupFinal]);
   const sequenceImpactClassiqueRef = useRef(0);
@@ -9912,6 +9968,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setPreparationEtage(null);
     // Le lanceur relit le verrou après les trois secondes.
     lancerEtagePrepare(demande.etage.id);
+    if (!rpgAnimationsReduites(animReduite)) setPlongee(demande);
   };
 
   // « Reprendre » : le duel encore en mémoire, sinon celui gardé sur l'appareil.
@@ -10076,7 +10133,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
         {dialogueAvantDuel}
-        <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+        <RpgChargementEtage demande={preparationEtage} avatarId={avatarDeProfil(profilJoueur)?.id ?? null} nomJoueur={nomProfilJoueur} onPlaySfx={jouerSfx} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
         <GameModeMenu
           bloqueAccueil={!modePvp && (!accueilPret || bienvenueActive)}
           screen={ecran}
@@ -15563,7 +15620,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>;
       })()}
       <EffetsSprite />
-      <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+      <RpgChargementEtage demande={preparationEtage} avatarId={avatarDeProfil(profilJoueur)?.id ?? null} nomJoueur={nomProfilJoueur} onPlaySfx={jouerSfx} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+      <RpgPlongee plongee={plongee} onFin={finirPlongee} />
       {dialogueAvantDuel}
       <CimetiereVols vols={volsCimetiere} />
       {/* Le duel est gagné : une pièce d'or en vol se lirait comme le coup. */}
@@ -17143,6 +17201,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         {vainqueur && (() => {
           const victoire = vainqueur === 'joueur';
+          // La victoire se récolte : gardien à terre, crédits comptés, étage allumé.
+          const recolte = victoire && eclatementActif;
           const titreFin = modePvp
                 ? (vainqueur === 'joueur' ? 'Victoire !' : vainqueur === 'sorcier' ? 'Défaite' : 'Match nul')
                 : etageHistoire
@@ -17198,7 +17258,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           // l'emporte avec l'ancien duel.
           const gainsFin = !modePvp && vainqueur === 'joueur' && annonceGain && annonceGain.session === sessionDuelRef.current && (
             <div className="rpg-overlay__gains" role="status" data-victoire-gain={annonceGain.gain} data-victoire-butin={annonceGain.butin} data-victoire-xp={annonceGain.xp ?? 0} data-victoire-niveaux={annonceGain.niveaux ?? 0}>
-              <strong className="rpg-overlay__total"><RpgCreditIcon anime />+{creditsLisible(annonceGain.gain)}<span> crédits</span></strong>
+              <strong className="rpg-overlay__total"><RpgCreditIcon anime /><span className="sr-only">+{creditsLisible(annonceGain.gain)}</span><b aria-hidden="true">+<RpgCompteur montant={annonceGain.gain} attendre={recolte} immediat={!recolte} /></b><span> crédits</span></strong>
               <LigneCredits montant={annonceGain.butin > 0 ? creditsLisible(annonceGain.gain - annonceGain.butin) : null}
                 libelle={annonceGain.libre ? 'Duel libre gagné' : annonceGain.premiere ? 'Premier déblayage' : 'Étage rejoué'} />
               {annonceGain.butin > 0 && <LigneCredits butin montant={creditsLisible(annonceGain.butin)} libelle="Butin de la tour" />}
@@ -17269,11 +17329,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           const tourFin = ficheEtage?.tour ?? null;
           const resumeFin = regleSemaine ? resumeTourSemaine(tourFin, portefeuilleSouk?.etagesSemaine) : tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
           return (
-            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
+            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}${recolte ? ' is-recolte' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
               <RpgFicheVictoire defaite={!victoire} titre={titreFin} texte={texteFin} etage={etageHistoire}
                 image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
                 surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
-                ascension={resumeFin} actions={actionsFin}>
+                ascension={resumeFin} actions={actionsFin} recolte={recolte} tourId={regleSemaine ? null : tourFin?.id ?? null}
+                etageGagne={victoire && Boolean(annonceGain?.premiere) && annonceGain.session === sessionDuelRef.current} onPlaySfx={jouerSfx}>
                 {victoire && !regleSemaine && annonceGain?.premiere && annonceGain.session === sessionDuelRef.current && resumeFin?.vaincus === resumeFin?.total
                   && <ObjetGagne tourId={tourFin?.id} etagesVaincus={progressionHistoire.etagesVaincus} />}
                 {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}
