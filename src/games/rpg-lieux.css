@@ -1,0 +1,95 @@
+/* ── Les lieux du menu ──────────────────────────────────────────────────────
+   Le catalogue se feuillette au greffe, le profil se tient dans la tour, les
+   leçons partent des sables, les réglages se font à l'atelier. Le décor est le
+   fond du menu (`LIEUX_DU_MENU`) ; ici, les écrans se posent dessus. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu { background-blend-mode: normal; background-position: center, center 40%; background-size: cover; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu::after { display: none; }
+
+/* ── Catalogue : l'album d'abord, les filtres sur demande ───────────────── */
+.rpg-card-catalogue__deplier { display: none; }
+@media (max-width: 1100px), (max-height: 560px) {
+  .rpg-battle .rpg-card-catalogue__header { display: block; }
+  .rpg-battle .rpg-card-catalogue__header :is(.rpg-mode-menu__eyebrow, p) { display: none; }
+  .rpg-battle .rpg-mode-menu .rpg-card-catalogue { gap: 12px; }
+  .rpg-battle .rpg-card-catalogue__header h2 { margin: 0; }
+  .rpg-battle .rpg-card-catalogue__filters { flex-wrap: wrap; align-items: center; gap: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .rpg-battle .rpg-card-catalogue__filters .rpg-card-catalogue__search { flex: 1 1 200px; min-width: 0; }
+  .rpg-battle .rpg-card-catalogue__search > span { display: none; }
+  .rpg-battle .rpg-card-catalogue__filters input { min-height: 44px; background: #120e12e6; font-size: 16px; }
+  .rpg-battle .rpg-card-catalogue__filters:not(.is-deplie) > :is(label:not(.rpg-card-catalogue__search), .rpg-card-catalogue__reset) { display: none; }
+  .rpg-battle .rpg-card-catalogue__filters .rpg-card-catalogue__count { order: 1; margin: 0; color: #e9dcc2; font-size: 13px; }
+  .rpg-battle .rpg-card-catalogue__filters > label:not(.rpg-card-catalogue__search), .rpg-card-catalogue__filters > .rpg-card-catalogue__reset { order: 2; }
+  .rpg-battle .rpg-card-catalogue__filters > label:not(.rpg-card-catalogue__search) { flex: 1 1 28%; }
+  .rpg-card-catalogue__filters > .rpg-card-catalogue__reset { min-height: 44px; }
+  .rpg-card-catalogue__deplier { display: block; min-height: 44px; padding: 8px 18px; border: 1px solid #e6c58a88; border-radius: 8px; background: #2a1d12e6; color: #ffe3a8; font: 700 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+  .rpg-card-catalogue__deplier[aria-expanded='true'] { background: #e6c58a; color: #24180d; }
+  .rpg-card-catalogue__deplier:focus-visible { outline: 2px solid #ffe7af; outline-offset: 2px; }
+}
+/* En paysage, tout tient sur une ligne : titre, recherche, filtres, compte. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .rpg-battle .rpg-mode-menu .rpg-card-catalogue { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .rpg-battle .rpg-card-catalogue__header { align-self: start; padding-top: 7px; }
+  .rpg-battle .rpg-card-catalogue > :not(.rpg-card-catalogue__header, .rpg-card-catalogue__filters) { grid-column: 1 / -1; }
+}
+
+/* ── Profil : le héros en pied, sa carte, son atelier ───────────────────── */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu .rpg-profil { max-width: 1320px; gap: 16px; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu .rpg-profil__carte { grid-template-columns: minmax(200px, 1fr) minmax(240px, .85fr) minmax(0, 1.35fr); }
+.rpg-mode-menu--lieu :is(.rpg-profil__identite, .rpg-profil__personnalisation) { border-color: #e6c58a33; border-radius: 12px; background: #0e0b10d6; }
+.rpg-profil__heros { position: sticky; width: 100%; top: 76px; align-self: stretch; height: calc(100dvh - 210px); min-height: 380px; pointer-events: none; }
+.rpg-profil__heros::before { content: ''; position: absolute; inset: auto -4% -3% ; height: 14%; border-radius: 50%; background: radial-gradient(ellipse, #000d, transparent 70%); }
+.rpg-profil__heros img { position: absolute; left: 50%; bottom: 0; width: 118%; height: 104%; object-fit: contain; object-position: center bottom; translate: -50% 0; filter: drop-shadow(0 0 30px #ffb35a33) drop-shadow(0 12px 24px #000a); animation: rpg-heros-entre .5s cubic-bezier(.2, .8, .2, 1) both; }
+.rpg-profil__heros img.is-miroir { scale: -1 1; }
+@keyframes rpg-heros-entre { from { opacity: 0; transform: translateY(5%) scale(.96); filter: brightness(2.4); } }
+@media (min-width: 1101px) { .rpg-profil__heros img { width: 175%; } }
+.rpg-mode-menu--lieu :is(.rpg-profil__identite, .rpg-profil__personnalisation) { position: relative; z-index: 1; }
+@media (max-width: 1100px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu .rpg-profil__carte { grid-template-columns: minmax(180px, .62fr) minmax(0, 1fr); }
+  .rpg-profil__heros { grid-row: 1 / span 2; align-self: start; }
+  .rpg-mode-menu--lieu :is(.rpg-profil__identite, .rpg-profil__personnalisation) { grid-column: 2; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu .rpg-profil { padding-top: 12px; }
+  .rpg-mode-menu--lieu .rpg-profil__page-heading { display: none; }
+  .rpg-profil__heros { top: 62px; height: calc(100dvh - 150px); min-height: 200px; }
+  .rpg-battle .rpg-mode-menu--lieu .rpg-profil__identite { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 18px; row-gap: 8px; padding: 16px 18px; text-align: start; }
+  .rpg-mode-menu--lieu .rpg-profil__tete { grid-row: 1 / span 3; align-self: center; }
+  .rpg-mode-menu--lieu .rpg-profil__identite > :not(.rpg-profil__tete, .rpg-profil__nom, .rpg-profil__titre, .rpg-profil__niveau) { grid-column: 1 / -1; }
+  .rpg-interface--modern .rpg-profil__nom { margin: 0; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu--lieu .rpg-profil__carte { grid-template-columns: minmax(0, 1fr); }
+  .rpg-mode-menu--lieu :is(.rpg-profil__identite, .rpg-profil__personnalisation) { grid-column: 1; }
+  .rpg-profil__heros { position: relative; top: 0; grid-row: auto; width: 100%; height: 38dvh; min-height: 220px; }
+}
+
+/* ── Leçons : chaque carte s'ouvre sur le lieu où elle se joue ──────────── */
+.rpg-battle .rpg-tutoriels__card { isolation: isolate; padding-top: 132px; border-radius: 12px; background: #0e0b10; }
+.rpg-tutoriels__card::after { display: none; }
+.rpg-tutoriels__lieu { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: 190px; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); transition: scale .5s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 30%; }
+.rpg-tutoriels__card:is(:hover, :focus-within) .rpg-tutoriels__lieu { scale: 1.06; }
+.rpg-battle .rpg-tutoriels__topline { position: absolute; inset: 14px 14px auto; }
+.rpg-tutoriels__topline > :is(.rpg-tutoriels__niveau, .rpg-tutoriels__done) { background: #0b0709d9; }
+.rpg-battle .rpg-tutoriels__index { text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+.rpg-battle .rpg-tutoriels__sigil { display: none; }
+.rpg-battle .rpg-tutoriels__card h2 { text-shadow: 0 1px 10px #000; }
+.rpg-battle .rpg-tutoriels__element { text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .rpg-battle .rpg-mode-menu--lieu .rpg-tutoriels { padding-top: 12px; }
+  .rpg-tutoriels__heading :is(.rpg-tutoriels__eyebrow, p) { display: none; }
+  .rpg-battle .rpg-tutoriels__heading h1 { margin: 0; font-size: 24px; }
+  .rpg-battle .rpg-tutoriels__header { margin-bottom: 12px; align-items: center; }
+  .rpg-battle .rpg-tutoriels__card { padding-top: 84px; }
+  .rpg-tutoriels__lieu { height: 140px; }
+  .rpg-tutoriels__description { display: none; }
+  .rpg-tutoriels__tagline { flex: 1; }
+}
+
+/* ── Paramètres : l'établi de l'atelier ─────────────────────────────────── */
+.rpg-mode-menu--lieu .rpg-settings__card { border-color: #e6c58a33; border-radius: 12px; background: #0e0b10db; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .rpg-battle .rpg-settings__header :is(.rpg-mode-menu__eyebrow, p) { display: none; }
+  .rpg-battle .rpg-mode-menu--lieu .rpg-settings { gap: 12px; }
+}
+.rpg-battle .rpg-mode-menu[data-motion-reduced] :is(.rpg-profil__heros img, .rpg-tutoriels__lieu) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-profil__heros img, .rpg-tutoriels__lieu { animation: none !important; transition: none !important; } }

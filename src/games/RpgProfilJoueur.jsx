@@ -20,6 +20,7 @@ import { RPG_AVATARS, avatarDeProfil, vignetteAvatar } from './rpgAvatars.js';
 import { RPG_PLATEAUX, vignettePlateau } from './rpgPlateaux.js';
 import { cadreDeProfil, titreDeProfil } from './rpgProfilGains.js';
 import { prochaineAlternative } from './rpgCardArtAlternatives.js';
+import { herosEnScene } from './rpgVeillee.js';
 
 /** Le préfixe de `public/` : `/Let-s-Play/` en ligne, `/` sur le bureau. */
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
@@ -89,6 +90,7 @@ export default function RpgProfilJoueur({
   const illustrationSuivante = prochaineAlternative(niveau);
   const glyphe = glypheEmbleme(profil);
   const avatar = avatarDeProfil(profil);
+  const heros = herosEnScene(avatar?.id ?? null, { id: null }, BASE_URL);
   const plateauChoisi = profil?.plateau ?? null;
   // Le nom de ce qui est choisi s'écrit sur l'étiquette du geste : cliquer doit
   // se **voir** ailleurs que sur un anneau de 44 px — le cachet du médaillon et
@@ -148,6 +150,10 @@ export default function RpgProfilJoueur({
       </header>
 
       <div className="rpg-profil__carte">
+        {/* Le héros choisi, en pied dans la tour : changer de visage le remplace. */}
+        <div className="rpg-profil__heros" aria-hidden="true">
+          <img key={heros.id} className={heros.miroir ? 'is-miroir' : undefined} src={heros.src} alt="" draggable="false" data-profil-heros={heros.id} />
+        </div>
         <section className="rpg-profil__identite" aria-label="Votre carte de duelliste">
           <span className="rpg-profil__tete" data-profil-cadre={cadrePorte.id}>
             <span

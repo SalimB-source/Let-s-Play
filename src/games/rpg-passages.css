@@ -1,0 +1,24 @@
+/* ── La tour qui s'approche ─────────────────────────────────────────────── */
+.rpg-approche { position: fixed; inset: 0; z-index: 10040; background: radial-gradient(ellipse at 50% 54%, #50320f, #0b0809 58%); opacity: 0; }
+
+/* ── La carte en main : elle s'incline, et sa lumière glisse dessus ─────── */
+.rpg-card-peek.is-envol :is(.rpg-card-peek__duo, .rpg-card-peek__panel, .rpg-hover-card-preview) { animation: none !important; }
+.rpg-hover-card-preview__empile.is-en-main {
+  touch-action: none; cursor: grab;
+  transform: perspective(1100px) rotateX(calc(var(--py, 0) * -13deg)) rotateY(calc(var(--px, 0) * 16deg));
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.rpg-hover-card-preview__empile.is-inclinee { transition-duration: .09s; }
+.rpg-reflet { position: absolute; inset: 0; z-index: 9; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: soft-light; transition: opacity .35s ease-out;
+  background: radial-gradient(ellipse 62% 44% at calc(50% + var(--px, 0) * 42%) calc(50% + var(--py, 0) * 42%), #fff, #fff6 42%, transparent 76%); }
+.is-inclinee .rpg-reflet { opacity: .7; }
+/* Inhabituelle : un éclat d'argent bleuté. Rare : une coulée d'or. Mythique :
+   l'arc-en-ciel d'une feuille holographique, cassé par un grain. */
+.rpg-reflet:not([data-rarete='commune'])::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background-size: 260% 260%; background-position: calc(50% + var(--px, 0) * 48%) calc(50% + var(--py, 0) * 48%); }
+.rpg-reflet:not([data-rarete='commune']) { mix-blend-mode: color-dodge; }
+.rpg-reflet[data-rarete='inhabituelle'] { background: none; }
+.rpg-reflet[data-rarete='inhabituelle']::after { background-image: linear-gradient(112deg, transparent 38%, #5d86b855 45%, #b9d8ff88 50%, #5d86b855 55%, transparent 62%); }
+.rpg-reflet[data-rarete='rare'] { background: none; }
+.rpg-reflet[data-rarete='rare']::after { background-image: linear-gradient(112deg, transparent 30%, #7a4a0c66 40%, #ffc24a88 48%, #fff0bd88 50%, #ffc24a88 52%, #7a4a0c66 60%, transparent 70%); }
+.rpg-reflet[data-rarete='mythique'] { background: repeating-linear-gradient(118deg, #ffffff12 0 1px, transparent 1px 4px); }
+.rpg-reflet[data-rarete='mythique']::after { background-image: linear-gradient(112deg, transparent 22%, #b0357266 32%, #a8701f66 40%, #2f8f5a66 47%, #2878b066 54%, #6a3fb066 62%, transparent 74%); }

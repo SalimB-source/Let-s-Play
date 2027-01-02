@@ -17,6 +17,7 @@ import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import { ObjetGagne } from './RpgObjetsTours.jsx';
 import RpgCompteur from './RpgCompteur.jsx';
 import RpgNiveauScene from './RpgNiveauScene.jsx';
+import { approcherTour, entrerEcran, prendreEnMain, sensDuPassage } from './rpgPassages.js';
 import RpgFicheVictoire, { DUREE_RECOLTE, LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
@@ -255,6 +256,8 @@ import RpgDecorTactile from './RpgDecorTactile.jsx';
 import RpgIssueAttaque, { RpgApresCombat } from './RpgIssueAttaque.jsx';
 import RpgSignalAction from './RpgSignalAction.jsx';
 import './rpg-glisser-attaque.css';
+import './rpg-passages.css';
+import './rpg-lieux.css';
 import { cibleApercuClicDroit } from './rpgApercuCible.js';
 import {
   etageEstDebloque,
@@ -4536,6 +4539,13 @@ function ApercuCarteCatalogue({
   clicDroit = null,
 }) {
   const boutonFermerRef = useRef(null);
+  const ficheRef = useRef(null);
+  // Hors partie, la carte vient de l'album jusque dans la main. Sur la table,
+  // la fiche ne sert qu'à lire : elle ne bouge pas.
+  const carteEnMain = avecVitrine ? carte : null;
+  const carteEnMainId = carteEnMain?.id ?? null;
+  const rareteEnMain = carteEnMain ? cardRarityInfo(carteEnMain).key : null;
+  useLayoutEffect(() => (carteEnMainId ? prendreEnMain(ficheRef.current, carteEnMainId, rareteEnMain) : undefined), [carteEnMainId, rareteEnMain]);
   // Le focus va au bouton Fermer sans faire défiler la grille : le catalogue
   // reste où le joueur l'avait laissé, et Échap referme depuis là.
   useEffect(() => {
@@ -4544,6 +4554,7 @@ function ApercuCarteCatalogue({
   if (!carte) return null;
   return (
     <div
+      ref={ficheRef}
       className="rpg-card-peek rpg-card-peek--catalogue rpg-card-peek--centree"
       role="dialog"
       aria-modal="true"
@@ -5102,6 +5113,14 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
+/** Les écrans du menu qui se tiennent dans un lieu de Bab El. */
+const LIEUX_DU_MENU = Object.freeze({
+  catalogue: 'sablier-story/greffe.jpg',
+  profil: 'sablier-story/decor-tour.jpg',
+  tutoriels: 'sablier-story/decor-sables.jpg',
+  parametres: 'sablier-story/decor-atelier.jpg',
+});
+
 function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, tourARouvrirId = null, onLireSceneConquete, onChoisirTourConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut, onCreerCompte = null }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire);
@@ -5113,6 +5132,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [catalogueCout, setCatalogueCout] = useState('tous');
   const [catalogueCapacite, setCatalogueCapacite] = useState('toutes');
   const [catalogueRecherche, setCatalogueRecherche] = useState('');
+  const [filtresDeplies, setFiltresDeplies] = useState(false);
   const [openDeckId, setOpenDeckId] = useState(null);
   const [deckCouleur, setDeckCouleur] = useState('toutes');
   const [confirmation, setConfirmation] = useState(null);
@@ -5304,6 +5324,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     || catalogueCollection !== 'toutes'
     || catalogueCout !== 'tous'
     || catalogueCapacite !== 'toutes';
+  // La recherche reste visible : seuls les choix rangés sont comptés.
+  const nombreFiltresCatalogue = [catalogueCouleur, catalogueType, catalogueRarete, catalogueCollection, catalogueCout, catalogueCapacite]
+    .filter((choix) => choix !== 'toutes' && choix !== 'tous').length;
   const reinitialiserFiltresCatalogue = () => {
     setCatalogueCouleur('toutes');
     setCatalogueType('tous');
@@ -5351,13 +5374,25 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   // s'efface : le ciel clair et les dunes doivent rester visibles. Les autres
   // écrans (Deck, Souk, Catalogue…) gardent leur keyart d'origine.
   const estAccueilJouer = screen === 'jouer';
-  const fondMenu = estAccueilJouer
+  // Le catalogue, le profil, les leçons et les paramètres ont chacun leur lieu.
+  const lieu = LIEUX_DU_MENU[screen];
+  const fondMenu = lieu ?? (estAccueilJouer
     ? 'sablier-accueil-desert-clair.jpg'
-    : 'sablier-de-bab-el-keyart.jpg';
-  const voileMenu = estAccueilJouer
+    : 'sablier-de-bab-el-keyart.jpg');
+  const voileMenu = lieu ? 'linear-gradient(180deg, rgba(9, 7, 10, .5), rgba(9, 7, 10, .8) 75%)' : estAccueilJouer
     ? 'linear-gradient(105deg, rgba(10, 11, 20, .78) 0%, rgba(10, 11, 20, .48) 48%, rgba(10, 11, 20, .16) 100%)'
     : 'linear-gradient(105deg, rgba(8, 7, 13, .80) 0%, rgba(8, 7, 13, .58) 48%, rgba(8, 7, 13, .40) 100%)';
   const menuBackground = `${voileMenu}, url("${import.meta.env.BASE_URL}${fondMenu}")`;
+  // D'un onglet à l'autre, le nouvel écran glisse depuis le côté où il se range.
+  const ecranPrecedentRef = useRef(screen);
+  useLayoutEffect(() => {
+    const avant = ecranPrecedentRef.current;
+    ecranPrecedentRef.current = screen;
+    if (avant === screen) return;
+    const contenu = menuScrollRef.current?.querySelector('.rpg-mode-menu__content');
+    const barre = contenu?.querySelector('.rpg-mode-menu__switch')?.getBoundingClientRect();
+    entrerEcran(contenu?.querySelector(':scope > main'), sensDuPassage(avant, screen), Boolean(barre) && barre.height > barre.width);
+  }, [screen]);
   // Quitter l'onglet Deck referme l'étagère et l'atelier : le prochain passage repart sans liste.
   useEffect(() => { if (screen !== 'decks') { setOpenDeckId(null); setAtelier(null); } }, [screen]);
   useEffect(() => { if (screen !== 'jouer') setPartieRapideOuverte(false); }, [screen]);
@@ -5432,7 +5467,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   return (
     <section
       ref={menuScrollRef}
-      className={`rpg-mode-menu rpg-interface--modern rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}`}
+      className={`rpg-mode-menu rpg-interface--modern rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}${lieu ? ' rpg-mode-menu--lieu' : ''}`}
       inert={bloqueAccueil || undefined}
       data-motion-reduced={animReduite ? 'true' : undefined}
       style={{ backgroundImage: menuBackground }}
@@ -5747,7 +5782,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     objets={bilanBabEl.tours.map(({ objet }) => objet).filter(Boolean)}
                     selection={derniereTourMondeSauvage}
                     onSelect={(id) => { play('select'); setDerniereTourMondeSauvage(id); }}
-                    onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                    onOpen={(id) => { play('select'); approcherTour(id, () => ouvrirTourLibre(id)); }}
                   />
                 ) : (
                   <RpgConqueteCarte
@@ -5762,7 +5797,11 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                     onOpenExpedition={() => {
                       if (expeditionDisponible) { play('select'); setCartePleinEcran(true); setAtlasMondeSauvage(true); }
                     }}
-                    onOpen={(id) => { if (id === RPG_TOUR_SEMAINE_ID) { ouvrirTourSemaine(); return; } play('select'); ouvrirTourLibre(id); }}
+                    onOpen={(id) => {
+                      if (id === RPG_TOUR_SEMAINE_ID) { approcherTour(id, ouvrirTourSemaine); return; }
+                      play('select');
+                      approcherTour(id, () => ouvrirTourLibre(id));
+                    }}
                   />
                 )}
                 <div className="rpg-conquete-bilan" aria-label={atlasMondeSauvage ? 'Progression de l’expédition Monde sauvage' : 'Progression de Bab El'}>
@@ -6132,7 +6171,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </p>
               </div>
             </header>
-            <div className="rpg-card-catalogue__filters" aria-label="Recherche et filtres du catalogue">
+            <div id="rpg-catalogue-filtres" className={`rpg-card-catalogue__filters${filtresDeplies ? ' is-deplie' : ''}`} aria-label="Recherche et filtres du catalogue">
               <label className="rpg-card-catalogue__search">
                 <span>Recherche</span>
                 <input
@@ -6143,6 +6182,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   onChange={(event) => setCatalogueRecherche(event.target.value)}
                 />
               </label>
+              <button type="button" className="rpg-card-catalogue__deplier" aria-expanded={filtresDeplies} aria-controls="rpg-catalogue-filtres"
+                onClick={() => { play('menu'); setFiltresDeplies((ouverts) => !ouverts); }}>
+                {nombreFiltresCatalogue ? `Filtres · ${nombreFiltresCatalogue}` : 'Filtres'}
+              </button>
               <label>
                 <span>Couleur</span>
                 <select aria-label="Filtrer par couleur" value={catalogueCouleur} onChange={(event) => { play('menu'); setCatalogueCouleur(event.target.value); }}>

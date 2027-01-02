@@ -8,6 +8,19 @@ const COULEURS = {
   neige: { label: 'Neige', accent: '#b8e7ff', fond: 'rgba(125, 195, 225, .18)' },
 };
 
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+/** Le lieu où se joue chaque leçon. */
+const LIEUX = {
+  'anatomie-des-cartes': 'sablier-story/greffe.jpg',
+  'fondations-du-sablier': 'sablier-story/decor-sables.jpg',
+  'shop-et-structure': 'sablier-story/decor-souk.jpg',
+  'maree-des-abysses': 'sablier-story/decor-citerne.jpg',
+  'balance-des-heures': 'sablier-story/decor-necropole.jpg',
+  'serment-du-soleil-rouge': 'sablier-story/decor-soleil.jpg',
+  'serment-des-neuf-hivers': 'sablier-story/decor-fjord.jpg',
+  'embuscade-de-la-lune-noire': 'sablier-promo/fond-vampires.webp',
+};
+
 /**
  * Le choix des leçons : une carte par tutoriel, avec son deck, sa durée, le
  * nombre d'étapes et la récompense. Une leçon terminée reste jouable, mais sa
@@ -45,6 +58,7 @@ export default function RpgTutorialMenu({ tutoriels, termines = [], credits = 0,
               style={{ '--tuto-accent': couleur.accent, '--tuto-fond': couleur.fond }}
               data-tutorial-id={tutoriel.id}
             >
+              <img className="rpg-tutoriels__lieu" src={`${BASE_URL}${LIEUX[tutoriel.id] ?? 'sablier-story/decor-tour.jpg'}`} alt="" loading="lazy" decoding="async" draggable="false" />
               <div className="rpg-tutoriels__topline">
                 <span className="rpg-tutoriels__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <span className="rpg-tutoriels__niveau">{tutoriel.level}</span>
