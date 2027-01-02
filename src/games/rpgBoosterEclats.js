@@ -127,6 +127,16 @@ export function creerEclats(hasard = Math.random) {
       etincelles(16 * force, x, y, { vitesse: 420 + force * 160, teintes, etendue: w * .4, vie: [.3, .9], taille: [1, 2.8] });
       for (let i = 0; i < 2 * force; i += 1) ajouter({ genre: 'piece', x: x + entre(-.3, .3) * w, y, vx: entre(-1.1, 1.1) * w, vy: entre(-2.6, -1.5) * w, g: w * 5, vie: entre(.9, 1.3), taille: entre(.026, .038) * w, angle: entre(0, 6), spin: entre(-5, 5), bascule: entre(9, 20), saut: .3 });
     },
+    /** Deux adversaires se font face : la faille qui les sépare crache ses braises
+     * sur toute sa hauteur, penchée comme elle. */
+    duel({ x, y, w, h, centre = false }) {
+      const haut = x + w * (centre ? .11 : .5), bas = x - w * (centre ? .11 : -.28);
+      lueur((haut + bas) / 2, y, w * .34, h * .75, '#ff9d3c', .6, .75);
+      for (let i = 0; i < 130; i += 1) {
+        const k = hasard(), cote = hasard() < .5 ? -1 : 1, v = entre(80, 720);
+        ajouter({ genre: 'etincelle', x: haut + (bas - haut) * k, y: y - h / 2 + h * k, vx: cote * v, vy: entre(-.5, .35) * v, g: 320, vie: entre(.35, 1.3), taille: entre(1, 3), teinte: parmi(OR), attente: entre(0, .07) });
+      }
+    },
     /** Le butin rejoint le gain : des pièces convergent vers le compteur. */
     butin({ x, y, w }) {
       for (let i = 0; i < 26; i += 1) {

@@ -15,10 +15,12 @@ import { etatActionCreature } from './rpgEtatActionCreature.js';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import { ObjetGagne } from './RpgObjetsTours.jsx';
-import RpgFicheVictoire, { LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
+import RpgCompteur from './RpgCompteur.jsx';
+import RpgNiveauScene from './RpgNiveauScene.jsx';
+import RpgFicheVictoire, { DUREE_RECOLTE, LigneCredits, VieAdverse } from './RpgFicheVictoire.jsx';
 import { illustrationChargementEtage } from './rpgChargementEtage.js';
 import RpgRaccourcisDuel from './RpgRaccourcisDuel.jsx';
-import RpgChargementEtage from './RpgChargementEtage.jsx';
+import RpgChargementEtage, { RpgPlongee } from './RpgChargementEtage.jsx';
 import RpgDialogueGardien from './RpgDialogueGardien.jsx';
 import { gardienDeLEnquete, tourAttendChoix } from './rpgEnqueteTours.js';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
@@ -4870,9 +4872,15 @@ function writeRpgVolumePref(key, value) {
  * l'onglet au milieu d'un retournement ne coûte rien, comme au Souk.
  */
 function MonteeDeNiveau({ montee, profil, cardArt, onFermer, onPlaySfx }) {
+  // La scène du niveau passe d'abord ; le paquet attend dessous, déjà monté.
+  const [sceneVue, setSceneVue] = useState(null);
   if (!montee) return null;
+  const scene = sceneVue !== montee.token && !rpgAnimationsReduites()
+    ? <RpgNiveauScene key={`niveau-${montee.token}`} montee={montee} profil={profil} onPlaySfx={onPlaySfx}
+        onSuite={() => { setSceneVue(montee.token); if (!montee.ouverture) onFermer?.(); }} />
+    : null;
   if (montee.ouverture) {
-    return (
+    return (<>
       <RpgBoosterOuverture
         key={montee.token}
         ouverture={montee.ouverture}
@@ -4880,8 +4888,10 @@ function MonteeDeNiveau({ montee, profil, cardArt, onFermer, onPlaySfx }) {
         onFermer={onFermer}
         onPlaySfx={onPlaySfx}
       />
-    );
+      {scene}
+    </>);
   }
+  if (scene) return scene;
   const dus = montee.dus ?? 0;
   return (
     <div className="rpg-niveau-toast" role="status" aria-live="polite" data-niveau-toast={montee.vers} data-niveau-dus={dus}>
@@ -7198,6 +7208,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [histoireEtageId, setHistoireEtageId] = useState(null);
   const [preparationEtage, setPreparationEtage] = useState(null);
   const preparationEtageRef = useRef(null);
+  // La fin du face à face : sa peinture plonge et s'efface sur la vraie table.
+  const [plongee, setPlongee] = useState(null);
+  const finirPlongee = useCallback(() => setPlongee(null), []);
   const annulerPreparationEtage = () => { preparationEtageRef.current = null; setPreparationEtage(null); };
   // Le gardien parle une fois avant son premier duel ; ensuite, on combat.
   const [dialogueGardien, setDialogueGardien] = useState(null);
@@ -7866,7 +7879,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   useEffect(() => {
     setFinEnScene(Boolean(coupFinal));
     if (!coupFinal) return undefined;
-    const timer = window.setTimeout(() => setFinEnScene(false), dureeAnimation(ATTENTE_COUP_FINAL + DUREE_REPLIQUE + DUREE_ECLATEMENT_MAX));
+    const timer = window.setTimeout(() => setFinEnScene(false), dureeAnimation(ATTENTE_COUP_FINAL + DUREE_REPLIQUE + DUREE_ECLATEMENT_MAX + (coupFinal.camp === 'ennemi' ? DUREE_RECOLTE : 0)));
     return () => window.clearTimeout(timer);
   }, [coupFinal]);
   const sequenceImpactClassiqueRef = useRef(0);
@@ -9912,6 +9925,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setPreparationEtage(null);
     // Le lanceur relit le verrou après les trois secondes.
     lancerEtagePrepare(demande.etage.id);
+    if (!rpgAnimationsReduites(animReduite)) setPlongee(demande);
   };
 
   // « Reprendre » : le duel encore en mémoire, sinon celui gardé sur l'appareil.
@@ -10076,7 +10090,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
         {dialogueAvantDuel}
-        <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+        <RpgChargementEtage demande={preparationEtage} avatarId={avatarDeProfil(profilJoueur)?.id ?? null} nomJoueur={nomProfilJoueur} onPlaySfx={jouerSfx} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
         <GameModeMenu
           bloqueAccueil={!modePvp && (!accueilPret || bienvenueActive)}
           screen={ecran}
@@ -15563,7 +15577,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>;
       })()}
       <EffetsSprite />
-      <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+      <RpgChargementEtage demande={preparationEtage} avatarId={avatarDeProfil(profilJoueur)?.id ?? null} nomJoueur={nomProfilJoueur} onPlaySfx={jouerSfx} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
+      <RpgPlongee plongee={plongee} onFin={finirPlongee} />
       {dialogueAvantDuel}
       <CimetiereVols vols={volsCimetiere} />
       {/* Le duel est gagné : une pièce d'or en vol se lirait comme le coup. */}
@@ -17143,6 +17158,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         {vainqueur && (() => {
           const victoire = vainqueur === 'joueur';
+          // La victoire se récolte : gardien à terre, crédits comptés, étage allumé.
+          const recolte = victoire && eclatementActif;
           const titreFin = modePvp
                 ? (vainqueur === 'joueur' ? 'Victoire !' : vainqueur === 'sorcier' ? 'Défaite' : 'Match nul')
                 : etageHistoire
@@ -17198,7 +17215,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           // l'emporte avec l'ancien duel.
           const gainsFin = !modePvp && vainqueur === 'joueur' && annonceGain && annonceGain.session === sessionDuelRef.current && (
             <div className="rpg-overlay__gains" role="status" data-victoire-gain={annonceGain.gain} data-victoire-butin={annonceGain.butin} data-victoire-xp={annonceGain.xp ?? 0} data-victoire-niveaux={annonceGain.niveaux ?? 0}>
-              <strong className="rpg-overlay__total"><RpgCreditIcon anime />+{creditsLisible(annonceGain.gain)}<span> crédits</span></strong>
+              <strong className="rpg-overlay__total"><RpgCreditIcon anime /><span className="sr-only">+{creditsLisible(annonceGain.gain)}</span><b aria-hidden="true">+<RpgCompteur montant={annonceGain.gain} attendre={recolte} immediat={!recolte} /></b><span> crédits</span></strong>
               <LigneCredits montant={annonceGain.butin > 0 ? creditsLisible(annonceGain.gain - annonceGain.butin) : null}
                 libelle={annonceGain.libre ? 'Duel libre gagné' : annonceGain.premiere ? 'Premier déblayage' : 'Étage rejoué'} />
               {annonceGain.butin > 0 && <LigneCredits butin montant={creditsLisible(annonceGain.butin)} libelle="Butin de la tour" />}
@@ -17269,11 +17286,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           const tourFin = ficheEtage?.tour ?? null;
           const resumeFin = regleSemaine ? resumeTourSemaine(tourFin, portefeuilleSouk?.etagesSemaine) : tourFin ? resumeTourHistoire(tourFin.id, progressionHistoire) : null;
           return (
-            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
+            <div className={`rpg-overlay rpg-fin-moderne${victoire ? ' rpg-overlay--win' : ' rpg-overlay--loss rpg-victoire--defaite'} rpg-victoire${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}${recolte ? ' is-recolte' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
               <RpgFicheVictoire defaite={!victoire} titre={titreFin} texte={texteFin} etage={etageHistoire}
                 image={etageHistoire ? illustrationChargementEtage(etageHistoire) : avatarPlateauAdverse} secours={avatarPlateauAdverse}
                 surtitre={tourFin ? `${tourFin.nom} · Étage ${tourFin.etages.findIndex((etage) => etage.id === etageHistoire.id) + 1} / ${tourFin.etages.length}` : nomSorcierAdverse}
-                ascension={resumeFin} actions={actionsFin}>
+                ascension={resumeFin} actions={actionsFin} recolte={recolte} tourId={regleSemaine ? null : tourFin?.id ?? null}
+                etageGagne={victoire && Boolean(annonceGain?.premiere) && annonceGain.session === sessionDuelRef.current} onPlaySfx={jouerSfx}>
                 {victoire && !regleSemaine && annonceGain?.premiere && annonceGain.session === sessionDuelRef.current && resumeFin?.vaincus === resumeFin?.total
                   && <ObjetGagne tourId={tourFin?.id} etagesVaincus={progressionHistoire.etagesVaincus} />}
                 {(gainsFin || vieFin || xpFin) && <div className="rpg-victoire__recompenses">{gainsFin}{vieFin}{xpFin}</div>}

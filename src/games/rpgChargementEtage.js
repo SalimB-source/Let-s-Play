@@ -115,6 +115,25 @@ export function illustrationEcranChargementEtage(etage) {
   return illustration;
 }
 
+/** Où se tient le gardien dans son panorama (0 = bord gauche, 1 = bord droit).
+ * Absent d'ici, il est au milieu de la peinture. */
+const REGARD_PANORAMA = Object.freeze({
+  'listes-3': .62, 'souk-4': .66, 'sables-1': .58, 'fjord-4': .48, 'corsaires-3': .64, 'soleil-4': .56, 'souverains-6': .56,
+  'necropole-3': .5, 'sablier-4': .55, 'souverains-2': .55, 'corbeau-2': .46,
+  'sylve-1': .23, 'sylve-2': .74, 'predateurs-1': .36, 'predateurs-2': .78, 'predateurs-3': .74,
+  'colosses-1': .54, 'colosses-2': .7, 'colosses-3': .6,
+});
+export const ZOOM_FACE_A_FACE = 1.2;
+
+/** Le décalage du panorama, en fraction de sa largeur, qui amène le gardien
+ * dans la moitié droite. Le bord droit de l'écran reste toujours couvert. */
+export function decalageFaceAFace(etageId) {
+  const regard = REGARD_PANORAMA[etageId] ?? .5;
+  const marge = (ZOOM_FACE_A_FACE - 1) / 2;
+  const voulu = .72 - (.5 + (regard - .5) * ZOOM_FACE_A_FACE);
+  return Math.round(Math.max(-marge, Math.min(.5, voulu)) * 1000) / 1000;
+}
+
 export function conseilChargementEtage(etageId) {
   const graine = [...String(etageId ?? '')].reduce((total, lettre) => total + lettre.codePointAt(0), 0);
   return RPG_CONSEILS_ETAGE[graine % RPG_CONSEILS_ETAGE.length];

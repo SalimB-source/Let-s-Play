@@ -54,7 +54,7 @@ test('chargement des étages : fond illustré plein écran et commandes lisibles
         const image = dialog.querySelector('img');
         const button = dialog.querySelector('button');
         const conseil = dialog.querySelector('.rpg-chargement-etage__conseil');
-        return { dialog: rect(dialog), image: rect(image), button: rect(button), conseil: rect(conseil),
+        return { dialog: rect(dialog), image: rect(image), miseEnPage: [image.offsetLeft, image.offsetTop, image.offsetWidth, image.offsetHeight], button: rect(button), conseil: rect(conseil),
           etage: dialog.dataset.chargementEtage, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           cover: getComputedStyle(image).objectFit,
           overflow: dialog.scrollWidth > dialog.clientWidth || dialog.scrollHeight > dialog.clientHeight,
@@ -66,7 +66,10 @@ test('chargement des étages : fond illustré plein écran et commandes lisibles
       assert.equal(etat.naturalWidth, 1600); assert.equal(etat.naturalHeight, 900,
         `${etageId} livre une image raster réellement au format 16:9`);
       assert.deepEqual(etat.dialog, [0,0,width,height]);
-      assert.deepEqual(etat.image, [0,0,width,height], 'l’illustration remplit tout l’écran, sans colonne réservée au texte');
+      assert.deepEqual(etat.miseEnPage, [0,0,width,height], 'l’illustration remplit tout l’écran, sans colonne réservée au texte');
+      // Le face à face la fait glisser et grossir : aucun bord ne doit se découvrir.
+      const [x, y, w, h] = etat.image;
+      assert.ok(x <= .5 && y <= .5 && x + w >= width - .5 && y + h >= height - .5, 'l’illustration couvre encore tout l’écran une fois cadrée');
       assert.equal(etat.cover, 'cover'); assert.equal(etat.overflow, false);
       assert.ok(etat.buttonVisible, 'le bouton reste accessible au-dessus de l’image');
       assert.ok(etat.conseil[1] >= etat.caption[1] + etat.caption[3], 'le conseil ne chevauche pas le nom de la tour');

@@ -23,6 +23,7 @@ import { creditsLisible } from './rpgCredits.js';
 import { coffrePeint } from './rpgCoffreMetal.js';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
 import RpgBoosterEclats from './RpgBoosterEclats.jsx';
+import RpgCompteur from './RpgCompteur.jsx';
 import RpgCreditIcon from './RpgCreditIcon.jsx';
 import './rpg-coffre-ouverture.css';
 
@@ -31,26 +32,7 @@ const BASE = import.meta.env?.BASE_URL ?? '/';
 export const COUPS = 3;
 /** L'explosion tombe à 0,97 s de `coffret-ouvre.wav`, après les secousses. */
 const ECLAT = 970;
-const DEFILE = 900;
 const INVITES = ['Frappez le coffre !', 'Encore !', 'Il va céder !'];
-
-/** Le gain défile de zéro au montant, en ralentissant. */
-function Compteur({ montant, immediat }) {
-  const [valeur, setValeur] = useState(immediat ? montant : 0);
-  useEffect(() => {
-    if (immediat) { setValeur(montant); return undefined; }
-    const depart = performance.now();
-    let trame = 0;
-    const avancer = () => {
-      const t = Math.min(1, (performance.now() - depart) / DEFILE);
-      setValeur(Math.round(montant * (1 - (1 - t) ** 3)));
-      if (t < 1) trame = window.requestAnimationFrame(avancer);
-    };
-    trame = window.requestAnimationFrame(avancer);
-    return () => window.cancelAnimationFrame(trame);
-  }, [montant, immediat]);
-  return creditsLisible(valeur);
-}
 
 export default function RpgCoffreOuverture({ coffre, paquetsObtenus = 0, onFermer, onPlaySfx }) {
   const [reduit] = useState(() => rpgAnimationsReduites());
@@ -153,7 +135,7 @@ export default function RpgCoffreOuverture({ coffre, paquetsObtenus = 0, onFerme
           <div className="rpg-coffre-ouverture__butin">
             <p ref={gainRef} className="rpg-coffre-ouverture__gain" data-coffre-gain={coffre.credits}>
               <RpgCreditIcon anime />
-              <b aria-hidden="true">+<Compteur montant={coffre.credits} immediat={reduit} /></b>
+              <b aria-hidden="true">+<RpgCompteur montant={coffre.credits} immediat={reduit} /></b>
               <span className="sr-only">+{creditsLisible(coffre.credits)} crédits</span>
             </p>
             <p className="rpg-coffre-ouverture__note">{note}</p>
